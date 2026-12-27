@@ -10,13 +10,13 @@ translation_engine: nllb-200-ct2
 
 ## ရလဒ် {#outcome}
 
-Taira JSON အရင်းအမြစ်များကိုဖတ်ပြီး ပရိုဂျက်ပါ၊ ထို့နောက် filter များ၊ ယုတ္တိတန်သော pagination, sorting, fetch အရွယ်အစားများနှင့် forward-only cursor ဆက်လက်မှုရှိသည့် Iroha typeed queries ကိုအသုံးပြုပါ။ သင်သည် server သည် forwarded `--select` tuple ကို အကဲဖြတ်မပေးမီက selector projection ကို အားကိုးခြင်းမှလည်း ရှောင်ရှားနိုင်ပါသည်။
+Taira JSON အရင်းအမြစ်များကိုဖတ်ပြီး ပရိုဂျက်ပါ၊ ထို့နောက် filter များ၊ ယုတ္တိတန်သော pagination, sorting, fetch အရွယ်အစားများနှင့် ရှေ့ဆက်ရန်သာ နေရာညွှန် ဆက်လက်မှုရှိသည့် Iroha typeed queries ကိုအသုံးပြုပါ။ သင်သည် server သည် forwarded `--select` tuple ကို အကဲဖြတ်မပေးမီက selector projection ကို အားကိုးခြင်းမှလည်း ရှောင်ရှားနိုင်ပါသည်။
 
 ## လိုအပ်ချက်များ {#prerequisites}
 
 - `curl`, `jq`, Node.js 24 နှင့် လျှပ်စစ် current `iroha` CLI တို့ကို တင်ပြထားသည်။
 - ဖတ်လို့သာရတဲ့ Taira ဝင်ခွင့်။
-- လက်မှတ်ရေးထိုးထားသော typeed query နမူနာများအတွက် Taira အတွက် client config သို့မဟုတ် generated local network ကို အသုံးပြုပါ။
+- လက်မှတ်ရေးထိုးထားသော typeed query နမူနာများအတွက် Taira အတွက် အသုံးပြုသူဘက် ဆက်တင် သို့မဟုတ် ဖန်တီးထားသော ဒေသတွင်းကွန်ရက် ကို အသုံးပြုပါ။
 - Rust နမူနာမှာ ပရိုဂျက်တစ်ခုဟာ ရည်မှန်းချက်ကွန်ရက်နဲ့အတူတူ Iroha အရင်းအမြစ် ပြင်ဆင်မှုကို ချိတ်ဆက်ထားတာပါ။
 
 ## ခြေလှမ်း {#steps}
@@ -87,9 +87,9 @@ iroha --config ./localnet/client.toml \
 
 စာမျက်နှာရှာဖွေခြင်းမတိုင်မီ Filtering ဖြစ်ပေါ်သည်။ query-specific typeed predicate များကိုအသုံးပြုပါ။ အကောင့်တစ်ခု သို့မဟုတ် အရင်းအမြစ်အတွက် predicate ကို domain တစ်ခုအတွက် ဘေးကင်းစွာ ပြန်လည်သုံးလို့ မရပါ။
 
-### (၃) တည်ငြိမ်တဲ့ metadata key နဲ့ sort လုပ်ပါ။ {#_3-sort-by-a-stable-metadata-key}
+### (၃) တည်ငြိမ်တဲ့ ဖော်ပြအချက်အလက် သော့ နဲ့ sort လုပ်ပါ။ {#_3-sort-by-a-stable-metadata-key}
 
-Typed query sorting သည် metadata key တစ်ခုပေါ်တွင် lexicographic ဖြစ်ပါသည်။ ထို key မရှိသော items များသည် software စီမံခန့်ခွဲမှု ပတ်ဝန်းကျင်၏သတ်မှတ်ထားသောအစီအစဉ်ကိုလိုက်နာကြသည်၊ ထို့ကြောင့် စုစည်းမှုတစ်ခုလုံးတွင် အစဉ်အတိုင်း ပြည့်နှက်နေသည့် key ကိုအသုံးပြုပါ။
+Typed query sorting သည် ဖော်ပြအချက်အလက် သော့ တစ်ခုပေါ်တွင် lexicographic ဖြစ်ပါသည်။ ထို key မရှိသော items များသည် software စီမံခန့်ခွဲမှု ပတ်ဝန်းကျင်၏သတ်မှတ်ထားသောအစီအစဉ်ကိုလိုက်နာကြသည်၊ ထို့ကြောင့် စုစည်းမှုတစ်ခုလုံးတွင် အစဉ်အတိုင်း ပြည့်နှက်နေသည့် key ကိုအသုံးပြုပါ။
 
 ```bash
 iroha --config ./localnet/client.toml \
@@ -108,7 +108,7 @@ iroha --config ./localnet/client.toml \
 
 ### (၄) Rust iterator ကို opaque cursors တွေကို လိုက်ပါအောင်လုပ်ပါ။ {#_4-let-the-rust-iterator-follow-opaque-cursors}
 
-`Pagination` သည် logical result set ကိုသတ်မှတ်သည်။ `FetchSize` သည် server batch တစ်ခုစီကိုထိန်းချုပ်သည်။ ပြန်လာသော iterator က server-generated cursor ကိုအသုံးပြုပြီး ဆက်လက်တောင်းဆိုချက်များကို ပွင့်လင်းမြင်သာစွာပို့ပေးသည်။
+`Pagination` သည် logical result set ကိုသတ်မှတ်သည်။ `FetchSize` သည် server batch တစ်ခုစီကိုထိန်းချုပ်သည်။ ပြန်လာသော iterator က ဆာဗာမှ ထုတ်လုပ်ထားသော နေရာညွှန် ကိုအသုံးပြုပြီး ဆက်လက်တောင်းဆိုချက်များကို ပွင့်လင်းမြင်သာစွာပို့ပေးသည်။
 
 ```rust
 use std::num::NonZeroU64;
@@ -153,16 +153,16 @@ Pageed application query တွေအတွက် ID တွေဟာ စာမ�
 - singular query သည် iterable filter, sorting, pagination သို့မဟုတ် fetch parameters ကိုလက်မခံပါ။ ထိုထိန်းချုပ်ချက်များလိုအပ်ပါက သက်ဆိုင်ရာစာရင်းမေးမြန်းမှုကိုအသုံးပြုပါ။
 - `fetch_size` သည် သုညမဟုတ်သော batch အညွှန်းကိန်းဖြစ်ပြီး စုစုပေါင်းရလဒ်ကန့်သတ်ချက်မဟုတ်ပါ။ လက်ရှိအဓိပ္ပာယ်ဖွင့်ဆိုချက်သည် `100` ဖြစ်ပြီး ဆော့ဝဲလုပ်ဆောင်မှု ပတ်ဝန်းကျင်က ၎င်း၏ အများဆုံးထက်တန်ဖိုးများကို ပစ်ပယ်သည်။
 - အမည်မသိ၊ သက်တမ်းကုန်ဆုံးပြီးသား (သို့) နိုင်ငံခြားကော်ဆာကို ရည်ရွယ်ချက်အရ ပြန်လည်သုံးလို့မရပါ။ မေးမြန်းမှုကို ပြန်စတင်ပါ၊ ပွင့်လင်းမြင်သာမှုမရှိတဲ့ တန်ဖိုးကို ပြင်ဆင်ဖို့ မကြိုးစားပါ။
-- metadata sorting က general field sorting မဟုတ်ပါ။ item တစ်ခုချင်းစီမှာ ရွေးချယ်ထားတဲ့ key မပါရင် missing-key order ကို မှတ်တမ်းတင်လိုက်ပါ။ (သို့) အခြားနည်းဗျူဟာတစ်ခုကို ရွေးပါ။
+- metadata sorting က general field sorting မဟုတ်ပါ။ item တစ်ခုချင်းစီမှာ ရွေးချယ်ထားတဲ့ key မပါရင် ပျောက်နေသော သော့အစဉ် ကို မှတ်တမ်းတင်လိုက်ပါ။ (သို့) အခြားနည်းဗျူဟာတစ်ခုကို ရွေးပါ။
 - CLI က `--select` ကို ခြေရာခံပြီး ရှေ့ဆက်ပေးပေမဲ့ လက်ရှိ ဆာဗာက လွယ်ကူတဲ့ ရွေးချယ်သူ tuple ကို အကဲဖြတ်မထားပါ။ ဖြန့်ဖြူးထားတဲ့ ဆော့ဖ်ဝဲလ် လုပ်ဆောင်မှု ပတ်ဝန်းကျင်အတွက် ဆာဗားဘက်ရွေးချယ်သူ ထောက်ပံ့မှုကို စစ်ဆေးခြင်းမရှိရင် ဖောက်သည်ဘက် ပရိုဂျက်ကို အသုံးချပါ။
 - ကျယ်ပြန့်တဲ့ အကန့်အသတ်မဲ့ မေးမြန်းချက်တွေဟာ ကွန်ရက်မှာ လုပ်ဖော်ကိုင်ဖက်အလုပ်၊ ဖောက်သည် မှတ်ဉာဏ်နဲ့ ညွှန်ပြသူသက်တမ်း အန္တရာယ်ကို မြှင့်တင်ပေးပါတယ်။ သုံးစွဲသူအတွက် သင့်လျော်တဲ့ ယုတ္တိတန်တဲ့ ကန့်သတ်ချက်တစ်ခုနဲ့ ရယူမှုအရွယ်အစားတစ်ခုကို သတ်မှတ်ပါ။
 - အများပြည်သူ JSON အရင်းအမြစ်ပမာဏများနှင့် လက်မှတ်ရေးထိုးထားသော typeed query parameters တို့သည် ဆက်စပ်သော်လည်း လဲလှယ်နိုင်သည့် serialization formats များမဟုတ်ပါ။ Typeed query data container များအတွက် SDK သို့မဟုတ် CLI ကိုသာ ကြိုက်သည်။
 
 ## အရင်းအမြစ်နှင့် ဆက်စပ်သော စာတမ်းများ {#source-and-related-docs}
 
-- [Cursor-backed pagination integration tests at the pinned source code revision များတွင် စာမျက်နှာပေါင်းစပ်မှု စမ်းသပ်မှုများ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/pagination.rs)
+- [နေရာညွှန်သုံး သတ်မှတ်ထားသော ဗားရှင်းရှိ စာမျက်နှာခွဲခြင်း ပေါင်းစပ်စစ်ဆေးမှုများ source code revision များတွင် စာမျက်နှာပေါင်းစပ်မှု စမ်းသပ်မှုများ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/pagination.rs)
 - [Query Builder နှင့် Selector အပြုအမူများကို pinned source-code ပြင်ဆင်မှု](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/builder/mod.rs)
-- [Query Parameters and Cursor Model at the pinned source-code revision (ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှု)](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/parameters.rs)
+- [သတ်မှတ်ထားသော ဗားရှင်းရှိ ဒေတာတောင်းဆိုမှု ပါရာမီတာများနှင့် နေရာညွှန်ပုံစံ source-code revision (ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှု)](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_data_model/src/query/parameters.rs)
 - [စာရင်းဒေတာ တောင်းဆိုချက်များ](/my/blockchain/queries.md)
 - [မေးမြန်းချက် အကိုးအကား](/my/reference/queries.md)
 - [JavaScript နှင့် TypeScript](/my/guide/tutorials/javascript.md)

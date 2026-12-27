@@ -8,7 +8,7 @@ translation_engine: nllb-200-ct2
 
 # Iroha 3 {#iroha-3}
 
-Iroha 3 သည်ပထမဦးဆုံးထုတ်ဝေသော Hyperledger Iroha ပလက်ဖောင်းဖြစ်သည်။ ၎င်းသည်ကိုယ်ပိုင် တည်းခိုထားသောကွန်ရက်များနှင့် deterministic codebase တစ်ခုမှ multi-datapace SORA Nexus deployment model ကိုထောက်ခံသည်။
+Iroha 3 သည်ပထမဦးဆုံးထုတ်ဝေသော Hyperledger Iroha ပလက်ဖောင်းဖြစ်သည်။ ၎င်းသည်ကိုယ်ပိုင် တည်းခိုထားသောကွန်ရက်များနှင့် deterministic codebase တစ်ခုမှ multi-datapace SORA Nexus ဖြန့်ချိမှုပုံစံ ကိုထောက်ခံသည်။
 
 မြင့်မားတဲ့ အဆင့်မှာ Iroha 3 ဟာ:
 

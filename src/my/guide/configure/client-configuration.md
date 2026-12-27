@@ -6,13 +6,13 @@ translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
-# Client Configuration ကို အသုံးပြုရန် {#client-configuration}
+# အသုံးပြုသူဘက် ဖွဲ့စည်းပုံ ကို အသုံးပြုရန် {#client-configuration}
 
 [`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
-Iroha CLI နှင့် SDK ဖောက်သည်များ အသုံးပြု TOML Configuration: repository က လက်ရှိ default ကို `defaults/client.toml`; ဒေသတွင်းကွန်ရက်များလည်းထုတ်လုပ်ထားသည် ကိုက်ညီသောရေးသား `client.toml` ၎င်းတို့ရဲ့ output directory ထဲကို ထည့်ပေးပါ။
+Iroha CLI နှင့် SDK ဖောက်သည်များ အသုံးပြု TOML ဖွဲ့စည်းပုံ: repository က လက်ရှိ default ကို `defaults/client.toml`; ဒေသတွင်းကွန်ရက်များလည်းထုတ်လုပ်ထားသည် ကိုက်ညီသောရေးသား `client.toml` ၎င်းတို့ရဲ့ ရလဒ်ဖိုင်တွဲ ထဲကို ထည့်ပေးပါ။
 
-::: details Client Configuration Template ကို
+::: details အသုံးပြုသူဘက် ဖွဲ့စည်းပုံနမူနာ
 
 <<< @/snippets/client.template.toml
 
@@ -20,7 +20,7 @@ Iroha CLI နှင့် SDK ဖောက်သည်များ အသုံ�
 
 ## Core Fields များ {#core-fields}
 
-အနည်းဆုံး Client Configuration တစ်ခုမှာ Chain, Torii API Endpoint နဲ့ Signing Account တွေကို သတ်မှတ်ထားတယ်။
+အနည်းဆုံး အသုံးပြုသူဘက် ဖွဲ့စည်းပုံ တစ်ခုမှာ Chain, Torii API Endpoint နဲ့ Signing Account တွေကို သတ်မှတ်ထားတယ်။
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
@@ -79,7 +79,7 @@ nonce = false
 queue_root = "./queue"
 ```
 
-Workflow တစ်ခုအတွက် ရေရှည်တည်တံ့တဲ့ Client-side queue storage လိုတဲ့အခါ ဒါကို သုံးပါ။
+Workflow တစ်ခုအတွက် ရေရှည်တည်တံ့တဲ့ အသုံးပြုသူဘက်ရှိ တန်းစီဒေတာ သိုလှောင်မှု လိုတဲ့အခါ ဒါကို သုံးပါ။
 
 ## Configurations များကို ဖန်တီးခြင်း {#generating-configurations}
 

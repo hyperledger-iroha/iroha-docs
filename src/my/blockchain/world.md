@@ -10,7 +10,7 @@ translation_engine: nllb-200-ct2
 
 `World` ဆိုသည်မှာ အခြားအဖွဲ့အစည်းများပါဝင်သော ကမ္ဘာလုံးဆိုင်ရာ အဖွဲ့အစည်းဖြစ်သည်။ `World` သည် အောက်ပါအရာများကို ပြုလုပ်ထားသည်။
 
-- Iroha [configuration parameters များ](/my/guide/configure/client-configuration.md)
+- Iroha [ပြင်ဆင်သတ်မှတ်ချက် ပါရာမီတာများ](/my/guide/configure/client-configuration.md)
 - မှတ်ပုံတင်ထားသော ကွန်ရက် အဖော်များ
 - မှတ်ပုံတင် domain များ
 - မှတ်ပုံတင်ထားသော [trigger များ](/my/blockchain/triggers.md)
@@ -35,7 +35,7 @@ WSV သည် `World` အရာဝတ္ထုထက် ပိုကျယ်ပ
 - နောက်ဆုံးသတ်မှတ်ထားသော block cryptographic hashs နှင့် နောက်ဆုံးသတ်မှတ်ထားတဲ့ အမြင့်
 - Query တွေနဲ့ Protocol Result Record တွေမှာ အသုံးပြုတဲ့ transaction-to-block index တွေ
 - လက်ရှိနှင့် အရင်က သဘောတူညီချက်ဖြင့် အသုံးပြုသော ပရိုတိုကောလီးယား နောက်ဆုံးသတ်မှတ်မှု ထိပ်တန်းစနစ်
-- data-availability cryptographic commitment values, protocol result record cursors, pin intent and query projection markers တို့လို နောက်ဆုံးသတ်မှတ်ထားတဲ့ blocks များမှ ရယူထားသော in-memory index များ။
+- အတည်ပြုပြီး ဘလောက်များမှ တွက်ထုတ်ထားသော မှတ်ဉာဏ်တွင်း အညွှန်းများတွင် ဒေတာရရှိနိုင်မှု ချည်နှောင်တန်ဖိုးများ၊ ပြေစာနေရာညွှန်းများ၊ ဒေတာထိန်းသိမ်းရန် ရည်ရွယ်ချက်များနှင့် စာရင်းဒေတာတောင်းဆိုမှု ရလဒ်ပုံစံ အမှတ်အသားများ ပါဝင်သည်
 - Software execution environment configuration deterministic block execution အတွက် လိုအပ်တဲ့ point-in-time data views တွေကို၊ ဥပမာ cryptography, governance, software processing workflow, content, financial transaction settlement နဲ့ Nexus setting တွေကို
 
 မေးမြန်းချက်များတွင် ပုံမှန်အားဖြင့် ဤဖွဲ့စည်းမှုများကို ဖတ်ခြင်းသာ `StateView` ကို ရရှိသည်။ ကြည့်ရှုမှုက မေးမြန်းမှု အကောင်အထည်ဖော်ရန်အတွက် အချိန်ကာလအတွင်း အချက်အလက် အမြင်တစ်ခုဖြစ်သည်၊ ၎င်းသည် WSV ၏ တိုက်ရိုက်ပြောင်းလဲမှုကို မခွင့်ပြုပါ။
@@ -56,7 +56,7 @@ Replay သည် သိုလှောင်ထားသော ဘလော့�
 
 ## Kura သိုလှောင်ခြင်း {#kura-storage}
 
-Kura သည် Iroha ၏ တည်ငြိမ်သော Block Storage ဖြစ်သည်။ ၎င်းသည် လက်မှတ်ထိုးထားသော block များနှင့် ပြန်လည်ထူထောင်ရေး metadata များကို သိမ်းဆည်းသည်။ WSV ၏ ဒုတိယပြောင်းလဲနိုင်သော copy ကို မသိမ်းဆည်းပါ။
+_Kura_ သည် Iroha ၏ အမြဲတမ်းဘလောက် သိုလှောင်ရာဖြစ်သည်။ လက်မှတ်ထိုးထားသော ဘလောက်များနှင့် ပြန်လည်ရယူရေး မက်တာဒေတာကို သိမ်းဆည်းသည်။ ပြင်ဆင်နိုင်သော WSV မိတ္တူတစ်စောင်ကို ထပ်မံသိမ်းဆည်းခြင်း မရှိပါ။
 
 Kura သိုလှောင်ခြင်းသည် rooted at [`kura.store_dir`](/my/reference/peer-config/params.md#param-kura-store-dir). အဲဒီ root ထဲမှာ block data တွေကို execution lane (သို့) segment နဲ့ ခွဲခြားထားပါတယ်။ segment တစ်ခုအတွက် အဓိက file တွေက:
 

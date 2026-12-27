@@ -58,7 +58,7 @@ JavaScript формаһын `node taira-assets.mjs` менән үтәгеҙ. Й�
 
 ### 2. Урындағы хакимиәтте һәм тәғәйенләнешен әҙерләгеҙ {#_2-prepare-the-local-authority-and-destination}
 
-Generated config-тағы public key нигеҙендә local authority-ны сығарығыҙ һәм икенсе registered account-ты recipient итеп һайлағыҙ. Бер ниндәй private key сығарылмай.
+Булдырылған конфигурациялағы асыҡ асҡыс буйынса урындағы вәкәләтле иҫәпте билдәләгеҙ һәм алыусы итеп икенсе теркәлгән иҫәпте һайлағыҙ. Бер ниндәй шәхси асҡыс та күрһәтелмәй.
 
 ```bash
 LOCAL_ROOT='http://127.0.0.1:8080'
@@ -135,7 +135,7 @@ iroha --config "$LOCAL_CONFIG" \
 
 ::: warning Рөхсәт сиктәре
 
-Taira буйынса, faucet-тан алынған `taira.tx-metadata.json`-ды беркетегеҙ һәм һәр write өсөн `--fee-payer authority` ҡулланығыҙ. Registration һәм minting active validator-ҙың permissions-ын талап итә; transfer һәм burn source balance өҫтөндә authority талап итә. Faucet аша финансланған account автоматик рәүештә issuer булып китмәй.
+Taira буйынса, faucet-тан алынған `taira.tx-metadata.json`-ды беркетегеҙ һәм һәр write өсөн `--fee-payer authority` ҡулланығыҙ. Registration һәм minting әүҙем валидаторҙың рөхсәттәрен талап итә; transfer һәм burn source balance өҫтөндә authority талап итә. Faucet аша финансланған account автоматик рәүештә issuer булып китмәй.
 
 :::
 

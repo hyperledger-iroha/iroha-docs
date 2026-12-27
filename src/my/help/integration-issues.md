@@ -14,7 +14,7 @@ translation_engine: nllb-200-ct2
 
 ## ဖောက်သည်က ဆက်သွယ်လို့မရ {#client-cannot-connect}
 
-Client Config ကို Network Peer ရဲ့ Torii Address ကို ညွှန်ပြနေတာကို စစ်ဆေးပါ။
+အသုံးပြုသူဘက် ဆက်တင် ကို Network Peer ရဲ့ Torii Address ကို ညွှန်ပြနေတာကို စစ်ဆေးပါ။
 
 ```toml
 torii_url = "http://127.0.0.1:8080/"
@@ -44,7 +44,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 
 ငွေလွှဲမှု မအောင်မြင်ရခြင်း အများစုသည် အထောက်အထား သို့မဟုတ် ခွင့်ပြုချက် မကိုက်ညီခြင်းကြောင့် ဖြစ်သည်။
 
-- Client Configuration ထဲက Account Public Key က Signage အတွက် အသုံးပြုတဲ့ Private Key နဲ့ မညီပါဘူး။
+- Client Configuration ထဲက အကောင့်၏ အများသုံးသော့ က Signage အတွက် အသုံးပြုတဲ့ ကိုယ်ပိုင်သော့ နဲ့ မညီပါဘူး။
 - အကောင့်ကို blockchain genesis မှာ မှတ်ပုံတင်ထားတာမဟုတ်ဘူး၊ အရင်က ငွေပေးချေမှုတစ်ခုမှာလည်း မှတ်ပုံတင်ထားတာမဟုတ်ဘူး။
 - account မှာ software execution environment validator က တောင်းဆိုတဲ့ permission token (သို့) role မရှိပါဘူး။
 - Domain ID တစ်ခုမှာ `domain.dataspace` လို ဒေတာနေရာ အရည်အသွေးမရှိပါ။

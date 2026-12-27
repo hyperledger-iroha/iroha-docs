@@ -75,7 +75,7 @@ CLI default буйынса fee-ны quote итә, transaction-ды sign һәм s
 
 ::: warning Рөхсәт сиктәре
 
-Әүҙем validator һәр объектты кем үҙгәртә алыуын хәл итә. Икенсе account-тың metadata-һын яңыртыу өсөн ғәҙәттә `CanModifyAccountMetadata` талап ителә; domain-дар, asset definition-дар, NFTs һәм trigger-ҙар өсөн маҡсатҡа хас metadata рөхсәттәре бар. Taira кәрәкле authority-ҙы бирмәһә, шул уҡ account командаларын `./localnet/client.toml` менән эшләтегеҙ, барлыҡҡа килгән localnet authority-һының canonical I105 ID-һын ҡулланығыҙ һәм Taira fee metadata файлын төшөрөп ҡалдырығыҙ. Local fee payer-ҙы һәр саҡ асыҡтан-асыҡ һайлағыҙ.
+Әүҙем validator һәр объектты кем үҙгәртә алыуын хәл итә. Икенсе account-тың metadata-һын яңыртыу өсөн ғәҙәттә `CanModifyAccountMetadata` талап ителә; domain-дар, asset definition-дар, NFTs һәм trigger-ҙар өсөн маҡсатҡа хас metadata рөхсәттәре бар. Taira кәрәкле authority-ҙы бирмәһә, шул уҡ account командаларын `./localnet/client.toml` менән эшләтегеҙ, барлыҡҡа килгән localnet authority-һының canonical I105 ID-һын ҡулланығыҙ һәм Taira fee metadata файлын төшөрөп ҡалдырығыҙ. Урындағы комиссия түләүсене һәр саҡ асыҡтан-асыҡ һайлағыҙ.
 
 :::
 

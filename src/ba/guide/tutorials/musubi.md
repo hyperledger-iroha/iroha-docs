@@ -62,7 +62,7 @@ version = "^1.0.0"
 
 ## Конфигурация Taira SoraFS Ашырыу {#configure-taira-sorafs-fetching}
 
-Taira — был эш ағымы өсөн асыҡ testnet. Checked-in chain һәм хәҙерге pinned genesis-derived network identity булған Taira client configuration-ынан башлап, аҫтағы provider-specific authenticated fetch bindings-ты өҫтәгеҙ. Taira reset `NetworkId`-ны үҙгәртә ала; уны stable chain UUID-нан сығармағыҙ, signed deployment profile-дан яңыртығыҙ. Иҫәпкә ҡултамға ҡуйыу материалы һәм провайдер оператор асҡыстары хужа ғына уҡый алған runtime файлдарында һаҡланырға тейеш.
+Taira — был эш ағымы өсөн асыҡ testnet. Checked-in chain һәм беркетелгән ағымдағы генезистан сығарылған селтәр идентификаторы булған Taira клиент конфигурацияһынан башлап, аҫтағы provider-specific authenticated fetch bindings-ты өҫтәгеҙ. Taira reset `NetworkId`-ны үҙгәртә ала; уны stable chain UUID-нан сығармағыҙ, ҡул ҡуйылған урынлаштырыу профиленән яңыртығыҙ. Иҫәпкә ҡултамға ҡуйыу материалы һәм провайдер оператор асҡыстары хужа ғына уҡый алған runtime файлдарында һаҡланырға тейеш.
 
 ```toml
 torii_url = "https://taira.sora.org/"
@@ -150,7 +150,7 @@ cargo run --manifest-path ../../Cargo.toml -p musubi -- \
 
 `package` яҙа `target/package/<namespace>-<name>-<version>.car`. CAR каноник пакет манифест, семантик сығарыу манифест бәйләй, теүәл тикшереү бикләү, сығанаҡ ағасы, интерфейс. digest һәм SoraFS архив йөкләмәһе. Тәүге сығарылышта `pack`, `--car-out`, `--sorafs-manifest-out` йәки `--source-plan-out` бойороҡтары юҡ CLI.
 
-Баҫтырып сығарыу — ҡултамғалы һәм дауам иттерелә алған network workflow. Һайланған `client.toml` талап ителгән `[musubi.publication]` binding-тарын, account һәм Taira network configuration-ды үҙ эсенә алырға тейеш. Workspace-тың тап бер member-ын package итегеҙ:
+Баҫтырып сығарыу — ҡултамғалы һәм дауам иттерелә алған network workflow. Һайланған `client.toml` талап ителгән `[musubi.publication]` binding-тарын, account һәм Taira селтәренең конфигурацияһын үҙ эсенә алырға тейеш. Workspace-тың тап бер member-ын package итегеҙ:
 
 ```bash
 cargo run --manifest-path ../../Cargo.toml -p musubi -- \

@@ -8,7 +8,7 @@ translation_engine: nllb-200-ct2
 
 # စွမ်းဆောင်ရည်နှင့် မက်ထရစ်များ {#performance-and-metrics}
 
-Iroha စွမ်းဆောင်ရည်သည် အလုပ်အကိုင်၊ validator topology, network အခြေအနေများနှင့် သဘောတူညီချက် setting များအပေါ် မူတည်သည်။ ထို့ကြောင့် တစ်ခုတည်းသော TPS နံပါတ်သည် တည်ငြိမ်တဲ့ ဖွဲ့စည်းမှုရှိ benchmark run ကို ချိတ်ဆက်ထားလျှင်သာ အသုံးဝင်သည်။
+Iroha စွမ်းဆောင်ရည်သည် အလုပ်အကိုင်၊ အတည်ပြုသူများ ချိတ်ဆက်ပုံ, network အခြေအနေများနှင့် သဘောတူညီချက် setting များအပေါ် မူတည်သည်။ ထို့ကြောင့် တစ်ခုတည်းသော TPS နံပါတ်သည် တည်ငြိမ်တဲ့ ဖွဲ့စည်းမှုရှိ စွမ်းဆောင်ရည်နှိုင်းယှဉ်မှု ကို ချိတ်ဆက်ထားလျှင်သာ အသုံးဝင်သည်။
 
 အရည်အသွေး စီမံကိန်းအတွက် စွမ်းဆောင်ရည်ကို လုပ်ငန်းဆိုင်ရာ ဒေတာ ကွန်တိန်နာတစ်ခုအဖြစ် သတ်မှတ်ပေးပါ။
 
@@ -17,11 +17,11 @@ Iroha စွမ်းဆောင်ရည်သည် အလုပ်အကိ�
 - ငွေပေးချေမှု အတန်းများ ကန့်သတ်ထားခြင်း
 - သဘောတူညီချက်ဟာ အကြိမ်ကြိမ် မြင်ကွင်း ပြောင်းလဲမှု (သို့) ပြန်လည်ထူထောင်ရေးလမ်းကြောင်းတွေကို အားကိုးတာမဟုတ်ဘူး။
 
-ဤစာမျက်နှာကို အသုံးပြု၍ node count, network latency threshold နှင့် target TPS အတွက် deployment တစ်ခုသည် high, medium, or low performance state တွင်ရှိ၊မရှိ ခန့်မှန်းပါ။
+ဤစာမျက်နှာကို အသုံးပြု၍ node count, network latency threshold နှင့် target TPS အတွက် deployment တစ်ခုသည် high, medium, သို့မဟုတ် စွမ်းဆောင်ရည်နိမ့်သော အခြေအနေ တွင်ရှိ၊မရှိ ခန့်မှန်းပါ။
 
 ## ဘာကို တိုင်းတာရမလဲ {#what-to-measure}
 
-Public node point-in-time data view နဲ့ Prometheus scrape ကိုစပြီး operator-authenticated consensus state အတွက် CLI ကို အသုံးပြုပါ။ operator key ကို target node က ခွင့်ပြုထားရပြီး software execution environment မှာသာ load လုပ်ပေးရပါမယ်။
+Public node point-in-time data view နဲ့ Prometheus scrape ကိုစပြီး operator-authenticated consensus state အတွက် CLI ကို အသုံးပြုပါ။ စီမံသူသော့ ကို target node က ခွင့်ပြုထားရပြီး software execution environment မှာသာ load လုပ်ပေးရပါမယ်။
 
 ```bash
 export TORII=http://127.0.0.1:8180
@@ -44,7 +44,7 @@ iroha --config ./localnet/client.toml \
   --output-format json ops sumeragi params
 ```
 
-Public Taira သည် အမည်မသိ node snapshots များ၏ပုံစံကို သင်ယူရန် အသုံးဝင်သည်။ ၎င်း၏ operator diagnostics ကို Taira operator key မပါဘဲ ရည်ရွယ်ချက်ရှိ၍မရနိုင်ပါ။
+Public Taira သည် အမည်မသိ node snapshots များ၏ပုံစံကို သင်ယူရန် အသုံးဝင်သည်။ ၎င်း၏ operator diagnostics ကို Taira စီမံသူသော့ မပါဘဲ ရည်ရွယ်ချက်ရှိ၍မရနိုင်ပါ။
 
 ```bash
 TAIRA=https://taira.sora.org
@@ -78,7 +78,7 @@ telemetry_profile = "full"
 
 ## Node Count နှင့် Quorum {#node-count-and-quorum}
 
-ပိုများသော validator များသည် fault tolerance ကိုတိုးတက်စေသော်လည်း ညှိနှိုင်းခြင်း၊ လက်မှတ်ရေးထိုးခြင်းနှင့်ကွန်ရက်ထုတ်လုပ်မှု ကုန်ကျစရိတ်များကို မြှင့်တင်ပေးသည်။ ပထမထွက်ရှိ Sumeragi ပရိုတိုကောသည်လိုအပ်သည် -
+ပိုများသော validator များသည် ချို့ယွင်းမှု ခံနိုင်ရည် ကိုတိုးတက်စေသော်လည်း ညှိနှိုင်းခြင်း၊ လက်မှတ်ရေးထိုးခြင်းနှင့်ကွန်ရက်ထုတ်လုပ်မှု ကုန်ကျစရိတ်များကို မြှင့်တင်ပေးသည်။ ပထမထွက်ရှိ Sumeragi ပရိုတိုကောသည်လိုအပ်သည် -
 
 - အတိအကျ `n = 3f + 1` မဲပေးရေး ကော်မတီ
 - `4 <= n <= 31` ဆိုတော့ valid size တွေက 4, 7, 10, စသဖြင့်ပါ။
@@ -131,7 +131,7 @@ iroha --config ./localnet/client.toml \
 
 ### ကိုယ်စားလှယ်လောင်းနှင့် ဝင်ရောက်ခွင့် ကန့်သတ်ချက်များ {#candidate-and-ingress-bounds}
 
-Node-local Sumeragi နယ်နိမိတ်တွေက validator တစ်ခုက မှတ်တမ်းတင်နိုင်တဲ့ အလုပ်အကိုင်နဲ့ ပြန်လည်ထူထောင်မှု ဘယ်လောက်ကို သတ်မှတ်ပေးပါတယ်။
+ဆုံမှတ်တွင်း Sumeragi နယ်နိမိတ်တွေက validator တစ်ခုက မှတ်တမ်းတင်နိုင်တဲ့ အလုပ်အကိုင်နဲ့ ပြန်လည်ထူထောင်မှု ဘယ်လောက်ကို သတ်မှတ်ပေးပါတယ်။
 
 - `sumeragi.block.max_transactions`
 - `sumeragi.block.max_payload_bytes`
@@ -156,9 +156,9 @@ iroha --config ./localnet/client.toml \
 - jitter နဲ့ package ဆုံးရှုံးမှု
 - ဘလော့ကယ်များနှင့် လက်မှတ်ထိုးထားသော RS16 အပိုင်းများအတွက် bandwidth
 - ဒေသများအကြား မညီမျှသော ဆက်နွယ်မှုများ
-- NAT, network peer connectivity ကို နှောင့်နှေးစေတဲ့ firewall (သို့) relay ပြုမူမှု
+- NAT, network ဆုံမှတ် ချိတ်ဆက်နိုင်မှု ကို နှောင့်နှေးစေတဲ့ firewall (သို့) relay ပြုမူမှု
 
-စီမံကိန်းစည်းမျဉ်းတစ်ခုအဖြစ် validator round-trip များနှင့်အတူလုပ်ဆောင်မှုနှင့် disk persistence အချိန်ကိုဖုံးအုပ်နိုင်လောက်အောင် latency ဘတ်ဂျက်ကိုမြင့်မားစွာသတ်မှတ်ပါ။ p95 ကွန်ရက် RTT သည်ရည်ရွယ်သော p95 ပရိုတိုကောအပြီးသတ်ခြင်း latency နီးစပ်နေပါက ရည်မှန်းချက်သည် လက်တွေ့မကျပါ။
+စီမံကိန်းစည်းမျဉ်းတစ်ခုအဖြစ် အတည်ပြုသူ အသွားအပြန် များနှင့်အတူလုပ်ဆောင်မှုနှင့် disk persistence အချိန်ကိုဖုံးအုပ်နိုင်လောက်အောင် latency ဘတ်ဂျက်ကိုမြင့်မားစွာသတ်မှတ်ပါ။ p95 ကွန်ရက် RTT သည်ရည်ရွယ်သော p95 ပရိုတိုကောအပြီးသတ်ခြင်း latency နီးစပ်နေပါက ရည်မှန်းချက်သည် လက်တွေ့မကျပါ။
 
 ### အတန်းများနှင့် ဝင်ခွင့် ကန့်သတ်ချက်များ {#queues-and-admission-limits}
 
@@ -179,7 +179,7 @@ Admission နဲ့ queue setting တွေက network peer တစ်ခုရ�
 
 - စစ်ဆေးခြင်း၊ လက်မှတ်အတည်ပြုခြင်းနှင့် လုပ်ဆောင်ခြင်းအတွင်း CPU စွမ်းဆောင်ရည် အကန့်အသတ်သို့ ရောက်ရှိမှု
 - အတန်းများမှ မှတ်ဉာဏ်ဖိအား၊ အချိန်ကာလ အချက်အလက်အမြင်များနှင့် အသုံးဝင်ဝန်ဆောင်မှု ပြန်လည်ထူထောင်ရေး ဘူဖာများ
-- Block storage နဲ့ point-in-time data view တွေအတွက် disk write latency
+- ဘလောက်သိုလှောင်မှု နဲ့ point-in-time data view တွေအတွက် disk write latency
 - Network transmit/receive saturation ကို ပေးပို့ခြင်း
 - အလုပ်ဝန်ဆောင်မှုအတွက် အသုံးပြုတဲ့အခါ ရွေးချယ်စရာ Hardware အရှိန်မြှင့်ချက် setting များ
 
@@ -203,12 +203,12 @@ Admission နဲ့ queue setting တွေက network peer တစ်ခုရ�
 |အသုံးဝင် ဝန်ဆောင်မှုနှင့် DA ပြန်လည်ထူထောင်ခြင်း |`sumeragi_missing_block_requests`, `sumeragi_missing_block_oldest_ms`, `sumeragi_missing_block_fetch_total`, `sumeragi_da_gate_block_total`, `sumeragi_da_gate_satisfied_total` |အမြဲတမ်းတောင်းဆိုချက်တွေ၊ အသက်ကြီးလာတာ၊ (သို့) ထပ်ခါထပ်ခါ DA ဂိတ်တွေက ခန္ဓာကိုယ် (သို့) အစိတ်အပိုင်းဝယ်ယူမှု ပြဿနာကို ညွှန်ပြတယ်။|
 |သဘောတူညီချက် အပြီးသတ်ရေး ကော်မတီ |`sumeragi_commit_signatures_counted`, `sumeragi_commit_signatures_required` |လက်မှတ်တွေ ရေတွက်ခံရရင် လိုအပ်တဲ့ ကွမ်အိုရမ်ကို အမြန်ဆုံး ရောက်ရှိသင့်ပါတယ်။|
 
-`/v1/sumeragi/status` တွင်သာ မက်ထရစ်တစ်ခုရှိပါက Prometheus scrape နှင့်အတူတူ run artefacts များတွင် JSON point-in-time data view ကိုရိုက်ယူပါ။
+`/v1/sumeragi/status` တွင်သာ မက်ထရစ်တစ်ခုရှိပါက Prometheus scrape နှင့်အတူတူ လုပ်ဆောင်မှုရလဒ်ဖိုင်များ များတွင် JSON point-in-time data view ကိုရိုက်ယူပါ။
 
 ## ခန့်မှန်းချက် လုပ်ငန်းခွင် {#estimation-workflow}
 
 1. ဇာတ်လမ်းကို သတ်မှတ်ပါ။
-   - validator count နဲ့ observer count ကို
+   - အတည်ပြုသူ အရေအတွက် နဲ့ observer count ကို
    - သဘောတူညီချက် mode
    - ရည်မှန်းချက် TPS
    - p95 နှင့် p99 ပရိုတိုကောလ်များ အပြီးသတ်ခြင်း-နောက်ကျမှု ဘတ်ဂျက်များ
@@ -253,7 +253,7 @@ Admission နဲ့ queue setting တွေက network peer တစ်ခုရ�
 - လက်ခံရရှိ/ပယ်ချ TPS
 - p50/p95/p99 ပရိုတိုကောလ် အပြီးသတ်ခြင်း နှောင့်နှေးမှု
 - queue depth နဲ့ saturation တွေ
-- View changes, dropped messages, missing-block picks, and DA-gate counters
+- View changes, dropped messages, missing-block picks, နှင့် DA စစ်ဆေးမှု counters
 - CPU, မှတ်ဉာဏ်၊ disk နှင့် validator တစ်ခုစီအတွက် network အသုံးပြုမှု
 
 ဒီ အသေးစိတ်အချက်အလက်တွေမရှိရင် TPS ကိန်းဂဏန်းကို သရုပ်ဖော်ချက်တစ်ခုအဖြစ် ယူဆသင့်ပါတယ်။
@@ -263,4 +263,4 @@ Admission နဲ့ queue setting တွေက network peer တစ်ခုရ�
 - [Izanami နဲ့ ဆူညံနေတဲ့ စမ်းသပ်မှု](./chaos-testing.md)
 - [Torii API အဆုံးသတ်မှတ်ချက်များ](../../reference/torii-endpoints.md)
 - [Iroha 3 ကို CLI မှတစ်ဆင့် လည်ပတ်ပါ။](../../get-started/operate-iroha-via-cli.md)
-- [Network peer configuration ကို ရည်ညွှန်းချက်](../../reference/peer-config/params.md)
+- [Network ဆုံမှတ်ဖွဲ့စည်းပုံ ကို ရည်ညွှန်းချက်](../../reference/peer-config/params.md)

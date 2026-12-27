@@ -12,7 +12,7 @@ translation_engine: nllb-200-ct2
 
 ကနဦးဘလောက်သည် ကွင်းဆက်၏ အစအခြေအနေကို သတ်မှတ်သည်။ ပြင်ဆင်နိုင်သော မူရင်းဖိုင်မှာ JSON သတ်မှတ်ချက်ဖိုင် ဖြစ်ပြီး Iroha 3 စက်က လက်မှတ်ထိုးထားသော Norito ငွေလွှဲမှုဖိုင်ကို ဖတ်သုံးသည်။
 
-::: details Default blockchain genesis နည်းပညာထုတ်ပြန်ချက်
+::: details မူလဘလောက်အတွက် မူလဖိုင်စာရင်း
 
 <<< @/snippets/genesis.json
 
@@ -28,7 +28,7 @@ kagami localnet --peers 4 --out-dir ./localnet
 
 ဒီစာရင်းထဲမှာ ဖန်တီးထားတဲ့ `README.md` ဟာ ရွေးချယ်ထားတဲ့ profile အတွက် တိကျတဲ့ file တွေနဲ့ launch command တွေကို မှတ်တမ်းတင်ပါတယ်။
 
-## ကွန်ရက် peer Configuration {#peer-configuration}
+## ကွန်ရက် ဆုံမှတ်ဖွဲ့စည်းပုံ {#peer-configuration}
 
 `config.toml` ရဲ့ `[genesis]` အပိုင်းမှာ လက်မှတ်ထိုးထားတဲ့ blockchain genesis transaction ကို network peers က ထောက်ပြတယ်။
 
@@ -51,10 +51,10 @@ kagami genesis sign ./genesis.json \
   --out-file ./genesis.signed.nrt
 ```
 
-`GENESIS_PRIVATE_KEY_FILE` သည် ပိုင်ရှင်ထိန်းသိမ်းထားသော mode-`0600`၊ single-link ပုံမှန်ဖိုင်တစ်ခုဖြစ်ရမည်။ တစ်ခုတည်းသော protocol-standard private key multihash နှင့် နောက်ဆုံး newline ကိုပါ ၀ င်သည်။ Kagami က သင်္ကေတဆိုင်ရာ link များကိုငြင်းပယ်ပြီး command line တွင် raw blockchain genesis private key ကို ဘယ်တော့မှ လက်မခံပါ။
+`GENESIS_PRIVATE_KEY_FILE` သည် ပိုင်ရှင်ထိန်းသိမ်းထားသော mode-`0600`၊ single-link ပုံမှန်ဖိုင်တစ်ခုဖြစ်ရမည်။ တစ်ခုတည်းသော protocol-standard private သော့၏ မာလ်တီဟက်ရှ် နှင့် နောက်ဆုံး newline ကိုပါ ၀ င်သည်။ Kagami က သင်္ကေတဆိုင်ရာ link များကိုငြင်းပယ်ပြီး command line တွင် raw blockchain မူလဘလောက်၏ ကိုယ်ပိုင်သော့ ကို ဘယ်တော့မှ လက်မခံပါ။
 
-NPoS သို့မဟုတ် Nexus ပရိုဖိုင်များအတွက်၊ Topology နှင့် BLS Proof-of-Possession များကို Generated Profile တွင်လိုအပ်သည်။ Kagami `localnet`, `wizard` နှင့် Profile Generation Commands တို့တွင် ထိုအချက်အလက်များကို အလိုအလျောက် စီမံခန့်ခွဲနိုင်သည်။
+NPoS သို့မဟုတ် Nexus ပရိုဖိုင်များအတွက်၊ Topology နှင့် BLS Proof-of-Possession များကို ထုတ်လုပ်ထားသော ပုံစံ တွင်လိုအပ်သည်။ Kagami `localnet`, `wizard` နှင့် ပုံစံထုတ်လုပ်ရေး အမိန့်များ တို့တွင် ထိုအချက်အလက်များကို အလိုအလျောက် စီမံခန့်ခွဲနိုင်သည်။
 
 ## blockchain ကို ပြန်လည်စတင်ခြင်း {#recommitting-genesis}
 
-Network peer က blockchain ကို သိုလှောင်မှုအလွတ်ရှိမှသာ ပြီးဆုံးစေပါတယ်။ တစ်ခါသုံး localnet မှာ blockchain အသစ်ကို စမ်းသပ်ဖို့ network peers တွေကို ရပ်တန့်ပါ။ သူတို့ဖန်တီးထားတဲ့ State Directory ကိုဖယ်ရှားပြီး လက်မှတ်ထိုးထားတဲ့ blockchain genesis အသစ်ကနေစပါ။ validator တစ်ခုချင်းစီက တူညီတဲ့ ရွှေ့ပြောင်းမှုကို ညှိနှိုင်းမပေးရင် Running Network မှာ blockchain genesis ကို အစားမထိုးပါနဲ့။
+Network peer က blockchain ကို သိုလှောင်မှုအလွတ်ရှိမှသာ ပြီးဆုံးစေပါတယ်။ တစ်ခါသုံး localnet မှာ blockchain အသစ်ကို စမ်းသပ်ဖို့ network peers တွေကို ရပ်တန့်ပါ။ သူတို့ဖန်တီးထားတဲ့ အခြေအနေဖိုင်တွဲ ကိုဖယ်ရှားပြီး လက်မှတ်ထိုးထားတဲ့ blockchain genesis အသစ်ကနေစပါ။ validator တစ်ခုချင်းစီက တူညီတဲ့ ရွှေ့ပြောင်းမှုကို ညှိနှိုင်းမပေးရင် Running Network မှာ blockchain genesis ကို အစားမထိုးပါနဲ့။

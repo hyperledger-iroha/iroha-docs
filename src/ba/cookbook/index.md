@@ -10,7 +10,7 @@ translation_engine: nllb-200-ct2
 
 Taira testnet-тан башланған бәләкәй, тикшереп була торған recipes менән Iroha 3 өсөн ҡушымталар төҙөгөҙ һәм Minamoto mainnet-ты read-only тотоғоҙ. Һәр recipe уның public read, ғәҙәти funded-account write йәки permission-gated operation булыуын әйтә. Commands ғәмәлдәге I105 account IDs, explicit fee selection һәм Iroha commit [`0010c5a70039eac101a4846499ba9ceaf43eb65c`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c) тәртибен ҡуллана.
 
-Башта [Taira-ға тоташыу](./connect-to-taira.md) бүлегенән башлағыҙ. Ул command-line recipe-тар ҡабат ҡулланған client configuration һәм fee metadata-ны булдыра. Был документациянан fee asset ID-ны бер ҡасан да күсермәгеҙ: уны ағымдағы Taira faucet response-тан сығарығыҙ.
+Башта [Taira-ға тоташыу](./connect-to-taira.md) бүлегенән башлағыҙ. Ул command-line recipe-тар ҡабат ҡулланған клиент конфигурацияһын һәм комиссия метамәғлүмәттәрен булдыра. Был документациянан fee asset ID-ны бер ҡасан да күсермәгеҙ: уны ағымдағы Taira faucet response-тан сығарығыҙ.
 
 ## Ҡабул итеү кимәле {#access-levels}
 

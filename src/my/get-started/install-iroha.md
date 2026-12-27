@@ -18,7 +18,7 @@ translation_engine: nllb-200-ct2
 
 - [rustup](https://www.rust-lang.org/tools/install) ဆိုတော့ ပိတ်ထားတဲ့ `rust-toolchain.toml` toolchain (`1.93.1`) ကို အလိုအလျောက် တပ်ဆင်ထားတယ်။
 - `git`
-- Docker နှင့် Docker Compose တို့ကို ရွေးချယ်၍ ဒေသတွင်း multi-peer quickstart အတွက်။
+- Docker နှင့် Docker Compose တို့ကို ရွေးချယ်၍ ဒေသတွင်း ဆုံမှတ်စုံအတွက် အမြန်စတင်လမ်းညွှန် အတွက်။
 
 ## (၂) Workspace ကို clone လုပ်ပါ။ {#_2-clone-the-workspace}
 
@@ -59,16 +59,16 @@ kagami --help
 
 ပုံမှန်သုံးတဲ့ ဘိုင်နရီ လေးခုက-
 
-- `iroha3d` ပုံမှန်ကွန်ရက် peer daemon အတွက်
-- `iroha3d_taira` အတွက် Single Protocol Standard Taira validator launcher အတွက်
+- `iroha3d` ပုံမှန်ကွန်ရက် ဆုံမှတ် နောက်ခံပရိုဂရမ် အတွက်
+- `iroha3d_taira` အတွက် Single Protocol Standard Taira အတည်ပြုသူ စတင်ပရိုဂရမ် အတွက်
 - `iroha` အတွက် CLI ရယူခွင့် Torii လုပ်ငန်းရှင်များ API အဆုံးသတ်မှတ်ချက်များ
 - `kagami` ခလုတ်များအတွက်၊ ဘလော့ကချ်ဗီဇ နည်းပညာထုတ်ပြန်ချက်များအတွက်နှင့် localnet profile များအတွက်
 
 ## 5. Localnet နှင့် Docker Path ကို ရွေးချယ်ပါ။ {#_5-optional-localnet-and-docker-path}
 
-လက်ရှိ source-backed localnet flow ကို Kagami ကဖန်တီးထားသည်။ ၎င်းသည်ကွန်ရက် peer config များ၊ blockchain genesis artifacts များ၊ client config များ, helper script များနှင့် checked out code နှင့်အံတူသော optional Compose ဖိုင်ကိုရေးသားထားပါသည်။
+လက်ရှိ ရင်းမြစ်အခြေခံ ဒေသတွင်းကွန်ရက်ကို အခြေခံသည့် လုပ်ငန်းစဉ် ကို Kagami ကဖန်တီးထားသည်။ ၎င်းသည်ကွန်ရက် peer config များ၊ blockchain genesis artifacts များ၊ အသုံးပြုသူဘက် ဆက်တင် များ, helper script များနှင့် checked ထွက်ကုဒ် နှင့်အံတူသော optional Compose ဖိုင်ကိုရေးသားထားပါသည်။
 
-- `kagami localnet` for native local network peer scripts
-- `kagami docker`အတွက် Docker Compose ကို localnet directory မှထုတ်လုပ်ထားသည်
+- `kagami localnet` စက်တွင်း တိုက်ရိုက်အသုံးပြုရန် network ဆုံမှတ်စခရစ်များ
+- `kagami docker`အတွက် Docker Compose ကို ဒေသတွင်းကွန်ရက်ဖိုင်တွဲ မှထုတ်လုပ်ထားသည်
 
 [လွှတ်တင်ခြင်း Iroha 3](/my/get-started/launch-iroha.md) ကို ဆက်လုပ်ပါ။

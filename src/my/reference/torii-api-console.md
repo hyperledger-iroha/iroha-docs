@@ -34,7 +34,7 @@ jq '{title: .info.title, version: .info.version, paths: (.paths | length)}' \
   /tmp/taira-openapi.json
 ```
 
-ထို့နောက် `https://taira.sora.org/openapi.json` ကို console ထဲသို့ paste လုပ်ပြီး `GET /status`, `GET /v1/domains` သို့မဟုတ် `GET /v1/assets/definitions` ကဲ့သို့သော read-only route တစ်ခုကို စမ်းပါ။ သင့်ရဲ့ software စီမံခန့်ခွဲမှု ပတ်ဝန်းကျင်မှ လျှို့ဝှက်ချက်များကို ထည့်သွင်းတဲ့ SDK (သို့) CLI ဖောက်သည်အတွက် လက်မှတ်ထိုးထားသော ငွေကြေးလွှဲပြောင်းခြင်းနှင့် private key စီးဆင်းမှုကို သိမ်းဆည်းပါ။
+ထို့နောက် `https://taira.sora.org/openapi.json` ကို console ထဲသို့ paste လုပ်ပြီး `GET /status`, `GET /v1/domains` သို့မဟုတ် `GET /v1/assets/definitions` ကဲ့သို့သော ဖတ်ရန်သာ အသုံးပြုနိုင်သော လမ်းကြောင်း တစ်ခုကို စမ်းပါ။ သင့်ရဲ့ software စီမံခန့်ခွဲမှု ပတ်ဝန်းကျင်မှ လျှို့ဝှက်ချက်များကို ထည့်သွင်းတဲ့ SDK (သို့) CLI ဖောက်သည်အတွက် လက်မှတ်ထိုးထားသော ငွေကြေးလွှဲပြောင်းခြင်းနှင့် private key စီးဆင်းမှုကို သိမ်းဆည်းပါ။
 
 ## ထုတ်လုပ်သော ဖောက်သည်များ {#generated-clients}
 

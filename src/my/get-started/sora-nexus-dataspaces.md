@@ -35,7 +35,7 @@ Taira ကို ပေါင်းစပ်မှု စမ်းသပ်ချ
 1. client ကို Taira နဲ့ build လုပ်ပြီး public `universal` data space ကို သုံးပါ။
 2. cryptographic signer ကိုထည့်ပြီး Taira testnet ငွေကြေးထောက်ပံ့မှုဝန်ဆောင်မှုဖြင့် ရင်းနှီးမြှုပ်နှံပါ။
 3. Taira ကို ဆန့်ကျင်ပြီး သင့်ရဲ့ app logic ကို လေ့ကျင့်ပါ၊ ပျက်ကွက်မှုတွေဟာ ငြီးငွေ့စရာဖြစ်ပြီး လေ့လာလို့ရတဲ့ အထိပါ။
-4. သီးခြား Minamoto cryptographic signer ကိုဖန်တီးပါ၊ ဒါကို real XOR နဲ့ ရင်းနှီးမြှုပ်နှံပြီး သက်သေပြထားတဲ့ လုပ်ငန်းတွေပဲ mainnet သို့ပြောင်းပါ။
+4. သီးခြား Minamoto cryptographic signer ကိုဖန်တီးပါ၊ ဒါကို အမှန်တကယ် တန်ဖိုးရှိသော XOR နဲ့ ရင်းနှီးမြှုပ်နှံပြီး သက်သေပြထားတဲ့ လုပ်ငန်းတွေပဲ mainnet သို့ပြောင်းပါ။
 
 ## Cookbook ကို ဆက်သုံးပါ {#continue-with-the-cookbook}
 
@@ -115,7 +115,7 @@ curl -fsS https://taira.sora.org/v1/mcp \
   | jq '{protocolVersion, server: .serverInfo.name, tools: .capabilities.tools.count}'
 ```
 
-URL ကို agent software အကောင်အထည်ဖော်မှု ပတ်ဝန်းကျင်မှာ အသုံးပြုသူ-ဒေသခံ MCP ဆာဗာအဖြစ် သတ်မှတ်ပါ။ source control တွင် agent MCP config, API tokens, forwarded auth headers, `authority` သို့မဟုတ် `private_key` တန်ဖိုးများကို ဤ doc repo သို့မဟုတ် application repo ထဲသို့ မသိမ်းဆည်းပါနဲ့။
+URL ကို agent software အကောင်အထည်ဖော်မှု ပတ်ဝန်းကျင်မှာ အသုံးပြုသူ-ဒေသခံ MCP ဆာဗာအဖြစ် သတ်မှတ်ပါ။ source control တွင် အကူပရိုဂရမ်၏ MCP ဆက်တင်, API tokens, forwarded auth headers, `authority` သို့မဟုတ် `private_key` တန်ဖိုးများကို ဤ doc repo သို့မဟုတ် application repo ထဲသို့ မသိမ်းဆည်းပါနဲ့။
 
 Taira နဲ့ ကောင်းမွန်စွာ အလုပ်လုပ်တဲ့ Agent prompt စည်းမျဉ်းတွေ
 
@@ -133,8 +133,8 @@ Iroha ဖောက်သည်များ၊ ငွေပေးချေမှ�
 
 1. SDK ကုဒ်၊ CLI အမိန့်၊ (သို့) MCP ကိရိယာ အစီအစဉ်ကို စာရေးမပေးခင် သက်ဆိုင်ရာ Docs ကို စစ်ဆေးရန် Agent ကိုတောင်းဆိုပါ။
 2. အခြေအနေစစ်ဆေးခြင်း၊ အကောင့်ရှာဖွေခြင်း၊ အမည်ခွဲဖြင့် အကောင့်ဖော်ထုတ်ခြင်း သို့မဟုတ် လက်ကျန်ရှာဖွေခြင်းကဲ့သို့ အသေးဆုံး အသုံးပြုသူဘက် လုပ်ငန်းစဉ်ကို အေးဂျင့်အား ဦးစွာ ရေးခိုင်းပါ။
-3. Read-only ကနေသာ Transaction Building Code ကိုထည့်ပါ။ API တောင်းဆိုချက်များ ဆန့်ကျင် Taira.
-4. တိုက်ရိုက်ကွန်ရက် စမ်းသပ်မှုများကို `TAIRA_LIVE=1` နောက်မှာ ရွေးချယ်ထားပါ။ ဒီတော့ ပုံမှန် unit test run တစ်ခုဟာ testnet ရင်းနှီးမြှုပ်နှံမှုကို ဘယ်တော့မှ ကုန်ကျခြင်းမဟုတ်ဘူး၊ ကွန်ရက်ရရှိနိုင်မှုအပေါ် မူတည်တယ်။
+3. Read-only ကနေသာ Transaction ကုဒ်တည်ဆောက်ခြင်း ကိုထည့်ပါ။ API တောင်းဆိုချက်များ ဆန့်ကျင် Taira.
+4. တိုက်ရိုက်ကွန်ရက် စမ်းသပ်မှုများကို `TAIRA_LIVE=1` နောက်မှာ ရွေးချယ်ထားပါ။ ဒီတော့ ပုံမှန် ယူနစ်စမ်းသပ်မှု တစ်ခုဟာ testnet ရင်းနှီးမြှုပ်နှံမှုကို ဘယ်တော့မှ ကုန်ကျခြင်းမဟုတ်ဘူး၊ ကွန်ရက်ရရှိနိုင်မှုအပေါ် မူတည်တယ်။
 5. ငွေပေးချေမှုတစ်ခုခု မတင်မီက ကွန်ရက် root, chain, authorization principal account, instruction summary, fee asset နှင့် expected state change ကို အစီရင်ခံရန် agent ကို တောင်းဆိုပါ။
 6. CI (သို့) mainnet အလုပ်ဖြစ်စဉ်များသို့ မတင်မီ လျှို့ဝှက်ကိုင်တွယ်မှု၊ ပြန်လည်စမ်းသပ်မှုအပြုအမူ၊ idempotency နှင့် rejection ကိုင်တွယ်ခြင်းအတွက် ဖန်တီးထားတဲ့ ကုဒ်ကို Review လုပ်ပါ။
 
@@ -153,7 +153,7 @@ MCP တံတားသည် လက်မှတ်ရေးထိုးထား
 
 ရိုးရိုး Iroha ငွေပေးချေမှုအတွက် transaction data container ကို SDK (သို့) CLI ဆိုတဲ့ စာလုံးဖြင့် တည်ဆောက်ပြီး လက်မှတ်ရေးထိုးပါ ပြီးရင် agent ကို တစ်ခုတည်းသောစာလုံးကိုသာ ပေးပါ။ `body_base64` အဖြစ် ကုဒ်သွင်းထားသော ပရိုတိုကော်လစ် စံစံညွှန်း လက်မှတ်ထိုး ငွေလွှဲမှု ဘိုက်များ။ ကိုယ်စားလှယ်သည် အချက်အလက် ကွန်တိန်နာကို `iroha.transactions.submit_and_wait` ဖြင့်တင်ပြနိုင်ပြီး `iroha.transactions.submit` နှင့် `iroha.transactions.wait` ဖြင့် စစ်တမ်းတင်နိုင်သည်။
 
-Private keys တွေကို agent prompt ထဲမှာ မထည့်ပါနဲ့။ agent က transaction တစ်ခု တည်ဆောက်ဖို့လိုတယ်ဆိုရင် user ရဲ့ software execution ပတ်ဝန်းကျင်ထဲက လျှို့ဝှက်ချက်တွေကို load လုပ်တဲ့ local code ကို ညွှန်ပြပါ။ environment, keychain, hardware cryptographic signer, or ignored testnet config file. agent က key material ကို Markdown, test artifacts, logs, or finalises ထဲမှာ ဘယ်တော့မှ မရေးသင့်ပါဘူး။
+ကိုယ်ပိုင်သော့များ တွေကို agent prompt ထဲမှာ မထည့်ပါနဲ့။ agent က transaction တစ်ခု တည်ဆောက်ဖို့လိုတယ်ဆိုရင် user ရဲ့ software execution ပတ်ဝန်းကျင်ထဲက လျှို့ဝှက်ချက်တွေကို load လုပ်တဲ့ စက်တွင်းကုဒ် ကို ညွှန်ပြပါ။ environment, keychain, hardware cryptographic signer, သို့မဟုတ် လျစ်လျူရှုထားသော စမ်းသပ်ကွန်ရက်ဆက်တင်ဖိုင်. agent က သော့ဒေတာ ကို Markdown, test artifacts, logs, or finalises ထဲမှာ ဘယ်တော့မှ မရေးသင့်ပါဘူး။
 
 ငွေပေးချေမှု မတင်မီ ကိုယ်စားလှယ်ကို ငွေလွှဲမှု အစီအစဉ် အတိုထုတ်လုပ်ခိုင်းပါ။
 
@@ -193,7 +193,7 @@ state with read-only iroha.* tools and report the hash, status, and
 verification result.
 ```
 
-ကုသမှု Taira MCP အများပြည်သူ စမ်းသပ်ရေးကွန်ရက် ထိန်းချုပ်မှု မျက်နှာပြင်အဖြစ်။ Taira သော့များ၊ စမ်းသပ်ရေးကွန်ရက် XOR, testnet ငွေကြေးထောက်ပံ့မှု ဝန်ဆောင်မှု အကောင့်များနှင့် ကန်နာရီ cryptographic လက်မှတ်ရေးထိုးသူများသည် တစ်ကြိမ်သုံးနိုင်ပြီး သီးခြားထားရမည် Minamoto Key တွေနဲ့ Production Release Workflows တွေ။
+ကုသမှု Taira MCP အများပြည်သူ စမ်းသပ်ရေးကွန်ရက် ထိန်းချုပ်မှု မျက်နှာပြင်အဖြစ်။ Taira သော့များ၊ စမ်းသပ်ရေးကွန်ရက် XOR, testnet ငွေကြေးထောက်ပံ့မှု ဝန်ဆောင်မှု အကောင့်များနှင့် ကန်နာရီ cryptographic လက်မှတ်ရေးထိုးသူများသည် တစ်ကြိမ်သုံးနိုင်ပြီး သီးခြားထားရမည် Minamoto Key တွေနဲ့ တကယ်အသုံးပြုရန် ထုတ်ဝေမှု လုပ်ငန်းစဉ်များ တွေ။
 
 ## ယခုစမ်းသပ်နိုင်သော ကစားစရာများ {#toy-examples-you-can-try-now}
 
@@ -258,7 +258,7 @@ EOF
 
 Taira testnet ဘဏ္ဍာရေး ဝန်ဆောင်မှု တောင်းဆိုချက်ဖြစ်သင့်ပြီး Testnet XOR ကို အသုံးပြုပြီး Minamoto သို့ ဘယ်တော့မှ ညွှန်ပြမထားသင့်ပါ။
 
-## 3. Taira Client Config ကိုဖန်တီးပါ။ {#_3-create-a-taira-client-config}
+## 3. Taira အသုံးပြုသူဘက် ဆက်တင် ကိုဖန်တီးပါ။ {#_3-create-a-taira-client-config}
 
 လက်ရှိမှာ မရှိဘူးဆိုရင် Keypair ကို Generate လုပ်ပါ။
 
@@ -309,7 +309,7 @@ iroha --config ./taira.client.toml taira write-canary \
   --json
 ```
 
-ကန်နာရီက လက်မှတ်ထိုးထားတဲ့ ping ကိုတင်ပေးပြီး အတည်ပြုမှုကို စောင့်ဆိုင်းပြီး `--write-config` ပေးတဲ့အခါ ဆော့ဝဲ အကောင်အထည်ဖော်မှု ပတ်ဝန်းကျင် cryptographic signer config ကို ရေးပါတယ်။ Taira သည် အများပြည်သူစစ်ဆေးရေးကွန်ရက်တစ်ခုဖြစ်သည်၊ ထို့ကြောင့် စာရင်းဖြည့်တင်းမှုသည် testnet ငွေကြေးထောက်ပံ့မှု ဝန်ဆောင်မှု ကိုယ်တိုင်အလုပ်လုပ်နေသည့်အခါတောင် လက်မှတ်ထိုးထားသော ping ကို ကျရှုံးစေနိုင်သည်။ `taira doctor` ကပြည့်ဝတဲ့စာရင်းကိုသတင်းပေးပါက (သို့) ကင်နာရီက `PRTRY:NEXUS_FEE_ADMISSION_REJECTED` ကိုပြန်ပို့ပါက ဖောက်သည်ပုံပြင်အမှားအဖြစ် မယူဆခင် စောင့်ကြည့်ပြီး ထပ်မံစမ်းသပ်ပါ။
+ကန်နာရီက လက်မှတ်ထိုးထားတဲ့ ping ကိုတင်ပေးပြီး အတည်ပြုမှုကို စောင့်ဆိုင်းပြီး `--write-config` ပေးတဲ့အခါ ဆော့ဝဲ အကောင်အထည်ဖော်မှု ပတ်ဝန်းကျင် cryptographic လက်မှတ်ထိုးသူ ဆက်တင် ကို ရေးပါတယ်။ Taira သည် အများပြည်သူစစ်ဆေးရေးကွန်ရက်တစ်ခုဖြစ်သည်၊ ထို့ကြောင့် စာရင်းဖြည့်တင်းမှုသည် testnet ငွေကြေးထောက်ပံ့မှု ဝန်ဆောင်မှု ကိုယ်တိုင်အလုပ်လုပ်နေသည့်အခါတောင် လက်မှတ်ထိုးထားသော ping ကို ကျရှုံးစေနိုင်သည်။ `taira doctor` ကပြည့်ဝတဲ့စာရင်းကိုသတင်းပေးပါက (သို့) ကင်နာရီက `PRTRY:NEXUS_FEE_ADMISSION_REJECTED` ကိုပြန်ပို့ပါက ဖောက်သည်ပုံပြင်အမှားအဖြစ် မယူဆခင် စောင့်ကြည့်ပြီး ထပ်မံစမ်းသပ်ပါ။
 
 ထိန်းချုပ်မှုမရှိတဲ့ မီးခိုးစမ်းသပ်မှုတွေအတွက် ကန်နာရီကို နယ်နိမိတ်ထားတဲ့ ပြန်လည်စမ်းသပ်မှု loop ထဲမှာ ဝိုင်းထားပါ။
 
@@ -331,7 +331,7 @@ test "$ok" = true
 
 ## SORA Nexus Account ID ကို ဖန်တီးပါ။ {#generate-a-sora-nexus-account-id}
 
-A ကို SORA Nexus အကောင့် ID ဟာ တစ်ခုတည်းသော ပရိုတိုကုတ်စံနှုန်းပါ။ I105 Account public key နဲ့ target network prefix တွေကနေ ရယူထားတဲ့ Address ပါ။ `[account].domain` ဖောက်သည်မှာ တန်ဖိုး TOML. တူညီတဲ့ အများသုံး သော့က ကွဲပြားခြားနားတဲ့ ID တွေကို ကုဒ်ပေးတယ်။ Taira နှင့် Minamoto, ထုတ်ကုန်သုံးစွဲသူများအတွက် သီးခြား keypair တစ်ခုကို ဖန်တီးသင့်သည်။ Minamoto.
+A ကို SORA Nexus အကောင့် ID ဟာ တစ်ခုတည်းသော ပရိုတိုကုတ်စံနှုန်းပါ။ I105 အကောင့်၏ အများသုံးသော့ နဲ့ target network prefix တွေကနေ ရယူထားတဲ့ Address ပါ။ `[account].domain` ဖောက်သည်မှာ တန်ဖိုး TOML. တူညီတဲ့ အများသုံး သော့က ကွဲပြားခြားနားတဲ့ ID တွေကို ကုဒ်ပေးတယ်။ Taira နှင့် Minamoto, ထုတ်ကုန်သုံးစွဲသူများအတွက် သီးခြား keypair တစ်ခုကို ဖန်တီးသင့်သည်။ Minamoto.
 
 Account ကို Control လုပ်ပေးမယ့် Ed25519 Keypair ကို Generate (သို့) load လုပ်ပါ။
 
@@ -345,28 +345,28 @@ kagami keys --algorithm ed25519 --out-dir ./nexus-account-key
 iroha tools address convert --profile taira <ED25519_PUBLIC_KEY_HEX>
 ```
 
-Minamoto public key ကို mainnet prefix နဲ့ ပြောင်းပေးပါ။
+Minamoto အများသုံးသော့ ကို mainnet prefix နဲ့ ပြောင်းပေးပါ။
 
 ```bash
 iroha tools address convert --profile minamoto <ED25519_PUBLIC_KEY_HEX>
 ```
 
-ရလာတဲ့ Account ID ကို ဘယ်နေရာမှာမဆို အသုံးပြုပါ။ Nexus API ဒါမှမဟုတ် CLI command က single protocol-standard account ID ကို တောင်းဆိုတယ်။ ဥပမာ Taira testnet ငွေကြေးထောက်ပံ့မှု ဝန်ဆောင်မှု `account_id`, balance queries များ၊ stringent account fields များ (သို့) alias bindings များကို ပြုလုပ်ပါ။ private key ကို client configuration ထဲမှာ ထည့်ပြီး public network ကို select လုပ်ပါ။ `[account].profile = "taira"` ဒါမှမဟုတ် `[account].profile = "minamoto"`.
+ရလာတဲ့ Account ID ကို ဘယ်နေရာမှာမဆို အသုံးပြုပါ။ Nexus API ဒါမှမဟုတ် CLI command က single protocol-standard account ID ကို တောင်းဆိုတယ်။ ဥပမာ Taira testnet ငွေကြေးထောက်ပံ့မှု ဝန်ဆောင်မှု `account_id`, balance queries များ၊ stringent account fields များ (သို့) alias bindings များကို ပြုလုပ်ပါ။ ကိုယ်ပိုင်သော့ ကို client configuration ထဲမှာ ထည့်ပြီး public network ကို select လုပ်ပါ။ `[account].profile = "taira"` ဒါမှမဟုတ် `[account].profile = "minamoto"`.
 
-Taira တွင် testnet ငွေကြေးထောက်ပံ့မှု ဝန်ဆောင်မှုသည် testnet စာသားများအတွက်စာရင်းကိုဖန်တီးပြီး ငွေကြေးပေးနိုင်သည်။ Minamoto တွင် ခွင့်ပြုထားသော mainnet onboarding သို့မဟုတ် treasury flow ကိုအသုံးပြုပါ။
+Taira တွင် testnet ငွေကြေးထောက်ပံ့မှု ဝန်ဆောင်မှုသည် testnet စာသားများအတွက်စာရင်းကိုဖန်တီးပြီး ငွေကြေးပေးနိုင်သည်။ Minamoto တွင် ခွင့်ပြုထားသော mainnet onboarding သို့မဟုတ် ဘဏ္ဍာတိုက် လုပ်ငန်းစဉ် ကိုအသုံးပြုပါ။
 
-### Key Storage နှင့် Backup {#key-storage-and-backup}
+### သော့သိမ်းဆည်းမှု နှင့် Backup {#key-storage-and-backup}
 
 အကောင့် ID နှင့် အများသုံး သော့ကို မျှဝေနိုင်သည်။ လိုက်ဖက်သော ပုဂ္ဂလိက သော့၊ စကားဝှက်စကားစုများ၊ မျိုးစေ့များနှင့် ပြန်လည်ထူထောင်ရေး ပစ္စည်းများကို လျှို့ဝှက်ထားရန် လိုပါသည်။
 
 SORA Nexus စာရင်းများအတွက် ဤနည်းလမ်းများကို အသုံးပြုပါ-
 
-- Private keys များကို encrypted password manager, hardware-backed keystore သို့မဟုတ် dedicated signing service တွင် သိုလှောင်ပါ။ source control အတွက် protocol finalisation key တွေကို မထားပါနဲ့။ ဒါမှမဟုတ် production keys ကို shell သမိုင်း၊ logs, chat, tickets, or unencrypted backups ထဲမှာ မထားပါနဲ့
+- ကိုယ်ပိုင်သော့များ များကို encrypted password manager, hardware-backed keystore သို့မဟုတ် dedicated signing service တွင် သိုလှောင်ပါ။ source control အတွက် protocol finalisation key တွေကို မထားပါနဲ့။ ဒါမှမဟုတ် တကယ်အသုံးပြုသည့် သော့များ ကို shell သမိုင်း၊ logs, chat, tickets, သို့မဟုတ် စာမဝှက်ထားသော အရန်မိတ္တူများ ထဲမှာ မထားပါနဲ့
 - ဝဲလ် (သို့) ထုတ်ကုန် cryptographic လက်မှတ်ရေးထိုးသူတိုင်းအတွက် ထူးခြားတဲ့ entropy မြင့်သော စကားဝှက်စကားစုကို အသုံးပြုပါ။ စကားဝှက် စီမံခန့်ခွဲမှု သို့မဟုတ် ခွဲဝေထားတဲ့ ထိန်းသိမ်းမှု လုပ်ငန်းစဉ်တွင် စကားဝှက်များကို သိမ်းဆည်းပါ၊ ကုဒ်သွင်းထားသော ပုဂ္ဂလိက သော့နဲ့အတူတူမဟုတ်ဘဲ ဖိုင်တစ်ခုတည်းသို့မဟုတ် Backup ဘက်ဒယ်မှာပါ။
 - Taira နဲ့ Minamoto ခလုတ်တွေကို သီးခြားထားပါ။ Taira ခလုတ်ကို တစ်ကြိမ်သုံး စမ်းသပ်ရေးကွန်ရက် ပစ္စည်းအဖြစ်နဲ့ Minamoto ခလုတ်များကို ထုတ်လုပ်မှု ရင်းနှီးမြှုပ်နှံမှု ခွင့်ပြုချက် မူဝါဒအဖြစ် ဆက်ဆံပါ။
 - လျှို့ဝှက်လက်မှတ်ရေးထိုးသူကို ပြန်လည်ထူထောင်ရန်လိုအပ်သည့် ပုဂ္ဂလိက သော့၊ အများသုံး သော့၊ အကောင့် ID၊ အကောင့်ပရိုဖိုင်နှင့် အကောင့်ပြန်လည်ထူထောင်ခြင်း (သို့) ထိန်းသိမ်းမှု မှတ်စုများအား Backup လုပ်ပါ။ ကွန်ရက် အခြေအနေမရှိသော ပုဂ္ဂလိက် သော့ကို ပြန်လည်ထည့်သွင်းရာတွင် အလွယ်တကူ မတရားအသုံးပြုနိုင်သည်။
-- ထုတ်လုပ်ရေး cryptographic လက်မှတ်ရေးထိုးသူများအတွက် အနည်းဆုံး encrypted offline backup တစ်ခုနှင့် geographically ကွဲပြားသော Encrypted backup တစ်ခုကို ထိန်းသိမ်းပါ။ Backup ကို မှီခိုပြီး သေးငယ်တဲ့ read-only operation ဖြင့် ပြန်လည်ထူထောင်မှုကို စမ်းသပ်ပါ။
-- Private key၊ passphrase, backup media (သို့) signing host တွေကို ပွင့်လင်းမြင်သာစေနိုင်တယ်ဆိုရင် cryptographic signer ကို rotate သို့မဟုတ် အစားထိုးပါ။
+- ထုတ်လုပ်ရေး cryptographic လက်မှတ်ရေးထိုးသူများအတွက် အနည်းဆုံး encrypted offline backup တစ်ခုနှင့် geographically ကွဲပြားသော Encrypted backup တစ်ခုကို ထိန်းသိမ်းပါ။ Backup ကို မှီခိုပြီး သေးငယ်တဲ့ ဖတ်ရန်သာ လုပ်ဆောင်နိုင်မှု ဖြင့် ပြန်လည်ထူထောင်မှုကို စမ်းသပ်ပါ။
+- ကိုယ်ပိုင်သော့၊ passphrase, backup media (သို့) signing host တွေကို ပွင့်လင်းမြင်သာစေနိုင်တယ်ဆိုရင် cryptographic signer ကို rotate သို့မဟုတ် အစားထိုးပါ။
 
 အသေးစိတ်အချက်အလက်များအတွက် [Cryptographic Key ကို သိုလှောင်ခြင်း](/my/guide/security/storing-cryptographic-keys.md) နှင့် [စကားဝှက်လုံခြုံမှု](/my/guide/security/password-security.md) ကိုကြည့်ပါ။
 
@@ -553,7 +553,7 @@ with urllib.request.urlopen(request) as res:
 
 testnet ငွေကြေးထောက်ပံ့မှု ဝန်ဆောင်မှုသည် Taira testnet ရင်းနှီးမြှုပ်နှံမှုများအတွက်သာဖြစ်သည်။ testnet XOR၊ testnet ဘဏ္ဍာရေးဝန်ဆောင်မှု အကောင့်များ (သို့မဟုတ်) Taira ကန်နာရီ crypto signers များကို Minamoto စီးဆင်းမှုတွင် မသုံးပါ။
 
-## (၅) Minamoto Client Config ကို ဖန်တီးပါ။ {#_5-create-a-minamoto-client-config}
+## (၅) Minamoto အသုံးပြုသူဘက် ဆက်တင် ကို ဖန်တီးပါ။ {#_5-create-a-minamoto-client-config}
 
 Minamoto အတွက် သီးခြားသော့စုံကို အသုံးပြုပါ။ အဓိကကွန်ရက်အတွက် Taira သော့တွေကို ပြန်မသုံးပါနဲ့။
 
@@ -583,7 +583,7 @@ Minamoto အများသုံးသော့ကို ၎င်း၏ တစ
 iroha tools address convert --profile minamoto <ED25519_PUBLIC_KEY_HEX>
 ```
 
-Account ကို mainnet onboarding (သို့) governance flow ကနေ ထောက်ပံ့ပြီး ငွေကြေးထောက်ပံ့မပေးတဲ့အထိ read-side checks တွေကိုသာ လုပ်ပါ။
+Account ကို mainnet onboarding (သို့) အုပ်ချုပ်မှု လုပ်ငန်းစဉ် ကနေ ထောက်ပံ့ပြီး ငွေကြေးထောက်ပံ့မပေးတဲ့အထိ read-side checks တွေကိုသာ လုပ်ပါ။
 
 ```bash
 iroha --config ./minamoto.client.toml --output-format text ops sumeragi status
@@ -659,7 +659,7 @@ curl -fsS https://taira.sora.org/status \
 iroha --config ./operator.client.toml app nexus lane-report --summary
 ```
 
-အကောင်အထည်ဖော်ရေးလမ်းကြောင်း ID၊ ဒေတာနေရာ ID, validator set, fault tolerance, technical manifest, routing rules နဲ့ operational owner တို့ကို အတူတကွ ပြန်လည်သုံးသပ်မထားရင် alias အသစ်တစ်ခုကို မကြေညာပါနဲ့။ လိုအပ်တဲ့ ခွင့်ပြုချက်တွေနဲ့ သာမန် အသုံးပြုသူ အကောင့်တစ်ခုဟာ တည်ရှိနေတဲ့ ဒေတာဇုန်တစ်ခုအတွင်းမှာ ဒိုမင်တစ်နေရာနဲ့ SNS ငှားရမ်းနိုင်ပြီး alias planner ကိုသုံးပြီး လုံခြုံစွာ အများပြည်သူဒေတာဇုန်သစ်ကို ထည့်သွင်းလို့မရပါဘူး။
+အကောင်အထည်ဖော်ရေးလမ်းကြောင်း ID၊ ဒေတာနေရာ ID, အတည်ပြုသူအစု, ချို့ယွင်းမှု ခံနိုင်ရည်, technical manifest, routing rules နဲ့ operational owner တို့ကို အတူတကွ ပြန်လည်သုံးသပ်မထားရင် alias အသစ်တစ်ခုကို မကြေညာပါနဲ့။ လိုအပ်တဲ့ ခွင့်ပြုချက်တွေနဲ့ သာမန် အသုံးပြုသူ အကောင့်တစ်ခုဟာ တည်ရှိနေတဲ့ ဒေတာဇုန်တစ်ခုအတွင်းမှာ ဒိုမင်တစ်နေရာနဲ့ SNS ငှားရမ်းနိုင်ပြီး alias planner ကိုသုံးပြီး လုံခြုံစွာ အများပြည်သူဒေတာဇုန်သစ်ကို ထည့်သွင်းလို့မရပါဘူး။
 
 ပုဂ္ဂလိက (သို့) အဖွဲ့အစည်းဆိုင်ရာ ဒေတာဇုန်အတွက်၊ အောက်ပါအတိုင်း စာရင်းအပြောင်းအလဲတစ်ခု ပြင်ဆင်ပါ။
 
@@ -667,7 +667,7 @@ iroha --config ./operator.client.toml app nexus lane-report --summary
 - သက်ဆိုင်တဲ့ အကောင်အထည်ဖော်ရေးလမ်းကြောင်းဝင်မှု (သို့) လက်ရှိ အကောင်အ ထည်ဖော်ရေး လမ်းကြောင်းတာဝန်တစ်ခု
 - ဒေတာနေရာ `fault_tolerance`
 - လမ်းညွှန်ချက်များ (သို့) အဲဒီမှာ ဆင်းသက်သင့်တဲ့ အကောင့်အကွာအဝေးများအတွက် လမ်းကြောင်းစည်းမျဉ်းများ
-- Space Directory ၏ Technical Manifesto သို့မဟုတ် ဒေတာနေရာက UAID အရည်အသွေးများကို ဖေါ်ပြပါက ညီမျှသော ဖြန့်ချိမှု သက်သေခံချက်များ
+- နယ်ပယ်လမ်းညွှန် ၏ Technical Manifesto သို့မဟုတ် ဒေတာနေရာက UAID အရည်အသွေးများကို ဖေါ်ပြပါက ညီမျှသော ဖြန့်ချိမှု သက်သေခံချက်များ
 - Validator၊ Compliance, Financial Transaction Settlement နှင့် Monitoring Policy များအတွက် အုပ်ချုပ်မှု ခွင့်ပြုချက်
 
 စစ်ဆေးလို့ရတဲ့ config အပိုင်းအစက ဒီလိုပါ။
@@ -697,7 +697,7 @@ description = "Route payments domains to the payments dataspace"
 
 Operator လက်ခံမှုမှာ အောက်ပါဂိတ်တွေ ပါဝင်သင့်ပါတယ်။
 
-- `iroha3d --sora --config <config.toml> --trace-config` သည် ဖြေရှင်းသော node configuration ကို လွှဲပြောင်းပေးသည်
+- `iroha3d --sora --config <config.toml> --trace-config` သည် ဖြေရှင်းသော ဆုံမှတ် ဖွဲ့စည်းပုံ ကို လွှဲပြောင်းပေးသည်
 - ဖန်တီးထားသော (သို့) ပြန်လည်သုံးသပ်ထားသော Technical Manifesto ကို cryptographic hashes နှင့် လက်မှတ်များဖြင့် archived ပြုလုပ်ရမည်။
 - မီးခိုးစမ်းသပ်မှု Taira ကို Minamoto တိုးမြှင့်ခြင်းတစ်ခုခုမတိုင်မီ ဖြတ်သန်းပါ။
 - `/status` ပြင်ဆင်ပြီးနောက် စာရင်းမှာ စီစဉ်ထားတဲ့ အကောင်အထည်ဖော်ရေးလမ်းကြောင်းနဲ့ ဒေတာနေရာကို ပြသထားပါတယ်။

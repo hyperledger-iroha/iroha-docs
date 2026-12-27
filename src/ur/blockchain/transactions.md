@@ -105,7 +105,7 @@ curl -fsS --get https://taira.sora.org/v1/offline/readiness \
   | jq '{ready, blockers, artifact_set}'
 ```
 
-تیاری کی حالت wallet کو active bridge ABI 21 اور authenticated V4 artifact set سے باندھتی ہے۔ Lineage، top-up اور redemption requests، typed `application/x-norito` archives استعمال کرتی ہیں۔ Top-up اور redemption، operation resource کی طرف اشارہ کرنے والے `Location` header کے ساتھ `202 Accepted` لوٹاتے ہیں؛ embedded nonzero operation ID، idempotency key فراہم کرتا ہے۔
+تیاری کی حالت wallet کو active bridge ABI 21 اور authenticated V4 artifact set سے باندھتی ہے۔ Lineage، top-up اور redemption requests، typed `application/x-norito` archives استعمال کرتی ہیں۔ Top-up اور redemption، operation resource کی طرف اشارہ کرنے والے `Location` header کے ساتھ `202 Accepted` لوٹاتے ہیں؛ embedded nonzero operation ID، تکرار سے بچاؤ کی کلید فراہم کرتا ہے۔
 
 عام بہاؤ یہ ہے:
 

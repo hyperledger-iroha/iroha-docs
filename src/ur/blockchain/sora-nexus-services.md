@@ -16,7 +16,7 @@ SORA Nexus نے Iroha 3 کے ارد گرد ایپ سے متعلق سروس طی�
 |اجزاء |کردار |اہم سطحیں |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 |Soracloud |ایپلی کیشنز کی تعیناتی، میزبان خدمات، نجی ماڈل/رن ٹائم اسٹیٹ، اور سروس لائف سائیکل کنٹرول۔ |`/v1/soracloud/*` ، `/api/*`، `iroha soracloud service ...` |
-|Inrou |ان service revisions کے لیے Soracloud کا hosted HTTP runtime جنہیں live HTTP layer درکار ہو۔ |Soracloud runtime config، host capability adverts، replica runtime state |
+| Inrou | Soracloud میں ان خدمات کے نسخوں کے لیے HTTP کا میزبانی شدہ رن ٹائم جنہیں فعال HTTP پرت درکار ہو۔ | Soracloud کے رن ٹائم کی ترتیب، میزبان کی صلاحیتوں کے اعلانات اور نقل کے رن ٹائم کی حالت |
 |SoraNet |سرکٹس، ریلے ٹریفک، VPN، کنیکٹ سیشنز اور سٹریمنگ روٹس کے لئے رازداری اور ٹرانسپورٹ اوورلی۔ |`/v1/connect/*` ، `/v1/vpn/*`، SoraNet راستے کے میٹا ڈیٹا |
 |ڈیٹا کی دستیابی (DA) |Nexus لینوں، SoraFS دستاویزات اور ثبوت کے بہاؤ کی طرف سے حوالہ دیا جاتا ہے کہ پے لوڈ کے لئے دستیابی کا ثبوت، مصروفیت، اور پن ارادے پرت. |`/v1/da/*` ، `FindDaPinIntent*`، `[nexus.da]` |
 |SoraFS |مینیفیس، CAR پےلوڈز، پنڈ مواد، گیٹ وے کی وصولی، اور ثبوت کی بازیافت کے بہاؤ کے لئے مواد ایڈریس شدہ اسٹوریج ٹیب۔ |`/v1/sorafs/*` ، `/sorafs/*`، `FindSorafsProviderOwner` |
@@ -258,7 +258,7 @@ Soracloud اپنی میزبانی میں چلنے والی HTTP خدمات کے 
 
 ### مینی فیسٹ کا حصہ {#manifest-fragment}
 
-ذیل کی مثال دونوں مینی فیسٹس کی ساخت دکھاتی ہے۔ یہ صرف ایک حصہ ہے، مکمل deployment bundle نہیں۔
+ذیل کی مثال دونوں مینی فیسٹس کی ساخت دکھاتی ہے۔ یہ صرف ایک حصہ ہے، تعیناتی کا مکمل پیکیج نہیں۔
 
 ```jsonc
 // container_manifest.json
@@ -366,7 +366,7 @@ provision_window_segments = 4
 provision_queue_capacity = 256
 ```
 
-ایسے content routes کے لیے `access_kind = "read-only"` استعمال کریں جنہیں viewer authentication درکار نہیں۔ جب exit relay کو Torii یا کسی hosted service سے bridge کرنے سے پہلے tickets یا viewer identity نافذ کرنی ہو تو `authenticated` استعمال کریں۔
+ایسے content routes کے لیے `access_kind = "read-only"` استعمال کریں جنہیں viewer authentication درکار نہیں۔ جب exit relay کو Torii یا کسی hosted service سے bridge کرنے سے پہلے ٹکٹ یا دیکھنے والے کی شناخت کی تصدیق کرنی ہو تو `authenticated` استعمال کریں۔
 
 ### SoraNet-آگاہ SoraFS لانا {#soranet-aware-sorafs-fetch}
 
@@ -505,7 +505,7 @@ curl -fsS "$TORII_URL/openapi.json" \
 
 ## SoraFS {#sorafs}
 
-SoraFS غیر مرکزی، مواد کے پتے پر مبنی storage fabric ہے۔ یہ bytes کو deterministic chunks، CAR archives اور Norito manifests میں پیک کرتا ہے جو content roots، chunking profiles، pin policies اور گورننس attestations کو باہم باندھتے ہیں۔ storage providers گنجائش اور مواد کی دستیابی کا اعلان کرتے ہیں، جبکہ gateways مواد پیش کرنے سے پہلے manifests اور chunk commitments کی تصدیق کرتے ہیں۔
+SoraFS غیر مرکزی، مواد کے پتے پر مبنی ذخیرہ کرنے کا نظام ہے۔ یہ bytes کو deterministic chunks، CAR archives اور Norito manifests میں پیک کرتا ہے جو content roots، chunking profiles، pin policies اور گورننس attestations کو باہم باندھتے ہیں۔ ذخیرہ فراہم کرنے والے گنجائش اور مواد کی دستیابی کا اعلان کرتے ہیں، جبکہ gateways مواد پیش کرنے سے پہلے manifests اور chunk commitments کی تصدیق کرتے ہیں۔
 
 عام SoraFS استعمالات میں جامد ایپلی کیشنز کے اثاثے ، دستاویزات کا مجموعہ ، زون شامل ہیں بنڈل، ماڈل یا آرٹیفیکٹ ریفرنسز، اور گورننس ثبوت بنڈل. Iroha اعداد و شمار کے ماڈل کی نمائش SoraFS گیٹ وے واقعات اور ایک [`FindSorafsProviderOwner`](/ur/reference/queries.md#nexus-data-availability-and-packages) فراہم کنندہ کی ملکیت کے حل کے لئے استفسار۔
 
@@ -574,7 +574,7 @@ retention_grace_secs = 86400
 require_council_signatures = false
 ```
 
-اوپری سطح کی تین gateway قدریں وراثتی fail-closed defaults ہیں؛ اقتباس کی تمام دوسری قدریں Taira کے محفوظ profile میں صریح ہیں۔ آپریٹر کو discovery-admission placeholders کی جگہ دستخط شدہ deployment material رکھنا ہوگا۔ پیش کی جانے والی ہر درخواست کو مینی فیسٹ لفافہ رکھنا، provider admission پاس کرنا اور مشتہر صلاحیت استعمال کرنا ہوگی۔
+اوپری سطح کی تین gateway قدریں وراثتی fail-closed defaults ہیں؛ اقتباس کی تمام دوسری قدریں Taira کے محفوظ profile میں صریح ہیں۔ آپریٹر کو discovery-admission placeholders کی جگہ تعیناتی کا دستخط شدہ مواد رکھنا ہوگا۔ پیش کی جانے والی ہر درخواست کو مینی فیسٹ لفافہ رکھنا، provider admission پاس کرنا اور مشتہر صلاحیت استعمال کرنا ہوگی۔
 
 Taira کے validators میں شامل SoraFS اسٹوریج، مرمت اور garbage collection غیر فعال ہیں۔ ان کی مقررہ گنجائش validator کے disk-budget check کا حصہ رہتی ہے؛ اس کا مطلب یہ نہیں کہ validator اسٹوریج فراہم کنندہ ہے۔ ٹیسٹ سے پہلے موجودہ مقررہ gateway اور pin destinations پڑھنے کے لیے `GET /v1/sorafs/storage/peers?limit=4` استعمال کریں۔
 
@@ -688,7 +688,7 @@ cargo run -p sorafs_orchestrator --bin sorafs_cli -- \
 
 ## SoraDNS {#soradns}
 
-SoraDNS، SORA خدمات اور مواد کے لیے قطعی naming layer ہے۔ یہ نام معمول پر لاتا، resolver directory کی تازہ کاریاں Iroha میں ثبت کرتا اور دستخط شدہ zone یا resolver bundles کو SoraFS کے ذریعے تقسیم کرتا ہے۔ Resolvers اور gateways، discovery metadata پر اعتماد کرنے سے پہلے resolver attestation documents کی توثیق کرتے ہیں۔
+SoraDNS، SORA خدمات اور مواد کے لیے قطعی naming layer ہے۔ یہ نام معمول پر لاتا، نام حل کرنے والی خدمات کی ڈائریکٹری کی تازہ کاریاں Iroha میں ثبت کرتا اور دستخط شدہ zone یا resolver bundles کو SoraFS کے ذریعے تقسیم کرتا ہے۔ Resolvers اور gateways، discovery metadata پر اعتماد کرنے سے پہلے resolver attestation documents کی توثیق کرتے ہیں۔
 
 براؤزر رسائی کے لیے SoraDNS رجسٹرڈ FQDN سے gateway hosts اخذ کرتا ہے۔ رجسٹرڈ vanity host ایپ کا کینونیکل origin رہتا ہے، جبکہ نصب gateway profiles اسی origin کے لیے browser اور Torii fallback routes ظاہر کرتے ہیں۔
 
@@ -701,7 +701,7 @@ SoraDNS، SORA خدمات اور مواد کے لیے قطعی naming layer ہے
 |Torii fallback راستہ |`https://taira.sora.org/soradns/<fqdn>/<path>` |فعال alias کے لیے Torii debug اور fallback route |
 |کینونیکل ہیش گیٹ وے |`<base32(blake3(name))>.gw.sora.id` |قطعی gateway شناخت اور GAR توثیق |
 
-`/soradns/<alias>/...` fallback پسندیدہ عوامی URL نہیں۔ ٹولنگ، ایپ مینی فیسٹس اور frontend configuration کو خود vanity host ترجیح دینا چاہیے۔ اگر Taira پر alias فعال نہ ہو تو application routing شروع ہونے سے پہلے browser gateway یا fallback راستہ `404` واپس کر سکتا یا TLS ناکام ہو سکتا ہے۔
+`/soradns/<alias>/...` fallback پسندیدہ عوامی URL نہیں۔ ٹولنگ، ایپ مینی فیسٹس اور فرنٹ اینڈ کی ترتیب کو خود vanity host ترجیح دینا چاہیے۔ اگر Taira پر alias فعال نہ ہو تو application routing شروع ہونے سے پہلے browser gateway یا fallback راستہ `404` واپس کر سکتا یا TLS ناکام ہو سکتا ہے۔
 
 ### مشتق گیٹ وے میزبان {#derive-gateway-hosts}
 

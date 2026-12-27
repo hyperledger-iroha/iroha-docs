@@ -75,8 +75,8 @@ kagami keys --algorithm ed25519 --out-dir ./client-key
 2. ինչպես է մեկուսացվում տուժած ստորագրողը
 3. ինչպես է ստեղծվում նոր բանալին և տեղադրվում հաստատված պահառության ներքո
 4. հաշվի համար՝ ինչպես է արտոնված controller-ի փոխարինումը կամ social recovery-ն ստեղծում փոխարինող կանոնական `AccountId` և տեղափոխում կապված վիճակը
-5. հանգույցի համար՝ ինչպես է արտոնված on-chain consensus-key rotation-ը կամ disablement-ը համաձայնեցվում BLS PoP-ի, activation և overlap policy-ի, տեղային բանալու configuration-ի, `trusted_peers_pop`-ի և deployment topology-ի հետ
-6. ինչպես են կախյալ configuration-ները, application-ները և operator-ները ընդունում նոր `AccountId`, հանրային բանալին կամ peer identity-ն
+5. հանգույցի համար՝ ինչպես է արտոնված on-chain consensus-բանալու փոխարինում-ը կամ disablement-ը համաձայնեցվում BLS PoP-ի, activation և overlap policy-ի, տեղային բանալու configuration-ի, `trusted_peers_pop`-ի և տեղակայման կառուցվածք-ի հետ
+6. ինչպես են կախյալ configuration-ները, application-ները և operator-ները ընդունում նոր `AccountId`, հանրային բանալին կամ հանգույցի նույնականացում-ն
 7. ինչպես է հանվում հին բանալու լիազորությունը, իսկ դրա պատճենները արխիվացվում կամ ոչնչացվում
 8. ինչպես են դրանից հետո ստուգվում ցանցն ու կախյալ application-ները
 

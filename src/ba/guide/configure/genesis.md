@@ -57,4 +57,4 @@ NPoS өсөн йәки Nexus профилдәре, топологияны үҙ �
 
 ## Яңынан ғәмәлгә ашырыу Башланмыш {#recommitting-genesis}
 
-Peer genesis-ты storage буш булғанда ғына commit итә. Яңы genesis-ты disposable localnet-та һынау өсөн peers-ты туҡтатығыҙ, уларҙың generated state directory-һын алып ташлағыҙ һәм яңы signed genesis-тан башлағыҙ. Һәр validator бер үк migration-ды координациялаған осраҡта ғына эшләп торған network-та genesis-ты алмаштырығыҙ.
+Peer genesis-ты storage буш булғанда ғына commit итә. Яңы genesis-ты disposable localnet-та һынау өсөн peers-ты туҡтатығыҙ, улар өсөн булдырылған торош каталогын алып ташлағыҙ һәм яңы signed genesis-тан башлағыҙ. Һәр validator бер үк migration-ды координациялаған осраҡта ғына эшләп торған network-та genesis-ты алмаштырығыҙ.

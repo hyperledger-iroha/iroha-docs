@@ -12,7 +12,7 @@ Iroha နှင့် သက်ဆိုင်သော အဖွဲ့အစည
 
 - [Network peer များ](#peer)
 - [အရင်းအမြစ်များ](#asset)
-- [Byzantine fault-tolerance (BFT)](#byzantine-fault-tolerance-bft)
+- [ဘိုင်ဇန်တိုင်း ချို့ယွင်းမှု ခံနိုင်ရည် (BFT)](#byzantine-fault-tolerance-bft)
 - [Iroha ပါဝင်ပစ္စည်းများ](#iroha-components)
   - [Sumeragi (အင်ပါယာ)](#sumeragi-emperor)
   - [Torii (ဂိတ်)](#torii-gate)
@@ -92,7 +92,7 @@ Rust မော်ဂျူးများမှာ Iroha လုပ်ဆော�
 
 ### Torii (ဂိတ်) {#torii-gate}
 
-[Network peer များ](#peer) အတွက် ဝင်လာတဲ့ request handling logic ပါတဲ့ module ကို အသုံးပြုပြီး incoming instruction တွေနဲ့ HTTP queries တွေကို လက်ခံ၊ လက်ခံ၊ လမ်းညွှန်ပေးသလို run-time configuration update တွေကိုလည်း သုံးပါတယ်။
+[Network peer များ](#peer) အတွက် ဝင်လာတဲ့ request handling logic ပါတဲ့ module ကို အသုံးပြုပြီး incoming instruction တွေနဲ့ HTTP queries တွေကို လက်ခံ၊ လက်ခံ၊ လမ်းညွှန်ပေးသလို လုပ်ဆောင်ချိန်ဆိုင်ရာ ဖွဲ့စည်းပုံ update တွေကိုလည်း သုံးပါတယ်။
 
 ### Kura (သိုလှောင်ရုံ) {#kura-warehouse}
 
@@ -100,7 +100,7 @@ Kura သည် လက်မှတ်ရေးထိုးထားသော ဘ�
 
 ### Kagami(ဆရာမနှင့် နမူနာနှင့်/သို့မဟုတ် မှန်မှန်) {#kagami-teacher-and-exemplar-and-or-looking-glass}
 
-မကြာခဏသုံးတဲ့ အချက်အလက်များအတွက် Generator ကို ဖန်တီးနိုင်ပါသည်။ cryptographic key pairs များ၊ blockchain genesis blocks များ၊ စာရွက်စာတမ်းများ စသည်တို့ကို ထုတ်လုပ်နိုင်သည်။
+မကြာခဏသုံးတဲ့ အချက်အလက်များအတွက် Generator ကို ဖန်တီးနိုင်ပါသည်။ စာဝှက်စနစ်သော့အတွဲများ များ၊ blockchain genesis blocks များ၊ စာရွက်စာတမ်းများ စသည်တို့ကို ထုတ်လုပ်နိုင်သည်။
 
 ### Merkle သစ်ပင် (cryptographic hash tree) {#merkle-tree-hash-tree}
 
@@ -116,9 +116,9 @@ event type ကို call လုပ်ခွင့်ပြုတဲ့ event ty
 
 ### ဗားရှင်းထုတ်ခြင်း {#versioning}
 
-တောင်းဆိုချက်တိုင်းသည် ၎င်းနှင့်ဆိုင်သော API ဗားရှင်းဖြင့် တံဆိပ်တပ်ထားသည်။ Iroha client / peer software ၏ မတူညီသော binary version များ၏ ပေါင်းစပ်မှုတစ်ခုသည် အချင်းချင်းလုပ်ဆောင်နိုင်စေပြီး ဒါက Iroha ကွန်ယက်တွင် ဆော့ဝဲ အဆင့်မြှင့်တင်မှုကိုခွင့်ပြုသည်။
+တောင်းဆိုချက်တိုင်းသည် ၎င်းနှင့်ဆိုင်သော API ဗားရှင်းဖြင့် တံဆိပ်တပ်ထားသည်။ Iroha client / ဆုံမှတ်ဆော့ဖ်ဝဲ ၏ မတူညီသော binary version များ၏ ပေါင်းစပ်မှုတစ်ခုသည် အချင်းချင်းလုပ်ဆောင်နိုင်စေပြီး ဒါက Iroha ကွန်ယက်တွင် ဆော့ဝဲ အဆင့်မြှင့်တင်မှုကိုခွင့်ပြုသည်။
 
-### Hijiri (network peer reputation system) ဆိုသည်မှာ {#hijiri-peer-reputation-system}
+### Hijiri (network ဆုံမှတ်ဂုဏ်သတင်းစနစ်) ဆိုသည်မှာ {#hijiri-peer-reputation-system}
 
 Iroha ရဲ့ ဂုဏ်သိက္ခာစနစ်။ ဒါက ကောင်းမွန်တဲ့ မှတ်တမ်းရှိတဲ့ [ကွန်ရက် အဖော်များ](#peer) နဲ့ ဆက်သွယ်မှုကို ဦးစားပေးခွင့်ပြုပြီး မကောင်းဆိုးဝါးတဲ့ [ကွန်ရက် အဖော်များ](#peer) ကြောင့် ဖြစ်စေနိုင်တဲ့ အန္တရာယ်ကို လျော့ကျစေပါတယ်။
 
@@ -136,7 +136,7 @@ Iroha ကိုထောက်ပံ့ထားသော စမတ်ကွန�
 
 ### Core Iroha ညွှန်ကြားမှုလုပ်ငန်းများ {#core-iroha-special-instructions}
 
-[အထူးညွှန်ကြားချက်များ](#iroha-special-instructions-isi) ကို Iroha deployment တစ်ခုချင်းစီနှင့်အတူ ပေးပို့ထားသည်မှာ [ဒေသအလိုက် သီးသန့်](#domain-specific-iroha-special-instructions) နှင့် [အသုံးဝင်မှု ညွှန်ကြားချက်](#utility-iroha-special-instructions) တို့အပါအဝင်ဖြစ်သည်။
+[အထူးညွှန်ကြားချက်များ](#iroha-special-instructions-isi) ကို Iroha ဖြန့်ချိမှု တစ်ခုချင်းစီနှင့်အတူ ပေးပို့ထားသည်မှာ [ဒေသအလိုက် သီးသန့်](#domain-specific-iroha-special-instructions) နှင့် [အသုံးဝင်မှု ညွှန်ကြားချက်](#utility-iroha-special-instructions) တို့အပါအဝင်ဖြစ်သည်။
 
 ### နယ်ပယ်သတ်မှတ်ချက်များ Iroha ညွှန်ကြားမှုလုပ်ငန်းများ {#domain-specific-iroha-special-instructions}
 
@@ -144,7 +144,7 @@ Iroha ကိုထောက်ပံ့ထားသော စမတ်ကွန�
 
 ### Custom Iroha အထူးညွှန်ကြားချက် {#custom-iroha-special-instruction}
 
-[Iroha မော်ဂျူးများ](#iroha-modules) တွင် ပေးပို့ထားသော ညွှန်ကြားချက်များ၊ ဖောက်သည်များ သို့မဟုတ် တတိယဘက်များမှ ပေးပို့ထားသည်။ ဤအချက်များကို [အဓိက ညွှန်ကြားချက်များ](#core-iroha-special-instructions) ကို အသုံးပြု၍သာ တည်ဆောက်နိုင်ပါသည်။ Iroha အရင်းအမြစ်ကုဒ်ကို ချိတ်ဆက်ခြင်း၊ ပြင်ဆင်ခြင်းတို့ မပြုသင့်ပါ။ Iroha deployment တစ်ခုမှာ [ကွန်ရက် အဖော်များ](#peer) က သဘောတူညီမှုမရှိတဲ့ ညွှန်ကြားချက် လုပ်ဆောင်ချက်တွေကို အမှားတွေအဖြစ် ဆက်ဆံကြတော့မည်ဖြစ်လို့ modified instance ကို run လုပ်နေတဲ့ [ကွန်ရက် အဖော်များ](#peer) ဟာ သူတို့ access ကို revoked ဖြစ်စေမှာပါ။
+[Iroha မော်ဂျူးများ](#iroha-modules) တွင် ပေးပို့ထားသော ညွှန်ကြားချက်များ၊ ဖောက်သည်များ သို့မဟုတ် တတိယဘက်များမှ ပေးပို့ထားသည်။ ဤအချက်များကို [အဓိက ညွှန်ကြားချက်များ](#core-iroha-special-instructions) ကို အသုံးပြု၍သာ တည်ဆောက်နိုင်ပါသည်။ Iroha အရင်းအမြစ်ကုဒ်ကို ချိတ်ဆက်ခြင်း၊ ပြင်ဆင်ခြင်းတို့ မပြုသင့်ပါ။ Iroha ဖြန့်ချိမှု တစ်ခုမှာ [ကွန်ရက် အဖော်များ](#peer) က သဘောတူညီမှုမရှိတဲ့ ညွှန်ကြားချက် လုပ်ဆောင်ချက်တွေကို အမှားတွေအဖြစ် ဆက်ဆံကြတော့မည်ဖြစ်လို့ modified instance ကို run လုပ်နေတဲ့ [ကွန်ရက် အဖော်များ](#peer) ဟာ သူတို့ access ကို revoked ဖြစ်စေမှာပါ။
 
 ## Iroha စာရင်းဒေတာ တောင်းဆိုချက် {#iroha-query}
 
@@ -160,4 +160,4 @@ World State View ကို မပြောင်းလဲဘဲ ဖတ်ဖိ�
 
 ## ခေါင်းဆောင် {#leader}
 
-တစ်ကြိမ်မှာ Iroha Network မှာ network peer တွေကို ကျပန်းရွေးချယ်ပြီး အထူးအခွင့်အရေးပေးတယ်။ Next block ကို ဖွဲ့စည်းခြင်းရဲ့ အခွင့်အရေးကို ပြန်လည်သိမ်းဆည်းနိုင်ပါတယ် [Byzantine fault tolerance ကို](#byzantine-fault-tolerance-bft) မှတဆင့် [မြင်ကွင်း ပြောင်းလဲခြင်း](#view-change).
+တစ်ကြိမ်မှာ Iroha Network မှာ network peer တွေကို ကျပန်းရွေးချယ်ပြီး အထူးအခွင့်အရေးပေးတယ်။ Next block ကို ဖွဲ့စည်းခြင်းရဲ့ အခွင့်အရေးကို ပြန်လည်သိမ်းဆည်းနိုင်ပါတယ် [ဘိုင်ဇန်တိုင်း ချို့ယွင်းမှု ခံနိုင်ရည် ကို](#byzantine-fault-tolerance-bft) မှတဆင့် [မြင်ကွင်း ပြောင်းလဲခြင်း](#view-change).

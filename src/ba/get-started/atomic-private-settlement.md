@@ -37,7 +37,7 @@ translation_engine: nllb-200-ct2
 2. мотлаҡ Sumeragi DA/RBC һәр бейеклек өсөн булдырылған
 3. һәр мәғлүмәт киңлегендә идара ителгән конфиденциаль иҫәп-хисап пулы һәм башланғыс root
 4. актив V1 шәхси банкнотаһы һәм айырым иҫәп-хисап иҫбатлау профиле
-5. кәм тигәндә бер идара ителгән урындағы `PrivateSettlementAuditPolicyV1`; ул айырым auditor signing һәм hybrid-encryption key-ҙарын, key epoch-ты, height validity-ны һәм approval threshold-ты үҙ эсенә алырға тейеш
+5. кәм тигәндә бер идара ителгән урындағы `PrivateSettlementAuditPolicyV1`; ул айырым auditor signing һәм hybrid-encryption key-ҙарын, асҡыс дәүерен, height validity-ны һәм approval threshold-ты үҙ эсенә алырға тейеш
 6. конфигурацияланған һаҡланыу осоро өсөн шәхси ярҙәмсе яҙманы һаҡлауға яраҡлы
 7. һуңғы public carrier transaction-ҙы ебәрә алған нейтраль sponsor иҫәбе
 
@@ -79,7 +79,7 @@ permitted_policy_versions = [1]
 
 `max_carrier_bytes` тулы каноник спонсор ҡултамғаһы менән төҙөлгән транзакцияны сикләй, тик сертификатланған пакетты ғына түгел. иҫәпкә теркәлгән инструкция рамкаһын, транзакция авторитетын һәм метамәғлүмәттәрен, түләү ниәтен һәм ҡултамғаны индерә. Ғәҙәттән тыш селтәрҙәге транзакция лимиттары әле лә бойондороҡһоҙ өҫкө сик булараҡ ҡулланыла.
 
-Governed capability әүҙем булмаһа, уның state һәм activation heights күрһәтелгән notice period-ты үтәмәһә, compiled proof profile V1-гә тап килмәһә йәки on-chain pool һәм audit records актуаль булмаһа, activation fail closed эшләй. Configuration flag-ты ғына ҡабыҙыу етмәй.
+Governed capability әүҙем булмаһа, уның state һәм activation heights күрһәтелгән notice period-ты үтәмәһә, компиляцияланған иҫбатлау профиле V1-гә тап килмәһә йәки on-chain pool һәм audit records актуаль булмаһа, activation fail closed эшләй. Көйләү флагын ғына ҡабыҙыу етмәй.
 
 ## Тейешләү эш ағымдары {#settlement-workflow}
 
@@ -102,7 +102,7 @@ Rust клиенты был ағымды, шул иҫәптән `certify_and_uplo
 
 Хосусилыҡ менән идара итеүгә рөхсәт ителгән `RotatePrivateSettlementPoolPolicyV1` инструкцияһын ҡулланығыҙ. Ул ғәмәлдәге идара итеүҙең теүәл дигестын атамаларға, бер үк маршрутты, тупланманы һәм активтарҙы бәйләү йөкләмәһен һаҡларға, идара итеүҙе яңыртыуҙы бер тапҡыр арттырырға, яңы төп эпоханы һәм сәйәсәт / идара итеүҙең төрлө дигестәрен ҡулланырға тейеш, һәм әйләнеште үҙ эсенә алған блокта әүҙемләштерә. Баҡса сиге, тамырҙар, юҡҡа сығарыусылар, сығанаҡтар, ҡабаттан уйнау йыйылмалары һәм тамамланған квитанциялар һаҡлана.
 
-Public pool projection тулы superseded policy-revision lineage-ты һаҡлай. Rotation алдынан finalized булған receipt restart-тан һуң да valid булып ҡала, һәм шул уҡ receipt-ты replay итеү idempotent булып ҡала. Был lineage unfinished work-ты рөхсәт итмәй: activation boundary аша үткән һәр old-policy bundle global state үҙгәргәнгә тиклем fail closed эшләй. Stored capsules-ты асыу өсөн кәрәк булған һәр иҫке decryption key-ҙы һаҡлағыҙ, йәки уны юҡ итер алдынан governed һәм tested capsule rewrap-ты тамамлағыҙ.
+Public pool projection тулы superseded policy-revision lineage-ты һаҡлай. Rotation алдынан finalized булған receipt restart-тан һуң да valid булып ҡала, һәм шул уҡ receipt-ты replay итеү idempotent булып ҡала. Был lineage unfinished work-ты рөхсәт итмәй: activation boundary аша үткән һәр old-policy bundle global state үҙгәргәнгә тиклем fail closed эшләй. Stored capsules-ты асыу өсөн кәрәк булған һәр иҫке шифрҙы асыу асҡысын һаҡлағыҙ, йәки уны юҡ итер алдынан governed һәм tested capsule rewrap-ты тамамлағыҙ.
 
 ## Torii маршрут ғаиләһе {#torii-route-family}
 

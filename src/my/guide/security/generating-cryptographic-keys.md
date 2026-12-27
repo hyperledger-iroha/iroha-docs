@@ -10,7 +10,7 @@ translation_engine: nllb-200-ct2
 
 [`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
-`kagami keys` ကိုသုံးပြီး Iroha 3 အတွက် client, network peer နှင့် validator key material များကို ဖန်တီးပါ။
+`kagami keys` ကိုသုံးပြီး Iroha 3 အတွက် client, network peer နှင့် အတည်ပြုသူ သော့ဒေတာ များကို ဖန်တီးပါ။
 
 ## အခြေခံ အသုံးပြုမှု {#basic-usage}
 
@@ -20,7 +20,7 @@ Iroha အရင်းအမြစ်ကုဒ်အတွက် အလုပ်�
 kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-မူရင်း directory ရှိပြီးသား ဖြစ်ရပါမယ်။ ရည်မှန်းချက်ဟာ အသစ် (သို့) လက်ရှိအသုံးပြုသူပိုင်ဆိုင်နေပြီဖြစ်ရပါမယ်။ `0700`, သင်္ကေတဆိုင်ရာ သံယောဇဉ်တွေ ကင်းလွတ်ပြီး အလွတ်ပါ။ `kagami` စာရေးသည် `public.key` နှင့် `private.key` mode နဲ့ `0600` key material တွေကို မနှိပ်ဘူး။ `--pop`, ဒါကလည်း ရေးထားတယ်။ `pop.hex`.
+မူရင်း directory ရှိပြီးသား ဖြစ်ရပါမယ်။ ရည်မှန်းချက်ဟာ အသစ် (သို့) လက်ရှိအသုံးပြုသူပိုင်ဆိုင်နေပြီဖြစ်ရပါမယ်။ `0700`, သင်္ကေတဆိုင်ရာ သံယောဇဉ်တွေ ကင်းလွတ်ပြီး အလွတ်ပါ။ `kagami` စာရေးသည် `public.key` နှင့် `private.key` mode နဲ့ `0600` သော့ဒေတာ တွေကို မနှိပ်ဘူး။ `--pop`, ဒါကလည်း ရေးထားတယ်။ `pop.hex`.
 
 `--out-dir` သည် Kagami က ဤပိုင်ရှင်များသာရှိသော ဖိုင်စနစ်စည်းမျဉ်းများကို အကောင်အထည်ဖော်နိုင်ခြင်းမရှိသည့် ပလက်ဖောင်းများတွင်ပိတ်ရန် ပျက်ကွက်သည်. hardware (သို့) မတင်ပို့နိုင်သော ထုတ်လုပ်ရေး cryptographic signer ကို တင်သွင်းပြီး ခွင့်ပြုထားတဲ့ custody boundary ထဲကို တင်သွင်းပြီး deployment လုပ်နည်းအတိုင်း export ကို ဖယ်ရှားပါ။
 
@@ -30,7 +30,7 @@ kagami keys --algorithm ed25519 --out-dir ./client-key
 
 - `ed25519` ဖောက်သည်အကောင့်များနှင့် streaming အမည်များအတွက်။
 - `secp256k1` ဖောက်သည်စာရင်းအတွက် secp256k1 ကိုယ်ပိုင်လက္ခဏာလိုအပ်ပါက။
-- `bls_normal` node (သို့) network peer consensus identity တစ်ခုစီအတွက်။
+- `bls_normal` node (သို့) network ဆုံမှတ်၏ သဘောတူညီမှုဆိုင်ရာ အမှတ်အသား တစ်ခုစီအတွက်။
 
 သင့်ရဲ့ build က ထောက်ပံ့တဲ့ အယ်လ်ဂိုရစ်သမ်တွေကို တိကျစွာ စစ်ဆေးပါ
 
@@ -52,24 +52,24 @@ kagami keys --algorithm ed25519 \
 
 ## BLS သဘောတူညီချက်သော့များနှင့် ပိုင်ဆိုင်မှု အထောက်အထားများ {#bls-consensus-keys-and-proofs-of-possession}
 
-Iroha 3 node နှင့် network peer consensus identity များကို အသုံးပြုခြင်း BLS- ပုံမှန် ခလုတ်များ။ BLS- ပုံမှန် သော့နဲ့ ပိုင်ဆိုင်မှု အထောက်အထား (PoP) နှင့်:
+Iroha 3 node နှင့် network ဆုံမှတ်များ၏ သဘောတူညီမှု identity များကို အသုံးပြုခြင်း BLS- ပုံမှန် ခလုတ်များ။ BLS- ပုံမှန် သော့နဲ့ ပိုင်ဆိုင်မှု အထောက်အထား (PoP) နှင့်:
 
 ```bash
 kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
-`--pop` သည် `bls_normal` နှင့်သာ သက်ဝင်သည်။ ၎င်းသည် ထိန်းသိမ်းမှုညွှန်ကြားချက်သို့ `pop.hex` ကိုထည့်သွင်းသည်။ လက်မှတ်ရေးထိုးထားသော blockchain မျိုးဆက်သည် မဲပေးသူတိုင်းအတွက်သင့်လျော်သည့် PoP ကိုလိုအပ်သည်။ Network peer configuration မှာ non-empty `trusted_peers_pop` map က validator subset ကို ရွေးချယ်တယ်။ အဲဒီ non-emptive map ထဲက လွတ်သွားတဲ့ trusted network peers တွေဟာ Observer တွေပါ။ မြေပုံက အလွတ်ရှိပါက BLS ပုံမှန် ယုံကြည်မှုရှိတဲ့ ကွန်ရက် တူညီသူအားလုံးသည် bootstrap ကိုယ်စားလှယ်စုထဲ ဝင်ကြပြီး မဲပေးသူ PoPs ကို လက်မှတ်ထိုးထားတဲ့ blockchain genesis ကနေ ဆက်လက်ဖြည့်ဆည်းပေးတယ်။
+`--pop` သည် `bls_normal` နှင့်သာ သက်ဝင်သည်။ ၎င်းသည် ထိန်းသိမ်းမှုညွှန်ကြားချက်သို့ `pop.hex` ကိုထည့်သွင်းသည်။ လက်မှတ်ရေးထိုးထားသော blockchain မျိုးဆက်သည် မဲပေးသူတိုင်းအတွက်သင့်လျော်သည့် PoP ကိုလိုအပ်သည်။ Network ဆုံမှတ်ဖွဲ့စည်းပုံ မှာ non-empty `trusted_peers_pop` map က အတည်ပြုသူအစုခွဲ ကို ရွေးချယ်တယ်။ အဲဒီ non-emptive map ထဲက လွတ်သွားတဲ့ trusted network peers တွေဟာ Observer တွေပါ။ မြေပုံက အလွတ်ရှိပါက BLS ပုံမှန် ယုံကြည်မှုရှိတဲ့ ကွန်ရက် တူညီသူအားလုံးသည် bootstrap ကိုယ်စားလှယ်စုထဲ ဝင်ကြပြီး မဲပေးသူ PoPs ကို လက်မှတ်ထိုးထားတဲ့ blockchain genesis ကနေ ဆက်လက်ဖြည့်ဆည်းပေးတယ်။
 
 ## ထိန်းသိမ်းမှု ထုတ်ကုန်များ {#custody-output}
 
-`kagami keys` လိုအပ်ချက် `--out-dir` Standard output ကို private key material ကို ဘယ်တော့မှ မရေးပါဘူး။ `public.key`, `private.key`, ရွေးချယ်စရာ `pop.hex` ဖိုင်တစ်ခုစီမှာ တစ်ခုတည်းသော ပရိုတိုကောစံညွှန်းတန်ဖိုးကိုပါ ၀ င်သည်။ နောက်မှာ newline တစ်ခုရှိတယ်၊ ဒါက ရှင်းလင်းတဲ့ file based automation ကို လွယ်ကူစေတယ်။
+`kagami keys` လိုအပ်ချက် `--out-dir` Standard output ကို ကိုယ်ပိုင်သော့ဒေတာ ကို ဘယ်တော့မှ မရေးပါဘူး။ `public.key`, `private.key`, ရွေးချယ်စရာ `pop.hex` ဖိုင်တစ်ခုစီမှာ တစ်ခုတည်းသော ပရိုတိုကောစံညွှန်းတန်ဖိုးကိုပါ ၀ င်သည်။ နောက်မှာ newline တစ်ခုရှိတယ်၊ ဒါက ရှင်းလင်းတဲ့ file based automation ကို လွယ်ကူစေတယ်။
 
 ```bash
 PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 ```
 
-Full generated Kagami အကူအညီအတွက်-
+ထုတ်လုပ်ထားသော Kagami အပြည့်အစုံ အကူအညီအတွက်-
 
 ```bash
 kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md

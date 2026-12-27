@@ -272,7 +272,7 @@ Torii جب ایپ کے سامنے API اور پل رن ٹائم کو فعال ک
 
 ہر فعال پل میں شریک کیٹلاگ ہوتا ہے۔ ہر شریک اندراج میں ایک منفرد حصہ دار ID ، ایک یا ایک سے زیادہ آپریٹر عوامی چابیاں ، ایک یا زیادہ مالی شناختی کارڈ ، اجازت یافتہ پروفائل سیٹ ، اور `originator` ، `counterparty` ، یا دونوں کردار ہوتے ہیں۔ آپریٹر کی چابیاں اور مالی شناخت کنندہ ایک سے زیادہ شرکاء سے تعلق نہیں رکھ سکتے ہیں۔ `audit_admin_keys` کو علیحدہ علیحدہ ترتیب دیں؛ ایک آڈٹ ایڈمن کی چابی بھی شرکاء کی تبدیلی کی چابی نہیں ہو سکتی۔
 
-تمام ISO routes کے لیے operator کا تازہ signature درکار ہے۔ ابتدائی `pacs.008`، `pacs.009`، `sese.023` یا `colr.012` submission میں authenticated operator کا تعلق اس participant سے ہونا چاہیے جس کی مالی identity application header `From` میں دی گئی ہے۔ `To` identity کو `counterparty` کردار والے configured participant تک resolve ہونا چاہیے، اور منتخب profile دونوں فریقوں کے لیے allowed ہو۔ پائیدار admission اصل originator، counterparty، admitting participant اور operator key، نیز اصل profile اور embedding policy ریکارڈ کرتا ہے۔
+تمام ISO routes کے لیے operator کا تازہ signature درکار ہے۔ ابتدائی `pacs.008`، `pacs.009`، `sese.023` یا `colr.012` submission میں authenticated operator کا تعلق اس participant سے ہونا چاہیے جس کی مالی identity application header `From` میں دی گئی ہے۔ `To` identity کو `counterparty` کردار والے configured participant تک resolve ہونا چاہیے، اور منتخب profile دونوں فریقوں کے لیے allowed ہو۔ پائیدار admission اصل originator، counterparty، admitting participant اور آپریٹر کی کلید، نیز اصل profile اور embedding policy ریکارڈ کرتا ہے۔
 
 لائف سائیکل کی اجازت بلانے والے کے منتخب کردہ اقدار سے نہیں بلکہ اس ناقابل تبدیل ریکارڈ سے حاصل کی جاتی ہے:
 
@@ -289,7 +289,7 @@ Torii جب ایپ کے سامنے API اور پل رن ٹائم کو فعال ک
 
 ری پلے ٹومب اسٹون داخلے کی سخت حد ہیں۔ Torii کسی ناقابلِ مطالعہ، حد سے بڑے، بدشکل، غلط نام والے، متصادم، یا صراحت سے غیر موافق ٹومب اسٹون پر آغاز روک دیتا ہے۔ یہ ایسے رِچ ریکارڈ پر بھی آغاز روک دیتا ہے جس کا اسکیما ورژن صراحت سے غیر موافق ہو، جس کا شریک، پروفائل یا دستخطی پالیسی موجودہ ترتیب میں نہ ہو، یا جس کا زندہ ٹومب اسٹون غائب یا غیر مماثل ہو۔
 
-دیگر rich-record نقصانات کو الگ طریقے سے سنبھالا جاتا ہے: ناقابلِ مطالعہ یا حد سے بڑی فائلیں، غلط JSON، موجودہ schema کے غلط records، non-canonical فائل نام اور متصادم replay identities لاگ کر کے چھوڑ دی جاتی ہیں۔ ناقابلِ مطالعہ یا غلط current-version audit index محفوظ records سے دوبارہ بنایا جاتا ہے؛ صرف واضح طور پر ناموافق audit-index version ہی startup روکتا ہے۔ startup logs کی نگرانی کریں اور یہ فرض کرنے کے بجائے کہ ہر خراب rich-record فائل node کو خدمت دینے سے روکتی ہے، دوبارہ بنائے گئے audit manifest کو reconcile کریں۔
+دیگر rich-record نقصانات کو الگ طریقے سے سنبھالا جاتا ہے: ناقابلِ مطالعہ یا حد سے بڑی فائلیں، غلط JSON، موجودہ schema کے غلط records، non-canonical فائل نام اور متصادم دوبارہ عمل درآمد کے شناخت کنندگان لاگ کر کے چھوڑ دی جاتی ہیں۔ ناقابلِ مطالعہ یا غلط current-version audit index محفوظ records سے دوبارہ بنایا جاتا ہے؛ صرف واضح طور پر ناموافق audit-index version ہی startup روکتا ہے۔ آغاز کے لاگز کی نگرانی کریں اور یہ فرض کرنے کے بجائے کہ ہر خراب rich-record فائل node کو خدمت دینے سے روکتی ہے، دوبارہ بنائے گئے audit manifest کو reconcile کریں۔
 
 ہر محفوظ شدہ امیر ریکارڈ شرکاء کی اصل کو غیر متغیر رکھتا ہے۔ ایک علیحدہ پائیدار دوبارہ ارسال سے بچاؤ کا ریکارڈ پیغام ID ، پے لوڈ ہیش ، کاروباری پیغام ID ، اور UETR کو مکمل تخفیف کے لئے برقرار رکھتا ہے TTL یہاں تک کہ امیر ریکارڈ کی تفصیلات کاٹنے کے بعد بھی۔
 

@@ -14,7 +14,7 @@ translation_engine: nllb-200-ct2
 
 ## Swift Package Manager ကို {#swift-package-manager}
 
-စစ်ဆေးထားတဲ့ အလုပ်ခွင်တစ်ခုနဲ့ ဆောက်လုပ်တဲ့အခါ ဒေသတွင်း `IrohaSwift/` package directory မှာ SwiftPM ကို ညွှန်ပြပါ။ `Package.swift` ကသုံးတဲ့ package ID ဟာ `IrohaSwift` ပါ။
+စစ်ဆေးထားတဲ့ အလုပ်ခွင်တစ်ခုနဲ့ ဆောက်လုပ်တဲ့အခါ ဒေသတွင်း `IrohaSwift/` ပက်ကေ့ချ်ဖိုင်တွဲ မှာ SwiftPM ကို ညွှန်ပြပါ။ `Package.swift` ကသုံးတဲ့ package ID ဟာ `IrohaSwift` ပါ။
 
 ```swift
 dependencies: [
@@ -83,7 +83,7 @@ if #available(iOS 15.0, macOS 12.0, *) {
 }
 ```
 
-အလားတူပဲ သုံးပါ။ `URLSession` စစ်ဆေးပါ `https://taira.sora.org/v1/assets/definitions?limit=5` သင်ဟာ တည်ဆောက်နေတုန်းမှာ UI အပြုအမူကို ထပ်ပြီး စမ်းကြည့်ပါ။ `IrohaSDK` အကူအညီပေးသူတွေကို လုံခြုံတဲ့ သိုလှောင်မှုကနေ ပရိုဂရမ်က cryptographic signer material ကို ထည့်သွင်းပြီးနောက်မှပဲ ငွေကြေးထောက်ပံ့မှုကို ပေးပို့ပါ။ Taira.
+အလားတူပဲ သုံးပါ။ `URLSession` စစ်ဆေးပါ `https://taira.sora.org/v1/assets/definitions?limit=5` သင်ဟာ တည်ဆောက်နေတုန်းမှာ UI အပြုအမူကို ထပ်ပြီး စမ်းကြည့်ပါ။ `IrohaSDK` အကူအညီပေးသူတွေကို လုံခြုံတဲ့ သိုလှောင်မှုကနေ ပရိုဂရမ်က cryptographic လက်မှတ်ထိုးရန် ဒေတာ ကို ထည့်သွင်းပြီးနောက်မှပဲ ငွေကြေးထောက်ပံ့မှုကို ပေးပို့ပါ။ Taira.
 
 `IrohaSDK` အကူအညီများကို အသုံးပြု၍ ငွေပေးချေမှုတစ်ခု တည်ဆောက်ပြီး တင်သွင်းပါ။ ၎င်းတို့သည် မူလ bridge-backed transaction encoder ကိုခေါ်ယူသည်။
 
@@ -161,7 +161,7 @@ Swift အရင်းအမြစ်မှာ လက်ရှိတွင်:
 - Ed25519, secp256k1, ML-DSA, BLS, GOST နှင့် SM2 လက်မှတ်ထိုးတဲ့ မျက်နှာပြင်များ၊ လိုအပ်ပါက ပင်ကိုယ်တံတားအထောက်အပံ့ဖြင့်
 - စျေးကွက်အတွက် native escrow instruction payload builders နှင့် အမည်မသိ escrow များ
 - WebSocket ကို ချိတ်ဆက်ပါ Frame, Crypto, Session, queue, replay နှင့် diagnostics အကူများ
-- Kagemusha အသင့်ရှိမှု၊ ထိပ်သွင်းပြီး ပြန်လည်ဖြည့်ဆည်းခြင်း၊ လုပ်ဆောင်မှုအခြေအနေ၊ မှတ်ချက်၊ ကွန်ရက် peer bundle, protocol ရလဒ်မှတ်တမ်းနှင့် QR stream ပုံစံများ။
+- Kagemusha အသင့်ရှိမှု၊ ထိပ်သွင်းပြီး ပြန်လည်ဖြည့်ဆည်းခြင်း၊ လုပ်ဆောင်မှုအခြေအနေ၊ မှတ်ချက်၊ ကွန်ရက် ဆုံမှတ်ဖိုင်အစု, protocol ရလဒ်မှတ်တမ်းနှင့် QR stream ပုံစံများ။
 - SoraFS, ဒေတာရရှိမှုနှင့် သက်သေခံချိတ်ဆက်ခြင်း အကူအညီများ
 
 ## API ဥပမာများ {#api-examples}

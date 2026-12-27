@@ -17,4 +17,4 @@ curl -fsS -H 'Accept: application/json' "$TORII_URL/v1/schema" \
   > iroha-data-model-schema.json
 ```
 
-Check-in လုပ်ထားတဲ့ စာရွက်စာတမ်း snippet ကနေ ၎င်းရဲ့ provenance status ကို စောင့်ဆိုင်းနေစဉ်မှာ bindings တွေကို မဖန်တီးပါနဲ့။ Live node တုံ့ပြန်မှုက အဲဒီ node ရဲ့ compiled data model အတွက် အာဏာရှိပြီး သင့်ရဲ့ integration သုံးတဲ့ node build အနားမှာ ပိတ်ထားပါ။
+Check-in လုပ်ထားတဲ့ စာရွက်စာတမ်း snippet ကနေ ၎င်းရဲ့ provenance status ကို စောင့်ဆိုင်းနေစဉ်မှာ bindings တွေကို မဖန်တီးပါနဲ့။ Live node တုံ့ပြန်မှုက အဲဒီ node ရဲ့ compiled data model အတွက် အာဏာရှိပြီး သင့်ရဲ့ integration သုံးတဲ့ ဆုံမှတ် တည်ဆောက်မှု အနားမှာ ပိတ်ထားပါ။

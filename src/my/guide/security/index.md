@@ -44,4 +44,4 @@ VPN ကို ပုဂ္ဂလိက (သို့) ပူးပေါင်�
 
   - [Cryptographic Key ကို သိုလှောင်ခြင်း](./storing-cryptographic-keys.md)
 
-တပ်ဆင်မှုအတွက် သင့်တော်တဲ့ layered controls တွေကို အသုံးပြုပြီး cryptographic keys ကို သိမ်းဆည်းပါ။
+တပ်ဆင်မှုအတွက် သင့်တော်တဲ့ layered controls တွေကို အသုံးပြုပြီး စာဝှက်စနစ်သော့များ ကို သိမ်းဆည်းပါ။

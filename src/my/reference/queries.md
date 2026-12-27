@@ -21,7 +21,7 @@ SDK typeed builders (သို့) CLI ကို လက်နဲ့ query data c
 | --- | --- |
 |`FindAbiVersion` |အကောင်အထည်ဖော်သူ ABI ကို ပြန်ပို့ပါ။ |
 |`FindExecutorDataModel` |အကောင်အထည်ဖော်သူ ဒေတာပုံစံ သရုပ်ဖော်ချက်ကို ပြန်ပို့ပါ။ |
-|`FindParameters` |ချိတ်ဆက်ထားတဲ့ executor configuration parameters တွေကို ပြန်ပေးပါ။ |
+|`FindParameters` |ချိတ်ဆက်ထားတဲ့ လုပ်ဆောင်သူ၏ ဖွဲ့စည်းပုံပါရာမီတာများ တွေကို ပြန်ပေးပါ။ |
 
 ## အကောင့်များနှင့် ခွင့်ပြုချက်များ {#accounts-and-permissions}
 

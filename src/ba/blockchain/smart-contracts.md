@@ -18,7 +18,7 @@ Iroha операциялар үтәү `Executable` файҙалы йөкләмә
 
 Kotodama булып тора Iroha юғары кимәлдәге аҡыллы килешеү теле. `.ko` сығанаҡ файл туплай өсөн детерминистик IVM байткод, конвенциональ рәүештә һаҡлана `.to` ҡулланыу өсөн артефакт. Kotodama маҡсаттар IVM тик. ул маҡсатлы түгел RISC-V йәки WebAssembly.
 
-Беренсе релиз тик ABI version 1-ҙе хуплай. Syscall һәм pointer-ABI сәйәсәте — admission һәм execution мотлаҡ үтәгән бер шартһыҙ V1 contract; альтернатив runtime mode юҡ.
+Беренсе релиз тик ABI version 1-ҙе хуплай. Syscall һәм pointer-ABI сәйәсәте — admission һәм execution мотлаҡ үтәгән бер шартһыҙ V1 contract; бүтән эш режимы юҡ.
 
 ## Аҡыллы килешеүҙәр ҡасан ҡулланырға? {#when-to-use-smart-contracts}
 
@@ -56,15 +56,15 @@ Kotodama булып тора Iroha юғары кимәлдәге аҡыллы к
 
 Тормош циклы хужаһы - йә бер иҫәп, йә Парламент. Иҫәпкә эйә булыу үҙгәрештәрендә айырым тәҡдим һәм ҡабул итеү ҡулланыла; тәҡдимде ҡабул итеү парламент делегацияһын таҙарта. Бухгалтер иҫәбенең хужаһы Парламентҡа контрактты әүҙемләштереүгә йәки һүндереүгә рөхсәт итә ала, шул саҡта был делегацияны кире ҡаға, әммә делегация бер ҡасан да парламентҡа власты күсерергә рөхсәт итмәй. Парламентҡа ҡараған үҙгәрештәр һәм парламент ҡабул итеүҙәре идаралыҡ һөҙөмтәләре менән раҫлана.
 
-Raw `ActivateContractInstance` һәм `DeactivateContractInstance` күрһәтмәләре тик ағымдағы account owner өсөн генә асыҡ. Улар record-тың теүәл `expected_revision` ҡиммәтен йөрөтөргә тейеш; иҫкергән йәки нуль revision fail-closed рәүештә кире ҡағыла. Raw activation lifecycle record булдыра алмай һәм `active_code_hash`-ты үҙгәртер алдынан теркәлгән artifact, manifest һәм ABI-ҙы тикшерә. Deactivation active code hash-ты таҙарта, әммә ownership һәм provenance-ты һаҡлай. Һәр уңышлы lifecycle transition revision-ды бергә арттыра һәм тулы post-state-ты сығара.
+Raw `ActivateContractInstance` һәм `DeactivateContractInstance` күрһәтмәләре тик ағымдағы account owner өсөн генә асыҡ. Улар record-тың теүәл `expected_revision` ҡиммәтен йөрөтөргә тейеш; иҫкергән йәки нуль revision fail-closed рәүештә кире ҡағыла. Raw activation lifecycle record булдыра алмай һәм `active_code_hash`-ты үҙгәртер алдынан теркәлгән artifact, manifest һәм ABI-ҙы тикшерә. Һүндереү әүҙем кодтың хешын таҙарта, әммә ownership һәм provenance-ты һаҡлай. Һәр уңышлы lifecycle transition revision-ды бергә арттыра һәм тулы post-state-ты сығара.
 
 Активация шулай уҡ бер манифест-декларированный жизненный цикл крюкаһы сәхнәләштерә ала. `EntryPointKind::Hajimari` инеү пункты (`hajimari`/`始まり`) этаптары `Hajimari`. Кәрәкле адресты кодҡа ҡабатлау, уның манифесында `EntryPointKind::Kaizen` инеү пункты (`kaizen`/`改善`) этаптары `Kaizen`. Ҡатмарлы үҙгәрештәр шунда уҡ, әммә килешеү әҙер түгел: һәр `Kotoage` һәм `View` шул тиклем саҡырыу кире ҡағыла, тик теүәл этапланған крючок уңышлы була.
 
-Staged hook-ты шул уҡ contract address һәм яңы code hash менән `Executable::ContractCall` аша invoke итегеҙ; manifest иғлан иткән exact `hajimari` йәки `kaizen` entrypoint һәм arguments ҡулланығыҙ. Runtime address-and-selector-scoped `CanInvokeContractEntrypoint` permission-ды үҙе бирә; callers был permission-ды булдырырға ла, grant итергә лә тейеш түгел. Pending marker runtime булдырған deterministic `transition_id` һәм яңы `code_hash`-ты үҙ эсенә ала; `Kaizen` marker шулай уҡ `previous_code_hash`-ты һаҡлай. Clients `transition_id`-ны иҫәпләмәй ҙә, submit итмәй ҙә. Уңышлы hook marker-ҙы atomic рәүештә consume итә, ә уңышһыҙ hook уны һуңыраҡ retry өсөн pending килеш ҡалдыра.
+Staged hook-ты шул уҡ contract address һәм кодтың яңы хешы менән `Executable::ContractCall` аша invoke итегеҙ; manifest иғлан иткән exact `hajimari` йәки `kaizen` entrypoint һәм arguments ҡулланығыҙ. Runtime address-and-selector-scoped `CanInvokeContractEntrypoint` permission-ды үҙе бирә; callers был permission-ды булдырырға ла, grant итергә лә тейеш түгел. Pending marker runtime булдырған deterministic `transition_id` һәм яңы `code_hash`-ты үҙ эсенә ала; `Kaizen` marker шулай уҡ `previous_code_hash`-ты һаҡлай. Clients `transition_id`-ны иҫәпләмәй ҙә, submit итмәй ҙә. Уңышлы hook marker-ҙы atomic рәүештә consume итә, ә уңышһыҙ hook уны һуңыраҡ retry өсөн pending килеш ҡалдыра.
 
-Emergency кимәлендәге Parliament тәҡдиме ағымдағы revision, code hash һәм нуль булмаған incident digest-ты бәйләгәндә күп тигәндә 3 600 block дауамына hold индерә ала. Call-дар hold индерелгән height-тан expiry height-ҡа тиклем, expiry height-ты индермәйенсә, блоклана. Expiry execution-ды тергеҙә, әммә hold-ты юймай. Certified `CompleteEmergencyHoldRetrospective` action record таҙартылыр алдынан теүәл hold IDs-тарын, нуль булмаған investigation root һәм digest-ты бәйләргә тейеш. Retrospective outstanding булғанда икенсе hold индереп булмай.
+Emergency кимәлендәге Parliament тәҡдиме ағымдағы revision, код хешы һәм нуль булмаған incident digest-ты бәйләгәндә күп тигәндә 3 600 block дауамына hold индерә ала. Call-дар hold индерелгән height-тан expiry height-ҡа тиклем, expiry height-ты индермәйенсә, блоклана. Expiry execution-ды тергеҙә, әммә hold-ты юймай. Certified `CompleteEmergencyHoldRetrospective` action record таҙартылыр алдынан теүәл hold IDs-тарын, нуль булмаған investigation root һәм digest-ты бәйләргә тейеш. Retrospective outstanding булғанда икенсе hold индереп булмай.
 
-App API enabled булғанда, һаҡланған хәлде `GET /v1/gov/contracts/{contract_address}` менән уҡығыҙ. Уның `found` field-ы lifecycle record барлығын аңлата; ул address-та хәҙер active code бар тигәнде аңлатмай.
+App API enabled булғанда, һаҡланған хәлде `GET /v1/gov/contracts/{contract_address}` менән уҡығыҙ. Уның `found` field-ы lifecycle record барлығын аңлата; ул address-та хәҙер әүҙем код бар тигәнде аңлатмай.
 
 ## Операция буйынса күрһәтмәләр {#operational-guidance}
 

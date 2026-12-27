@@ -61,7 +61,7 @@ ISI ကို ကြည့်ဖို့ အခြားနည်းလမ်�
 |NFT |register/unregister NFTs, transfer ownership, update metadata  မှတ်ပုံတင်ခြင်းမရှိ|
 |RWA |စာရင်းအင်း၊ လွှဲပြောင်းမှုအရေအတွက်၊ ထိန်းသိမ်း/လွှတ်တင်ခြင်း၊ အေးခဲခြင်း/အေးဆေးခြင်း၊ ပြန်လည်ဖြည့်ဆည်းခြင်း၊ ပေါင်းစပ်ခြင်း၊ မီတာဒေတာများနှင့် ထိန်းချုပ်ချက်များကို ပြင်ဆင်ခြင်း |
 |Trigger ကို|register/unregister, mint/burn trigger repetitions, execute trigger, update trigger metadata များကို မှတ်ပုံတင်ရန်|
-|ကမ္ဘာကြီး|Register/unregister network peers and roles, parameters set, executor ကို upgrade လုပ်ပေး |
+| ကမ္ဘာလုံးဆိုင်ရာ | အဖော်စက်များနှင့် အခန်းကဏ္ဍများကို မှတ်ပုံတင်ခြင်း သို့မဟုတ် ပယ်ဖျက်ခြင်း၊ ပါရာမီတာများ သတ်မှတ်ခြင်းနှင့် ဆောင်ရွက်သူကို အဆင့်မြှင့်ခြင်း |
 
 ## CLI ဥပမာများ {#cli-examples}
 
@@ -81,7 +81,7 @@ export PEER_KEY="<BLS_PUBLIC_KEY_MULTIHASH>"
 export PEER_POP="<PROOF_OF_POSSESSION_HEX>"
 ```
 
-အများပြည်သူ Taira testnet ကို ပစ်မှတ်ထားတဲ့အခါ Taira client configuration ကိုသုံးပါ။ အခွန်ပေးတဲ့ နမူနာတွေကို မလုပ်ခင် testnet ဘဏ္ဍာရေး ဝန်ဆောင်မှု အကူအညီကို [Testnet XOR ကို Taira သို့ခေါ်ယူပါ။](/my/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) မှ `taira_faucet_claim.py` အဖြစ် သိမ်းဆည်းပြီး testnet ဘ႑ာရေးဝန်ဆောင်မှုကနေ testnet XOR ကို တောင်းဆိုလိုက်ပါ။
+အများပြည်သူ Taira စမ်းသပ်ကွန်ရက် ကို ပစ်မှတ်ထားတဲ့အခါ Taira သုံးစွဲသူပရိုဂရမ် ပြင်ဆင်ချက် ကိုသုံးပါ။ အခွန်ပေးတဲ့ နမူနာတွေကို မလုပ်ခင် testnet ဘဏ္ဍာရေး ဝန်ဆောင်မှု အကူအညီကို [Testnet XOR ကို Taira သို့ခေါ်ယူပါ။](/my/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) မှ `taira_faucet_claim.py` အဖြစ် သိမ်းဆည်းပြီး testnet ဘ႑ာရေးဝန်ဆောင်မှုကနေ testnet XOR ကို တောင်းဆိုလိုက်ပါ။
 
 ```bash
 export TAIRA_ACCOUNT_ID="<TAIRA_I105_ACCOUNT_ID>"

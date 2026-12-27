@@ -20,20 +20,20 @@ Iroha 3 deployments များအတွက်ပြဿနာဖြေရှင
 kagami localnet --peers 4 --out-dir ./localnet
 ```
 
-Generated directory တွင် network peer config များ၊ blockchain genesis ပစ္စည်းများ၊ start script များနှင့် README အတွက် Iroha 3 build line များပါဝင်သည်။
+ဖန်တီးထားသော ဖိုင်တွဲ တွင် network peer config များ၊ blockchain genesis ပစ္စည်းများ၊ start script များနှင့် README အတွက် Iroha 3 တည်ဆောက်ရေးအမိန့်စာကြောင်း များပါဝင်သည်။
 
 ## Network peer မစတင်တော့ဘူး {#peer-does-not-start}
 
 ဒီပစ္စည်းတွေကို အရင်စစ်ကြည့်ပါ။
 
 - `iroha3d --config <path>` အချက်အလက်များကို ကွန်ရက် peer's own TOML ဖိုင်တွင် ထည့်သွင်းထားပါသည်။
-- `public_key` နဲ့ `private_key` တို့ဟာ Network Peer Config ထဲမှာ တူညီတဲ့ Key Pair တစ်ခုတည်းပါ။
+- `public_key` နဲ့ `private_key` တို့ဟာ Network ဆုံမှတ်ဆက်တင် ထဲမှာ တူညီတဲ့ သော့အတွဲ တစ်ခုတည်းပါ။
 - `genesis.public_key` ကတော့ blockchain Genesis Transaction ကို လက်မှတ်ရေးထိုးဖို့ အသုံးပြုခဲ့တဲ့ သော့နဲ့ တူပါတယ်။
 - အတည်ပြုစက်များ၏ ကွန်ရက်အထောက်အထားအတွက် BLS-Normal သော့များကို သုံးသည်။ `trusted_peers_pop` တွင် မိမိစက်နှင့် ယုံကြည်ရသော အဖော်စက်များ၏ သော့ပိုင်ဆိုင်မှု သက်သေများ ပါဝင်သည်။
 - Torii နှင့် P2P အတွက်ဆိပ်ကမ်းများကို အခြားလုပ်ငန်းစဉ်တစ်ခုဖြင့် ချည်နှောင်ထားခြင်း မရှိပါ။
-- Kura store directory ဟာ တူညီတဲ့ ကွင်းဆက်ထဲ ပါဝင်ပြီး အခြားကွန်ရက် ပရိုဖိုင်တစ်ခုကနေ ကူးယူထားတာ မဟုတ်ဘူး။
+- Kura သိုလှောင်ဖိုင်တွဲ ဟာ တူညီတဲ့ ကွင်းဆက်ထဲ ပါဝင်ပြီး အခြားကွန်ရက် ပရိုဖိုင်တစ်ခုကနေ ကူးယူထားတာ မဟုတ်ဘူး။
 
-Daemon က TOML အလွှာတစ်ခုထက်ပိုပြီးဖတ်တဲ့အခါ config tracing ကိုသုံးပါ။
+Daemon က TOML အလွှာတစ်ခုထက်ပိုပြီးဖတ်တဲ့အခါ ဆက်တင်ကို ခြေရာခံခြင်း ကိုသုံးပါ။
 
 ```bash
 iroha3d --config ./config.toml --trace-config
@@ -41,7 +41,7 @@ iroha3d --config ./config.toml --trace-config
 
 ## Docker နှင့် Composite {#docker-and-compose}
 
-Generate Current Kagami localnet output မှပေါင်းစပ်ပါ command line arguments နှင့် config files များသည် check-out code ကိုက်ညီစေရန်:
+Generate Current Kagami localnet output မှပေါင်းစပ်ပါ command line arguments နှင့် ဆက်တင်ဖိုင်များ များသည် ထွက်ခွာမှုကုဒ် ကိုက်ညီစေရန်:
 
 ```bash
 kagami localnet --peers 4 --out-dir ./localnet
@@ -49,7 +49,7 @@ kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --
 docker compose -f ./docker-compose.yml up
 ```
 
-compose deployment ကိုစတင်ပြီးနောက် stalks လုပ်ရင် daemon log တွေကို စစ်ဆေးပါ
+Compose ဖြန့်ချိမှု ကိုစတင်ပြီးနောက် stalks လုပ်ရင် daemon log တွေကို စစ်ဆေးပါ
 
 - မှားယွင်းသော `chain`
 - အခြား blockchain genesis transaction သို့မဟုတ် technical manifest ကိုသုံးတဲ့ network peer တစ်ခု
@@ -62,16 +62,16 @@ compose deployment ကိုစတင်ပြီးနောက် stalks လ�
 
 Kubernetes အတွက် validator တစ်ခုစီကို stateful အခြေခံအဆောက်အအုံတစ်ခုအဖြစ် ဆက်ဆံပါ။
 
-- Network peer တစ်ခုစီကို တည်ငြိမ်တဲ့ Identity Key နဲ့ တည်ငြိမ်နေတဲ့ Volume ကို ပေးပါ။
+- Network peer တစ်ခုစီကို တည်ငြိမ်တဲ့ အမှတ်အသားသော့ နဲ့ တည်ငြိမ်နေတဲ့ Volume ကို ပေးပါ။
 - P2P Address တွေကို ဖေါ်ပြပါ အခြား Network Peers တွေက Cluster အတွင်းကနေ ဖြေရှင်းနိုင်ပါတယ်
 - မော်တော်ယာဉ် Config နှင့် blockchain ဘီလူးဖိုင်များအတွက်မပြောင်းလဲနိုင်သော config ကိုဖြန့်ချိရန်
 - ဘလော့ခ်ချ်ရဲ့ ဇာစ်မြစ် (သို့) ထိပ်ပိုင်းဆိုင်ရာ အပြောင်းအလဲအားလုံးကို အလိုအလျောက် မပြုပြင်ဘဲ ရည်ရွယ်ချက်ရှိပြီး ဖြန့်ဖြူးပေးပါ။
 
-Capsule တစ်ခုကို ထပ်ခါထပ်ခါ restart လုပ်ရင် Capsule ထဲက rendered config ကို မျှော်မှန်းချက်နဲ့ နှိုင်းယှဉ်ပါ။ [`peer.template.toml`](/my/reference/peer-config/index.md#template) network peer က အဟောင်းကို ပြန်လည်ကစားနေလားဆိုတာ စစ်ဆေးပါ။ Kura ဒေတာ။
+Capsule တစ်ခုကို ထပ်ခါထပ်ခါ restart လုပ်ရင် Capsule ထဲက ထုတ်ပေးထားသော ဆက်တင် ကို မျှော်မှန်းချက်နဲ့ နှိုင်းယှဉ်ပါ။ [`peer.template.toml`](/my/reference/peer-config/index.md#template) network peer က အဟောင်းကို ပြန်လည်ကစားနေလားဆိုတာ စစ်ဆေးပါ။ Kura ဒေတာ။
 
 ## Sora ၏ ပရိုဖိုင် {#sora-profile}
 
-Nexus၊ SoraFS သို့မဟုတ် multi-lane စီးဆင်းမှုများကို အသုံးပြုသော ပုဂ္ဂလိက (သို့) ဒေသတွင်း Iroha 3 ဖြန့်ချိမှုများတွင် Sora profile ကို ဖွင့်ထားသည့် ပုံမှန် daemon ကို စတင်သင့်ပါသည်။
+Nexus၊ SoraFS သို့မဟုတ် multi-lane စီးဆင်းမှုများကို အသုံးပြုသော ပုဂ္ဂလိက (သို့) ဒေသတွင်း Iroha 3 ဖြန့်ချိမှုများတွင် SORA ပုံစံ ကို ဖွင့်ထားသည့် ပုံမှန် daemon ကို စတင်သင့်ပါသည်။
 
 ```bash
 iroha3d --config ./config.toml --sora
@@ -79,7 +79,7 @@ iroha3d --config ./config.toml --sora
 
 ကွန်ရက်တစ်ခုတည်းရှိ validator များအကြားမှာ တူညီသော profile ကို တစ်ချိန်လုံးအသုံးပြုပါ။
 
-အများပြည်သူ Taira အတည်ပြုသူများက ရည်စူးထားသော စေလွှတ်စက်ကိုသုံးပြီး Taira ၏တိကျသောချိတ်ဆက်၊ စာရင်း၊ ပိတ်လိုက်သော embedded-SoraFS သိုလှောင်ခြင်းနှင့် runtime-signer profile ကိုအားပေးသည်။ ၎င်းကိုမစတင်မီ rendered Taira ဖွဲ့စည်းမှုကိုအတည်ပြုပါ:
+အများပြည်သူ Taira အတည်ပြုသူများက ရည်စူးထားသော စေလွှတ်စက်ကိုသုံးပြီး Taira ၏တိကျသောချိတ်ဆက်၊ စာရင်း၊ ပိတ်လိုက်သော embedded-SoraFS သိုလှောင်ခြင်းနှင့် လုပ်ဆောင်ချိန် လက်မှတ်ထိုးသူပုံစံ ကိုအားပေးသည်။ ၎င်းကိုမစတင်မီ rendered Taira ဖွဲ့စည်းမှုကိုအတည်ပြုပါ:
 
 ```bash
 iroha3d_taira --sora \

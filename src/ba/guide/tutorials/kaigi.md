@@ -201,7 +201,7 @@ iroha://kaigi/join?call=kaigi.universal%3Akaigi-<meeting>&secret=<base64url>
 
 Ҡулланма эсендә кире ҡайтыу `#/kaigi` буйынса тап шул уҡ һорау. Дупликат, билдәһеҙ, буш, ҡапланған йәки каноник булмаған параметрҙарҙы кире ҡағыу. Демо осрашыуҙың тамамланыуын `scheduledStartMs`ҙан һуң 24 сәғәткә ҡуя.
 
-Саҡырыу сере host offer metadata-һын шифрҙан аса. Ул bearer secret: уны log-ҡа яҙмағыҙ, analytics-ҡа индермәгеҙ һәм ledger metadata-һында һаҡламағыҙ. Host-тың айырым X25519 key pair-ы guest answer signal-дарын шифрҙан аса һәм host session эсендә генә локаль ҡалырға тейеш.
+Саҡырыу сере host offer metadata-һын шифрҙан аса. Ул bearer secret: уны log-ҡа яҙмағыҙ, analytics-ҡа индермәгеҙ һәм ledger metadata-һында һаҡламағыҙ. Host-тың айырым X25519 асҡыстар пары guest answer signal-дарын шифрҙан аса һәм host session эсендә генә локаль ҡалырға тейеш.
 
 ## Осрашыуҙың ғүмере {#meeting-lifecycle}
 

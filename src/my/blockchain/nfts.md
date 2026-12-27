@@ -74,7 +74,7 @@ export NFT_DOMAIN=wonderland.universal
 export NFT_ID='badge_intro$wonderland.universal'
 ```
 
-Generated localnet ကို Setup လုပ်ပြီးသားပါ။ `wonderland.universal` ၎င်း၏ SNS ခြားနားတဲ့ ဒိုမင်တစ်ခု သုံးချင်ရင် ပထမဦးဆုံးအနေနဲ့ ကြေညာချက်နဲ့ ဖန်တီးပါ။ `app alias setup plan` နှင့် `app alias setup apply` Workflow ကို [ဒိုမင်များ](/my/blockchain/domains.md#registration).
+ဖန်တီးထားသည့် ဒေသတွင်းကွန်ရက် ကို Setup လုပ်ပြီးသားပါ။ `wonderland.universal` ၎င်း၏ SNS ခြားနားတဲ့ ဒိုမင်တစ်ခု သုံးချင်ရင် ပထမဦးဆုံးအနေနဲ့ ကြေညာချက်နဲ့ ဖန်တီးပါ။ `app alias setup plan` နှင့် `app alias setup apply` Workflow ကို [ဒိုမင်များ](/my/blockchain/domains.md#registration).
 
 NFT ကို မှတ်ပုံတင်ပါ။ မှတ်ပုံတင်သည် စံဝင်မှတ်သွင်းချက်မှ အစောပိုင်းစာရင်း JSON ကိုဖတ်သည်။
 
@@ -94,7 +94,7 @@ iroha --config "$IROHA_CONFIG" \
   ledger nft list all --verbose
 ```
 
-metadata key ကိုထည့်ပြီး NFT ကိုပြန်ဖတ်ပါ။
+မက်တာဒေတာသော့ ထည့်ပြီး NFT ကို ပြန်ဖတ်ပါ။
 
 ```bash
 printf '{"color":"blue","rarity":"tutorial"}\n' |
@@ -105,7 +105,7 @@ iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
-metadata key ကို ဖယ်ရှားပါ။
+မက်တာဒေတာသော့ကို ဖယ်ရှားပါ။
 
 ```bash
 iroha --config "$IROHA_CONFIG" \
@@ -140,7 +140,7 @@ NFT မှတ်ပုံတင်ခြင်း၊ ဖျက်သိမ်း
 
 ## ခွင့်ပြုချက်များ {#permissions}
 
-Default permission surface မှာ NFT သီးသန့် tokens တွေ ပါဝင်ပါတယ်။
+ပုံသေခွင့်ပြုချက်အစုတွင် NFT အတွက် သီးခြားတိုကင်များ ပါဝင်သည်။
 
 - `CanRegisterNft`
 - `CanUnregisterNft`

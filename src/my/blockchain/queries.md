@@ -74,13 +74,13 @@ let pagination = Pagination::new(Some(starting_result), Some(limit));
 
 မေးမြန်းချက်တစ်ခု ဖန်တီးတဲ့အခါ သတ်မှတ်ထားတဲ့ စစ် filter နဲ့ ကိုက်ညီတဲ့ ရလဒ်တွေကိုပဲ ပြန်ပို့ဖို့ filter တစ်ခုကို အသုံးပြုနိုင်ပါတယ်။
 
-Filters တွေဟာ query-specific ဖြစ်ပါတယ် ဥပမာ Account queries တွေကို account identity (သို့) metadata တွေနဲ့ ကျဉ်းမြောင်းနိုင်ပြီး Asset queries ကို asset နဲ့ ကျဉ်းမြုပ်စေနိုင်ပါတယ်။ Definition, holder account, or domain projection. SDK ရဲ့ typeed query builders တွေကို အသုံးပြုပြီး filter အမျိုးအစားက query output အမျိုးအစားနဲ့ ကိုက်ညီစေဖို့ ဖြစ်နိုင်ခြေရှိပါ။
+Filters တွေဟာ query-specific ဖြစ်ပါတယ် ဥပမာ Account queries တွေကို အကောင့်အထောက်အထား (သို့) metadata တွေနဲ့ ကျဉ်းမြောင်းနိုင်ပြီး Asset queries ကို asset နဲ့ ကျဉ်းမြုပ်စေနိုင်ပါတယ်။ Definition, holder account, သို့မဟုတ် ဆက်စပ်ဒိုမိန်း. SDK ရဲ့ typeed query builders တွေကို အသုံးပြုပြီး filter အမျိုးအစားက query output အမျိုးအစားနဲ့ ကိုက်ညီစေဖို့ ဖြစ်နိုင်ခြေရှိပါ။
 
 ## အမျိုးအစားခွဲခြင်း {#sorting}
 
 Iroha သည် စာမေးပွဲတည်ဆောက်ရာတွင် sort လုပ်ရန် key ကိုပေးပါက [metadata များ](/my/blockchain/metadata.md) နှင့်အတူ lexicographically items များကို sort လုပ်နိုင်သည်။ သာမန်အသုံးပြုမှုဖြစ်ရပ်တစ်ခုမှာ အကောင့်များအတွက် `registered-on` metadata entry ရှိသည်၊ ဤသို့ sorted ဖြစ်သောအခါ, အကောင့်မှတ်ပုံတင်သမိုင်းကိုကြည့်ရှုခွင့်ပြုသည်။
 
-Sorting က [metadata များ](/my/blockchain/metadata.md) ရှိတဲ့ entities တွေကိုသာ သက်ရောက်ပါတယ်၊ query ရလဒ်တွေကို sort လုပ်ဖို့ metadata key ကို သုံးလို့ပါ။
+Sorting က [metadata များ](/my/blockchain/metadata.md) ရှိတဲ့ entities တွေကိုသာ သက်ရောက်ပါတယ်၊ query ရလဒ်တွေကို sort လုပ်ဖို့ မက်တာဒေတာသော့ ကို သုံးလို့ပါ။
 
 Pagination နဲ့ Filter တွေကို ပေါင်းစပ်လို့ရပါတယ်။ Pagination ပါတဲ့ Query အများစုမှာ မလိုတော့ဘူး ဆိုတာကို သတိထားပါ။
 

@@ -22,7 +22,7 @@ npm run build:native
 npm run build:dist
 ```
 
-Native build သည် `cargo build -p iroha_js_host` ကိုဖုံးအုပ်ပြီး SDK startup တွင်အသုံးပြုသော platform-specific checksum ကိုမှတ်တမ်းတင်သည်။ အရင်းအမြစ် build များသည် `native/` တွင် host ကိုစစ်ဆေးသည့်နေရာများဖြစ်သည်။ `IROHA_JS_NATIVE_DIR` ကို သီးခြားတည်ဆောက်ပြီး checksum စစ်ဆေးထားတဲ့ host တစ်ခုကို အလိုအလျောက် ဖြည့်သွင်းတဲ့အခါသာ သတ်မှတ်ပါ။ Package က ESM-ပဲဖြစ်ပါတယ်; CommonJS မှ dynamic `import()` ကိုသုံးပါ။
+စက်ပေါ်တိုက်ရိုက် တည်ဆောက်မှု သည် `cargo build -p iroha_js_host` ကိုဖုံးအုပ်ပြီး SDK startup တွင်အသုံးပြုသော platform-specific checksum ကိုမှတ်တမ်းတင်သည်။ အရင်းအမြစ် build များသည် `native/` တွင် host ကိုစစ်ဆေးသည့်နေရာများဖြစ်သည်။ `IROHA_JS_NATIVE_DIR` ကို သီးခြားတည်ဆောက်ပြီး checksum စစ်ဆေးထားတဲ့ host တစ်ခုကို အလိုအလျောက် ဖြည့်သွင်းတဲ့အခါသာ သတ်မှတ်ပါ။ Package က ESM-ပဲဖြစ်ပါတယ်; CommonJS မှ dynamic `import()` ကိုသုံးပါ။
 
 ## အမြန်စတင်ခြင်း {#quickstart}
 
@@ -83,7 +83,7 @@ import { noritoEncodeInstruction } from "@iroha/iroha-js/norito";
 import { generateKeyPair } from "@iroha/iroha-js/crypto";
 ```
 
-Browser-only Connect bootstrap အတွက် Node-first `ToriiClient` မျက်နှာပြင်ကို တင်သွင်းခြင်းအစား `@iroha/iroha-js/connect-browser` ကိုအသုံးပြုပါ။
+ဘရောက်ဇာအတွက်သာ Connect စတင်သတ်မှတ်ခြင်း အတွက် Node-first `ToriiClient` မျက်နှာပြင်ကို တင်သွင်းခြင်းအစား `@iroha/iroha-js/connect-browser` ကိုအသုံးပြုပါ။
 
 ## စနစ်တွင်း အပ်နှံထိန်းသိမ်းခြင်း {#native-escrow}
 
@@ -96,7 +96,7 @@ SDK သည် အောက်ပါအချက်များအပေါ် �
 - Torii HTTP နှင့် WebSocket အကူအညီပေးသူများ
 - Norito ငွေပေးချေခြင်းနှင့် ညွှန်ကြားချက် တည်ဆောက်သူများ
 - Kotodama compilation၊ escrow host-technical invocation builds အပါအဝင်
-- Ed25519 လက်မှတ်ရေးထိုးခြင်းနှင့် key generation
+- Ed25519 လက်မှတ်ရေးထိုးခြင်းနှင့် သော့ထုတ်လုပ်ခြင်း
 - စာမျက်နှာပြုပြင်ခြင်းနှင့် ပြန်လည်စမ်းသပ်မှု အကူအညီများ
 - Browser bootstrap အကူများကို ချိတ်ဆက်ပါ
 - Kagemusha အသင့်ရှိမှု၊ ထပ်မံဖြည့်စွက်ခြင်း၊ ပြန်လည်ပေးသွင်းခြင်းနှင့် လုပ်ငန်းဆောင်ရွက်မှုအခြေအနေဆိုင်ရာ သယ်ယူပို့ဆောင်ရေးကူညီသူများ

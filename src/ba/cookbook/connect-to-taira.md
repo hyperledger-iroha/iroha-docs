@@ -10,7 +10,7 @@ translation_engine: nllb-200-ct2
 
 ## Һөҙөмтә {#outcome}
 
-Taira-ның асыҡ булыуын раҫлағыҙ, урындағы client configuration-дан canonical I105 account ID-ны сығарығыҙ, signer-ҙы testnet XOR менән финансланығыҙ һәм fee-quoted canary transaction-ды тапшырығыҙ. Был recipe Minamoto-ға бер ҡасан да write ебәрмәй.
+Taira-ның асыҡ булыуын раҫлағыҙ, урындағы клиент конфигурацияһынан canonical I105 account ID-ны сығарығыҙ, signer-ҙы testnet XOR менән финансланығыҙ һәм fee-quoted canary transaction-ды тапшырығыҙ. Был recipe Minamoto-ға бер ҡасан да write ебәрмәй.
 
 ## Шарттар {#prerequisites}
 

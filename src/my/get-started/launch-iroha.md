@@ -14,13 +14,13 @@ translation_engine: nllb-200-ct2
 
 ## (၁) ဒေသတွင်း အထက်တန်းစား ကွန်ယက်ကို ဖန်တီးခြင်း {#_1-generate-a-local-multi-peer-network}
 
-လက်ရှိ Kagami ကုဒ်မှ ၄- peer localnet ကိုထုတ်လုပ်ပါ
+လက်ရှိ Kagami ကုဒ်မှ ၄- ဆုံမှတ်ပါ ဒေသတွင်းကွန်ရက် ကိုထုတ်လုပ်ပါ
 
 ```bash
 kagami localnet --peers 4 --out-dir ./localnet
 ```
 
-Output directory မှာ Network peer config တွေနဲ့ ကိုက်ညီတဲ့ `genesis.json`, `genesis.signed.nrt`, `client.toml` နဲ့ helper script တွေ ပါပါတယ်။
+ရလဒ်ဖိုင်တွဲ မှာ Network peer config တွေနဲ့ ကိုက်ညီတဲ့ `genesis.json`, `genesis.signed.nrt`, `client.toml` နဲ့ helper script တွေ ပါပါတယ်။
 
 ဒေသတွင်း မီးခိုးစမ်းသပ်မှုအတွက် ဖန်တီးထားတဲ့ ကွန်ရက်တူညီသူတွေကို တိုက်ရိုက်စတင်ပါ။
 
@@ -28,7 +28,7 @@ Output directory မှာ Network peer config တွေနဲ့ ကိုက�
 ./localnet/start.sh
 ```
 
-containerized run အတွက် localnet directory တစ်ခုတည်းမှ Compose ကို ဖန်တီးပါ။
+ကွန်တိန်နာအတွင်း လုပ်ဆောင်မှု အတွက် ဒေသတွင်းကွန်ရက်ဖိုင်တွဲ တစ်ခုတည်းမှ Compose ကို ဖန်တီးပါ။
 
 ```bash
 kagami docker \
@@ -45,7 +45,7 @@ docker compose -f ./docker-compose.yml up
 
 - ကွန်ရက်အဖော်စက်များအတွက် P2P ပေါက်နံပါတ် `1337` မှ `1340` အထိ
 - Torii HTTP ဆိပ်ကမ်း `8080` သို့ `8083`
-- `./localnet/client.toml` အမည်ဖြင့် အသင့်ရှိသော Client Config
+- `./localnet/client.toml` အမည်ဖြင့် အသင့်ရှိသော အသုံးပြုသူဘက် ဆက်တင်
 
 ## (၂) ကွန်ရက်ကို ဖွင့်ထားတာကို စစ်ဆေးပါ။ {#_2-verify-that-the-network-is-up}
 
@@ -61,17 +61,17 @@ curl http://127.0.0.1:8080/status
 curl http://127.0.0.1:8080/status/blocks
 ```
 
-CLI ကို ချက်ချင်း ချိတ်ဆက်ထားတဲ့ Client Config ကို ညွှန်ပြနိုင်ပါတယ်။
+CLI ကို ချက်ချင်း ချိတ်ဆက်ထားတဲ့ အသုံးပြုသူဘက် ဆက်တင် ကို ညွှန်ပြနိုင်ပါတယ်။
 
 ```bash
 iroha --config ./localnet/client.toml ledger domain list all
 ```
 
-## (၃) Nexus Profile {#_3-nexus-profile}
+## (၃) Nexus ပုံစံ {#_3-nexus-profile}
 
-SORA Nexus ကို ဦးတည်တဲ့ config profile တစ်ခုကိုလည်း `defaults/nexus/` အောက်မှာ တင်ပေးပါတယ်။
+SORA Nexus ကို ဦးတည်တဲ့ ဆက်တင်ပုံစံ တစ်ခုကိုလည်း `defaults/nexus/` အောက်မှာ တင်ပေးပါတယ်။
 
-Nexus profile နဲ့ native network peer ကို run လုပ်ဖို့:
+Nexus ပုံစံ နဲ့ native network peer ကို run လုပ်ဖို့:
 
 ```bash
 iroha3d --sora --config ./defaults/nexus/config.toml

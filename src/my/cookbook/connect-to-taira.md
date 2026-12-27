@@ -15,7 +15,7 @@ Taira ကိုရောက်ရှိနိုင်ကြောင်း အ�
 ## လိုအပ်ချက်များ {#prerequisites}
 
 - `curl`, `jq`, Python 3.11 သို့မဟုတ်နောက်ဆုံး၊နှင့် လက်ရှိ `iroha` နှင့် `kagami` ဘိုင်နရီများ။
-- A ကို `taira.client.toml` ဖန်တီးခဲ့သည် Taira သံကြိုး၊ API endpoint, account profile နဲ့ testnet key ကို လိုက်နာပါ။ [A ကို ဖန်တီးပါ။ Taira Client Config ကို](/my/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) ပြီးတော့ ဖိုင်ကို အရင်းအမြစ် ထိန်းချုပ်မှုကနေ ထုတ်ပစ်ပါ။
+- A ကို `taira.client.toml` ဖန်တီးခဲ့သည် Taira သံကြိုး၊ API endpoint, အကောင့်ပုံစံ နဲ့ စမ်းသပ်ကွန်ရက်သော့ ကို လိုက်နာပါ။ [A ကို ဖန်တီးပါ။ Taira အသုံးပြုသူဘက် ဆက်တင် ကို](/my/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) ပြီးတော့ ဖိုင်ကို အရင်းအမြစ် ထိန်းချုပ်မှုကနေ ထုတ်ပစ်ပါ။
 - Run-ready `taira_faucet_claim.py` from [Testnet XOR ကို Taira သို့ခေါ်ယူပါ။](/my/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) ကနေ client configuration အနားမှာ သိမ်းထားတယ်။
 
 ## ခြေလှမ်း {#steps}
@@ -48,7 +48,7 @@ DNS ၊ TLS၊ ကွင်းဆက် (သို့) API အဆုံးသတ
 
 ### (၃) လျှို့ဝှက်ချက် မနှိပ်ဘဲ Taira အကောင့် ID ကို ရယူပါ။ {#_3-derive-the-taira-account-id-without-printing-a-secret}
 
-config ထဲက public key ကိုသာ ဖတ်ပြီး Taira I105 profile နဲ့ encode လုပ်ပါ။ `[account].domain` value က routing context ကို ပေးပါတယ်။ account ID မှာ မပါဝင်ပါဘူး။
+config ထဲက အများသုံးသော့ ကိုသာ ဖတ်ပြီး Taira I105 profile နဲ့ encode လုပ်ပါ။ `[account].domain` value က routing context ကို ပေးပါတယ်။ account ID မှာ မပါဝင်ပါဘူး။
 
 ```bash
 TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
@@ -121,7 +121,7 @@ iroha --config ./taira.client.toml \
   --timeout-ms 60000
 ```
 
-နောက်ဆုံးအမိန့်က ငွေကြေးပူးပေါင်းမှုသည် default `Applied` terminal state ကိုရောက်ရှိပြီးနောက်မှသာ အောင်မြင်သည်။ cryptographic hash ကို test evidence တွင် သိမ်းထားပါ။ private key သို့မဟုတ် complete client config ကို ဘယ်တော့မှ မသိမ်းဆည်းပါနဲ့။
+နောက်ဆုံးအမိန့်က ငွေကြေးပူးပေါင်းမှုသည် မူလအဆုံးသတ်အခြေအနေ `Applied` ကိုရောက်ရှိပြီးနောက်မှသာ အောင်မြင်သည်။ cryptographic hash ကို test evidence တွင် သိမ်းထားပါ။ ကိုယ်ပိုင်သော့ သို့မဟုတ် အသုံးပြုသူဘက် ဆက်တင်အပြည့်အစုံ ကို ဘယ်တော့မှ မသိမ်းဆည်းပါနဲ့။
 
 ## ပြဿနာဖြေရှင်းခြင်း {#troubleshooting}
 

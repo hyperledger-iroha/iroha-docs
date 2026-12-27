@@ -10,7 +10,7 @@ translation_engine: nllb-200-ct2
 
 ## نتیجہ {#outcome}
 
-تصدیق کریں کہ Taira قابل رسائی ہے، مقامی client configuration سے canonical I105 account ID اخذ کریں، signer کو testnet XOR سے فنڈ کریں، اور fee-quoted canary transaction جمع کریں۔ یہ recipe کبھی Minamoto پر write نہیں بھیجتی۔
+تصدیق کریں کہ Taira قابل رسائی ہے، مقامی کلائنٹ کی ترتیب سے canonical I105 account ID اخذ کریں، signer کو testnet XOR سے فنڈ کریں، اور fee-quoted canary transaction جمع کریں۔ یہ recipe کبھی Minamoto پر write نہیں بھیجتی۔
 
 ## لازمی شرائط {#prerequisites}
 

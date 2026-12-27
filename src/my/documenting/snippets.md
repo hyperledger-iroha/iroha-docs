@@ -6,9 +6,9 @@ translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
-# Code Snippets များ {#code-snippets}
+# ကုဒ်အပိုင်းများ များ {#code-snippets}
 
-Generated snippets တွေဟာ Iroha ပြင်ဆင်မှုကနေ ကုဒ်၊ ဖွဲ့စည်းပုံနဲ့ အစီအစဉ်တွေနဲ့ ဆက်စပ်ထားတဲ့ နမူနာတွေကို သိမ်းထားတယ်။
+ထုတ်လုပ်ထားသော ကုဒ်အပိုင်းများ တွေဟာ Iroha ပြင်ဆင်မှုကနေ ကုဒ်၊ ဖွဲ့စည်းပုံနဲ့ အစီအစဉ်တွေနဲ့ ဆက်စပ်ထားတဲ့ နမူနာတွေကို သိမ်းထားတယ်။
 
 ## Iroha အားကောင်းစရာ လက်ရာများ {#refreshing-iroha-artifacts}
 
@@ -22,7 +22,7 @@ pnpm refresh:iroha --source /path/to/iroha
 
 ## Snippets အပါအဝင် {#including-snippets}
 
-[VitePress code-snippet syntax ကို](https://vitepress.dev/guide/markdown#import-code-snippets) ကို အသုံးပြုပြီး generated (သို့) local source ကို ထည့်သွင်းပါ။
+[VitePress ကုဒ်နမူနာ syntax ကို](https://vitepress.dev/guide/markdown#import-code-snippets) ကို အသုံးပြုပြီး generated (သို့) စက်တွင်းရင်းမြစ် ကို ထည့်သွင်းပါ။
 
 ```md
 <<< @/snippets/client.template.toml

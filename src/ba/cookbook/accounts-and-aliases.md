@@ -111,7 +111,7 @@ fi
 
 ::: warning Рөхсәт сиктәре
 
-Taira faucet дәғүәсе аккаунтын булдыра ала, әммә был дөйөм account-registration йәки alias-management хоҡуғы бирмәй. Икенсе аккаунтты теркәү active validator шарттарында `CanRegisterAccount` талап итә. Account aliases өсөн ғәҙәттә шулай уҡ active SNS lease һәм тейешле alias permissions кәрәк. Governed onboarding/alias planner ҡулланығыҙ йәки теркәүҙе generated local network-та һынап ҡарағыҙ.
+Taira faucet дәғүәсе аккаунтын булдыра ала, әммә был дөйөм account-registration йәки alias-management хоҡуғы бирмәй. Икенсе аккаунтты теркәү әүҙем валидатор ҡағиҙәләре буйынса `CanRegisterAccount` талап итә. Account aliases өсөн ғәҙәттә шулай уҡ active SNS lease һәм тейешле alias permissions кәрәк. Governed onboarding/alias planner ҡулланығыҙ йәки теркәүҙе булдырылған урындағы селтәрҙә һынап ҡарағыҙ.
 
 :::
 

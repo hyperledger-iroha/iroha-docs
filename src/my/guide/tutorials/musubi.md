@@ -57,13 +57,13 @@ package = "std.universal/math"
 version = "^1.0.0"
 ```
 
-Dependencies များသည် တိကျသောဗားရှင်းများ၊ caret သို့မဟုတ် tilde လိုအပ်ချက်များ၊ `1.*` ကဲ့သို့သော wildcards များနှင့် `>=1.0.0,<2.0.0` ကဲ့သို့သော comma-separated comparator sets များကို အသုံးပြုနိုင်သည်။ dependence table key သည် parent-local import alias ဖြစ်ပြီး `package` သည်အမြဲတမ်း single protocol-standard registry selector ဖြစ်သည်။
+Dependencies များသည် တိကျသောဗားရှင်းများ၊ caret သို့မဟုတ် tilde လိုအပ်ချက်များ၊ `1.*` ကဲ့သို့သော wildcards များနှင့် `>=1.0.0,<2.0.0` ကဲ့သို့သော comma-separated comparator sets များကို အသုံးပြုနိုင်သည်။ dependence ဇယားသော့ သည် မိခင်အဆင့် စက်တွင်း ထည့်သွင်းအမည်လွှဲ ဖြစ်ပြီး `package` သည်အမြဲတမ်း single protocol-standard registry selector ဖြစ်သည်။
 
 `Musubi.lock` က ဂရပ်ကို တိကျတဲ့ ပင်မဖြစ်စဉ်မှ ရယူထားသော `NetworkId` နှင့် နောက်ဆုံးပြုစုထားတဲ့ မှတ်ပုံတင် snapshot သို့ ချိတ်ဆက်ပေးသည်။ ရွေးချယ်ထားသော workspace root များနှင့် မပြောင်းလဲနိုင်သော release node များကို မှတ်တမ်းတင်ပေးသည်။ release, source, interface, archive, ABI နှင့် dependency-edge exact cryptographic commitment values တို့ကိုပါ ၀ င်သည်။ ဖြေရှင်းသောဂရပ်သည်လိုအပ်သည့်အခါ Parallel versions များကိုခွင့်ပြုသည်။
 
 ## Configure Taira SoraFS ဆွဲယူခြင်း {#configure-taira-sorafs-fetching}
 
-Taira ဒီအလုပ်ဖြစ်စဉ်အတွက် အများပြည်သူ စမ်းသပ်ရေးကွန်ရက်ပါ။ Taira စစ်ဆေးထားတဲ့ ကွင်းဆက်နဲ့ လက်ရှိ pinned genesis-derived network identity နဲ့ client configuration ကို ပြီးရင် ပေးသွင်းသူအတွက် သီးသန့် စစ်ဆေးထားတဲ့ ကောက်ယူမှု ချည်နှောင်ချက်တွေကို အောက်မှာထည့်ပါ။ Taira Reset ကိုပြောင်းနိုင်ပါတယ် `NetworkId`; လက်မှတ်ရေးထိုးထားတဲ့ deployment profile ကနေ update လုပ်လိုက်ပြီး stable chain ကနေ ထုတ်ယူမယ့်အစား UUID. Account signing material နဲ့ provider operator keys တွေကို ပိုင်ရှင်သာ software execution environment ဖိုင်တွေထဲမှာ ဆက်ထားရမှာပါ။
+Taira ဒီအလုပ်ဖြစ်စဉ်အတွက် အများပြည်သူ စမ်းသပ်ရေးကွန်ရက်ပါ။ Taira စစ်ဆေးထားတဲ့ ကွင်းဆက်နဲ့ လက်ရှိ pinned မူလဘလောက်မှ ဆင်းသက်ရရှိသော ကွန်ရက်အမှတ်အသား နဲ့ အသုံးပြုသူဘက် ဖွဲ့စည်းပုံ ကို ပြီးရင် ပေးသွင်းသူအတွက် သီးသန့် စစ်ဆေးထားတဲ့ ကောက်ယူမှု ချည်နှောင်ချက်တွေကို အောက်မှာထည့်ပါ။ Taira Reset ကိုပြောင်းနိုင်ပါတယ် `NetworkId`; လက်မှတ်ရေးထိုးထားတဲ့ ဖြန့်ချိမှုပုံစံ ကနေ update လုပ်လိုက်ပြီး stable chain ကနေ ထုတ်ယူမယ့်အစား UUID. Account signing material နဲ့ ဝန်ဆောင်မှုပေးသူ၏ စီမံရေးသော့များ တွေကို ပိုင်ရှင်သာ software execution environment ဖိုင်တွေထဲမှာ ဆက်ထားရမှာပါ။
 
 ```toml
 torii_url = "https://taira.sora.org/"
@@ -89,13 +89,13 @@ export TAIRA_ROOT=https://taira.sora.org
 curl -fsS "$TAIRA_ROOT/v1/sorafs/providers?limit=20" | jq '.providers'
 ```
 
-Provider Catalog provides provider identities and advertised API endpoints. ရွေးချယ်ထားသော Provider မှ matching operator authorization ကိုရယူပါ။ software execution environment သည်ချိန်းသတ်မှတ်ထားသော stream tokens များကိုတောင်းဆိုရန် key ကိုအသုံးပြုသည်။ tokens တို့သည် CLI အငြင်းပွားချက်များ သို့မဟုတ် lockfile အကြောင်းအရာမဟုတ်ပါ။
+Provider Catalog provides ဝန်ဆောင်မှုပေးသူ အမှတ်အသားများနှင့် ကြေညာထားသော API endpoints. ရွေးချယ်ထားသော Provider မှ matching operator authorization ကိုရယူပါ။ software execution environment သည်ချိန်းသတ်မှတ်ထားသော stream tokens များကိုတောင်းဆိုရန် key ကိုအသုံးပြုသည်။ tokens တို့သည် CLI အငြင်းပွားချက်များ သို့မဟုတ် lockfile အကြောင်းအရာမဟုတ်ပါ။
 
-A ကို မသုံးပါ Taira validator pin ကို URL အတိုင်း `url`. Check-in validators တွေက embedded လုပ်ထားပါတယ် SoraFS သိုလှောင်မှု မသန်စွမ်းခြင်း။ `https://taira-validator-{1,2,3,4}.sora.org` API endpoints တွေက pin registration ကို လက်ခံကြပြီး archive read တွေက ရွေးချယ်ထားတဲ့ admitted provider ရဲ့ HTTPS မူရင်း။
+A ကို မသုံးပါ Taira အတည်ပြုသူ ဗားရှင်းသတ်မှတ်ချက် ကို URL အတိုင်း `url`. ဝင်ရောက်မှု စစ်ဆေးသူများ တွေက embedded လုပ်ထားပါတယ် SoraFS သိုလှောင်မှု မသန်စွမ်းခြင်း။ `https://taira-validator-{1,2,3,4}.sora.org` API endpoints တွေက pin registration ကို လက်ခံကြပြီး archive read တွေက ရွေးချယ်ထားတဲ့ admitted provider ရဲ့ HTTPS မူရင်း။
 
 ## ဒေသတွင်း အလုပ်ခွင် {#local-workflow}
 
-Upstream Iroha workspace root မှ package directory ကိုဖန်တီး (သို့မဟုတ်ထည့်သွင်းပြီး Cargo ကနေ Musubi ကို run လုပ်ပါ:
+Upstream Iroha workspace root မှ ပက်ကေ့ချ်ဖိုင်တွဲ ကိုဖန်တီး (သို့မဟုတ်ထည့်သွင်းပြီး Cargo ကနေ Musubi ကို run လုပ်ပါ:
 
 ```bash
 mkdir -p examples/swap-core
@@ -149,7 +149,7 @@ cargo run --manifest-path ../../Cargo.toml -p musubi -- \
   package --locked --config client.toml
 ```
 
-`package` စာရေးသည် `target/package/<namespace>-<name>-<version>.car`. နိုင်ငံတကာ CAR Single Protocol Standard Package Technical Manifesto, Semantic Release Technical ကို ချိတ်ဆက်ပေးတယ်။ manifest၊ တိကျတဲ့ စစ်ဆေးရေး Lock, source tree, interface cryptographic digest value နဲ့ SoraFS Archive cryptographic commitment value ရှိသည် `pack`, `--car-out`, `--sorafs-manifest-out`, ဒါမှမဟုတ် `--source-plan-out` ပထမဦးဆုံးထုတ်ပြန်မှုမှာ Commands CLI.
+`package` စာရေးသည် `target/package/<namespace>-<name>-<version>.car`. နိုင်ငံတကာ CAR Single Protocol Standard Package Technical Manifesto, အဓိပ္ပာယ်အလိုက် ဗားရှင်းထုတ်ဝေမှု Technical ကို ချိတ်ဆက်ပေးတယ်။ manifest၊ တိကျတဲ့ စစ်ဆေးရေး Lock, source tree, interface cryptographic digest value နဲ့ SoraFS Archive cryptographic commitment value ရှိသည် `pack`, `--car-out`, `--sorafs-manifest-out`, ဒါမှမဟုတ် `--source-plan-out` ပထမဦးဆုံးထုတ်ပြန်မှုမှာ Commands CLI.
 
 ထုတ်ဝေခြင်းသည် လက်မှတ်ထိုး၍ ပြန်လည်သုံးနိုင်သော ကွန်ရက် အလုပ်ဖြစ်စဉ်တစ်ခုဖြစ်သည်။ ရွေးချယ်ထားသော `client.toml` တွင်လိုအပ်သော `[musubi.publication]` ချိတ်ဆက်ချက်များအပြင် အကောင့်နှင့် Taira ကွန်ရက် ညွှန်ကြားချက်ကိုပါ ၀ င်ရမည်ဖြစ်သည်။ Package workspace အဖွဲ့ဝင်တစ်ဦးကိုတိကျစွာပါဝင်ရမည်။
 

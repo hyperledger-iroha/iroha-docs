@@ -12,7 +12,7 @@ outline: [2, 3]
 import ParamTable from './ParamTable.vue';
 </script>
 
-# Configuration Parameters များ {#configuration-parameters}
+# ဖွဲ့စည်းပုံ ပါရာမီတာများ များ {#configuration-parameters}
 
 [toc]
 
@@ -40,7 +40,7 @@ CHAIN="00000000-0000-0000-0000-000000000000"
 
 ### `public_key` <Badge text="required" /> {#param-public-key}
 
-ကွန်ရက် peer ၏ အများသုံးသော့။ Consensus validator network peers များသည် BLS-Normal keys ကို အသုံးပြုရမည်ဖြစ်သည်။
+ကွန်ရက် peer ၏ အများသုံးသော့။ သဘောတူညီမှု အတည်ပြုသူ network peers များသည် BLS-Normal သော့များ ကို အသုံးပြုရမည်ဖြစ်သည်။
 
 <param-table type="public-key" env="PUBLIC_KEY" />
 
@@ -58,7 +58,7 @@ PUBLIC_KEY="ea01309060D021340617E9554CCBC2CF3CC3DB922A9BA323ABDF7C271FCC6EF69BE7
 
 ### `private_key` <Badge text="required" /> {#param-private-key}
 
-`public_key` နှင့် ကိုက်ညီရမည်။ သဘောတူညီချက် အတည်ပြုသူကွန်ရက်ကိုက်ညီသူများသည် BLS-Normal keys များကို အသုံးပြုရမည်ဖြစ်သည်။
+`public_key` နှင့် ကိုက်ညီရမည်။ သဘောတူညီချက် အတည်ပြုသူကွန်ရက်ကိုက်ညီသူများသည် BLS-Normal သော့များ များကို အသုံးပြုရမည်ဖြစ်သည်။
 
 <param-table type="private-key" env="PRIVATE_KEY" />
 
@@ -76,14 +76,14 @@ PRIVATE_KEY="8926201CA347641228C3B79AA43839DEDC85FA51C0E8B9B6A00F6B0D6B0423E9029
 
 ### `trusted_peers` {#param-trusted-peers}
 
-predefined trusted network peers စာရင်း
+ကြိုတင်သတ်မှတ်ထားသော ယုံကြည်ရသည့် network peers စာရင်း
 
-သဘောတူညီချက် အတည်ပြုသူတွေက သုံးဖို့လိုတယ်။ BLS- ပုံမှန်ကွန်ရက် peer keys တွေကို validator တစ်ခုစီအတွက်လည်း match လုပ်ပေးပါ။ [`trusted_peers_pop`](#param-trusted-peers-pop) ဝင်ရောက်မှု။
+သဘောတူညီချက် အတည်ပြုသူတွေက သုံးဖို့လိုတယ်။ BLS- ပုံမှန်ကွန်ရက် ဆုံမှတ်သော့များ တွေကို validator တစ်ခုစီအတွက်လည်း match လုပ်ပေးပါ။ [`trusted_peers_pop`](#param-trusted-peers-pop) ဝင်ရောက်မှု။
 
 <param-table env="TRUSTED_PEERS">
 <template #type>
 
-P2P လိပ်စာကိုသိရှိတဲ့အခါ `PUBLIC_KEY@ADDRESS` ကိုအသုံးပြုပါ။ bare `PUBLIC_KEY` ကိုလည်းလက်ခံထားပြီး gossip ကနေ network peer address ကိုရှာဖွေခွင့်ပြုတယ်။
+P2P လိပ်စာကိုသိရှိတဲ့အခါ `PUBLIC_KEY@ADDRESS` ကိုအသုံးပြုပါ။ bare `PUBLIC_KEY` ကိုလည်းလက်ခံထားပြီး gossip ကနေ network ကွန်ရက်အဖွဲ့ဝင် လိပ်စာ ကိုရှာဖွေခွင့်ပြုတယ်။
 
 </template>
 </param-table>
@@ -109,7 +109,7 @@ TRUSTED_PEERS='[
 
 ### `trusted_peers_pop` {#param-trusted-peers-pop}
 
-BLS validator trusted network peers များအတွက် ပိုင်ဆိုင်မှု သက်သေခံစာရင်းများ။
+BLS အတည်ပြုသူက ယုံကြည်ထားသော network peers များအတွက် ပိုင်ဆိုင်မှု သက်သေခံစာရင်းများ။
 
 <param-table env="TRUSTED_PEERS_POP">
 <template #type>
@@ -161,7 +161,7 @@ GENESIS="./genesis.signed.nrt"
 
 ### `genesis.public_key` <Badge text="required" /> {#param-genesis-public-key}
 
-blockchain genesis key pair ရဲ့ အများသုံး သော့ပါ။
+blockchain မူလဘလောက် သော့အတွဲ ရဲ့ အများသုံး သော့ပါ။
 
 <param-table type="public-key" env="GENESIS_PUBLIC_KEY" />
 
@@ -201,7 +201,7 @@ P2P_ADDRESS=0.0.0.0:1337
 
 ### `network.public_address` <Badge text="required" /> {#param-network-public-address}
 
-Peer-to-peer address (အခြား network peers တွေမြင်တဲ့အတိုင်း ပြင်ပ)
+Peer-to-ကွန်ရက်အဖွဲ့ဝင် လိပ်စာ (အခြား network peers တွေမြင်တဲ့အတိုင်း ပြင်ပ)
 
 ဆက်သွယ်ထားတဲ့ ကွန်ရက် လုပ်ဖော်ကိုင်ဖက်တွေကို ကောလာဟလတွေပြောပေးမှာပါ၊ ဒီတော့ အခြားကွန်ရက်လုပ်ဖော်ကိုင်ဖက်တွေအတွက်လည်း သူတို့ ကောလာဟာလတွေ ပြောနိုင်မှာပါ။
 
@@ -432,7 +432,7 @@ LOG_LEVEL=INFO
 
 ::: tip ဆော့ဖ်ဝဲ အကောင်အထည်ဖော်မှု ပတ်ဝန်းကျင်ကို update လုပ်ခြင်း
 
-ဤပမာဏသည် Torii operator API endpoints များမှတစ်ဆင့် software execution environment configuration update ကို subjected ဖြစ်သည်။
+ဤပမာဏသည် Torii operator API endpoints များမှတစ်ဆင့် software execution environment ဖွဲ့စည်းပုံ ပြင်ဆင်ချက် ကို subjected ဖြစ်သည်။
 
 :::
 
@@ -480,7 +480,7 @@ LOG_FILTER=iroha_core=debug,iroha_p2p=debug
 
 ::: tip ဆော့ဖ်ဝဲ အကောင်အထည်ဖော်မှု ပတ်ဝန်းကျင်ကို update လုပ်ခြင်း
 
-ဤပမာဏသည် Torii operator API endpoints များမှတစ်ဆင့် software execution environment configuration update ကို subjected ဖြစ်သည်။
+ဤပမာဏသည် Torii operator API endpoints များမှတစ်ဆင့် software execution environment ဖွဲ့စည်းပုံ ပြင်ဆင်ချက် ကို subjected ဖြစ်သည်။
 
 :::
 
@@ -493,10 +493,10 @@ LOG_FILTER=iroha_core=debug,iroha_p2p=debug
 
 ကြိုး၊ ဖြစ်နိုင်ခြေတန်ဖိုးများ:
 
-- `full`: Default formatter။ ဒါက ဖြစ်စဉ်တစ်ခုစီအတွက် လူသားဖတ်လို့ရတဲ့ တစ်တန်းတည်းမှတ်တမ်းတွေကို ထုတ်လွှင့်ပေးပြီး ဖြစ်ရပ်ရဲ့ ပုံသွင်းထားတဲ့ ကိုယ်စားပြုမှုမတိုင်မီမှာ လက်ရှိ span အခြေအနေကို ပြသတယ်။
-- `compact`: အတိုတန်းအလျားများအတွက်ကောင်းမွန်သော default formatter ၏ကွဲပြားမှုတစ်ခုဖြစ်သည်။ လက်ရှိ span အခြေအနေမှ Fields များကို formatted ဖြစ်ရပ်၏ field များနှင့်အတူဆက်စပ်ထားပြီး span နာမည်များကိုပြသခြင်းမရှိပါ။ verbosity အဆင့်သည်တစ်လုံးတည်းသောစာလုံးအဖြစ် shortened ဖြစ်ပါသည်။
+- `full`: မူလပုံစံပြင်သူ။ ဒါက ဖြစ်စဉ်တစ်ခုစီအတွက် လူသားဖတ်လို့ရတဲ့ တစ်တန်းတည်းမှတ်တမ်းတွေကို ထုတ်လွှင့်ပေးပြီး ဖြစ်ရပ်ရဲ့ ပုံသွင်းထားတဲ့ ကိုယ်စားပြုမှုမတိုင်မီမှာ လက်ရှိ span အခြေအနေကို ပြသတယ်။
+- `compact`: အတိုတန်းအလျားများအတွက်ကောင်းမွန်သော မူလပုံစံပြင်သူ ၏ကွဲပြားမှုတစ်ခုဖြစ်သည်။ လက်ရှိ span အခြေအနေမှ Fields များကို formatted ဖြစ်ရပ်၏ field များနှင့်အတူဆက်စပ်ထားပြီး span နာမည်များကိုပြသခြင်းမရှိပါ။ verbosity အဆင့်သည်တစ်လုံးတည်းသောစာလုံးအဖြစ် shortened ဖြစ်ပါသည်။
 - `pretty`: အလွန်အမင်း လှပပြီး လိုင်းများစွာပါတဲ့ မှတ်တမ်းတွေကို ထုတ်လွှင့်ပေးတယ်၊ လူသားတွေ ဖတ်နိုင်ဖို့ အကောင်းဆုံးပါ။ ဒါက အဓိကအားဖြင့် ဒေသဖွံ့ဖြိုးရေးမှာ အသုံးပြုဖို့ ရည်ရွယ်ထားတာပါ။ Debugging (သို့) command-line application များအတွက်တော့ အလိုအလျောက်လေ့လာခြင်းနှင့် log တွေကို compact store လုပ်ခြင်းသည် ဖတ်နိုင်မှုနှင့် visual appeal ထက် ပို၍ ဦးစားမပေးပါ။
-- `json`: newline-delimited JSON logs များထုတ်လုပ်ခြင်း။ ဤသည်မှာ တည်ဆောက်ထားသော logs များကို ခွဲခြမ်းစိတ်ဖြာခြင်းနှင့်ကြည့်ရှုရေးကိရိယာများမှတစ်ဆင့် JSON အဖြစ်သုံးစွဲသည့်စနစ်များဖြင့် ထုတ်လုပ်မှုအသုံးပြုရန်ရည်ရွယ်သည်။ JSON ထုတ်ကုန်သည် လူသားဖတ်နိုင်စွမ်းအတွက်ကောင်းမွန်အောင်မပြုပြင်ပါ။
+- `json`: စာကြောင်းသစ်ဖြင့် ခွဲခြားထားသော JSON မှတ်တမ်းများ များထုတ်လုပ်ခြင်း။ ဤသည်မှာ တည်ဆောက်ထားသော logs များကို ခွဲခြမ်းစိတ်ဖြာခြင်းနှင့်ကြည့်ရှုရေးကိရိယာများမှတစ်ဆင့် JSON အဖြစ်သုံးစွဲသည့်စနစ်များဖြင့် ထုတ်လုပ်မှုအသုံးပြုရန်ရည်ရွယ်သည်။ JSON ထုတ်ကုန်သည် လူသားဖတ်နိုင်စွမ်းအတွက်ကောင်းမွန်အောင်မပြုပြင်ပါ။
 
 အသေးစိတ်အချက်အလက်များနှင့် နမူနာထုတ်ကုန်များကို ကြည့်ပါ။ [`tracing-subscriber` စာရွက်စာတမ်း](https://docs.rs/tracing-subscriber/latest/tracing_subscriber/fmt/format/index.html).
 
@@ -664,7 +664,7 @@ transaction_time_to_live_ms = 43_200_000
 
 ### `sumeragi.debug.force_soft_fork` <Badge type="warning" text="debug" /> {#param-sumeragi-debug-force-soft-fork}
 
-Sumeragi soft-fork ကိုင်တွယ်ခြင်းလမ်းကြောင်းများကိုလေ့ကျင့်ရန် Debug-only switch ကိုပိတ်ပါ။ ထိန်းချုပ်ထားသောစမ်းသပ်ချက်များအပြင်တွင်၎င်းကိုပိတ်ထားပါ; ပြင်းထန်နေသည့်ထုတ်လုပ်ရေးကွန်ရက်တစ်ခုတွင်ပြောင်းလဲခြင်းကကွန်ရက်တူညီသူများသည် သဘောတူညီမှုပြုမူမှုနှင့်ပတ်သက်၍မတူညီစေနိုင်သည်။
+Sumeragi soft-fork ကိုင်တွယ်ခြင်းလမ်းကြောင်းများကိုလေ့ကျင့်ရန် အမှားရှာရန်အတွက်သာ အသုံးပြုရမည့် ခလုတ် ကိုပိတ်ပါ။ ထိန်းချုပ်ထားသောစမ်းသပ်ချက်များအပြင်တွင်၎င်းကိုပိတ်ထားပါ; ပြင်းထန်နေသည့်ထုတ်လုပ်ရေးကွန်ရက်တစ်ခုတွင်ပြောင်းလဲခြင်းကကွန်ရက်တူညီသူများသည် သဘောတူညီမှုပြုမူမှုနှင့်ပတ်သက်၍မတူညီစေနိုင်သည်။
 
 <param-table type=bool default-value=false />
 
@@ -685,7 +685,7 @@ force_soft_fork = true
 
 `max_capsule_bytes` သည် `PrivateSettlementAuditCapsuleV1` အပြည့်အစုံ၏ တစ်ကိုယ်ရေပရိုတိုကုတ်စံညွှန်း Norito ဘိုင်တာများကို တိုင်းထွာသည်၊ AAD အပါအဝင်, cryptographic nonce တန်ဖိုး, encryption စာသား, vector framing နှင့်DEK ကိုဖုံးအုပ်ထားသော auditor တစ်ခုချင်းစီ; ၎င်းသည် encryption text အတွက်သာ ကန့်သတ်ချက်မဟုတ်ပါ။ ခွင့်ပြုထားသော padding class တစ်ခုစီသည် အနည်းဆုံး `default_min_auditor_approvals` စာရင်းကိုင်များအတွက် ထိန်းသိမ်းထားသည့် တစ်လုံးလုံး capsule data container ကို တပ်ဆင်ရမည်ဖြစ်သည်။ အဆိုပါ ထောက်ခံမှု setting သည်လည်း အုပ်ချုပ်ထားသော flooring ဖြစ်ပါသည်။ Torii က `min_approvals` တန်ဖိုးနိမ့်တဲ့ အသစ်လက်ခံထားတဲ့ မူဝါဒကို ပယ်ချပြီး Single Protocol-standard byte limit ကိုကျော်တဲ့ တကယ့် capsule ကို ပယ်ချတယ်။
 
-ဤ settings များတွင် production environment-variable activation bypass မရှိပါ။ အပြည့်အဝ configuration နမူနာနှင့် လုပ်ဆောင်မှုလိုအပ်ချက်များအတွက် [Atomic Private Cross-Dataspace ဘဏ္ဍာရေး ငွေကြေးငွေပေးချေမှု Settlement ကို Run](/my/get-started/atomic-private-settlement) ကိုကြည့်ပါ။ မှတ်တမ်းတင်ထားသော ပြင်ပ release gates ကျော်မသွားခင်အထိ path သည် production-qualified မဖြစ်ပါ။
+ဤ settings များတွင် တကယ်အသုံးပြုသည့် ပတ်ဝန်းကျင် ကိန်းရှင် activation bypass မရှိပါ။ အပြည့်အဝ configuration နမူနာနှင့် လုပ်ဆောင်မှုလိုအပ်ချက်များအတွက် [Atomic Private Cross-Dataspace ဘဏ္ဍာရေး ငွေကြေးငွေပေးချေမှု Settlement ကို Run](/my/get-started/atomic-private-settlement) ကိုကြည့်ပါ။ မှတ်တမ်းတင်ထားသော ပြင်ပ ထုတ်ဝေမှု စစ်ဆေးချက်များ ကျော်မသွားခင်အထိ path သည် production-qualified မဖြစ်ပါ။
 
 ## point-in-time ဒေတာအမြင် {#snapshot}
 
@@ -708,7 +708,7 @@ Point-in-time data view system ရဲ့ လုပ်ဆောင်ချက်
 
 ကြိုး၊ ဖြစ်နိုင်ခြေတန်ဖိုးများ:
 
-- `read_write`: Iroha Point-in-time data view တွေကို သတ်မှတ်ထားတဲ့ အချိန်ကာလနဲ့ ဖန်တီးတယ်။ [`snapshot.create_every_ms`](#param-snapshot-create-every-ms). အစပျိုးတဲ့အခါမှာ Iroha ရှိနေတဲ့ Point-in-Time Data View ကို ဖတ်ပြီး (ရှိပါက) blocks storage နဲ့ update ဖြစ်နေတာကို စစ်ဆေးပါတယ်။
+- `read_write`: Iroha Point-in-time data view တွေကို သတ်မှတ်ထားတဲ့ အချိန်ကာလနဲ့ ဖန်တီးတယ်။ [`snapshot.create_every_ms`](#param-snapshot-create-every-ms). အစပျိုးတဲ့အခါမှာ Iroha ရှိနေတဲ့ Point-in-Time Data View ကို ဖတ်ပြီး (ရှိပါက) ဘလောက်များ သိုလှောင်မှု နဲ့ update ဖြစ်နေတာကို စစ်ဆေးပါတယ်။
 - `readonly`: `read_write` နဲ့ ဆင်တူပေမဲ့ Iroha က snapshots တွေကို မဖန်တီးဘူး။
 - `disabled`: Iroha သည် point-in-time ဒေတာအမြင်အသစ်များကိုမဖန်တီးသည်မဟုတ်ဘဲစတင်ချိန်တွင်ရှိဆဲတစ်ခုကိုဖတ်ခြင်းမရှိပါ။
 

@@ -39,7 +39,7 @@ SDK စာမျက်နှာအားလုံးက လက်ရှိ Upstr
 - `python/iroha_python`
 - `javascript/iroha_js`
 - `kotlin`
-- `java/iroha_android` (Java Mirror of the Kotlin- ပထမ Android မျက်နှာပြင်)
+- `java/iroha_android` (Kotlin နှင့် တူညီသော Java မူကွဲ- ပထမ Android မျက်နှာပြင်)
 - `IrohaSwift`
 - `crates/musubi`
 

@@ -144,7 +144,7 @@ Iroha ның абруйлы системаһы. Ул [ peers](#peer) менән 
 
 ### Ғәҙәттән тыш Iroha Махсус инструкция {#custom-iroha-special-instruction}
 
-[Iroha модулдәре](#iroha-modules), client-тар йәки third party-лар биргән инструкциялар. Уларҙы тик [Core Instructions](#core-iroha-special-instructions) ҡулланып төҙөргә мөмкин. Iroha source code-ын fork итеп үҙгәртеү тәҡдим ителмәй: Iroha deployment-ындағы [peer](#peer)-ҙар килешмәгән special instruction-дар fault тип һанала, шуға modified instance эшләткән [peer](#peer)-ҙарҙың access-ы revoke ителә.
+[Iroha модулдәре](#iroha-modules), client-тар йәки third party-лар биргән инструкциялар. Уларҙы тик [Core Instructions](#core-iroha-special-instructions) ҡулланып төҙөргә мөмкин. Iroha сығанаҡ кодын fork итеп үҙгәртеү тәҡдим ителмәй: Iroha селтәрендәге [peer](#peer)-ҙар килешмәгән special instruction-дар fault тип һанала, шуға modified instance эшләткән [peer](#peer)-ҙарҙың access-ы revoke ителә.
 
 ## Iroha Һорау {#iroha-query}
 

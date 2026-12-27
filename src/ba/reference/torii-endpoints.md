@@ -262,7 +262,7 @@ Torii ISO 20022 күперен `/v1/iso20022/*` аҫтында асыҡлай, �
 |`GET /v1/iso20022/messages/{msg_id}/sese024` |Хәҙерге иҫәп-хисап статусын `sese.024` XML тип ҡайтарығыҙ. |
 |`GET /v1/iso20022/messages/{msg_id}/sese025` |Хәҙерге иҫәп-хисап раҫлауын `sese.025` XML тип тапшырыу. |
 
-`pacs.008` submissions message ID, interbank settlement amount, currency, settlement date, debtor һәм creditor IBANs, шулай уҡ debtor һәм creditor BICs бирергә тейеш. Reference data configured булғанда, generated transaction pipeline-ға инер алдынан bridge BIC, IBAN һәм ISO 4217 currency crosswalks-ты ла тикшерә.
+`pacs.008` submissions message ID, interbank settlement amount, currency, settlement date, debtor һәм creditor IBANs, шулай уҡ debtor һәм creditor BICs бирергә тейеш. Reference data configured булғанда, төҙөлгән транзакция pipeline-ға инер алдынан bridge BIC, IBAN һәм ISO 4217 currency crosswalks-ты ла тикшерә.
 
 `pacs.009` тапшырыуҙарҙа бизнес хәбәрен күрһәтергә кәрәк ID, хәбәрҙең билдәләмәһен ID, булдырыу ваҡытын, банктар араһындағы иҫәп-хисап күләмен, валютаһын, иҫәп-хисабының көнөн, йөкләмә биреүсе һәм йөкләмә бирелгән агент BICs, һәм бурысылы һәм кредитор IBANs. Әгәр хәбәрҙә `Purp` бар икән, күпер әлеге ваҡытта ҡиммәтле ҡағыҙҙар өсөн генә финанслауҙы ҡабул итә: `Purp=SECU`.
 
@@ -270,7 +270,7 @@ Torii ISO 20022 күперен `/v1/iso20022/*` аҫтында асыҡлай, �
 
 ### Ҡатнашыусыларға рөхсәт һәм йәшәү циклы хужалығы {#participant-authorization-and-lifecycle-ownership}
 
-Һәр enabled bridge-та participant catalog бар. Һәр participant entry-һында unique participant ID, бер йәки күберәк operator public key, бер йәки күберәк financial identifier, allowed-profile set һәм `originator`, `counterparty` йә ике role ла була. Operator key һәм financial identifier берҙән күберәк participant-ҡа ҡарай алмай. `audit_admin_keys`-ты айырым көйләгеҙ; audit-admin key participant mutation key ҙа була алмай.
+Һәр enabled bridge-та participant catalog бар. Һәр participant entry-һында unique participant ID, бер йәки күберәк operator public key, бер йәки күберәк financial identifier, рөхсәт ителгән профилдәр йыйылмаһы һәм `originator`, `counterparty` йә ике role ла була. Operator key һәм financial identifier берҙән күберәк participant-ҡа ҡарай алмай. `audit_admin_keys`-ты айырым көйләгеҙ; аудит администраторының асҡысы ҡатнашыусы исеменән үҙгәрештәр индереү өсөн ҡулланыла алмай.
 
 Бөтәһе лә ISO маршруттар өсөн яңы оператор ҡултамғаһы кәрәк. `pacs.008`, `pacs.009`, `sese.023`, йәки `colr.012` тапшырыу, аутентификацияланған оператор ғариза башлығы менән билдәләнгән ҡатнашыусыға ҡарай `From` финанс үҙенсәлеге. `To` идентификация менән конфигурацияланған ҡатнашыусыға хәл итергә тейеш `counterparty` роль, һәм һайлап алынған профиль ике яҡ өсөн дә рөхсәт ителергә тейеш. Ҡатнашыусы һәм оператор асҡысын ҡабул итеү, шулай уҡ оригиналь профил һәм имплантлы ҡултамғалар сәйәсәте.
 
@@ -381,11 +381,11 @@ iroha app kaigi record-usage \
 iroha app kaigi end --domain kaigi.universal --call-name daily
 ```
 
-Relays viewer tickets-һыҙ күрһәтә алған rooms өсөн `--room-policy public`, ә exits viewer authentication талап итергә тейеш булғанда `--room-policy authenticated` ҡулланығыҙ. Network-та Kaigi roster һәм usage verifying keys configured булғандан һуң ғына `--privacy-mode zk-roster-v1` ҡулланығыҙ; юғиһә joins, leaves һәм private usage records deterministic verification ваҡытында fail итә.
+Relays viewer tickets-һыҙ күрһәтә алған rooms өсөн `--room-policy public`, ә exits viewer authentication талап итергә тейеш булғанда `--room-policy authenticated` ҡулланығыҙ. Селтәрҙә Kaigi ҡатнашыусылары исемлеген һәм ҡулланыу мәғлүмәттәрен тикшереү асҡыстары көйләнгәс кенә `--privacy-mode zk-roster-v1` ҡулланығыҙ; юғиһә joins, leaves һәм private usage records deterministic verification ваҡытында fail итә.
 
 ### JavaScript Интеграция {#javascript-integration}
 
-Ағымдағы [Iroha JavaScript демоһы](https://github.com/soramitsu/iroha-demo-javascript) асыҡ, authentication үткән бер-бер осрашыу профилен тормошҡа ашыра. Ул протоколдың `zk-roster-v1` proof flow-ын асмай. Renderer WebRTC offer һәм answer-ҙарын булдыра, ә privileged bridge урындағы [`@iroha/iroha-js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js) checkout-ын ҡулланып Kaigi транзакцияларына quote ала, ҡул ҡуя, ебәрә һәм финализацияны көтә.
+Ағымдағы [Iroha JavaScript демоһы](https://github.com/soramitsu/iroha-demo-javascript) асыҡ, authentication үткән бер-бер осрашыу профилен тормошҡа ашыра. Ул протоколдың `zk-roster-v1` иҫбатлау барышын асмай. Renderer WebRTC offer һәм answer-ҙарын булдыра, ә privileged bridge урындағы [`@iroha/iroha-js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js) checkout-ын ҡулланып Kaigi транзакцияларына quote ала, ҡул ҡуя, ебәрә һәм финализацияны көтә.
 
 Теүәл маршрут аутентификацияһы, саҡырыу форматы, күпер сиге һәм ағымдағы демо һынау командалары өсөн [Kaigi-ны JavaScript ҡушымтаһына урынлаштырыу](/ba/guide/tutorials/kaigi.md) бүлеген ҡарағыҙ.
 

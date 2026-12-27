@@ -8,7 +8,7 @@ translation_engine: nllb-200-ct2
 
 # Kotlin၊ Android နှင့် Java {#kotlin-android-and-java}
 
-နိုင်ငံတကာ Kotlin SDK ကို default client stack ဖြစ်ပါတယ် JVM နှင့် Android Applications များ။ ၎င်းသည် `kotlin/` အထဲမှာ Iroha repository ကို platform ကွဲပြားပြီး portable code မရရှိနိုင်အောင် Android မှီခိုမှု။
+နိုင်ငံတကာ Kotlin SDK ကို မူလသုံးစွဲသူဘက် စနစ်အစု ဖြစ်ပါတယ် JVM နှင့် Android Applications များ။ ၎င်းသည် `kotlin/` အထဲမှာ Iroha repository ကို platform ကွဲပြားပြီး စနစ်အမျိုးမျိုးတွင် သုံးနိုင်သောကုဒ် မရရှိနိုင်အောင် Android မှီခိုမှု။
 
 ## မော်ဂျူးများ {#modules}
 
@@ -77,4 +77,4 @@ Kotlin SDK တွင် အောက်ပါအချက်များပါ�
 - Android key store နှင့် device telemetry integration များ
 - Android အွန်လိုင်း QR၊ နီးစပ်ရာနှင့် NFC သယ်ယူပို့ဆောင်ရေး
 
-[Kotlin SDK README](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/kotlin/README.md) ကို ကြည့်ပြီး module-specific APIs နဲ့ exact build command တွေကို ကြည့်ပါ။
+[Kotlin SDK README](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/kotlin/README.md) ကို ကြည့်ပြီး module-specific APIs နဲ့ တည်ဆောက်ထားသော ဗားရှင်းအတိအကျ command တွေကို ကြည့်ပါ။

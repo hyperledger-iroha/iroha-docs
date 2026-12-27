@@ -16,7 +16,7 @@ Kotodama V1 စာချုပ်ကို စစ်ဆေးပြီး စု
 
 - Iroha အရင်းအမြစ်ကုဒ်အလုပ်လုပ်စာရွက်စာတမ်းကို protocol finalisation `0010c5a70039eac101a4846499ba9ceaf43eb65c`, Rust နှင့် Cargo တွင်။
 - လက်ရှိ `iroha` CLI နှင့် Taira မှ ရင်းနှီးမြှုပ်နှံထားသော ဖောက်သည် [Taira သို့ ချိတ်ဆက်ပါ။](./connect-to-taira.md) ကို ပေါင်းစပ်ပါ။
-- `IROHA_CONFIG` နှင့် `IROHA_PRIVATE_KEY_FILE` တို့တွင် Absolute paths များဖြစ်သည်။ key file သည်ပိုင်ရှင်ထိန်းသိမ်းထားသော, single-link ပုံမှန်ဖိုင်တစ်ခုဖြစ်ရမည်ဖြစ်ပြီး mode `0600` ရှိရမည်။ deploy helper ကရည်ရွယ်ချက်ရှိပြီး inline private key argument ကိုမပါရှိပါ။
+- `IROHA_CONFIG` နှင့် `IROHA_PRIVATE_KEY_FILE` တို့တွင် Absolute paths များဖြစ်သည်။ သော့ဖိုင် သည်ပိုင်ရှင်ထိန်းသိမ်းထားသော, single-link ပုံမှန်ဖိုင်တစ်ခုဖြစ်ရမည်ဖြစ်ပြီး mode `0600` ရှိရမည်။ deploy helper ကရည်ရွယ်ချက်ရှိပြီး inline private သော့ အာဂျူမင့် ကိုမပါရှိပါ။
 - Taira စီမံသူ၏ အတည်ပြုချက် လိုသည်။ စာချုပ်ကုဒ် မှတ်ပုံတင်ရန် `CanRegisterSmartContractCode` လိုအပ်ပြီး ကာကွယ်ထားသော ဖြန့်ချိမှုများအတွက် အုပ်ချုပ်ရေးဆိုင်ရာ တာဝန်သတ်မှတ်မှုနှင့် အတည်ပြုဆောင်ရွက်မှု လိုနိုင်သည်။ Taira က ခွင့်မပြုထားသေးလျှင် မူလဘလောက်တွင် ခွင့်ပြုချက်ပေးထားသော ဒေသတွင်း စမ်းသပ်ကွန်ရက်ကို ဖန်တီးပြီး ထိုနေရာတွင် ဖြန့်ချိပါ။
 
 ```bash
@@ -89,7 +89,7 @@ cargo run -p ivm --bin koto -- \
   ./contracts/tuple_return_demo.ko
 ```
 
-ပထမ build သည် artefact နှင့် authenticated sidecars ကိုထုတ်ဝေသည်။ ဒုတိယသည် read-only `--verify` mode တွင်အလုပ်လုပ်ပြီးရှိဆဲထွက်ပေါက်တစ်ခုခုကလက်ရှိအရင်းအမြစ်နှင့်အတိအကျမညီပါက ကျရှုံးသည်။ `.to` ဖိုင်နှင့် ၎င်း၏နည်းပညာ manifest ကိုပြန်လည်သုံးသပ်ထားသော build output တစ်ခုအဖြစ်ပြုပြင်ပါ။
+ပထမ build သည် artefact နှင့် authenticated sidecars ကိုထုတ်ဝေသည်။ ဒုတိယသည် ဖတ်ရန်သီးသန့် `--verify` ပုံစံ တွင်အလုပ်လုပ်ပြီးရှိဆဲထွက်ပေါက်တစ်ခုခုကလက်ရှိအရင်းအမြစ်နှင့်အတိအကျမညီပါက ကျရှုံးသည်။ `.to` ဖိုင်နှင့် ၎င်း၏နည်းပညာ manifest ကိုပြန်လည်သုံးသပ်ထားသော တည်ဆောက်မှုရလဒ် တစ်ခုအဖြစ်ပြုပြင်ပါ။
 
 ### (၃) ဘိုင်တာကုဒ်ကို ဒေသတွင်းမှာ Run လုပ်ပါ။ {#_3-run-the-bytecode-locally}
 
@@ -205,9 +205,9 @@ jq -e '.ok == true and .result == ["3", "5"]' \
 
 ## အရင်းအမြစ်နှင့် ဆက်စပ်သော စာတမ်းများ {#source-and-related-docs}
 
-- [Kotodama V1 command implementation at the pinned source code revision (ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှု)](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/src/bin/koto.rs)
+- [Kotodama V1 သတ်မှတ်ထားသော ဗားရှင်းရှိ အမိန့်လုပ်ဆောင်ပုံ source code revision (ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှု)](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/src/bin/koto.rs)
 - [ရင်းမြစ်ကုဒ် ပြင်ဆင်ချက်တွင် ပြန်လည်ဖြည့်ဆည်းမှု မူရင်းနမူနာကို](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/kotodama_lang/src/samples/tuple_return_demo.ko)
-- [ပိတ်ထားတဲ့ source code ကို ပြန်လည်ပြင်ဆင်ခြင်းမှာ native deployment assistant](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/bin/ivm_contract_deploy.rs)
+- [ပိတ်ထားတဲ့ source code ကို ပြန်လည်ပြင်ဆင်ခြင်းမှာ စက်ပေါ်တိုက်ရိုက် ဖြန့်ချိမှု assistant](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli/src/bin/ivm_contract_deploy.rs)
 - [ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်ချက်မှာ စာချုပ်ပေါင်းစပ်မှု စမ်းသပ်မှုတွေ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/contracts.rs)
 - [စမတ်စာချုပ်များ](/my/blockchain/smart-contracts.md)
 - [CLI ကိုးကားချက်](/my/get-started/operate-iroha-via-cli.md)

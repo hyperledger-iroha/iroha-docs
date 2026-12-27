@@ -31,11 +31,11 @@ blockchain ledger ဒေတာကို ပိုင်ဆိုင်မှု�
 ## မီတာဒေတာ {#metadata}
 
 - blockchain ledger အရာဝတ္ထုများ၏ အသေးစိတ်အရည်အသွေးများအတွက် metadata များကို အသုံးပြုပါ၊ ဥပမာ လိပ်စာများ၊ ပေါင်းစပ် ID များ၊ မူဝါဒ အလံများ၊ cryptographic hashes URIs သို့မဟုတ် content-addressed references တို့။
-- metadata keys တွေကို တည်ငြိမ်ပြီး မှတ်တမ်းတင်ထားပါ။ ဖောက်သည်တွေ မှီခိုပြီးနောက် key names ကိုပြောင်းတာဟာ ရွှေ့ပြောင်းပြဿနာတစ်ခု ဖန်တီးပါတယ်။
+- ဖော်ပြအချက်အလက် သော့များ တွေကို တည်ငြိမ်ပြီး မှတ်တမ်းတင်ထားပါ။ ဖောက်သည်တွေ မှီခိုပြီးနောက် သော့အမည်များ ကိုပြောင်းတာဟာ ရွှေ့ပြောင်းပြဿနာတစ်ခု ဖန်တီးပါတယ်။
 - ကြီးမားတဲ့ စာရွက်စာတမ်းများ၊ မှတ်စုများ၊ ပုဂ္ဂလိက အသုံးပြုသူ ဒေတာများ (သို့မဟုတ်) မြင့်မားသော ချန်ပီယံမှုရှိသည့် အက်ပလီကေးရှင်းအခြေအနေများကို တိုက်ရိုက် metadata များတွင် သိမ်းဆည်းမထားပါ။
-- metadata တွေက ကွင်းဆက်ပြင်ပ ဒေတာကို ညွှန်ပြတဲ့အခါ Content cryptographic hash, URI path, SoraFS path, technical manifest reference, or compact cryptographic commitment value တို့လို စစ်ဆေးလို့ရတဲ့ ရည်ညွှန်းချက်ကို သိမ်းထားပါ။
+- metadata တွေက ကွင်းဆက်ပြင်ပ ဒေတာကို ညွှန်ပြတဲ့အခါ Content cryptographic hash, URI path, SoraFS path, technical manifest reference, သို့မဟုတ် ကျစ်လျစ်သော cryptographic commitment value တို့လို စစ်ဆေးလို့ရတဲ့ ရည်ညွှန်းချက်ကို သိမ်းထားပါ။
 
-[Metadata နှင့် blockchain ledger Storage Choices များ](/my/guide/configure/metadata-and-store-assets.md) နှင့် [မီတာဒေတာ](/my/blockchain/metadata.md) ကိုကြည့်ပါ။
+[Metadata နှင့် blockchain စာရင်းသိုလှောင်မှု ရွေးချယ်စရာများ များ](/my/guide/configure/metadata-and-store-assets.md) နှင့် [မီတာဒေတာ](/my/blockchain/metadata.md) ကိုကြည့်ပါ။
 
 ## ပုံစံအလိုက် ခွင့်ပြုချက်များ {#permissions-by-model}
 

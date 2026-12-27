@@ -155,7 +155,7 @@ jq -e --arg owner "$NEW_OWNER" \
 
 - `name$domain` သည် တစ်ချို့ parsers များတွင် အထွေထွေဒေတာနေရာသို့ အလိုအလျောက်အသုံးပြုနိုင်သော်လည်း Cookbook နှင့် Application ID များမှာ ရှင်းလင်းသော `name$domain.dataspace` ပုံစံကို အသုံးပြုသင့်သည်။
 - NFT ID တစ်ခုတည်းကို ထပ်ခါထပ်ခါ မှတ်ပုံတင်ခြင်းသည် ငြင်းပယ်ခံရသည်။ သီးခြားမှတ်တမ်းတစ်ခုအတွက် အသစ်အဆန်း localnet ကိုအသုံးပြုပါ (သို့) တည်ငြိမ်သော ID အသစ်တစ်ခုကိုရွေးချယ်ပါ။
-- metadata input ကို Standard input မှာ valid JSON ဖြစ်ရပါမယ်။ JSON ကို quote မလုပ်တဲ့ shell string ဟာ metadata value မဟုတ်ဘူး။
+- metadata input ကို Standard input မှာ valid JSON ဖြစ်ရပါမယ်။ JSON ကို quote မလုပ်တဲ့ shell string ဟာ ဖော်ပြအချက်အလက် တန်ဖိုး မဟုတ်ဘူး။
 - လက်ရှိပိုင်ရှင်မဟုတ်တဲ့ အကောင့်တစ်ခုက လက်မှတ်ထိုးထားတဲ့ ငွေလွှဲပြောင်းမှုအတွက် တိကျတဲ့ ခွင့်ပြုချက်လိုအပ်ပြီး `--from` ကိုပြောင်းလဲခြင်းသည် cryptographic signer ကိုမပြောင်းလဲပါ။
 - ငွေလွှဲပြောင်းပြီးနောက် မူလဖောက်သည် NFT ကိုပြောင်းလဲခြင်း (သို့) မှတ်ပုံတင်မဖျက်သိမ်းနိုင်တော့ပါ။ ပိုင်ရှင်သစ်၏ cryptographic signer သို့မဟုတ် ခွင့်ပြုထားတဲ့ controller ကို အသုံးပြုပါ။
 - Taira အလွတ်ကို ပြန်ပေးလို့ရတယ် NFT ကောက်ယူမှု မပြုလုပ်ပါနဲ့ `items: []` အထောက်အထားအဖြစ် NFT ညွှန်ကြားချက်တွေ မရဘူး။
@@ -163,7 +163,7 @@ jq -e --arg owner "$NEW_OWNER" \
 ## အရင်းအမြစ်နှင့် ဆက်စပ်သော စာတမ်းများ {#source-and-related-docs}
 
 - [NFT ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်မှုတွင် ပေါင်းစပ်မှု စမ်းသပ်မှုများ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/nft.rs)
-- [Kotodama NFT host-technical invocation tests at the pinned source code revision](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
+- [Kotodama NFT host-technical invocation သတ်မှတ်ထားသော ဗားရှင်းရှိ စစ်ဆေးမှုများ source code revision](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
 - [တိကျသော Kotodama NFT သက်တမ်းပတ်ဝန်းကျင် စမ်းသပ်မှု လက်ရာများ ပိတ်ထားတဲ့ အရင်းအမြစ်ကုဒ် ပြင်ဆင်ချက်တွင်](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/ivm/docs/examples/12_nft_flow.ko)
 - [NFTs](/my/blockchain/nfts.md)
 - [မီတာဒေတာ](/my/blockchain/metadata.md)

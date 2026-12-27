@@ -85,7 +85,7 @@ permitted_policy_versions = [1]
 
 Հաճախորդը տեղականորեն կառուցում է ապացույցներ եւ կաբսուլեր գաղտնագրված: Գաղտնի վկաները պետք է մնան ներկառուցված դրամապանակի կամ ներկառուցված աշխատողի մեջ: չեն շարադրում դրանք դիմումների օրագրերում, Python օբյեկտներում, HTTP խնդրանքներում կամ մշտական համակարգման գրառումներում:
 
-Capsule-ի և յուրաքանչյուր auditor-ի DEK-wrap-ի authenticated data-ն ներառում է վիճակում ամրագրված ճշգրիտ կոմիտեի digest-ը և `authority_context_height`-ը, ինչպես նաև network-ը, route/incarnation-ը, bundle-ը, leg-ը, policy-ն, key epoch-ը և plaintext commitment-ը։ Wrapped key-ը չի կարող տեղափոխվել այլ roster կամ պատմական իրավասության context։
+Capsule-ի և յուրաքանչյուր auditor-ի DEK-wrap-ի authenticated data-ն ներառում է վիճակում ամրագրված ճշգրիտ կոմիտեի digest-ը և `authority_context_height`-ը, ինչպես նաև network-ը, route/incarnation-ը, bundle-ը, leg-ը, policy-ն, բանալու ժամանակաշրջան-ը և plaintext commitment-ը։ փաթեթավորված բանալի-ը չի կարող տեղափոխվել այլ roster կամ պատմական իրավասության context։
 
 Յուրաքանչյուր կանոնական հատված համար համակարգիչը կատարում է հետեւյալ հաջորդականությունը.
 

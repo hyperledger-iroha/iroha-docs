@@ -118,7 +118,7 @@ iroha --config ./operator.client.toml \
   --scale 0
 ```
 
-Onboarding လုပ်နေစဉ် သုံးစွဲသူကို Local Token ကို ထုတ်ပေးရန် သို့မဟုတ် လွှဲပြောင်းပေးရန်:
+Onboarding လုပ်နေစဉ် သုံးစွဲသူကို စက်တွင်းတိုကင် ကို ထုတ်ပေးရန် သို့မဟုတ် လွှဲပြောင်းပေးရန်:
 
 ```bash
 iroha --config ./operator.client.toml \
@@ -137,7 +137,7 @@ iroha --config ./operator.client.toml \
   --account "$USER"
 ```
 
-ဒေတာနေရာတွင် application assets များအတွက် အလားတူပုံစံကိုအသုံးပြုပါ။ Token တစ်ခုစီအတွက် asset definition ကိုမှတ်ပုံတင်ပြီး datapace alias တစ်ခုစီပေးပြီး hard-coding single protocol-standard asset definition IDs အစား SDK code မှ alias ကို reference လုပ်လိုက်ပါ။
+ဒေတာနေရာတွင် application assets များအတွက် အလားတူပုံစံကိုအသုံးပြုပါ။ Token တစ်ခုစီအတွက် asset definition ကိုမှတ်ပုံတင်ပြီး datapace alias တစ်ခုစီပေးပြီး hard-coding single protocol-standard asset definition IDs အစား SDK ကုဒ် မှ alias ကို reference လုပ်လိုက်ပါ။
 
 ## သုံးစွဲသူ အမည်တွေကို မှတ်ပုံတင်ပါ။ {#_3-register-user-aliases}
 
@@ -178,10 +178,10 @@ iroha --config ./operator.client.toml \
 1. ဖုန်းနဲ့ အီးမေးလ်အတွက် operator က [RAM-LFE/FHE အစီအစဉ် မူဝါဒ](/my/blockchain/ram-lfe.md) ကို မှတ်ပုံတင်ပေးတယ်။
 2. လုပ်ငန်းရှင်သည် `phone#team` နှင့် `email#team` ကဲ့သို့သော Active Identifier Policies များကို မှတ်ပုံတင်သည်။
 3. ပိုက်ဆံအိတ်က ဖုန်း (သို့) အီးမေးလ်ကို ဒေသတွင်းမှာ ပုံမှန်လုပ်ပေးတယ်။
-4. ပိုက်ဆံအိတ်က Encrypted Value ကို Resolver ကိုပို့ပေးတယ်။
+4. ပိုက်ဆံအိတ်က စာဝှက်ထားသော တန်ဖိုး ကို Resolver ကိုပို့ပေးတယ်။
 5. Resolver က `IdentifierResolutionReceipt` ကိုပြန်ပို့တယ်။
 6. အသုံးပြုသူသည် `ClaimIdentifier` ကို ပရိုတိုကောလစ် ရလဒ် မှတ်တမ်းနှင့်အတူ တင်ပြသည်။
-7. ကွင်းဆက်မှာ ပွင့်လင်းမြင်သာမှုမရှိတဲ့ ID နဲ့ Protocol ရလဒ် မှတ်တမ်း cryptographic hash ကို သိမ်းထားပြီး raw phone (သို့) email value မဟုတ်ပါ။
+7. ကွင်းဆက်မှာ ပွင့်လင်းမြင်သာမှုမရှိတဲ့ ID နဲ့ Protocol ရလဒ် မှတ်တမ်း cryptographic hash ကို သိမ်းထားပြီး raw phone (သို့) အီးမေးလ်တန်ဖိုး မဟုတ်ပါ။
 
 Operator Side Policy Setup က SDK (သို့) ဝန်ဆောင်မှု တာဝန်ပါ။ အထောက်အထားအမျိုးအစားတိုင်းအတွက် ဒီညွှန်ကြားချက်စုံကို တည်ဆောက်ပြီး တင်ပြပါ:
 
@@ -251,7 +251,7 @@ printf '["<BASE64_CLAIM_IDENTIFIER_INSTRUCTION_BOX>"]\n' |
 ဒီကာကွယ်ရေးအခွံတွေကို Onboarding ဝန်ဆောင်မှုမှာ ထိန်းထားပါ။
 
 - အကောင့်အမည်ခွဲများသည် လူဖတ်နိုင်သည့် အမှတ်အသားများသာ ဖြစ်သည်
-- raw phone နဲ့ email values တွေကို aliases, metadata, logs, or transaction payloads တွေမှာ ဘယ်တော့မှ မပေါ်ပါဘူး။
+- raw phone နဲ့ email values တွေကို aliases, metadata, logs, သို့မဟုတ် အရောင်းအဝယ်ဒေတာများ တွေမှာ ဘယ်တော့မှ မပေါ်ပါဘူး။
 - ငွေစာရင်းမှာ `uaid` ရှိပြီး private identifier တွေကို မတောင်းဆိုခင်
 - ပရိုတိုကောလ် ရလဒ် မှတ်တမ်းများ `policy_id`, `opaque_id`, `uaid`, `account_id` နှင့် သက်တမ်းကုန်ဆုံး
 - resolver key တွေနဲ့ hidden-program cryptographic commitment values တွေကို governance က ထိန်းချုပ်ပေးတယ်။
@@ -280,7 +280,7 @@ sponsor_max_fee = "0"
 
 ## (၆) ပံ့ပိုးပေးသူကို ဖန်တီးပြီး ငွေကြေးထောက်ပံ့ခြင်း {#_6-create-and-fund-the-sponsor}
 
-လိုအပ်ရင် sponsor key pair ကို ဖန်တီးပါ။
+လိုအပ်ရင် ပံ့ပိုးသူ၏ သော့အတွဲ ကို ဖန်တီးပါ။
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./fee-sponsor-key
@@ -294,7 +294,7 @@ iroha tools address convert \
   <SPONSOR_ED25519_PUBLIC_KEY_HEX>
 ```
 
-Sponsor account ကို သင့်ရဲ့ Private Onboarding flow ကနေ မှတ်ပုံတင်ပါ။
+Sponsor account ကို သင့်ရဲ့ သီးသန့် စတင်အသုံးပြုမှု လုပ်ငန်းစဉ် ကနေ မှတ်ပုံတင်ပါ။
 
 ```bash
 iroha --config ./operator.client.toml \

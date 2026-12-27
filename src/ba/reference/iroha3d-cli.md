@@ -10,7 +10,7 @@ translation_engine: nllb-200-ct2
 
 [`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
-`iroha3d` - стандарт Iroha 3 peer daemon. Cargo пакеты исеме `irohad`, шуға күрә сығанаҡ иҫбатлауҙан бинарды саҡырығыҙ:
+`iroha3d` - Iroha 3 төйөнөнөң стандарт фон хеҙмәте. Cargo пакеты исеме `irohad`, шуға күрә сығанаҡ иҫбатлауҙан бинарды саҡырығыҙ:
 
 ```shell
 iroha3d --config path/to/config.toml

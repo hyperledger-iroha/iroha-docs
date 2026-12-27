@@ -72,7 +72,7 @@ FFI အပေါ် ပိုင်ဆိုင်မှု လွှဲပြ�
 
 ### နာမည် Mangling {#name-mangling}
 
-FFI အရာဝတ္ထုများအတွက် generated names များတွင် double underscores ကို အသုံးပြုမှုကို သတိပြုပါ-
+FFI အရာဝတ္ထုများအတွက် ထုတ်လုပ်ထားသော အမည်များ များတွင် double underscores ကို အသုံးပြုမှုကို သတိပြုပါ-
 
 - `StructName` structure တွင် သတ်မှတ်ထားသော `inherent_fn` နည်းအတွက် FFI အမည်သည် `StructName__inherent_fn` ဖြစ်ပါသည်။
 - `StructName` struct ထဲက `TraitName` လက္ခဏာမှ `MethodName` နည်းအတွက် FFI နာမည်ကို `StructName__TraitName__MethodName` လို့ခေါ်ပါတယ်။

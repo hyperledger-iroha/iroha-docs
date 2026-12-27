@@ -76,7 +76,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=10' \
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-`taira.client.toml` ကို လက်မှတ်ရေးထိုးထားသော အမိန့်များကို စစ်ဆေးရန် အဆင်သင့်ဖြစ်ပါကသာ ဖန်တီးပါ။ config, testnet funding service နှင့် canary flow များအတွက် [SORA Nexus ဒေတာနေရာများနှင့် ချိတ်ဆက်ခြင်း](/my/get-started/sora-nexus-dataspaces.md) ကိုကြည့်ပါ။ testnet funding service fee asset ဖြင့် အကုန်မဆောင်ရွက်ခင်အထိ Taira ကိုတိုက်ရိုက် write commands ကို မပြေးပါနဲ့။
+`taira.client.toml` ကို လက်မှတ်ရေးထိုးထားသော အမိန့်များကို စစ်ဆေးရန် အဆင်သင့်ဖြစ်ပါကသာ ဖန်တီးပါ။ config, testnet funding service နှင့် စမ်းသပ်စစ်ဆေးမှု လုပ်ငန်းစဉ် များအတွက် [SORA Nexus ဒေတာနေရာများနှင့် ချိတ်ဆက်ခြင်း](/my/get-started/sora-nexus-dataspaces.md) ကိုကြည့်ပါ။ testnet funding service fee asset ဖြင့် အကုန်မဆောင်ရွက်ခင်အထိ Taira ကိုတိုက်ရိုက် write commands ကို မပြေးပါနဲ့။
 
 အခွန်ပေးခြင်းအတွက် Taira CLI ဥပမာ, testnet ဘဏ္ဍာရေးဝန်ဆောင်မှုကူညီသူကို Save [Testnet ကို ရယူပါ။ XOR အပေါ် Taira](/my/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) သို့ဖြစ်သည် `taira_faucet_claim.py`, ထို့နောက် claim testnet XOR ပထမက-
 

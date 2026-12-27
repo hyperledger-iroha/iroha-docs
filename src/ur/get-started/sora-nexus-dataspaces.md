@@ -58,7 +58,7 @@ SORA Nexus میں ، ڈیٹا اسپیس نیٹ ورک لین اور روٹنگ 
 1. کلائنٹ کو دائیں Torii اختتامی نقطہ نظر پر اشارہ کرتا ہے
 2. اپنے کینونیکل اکاؤنٹ کے لئے ڈومین اور ڈیٹا اسپیس روٹنگ سیاق و سباق کا انتخاب کرتا ہے۔
 
-`AccountId` ہمیشہ کینونیکل اور domainless ہوتا ہے۔ `client.toml` میں `[account].domain` کی قدر routing اور alias context فراہم کرتی ہے؛ یہ account identity کا حصہ نہیں بنتی۔ زیادہ تر applications کے لیے عوامی `universal` ڈیٹا اسپیس سے شروع کریں۔ domain context، `domain.dataspace` کی شکل استعمال کرتا ہے، مثلاً:
+`AccountId` ہمیشہ کینونیکل اور domainless ہوتا ہے۔ `client.toml` میں `[account].domain` کی قدر routing اور alias context فراہم کرتی ہے؛ یہ اکاؤنٹ کی شناخت کا حصہ نہیں بنتی۔ زیادہ تر applications کے لیے عوامی `universal` ڈیٹا اسپیس سے شروع کریں۔ domain context، `domain.dataspace` کی شکل استعمال کرتا ہے، مثلاً:
 
 ```text
 wonderland.universal
@@ -115,7 +115,7 @@ curl -fsS https://taira.sora.org/v1/mcp \
   | jq '{protocolVersion, server: .serverInfo.name, tools: .capabilities.tools.count}'
 ```
 
-ایجنٹ رن ٹائم میں URL کو صارف مقامی MCP سرور کے طور پر ترتیب دیں۔ اس docs repository یا کسی application repository میں agent MCP config، API tokens، forward کیے گئے auth headers، `authority` یا `private_key` کی اقدار commit نہ کریں۔
+ایجنٹ رن ٹائم میں URL کو صارف مقامی MCP سرور کے طور پر ترتیب دیں۔ اس docs repository یا کسی application repository میں ایجنٹ کی MCP ترتیب، API tokens، forward کیے گئے auth headers، `authority` یا `private_key` کی اقدار commit نہ کریں۔
 
 ایجنٹ فوری قواعد جو Taira کے ساتھ اچھی طرح کام کرتے ہیں:
 
@@ -153,7 +153,7 @@ MCP پل ایک دستخط شدہ Iroha ٹرانزیکشن جمع کروا سک�
 
 خام کے لئے Iroha ٹرانزیکشنز، تعمیر اور ایک کے ساتھ ٹرانزیکشن envelope دستخط SDK یا CLI سب سے پہلے، پھر ایجنٹ کو صرف canonical دستخط شدہ ٹرانزیکشن بائٹس کوڈ کے طور پر دیں `body_base64`. ایجنٹ کو لفافہ جمع کروا سکتے ہیں `iroha.transactions.submit_and_wait`, یا جمع کروائیں `iroha.transactions.submit` اور سروے `iroha.transactions.wait`.
 
-کسی agent prompt میں نجی کلیدیں paste نہ کریں۔ اگر agent کو transaction بنانی ہو تو اسے ایسے مقامی code کی طرف اشارہ کریں جو صارف کے runtime environment، keychain، hardware signer یا نظرانداز شدہ testnet config file سے secrets load کرے۔ Agent کو key material کبھی بھی Markdown، آزمائشی ڈیٹا، logs یا commits میں نہیں لکھنا چاہیے۔
+کسی agent prompt میں نجی کلیدیں paste نہ کریں۔ اگر agent کو transaction بنانی ہو تو اسے ایسے مقامی code کی طرف اشارہ کریں جو صارف کے رن ٹائم ماحول، keychain، دستخط کرنے والے ہارڈویئر یا ورژن کنٹرول سے خارج ٹیسٹ نیٹ کی ترتیب کی فائل سے secrets load کرے۔ Agent کو کلید کا مواد کبھی بھی Markdown، آزمائشی ڈیٹا، logs یا commits میں نہیں لکھنا چاہیے۔
 
 ٹرانزیکشن جمع کروانے سے پہلے، ایجنٹ کو ایک مختصر ٹرانزیکشن پلان تیار کرنے کے لئے کہیں:
 

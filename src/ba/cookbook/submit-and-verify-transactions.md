@@ -121,7 +121,7 @@ curl -fsS -H 'Accept: application/json' \
 - Ҡул ҡуйылғанға тиклем түләүҙе кире ҡағыу мөмкин. `--fee-payer authority`, `gas_asset_id`, вәкәләтле иҫәптең балансы һәм селтәр сылбыры ID тикшерелеү.
 - `Rejected` ғәҙәттә инструкцияларҙы раҫлау, рөхсәттәр, түләүҙәр йәки иҫкергән хәлдә күрһәтелә. Ул уңышһыҙ үтәлеүҙең ышаныслы дәлилдәре булып тора һәм транспортты ҡабаттан һынау тип үҙгәртергә тейеш түгел.
 - Тикшереүсе `404` шунда уҡ ҡулланылғандан һуң индексация лаг. ҡабаттан уҡырға тырышығыҙ; транзакцияны яңынан тапшырмағыҙ.
-- Әгәр privileged instruction generated localnet-та эшләй, әммә Taira уны кире ҡаға икән, тап Taira permission-ын йәки governed namespace assignment-ты алығыҙ. Урындағы һөҙөмтә public-network authority бирмәй.
+- Әгәр privileged instruction булдырылған урындағы селтәрҙә эшләй, әммә Taira уны кире ҡаға икән, тап Taira permission-ын йәки governed namespace assignment-ты алығыҙ. Урындағы һөҙөмтә public-network authority бирмәй.
 
 ## Сығанаҡ һәм уның менән бәйле документтар {#source-and-related-docs}
 

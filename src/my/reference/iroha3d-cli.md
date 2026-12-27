@@ -10,13 +10,13 @@ translation_engine: nllb-200-ct2
 
 [`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
-`iroha3d` သည် Iroha 3 network peer daemon ဖြစ်သည်။ Cargo package ကို `irohad` ဟုအမည်ပေးထားသည်၊ ထို့ကြောင့် ဘိုင်နရီကို အောက်ပါအတိုင်း source code အလုပ် copy မှခေါ်ယူပါ-
+`iroha3d` သည် Iroha 3 network ဆုံမှတ် နောက်ခံပရိုဂရမ် ဖြစ်သည်။ Cargo package ကို `irohad` ဟုအမည်ပေးထားသည်၊ ထို့ကြောင့် ဘိုင်နရီကို အောက်ပါအတိုင်း source code အလုပ် copy မှခေါ်ယူပါ-
 
 ```shell
 iroha3d --config path/to/config.toml
 ```
 
-အများပြည်သူအတွက် Taira testnet အတွက် release image က `iroha3d_taira` ကို အသုံးပြုပါတယ်။ ၎င်းက တူညီတဲ့ CLI ကို လက်ခံပေမဲ့ ထပ်မံ single protocol-standard ကို ထိုးဖောက်ပေးတယ်။ Taira ကွင်းဆက်၊ validator, storage နှင့် runtime-signer profile ကိုဖွင့်ရန်။ ဤကဲ့သို့သော software execution environment credentials များကိုမဖွင့်ဘဲ Taira configuration ကိုစစ်ဆေးပါ။
+အများပြည်သူအတွက် Taira testnet အတွက် ထုတ်ဝေသည့် စနစ်ပုံရိပ် က `iroha3d_taira` ကို အသုံးပြုပါတယ်။ ၎င်းက တူညီတဲ့ CLI ကို လက်ခံပေမဲ့ ထပ်မံ single protocol-standard ကို ထိုးဖောက်ပေးတယ်။ Taira ကွင်းဆက်၊ validator, storage နှင့် လုပ်ဆောင်ချိန် လက်မှတ်ထိုးသူပုံစံ ကိုဖွင့်ရန်။ ဤကဲ့သို့သော software execution environment credentials များကိုမဖွင့်ဘဲ Taira ဖွဲ့စည်းပုံ ကိုစစ်ဆေးပါ။
 
 ```shell
 iroha3d_taira --sora \
@@ -24,7 +24,7 @@ iroha3d_taira --sora \
   --check-config
 ```
 
-Single protocol-standard ရဲ့ operator ရောင်ပြန်ကြားထားတဲ့ ပုံစံကို သုံးပါ။ Taira Profile: check-in template မှာ deployment placeholder တွေ ရှိနေဆဲပါ။ Nexus ဒါမှမဟုတ် ထုတ်လုပ်မှု SoraFS စစ်ဆေးရာတွင် setting များ Taira.
+Single protocol-standard ရဲ့ operator ရောင်ပြန်ကြားထားတဲ့ ပုံစံကို သုံးပါ။ Taira ပုံစံ: check-in template မှာ deployment placeholder တွေ ရှိနေဆဲပါ။ Nexus ဒါမှမဟုတ် ထုတ်လုပ်မှု SoraFS စစ်ဆေးရာတွင် setting များ Taira.
 
 ## `--config` {#arg-config}
 
@@ -64,7 +64,7 @@ Single protocol-standard ရဲ့ operator ရောင်ပြန်ကြာ
 - အမျိုးအစား: 64-digit hexadecimal value BLAKE3 cryptographic digest value
 - လိုအပ်ချက်များ: `--config`
 
-Configuration file bytes တွေကို ပေးပို့ထားတဲ့ cryptographic digest value နဲ့ ကိုက်ညီအောင် တောင်းဆိုပါ။ integrity bound ဖိုင်ကို flat လုပ်ရပါမယ်၊ `extends` မပါနိုင်ပါဘူး။
+ဖွဲ့စည်းပုံဖိုင်၏ ဘိုက်များ တွေကို ပေးပို့ထားတဲ့ cryptographic digest value နဲ့ ကိုက်ညီအောင် တောင်းဆိုပါ။ integrity bound ဖိုင်ကို flat လုပ်ရပါမယ်၊ `extends` မပါနိုင်ပါဘူး။
 
 ## `--terminal-colors` {#arg-terminal-colors}
 

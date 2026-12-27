@@ -59,7 +59,7 @@ kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
-`--pop` صرف `bls_normal` کے ساتھ درست ہے؛ یہ تحویلی ڈائریکٹری میں `pop.hex` شامل کرتا ہے۔ دستخط شدہ genesis کو ہر ووٹ دینے والے validator کے لیے مماثل PoP درکار ہے۔ peer configuration میں غیر خالی `trusted_peers_pop` map validator کی ذیلی مجموعہ منتخب کرتا ہے؛ اس غیر خالی map میں شامل نہ کیے گئے trusted peers مبصر ہوتے ہیں۔ اگر map خالی ہو تو تمام BLS-normal trusted peers bootstrap candidate set میں داخل ہوتے ہیں، جبکہ ووٹر PoPs بدستور دستخط شدہ genesis فراہم کرتا ہے۔
+`--pop` صرف `bls_normal` کے ساتھ درست ہے؛ یہ تحویلی ڈائریکٹری میں `pop.hex` شامل کرتا ہے۔ دستخط شدہ genesis کو ہر ووٹ دینے والے validator کے لیے مماثل PoP درکار ہے۔ نوڈ کی ترتیب میں غیر خالی `trusted_peers_pop` map validator کی ذیلی مجموعہ منتخب کرتا ہے؛ اس غیر خالی map میں شامل نہ کیے گئے قابلِ اعتماد نوڈز مبصر ہوتے ہیں۔ اگر map خالی ہو تو تمام BLS-normal استعمال کرنے والے قابلِ اعتماد نوڈز bootstrap candidate set میں داخل ہوتے ہیں، جبکہ ووٹر PoPs بدستور دستخط شدہ genesis فراہم کرتا ہے۔
 
 ## تحویلی آؤٹ پٹ {#custody-output}
 

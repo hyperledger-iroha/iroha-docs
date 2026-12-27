@@ -78,7 +78,7 @@ PRIVATE_KEY="8926201CA347641228C3B79AA43839DEDC85FA51C0E8B9B6A00F6B0D6B0423E9029
 
 Иҫәпкә алынған ышаныслы пирҙары исемлеге
 
-Консенсус валидаторҙары BLS-Normal peer keys ҡулланырға тейеш. Һәр валидаторы өсөн шулай уҡ оҡшаш [`trusted_peers_pop`](#param-trusted-peers-pop) яҙыуын күрһәтергә кәрәк.
+Консенсус валидаторҙары төйөндәрҙең BLS-Normal асҡыстарын ҡулланырға тейеш. Һәр валидаторы өсөн шулай уҡ оҡшаш [`trusted_peers_pop`](#param-trusted-peers-pop) яҙыуын күрһәтергә кәрәк.
 
 <param-table env="TRUSTED_PEERS">
 <template #type>

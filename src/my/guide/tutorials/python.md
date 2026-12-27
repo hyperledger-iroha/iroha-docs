@@ -17,7 +17,7 @@ Python SDK ကို Upstream Workspace တွင် `iroha-python` ဖြစ်
 |အဆင့် |Taira လူထုကို ဆန့်ကျင်ဖို့ ပြိုင်လား။ |သင်လိုအပ်တာတွေကို|
 | --------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
 | အမည်မဖော်ဘဲ ဖတ်ရှုရန် ခေါ်သုံးမှုများ | ရသည် | Python ပက်ကေ့ဂျ်နှင့် ကွန်ရက်ချိတ်ဆက်ခွင့် |
-|အကောင့် (သို့) လုပ်ငန်းရှင်က စစ်ဆေးတဲ့ စာဖတ်ခြင်း |သင့်ကိုယ်ပိုင် အသိအမှတ်ပြုထားတဲ့ ကိုယ်ပိုင်လက္ခဏာနဲ့သာ|အတိအကျ Taira `NetworkId` နှင့် သက်ဆိုင်သောစာရင်း (သို့) operator key ကို |
+|အကောင့် (သို့) လုပ်ငန်းရှင်က စစ်ဆေးတဲ့ စာဖတ်ခြင်း |သင့်ကိုယ်ပိုင် အသိအမှတ်ပြုထားတဲ့ ကိုယ်ပိုင်လက္ခဏာနဲ့သာ|အတိအကျ Taira `NetworkId` နှင့် သက်ဆိုင်သောစာရင်း (သို့) စီမံသူသော့ ကို |
 |ဒေသတွင်း လက်မှတ်ရေးထိုးခြင်းနှင့် ညွှန်ကြားမှု တည်ဆောက်သူများ |`submit()` အထိကွန်ရက်ခေါ်ဆိုမှုမရှိဘူး။|Native extension နဲ့ သင့်ရဲ့ အဓိက ပစ္စည်းပါ။|
 |ငွေလဲလှယ်မှုနှင့် ဝန်ဆောင်မှုခေါ်ဆိုချက်များ |သင့်ကိုယ်ပိုင် ငွေကြေးထောက်ပံ့တဲ့ အကောင့်နဲ့သာပါ။|ခွင့်ပြုချက် အရင်းအမြစ်စာရင်း၊ ပုဂ္ဂလိက သော့၊ တိကျသော Taira `NetworkId`, ရိုက်နှိပ်ထားသည့် အခွန် ရည်ရွယ်ချက်၊ အခွန်လက်ဝယ်စုဆောင်းမှုနှင့် လမ်းညွှန်လက္ခဏာများ |
 |Frame codec တွေ၊ crypto နဲ့ GPU အကူတွေကို ချိတ်ဆက်ပါ။ |ဒေသတွင်းပဲ|GPU အကူအညီပေးသူများအတွက်လည်း CUDA- အရည်အသွေးရှိတဲ့ backend လိုပါတယ်။ |
@@ -30,7 +30,7 @@ Package metadata နာမည်က `iroha-python` ပါ။ မတည်ငြ�
 python -m pip install /path/to/iroha_python-*.whl
 ```
 
-သင့်စီမံကိန်းက Upstream အလုပ်ခွင်ကို တိုက်ရိုက်သုံးစွဲတယ်ဆိုရင် Python dependencies တွေကို run မလုပ်ခင်မှာ native extension ကို build လုပ်ပေးပါ။ `Instruction`, `TransactionDraft`, လက်မှတ်ထိုးခြင်း၊ crypto, SoraFS ဒေသခံ အကူအညီပေးသူတွေ၊ GPU build command ကို Upstream ကေနသံုးပါ။ `python/iroha_python/README.md`, အဲဒီနောက်မှာ ဒေသတွင်းတင်ပို့မှုအတွက် ဝန်ဆောင်မှုရှိတာကို စစ်ဆေးပါ။
+သင့်စီမံကိန်းက Upstream အလုပ်ခွင်ကို တိုက်ရိုက်သုံးစွဲတယ်ဆိုရင် Python dependencies တွေကို run မလုပ်ခင်မှာ native extension ကို build လုပ်ပေးပါ။ `Instruction`, `TransactionDraft`, လက်မှတ်ထိုးခြင်း၊ crypto, SoraFS ဒေသခံ အကူအညီပေးသူတွေ၊ GPU တည်ဆောက်ရေးအမိန့် ကို Upstream ကေနသံုးပါ။ `python/iroha_python/README.md`, အဲဒီနောက်မှာ ဒေသတွင်းတင်ပို့မှုအတွက် ဝန်ဆောင်မှုရှိတာကို စစ်ဆေးပါ။
 
 ```bash
 cd python/iroha_python
@@ -70,7 +70,7 @@ for account in accounts.items:
 
 `authority` သည် ငွေပေးချေမှုကို လက်မှတ်ရေးထိုးသည့်စာရင်းဖြစ်ပြီး `private_key` သည် ၎င်းနှင့် ကိုက်ညီရမည်ဖြစ်သည်။ ငွေကြေးမှုသည် Taira ၏ တိကျသော ဇစ်မြစ်မှ ရယူထားသော `NetworkId` သို့ ချိတ်ဆက်ခြင်းရှိသည်။ လိုင်း UUID သည် ငွေကြေးဆောင်ရွက်မှု တံဆိပ်တစ်ခုဖြစ်သည်၊ ငွေကြေးပူးပေါင်းဆောင်ရွက်မှု အမည်မဟုတ်ပါ။ အခွန်များတွင် လျှောက်ထားမှု metadata နှင့်အဆက်အသွယ်မရှိဘဲ ရိုက်နှိပ်ထားသော ငွေပေးချေမှုရည်ရွယ်ချက်နှင့် တိကျသော တိုက်ရိုက် quote ကိုအသုံးပြုသည်။ အောက်ပါစာရင်းနှင့် အဓိကနေရာပိုင်ရှင်များသည် ရည်ရွယ်ချက်အရ မတည်ငြိမ်ဖြစ်သည်၊ ထို့ကြောင့် ကျပန်းတင်သွင်းခြင်းမဟုတ်ပါ။
 
-စာလုံးသားအောက်မှာက လက်ရှိ pinned Taira blockchain genesis identity ပါ။ testnet reset တစ်ခုက ဒါကိုပြောင်းလဲနိုင်တယ်။ ဒီတော့ လက်မှတ်ထိုးထားတဲ့ deployment profile ကနေ update လုပ်ပြီး UUID ချိတ်ဆက်မှုကနေ ဘယ်တော့မှ မဆုံးဖြတ်ပါ။
+စာလုံးသားအောက်မှာက လက်ရှိ pinned Taira blockchain မူလဘလောက် အမှတ်အသား ပါ။ testnet reset တစ်ခုက ဒါကိုပြောင်းလဲနိုင်တယ်။ ဒီတော့ လက်မှတ်ထိုးထားတဲ့ ဖြန့်ချိမှုပုံစံ ကနေ update လုပ်ပြီး UUID ချိတ်ဆက်မှုကနေ ဘယ်တော့မှ မဆုံးဖြတ်ပါ။
 
 ```python
 from iroha_python import (
@@ -306,7 +306,7 @@ submit(Instruction.transfer_nft(alice, BADGE_NFT, bob))
 
 ### Metadata ကို Set နှင့် Remove လုပ်ပါ {#set-and-remove-metadata}
 
-metadata values တွေဟာ JSON- serializable ဖြစ်ဖို့လိုပါတယ်။ `TransactionDraft` ကိုသုံးတဲ့အခါမှာ `TransactionConfig` ထဲက authorization principal က default target account ဖြစ်လာတယ်။
+metadata values တွေဟာ JSON- serializable ဖြစ်ဖို့လိုပါတယ်။ `TransactionDraft` ကိုသုံးတဲ့အခါမှာ `TransactionConfig` ထဲက authorization principal က မူလပစ်မှတ်အကောင့် ဖြစ်လာတယ်။
 
 ```python
 # Values are encoded as JSON metadata under the target account.
@@ -974,7 +974,7 @@ print(post_quantum_address.to_i105(CHAIN_DISCRIMINANT))
 print(mldsa_keypair.prefixed_public_key_multihash)
 ```
 
-Gate GOST နှင့် node ၏ authenticated, typed capability ကြော်ငြာတွင် post-quantum flows များကို:
+Gate GOST နှင့် node ၏ authenticated, typed capability ကြော်ငြာတွင် ကွမ်တမ်ခေတ်လွန် လုပ်ငန်းစဉ်များ များကို:
 
 ```python
 capabilities = client.get_node_capabilities_typed(
@@ -1194,7 +1194,7 @@ close_frame = ConnectFrame(
 close_payload = encode_connect_frame(close_frame)
 ```
 
-အတည်ပြုပြီးနောက် စာတိုများကို stateful session ဖြင့် encrypt လုပ်ပါ။
+အတည်ပြုပြီးနောက် စာတိုများကို အခြေအနေကို မှတ်ထားသည့် ချိတ်ဆက်မှု ဖြင့် encrypt လုပ်ပါ။
 
 ```python
 from iroha_python import (
@@ -1252,7 +1252,7 @@ print(abi, abi_hash, runtime_metrics)
 print(capabilities.abi_version)
 ```
 
-operator read များအတွက် သီးခြား client ကိုဖန်တီးပါ။ allow-listed operator key ကို software execution environment မှာ load လုပ်ပြီး Taira ရဲ့ exact `NetworkId` နဲ့ ချိတ်ဆက်လိုက်ပါ။ bearer tokens တွေနဲ့ `x-api-token` တို့က ဒီလက်မှတ်ကို အစားထိုးမပေးပါနဲ့။
+operator read များအတွက် သီးခြား client ကိုဖန်တီးပါ။ ခွင့်ပြုစာရင်းပါ စီမံသူသော့ ကို software execution environment မှာ load လုပ်ပြီး Taira ရဲ့ exact `NetworkId` နဲ့ ချိတ်ဆက်လိုက်ပါ။ bearer tokens တွေနဲ့ `x-api-token` တို့က ဒီလက်မှတ်ကို အစားထိုးမပေးပါနဲ့။
 
 ```python
 import os

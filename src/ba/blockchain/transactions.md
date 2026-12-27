@@ -105,7 +105,7 @@ curl -fsS --get https://taira.sora.org/v1/offline/readiness \
   | jq '{ready, blockers, artifact_set}'
 ```
 
-Readiness wallet-ты active bridge ABI 21 һәм authenticated V4 artifact set менән бәйләй. Lineage, top-up һәм redemption request-тары typed `application/x-norito` archive ҡуллана. Top-up һәм redemption operation resource-ҡа күрһәткән `Location` header менән `202 Accepted` ҡайтара; эсендәге нулдән айырмалы operation ID idempotency key бирә.
+Readiness wallet-ты active bridge ABI 21 һәм authenticated V4 artifact set менән бәйләй. Lineage, top-up һәм redemption request-тары typed `application/x-norito` archive ҡуллана. Top-up һәм redemption operation resource-ҡа күрһәткән `Location` header менән `202 Accepted` ҡайтара; эсендәге нулдән айырмалы operation ID ҡабат эшкәртеүҙән һаҡлау асҡысын бирә.
 
 Типтик ағымы:
 
@@ -114,7 +114,7 @@ Readiness wallet-ты active bridge ABI 21 һәм authenticated V4 artifact set 
 3. Әгәр кәрәк булһа, ҡабул итеүсе теркәлеү ырыуы хәл итегеҙ, һәр бер-береһе менән тапшырыуҙы локаль рәүештә төҙөгөҙ һәм тикшерегеҙ һәм күсереүҙе таныр алдынан шифрланған яҙма торошон дауам итегеҙ.
 4. Ҡабул итеүсе интернетта булғанда, каноник азатлыҡ архивын төҙөгөҙ, уны тапшырығыҙ һәм уның операцион ресурсын йомғаҡлау өсөн һорау алығыҙ.
 
-Note state online lifecycle аша ҡайтҡанға тиклем ledger ҡаршылыҡлы offline handoff-ты күрә алмай. Шуға күрә wallet һәм operator policy ҡиммәт лимиттарын, expiry-ҙы, ҡабул ителгән issuer-ҙарҙы, оҙайлы local storage-ты һәм reconciliation window-ҙарын enforced итергә тейеш.
+Note state online lifecycle аша ҡайтҡанға тиклем ledger ҡаршылыҡлы offline handoff-ты күрә алмай. Шуға күрә wallet һәм operator policy ҡиммәт лимиттарын, expiry-ҙы, ҡабул ителгән issuer-ҙарҙы, оҙайлы урындағы һаҡлағысты һәм reconciliation window-ҙарын enforced итергә тейеш.
 
 Бында яңы транзакция булдырыу миҫалы `Grant` Инструкция. был транзакцияла Mouse Alice-ға билдәләнгән роль бирә (`role_id`Тейешле. [тулы миҫал](./permissions.md#register-a-new-role).
 

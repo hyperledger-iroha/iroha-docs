@@ -1236,7 +1236,7 @@ iroha3d --fastpq-gpu-kind integrated
 
 ## میٹرکس {#metrics}
 
-ٹیلی میٹری فعال ہو تو FastPQ، backend selection اور Metal runtime کے رویے کے metrics برآمد کرتا ہے:
+ٹیلی میٹری فعال ہو تو FastPQ، backend selection اور Metal کے رن ٹائم کے رویے کے metrics برآمد کرتا ہے:
 
 |میٹرک |معنی |
 | --------------------------------- | --------------------------------------------------------------------------- |

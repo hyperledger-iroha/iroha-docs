@@ -12,12 +12,12 @@ Iroha Applications တွေက transaction behaviour ကို ရှင်း�
 
 ## Client ကို Setup လုပ်ခြင်း {#client-setup}
 
-- Application Source Code အပြင်မှာ Client Configuration ကို သိုလှောင်ပါ။ Chain ID Torii URL၊ Signing Account နဲ့ Transaction Settings တွေကို Environment-Specific Config ကနေ Load လုပ်ပါ။
+- အက်ပ်၏ မူလကုဒ် အပြင်မှာ အသုံးပြုသူဘက် ဖွဲ့စည်းပုံ ကို သိုလှောင်ပါ။ Chain ID Torii URL၊ Signing Account နဲ့ Transaction Settings တွေကို ပတ်ဝန်းကျင်အလိုက် သီးသန့်ဆက်တင် ကနေ Load လုပ်ပါ။
 - `client.toml` ဖိုင်များကို localnet, Taira, Minamoto နှင့် ပုဂ္ဂလိကွန်ရက်များအတွက် သီးခြားထားပါ။ ကူးယူထားသော testnet cryptographic signer သည် mainnet cryptographic signer ဖြစ်မလာသင့်ပါ။
 - Transaction lifetimes နဲ့ status timeouts တွေကို ကြံစည်စွာ သတ်မှတ်ပါ။ အရမ်းတိုတဲ့ ဘဝသက်တမ်းဟာ ပုံမှန်ကွန်ရက် စိတ်လှုပ်ရှားမှုအောက်မှာ ကုန်ဆုံးနိုင်ပြီး အရမ်းရှည်တာတစ်ခုကျတော့ duplicate submissions ကို ဆင်ခြင်ဖို့ ပိုခက်ခဲစေပါတယ်။
 - `nonce = true` ကို အကြိမ်ကြိမ်ပြုလုပ်သော ငွေပေးချေမှုမှာ cryptographic hash ကွဲပြားနေပါကသာ အသုံးပြုပါ။ idempotent စီးပွားရေးလုပ်ငန်းများအတွက် application request ID ကို သိမ်းဆည်းပြီး ပြန်လည်အသုံးပြုခြင်းဖြင့် retries များကို ခြေရာခံနိုင်သည်။
 
-လက်ရှိ TOML ကွင်းများအတွက် [Client Configuration ကို အသုံးပြုရန်](/my/guide/configure/client-configuration.md) ကိုကြည့်ပါ။
+လက်ရှိ TOML ကွင်းများအတွက် [အသုံးပြုသူဘက် ဖွဲ့စည်းပုံ ကို အသုံးပြုရန်](/my/guide/configure/client-configuration.md) ကိုကြည့်ပါ။
 
 ## ငွေပေးချေမှု {#transactions}
 
@@ -50,5 +50,5 @@ Taira MCP အလုပ်ဖြစ်စဉ်အတွက် [SORA ၃: Taira �
 ## SDK သန့်ရှင်းရေး {#sdk-hygiene}
 
 - Pin SDK နှင့် ဘိုင်နရီဗားရှင်းများကို [ကိုက်ညီမှု Matrix](/my/reference/compatibility-matrix.md) ကိုသုံးပြီး အတူတကွ အသုံးပြုပါ။
-- ထုတ်လုပ်ထားသော Client Code, snippets နှင့် နမူနာများကို Upstream Workspace revision နှင့်အတူ synchronized ထားပါ။
+- ထုတ်လုပ်ထားသော အသုံးပြုသူဘက် ကုဒ်, snippets နှင့် နမူနာများကို Upstream Workspace revision နှင့်အတူ synchronized ထားပါ။
 - သင့်အက်ပ်လီကေးရှင်းပေါ် မူတည်တဲ့ စာဖတ်ရေး လမ်းကြောင်း အသေးဆုံးအတွက် ငွေကြေးပံ့ပိုးရေး ကုဒ်နဲ့ ပေါင်းစပ်မှု စမ်းသပ်မှုတွေအတွက် ယူနစ်စမ်းသပ်မှုတွေကို ထည့်သွင်းပါ။

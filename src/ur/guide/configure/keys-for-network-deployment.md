@@ -41,7 +41,7 @@ kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
-BLS validator مواد کے ساتھ Proof-of-Possession بھی شامل کریں:
+BLS توثیق کنندہ کے مواد کے ساتھ Proof-of-Possession بھی شامل کریں:
 
 ```bash
 kagami keys --algorithm bls_normal --pop \

@@ -8,7 +8,7 @@ translation_engine: nllb-200-ct2
 
 # Iroha ကို ဖွဲ့စည်းခြင်း {#configuring-iroha}
 
-Local network peer configuration ကို set လုပ်ထားသည် TOML ဖိုင်တွေ။ ဒါက on-chain configuration ကွဲပြားပါတယ်။ [`SetParameter`](/my/blockchain/instructions.md#setparameter) ညွှန်ကြားချက်။ ထုတ်လုပ်မှု အပြုအမူကို ဖွဲ့စည်းပုံတစ်ခုမှာ ကိုယ်စားပြုဖို့လိုတယ်။ file သို့မဟုတ် on-chain parameter တစ်ခု၊ Environment variables တွေမှာ feature gates မရှိပါ။
+Local network ဆုံမှတ်ဖွဲ့စည်းပုံ ကို set လုပ်ထားသည် TOML ဖိုင်တွေ။ ဒါက ကွင်းဆက်ပေါ်ရှိ ဖွဲ့စည်းပုံ ကွဲပြားပါတယ်။ [`SetParameter`](/my/blockchain/instructions.md#setparameter) ညွှန်ကြားချက်။ ထုတ်လုပ်မှု အပြုအမူကို ဖွဲ့စည်းပုံတစ်ခုမှာ ကိုယ်စားပြုဖို့လိုတယ်။ file သို့မဟုတ် on-chain parameter တစ်ခု၊ Environment variables တွေမှာ အင်္ဂါရပ် ထိန်းချုပ်မှုများ မရှိပါ။
 
 အသုံးပြုခြင်း [`--config`](../iroha3d-cli#arg-config) CLI ဖွဲ့စည်းမှုဖိုင်သို့ လမ်းကြောင်းကို သတ်မှတ်ရန် argument ကို။
 

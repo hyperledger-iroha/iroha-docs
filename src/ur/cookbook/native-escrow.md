@@ -147,7 +147,7 @@ def open_and_draw_lock(
 
 Python SDK خود بخود استفسار کر سکتا ہے جب `expected_remaining_amount` چھوڑ دیا جاتا ہے، لیکن مشاہدہ کردہ قدر کو منتقل کرنے سے درخواست کے کوڈ میں دستخط شدہ معاشی پیشگی حالت نظر آتی ہے.
 
-Rust lock flows کے لیے موجودہ constructors کو مشاہدہ شدہ مقدار بھی درکار ہوتی ہے:
+Rust میں اثاثے مقفل کرنے کے لیے موجودہ کنسٹرکٹرز کو مشاہدہ شدہ مقدار بھی درکار ہے۔
 
 ```rust
 let before = opener.query_single(FindAssetEscrowById::new(lock_id))?;

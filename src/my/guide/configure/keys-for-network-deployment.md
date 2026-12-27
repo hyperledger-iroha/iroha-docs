@@ -15,10 +15,10 @@ translation_engine: nllb-200-ct2
 ## သော့များ အသုံးပြုရာ {#where-keys-are-used}
 
 - ဖောက်သည် လက်မှတ်ရေးထိုးသော သော့များကို `client.toml` တွင် `[account]` အောက်တွင် သိမ်းထားပါသည်။
-- Network peer identity keys များကို network peer `config.toml` တစ်ခုစီတွင် `public_key` နှင့် `private_key` အဖြစ် သိမ်းထားပါသည်။
-- Network peer discovery မှာ `trusted_peers` ထဲမှာ network peer တစ်ခုစီရဲ့ public key ကို အသုံးပြုပါတယ်။
-- BLS validator NPoS profile များအတွက် ပိုင်ဆိုင်မှုသက်သေများကို `trusted_peers_pop` တွင် သိမ်းဆည်းထားပါသည်။
-- blockchain genesis လက်မှတ်ရေးထိုးခြင်းသည် `[genesis].public_key` ကိုကွန်ရက် peer config တွင်အသုံးပြုပြီး Technical Manifesto ကိုလက်မှတ်ရေးထိုးရာတွင်အဆင်ပြေသော Private Key ကိုသုံးသည်။
+- Network ဆုံမှတ်အမှတ်အသားသော့များ များကို network peer `config.toml` တစ်ခုစီတွင် `public_key` နှင့် `private_key` အဖြစ် သိမ်းထားပါသည်။
+- Network ဆုံမှတ်ရှာဖွေခြင်း မှာ `trusted_peers` ထဲမှာ network peer တစ်ခုစီရဲ့ အများသုံးသော့ ကို အသုံးပြုပါတယ်။
+- BLS အတည်ပြုသူ NPoS profile များအတွက် ပိုင်ဆိုင်မှုသက်သေများကို `trusted_peers_pop` တွင် သိမ်းဆည်းထားပါသည်။
+- blockchain genesis လက်မှတ်ရေးထိုးခြင်းသည် `[genesis].public_key` ကိုကွန်ရက် ဆုံမှတ်ဆက်တင် တွင်အသုံးပြုပြီး Technical Manifesto ကိုလက်မှတ်ရေးထိုးရာတွင်အဆင်ပြေသော ကိုယ်ပိုင်သော့ ကိုသုံးသည်။
 
 ဒေသတွင်း (သို့) စမ်းသပ်မှု ဖြန့်ချိချက်များအတွက် Kagami သည် ဤဖိုင်အားလုံးကို စုပေါင်းထုတ်လုပ်ပါ:
 
@@ -34,7 +34,7 @@ kagami wizard
 
 ## ပုဂ္ဂိုလ်ရေး သော့စုံများ ဖန်တီးခြင်း {#generate-individual-key-pairs}
 
-`kagami keys` ကို standalone key material အတွက် အသုံးပြုပါ။
+`kagami keys` ကို သီးခြားသော့ဒေတာ အတွက် အသုံးပြုပါ။
 
 ```bash
 kagami keys --algorithm ed25519 \
@@ -52,9 +52,9 @@ kagami keys --algorithm bls_normal --pop \
 
 ## Network peer ကိုညီညွတ်မှု {#peer-consistency}
 
-အတည်ပြုသူအားလုံးသည် blockchain ပင်မကုန်သွယ်မှု, topology, trusted network peer public keys နှင့် validator PoPs တို့အပေါ် သဘောတူညီရမည်ဖြစ်သည်။ ပျောက်နေသော (သို့မဟုတ်) မလိုက်ဖက်သည့် ကွန်ရက် peer key တစ်ခုတည်းကွန်ရက်ကိုစတင်ခြင်း သို့မဟုတ်သဘောတူညီချက်ရရှိခြင်းကို တားဆီးနိုင်သည်။
+အတည်ပြုသူအားလုံးသည် blockchain ပင်မကုန်သွယ်မှု, topology, trusted network ဆုံမှတ်အများသုံးသော့များ နှင့် အတည်ပြုသူ၏ သော့ပိုင်ဆိုင်မှုသက်သေ PoPs တို့အပေါ် သဘောတူညီရမည်ဖြစ်သည်။ ပျောက်နေသော (သို့မဟုတ်) မလိုက်ဖက်သည့် ကွန်ရက် ဆုံမှတ်သော့ တစ်ခုတည်းကွန်ရက်ကိုစတင်ခြင်း သို့မဟုတ်သဘောတူညီချက်ရရှိခြင်းကို တားဆီးနိုင်သည်။
 
-အနည်းဆုံး Byzantine fault-tolerant deployment အတွက် network peer လေးခုလောက် သုံးပါ။ network peer တစ်ခုစီမှာ ကိုယ်ပိုင် private key ရှိဖို့လိုပါတယ်။ ဒါပေမဲ့ network peer configuration တစ်ခုချင်းအတွက်တော့ အလားတူ trusted network peer set လိုပါတယ်။
+အနည်းဆုံး Byzantine ချို့ယွင်းမှု ခံနိုင်ရည်ရှိသော ဖြန့်ချိမှု အတွက် network peer လေးခုလောက် သုံးပါ။ network peer တစ်ခုစီမှာ ကိုယ်ပိုင် ကိုယ်ပိုင်သော့ ရှိဖို့လိုပါတယ်။ ဒါပေမဲ့ network ဆုံမှတ်ဖွဲ့စည်းပုံ တစ်ခုချင်းအတွက်တော့ အလားတူ trusted network ဆုံမှတ်အစု လိုပါတယ်။
 
 ## ဖောက်သည်စာရင်းများ {#client-accounts}
 

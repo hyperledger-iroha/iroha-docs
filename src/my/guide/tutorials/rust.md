@@ -30,7 +30,7 @@ cd iroha
 cargo build --workspace
 ```
 
-Reference client ကို check-in လုပ်ထားတဲ့ default client configuration နဲ့ run လုပ်ပါ။
+Reference client ကို check-in လုပ်ထားတဲ့ မူလသုံးစွဲသူပရိုဂရမ် configuration နဲ့ run လုပ်ပါ။
 
 ```bash
 iroha --config ./defaults/client.toml ledger domain list all

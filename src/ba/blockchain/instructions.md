@@ -235,7 +235,7 @@ iroha --config ./defaults/client.toml \
   ledger trigger unregister --id hourly_cleanup
 ```
 
-Peers-ты register һәм unregister итегеҙ. BLS key һәм PoP һеҙҙә булмаһа, уларҙы `kagami` менән булдырығыҙ:
+Peers-ты register һәм unregister итегеҙ. BLS асҡысы һәм PoP һеҙҙә булмаһа, уларҙы `kagami` менән булдырығыҙ:
 
 ```bash
 kagami keys --algorithm bls_normal --pop \
