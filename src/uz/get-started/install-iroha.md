@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
+translation_source_hash: ad39f2ce5f237e4844588fb51a51b92c80dffac4ef981f6484fb85cf4e1733c5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -26,6 +26,18 @@ Avval bularni o‘rnating:
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
+
+### Ixtiyoriy Nix dasturlash muhiti {#optional-nix-development-shell}
+
+Nix ishlatsangiz, muhitni repozitoriyning ildiz jildidan oching. Fenix taqdim etadigan Rust barqaror versiyasi `rust-toolchain.toml` faylidagi versiyadan farq qilishi mumkin. Ushbu buyruq `flake.lock` faylini o‘zgartirmaydi, shuning uchun versiyasi belgilanmagan bog‘liqliklar har safar o‘zgarishi mumkin.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+Vosita qo‘shish uchun [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) faylidan `devShells.default` bo‘limini toping. `nativeBuildInputs` ro‘yxatida `pkg-config` dan keyin alohida satrga `jq` kiriting. `exit` buyrug‘ini bajaring, muhitni qayta oching va versiyani `jq --version` orqali tekshiring.
 
 ## 3. Ish joyini qurish {#_3-build-the-workspace}
 

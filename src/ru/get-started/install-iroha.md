@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
+translation_source_hash: ad39f2ce5f237e4844588fb51a51b92c80dffac4ef981f6484fb85cf4e1733c5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -26,6 +26,18 @@ translation_engine: bing-translator-llm
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
+
+### Дополнительная среда разработки Nix {#optional-nix-development-shell}
+
+Если вы пользуетесь Nix, откройте среду из корня репозитория. Fenix предоставляет стабильную версию Rust, которая может отличаться от указанной в `rust-toolchain.toml`. Эта команда оставляет `flake.lock` без изменений, поэтому версии незакреплённых зависимостей могут меняться между запусками.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+Чтобы добавить инструмент, найдите `devShells.default` в [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269). В списке `nativeBuildInputs` добавьте `jq` отдельной строкой после `pkg-config`. Выполните `exit`, снова откройте среду и проверьте версию командой `jq --version`.
 
 ## 3. Постройте рабочее пространство {#_3-build-the-workspace}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
+translation_source_hash: ad39f2ce5f237e4844588fb51a51b92c80dffac4ef981f6484fb85cf4e1733c5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -26,6 +26,18 @@ translation_engine: nllb-200-ct2
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
+
+### Nix-ի լրացուցիչ մշակման միջավայր {#optional-nix-development-shell}
+
+Եթե օգտագործում եք Nix, բացեք միջավայրը պահոցի արմատային պանակից։ Fenix-ը տրամադրում է Rust-ի կայուն տարբերակը, որը կարող է տարբերվել `rust-toolchain.toml`-ում նշվածից։ Այս հրամանը չի փոխում `flake.lock` ֆայլը, ուստի չամրագրված կախվածությունները կարող են փոխվել գործարկումների միջև։
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+Ծրագիր ավելացնելու համար [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) ֆայլում գտեք `devShells.default` բաժինը։ `nativeBuildInputs` ցանկում `pkg-config`-ից հետո առանձին տողում ավելացրեք `jq`։ Կատարեք `exit` հրամանը, նորից բացեք միջավայրը և ստուգեք տարբերակը `jq --version` հրամանով։
 
 ## 3. Կառուցեք աշխատանքային տարածքը {#_3-build-the-workspace}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
+translation_source_hash: ad39f2ce5f237e4844588fb51a51b92c80dffac4ef981f6484fb85cf4e1733c5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -26,6 +26,18 @@ translation_engine: nllb-200-ct2
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
+
+### Nix کے ساتھ اختیاری ترقیاتی ماحول {#optional-nix-development-shell}
+
+اگر آپ Nix استعمال کرتے ہیں تو مخزن کی بنیادی ڈائریکٹری سے ماحول کھولیں۔ Fenix، Rust کا مستحکم نسخہ فراہم کرتا ہے جو `rust-toolchain.toml` میں درج نسخے سے مختلف ہو سکتا ہے۔ یہ کمانڈ `flake.lock` کو جوں کا توں رکھتی ہے، اس لیے جن انحصارات کے نسخے متعین نہیں وہ ہر بار بدل سکتے ہیں۔
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+کوئی سہولت شامل کرنے کے لیے [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) میں `devShells.default` تلاش کریں۔ `nativeBuildInputs` کی فہرست میں `pkg-config` کے بعد الگ سطر پر `jq` لکھیں۔ `exit` چلائیں، ماحول دوبارہ کھولیں اور `jq --version` سے نسخہ جانچیں۔
 
 ## 3۔ کام کی جگہ بنانا {#_3-build-the-workspace}
 

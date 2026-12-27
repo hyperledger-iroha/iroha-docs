@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
+translation_source_hash: ad39f2ce5f237e4844588fb51a51b92c80dffac4ef981f6484fb85cf4e1733c5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -26,6 +26,18 @@ translation_engine: nllb-200-ct2
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
+
+### Nix ярҙамында өҫтәмә эшләү мөхите {#optional-nix-development-shell}
+
+Nix ҡулланһағыҙ, мөхитте репозиторийҙың төп папкаһынан асығыҙ. Fenix Rust-тың тотороҡло версияһын тәҡдим итә, ул `rust-toolchain.toml` файлында күрһәтелгән версиянан айырылырға мөмкин. Был бойороҡ `flake.lock` файлын үҙгәртмәй, шуға күрә версияһы нығытылмаған бәйлелектәр һәр эшләтеүҙә үҙгәрергә мөмкин.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+Ҡорал өҫтәр өсөн [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) файлында `devShells.default` бүлеген табығыҙ. `nativeBuildInputs` исемлегендә `pkg-config` юлы артынан айырым юлға `jq` яҙығыҙ. `exit` бойороғон үтәгеҙ, мөхитте яңынан асығыҙ һәм версияны `jq --version` аша тикшерегеҙ.
 
 ## 3. Эш урынын төҙөгөҙ {#_3-build-the-workspace}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
+translation_source_hash: ad39f2ce5f237e4844588fb51a51b92c80dffac4ef981f6484fb85cf4e1733c5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -26,6 +26,18 @@ translation_engine: bing-translator-llm
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
+
+### Nix арқылы қосымша әзірлеу ортасын ашу {#optional-nix-development-shell}
+
+Nix қолдансаңыз, ортаны репозиторийдің түбірлік бумасынан ашыңыз. Fenix ұсынатын Rust тұрақты нұсқасы `rust-toolchain.toml` файлында көрсетілген нұсқадан өзгеше болуы мүмкін. Бұл пәрмен `flake.lock` файлын өзгертпейді, сондықтан нұсқасы бекітілмеген тәуелділіктер әр іске қосқанда өзгеруі мүмкін.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+Құрал қосу үшін [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) файлынан `devShells.default` бөлімін табыңыз. `nativeBuildInputs` тізіміне `pkg-config` жолынан кейін жеке жолға `jq` деп жазыңыз. `exit` пәрменін орындап, ортаны қайта ашыңыз да, нұсқаны `jq --version` арқылы тексеріңіз.
 
 ## 3. Жұмыс алаңын құру {#_3-build-the-workspace}
 

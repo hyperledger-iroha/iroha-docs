@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
+translation_source_hash: ad39f2ce5f237e4844588fb51a51b92c80dffac4ef981f6484fb85cf4e1733c5
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
@@ -25,6 +25,18 @@ translation_engine: human-reviewed
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
+
+### གདམ་ཁ་ཅན་གྱི་ Nix གོང་འཕེལ་མཐའ་འཁོར། {#optional-nix-development-shell}
+
+Nix ལག་ལེན་འཐབ་པ་ཅིན་ མཛོད་ཁང་གི་རྩ་བའི་སྣོད་འཛིན་ནང་ལས་མཐའ་འཁོར་ཁ་ཕྱེ། Fenix གིས་བྱིན་མི་ Rust གི་བརྟན་ཏོག་ཏོ་ཐོན་རིམ་འདི་ `rust-toolchain.toml` ནང་བཀོད་མི་ལས་སོ་སོ་འོང་སྲིད། བརྡ་བཀོད་འདི་གིས་ `flake.lock` མི་བསྒྱུརཝ་ལས་ཐོན་རིམ་མ་གཏན་འཁེལ་བའི་བརྟེན་ཆ་ཚུ་གཡོག་བཀོལ་རེ་རེ་ལུ་སོར་སྲིད།
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+ལག་ཆས་ཁ་སྐོང་རྐྱབ་ནི་ལུ་ [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) ནང་ `devShells.default` འཚོལ། `nativeBuildInputs` ཀྱི་ཐོ་ནང་ `pkg-config` གི་ཤུལ་ལས་གྲལ་ཐིག་སོ་སོ་ཅིག་ནང་ `jq` བཙུགས། `exit` གཡོག་བཀོལ་ཏེ་མཐའ་འཁོར་ལོག་ཁ་ཕྱེ་ཞིནམ་ལས་ `jq --version` གིས་ཐོན་རིམ་བལྟ།
 
 ## ལཱ་གི་ས་སྒོ་དེ་ བཟོ་དགོ {#_3-build-the-workspace}
 

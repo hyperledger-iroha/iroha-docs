@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
+translation_source_hash: ad39f2ce5f237e4844588fb51a51b92c80dffac4ef981f6484fb85cf4e1733c5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -26,6 +26,18 @@ translation_engine: bing-translator-llm
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
+
+### አማራጭ የNix ልማት አካባቢ {#optional-nix-development-shell}
+
+Nix የሚጠቀሙ ከሆነ የልማት አካባቢውን ከኮድ ማከማቻው ዋና አቃፊ ይክፈቱ። Fenix የሚያቀርበው የRust የተረጋጋ ስሪት በ`rust-toolchain.toml` ውስጥ ከተገለጸው ስሪት ሊለይ ይችላል። ይህ ትዕዛዝ `flake.lock`ን ሳይቀይር ስለሚተው ስሪታቸው ያልተወሰነ ጥገኝነቶች በየጊዜው ሊለወጡ ይችላሉ።
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+መሣሪያ ለመጨመር በ[`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) ውስጥ `devShells.default`ን ያግኙ። በ`nativeBuildInputs` ዝርዝር ውስጥ ከ`pkg-config` በኋላ `jq`ን በተለየ መስመር ይጨምሩ። `exit`ን ያስኪዱ፣ አካባቢውን እንደገና ይክፈቱና ስሪቱን በ`jq --version` ያረጋግጡ።
 
 ## 3. የስራ ቦታን ይገንቡ {#_3-build-the-workspace}
 

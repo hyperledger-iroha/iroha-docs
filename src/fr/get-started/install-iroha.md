@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
+translation_source_hash: ad39f2ce5f237e4844588fb51a51b92c80dffac4ef981f6484fb85cf4e1733c5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -26,6 +26,18 @@ Installez ceux-ci en premier :
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
+
+### Environnement de développement facultatif avec Nix {#optional-nix-development-shell}
+
+Si vous utilisez Nix, ouvrez l’environnement depuis la racine du dépôt. Fenix fournit la version stable de Rust, qui peut différer de celle de `rust-toolchain.toml`. Cette commande laisse `flake.lock` intact. Les dépendances dont la version reste libre peuvent donc changer entre deux exécutions.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+Pour ajouter un outil, repérez `devShells.default` dans [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269). Dans `nativeBuildInputs`, ajoutez `jq` sur une ligne distincte après `pkg-config`. Exécutez `exit`, rouvrez l’environnement et vérifiez la version avec `jq --version`.
 
 ## 3. Construire l'espace de travail {#_3-build-the-workspace}
 

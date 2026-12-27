@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
+translation_source_hash: ad39f2ce5f237e4844588fb51a51b92c80dffac4ef981f6484fb85cf4e1733c5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -26,6 +26,18 @@ Bu səhifə yuxarı axın `hyperledger-iroha/iroha` iş sahəsini istifadə edə
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
+
+### Nix ilə əlavə tərtibat mühiti {#optional-nix-development-shell}
+
+Nix istifadə edirsinizsə, mühiti repozitoriyanın kök qovluğundan açın. Fenix Rust-un sabit versiyasını təqdim edir və bu versiya `rust-toolchain.toml` faylında göstəriləndən fərqlənə bilər. Bu əmr `flake.lock` faylını dəyişmir, buna görə də versiyası sabitlənməmiş asılılıqlar hər işəsalmada dəyişə bilər.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+Alət əlavə etmək üçün [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) faylında `devShells.default` bölməsini tapın. `nativeBuildInputs` siyahısında `pkg-config` sətrindən sonra ayrıca sətirdə `jq` əlavə edin. `exit` əmrini icra edin, mühiti yenidən açın və `jq --version` ilə versiyanı yoxlayın.
 
 ## 3. İş sahəsini qurun {#_3-build-the-workspace}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
+translation_source_hash: ad39f2ce5f237e4844588fb51a51b92c80dffac4ef981f6484fb85cf4e1733c5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -26,6 +26,18 @@ translation_engine: bing-translator-llm
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
+
+### 任意の Nix 開発シェル {#optional-nix-development-shell}
+
+Nix を使う場合は、リポジトリのルートでシェルを開きます。Fenix が提供する Rust の安定版は、`rust-toolchain.toml` に指定されたバージョンと異なる場合があります。このコマンドは `flake.lock` を変更しないため、固定されていない依存関係は実行ごとに変わる可能性があります。
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+ツールを追加するには、[`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) で `devShells.default` を探します。`nativeBuildInputs` の `pkg-config` の次の行に `jq` を追加します。`exit` を実行してシェルを開き直し、`jq --version` でバージョンを確認します。
 
 ## 3. 作業スペースを作る {#_3-build-the-workspace}
 

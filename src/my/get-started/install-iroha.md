@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
+translation_source_hash: ad39f2ce5f237e4844588fb51a51b92c80dffac4ef981f6484fb85cf4e1733c5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -26,6 +26,18 @@ translation_engine: nllb-200-ct2
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
+
+### စိတ်ကြိုက်သုံးနိုင်သော Nix ဖွံ့ဖြိုးရေးပတ်ဝန်းကျင် {#optional-nix-development-shell}
+
+Nix သုံးလျှင် ကုဒ်သိုလှောင်ရာ၏ အခြေခံဖိုင်တွဲမှ ဖွံ့ဖြိုးရေးပတ်ဝန်းကျင်ကို ဖွင့်ပါ။ Fenix က ပံ့ပိုးသည့် Rust တည်ငြိမ်ဗားရှင်းသည် `rust-toolchain.toml` ရှိ ဗားရှင်းနှင့် ကွဲနိုင်သည်။ ဤအမိန့်က `flake.lock` ကို မပြင်သဖြင့် ဗားရှင်းပုံသေ မသတ်မှတ်ထားသည့် မှီခိုဆော့ဖ်ဝဲများသည် လုပ်ဆောင်မှုတစ်ကြိမ်နှင့် တစ်ကြိမ် ကွဲနိုင်သည်။
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+လုပ်ဆောင်ချက်တစ်ခု ထည့်ရန် [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) တွင် `devShells.default` ကို ရှာပါ။ `nativeBuildInputs` အောက်ရှိ `pkg-config` နောက်တစ်ကြောင်းတွင် `jq` ကို သီးခြားထည့်ပါ။ `exit` ကို လုပ်ဆောင်ပြီး ပတ်ဝန်းကျင်ကို ပြန်ဖွင့်၍ `jq --version` ဖြင့် ဗားရှင်းကို စစ်ပါ။
 
 ## (၃) အလုပ်ခွင်ကို ဆောက်လုပ်ပါ။ {#_3-build-the-workspace}
 

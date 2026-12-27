@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
+translation_source_hash: ad39f2ce5f237e4844588fb51a51b92c80dffac4ef981f6484fb85cf4e1733c5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -26,6 +26,18 @@ translation_engine: bing-translator-llm
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
+
+### Nix хөгжүүлэлтийн нэмэлт орчин {#optional-nix-development-shell}
+
+Nix ашигладаг бол кодын сангийн үндсэн хавтсаас орчныг нээнэ үү. Fenix нь Rust-ийн тогтвортой хувилбарыг өгдөг бөгөөд энэ нь `rust-toolchain.toml` дотор заасан хувилбараас ялгаатай байж болно. Энэ тушаал `flake.lock` файлыг өөрчлөхгүй тул хувилбар нь тогтоогдоогүй хамаарлууд ажиллуулах бүрд өөрчлөгдөж болно.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+Хэрэгсэл нэмэхийн тулд [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) дотроос `devShells.default` хэсгийг олоорой. `nativeBuildInputs` жагсаалтад `pkg-config` мөрийн дараа тусдаа мөрөнд `jq` гэж бичнэ үү. `exit` тушаалыг ажиллуулаад орчныг дахин нээж, `jq --version` тушаалаар хувилбарыг шалгана уу.
 
 ## 3. Ажлын орчныг байгуулах {#_3-build-the-workspace}
 

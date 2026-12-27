@@ -21,6 +21,18 @@ git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
 
+### Optional Nix development shell
+
+If you use Nix, open the shell from the repository root. Fenix supplies stable Rust, which can differ from the version in `rust-toolchain.toml`. This command leaves `flake.lock` untouched, so unlocked inputs can change between runs.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+To add a tool, find `devShells.default` in [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269). Under `nativeBuildInputs`, put `jq` on its own line after `pkg-config`. Run `exit`, reopen the shell and check `jq --version`.
+
 ## 3. Build the Workspace
 
 Build everything:

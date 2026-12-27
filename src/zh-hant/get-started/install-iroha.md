@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 514c984c88f577ed953c6a6402423cf2d006ff097c01bfbacdcc3bdaf74b321c
+translation_source_hash: ad39f2ce5f237e4844588fb51a51b92c80dffac4ef981f6484fb85cf4e1733c5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -26,6 +26,18 @@ translation_engine: nllb-200-ct2
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
+
+### 選用的 Nix 開發環境 {#optional-nix-development-shell}
+
+如果使用 Nix，請從儲存庫根目錄啟動開發環境。Fenix 提供的 Rust 穩定版可能與 `rust-toolchain.toml` 指定的版本不同。這個指令不會修改 `flake.lock`，因此未鎖定的相依項目可能在每次執行時改變。
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+要新增工具，請在 [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) 中找到 `devShells.default`。在 `nativeBuildInputs` 清單內，緊接著 `pkg-config` 另起一行寫入 `jq`。執行 `exit`，重新進入開發環境，再用 `jq --version` 檢查版本。
 
 ## 3. 建立工作場所 {#_3-build-the-workspace}
 
