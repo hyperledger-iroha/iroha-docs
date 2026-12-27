@@ -225,7 +225,7 @@ $$
 )
 $$
 
-where `h_i` are sorted transaction and time-trigger entrypoint cryptographic hashes. proof public IO တွင်, `perm_root` သို့မဟုတ် `tx_set_hash` သည် သုညဖြစ်ပါက, prover သည် fallback တန်ဖိုးများကိုဖြည့်သည်:
+ဤနေရာတွင် `h_i` များသည် အစဉ်လိုက်စီထားသော အရောင်းအဝယ်နှင့် အချိန်အလိုက် အစပြုလုပ်ဆောင်ချက် ဝင်ပေါက်များ၏ ဟက်ရှ်တန်ဖိုးများ ဖြစ်သည်။ သက်သေ၏ အများသုံး IO တွင် `perm_root` သို့မဟုတ် `tx_set_hash` တစ်ခုလုံး သုညဖြစ်ပါက သက်သေပြသူက အစားထိုးတန်ဖိုးများ ဖြည့်ပေးသည်။
 
 $$
 \operatorname{perm\_root} =
@@ -480,7 +480,7 @@ $$
 
 ### ခွင့်ပြုချက် cryptographic hashes {#permission-hashes}
 
-Role grant and revoke rows cryptographic hash ခွင့်ပြုချက်သက်သေကို:
+အခန်းကဏ္ဍ ပေးအပ်ခြင်းနှင့် ရုပ်သိမ်းခြင်း အတန်းများတွင် ခွင့်ပြုချက်ဆိုင်ရာ သက်သေအချက်အလက်ကို ဟက်ရှ်တွက်သည်။
 
 $$
 h_{\text{perm}} =
@@ -797,7 +797,7 @@ $$
 
 စိန်ခေါ်တန်ဖိုးကို တွက်ချက်သည့် ခေါ်ဆိုမှုများက ဟက်ရှ်အနှစ်ချုပ်တန်ဖိုး အပြည့်အစုံကို မှတ်တမ်းအခြေအနေထဲသို့ နောက်ဆက်တွဲ ပေါင်းထည့်သည်။ ပြန်လည်လုပ်ဆောင်သည့် အစီအစဉ်မှာ အောက်ပါအတိုင်းဖြစ်သည်-
 
-1. အများပြည်သူ IO, protocol version, parameter version, and parameter name
+1. အများသုံး IO၊ ပရိုတိုကောဗားရှင်း၊ ပါရာမီတာဗားရှင်းနှင့် ပါရာမီတာအမည်
 2. LDE root နှင့် trace root
 3. `gamma`
 4. AIR ပေါင်းစပ်မှု စိန်ခေါ်မှုများ `alpha_0`, `alpha_1`
@@ -806,7 +806,7 @@ $$
 7. FRI အလွှာ အမြစ်များနှင့် `beta_l` စိန်ခေါ်မှုများ
 8. နမူနာထုတ်ယူထားသော မေးမြန်းမှု အညွှန်းကိန်းများ
 
-query sampling က 32-byte challenge cryptographic digests တွေကို ဆွဲယူပြီး requested number of unique indices ကိုရတဲ့အထိ `u64` အပိုင်းလေးတွေအဖြစ်ဖတ်တယ်။
+နမူနာရွေးချယ်ရာတွင် လိုအပ်သည့် အညွှန်းအရေအတွက် မထပ်ဘဲ ပြည့်သည်အထိ ၃၂ ဘိုက်စီရှိ စိန်ခေါ်တန်ဖိုးများကို ဆက်လက်ထုတ်ယူပြီး အငယ်ဆုံးဘိုက်ကို ရှေ့ထားသည့် `u64` အပိုင်းများအဖြစ် ဖတ်သည်။
 
 $$
 q = \operatorname{le64}(\text{digest chunk})\bmod N_{\text{eval}}
@@ -921,7 +921,7 @@ poseidon_mode = cpu | gpu
 
 ## စစ်ဆေးခြင်း {#verification}
 
-FastPQ proof verification က single protocol standard batch cryptographic commitment value ကို ပြန်လည်တည်ဆောက်ပြီး public transcript ကိုပြန်လည်ထည့်သွင်းပါတယ်။ verifier က protocol ကိုစစ်တယ်။ version, parameter-set version, replay limits, trace cryptographic commitment value, public inputs, sample Merkle openings, AIR openings, and FRI query chain.
+FastPQ သက်သေ စစ်ဆေးရာတွင် စံသတ်မှတ်ထားသော အစုလိုက် ကတိပြုတန်ဖိုးကို ပြန်တည်ဆောက်ပြီး အများသုံးမှတ်တမ်းကို ပြန်လည်တွက်ချက်သည်။ စစ်ဆေးသူသည် ပရိုတိုကောဗားရှင်း၊ ပါရာမီတာအစု ဗားရှင်း၊ ပြန်ဖွင့်ခြင်း ကန့်သတ်ချက်များ၊ လုပ်ဆောင်မှုမှတ်တမ်း၏ ကတိပြုတန်ဖိုး၊ အများသုံး ထည့်သွင်းချက်များ၊ ရွေးချယ်ထားသော Merkle ဖွင့်ပြချက်များ၊ AIR ဖွင့်ပြချက်များနှင့် FRI စုံစမ်းဖတ်ရှုမှု ကွင်းဆက်ကို စစ်ဆေးသည်။
 
 Default playback ကန့်သတ်ချက်များမှာ:
 
@@ -1112,7 +1112,7 @@ P =
 \operatorname{finality\_block\_hash}
 $$
 
-Transparent statement bytes များမှာ version, chain family, local and counterparty domains, security model, anchor governance, account codec, finality model, verifier target, verifier backend family, length-prefixed chain/backend/manifest fields တို့ကို ပေါင်းစည်းထားခြင်းဖြစ်သည်။ destination binding cryptographic hash, account codec key, payload type, public input bytes, and payload cryptographic Hash တို့ကို သတ်မှတ်ထားပါသည်။
+ပွင့်လင်းသော ကြေညာချက်၏ ဘိုက်များကို ဗားရှင်း၊ ကွင်းဆက်အုပ်စု၊ ဒေသတွင်းနှင့် တစ်ဖက်အဖွဲ့၏ ဒိုမိန်းများ၊ လုံခြုံရေးပုံစံ၊ ယုံကြည်မှုအခြေခံ၏ အုပ်ချုပ်မှု၊ အကောင့်ကုဒ်စနစ်၊ အပြီးသတ်မှု ပုံစံ၊ စစ်ဆေးမည့် ပစ်မှတ်နှင့် နောက်ခံစနစ်အုပ်စု၊ အလျားရှေ့ဆက်ပါသော ကွင်းဆက်၊ နောက်ခံစနစ်နှင့် ဖိုင်စာရင်း အကွက်များ၊ ဦးတည်ရာ ချိတ်ဆက်ဟက်ရှ်၊ အကောင့်ကုဒ်စနစ် သော့၊ ဒေတာအမျိုးအစား၊ အများသုံး ထည့်သွင်းချက်ဘိုက်များနှင့် ဒေတာဟက်ရှ်တို့ကို အစဉ်လိုက် ဆက်၍ တည်ဆောက်သည်။ ကြေညာချက်၏ ဟက်ရှ်ကို အောက်ပါအတိုင်း တွက်သည်။
 
 $$
 \operatorname{statement\_hash} =
@@ -1155,7 +1155,7 @@ $$
 )
 $$
 
-မူကြမ်း FastPQ အထောက်အထားကို Norito ကို `StarkFriOpenProofV1` အဖြစ် ကုဒ်သွင်းပြီး နောက်ပိုင်းမှာ backend `Stark` ရှိတဲ့ `OpenVerifyEnvelope` ကို ဖုံးအုပ်လိုက်ပါတယ်။ SCCP စစ်ဆေးချက်က အလားတူပဲ ပြန်လည်တည်ဆောက်တယ်။ FastPQ batch from the bundle and technical manifest, checks the open verification data container metadata, and invokes the FastPQ verifier on the reconstructed batch and proof (ပြန်လည်တည်ဆောက်ထားတဲ့ batch နဲ့ သက်သေခံ)
+မူရင်း FastPQ သက်သေကို Norito ဖြင့် `StarkFriOpenProofV1` အဖြစ် ကုဒ်သွင်းပြီး နောက်ခံစနစ် `Stark` ပါသော `OpenVerifyEnvelope` ထဲတွင် ထုပ်ပိုးသည်။ SCCP စစ်ဆေးရာတွင် ဖိုင်အစုနှင့် ဖိုင်စာရင်းမှ တူညီသော FastPQ အစုကို ပြန်တည်ဆောက်၍ စစ်ဆေးရေးအထုပ်၏ ဖော်ပြအချက်အလက်များကို စစ်ဆေးပြီး ထိုအစုနှင့် သက်သေကို FastPQ စစ်ဆေးသူထံ ပေးပို့သည်။
 
 ## Parameters Sets များ {#parameter-sets}
 
@@ -1163,8 +1163,8 @@ Single Protocol Standard Parameter Catalogue မှာ parameters set နှစ�
 
 |Parameter ကို|ရည်ရွယ်ချက်|ကွင်း |cryptographic hashes များ|FRI |
 | ---------------------- | -------------------------- | ------------------------------ | ------------------------------------------- | ------------------------------- |
-|`fastpq-lane-balanced` |ဟန်ချက်ညီသော ဆာဗာ ဖြတ်သန်းမှု |Goldilocks quadratic extension ကို|Poseidon2 cryptographic commitment values, catalogue SHA3 label |အခန်း ၈၊ ပေါက်ကွဲမှု ၈၊ ၄၆ မေးခွန်း|
-|`fastpq-lane-latency` |latency ထိခိုက်လွယ်တဲ့ အကောင်အထည်ဖော်ရေးလမ်းကြောင်းများ |Goldilocks quadratic extension ကို|Poseidon2 cryptographic commitment values, catalogue SHA3 label |Arity 16, blowup 16, 34 မေးခွန်းများ |
+|`fastpq-lane-balanced` |ဟန်ချက်ညီသော ဆာဗာ ဖြတ်သန်းမှု |Goldilocks quadratic extension ကို|Poseidon2 cryptographic commitment values, catalogue SHA3 label |အခန်း ၈၊ ပေါက်ကွဲမှု ၈၊ ၄၆ စာရင်းဒေတာ တောင်းဆိုချက်|
+|`fastpq-lane-latency` |latency ထိခိုက်လွယ်တဲ့ အကောင်အထည်ဖော်ရေးလမ်းကြောင်းများ |Goldilocks quadratic extension ကို|Poseidon2 cryptographic commitment values, catalogue SHA3 label |Arity 16, blowup 16, 34 စာရင်းဒေတာ တောင်းဆိုချက်များ |
 
 နှစ်ခုစလုံးသည် 128-bit လုံခြုံမှုကိုရည်ရွယ်ပြီး `2^16` ၏ ခြေရာ domain အရွယ်အစားကိုအသုံးပြုသည်။ Rust V1 စာသားပြန်လည်ဖြည့်သွင်းရေးကုဒ်သည် လက်ရှိတွင် Fiat-Shamir စိန်ခေါ်မှု bytes ကို `iroha_crypto::Hash::new` ဖြင့် တိုက်ရိုက်ဖေါ်ထုတ်ခြင်းထက်သာ၍ SHA3-256 ကို ထုတ်ယူသည်။
 
@@ -1241,7 +1241,7 @@ FastPQ က Backend ရွေးချယ်ခြင်းနှင့် Metal 
 
 |မက်ထရစ် |အဓိပ္ပါယ်|
 | --------------------------------- | --------------------------------------------------------------------------- |
-|`fastpq_execution_mode_total` |requested and resolved execution mode by backend and device labels  နောက်ဆက်တွဲအဆုံးနှင့်ကိရိယာလိပ်များဖြင့်တောင်းဆိုထားသောနှင့်ဖြေရှင်းထားသော လုပ်ဆောင်မှုပုံစံ|
+| `fastpq_execution_mode_total` | နောက်ခံစနစ်နှင့် စက်အညွှန်းအလိုက် တောင်းဆိုထားသော လုပ်ဆောင်မှုပုံစံနှင့် အမှန်တကယ် ရွေးချယ်ခဲ့သော ပုံစံ |
 |`fastpq_poseidon_pipeline_total` |requested and resolved Poseidon software processing workflow path ကိုရှာဖွေပြီး ဖြေရှင်းခဲ့ပါတယ် |
 |`fastpq_metal_queue_depth` |သတ္တုတန်းကန့်သတ်ချက်၊ အမြင့်ဆုံး လေယာဉ်ခရီးစဉ်အရေအတွက်၊ ပို့ဆောင်မှုအရေအတွက်နဲ့ နမူနာယူခြင်း ပြတင်းပေါက် |
 |`fastpq_metal_queue_ratio` |သံမဏိလိုင်း အလုပ်ရှုပ်ပြီး အပြန်အလှန် ကွဲပြားမှုနှုန်းများ |

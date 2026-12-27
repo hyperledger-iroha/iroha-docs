@@ -16,13 +16,13 @@ Norito ရှိသည် Iroha ဒါက Network peers တွေမှာ သ�
 
 |မျက်နှာပြင်|Norito ကို အသုံးပြုပုံ |
 | --- | --- |
-|ငွေလဲလှယ်မှုနှင့် မေးမြန်းချက်များ|Torii မှတစ်ဆင့် ပေးပို့သော လက်မှတ်ရေးထိုးထားသော ငွေချေးမှုနှင့် မေးမြန်းချက်များအတွက် အသုံးဝင်ပစ္စည်းများကို Norito ဟု ကုဒ်သွင်းထားသည်။ |
+| ငွေလွှဲမှုများနှင့် စာရင်းဒေတာတောင်းဆိုချက်များ | Torii မှတစ်ဆင့် တင်သွင်းသော လက်မှတ်ထိုးထားသည့် ငွေလွှဲမှုနှင့် တောင်းဆိုချက်ဒေတာများကို Norito ပုံစံဖြင့် ကုဒ်ပြောင်းသည်။ |
 |blockchain ပေါ်ပေါက်ခြင်း |`kagami genesis sign` ဟာ လက်မှတ်ထိုးထားတဲ့ `.nrt` ဘလော့ကို ထုတ်ပေးပြီး Network peers တွေက startup မှာ load လုပ်ကြတယ်။ |
 |Torii ရိုက်ထည့်ထားတဲ့ တုံ့ပြန်မှု |API endpoints တွေမှာ typeed binary responses ကို support လုပ်တဲ့ endpoints က `Accept: application/x-norito` ကို အသုံးပြုတယ်။ |
 |SDKs | Rust, Python, JavaScript, Kotlin/Java, Swift, နှင့် Android ဖောက်သည်များ အသုံးပြု Norito လက်နဲ့လုပ်ထားတဲ့ byte တွေအစား builds (သို့) bindings တွေပါ။ |
 |Kura သိုလှောင်ခြင်း |Block payloads, recovery auxiliary records, rosters များနှင့် block-finalisation marker များကို Norito ဖွဲ့စည်းထားသော ဒေတာအဖြစ် သိမ်းဆည်းထားသည်။ |
-|နည်းပညာထုတ်ပြန်ချက်များ|Nexus, data availability, SoraFS, streaming, and app-facing technical manifests use Norito when the technical manifesto must be signed or hashed. |
-|Streaming ကို|Norito Streaming သည် Norito နည်းပညာ manifest များ၊ segment headers များ၊ ထိန်းချုပ်ရေး frame များနှင့် လိုက်နာမှု fixtures များကို အသုံးပြုသည်။ |
+| ဖိုင်စာရင်းများ | Nexus၊ ဒေတာရရှိနိုင်မှု၊ SoraFS၊ တိုက်ရိုက်ပေးပို့မှုနှင့် အက်ပ်သုံး ဖိုင်စာရင်းများကို လက်မှတ်ထိုးရန် သို့မဟုတ် ဟက်ရှ်တွက်ရန် လိုအပ်ပါက Norito ကို သုံးသည်။ |
+| ဒေတာစီးကြောင်း | Norito Streaming သည် Norito သတ်မှတ်ချက်ဖိုင်များ၊ အပိုင်းခေါင်းစီးများ၊ ထိန်းချုပ်ဖရိမ်များနှင့် ကိုက်ညီမှုစစ်ဆေးရန် စမ်းသပ်ဒေတာကို သုံးသည်။ |
 
 Norito သည် စမတ်စာချုပ်ဘာသာစကားမဟုတ်ပါ။ ငွေကြေးလုပ်ငန်းများ၊ စာချုပ်ခေါ်ဆိုမှုများ၊ နည်းပညာထုတ်ပြန်ချက်များနှင့် API ရိုက်ထည့်သော အသုံးဝင်ဝန်ဆောင်မှုများကို သယ်ယူပို့ဆောင်သည့် သတ်မှတ်ချက်ဆိုင်ရာဒေတာ ကွန်တိန်နာနှင့် ကိုဒီကပါ။
 
@@ -67,7 +67,7 @@ Norito သည် Iroha ဒေတာပုံစံတွင်ဖော်ပြ
 - `COMPACT_LEN` မရှိပါက တန်ဖိုးတစ်ခုချင်းအလျားသည် 8-byte little-endian `u64` ဖြစ်ပါသည်။
 - Sequence length headers တွေကို v1 မှာ fixed 8-byte little-endian `u64` လို့ သတ်မှတ်ထားပါတယ်။
 - `Vec<u8>` ကို ဘိုက်တစ်ဘက် တစ်လျားအစား `[len_u64][raw-bytes]` အဖြစ် ကုဒ်သွင်းထားသည်။
-- Packaged sequences use `(len + 1)` monotonic `u64` offsets followed by the concatenated element payloads (ပိတ်ဆက်ထားသော အစိတ်အပိုင်းများ၏ အသုံးဝင်ဝန်ဆောင်မှုများ)
+- စုထုပ်ထားသော အစဉ်များတွင် ငယ်သွားခြင်းမရှိသည့် `u64` နေရာညွှန်းတန်ဖိုး `(len + 1)` ခုနောက်၌ အစိတ်အပိုင်းဒေတာများကို ဆက်တိုက်ထားသည်။
 - မြေပုံများတွင် `u64` နှင့် တည်ငြိမ်သော စာရင်းဝင်စာရင်းများကို ကုဒ်သွင်းထားပြီး သတ်မှတ်ချက်ဆိုင်ရာ သော့အစီအစဉ်ကို အသုံးပြုသည်။ `HashMap` စာရင်းများသည် ကုဒ်သွင်းရန်မတိုင်မီ သော့အလိုက် အမျိုးအစားခွဲခြားခြင်းခံထားရသည်၊ `BTreeMap` သည် ၎င်း၏ သဘာဝအစီစဉ်ကို အသုံးပြုသည်။
 - `BigInt` သည် `u32` byte အလျားနှင့် 512-bit cap နှင့်အတူအသေးစား endian နှစ်'s complement bytes ကိုအသုံးပြုသည်။
 - `Numeric` ကို `(mantissa, scale)` အဖြစ် ကုဒ်သွင်းထားပြီး mantissa က integer value ကို သိမ်းဆည်းပြီး scale က fractional digits တွေကို သိမ်းဆည်းပါတယ်။
@@ -135,7 +135,7 @@ Derives များသည် encoded length အညွှန်းများ�
 |`packed-seq` |offset tables ကိုသုံးပြီး စုစည်းပုံ layout တွေကို packaged လုပ်ထားတယ်။ |
 |`packed-struct` |Packaged derived-generated struct layouts တွေ။ |
 |`compact-len` |Varint အတိုင်းအတာအလျား ကြိုတင်စာရင်းများ|
-|`columnar` |Norito Column Blocks, adaptive AoS/NCB row codecs, and borrowed views for scan-heavy paths; default `node-codec` feature set ထဲမှာ ထည့်သွင်းထားပါတယ်။ |
+| `columnar` | Norito ကော်လံဘလောက်များ၊ လိုက်လျောပြောင်းလဲနိုင်သော AoS/NCB အတန်းကုဒ်စနစ်များနှင့် ဒေတာအများအပြား ဖတ်ရှုရသည့်နေရာများအတွက် မိတ္တူမကူးဘဲ အသုံးပြုနိုင်သည့် မြင်ကွင်းများ ပါဝင်သည်။ မူလ `node-codec` အင်္ဂါရပ်အစုတွင် ပါဝင်သည်။ |
 |`strict-safe` |မှားယွင်းနိုင်တဲ့ လမ်းကြောင်းတွေထဲက အကြောက်တရားတွေကို ဖွဲ့စည်းထားတဲ့ အမှားတွေအဖြစ် ပြောင်းတယ်။ |
 |`simd-accel` |CPU အရှိန်မြှင့်မှု ရှိပါက ဒေသခံကျဆင်းခြင်းနဲ့အတူ။ |
 |`json` |ဒေသခံ JSON parser, စာရေးသူ, DOM, ရိုက်ထည့်ထုတ်ကုန်များ, နှင့်မြန်နှုန်းလမ်းကြောင်းများ. |
@@ -207,4 +207,4 @@ Streaming-specific codecs နဲ့ entropy profiles တွေဟာ core Norito
 ## အထက်ပိုင်းဆိုင်ရာ ရည်ညွှန်းချက်များ {#upstream-references}
 
 - [Norito ပုံစံ သတ်မှတ်ချက်](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/norito.md)
-- [Norito ဆော့ဝဲအိတ် README](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/norito/README.md)
+- [Norito crate README](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/norito/README.md)

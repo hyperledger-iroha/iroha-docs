@@ -58,7 +58,7 @@ BFV backend ကို ပရိုဂရမ်ပြုလုပ်ထားသ�
 
 ခွင့်ပြုပါ။
 
-- \(H(m)\) be Iroha `Hash::new(m)`: Blake2b-32 over `m` with the least significant bit of the final byte being forced to `1`
+- \(H(m)\) သည် Iroha `Hash::new(m)` ဖြစ်သည်။ `m` အပေါ် Blake2b-32 ဖြင့် တွက်ပြီး နောက်ဆုံးဘိုက်၏ အနိမ့်ဆုံးဘစ်ကို `1` သတ်မှတ်သည်။
 - \(N(x)\) ဆိုသည်မှာ `x` ၏ တစ်ခုတည်းသော ပရိုတိုကုတ်စံညွှန်း Norito ကုဒ်ဖြစ်ရမည်။
 - \(a \parallel b\) byte-string concatenation ကိုဆိုလိုပါတယ်။
 - \(\operatorname{le64}(i)\) ဟာ လက်မှတ်မထိုးတဲ့ တစ်လုံးလုံးရဲ့ ၈ ဘိုက် အနည်းဆုံး အင်ဒီန်း ကုဒ်ဖြစ်ဖို့ပါ။
@@ -122,7 +122,7 @@ $$
 
 အဆင့်သတ်မှတ်ခြင်းသည် ဆော့ဝဲလုပ်ဆောင်မှု ပတ်ဝန်းကျင် လျှို့ဝှက်ချက်မှ အလားတူတန်ဖိုးကိုပြန်လည်တွက်ချက်သည်။ ပြန်လည်တွက်ထားတဲ့ cryptographic hash ကွဲပြားပါက, အဆင့်သတ်မှတ်မှုက cryptographic commitment value မညီမျှမှုကြောင့် ကျရှုံးသွားသည်။
 
-### HKDF-SHA3-512 Backend {#hkdf-sha3-512-backend}
+### HKDF-SHA3-512 နောက်ခံစနစ် {#hkdf-sha3-512-backend}
 
 `hkdf-sha3-512-prf-v1` အတွက်ထွက်ပေါက်သည် ပုံမှန်ဝင်ရောက်မှုတစ်ခုတည်းဖြစ်သော်လည်း opaque identifier နှင့် protocol ရလဒ်မှတ်တမ်း cryptographic hash များသည် လျှို့ဝှက်ချိတ်ဆက်ထားသော PRF ထွက်ပေါက်များဖြစ်သည်။
 
@@ -335,7 +335,7 @@ $$
 c+d=(c_0+d_0,\ c_1+d_1)\pmod q
 $$
 
-လတ်တလောစာသား scalar \(\alpha\) ကို coefficient zero changes only \(c_0\) သို့ ထည့်သွင်းခြင်း။
+ကိန်းမြှောက်ဖော် သုညနေရာတွင် မူရင်းကိန်းတန်ဖိုး \(\alpha\) ကို ပေါင်းထည့်ပါက \(c_0\) သာ ပြောင်းလဲသည်။
 
 $$
 c+\alpha = (c_0 + \Delta\alpha,\ c_1)\pmod q
@@ -414,7 +414,7 @@ $$
 
 \(M=\mathrm{max\_input\_bytes}\) ရှိသည်။
 
-### BFV Affine Backend {#bfv-affine-backend}
+### BFV အဖိုင်း နောက်ခံစနစ် {#bfv-affine-backend}
 
 `bfv-affine-sha3-256-v1` အတွက်တော့ ဆော့ဝဲ အကောင်အထည်ဖော်မှု ပတ်ဝန်းကျင်က ပထမဦးဆုံး BFV အဓိကပစ္စည်းကို \(s\) နဲ့ \(A\) တို့ကနေ ထုတ်ယူပါတယ်။ ရယူထားတဲ့ အများပြည်သူ ပမာဏတွေဟာ လိပ်စာပေါ်မှာ လျှို့ဝှက်ချက်နဲ့ ချိတ်ဆက်ထားတဲ့ အများပြည်သူပမာဏတွေနဲ့ အတိအကျ ကိုက်ညီဖို့လိုတယ်။
 
@@ -611,7 +611,7 @@ R.\mathrm{associated\_data\_hash} =
 H(N(\mathrm{policy.program\_id}))
 $$
 
-ဖုန်းခေါ်ဆိုသူက `output_hex` ကို ပေးပို့ပါက စစ်ဆေးသူကလည်း:
+ခေါ်သုံးသူက `output_hex` ပေးထားလျှင် စစ်ဆေးသူက အောက်ပါတို့ကိုပါ စစ်ဆေးသည်။
 
 $$
 H(D_{\mathrm{output}} \parallel \operatorname{bytes}(\mathrm{output\_hex}))

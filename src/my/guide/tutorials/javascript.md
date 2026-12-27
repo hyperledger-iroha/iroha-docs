@@ -85,9 +85,9 @@ import { generateKeyPair } from "@iroha/iroha-js/crypto";
 
 Browser-only Connect bootstrap အတွက် Node-first `ToriiClient` မျက်နှာပြင်ကို တင်သွင်းခြင်းအစား `@iroha/iroha-js/connect-browser` ကိုအသုံးပြုပါ။
 
-## Native Escrow {#native-escrow}
+## စနစ်တွင်း အပ်နှံထိန်းသိမ်းခြင်း {#native-escrow}
 
-JavaScript နှင့် TypeScript Applications များသည် native escrow ကိုအသုံးပြုနိုင်သည်။ Kotodama စာချုပ်များ - အီလက်ထရောနစ် `@iroha/iroha-js/kotodama-compiler`; Direct native escrow transaction builders တွေကို လက်ရှိမှာ JavaScript SDK. ကြည့်ပါ။ [Native Asset Escrow](/my/blockchain/escrow.md#javascript-and-typescript-kotodama) အငှားလက်ခံနည်းပညာခေါ်ဆိုမှုဥပမာအတွက်။
+JavaScript နှင့် TypeScript Applications များသည် native escrow ကိုအသုံးပြုနိုင်သည်။ Kotodama စာချုပ်များ - အီလက်ထရောနစ် `@iroha/iroha-js/kotodama-compiler`; Direct native escrow transaction builders တွေကို လက်ရှိမှာ JavaScript SDK. ကြည့်ပါ။ [စနစ်တွင်း ပိုင်ဆိုင်မှု အပ်နှံထိန်းသိမ်းခြင်း](/my/blockchain/escrow.md#javascript-and-typescript-kotodama) အငှားလက်ခံနည်းပညာခေါ်ဆိုမှုဥပမာအတွက်။
 
 ## လက်ရှိအကာအကွယ် {#current-coverage}
 

@@ -21,7 +21,7 @@ SORA Nexus သည် Iroha 3 အနီးတွင် app-facing service planes 
 |SoraNet |ဘက်ထရီများအတွက် သီးသန့်လွတ်လပ်မှုနှင့် ပို့ဆောင်ရေး overlay, relay traffic, VPN, ချိတ်ဆက်ခြင်းအခမ်းအနားများနှင့် streaming လမ်းကြောင်းများ။ |`/v1/connect/*`, `/v1/vpn/*`, SoraNet လမ်းကြောင်း metadata များ |
 |ဒေတာရရှိနိုင်မှု (DA) |Nexus အကောင်အထည်ဖော်ရေးလမ်းကြောင်းများ၊ SoraFS နည်းပညာထုတ်ပြန်ချက်များနှင့် သက်သေပြမှု စီးဆင်းမှုတို့တွင် ရည်ညွှန်းထားသော အသုံးဝင်ဝန်ဆောင်မှုများအတွက် ရင်းနှီးမြှုပ်နှံမှု တန်ဖိုး၊ cryptographic commitment value နှင့် pin-intent layer များ။ |`/v1/da/*`, `FindDaPinIntent*`, `[nexus.da]`|
 |SoraFS |Technical manifest များ၊ CAR payload များ၊ pinned content များ၊ gateway fetches များနှင့် proof of recovery flow များအတွက် content-addressed storage fabric များ။ |`/v1/sorafs/*`, `/sorafs/*`, `FindSorafsProviderOwner`|
-|SoraDNS |SORA hosted services နှင့် content များအတွက် deterministic naming and resolver-attestation layer များ။ |`/v1/soradns/*`, `/soradns/*`, Resolver directory events များ |
+| SoraDNS | SORA တွင် လက်ခံထားသော ဝန်ဆောင်မှုနှင့် အကြောင်းအရာများအတွက် ရလဒ်တစ်သမတ်တည်းရှိသော အမည်ပေးစနစ်နှင့် အမည်ဖြေရှင်းသူ အတည်ပြုလွှာအလွှာ | `/v1/soradns/*`၊ `/soradns/*`၊ အမည်ဖြေရှင်းသူ လမ်းညွှန်ဖြစ်ရပ်များ |
 |Aitai |App-level fiat နဲ့ asset financial transaction settlement corridor ကို native escrow records တွေက ထောက်ခံပေးတယ် သီးခြား blockchain ledger ကနေမဟုတ်ဘူး|`OpenAssetEscrow`, `FindAssetEscrow*`, `EscrowEventFilter`, Kotodama `escrow_*` အဆောက်အအုံများ |
 
 ```mermaid
@@ -91,7 +91,7 @@ Aitai သည် SORA app corridor ဖြစ်ပြီး ဝယ်ယူသူ
 
 Native escrow သည် blockchain ledger တွင် custody ကို ထိန်းသိမ်းထားသည်။ ရောင်းသူသည် `OpenAssetEscrow` ဖြင့် ကမ်းလှမ်းမှုကိုဖွင့်ပြီး ၀ ယ်သူသည် `AcceptAssetEscrow` နှင့် `MarkEscrowPaymentSent` တို့ဖြင့် Off-chain ငွေပေးချေခြင်းကိုလက်ခံကာ အမှတ်တံဆိပ်ပေးသည်။ ရောင်းသူသည် `ReleaseAssetEscrow` ဖြင့်ထုတ်ပေးခြင်း သို့မဟုတ် ပေးချေမှုကို အမှတ်တံဆိပ်မထည့်မီ ဖျက်သိမ်းခြင်း။ ဝယ်သူနှင့်ရောင်းသူ သဘောမတူလျှင် နှစ်ဘက်စလုံးက ပဋိပက္ခဖွင့်နိုင်ပြီး `CanResolveEscrowDispute` နှင့်ဖြေရှင်းသူသည် ပိတ်ထားသောငွေကိုခွဲခြားနိုင်သည်။
 
-Rust အကောင်အထည်ဖော်မှု စက်ဝန်းတစ်ခုလုံး၊ ယေဘုယျအရင်းအမြစ်ပိတ်ခြင်း၊ အမည်မသိဂိုဏ်း၊ မေးမြန်းချက်များ၊ ဖြစ်ရပ်များနှင့် ဥပမာများအတွက် [Native Asset Escrow](/my/blockchain/escrow.md) ကိုကြည့်ရှုပါ။
+Rust အကောင်အထည်ဖော်မှု စက်ဝန်းတစ်ခုလုံး၊ ယေဘုယျအရင်းအမြစ်ပိတ်ခြင်း၊ အမည်မသိဂိုဏ်း၊ မေးမြန်းချက်များ၊ ဖြစ်ရပ်များနှင့် ဥပမာများအတွက် [စနစ်တွင်း ပိုင်ဆိုင်မှု အပ်နှံထိန်းသိမ်းခြင်း](/my/blockchain/escrow.md) ကိုကြည့်ရှုပါ။
 
 |Aitai မျက်နှာပြင်|ဒါကို အသုံးပြုပါ။|
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -152,7 +152,7 @@ Soracloud ဟာ စီမံခန့်ခွဲရေး လေယာဉ် �
 |`DeterministicService` |`Ivm` |Author, vault state, certified readings, ordered mailbox handleers, governance-sensitive mutations |
 |`HttpService` |`Inrou` |တိုက်ရိုက် HTTP APIs၊ စုဆောင်းရေး အလုပ်များ၊ ကေရှ်ထောက်ပံ့တဲ့ ဝန်ဆောင်မှုတွေ၊ SSE၊ ရှာဖွေရေးကိရိယာကူညီတဲ့ စီးဆင်းမှုတွေ |
 
-ထိန်းချုပ်ရေးအဆင့်က အာဏာရှိသည်။ ဖြန့်ချိခြင်း၊ အဆင့်မြှင့်တင်ခြင်း၊ ပြန်လည်ထည့်သွင်းခြင်း၊ ဖွဲ့စည်းခြင်း၊ လျှို့ဝှက်မှု၊ မော်ဒယ်နှင့်အခြေအနေအမိန့်များကို Torii မှတစ်ဆင့်ပို့ပြီး အဆုံးသတ်သောကမ္ဘာအခြေအနေကိုဖတ်ပါ။ ၎င်းတို့သည် သီးခြား CLI - ဒေသခံ မှန်ပေါ်မူတည်ခြင်းမရှိပါ။ အများပြည်သူ လမ်းညွှန်ခြင်းသည် အမြင့်ဆုံး ကြိုတင်စာရင်းကို အခြေခံထားသောကြောင့် မှတ်ပုံတင်ထားသည့် အိမ်ရှင်တစ်ဦးက တည်းခိုထားသော HTTP လမ်းကြောင်းများနှင့် သတ်မှတ်ထားသော API လမ်းကြောင်းများကြားတွင် ယာဉ်ကြောကို ခွဲခြားနိုင်သည်။
+ထိန်းချုပ်ရေးအဆင့်က အာဏာရှိသည်။ ဖြန့်ချိခြင်း၊ အဆင့်မြှင့်တင်ခြင်း၊ ပြန်လည်ထည့်သွင်းခြင်း၊ ဖွဲ့စည်းခြင်း၊ လျှို့ဝှက်မှု၊ မော်ဒယ်နှင့်အခြေအနေအမိန့်များကို Torii မှတစ်ဆင့်ပို့ပြီး အဆုံးသတ်သောကမ္ဘာအခြေအနေကိုဖတ်ပါ။ ၎င်းတို့သည် သီးခြား CLI - ဒေသခံ မှန်ပေါ်မူတည်ခြင်းမရှိပါ။ အများပြည်သူ လမ်းညွှန်ခြင်းသည် အမြင့်ဆုံး ကြိုတင်စာရင်းကို အခြေခံထားသောကြောင့် မှတ်ပုံတင်ထားသည့် လက်ခံစက်တစ်လုံးက တည်းခိုထားသော HTTP လမ်းကြောင်းများနှင့် သတ်မှတ်ထားသော API လမ်းကြောင်းများကြားတွင် ယာဉ်ကြောကို ခွဲခြားနိုင်သည်။
 
 ### Generated Starter Structure a Split App ကို {#scaffold-a-split-app}
 
@@ -425,14 +425,14 @@ DA ကို အသုံးပြုပါ Application သို့မဟုတ
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 |ရည်ရွယ်ချက်|Ticket, technical manifest reference, alias, lane/epoch/sequence reference, retention policy သို့မဟုတ် replication target များကို မှတ်တမ်းတင်ရန်။|
 |cryptographic commitment တန်ဖိုး |cryptographic digest value material ဟာ technical manifest, execution lane payload, proof bundle (သို့) content root တွေကို blockchain ledger record ထဲမှာ မြင်ရတဲ့ အရာတွေနဲ့ ချိတ်ဆက်ပေးပါတယ်။ |
-|အထောက်အထားများ|Availability votes, proof openings, provider attestations, or other profile-specific evidence accepted by the target network တို့ကို ပံ့ပိုးပေးသူများထံမှ လက်ခံထားရသည့် သက်သေခံချက်များ။|
-|မေးခွန်း|`FindDaPinIntentByTicket`, `FindDaPinIntentByManifest`, `FindDaPinIntentByAlias` သို့မဟုတ် `FindDaPinIntentByLaneEpochSequence` မှတစ်ဆင့် Pin-intent ရှာဖွေမှုများ။ |
+| အထောက်အထား | ရယူနိုင်မှု မဲများ၊ သက်သေဖွင့်ပြချက်များ၊ ဝန်ဆောင်မှုပေးသူ၏ အတည်ပြုလွှာများ သို့မဟုတ် ပစ်မှတ်ကွန်ရက်က လက်ခံသော သက်ဆိုင်ရာမူဝါဒအလိုက် အခြားအထောက်အထားများ |
+|စာရင်းဒေတာ တောင်းဆိုချက်|`FindDaPinIntentByTicket`, `FindDaPinIntentByManifest`, `FindDaPinIntentByAlias` သို့မဟုတ် `FindDaPinIntentByLaneEpochSequence` မှတစ်ဆင့် Pin-intent ရှာဖွေမှုများ။ |
 
 ပုံမှန် DA ထောက်ပံ့တဲ့ ထုတ်ဝေမှု စီးဆင်းမှုဟာ-
 
 1. WSV အပြင်မှာရှိတဲ့ အသုံးဝင် ဝန်ဆောင်မှုကို တည်ဆောက်ခြင်း (သို့) လက်ခံရရှိခြင်း၊ ဥပမာ SoraFS CAR ဖိုင် သို့မဟုတ် Nexus အကောင်အထည်ဖော်ရေးလမ်းကြောင်း အသုံးဝင်ဝန်ဆောင်မှုပါ။
 2. Norito Technical Manifesto (သို့) Route-Specific Cryptographic Engagement Value Record တွင် အသုံးဝင်သော ဝန်ဆောင်မှုကို ဖော်ပြရန်။
-3. `/v1/da/*` မှတစ်ဆင့် (သို့) ကွန်ရက်၏ လက်မှတ်ရေးထိုးထားသော ငွေချေးမှုလမ်းကြောင်းမှတဆင့်၊ လမ်းကြောင်းမိသားစုကို ဖွင့်ထားပါက Technical manifest၊ pin intent သို့မဟုတ် cryptographic commitment value ကို တင်ပါ။
+3. `/v1/da/*` မှတစ်ဆင့် (သို့) ကွန်ရက်၏ လက်မှတ်ရေးထိုးထားသော ငွေလွှဲမှုလမ်းကြောင်းမှတဆင့်၊ လမ်းကြောင်းမိသားစုကို ဖွင့်ထားပါက Technical manifest၊ pin intent သို့မဟုတ် cryptographic commitment value ကို တင်ပါ။
 4. validator သို့မဟုတ် availability provider တွေကို Active Proof Policy က တောင်းဆိုတဲ့ အထောက်အထားတွေကို စုစည်းခွင့်ပြုပါ။
 5. ငွေကြေးလုပ်ငန်း settlement proof (သို့မဟုတ်) payload မှီခိုသော gateway route ကို promote မလုပ်ခင် resulting pin intent သို့မဟုတ် cryptographic commitment value ကို မေးမြန်းပါ။
 
@@ -468,7 +468,7 @@ Block တစ်ခုမှာ DA မှတ်တမ်းတွေ ထည့်
 - Merkle သတ်ဖြတ်မှုလမ်းကြောင်းများ ငြင်းပယ် KZG cryptographic commitment values များ၊ KZG အကောင်အထည်ဖော်မှုလမ်းကြောင်းများအတွက် သုညမဟုတ်သော KZG cryptographic commitment value ကို သတ်မှတ်ပေးပါ။
 - Pin ရည်ရွယ်ချက်များကို အကောင်အထည်ဖော်မှုလမ်းကြောင်း၊ နည်းပညာ manifest cryptographic hash, သိုလှောင်ရေးလက်မှတ်၊ ပိုင်ရှင်စာရင်းနှင့် alias တိုက်မိမှု စည်းမျဉ်းများဖြင့် ကန်နိုနီကာစီ၊ အမျိုးအစားခွဲခြားပြီး စစ်ဆေးသည်။
 
-Block header သည် DA သက်သေခံမူဝါဒများအတွက် cryptographic hash များ၊ cryptographic commitment တန်ဖိုးများနှင့် pin intent များကို သိမ်းဆည်းထားသည်။ အဖွဲ့ဝင်မှုအထောက်အထားများအတွက်, cryptographic engagement value bundle သည် Merkle root ကိုလည်းဖွင့်လှစ်ထားသည် Norito-encoded `DaCommitmentRecord` values. parent nodes cryptographic hash the concatenation of left and right children; a odd leaf is promoted unchanged to the next layer (ဘယ်ဘက်နှင့်ညာဘက်ကလေးများ၏ ချိတ်ဆက်မှု)
+ဘလောက်ခေါင်းစီးတွင် DA သက်သေမူဝါဒများ၊ ကတိပြုတန်ဖိုးများနှင့် သိမ်းဆည်းရန် ရည်ရွယ်ချက်များ၏ ဟက်ရှ်များကို သိမ်းသည်။ အဖွဲ့ဝင်ဖြစ်ကြောင်း သက်သေပြရန် ကတိပြုတန်ဖိုးအစုက Merkle အမြစ်ကိုပါ ဖော်ပြသည်။ အရွက်များသည် စံနှုန်းအတိုင်း Norito ဖြင့် ကုဒ်သွင်းထားသော `DaCommitmentRecord` တန်ဖိုးများ၏ ဟက်ရှ်များ ဖြစ်သည်။ မိဘဆုံမှတ်တစ်ခုတွင် ဘယ်နှင့်ညာ သားသမီးတန်ဖိုးများကို ဆက်ပြီး ဟက်ရှ်တွက်သည်။ အတွဲမရှိသော အရွက်ကို မပြောင်းလဲဘဲ အထက်အဆင့်သို့ တင်သည်။
 
 ### အထောက်အထား စစ်ဆေးခြင်း {#proof-verification}
 
@@ -510,7 +510,7 @@ SoraFS သည် decentralized content-addressed storage fabric ဖြစ်သ�
 
 သာမန် SoraFS အသုံးပြုမှုများမှာ static application assets များ၊ documentation builds များ၊ zone များ ပါဝင်သည်။ အုပ်ချုပ်မှု အထောက်အထားများ၊ မော်ဒယ် (သို့) လက်ရာအကိုးအကားများ။ Iroha ဒေတာပုံစံ ထုတ်ပြန်ချက်များ SoraFS Gateway ဖြစ်ရပ်များနှင့် [`FindSorafsProviderOwner`](/my/reference/queries.md#nexus-data-availability-and-packages) ပေးသွင်းသူပိုင်ခွင့်ဖြေရှင်းမှုအတွက် မေးမြန်းချက်။
 
-### Taira Testnet Profile {#taira-testnet-profile}
+### Taira စမ်းသပ်ကွန်ရက် ပရိုဖိုင် {#taira-testnet-profile}
 
 Taira တစ်ခုတည်းသော ပရိုတိုကုတ်စံညွှန်း အများပြည်သူ SoraFS testnet. ၎င်းရဲ့ check-in validator profile မှာ chain ကို သုံးပါတယ်။ `fc56984b-2be7-431d-840e-21514d1883f0` သံကြိုးခွဲခြားမှု `369`. နိုင်ငံတကာ `NetworkId` အောက်မှာ ပိုက်ထားတဲ့ current ရဲ့ တိကျတဲ့ လက္ခဏာပါ။ Taira ဘလော့ခ်ချ်ကို ဖန်တီးခြင်း။ Taira Reset က Chain Label ကို ထိန်းထားရင်း အဲဒီ cryptographic hash ကို ပြောင်းလဲနိုင်ပါတယ်။ ဒီတော့ လက်ရှိလက်မှတ်ထိုးထားတဲ့ ဖြန့်ချိမှု ပရိုဖိုင်ကနေ ပြန်လည်ဆန်းသစ်ပြီး အစဉ်အတန်းကနေ ဘယ်တော့မှ မထုတ်ယူပါ။ UUID. Taira ထိရောက်မှုရှိပါတယ် SoraFS setting တွေက:
 
@@ -577,7 +577,7 @@ require_council_signatures = false
 
 အဆင့်မြင့်ဂိတ်ဝေ့ (gateway) တန်ဖိုးသုံးခုဟာ အမွေခံရတဲ့ ကျရှုံးမှုပိတ်ထားတဲ့ ကြိုတင်အဓိပ္ပာယ်သတ်မှတ်ချက်တွေဖြစ်ပြီး အပိုဒ်ထဲက အခြားတန်ဖိုးအားလုံးက Taira ရဲ့ စစ်ဆေးထားတဲ့ ပရိုဖိုင်မှာ ရှင်းလင်းပါတယ်။ လုပ်ငန်းရှင်တစ်ဦးသည် ရှာဖွေတွေ့ရှိမှု-လက်မှတ်ထိုးနေရာပိုင်ရှင်များကို လက်မှတ်ရေးထိုးထားသော ဖြန့်ချိမှုပစ္စည်းဖြင့် အစားထိုးရမည်ဖြစ်သည်။ ပေးပို့သည့် တောင်းဆိုချက်တိုင်းတွင် နည်းပညာပြဌာန်းချက် အချက်အလက် ကွန်တိန်နာတစ်ခု၊ လက်မှတ်ပေးသွင်းသူလက်မှတ်ထိုးခြင်းနှင့် ကြော်ငြာပြုလုပ်ထားသော အရည်အသွေးကို အသုံးပြုရမည်။
 
-Taira validator တွေမှာ SoraFS storage, repair, and garbage collection disabled ကို embedded လုပ်ထားပြီး ၎င်းတို့ရဲ့ configured capacity က validator ရဲ့ တစ်စိတ်တစ်ပိုင်း ဖြစ်နေဆဲပါ။ disk-budget စစ်ဆေးခြင်းသည် validator သည် storage provider ဖြစ်သည်ဟု မဆိုလိုပါ။ စမ်းသပ်မှုမတိုင်မီတွင် လက်ရှိ configured gateway နှင့် pin destinations ကိုဖတ်ရန် `GET /v1/sorafs/storage/peers?limit=4` ကိုအသုံးပြုပါ။
+Taira အတည်ပြုသူများတွင် ထည့်သွင်းထားသော SoraFS သိုလှောင်မှု၊ ပြုပြင်မှုနှင့် မလိုအပ်တော့သော ဒေတာရှင်းလင်းမှုကို ပိတ်ထားသည်။ သတ်မှတ်ထားသော ပမာဏကို ဒစ်နေရာစစ်ဆေးရာတွင် ထည့်တွက်သော်လည်း အတည်ပြုသူသည် သိုလှောင်မှုဝန်ဆောင်မှုပေးသူ ဖြစ်သည်ဟု မဆိုလိုပါ။ စမ်းသပ်မှုမတိုင်မီ လက်ရှိ ဂိတ်ဝနှင့် သိမ်းဆည်းမည့် နေရာများကို `GET /v1/sorafs/storage/peers?limit=4` ဖြင့် ဖတ်ပါ။
 
 Taira ရဲ့ schema configuration မှာ `live` နဲ့ `taira` CID - host suffix keys နှစ်ခုစလုံးကို လက်ခံပါတယ်။ အများသုံး testnet နည်းပညာ manifesto တွေ၊ မူရင်း စစ်ဆေးမှုတွေနဲ့ browser စမ်းသပ်မှုတွေမှာ `sorafs.taira.sora.org` ကို အသုံးပြုသင့်တယ်ဆိုတော့ ၎င်းတို့ရဲ့ မူရင်းဟာ Taira နဲ့ ထင်ရှားစွာ ချိတ်ဆက်ထားရမှာပါ။ လက်ခံထားတဲ့ `live` ခလုတ်ကို ထုတ်လုပ်မှုဆိုင်ရာ မူရင်းတစ်ခုအောက်မှာ စမ်းသပ်ရေးကွန်ရက် အကြောင်းအရာကို ထုတ်ဝေဖို့ အကြံပြုချက်အဖြစ် မယူဆရပါ။ အခြားဖြန့်ချိမှုက ၎င်းတို့ရဲ့ ကိုယ်ပိုင်ကွန်ယက်အမည်၊ အုပ်ချုပ်ရေးခလုတ်များ၊ ပေးသွင်းသူဝင်ခွင့်ပစ္စည်း၊ pin API အဆုံးသတ်မှတ်ချက်များနှင့် အရည်အသွေး/ပြင်ဆင်ရေးမူဝါဒကို အသုံးပြုရပါမယ်။
 
@@ -596,7 +596,7 @@ SoraFS အားသွင်းထားသော Torii node တစ်ခုစ�
 
 Torii သည် byte များကို ဖတ်ရှုရန်မတိုင်မီ ဒေသဆိုင်ရာ နည်းပညာထုတ်ပြန်ချက်၏ တစ်ခုတည်းသော ပရိုတိုကောစံညွှန်းကုဒ်၊ အဓိပ္ပာယ်သတ်မှတ်မှု ကန့်သတ်ချက်များ၊ cryptographic digest value နှင့် root CID ကို validates။ ထို့နောက် CID နှင့် ပေးသွင်းသူအတွက် အာဏာရ ဒေသတွင်းပေးသွင်းသူရဲ့ ကိုယ်ပိုင်လက္ခဏာ၊ အုပ်ချုပ်မှု အသိအမှတ်ပြုချက်နှင့် စည်းကမ်းထားသော လိုက်နာမှုကို တောင်းဆိုသည်။ Gateway rate/ban policy သည် client address ကိုအသုံးပြုပြီး forwarded address များကို configured trusted proxies မှတစ်ဆင့်သာ honor လုပ်ပေးသည်။ ပျောက်နေသော policy၊ compliance, identity သို့မဟုတ် admission state ကိုပိတ်နိုင်ခြင်းမရှိပါ။
 
-တောင်းဆိုချက်တစ်ခုမှာ အဆုံးမှ အဆုံးအထိ အများသုံးဂိတ်ခွင့်ရှိပြီး လုပ်ငန်းစဉ်တစ်ခုလုံးအတွက် ကန့်သတ်ချက်က တစ်ပြိုင်နက်ဖတ်ခြင်း ၆၄ ခုပါ။ အလွန်အကျွံတောင်းဆိုချက်များ ပြန်ပို့ခြင်း `503 Service Unavailable` နှင့် `Retry-After: 1`. Technical manifest response တွေကို ၁၆ အထိ သတ်မှတ်ထားတယ်။ MiB, file listings default to 50 entries and return at most 500, and a full file or single byte range is capped at 8 (ဖိုင်စာရင်းစာရင်းအမှတ် ၅၀ နှင့် အများဆုံး ၅၀၀) သို့ပြန်လာပြီးတစ်ခုတည်းသောဖိုင် (သို့မဟုတ်) တစ်ဘက်တာအကွာအဝေးကို ၈ တွင်သတ်မှတ်ထားသည်။ MiB. မေးမြန်းမှု ဆောက်လုပ်မှုအပေါ် မူတည်တယ်။ ပို့ဆောင်ရေးပါ။ `app_api` build သည် decoded unsigned 32-bit ကိုလက်ခံသည် `limit`, အခြား query keys တွေကို လျစ်လျူရှုပြီး နောက်ဆုံး key ကို ထပ်လုပ်ခွင့်ပြုတယ်။ `limit` win နဲ့ value ကို clamps `1..=500`. မပါဘဲ အနည်းဆုံး feature build တစ်ခု `app_api` တစ်ခုတည်းသော ပရိုတိုကောလံကိုသာ လက်ခံသည်။ `limit=1..500` မသိတဲ့၊ အထပ်ထပ်၊ ရာခိုင်နှုန်းကုဒ်ထားတဲ့ (သို့) တစ်ခုတည်းမဟုတ်တဲ့ ပရိုတိုကုတ်စံညွှန်း ပုံစံတွေကို ပယ်ချပါ။ `limit=<1..500>` အဆောက်အအုံတစ်ခုလုံးမှာ သယ်ဆောင်နိုင်တဲ့ အပြုအမူအတွက် စုံတွဲပါ။ CIDs, host များ၊ paths များနှင့် range headers တို့သည် build နှစ်ခုစလုံးတွင် single protocol-standard နှင့် single-value ဖြစ်နေသည်။ Active HTML, CSS, JavaScript, SVG, XML, PDF, (သို့) Wasm content ကို configured ကနေသာ ၀ န်ဆောင်ပေးသည်။ CID- ရယူထားသော သီးခြားရင်းမြစ် (သို့မဟုတ် အဲဒီကို ပြန်ညွှန်းထားသည်) သည် မျှဝေသော လမ်းကြောင်း-ဂိတ်ပေါက်ရင်းမြစ်မှ မယုံနိုင်စရာ အကြောင်းအရာများကို အကောင်အထည်ဖော်ခြင်းကို တားဆီးပေးသည်။
+တောင်းဆိုချက်တစ်ခုမှာ အဆုံးမှ အဆုံးအထိ အများသုံးဂိတ်ခွင့်ရှိပြီး လုပ်ငန်းစဉ်တစ်ခုလုံးအတွက် ကန့်သတ်ချက်က တစ်ပြိုင်နက်ဖတ်ခြင်း ၆၄ ခုပါ။ အလွန်အကျွံတောင်းဆိုချက်များ ပြန်ပို့ခြင်း `503 Service Unavailable` နှင့် `Retry-After: 1`. Technical manifest response တွေကို ၁၆ အထိ သတ်မှတ်ထားတယ်။ MiB အထိဖြစ်သည်။ ဖိုင်စာရင်းတွင် မူလအရ ၅၀ ခုနှင့် အများဆုံး ၅၀၀ ခု ပြန်ပေးသည်။ ဖိုင်အပြည့် သို့မဟုတ် ဘိုက်အပိုင်းတစ်ခု၏ ကန့်သတ်ချက်မှာ 8 (ဖိုင်စာရင်းစာရင်းအမှတ် ၅၀ နှင့် အများဆုံး ၅၀၀) သို့ပြန်လာပြီးတစ်ခုတည်းသောဖိုင် (သို့မဟုတ်) တစ်ဘက်တာအကွာအဝေးကို ၈ တွင်သတ်မှတ်ထားသည်။ MiB. မေးမြန်းမှု ဆောက်လုပ်မှုအပေါ် မူတည်တယ်။ ပို့ဆောင်ရေးပါ။ `app_api` build သည် decoded unsigned 32-bit ကိုလက်ခံသည် `limit`, အခြား query keys တွေကို လျစ်လျူရှုပြီး နောက်ဆုံး key ကို ထပ်လုပ်ခွင့်ပြုတယ်။ `limit` win နဲ့ value ကို clamps `1..=500`. မပါဘဲ အနည်းဆုံး feature build တစ်ခု `app_api` တစ်ခုတည်းသော ပရိုတိုကောလံကိုသာ လက်ခံသည်။ `limit=1..500` မသိတဲ့၊ အထပ်ထပ်၊ ရာခိုင်နှုန်းကုဒ်ထားတဲ့ (သို့) တစ်ခုတည်းမဟုတ်တဲ့ ပရိုတိုကုတ်စံညွှန်း ပုံစံတွေကို ပယ်ချပါ။ `limit=<1..500>` အဆောက်အအုံတစ်ခုလုံးမှာ သယ်ဆောင်နိုင်တဲ့ အပြုအမူအတွက် စုံတွဲပါ။ CIDs, host များ၊ paths များနှင့် range headers တို့သည် build နှစ်ခုစလုံးတွင် single protocol-standard နှင့် single-value ဖြစ်နေသည်။ Active HTML, CSS, JavaScript, SVG, XML, PDF, (သို့) Wasm content ကို configured ကနေသာ ၀ န်ဆောင်ပေးသည်။ CID- ရယူထားသော သီးခြားရင်းမြစ် (သို့မဟုတ် အဲဒီကို ပြန်ညွှန်းထားသည်) သည် မျှဝေသော လမ်းကြောင်း-ဂိတ်ပေါက်ရင်းမြစ်မှ မယုံနိုင်စရာ အကြောင်းအရာများကို အကောင်အထည်ဖော်ခြင်းကို တားဆီးပေးသည်။
 
 ### စုစည်းခြင်း၊ တည်ဆောက်ခြင်းနှင့် တင်ပြခြင်း {#pack-build-and-submit}
 
@@ -702,7 +702,7 @@ Browser access အတွက် SoraDNS သည် မှတ်ပုံတင်�
 |Torii ကျောပြန်လမ်းကြောင်း|`https://taira.sora.org/soradns/<fqdn>/<path>` |Torii Active alias အတွက် Debug နဲ့ Fallback လမ်းကြောင်း |
 |Single protocol-standard cryptographic hash gateway ကို ချိတ်ဆက်ပေးရန်|`<base32(blake3(name))>.gw.sora.id` |Deterministic gateway identity နှင့် GAR စစ်ဆေးခြင်း |
 
-`/soradns/<alias>/...` fallback သည် အများပြည်သူအကြိုက်ဆုံးမဟုတ်သည် URL. tooling, app နည်းပညာ manifest များနှင့် frontend ဖွဲ့စည်းပုံသည် vanity host ကိုယ်တိုင်ကိုသာ ကြိုက်သင့်သည်။ Taira မှာ အမည်မဖော်လိုရင် browser gateway (သို့) fallback path က application routing မစခင် `404` ကိုပြန်ပို့နိုင်တယ် (သို့မဟုတ်) TLS ပျက်ကွက်နိုင်ပါတယ်။
+`/soradns/<alias>/...` သည် အရန်လမ်းကြောင်းဖြစ်သည်။ အများသုံး URL အတွက် ဆော့ဖ်ဝဲများ၊ အက်ပ်သတ်မှတ်ချက်ဖိုင်များနှင့် ရှေ့ပိုင်းပြင်ဆင်ချက်များတွင် ကိုယ်ပိုင်ဒိုမိန်းအမည်ကို ဦးစားပေးပါ။ Taira တွင် အမည်ခွဲ အသက်မဝင်ပါက အက်ပ်လမ်းကြောင်း မသတ်မှတ်မီ ဘရောက်ဇာဝင်ပေါက် သို့မဟုတ် အရန်လမ်းကြောင်းက `404` ပြန်ပို့နိုင်ပြီး TLS ချိတ်ဆက်မှုလည်း မအောင်မြင်နိုင်ပါ။
 
 ### Derive Gateway Host များ {#derive-gateway-hosts}
 
@@ -805,7 +805,7 @@ UAID သည် ciphertext မဟုတ်ဘဲ FHE မူဝါဒကိုယ�
 - Soracloud deployment technical manifest များ၊ SoraFS technical manifest များ، SoraDNS resolver directory records များ၊ SoraNet relay directory record များနှင့် DA pin intent များ သို့မဟုတ် availability cryptographic commitment values များကို governance-sensitive artefacts များအဖြစ် ပြုစုပါ။
 - SORA Nexus ပရိုဖိုင်တစ်ခုတည်းကို ကွန်ရက်တစ်ခုအတွင်းရှိ validator များအကြား တစ်ချိန်လုံး အသုံးပြုပါ။
 - Ad hoc node-local paths ကို အားကိုးတာအစား Inrou root နဲ့ Shared lease volumes တွေကို Technical Manifesto ထဲမှာ သိမ်းထားပါ။
-- အကြောင်းအရာ အမည်မဖော်လိုခင် SoraFS အထောက်အထား စစ်ဆေးမှု အသုံးပြုပါ။
+- အကြောင်းအရာ အမည်ခွဲများကို တိုးမြှင့်အသုံးမပြုမီ SoraFS သက်သေကို အတည်ပြုစစ်ဆေးပါ။
 - SoraNet လက်ဆွဲမှု ပျက်ကွက်မှု၊ Sumeragi ကိုယ်ခန္ဓာအခြေအနေနှင့် ပျောက်နေတဲ့ အသုံးဝင်ဝန်ဆောင်မှု ပြန်လည်ထူထောင်ရေး၊ SoraFS ဂိတ်တံခါး ငြင်းပယ်ချက်များ၊ SoraDNS RAD အသစ်အဆန်းဖြစ်ခြင်းနှင့် Soracloud ဖြန့်ဖြူးမှု ကျန်းမာရေးကို စောင့်ကြည့်ပါ။
 - အများပြည်သူ testnet အသုံးပြုမှုအတွက် Taira profile ကိုသုံးပြီး [SORA Nexus ဒေတာနေရာများနှင့် ချိတ်ဆက်ခြင်း](/my/get-started/sora-nexus-dataspaces.md) နဲ့စပါ။
 

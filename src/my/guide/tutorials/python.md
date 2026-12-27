@@ -16,7 +16,7 @@ Python SDK ကို Upstream Workspace တွင် `iroha-python` ဖြစ်
 
 |အဆင့် |Taira လူထုကို ဆန့်ကျင်ဖို့ ပြိုင်လား။ |သင်လိုအပ်တာတွေကို|
 | --------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-|အမည်မဲ့ စာဖတ်ဖုန်းတွေကို ဖတ်ပါ။|ဟုတ်ပါတယ်|Python Package plus network access ကို|
+| အမည်မဖော်ဘဲ ဖတ်ရှုရန် ခေါ်သုံးမှုများ | ရသည် | Python ပက်ကေ့ဂျ်နှင့် ကွန်ရက်ချိတ်ဆက်ခွင့် |
 |အကောင့် (သို့) လုပ်ငန်းရှင်က စစ်ဆေးတဲ့ စာဖတ်ခြင်း |သင့်ကိုယ်ပိုင် အသိအမှတ်ပြုထားတဲ့ ကိုယ်ပိုင်လက္ခဏာနဲ့သာ|အတိအကျ Taira `NetworkId` နှင့် သက်ဆိုင်သောစာရင်း (သို့) operator key ကို |
 |ဒေသတွင်း လက်မှတ်ရေးထိုးခြင်းနှင့် ညွှန်ကြားမှု တည်ဆောက်သူများ |`submit()` အထိကွန်ရက်ခေါ်ဆိုမှုမရှိဘူး။|Native extension နဲ့ သင့်ရဲ့ အဓိက ပစ္စည်းပါ။|
 |ငွေလဲလှယ်မှုနှင့် ဝန်ဆောင်မှုခေါ်ဆိုချက်များ |သင့်ကိုယ်ပိုင် ငွေကြေးထောက်ပံ့တဲ့ အကောင့်နဲ့သာပါ။|ခွင့်ပြုချက် အရင်းအမြစ်စာရင်း၊ ပုဂ္ဂလိက သော့၊ တိကျသော Taira `NetworkId`, ရိုက်နှိပ်ထားသည့် အခွန် ရည်ရွယ်ချက်၊ အခွန်လက်ဝယ်စုဆောင်းမှုနှင့် လမ်းညွှန်လက္ခဏာများ |
@@ -208,7 +208,7 @@ draft = TransactionDraft(
 
 ## အမည်မသိ Taira ဖတ်နေသည် {#anonymous-taira-reads}
 
-ဒီဖုန်းခေါ်ဆိုမှုတွေမှာ Taira လမ်းကြောင်းတွေသုံးပြီး ကက်သလစ်နယ်နိမိတ်မှာ အမည်မသိ စာဖတ်ခွင့်ပြုပါတယ်။
+ဤခေါ်သုံးမှုများသည် စာရင်းသတ်မှတ်ချက်အရ အမည်မဖော်ဘဲ ဖတ်ရှုနိုင်သော Taira လမ်းကြောင်းများကို သုံးသည်။
 
 ```python
 client = create_torii_client("https://taira.sora.org")
@@ -252,7 +252,7 @@ Python တန်ဖိုးများကို ပုံမှန်ပြု
 |Native asset lock တွေ| `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, `expire_asset_lock`, နောက်ပြီး ဖောက်သည် `*_and_wait` အကူအညီပေးသူများ                                                                        |
 |Grant/Revocate, SetParameter, Log, Custom, Upgrade နဲ့ ပုံမှန်မဟုတ်တဲ့ Register/Unregister ဗားရှင်းတွေ | `Instruction.from_json` ဒါမှမဟုတ် `TransactionBuilder.add_instruction_json` တစ်ခုတည်းသော ပရိုတိုကောလံနဲ့ `InstructionBox` JSON                                                                                   |
 
-အာမခံပုံစံအခြေခံငွေပေးချေမှုအတွက် ကြည့်ပါ။ [Native Asset Escrow](/my/blockchain/escrow.md#python-asset-locks). Python လက်ရှိတွင် ပထမတန်းစား အကူအညီပေးသူများကို ယေဘုယျအရင်းအမြစ်ပိတ်ခြင်းများအတွက် ဖွင့်လှစ်ထားသည်; စျေးကွက်နှင့် အမည်မသိ escrow အကူအညီ ပေးသူများသည် ပထမတန်းစားမဟုတ်ပါ။ Python နည်းစနစ်တွေ ရှိသေးတယ်
+အာမခံပုံစံအခြေခံငွေပေးချေမှုအတွက် ကြည့်ပါ။ [စနစ်တွင်း ပိုင်ဆိုင်မှု အပ်နှံထိန်းသိမ်းခြင်း](/my/blockchain/escrow.md#python-asset-locks). Python လက်ရှိတွင် ပထမတန်းစား အကူအညီပေးသူများကို ယေဘုယျအရင်းအမြစ်ပိတ်ခြင်းများအတွက် ဖွင့်လှစ်ထားသည်; စျေးကွက်နှင့် အမည်မသိ escrow အကူအညီ ပေးသူများသည် ပထမတန်းစားမဟုတ်ပါ။ Python နည်းစနစ်တွေ ရှိသေးတယ်
 
 ### ဒိုမီနန်းတွေ ဖန်တီးပြီး အကောင့်တွေနဲ့ အရင်းအမြစ်တွေကို မှတ်ပုံတင်ပါ။ {#set-up-domains-then-register-accounts-and-assets}
 
@@ -280,7 +280,7 @@ submit(
 
 ### အရင်းအမြစ်များကို ထုတ်ပေးခြင်း၊ ဖျက်ဆီးခြင်းနှင့် လွှဲပြောင်းခြင်း {#mint-burn-and-transfer-assets}
 
-ဒီဖုန်းခေါ်ဆိုမှုတွေမှာ လက်ရှိလက်ဝယ် ID ကိုသုံးပါတယ်။ အရင်းအမြစ်အဓိပ္ပါယ်ဖွင့်ဆိုချက်ကို ပထမဆုံး မှတ်ပုံတင်ပြီး အဲဒီနောက်မှာ လက်ဝယ်ပိုင်ဆိုင်တဲ့ အကောင့်အတွက် တိကျတဲ့ လက်ဝယ် ID တည်ဆောက်ပါ။
+ဤခေါ်သုံးမှုများသည် ရှိပြီးသား ပိုင်ဆိုင်မှု ID ကို သုံးသည်။ ပိုင်ဆိုင်မှုသတ်မှတ်ချက်ကို ဦးစွာ မှတ်ပုံတင်ပြီး ထိုပိုင်ဆိုင်မှုကို ကိုင်ဆောင်သော အကောင့်အတွက် သီးခြား ပိုင်ဆိုင်မှု ID ကို တည်ဆောက်ပါ။
 
 ```python
 # Increase the account's asset balance.
@@ -594,7 +594,7 @@ envelope, fee_quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
-### JSON Escape Hatch {#json-escape-hatch}
+### JSON ကို တိုက်ရိုက်အသုံးပြုနည်း {#json-escape-hatch}
 
 (က) Python အကူအညီမရဘူးဆိုပါတော့ Single Protocol Standard Data Model ကို feed လုပ်ပေးပါ။ `InstructionBox` JSON သို့ `Instruction.from_json`. ဒါက အကြံပြုတဲ့ လမ်းကြောင်းပါ။ `Grant`, `Revoke`, `SetParameter`, `Log`, `Custom`, `Upgrade`, peer/role/NFT မှတ်ပုံတင်ခြင်းနှင့် non-trigger unregister variant တွေကို ဒီအကူအညီတွေကို ရိုက်မသွင်းခင်အထိ။
 
@@ -694,7 +694,7 @@ draft.add_lane_privacy_merkle_proof(
 envelope, fee_quote = draft.quote_and_sign(client, alice_pair.private_key)
 ```
 
-## မေးခွန်းများ {#queries}
+## စာရင်းဒေတာ တောင်းဆိုချက်များ {#queries}
 
 Typed query helpers သည် raw JSON အဘိဓာန်အစား dataclasses ကိုပြန်လည်ပို့ပေးသည်။ ၎င်းတို့သည်စတင်ရန်အလွယ်ဆုံးနည်းဖြစ်သည်။ အကြောင်းက SDK သည်သင်အတွက် pagination နှင့် common record field များကိုစစ်ဆေးလို့ပါ။
 
@@ -724,7 +724,7 @@ with urlopen(request, timeout=5) as response:
     metrics = response.read().decode("utf-8")
 ```
 
-Account inventory assistants များအတွက် SDK ၏ normalizer ကလက်ခံထားသော account ID ကိုလိုအပ်သည်။ Single protocol-standard I105 account ID များ သို့မဟုတ် on-chain alias များကိုအသုံးပြုပါ။ Block explorer (သို့) raw API endpoint တစ်ခုက SDK က ပယ်ချလိုက်တဲ့ ID ကိုပြန်ပို့ရင် ဒီကူညီသူတွေကို ဖုန်းမခေါ်ခင်မှာ single protocol-standard account ID အဖြစ်ဖြေရှင်းပါ။
+အကောင့်စာရင်း ရယူသည့် လုပ်ဆောင်ချက်များအတွက် SDK စံပုံစံပြောင်းစနစ်က လက်ခံသော အကောင့်အမှတ်အသား လိုအပ်သည်။ စံသတ်မှတ် I105 အကောင့် ID သို့မဟုတ် ကွင်းဆက်ပေါ် အမည်ခွဲကို သုံးပါ။ ဘလောက်ရှာဖွေစနစ် သို့မဟုတ် တိုက်ရိုက်ဝင်ပေါက်က SDK လက်မခံသည့် ID ပြန်ပေးလျှင် ဤလုပ်ဆောင်ချက်များကို မခေါ်သုံးမီ သက်ဆိုင်ရာ စံသတ်မှတ် အကောင့် ID ကို ရှာယူပါ။
 
 ```python
 # These helpers expect a canonical account ID or an alias the SDK can normalize.
@@ -1271,7 +1271,7 @@ operator_client = create_torii_client(
 )
 ```
 
-Runtime upgrade လမ်းကြောင်းတွေဟာ operator authenticated instruction building တွေပါ။ အောင်မြင်စွာ အဆိုပြုခြင်း၊ တက်ကြွခြင်း သို့မဟုတ် ဖျက်သိမ်းခြင်း တုံ့ပြန်မှုပြန်ကြားချက် `tx_instructions`; ဒါက upgrade ကို မတည်ထောင်ဘူး။ ပုံမှန် လက်မှတ်ထိုးထားတဲ့ ငွေချေးမှုနဲ့ အုပ်ချုပ်ရေးလမ်းကြောင်းကနေ ဒီပုံးကို တင်ပါ။ Python နည်းစနစ်များ `propose_runtime_upgrade`, `activate_runtime_upgrade`, နှင့် `cancel_runtime_upgrade` လက်ရှိတွင် ဖောက်သည်၏ တောင်းဆိုချက်များကို အသုံးချခြင်းအစား ရှင်းလင်းသော တောင်းဆိုချက်များ ထုတ်ပေးရန် `OperatorSigningContext`, ဒီတော့ ဒီသင်ခန်းစာက သူတို့ကို အလုပ်လုပ်သူ စီးဆင်းမှုအဖြစ် မတင်ပြဘူး။
+Runtime upgrade လမ်းကြောင်းတွေဟာ operator authenticated instruction building တွေပါ။ အောင်မြင်စွာ အဆိုပြုခြင်း၊ တက်ကြွခြင်း သို့မဟုတ် ဖျက်သိမ်းခြင်း တုံ့ပြန်မှုပြန်ကြားချက် `tx_instructions`; ဒါက upgrade ကို မတည်ထောင်ဘူး။ ပုံမှန် လက်မှတ်ထိုးထားတဲ့ ငွေလွှဲမှုနဲ့ အုပ်ချုပ်ရေးလမ်းကြောင်းကနေ ဒီပုံးကို တင်ပါ။ Python နည်းစနစ်များ `propose_runtime_upgrade`, `activate_runtime_upgrade`, နှင့် `cancel_runtime_upgrade` လက်ရှိတွင် ဖောက်သည်၏ တောင်းဆိုချက်များကို အသုံးချခြင်းအစား ရှင်းလင်းသော တောင်းဆိုချက်များ ထုတ်ပေးရန် `OperatorSigningContext`, ဒီတော့ ဒီသင်ခန်းစာက သူတို့ကို အလုပ်လုပ်သူ စီးဆင်းမှုအဖြစ် မတင်ပြဘူး။
 
 ## အခြေအနေ၊ သဘောတူညီချက်နှင့် ကွန်ရက် တယ်လီမီထရီ {#status-consensus-and-network-telemetry}
 
@@ -1355,7 +1355,7 @@ Python SDK တွင် အောက်ပါအတွက် အကူအညီ�
 
 - Torii တင်ပြမှု၊ အခြေအနေ၊ မေးမြန်းမှုနှင့် စီမံခန့်ခွဲရေး စီးဆင်းမှုများ
 - Common ISI နှင့် domain-specific extension များအတွက် typed instruction constructors များ
-- Transaction drafts, technical manifests, signing and signed transaction data container workflows များ၊ လက်မှတ်ရေးထိုးခြင်းနှင့် လက်မှတ်ရေးဆွဲထားသော ငွေပေးချေမှု အချက်အလက်များ
+- အရောင်းအဝယ် မူကြမ်းများ၊ ဖိုင်စာရင်းများ၊ လက်မှတ်ထိုးခြင်းနှင့် လက်မှတ်ထိုးထားသော အရောင်းအဝယ် အထုပ်များကို ကိုင်တွယ်သည့် လုပ်ငန်းစဉ်များ
 - တိုက်ရိုက်ဖြစ်ရပ်စီးကြောင်းများနှင့် ရိုက်နှိပ်သော filter များ; နောက်ဆုံးသတ်မှတ်ထားသော block စီးကြောင်းများသည်အပြည့်အဝသမိုင်းကိုပေးသည်။
 - အထွေထွေ Kagemusha အသင့်ရှိမှု access နှင့် Torii subscription assistants များ၊ ထိပ်သွင်းထားတဲ့ top-up နှင့် redeem build တွေကို မဖွင့်လှစ်ပါ။
 - အကောင့်လိပ်စာ၊ အယ်လ်ဂိုရစ်သမ်အားလုံးရဲ့ လက်မှတ်ရေးထိုးမှု အကူအညီများ၊ SM2, GOST, ML-DSA, BLS နှင့် လျှို့ဝှက်သော့ကိုင်တွယ်ခြင်းအတွက် multi-hash round trip များ

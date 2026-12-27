@@ -10,7 +10,7 @@ translation_engine: nllb-200-ct2
 
 နိုင်ငံတကာ Swift SDK Upstream အလုပ်ခွင်က ပို့ပေးတာက `IrohaSwift` Swift အောက်ပါ package ကို `IrohaSwift/`. ၎င်းရဲ့ Package Technical Manifesto မှာ စာကြည့်တိုက်ထုတ်ကုန် သုံးခုကို သတ်မှတ်ထားပါတယ်။`IrohaSwift`, `IrohaSwiftMobileTransports`, နှင့် `IrohaSwiftTransferUI`နှင့် iOS 15+ နှင့် macOS 12+ ကို ရည်မှန်းထားသည် Swift ကိရိယာများ 5.9.
 
-ပဲခူးက ဒေသခံကို မူတည်တယ်။ `NoritoBridge` ဘိုင်နရီ ရည်မှန်းချက်။ ပါကတ်အဖြေကို validates `../dist/NoritoBridge.xcframework` မတည်ဆောက်ခင်၊ ငွေချေးမှု (သို့) Connect crypto paths တွေက ဒေသခံ သင်္ကေတတွေ မတင်တဲ့အခါ တံတားမရနိုင်တဲ့အမှားတွေကို ပစ်လွှတ်တယ်။
+ပဲခူးက ဒေသခံကို မူတည်တယ်။ `NoritoBridge` ဘိုင်နရီ ရည်မှန်းချက်။ ပါကတ်အဖြေကို validates `../dist/NoritoBridge.xcframework` မတည်ဆောက်ခင်၊ ငွေလွှဲမှု (သို့) Connect crypto paths တွေက ဒေသခံ သင်္ကေတတွေ မတင်တဲ့အခါ တံတားမရနိုင်တဲ့အမှားတွေကို ပစ်လွှတ်တယ်။
 
 ## Swift Package Manager ကို {#swift-package-manager}
 
@@ -109,9 +109,9 @@ if #available(iOS 15.0, macOS 12.0, *) {
 
 `TransferRequest`, `MintRequest`, `BurnRequest`, `ShieldRequest` နှင့် `UnshieldRequest` တို့သည် လက်မှတ်ရေးထိုးခြင်းမတိုင်မီ Single Protocol Standard Account ID များနှင့် Single Protocol Standard Unprefixed Base58 Asset Definition ID များကို အတည်ပြုရမည်။
 
-## Native Escrow {#native-escrow}
+## စနစ်တွင်း အပ်နှံထိန်းသိမ်းခြင်း {#native-escrow}
 
-Swift သည် `NativeEscrowInstructionBuilders` သို့မဟုတ် ညီမျှသော `IrohaSDK.build*Escrow*` အကူအညီများမှတစ်ဆင့် Norito JSON အသုံးဝင်ဝန်ဆောင်မှုအဖြစ် စျေးကွက်နှင့် အမည်မသိ အာမခံ ညွှန်ကြားချက်များကို တည်ဆောက်သည်။ နမူနာများအတွက် [Native Asset Escrow](/my/blockchain/escrow.md#swift-and-ios) ကိုကြည့်ပါ၊ အမည်မဲ့ သက်သေခံ ကွင်းများနှင့် ပဋိပက္ခဖြေရှင်းခွင့်လက်မှတ်ကို ကြည့်ပါ။
+Swift သည် `NativeEscrowInstructionBuilders` သို့မဟုတ် ညီမျှသော `IrohaSDK.build*Escrow*` အကူအညီများမှတစ်ဆင့် Norito JSON အသုံးဝင်ဝန်ဆောင်မှုအဖြစ် စျေးကွက်နှင့် အမည်မသိ အာမခံ ညွှန်ကြားချက်များကို တည်ဆောက်သည်။ နမူနာများအတွက် [စနစ်တွင်း ပိုင်ဆိုင်မှု အပ်နှံထိန်းသိမ်းခြင်း](/my/blockchain/escrow.md#swift-and-ios) ကိုကြည့်ပါ၊ အမည်မဲ့ သက်သေခံ ကွင်းများနှင့် ပဋိပက္ခဖြေရှင်းခွင့်လက်မှတ်ကို ကြည့်ပါ။
 
 ## လက်မှတ်ရေးထိုးခြင်း {#signing}
 
@@ -154,7 +154,7 @@ let keyPair = try ConnectCrypto.generateKeyPair()
 
 Swift အရင်းအမြစ်မှာ လက်ရှိတွင်:
 
-- `ToriiClient` HTTP အကူအညီများ စာရင်းများ၊ အရင်းအမြစ်များ၊ အမည်မဖော်လိုသူများ၊ စူးစမ်းရှာဖွေရေးစာမျက်နှာများ၊ RWA၊ စာချုပ်များ၊ multisig များ၊ အုပ်ချုပ်မှု၊ လက်မှတ်ထိုးခြင်းများ၊ ဒေတာရရှိနိုင်မှု၊ လျှို့ဝှက်အရင်းအမြစ်၊ node/runtime အခြေအနေ၊ ကျန်းမာရေး၊ တိုင်းထွာချက်များနှင့် SSE စီးကြောင်းများအတွက်
+- `ToriiClient` HTTP အကူအညီများ စာရင်းများ၊ အရင်းအမြစ်များ၊ အမည်ခွဲများ၊ စူးစမ်းရှာဖွေရေးစာမျက်နှာများ၊ RWA၊ စာချုပ်များ၊ multisig များ၊ အုပ်ချုပ်မှု၊ လက်မှတ်ထိုးခြင်းများ၊ ဒေတာရရှိနိုင်မှု၊ လျှို့ဝှက်အရင်းအမြစ်၊ node/runtime အခြေအနေ၊ ကျန်းမာရေး၊ တိုင်းထွာချက်များနှင့် SSE စီးကြောင်းများအတွက်
 - `IrohaSDK` ငွေပေးချေမှု တည်ဆောက်သူများနှင့် လွှဲပြောင်းခြင်း၊ ထုတ်လွှင့်ခြင်း၊ ဖျက်ဆီးခြင်း၊ ပိုင်းခြားခြင်း၊ ပိုင်းခြားမထားခြင်း၊ ZK လွှဲပြောင်းမှု၊ ZK အရင်းအမြစ် မှတ်ပုံတင်ခြင်း၊ မီတာဒေတာများ၊ အမည်သတ်မှတ်ချက် တောင်းဆိုမှုများ၊ multisig မှတ်ပုံတင်ခြင်း နှင့် အုပ်ချုပ်ရေး ညွှန်ကြားချက်များအတွက် တင်ပြ/ရွေးချယ်သူများ။
 - `PendingTransactionQueue` နှင့် `FilePendingTransactionQueue` မှတစ်ဆင့် ငွေပေးချေမှုလိုင်းထောက်ပံ့မှုကို စောင့်ဆိုင်းနေသည်
 - `AccountAddress` နှင့် `AccountId` မှတစ်ဆင့် အကူအညီပေးသူများအတွက် ငွေစာရင်းလိပ်စာနှင့် I105

@@ -31,7 +31,7 @@ WSV က query တွေကို ဖတ်ပြီး block execution တွေ
 
 WSV သည် `World` အရာဝတ္ထုထက် ပိုကျယ်ပြန့်ပြီး လက်တွေ့တွင် အောက်ပါအတိုင်းပါဝင်သည်-
 
-- `World`: parameters, network peers, domains, accounts, assets, NFTs, roles, permissions, triggers, executor data, and other registered data-model objects
+- `World` တွင် ပါရာမီတာများ၊ ကွန်ရက်အဖွဲ့ဝင်များ၊ ဒိုမိန်းများ၊ အကောင့်များ၊ ပိုင်ဆိုင်မှုများ၊ NFTs၊ အခန်းကဏ္ဍများ၊ ခွင့်ပြုချက်များ၊ အစပြုလုပ်ဆောင်ချက်များ၊ လုပ်ဆောင်သူ၏ ဒေတာနှင့် အခြားမှတ်ပုံတင်ထားသော ဒေတာပုံစံအရာများ ပါဝင်သည်။
 - နောက်ဆုံးသတ်မှတ်ထားသော block cryptographic hashs နှင့် နောက်ဆုံးသတ်မှတ်ထားတဲ့ အမြင့်
 - Query တွေနဲ့ Protocol Result Record တွေမှာ အသုံးပြုတဲ့ transaction-to-block index တွေ
 - လက်ရှိနှင့် အရင်က သဘောတူညီချက်ဖြင့် အသုံးပြုသော ပရိုတိုကောလီးယား နောက်ဆုံးသတ်မှတ်မှု ထိပ်တန်းစနစ်
@@ -42,7 +42,7 @@ WSV သည် `World` အရာဝတ္ထုထက် ပိုကျယ်ပ
 
 ### WSV ပြောင်းလဲပုံ {#how-the-wsv-changes}
 
-WSV အပြောင်းအလဲများကို နောက်ဆုံးမပြုလုပ်မီ အဆင့်သတ်မှတ်ထားသည်။ ဘလော့ကတ် အကောင်အထည်ဖော်မှုသည်ဘလော့ Scope State Overlay ကိုဖန်တီးပြီးလက်ခံသော ငွေချေးမှုတိုင်းမှာ ၎င်း၏ညွှန်ကြားချက်များကို Transaction-scoped overlay. ထို transactions များမှခေါ်ယူထားသော data trigger များသည် block context တစ်ခုတည်းတွင် run ဖြစ်ပါသည်။ time trigger များကို block အတွက် transaction effects များအပြီး evaluable ပြုလုပ်သည်။
+WSV အပြောင်းအလဲများကို နောက်ဆုံးမပြုလုပ်မီ အဆင့်သတ်မှတ်ထားသည်။ ဘလော့ကတ် အကောင်အထည်ဖော်မှုသည်ဘလော့ Scope State Overlay ကိုဖန်တီးပြီးလက်ခံသော ငွေလွှဲမှုတိုင်းမှာ ၎င်း၏ညွှန်ကြားချက်များကို Transaction-scoped overlay. ထို transactions များမှခေါ်ယူထားသော data trigger များသည် block context တစ်ခုတည်းတွင် run ဖြစ်ပါသည်။ time trigger များကို block အတွက် transaction effects များအပြီး evaluable ပြုလုပ်သည်။
 
 သဘောတူညီချက်က ဘလော့ကို အဆုံးသတ်ပြီးနောက်၊ ကွန်ရက် peer က နောက်ဆုံးသတ်မှတ်ထားတဲ့ ဘလော့ကို ပထမဦးဆုံးထည့်သွင်းတယ်။ Kura. ဒီချိတ်ဆက်မှု ခြေလှမ်း ကျရှုံးရင် WSV ဘလော့ကို လက်ခံပြီးနောက် အညီအမျှ loop က block payload ကို retries သို့မဟုတ် requesters လုပ်ပါတယ်။ Kura တန်းစီမှာ၊ Iroha အကောင်အထည်ဖော်ပြီးနောက် Block Effect တွေကို အသုံးချခြင်း၊ ထုတ်ယူထားတဲ့ index တွေကို update လုပ်ခြင်းနဲ့ အဆင့်သတ်မှတ်ထားတဲ့ WSV state-view lock အောက်မှာ ပြုလုပ်တဲ့ အပြောင်းအလဲတွေက စာဖတ်သူတွေကို တစ်စိတ်တစ်ပိုင်း ပြီးဆုံးထားတဲ့ ဘလော့ကို သတိမထားမိစေတယ်။
 
@@ -63,7 +63,7 @@ Kura သိုလှောင်ခြင်းသည် rooted at [`kura.store_
 |လမ်းကြောင်း|ရည်ရွယ်ချက်|
 | --- | --- |
 |`blocks/<segment>/blocks.data` |Norito ဖွဲ့စည်းထားသော လက်မှတ်ထိုးထားတဲ့ အစုအဝေး အသုံးဝင်ပစ္စည်းများ။ |
-|`blocks/<segment>/blocks.index` |Fixed-sized `(start, length)` entries that map block height to bytes in `blocks.data`. |
+| `blocks/<segment>/blocks.index` | ဘလောက်အမြင့်ကို `blocks.data` ရှိ ဘိုက်နေရာနှင့် ချိတ်ဆက်ပေးသည့် အရွယ်တူ `(start, length)` မှတ်တမ်းများ |
 |`blocks/<segment>/blocks.hashes` |အမြန်ရှာဖွေခြင်းနှင့် စတင်စစ်ဆေးမှုအတွက်အမြင့်အလိုက် cryptographic hashes ကိုပိတ်ပါ။ |
 |`blocks/<segment>/blocks.count.norito` |ရေရှည်တည်တံ့တဲ့ block-finalisation marker တွေကို မှတ်တမ်းတင်ပြီး Block index entries ဘယ်နှစ်ပုံသုံးဖို့ လုံခြုံတယ်ဆိုတာပါ။ |
 |`blocks/<segment>/da_blocks/` |`blocks.data` အပြင်မှာ ထိန်းသိမ်းထားသော block payloads ကို disk-budget enforcement သည် hot ဖိုင်မှအဟောင်းအလောင်းများကိုပြောင်းတဲ့အခါတွင်။ |

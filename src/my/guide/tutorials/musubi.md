@@ -16,7 +16,7 @@ Musubi ကို အသုံးပြုပါ-
 - `Musubi.lock` တွင် တိကျသော အပြောင်းအလဲ ဂရပ်တစ်ခုကို ရိုက်ထည့်ပါ။
 - နောက်ဆုံးသတ်မှတ်ထားသော SoraFS Archive cryptographic commitment တန်ဖိုးများမှ မှီခိုမှု အရင်းအမြစ်ကို ပြန်လည်ပြုပြင်ပါ။
 - Package တစ်ခု (သို့) multi-package အလုပ်ခွင်ကို တည်ဆောက်ပြီး စမ်းသပ်ပါ။
-- On-chain registry ကနေ package တွေကို စစ်ဆေး၊ ထုတ်ဝေ၊ ဆွဲထုတ်၊ ထိန်းသိမ်း (သို့) အမည်မဖော်လိုပါ။
+- ကွင်းဆက်ပေါ်ရှိ မှတ်ပုံတင်စာရင်းမှတစ်ဆင့် ပက်ကေ့ဂျ်များကို စစ်ဆေးခြင်း၊ ထုတ်ဝေခြင်း၊ ထုတ်ဝေမှု ရုပ်သိမ်းခြင်း၊ ထိန်းသိမ်းခြင်း သို့မဟုတ် အမည်ခွဲသတ်မှတ်ခြင်း
 
 ## Package အမည်များ {#package-names}
 
@@ -201,12 +201,12 @@ Musubi သည် ပထမထုတ်ပြန်ချက် V1 ညွှန�
 |`PublishMusubiReleaseV1` |Package တစ်ခုကို တောင်းဆိုခြင်း (သို့) update လုပ်ပြီး မပြောင်းလဲနိုင်တဲ့ ထုတ်ပြန်ချက်တစ်ခုကို ထုတ်ဝေပါ။ |
 |`SetMusubiReleaseYankV1` |တိကျတဲ့ လွတ်မြောက်မှုရဲ့ ဆွဲထုတ်ထားတဲ့ အခြေအနေကို နှိုင်းယှဉ်ပြီး သတ်မှတ်ပါ။|
 |`InviteMusubiPackageMaintainerV1` |ရှင်းလင်းတဲ့ Package Role ဖိတ်ကြားမှု စီးဆင်းမှုကိုစတင်ပါ။ |
-|`RegisterMusubiAliasV1` / `RetargetMusubiAliasV1` |ထိန်းချုပ်ထားတဲ့ ကမ္ဘာလုံးဆိုင်ရာ အမည်မဖော်လိုသူကို မှတ်ပုံတင် (သို့) ပြန်လည်မှတ်တမ်းတင်ပါ။|
+| `RegisterMusubiAliasV1` / `RetargetMusubiAliasV1` | အုပ်ချုပ်မှုစည်းမျဉ်းအောက်ရှိ စနစ်တစ်ခုလုံးသုံး အမည်ခွဲကို မှတ်ပုံတင်ပါ သို့မဟုတ် ညွှန်းရာကို ပြောင်းပါ။ |
 |`AssertMusubiReleaseDigestV1` |အတိအကျ မပြောင်းလဲနိုင်တဲ့ release cryptographic digest value ကို သတ်မှတ်ပါ။ |
 |`FindMusubiExactPackageV1` |Package တစ်ခုနဲ့ ပြင်ဆင်ချက်တွေကို ဖတ်ပါ။ |
 |`FindMusubiExactReleaseV1` |တိကျတဲ့ ထုတ်လွှင့်ချက် တစ်ပုံကို ဖတ်ပါ။|
 |`FindMusubiResolverIndexV1` / `FindMusubiVersionsV1` |အဆုံးသတ်ထားတဲ့ လွတ်မြောက်ရေး ကိုယ်စားလှယ်လောင်းတွေကို ဖြေရှင်းဖို့ (သို့) စာရင်းပေးပါ။|
 |`FindMusubiArchiveLocationsV1` |ပေးသွင်းသူက ထောက်ပံ့တဲ့ နောက်ဆုံးသတ်မှတ်ထားတဲ့ လက်မှတ်နေရာတွေကို ဖတ်ပါ။ |
-|`FindMusubiAliasV1` / `FindMusubiAliasHistoryV1` |လက်ရှိ အမည်မဖော်လိုတဲ့ ပစ်မှတ် (သို့) ၎င်းရဲ့ မပြောင်းလဲနိုင်တဲ့ သမိုင်းကို ဖတ်ပါ။ |
+| `FindMusubiAliasV1` / `FindMusubiAliasHistoryV1` | အမည်ခွဲက လက်ရှိညွှန်းရာ သို့မဟုတ် ပြင်ဆင်၍မရသော သမိုင်းမှတ်တမ်းကို ဖတ်ပါ။ |
 
 Torii သည် app route မိသားစုကို `/v1/musubi/*` အောက်တွင် ဖော်ပြထားသည်။ MCP ကိရိယာများသည် လက်ရှိ `iroha.musubi.queries.*` နှင့် `iroha.musubi.instructions.*` နာမည်များကိုအသုံးပြုသည်။ ပိုကျယ်ပြန့်သော API မြေပုံအတွက် [Torii API အဆုံးသတ်မှတ်ချက်များ](/my/reference/torii-endpoints.md) နှင့် [မေးမြန်းချက် အချက်အလက်များ](/my/reference/queries.md) ကိုကြည့်ပါ။

@@ -75,7 +75,7 @@ printf '%s\n' \
 
 ### ၄. အကြောင်းအရာ မြေပုံကို Update လုပ်ပါ။ {#_4-update-the-content-map}
 
-metadata values are JSON key inserts or replaces that single entry; it does not replace the entire NFT record. key insert or replace that one entry. key is inserted or replaced by a key.
+ဖော်ပြအချက်အလက်တန်ဖိုးများသည် JSON ဖြစ်သည်။ သော့တစ်ခု သတ်မှတ်ရာတွင် ထိုတစ်ခုတည်းကို ထည့်သွင်းခြင်း သို့မဟုတ် အစားထိုးခြင်း ပြုလုပ်သည်။ NFT မှတ်တမ်းတစ်ခုလုံးကို အစားမထိုးပါ။
 
 ```bash
 printf '%s\n' '{"color":"blue","version":1}' \
@@ -89,7 +89,7 @@ iroha --config "$LOCAL_CONFIG" ledger nft meta get \
 
 ### (၅) လွှဲပြောင်းပိုင်ဆိုင်မှု {#_5-transfer-ownership}
 
-Single protocol-standard I105 account ID နှစ်ခုစလုံးပေးပါ။ အမည်မဖော်လိုခင်မှာ `--from` သို့မဟုတ် `--to` အဖြစ်သုံးဖို့ ဖြေရှင်းဖို့လိုပါတယ်။
+စံသတ်မှတ် I105 အကောင့် ID နှစ်ခုလုံး ပေးပါ။ အမည်ခွဲကို `--from` သို့မဟုတ် `--to` အတွက် အသုံးမပြုမီ သက်ဆိုင်ရာ အကောင့် ID ကို ရှာယူရမည်။
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \

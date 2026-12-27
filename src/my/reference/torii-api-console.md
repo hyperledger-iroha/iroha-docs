@@ -9,7 +9,7 @@ aside: false
 pageClass: torii-api-console-page
 ---
 
-# Torii API Console {#torii-api-console}
+# Torii API စမ်းသပ်အသုံးပြုရန် ခလုတ်ခုံ {#torii-api-console}
 
 လမ်းကြောင်းများကို စစ်ဆေးရန်၊ စမ်းသပ်မှုတောင်းဆိုချက်များ ပို့ရန်၊ curl အမိန့်များကို ကူးယူရန်နှင့် ဖောက်သည်ကုဒ်ကို ထုတ်လုပ်ရန် ပြေးဆွဲနေသော Torii API အဆုံးမှတ်မှ တိုက်ရိုက် OpenAPI စာရွက်စာတမ်းကို အသုံးပြုပါ။
 

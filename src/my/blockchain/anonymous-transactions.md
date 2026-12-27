@@ -155,7 +155,7 @@ fn unshield_instruction(
 
 အမည်မသိ အရင်းအမြစ်အမှတ်တံဆိပ်က သိမ်းထားတဲ့ တန်ဖိုးအတွက် အလားတူ ကာကွယ်ထားတဲ့ ငွေလွှဲပြောင်းရေး စက်ကို သုံးတယ်။ ဖက်ရှင်များနှင့် သိမ်းထားမှုအခြေအနေဟာ သိမ်းထားမှု မှတ်တမ်းမှာ မှတ်တမ်းတင်နေဆဲဖြစ်ပေမဲ့ ဘဏ္ဍာငွေ၊ လွှတ်ပေးခြင်း၊ ဖျက်သိမ်းမှု၊ ငွေကြေးလွှဲပြောင်းမှု အစိတ်အပိုင်းများတွင် ပိတ်ပင်ထားသော nullifiers များကို အသုံးပြုပြီး cryptographic commitment တန်ဖိုးများကို ထုတ်ပေးသည်။
 
-ISI အပြုအမူနှင့် နမူနာများအတွက် [Native Asset Escrow](/my/blockchain/escrow.md#anonymous-escrow) ကို ကြည့်ပါ။
+ISI အပြုအမူနှင့် နမူနာများအတွက် [စနစ်တွင်း ပိုင်ဆိုင်မှု အပ်နှံထိန်းသိမ်းခြင်း](/my/blockchain/escrow.md#anonymous-escrow) ကို ကြည့်ပါ။
 
 ဘဝ စက်ဝန်းက-
 
@@ -166,7 +166,7 @@ ISI အပြုအမူနှင့် နမူနာများအတွက
 5. `CancelAnonymousAssetEscrow` သည် ငွေပေးချေမှု မှတ်တမ်းတင်ခြင်းမရှိပါက ရောင်းသူထုတ်ပြန်သည့် စာဝှက် ချုပ်ဆိုချက် တန်ဖိုးကို ပြန်လည်သုံးစွဲသည်။
 6. `OpenAnonymousEscrowDispute` နှင့် `ResolveAnonymousEscrowDispute` တို့သည် သက်သေခံအချက်အလက်များအတွက် cryptographic hash များနှင့် resolver ထိန်းချုပ်ထားသော split ကိုပြုလုပ်၍ အငြင်းပွားဖွယ် escrow များကို စီမံခန့်ခွဲသည်။
 
-[မေးခွန်းများ](/my/reference/queries.md#escrow-and-proof-records) တွင်ဖော်ပြထားသော အမည်မသိ ဂိုဏ်းမှတ်တမ်းများကို အသုံးပြု၍ ဂိုဏန်းမှတ်တမ်းနှင့် အခြေအနေများကို စစ်ဆေးပါ။
+အပ်နှံထိန်းသိမ်းမှု မှတ်တမ်းများနှင့် အခြေအနေများကို စစ်ဆေးရန် [စာရင်းဒေတာ တောင်းဆိုချက်များ](/my/reference/queries.md#escrow-and-proof-records) တွင် ဖော်ပြထားသည့် အမည်မသိ အပ်နှံထိန်းသိမ်းမှုဆိုင်ရာ တောင်းဆိုချက်များကို သုံးပါ။
 
 ## သင်္ချာ {#math}
 
@@ -246,4 +246,4 @@ $$
 - [`ConfidentialEvent`](/my/reference/data-model-schema.md)
 - [`ProofAttachment`](/my/reference/data-model-schema.md)
 - [`SignedTransaction.attachments`](/my/reference/data-model-schema.md)
-- [ငွေကြေးထောက်ပံ့မှုနှင့် သက်သေပြမှု မေးခွန်းများ](/my/reference/queries.md#escrow-and-proof-records)
+- [အပ်နှံထိန်းသိမ်းမှုနှင့် သက်သေဒေတာ တောင်းဆိုချက်များ](/my/reference/queries.md#escrow-and-proof-records)

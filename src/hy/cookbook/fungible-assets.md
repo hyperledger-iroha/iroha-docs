@@ -22,7 +22,7 @@ translation_engine: nllb-200-ct2
 
 ### 1. Taira սահմանումները ստուգեք առանց ստորագրողի: {#_1-inspect-taira-definitions-without-a-signer}
 
-Աշունների սահմանումները պարունակում են անբացատրելի Base58 ID, ցուցադրման անուն, mintability քաղաքականություն, թվային մասշտաբ, ընտրանքային alias, սեփականատեր եւ ընդհանուր քանակ. կոնկրետ մնացորդը նաեւ ներառում է իր տիրապետող հաշվին եւ ընտրանքական տվյալների տարածքի շրջանակը:
+Ակտիվի սահմանումը պարունակում է անթափանց Base58 նույնացուցիչ, ցուցադրվող անուն, թողարկման քաղաքականություն, թվային սանդղակ, ոչ պարտադիր այլանուն, սեփականատեր և ընդհանուր քանակ։ Կոնկրետ մնացորդը ներառում է նաև տիրոջ հաշիվը և, ըստ անհրաժեշտության, տվյալների տարածքի սահմանափակումը։
 
 ::: code-group
 
@@ -169,9 +169,9 @@ iroha --config "$LOCAL_CONFIG" ledger asset definition get \
 
 ## Աղբյուրը եւ դրա հետ կապված փաստաթղթերը {#source-and-related-docs}
 
-- [Աշունների կյանքի շրջանի ինտեգրման փորձարկումները փակված commit վրա ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/asset.rs):
+- [Ակտիվների կենսափուլի ինտեգրման փորձարկումները նշված փոփոխության մեջ](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/integration_tests/tests/asset.rs):
 - [Rust ակտիվների կառուցման օրինակներ փակված commit դեպքում](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha/examples/tutorial.rs)
-- [Գործիքներ](/hy/blockchain/assets.md)
+- [Ակտիվներ](/hy/blockchain/assets.md)
 - [հրահանգներ](/hy/blockchain/instructions.md)
 - [Թույլտվության տոքեր](/hy/reference/permissions.md)
 - [JavaScript եւ TypeScript](/hy/guide/tutorials/javascript.md)

@@ -34,7 +34,7 @@ translation_engine: nllb-200-ct2
 
 :::
 
-אנו מדברים על הרשויות והפקידים במפורש יותר בפרק נפרד [ ](/he/blockchain/permissions.md).
+הרשאות ותפקידים מוסברים בהרחבה ב[פרק נפרד](/he/blockchain/permissions.md).
 
 #### 2. קבעו צמתים {#_2-set-up-a-peer}
 

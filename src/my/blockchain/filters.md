@@ -27,7 +27,7 @@ event streams တွေကို ကျဉ်းမြောင်းစေပ�
 |`Any` |ဘယ်ဒေတာဖြစ်ရပ်မဆို |
 |`Peer` |Network peer lifecycle events များ |
 |`Domain` |Domain lifecycle နှင့် metadata ဖြစ်ရပ်များ |
-|`Account` |အကောင့်သက်တမ်း စက်ဝန်း၊ မက်တာဒေတာများ၊ အမည်မဖော်လိုသူများနှင့် လက္ခဏာဖြစ်ရပ်များ |
+| `Account` | အကောင့်သက်တမ်း၊ မက်တာဒေတာ၊ အမည်ခွဲနှင့် အထောက်အထားဆိုင်ရာ ဖြစ်ရပ်များ |
 |`Asset` |အရင်းအမြစ် balance နှင့် metadata ဖြစ်ရပ်များ |
 |`AssetDefinition` |Asset Definition Lifecycle၊ မူဝါဒနဲ့ metadata ဖြစ်ရပ်များ |
 |`Nft` |NFT ဘဝပတ်ဝန်းကျင်နှင့် metadata ဖြစ်ရပ်များ |
@@ -75,7 +75,7 @@ Query Filters သည် Event Filter များနှင့် သီးခြ
 နောက်တစ်ချက်ကြည့်ပါ-
 
 - [ဖြစ်ရပ်များ](/my/blockchain/events.md)
-- [Native Asset Escrow](/my/blockchain/escrow.md#queries-and-events)
+- [စနစ်တွင်း ပိုင်ဆိုင်မှု အပ်နှံထိန်းသိမ်းခြင်း](/my/blockchain/escrow.md#queries-and-events)
 - [နှိုးစက်များ](/my/blockchain/triggers.md)
-- [မေးခွန်းများ](/my/blockchain/queries.md)
+- [စာရင်းဒေတာ တောင်းဆိုချက်များ](/my/blockchain/queries.md)
 - [မေးမြန်းချက် အကိုးအကား](/my/reference/queries.md)
