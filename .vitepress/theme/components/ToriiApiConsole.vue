@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useData } from 'vitepress'
+import type { ThemeLabels } from '../../../etc/locales'
+import { copyCode } from '../copy-code'
 import { RequestFailure, requestError } from '../request-error'
 
 type CheckState = 'idle' | 'checking' | 'ok' | 'error'
@@ -60,7 +62,11 @@ const generatorTargets: GeneratorTarget[] = [
   },
 ]
 
-const { isDark, localeIndex } = useData()
+interface ConsoleTheme {
+  shellA11y: Pick<ThemeLabels, 'copyCode' | 'copied' | 'copyFailed'>
+}
+
+const { isDark, localeIndex, theme } = useData<ConsoleTheme>()
 
 const rapidocLoaded = ref(false)
 const viewerSpecUrl = ref('')
@@ -68,7 +74,7 @@ const baseUrlInput = ref(getInitialToriiUrl())
 const selectedGenerator = ref(generatorTargets[0].id)
 const checkState = ref<CheckState>('idle')
 const statusMessage = ref('Load a running Torii endpoint to inspect and test its live OpenAPI routes.')
-const copiedLabel = ref('')
+const copyResult = ref<'copied' | 'copyFailed'>()
 const viewerKey = ref(0)
 
 let copiedTimer: ReturnType<typeof setTimeout> | undefined
@@ -111,6 +117,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  clearTimeout(copiedTimer)
   revokeViewerSpecUrl()
 })
 
@@ -228,18 +235,11 @@ function revokeViewerSpecUrl(): void {
   viewerSpecUrl.value = ''
 }
 
-async function copyText(value: string, label: string): Promise<void> {
-  if (typeof navigator === 'undefined' || !navigator.clipboard) {
-    copiedLabel.value = 'Clipboard is not available in this browser.'
-    return
-  }
-
-  await navigator.clipboard.writeText(value)
-  copiedLabel.value = `${label} copied.`
-
-  if (copiedTimer) clearTimeout(copiedTimer)
+async function copyCommand(): Promise<void> {
+  copyResult.value = await copyCode(generatorCommand.value)
+  clearTimeout(copiedTimer)
   copiedTimer = setTimeout(() => {
-    copiedLabel.value = ''
+    copyResult.value = undefined
   }, 2400)
 }
 </script>
@@ -310,9 +310,9 @@ async function copyText(value: string, label: string): Promise<void> {
 
         <button
           type="button"
-          @click="copyText(generatorCommand, 'Generator command')"
+          @click="copyCommand"
         >
-          Copy command
+          {{ theme.shellA11y.copyCode }}
         </button>
       </div>
 
@@ -325,11 +325,12 @@ async function copyText(value: string, label: string): Promise<void> {
     </section>
 
     <p
-      v-if="copiedLabel"
-      class="torii-api-console__copied"
+      v-if="copyResult"
+      class="torii-api-console__status"
+      :class="copyResult === 'copied' ? 'torii-api-console__status--ok' : 'torii-api-console__status--error'"
       aria-live="polite"
     >
-      {{ copiedLabel }}
+      {{ theme.shellA11y[copyResult] }}
     </p>
 
     <ClientOnly>
@@ -455,16 +456,14 @@ async function copyText(value: string, label: string): Promise<void> {
 }
 
 .torii-api-console__status,
-.torii-api-console__hint,
-.torii-api-console__copied {
+.torii-api-console__hint {
   margin: 0;
   font-size: 0.9rem;
   line-height: 1.6;
   color: var(--vp-c-text-2);
 }
 
-.torii-api-console__status--ok,
-.torii-api-console__copied {
+.torii-api-console__status--ok {
   color: var(--vp-c-brand-1);
 }
 
