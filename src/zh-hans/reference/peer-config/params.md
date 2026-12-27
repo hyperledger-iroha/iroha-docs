@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 027486a17e7624cc301f939429baf9ea9ed1259564c3b99b8dc63cce17a7b26e
+translation_source_hash: 1ddc548f72909c1005fef3e39ca1595747293a3101854d75f7021561650172ee
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 
@@ -20,9 +20,9 @@ import ParamTable from './ParamTable.vue';
 
 ### `chain` <Badge text="required" /> {#param-chain-id}
 
-链 ID 必须在每个交易中包含. 用于防止重复攻击.
+将 `chain` 设为运维人员选定的 `ChainId`。使用 1 至 128 个区分大小写的 ASCII 字符。首尾必须是字母或数字，中间还可以使用 `.`、`_`、`:`、`-`。
 
-复制攻击是试图将有效的交易提交给与其目的网络不同的网络. `chain` 是签署的交易实用负载的一部分,为一条链签署的事务被使用另一条链的对等节点拒绝 ID.
+为防止重放，创世区块之外的每笔交易都在签名载荷中包含 `NetworkId`。节点根据创世区块头的哈希值得出这个标识符。即使 `chain` 标签相同，节点也会拒绝为其他 `NetworkId` 签名的交易。
 
 <param-table type=string env=CHAIN />
 

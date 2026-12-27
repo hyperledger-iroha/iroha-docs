@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 027486a17e7624cc301f939429baf9ea9ed1259564c3b99b8dc63cce17a7b26e
+translation_source_hash: 1ddc548f72909c1005fef3e39ca1595747293a3101854d75f7021561650172ee
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 
@@ -20,9 +20,9 @@ import ParamTable from './ParamTable.vue';
 
 ### `chain` <Badge text="required" /> {#param-chain-id}
 
-معرف السلسلة الذي يجب تضمينه في كل معاملة. يُستخدم لمنع هجمات الإعادة.
+اضبط `chain` على معرّف `ChainId` الذي يختاره المشغّل. استخدم من 1 إلى 128 محرفًا من ASCII مع مراعاة حالة الأحرف. ابدأ بحرف أو رقم واختم بحرف أو رقم. يمكنك أيضًا استخدام الرموز `.`، `_`، `:`، `-` بينهما.
 
-هجوم الإعادة هو محاولة لتقديم معاملة صالحة إلى شبكة مختلفة عن الشبكة التي كانت مخصصة لها. نظرًا لأن `chain` جزء من حمولة المعاملة الموقعة، يتم رفض المعاملة الموقعة لسلسلة واحدة من قبل أقران الشبكة الذين يستخدمون معرف سلسلة مختلف.
+لمنع إعادة الإرسال، تتضمن البيانات الموقّعة لكل معاملة خارج كتلة التأسيس معرّف `NetworkId`. تشتق العقد هذا المعرّف من تجزئة ترويسة كتلة التأسيس. وترفض المعاملات الموقّعة لمعرّف `NetworkId` مختلف حتى إن تطابقت تسميات `chain`.
 
 <param-table type=string env=CHAIN />
 

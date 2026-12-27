@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 027486a17e7624cc301f939429baf9ea9ed1259564c3b99b8dc63cce17a7b26e
+translation_source_hash: 1ddc548f72909c1005fef3e39ca1595747293a3101854d75f7021561650172ee
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 
@@ -20,9 +20,9 @@ import ParamTable from './ParamTable.vue';
 
 ### `chain` <Badge text="required" /> {#param-chain-id}
 
-Hər əməliyyata daxil edilməli olan Zəncir ID-si. Yenidən oynatma hücumlarının qarşısını almaq üçün istifadə olunur.
+`chain` sahəsinə operatorun seçdiyi `ChainId` dəyərini yazın. Böyük və kiçik hərfləri fərqləndirməklə 1–128 ASCII simvolundan istifadə edin. İlk və son simvol hərf və ya rəqəm olmalıdır. Aralarında `.`, `_`, `:`, `-` simvollarına da icazə verilir.
 
-Təkrar oynatma hücumu, etibarlı bir əməliyyatı nəzərdə tutulan şəbəkədən fərqli bir şəbəkəyə təqdim etməyə cəhd etməkdir. Çünki `chain` imzalanmış əməliyyat yüklərinin bir hissəsi olduğundan, bir zəncir üçün imzalanmış əməliyyat başqa bir zəncir ID istifadə edən şəbəkə iştirakçıları tərəfindən rədd edilir.
+Təkrar istifadənin qarşısını almaq üçün ilkin blokdan kənar hər bir əməliyyatın imzalanmış məlumatlarına `NetworkId` daxil edilir. Qovşaqlar bu identifikatoru ilkin blok başlığının heşindən alır. `chain` etiketləri eyni olsa belə, başqa `NetworkId` üçün imzalanmış əməliyyatları rədd edirlər.
 
 <param-table type=string env=CHAIN />
 
