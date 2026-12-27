@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /reference/binaries.md
-translation_source_hash: 226ec83d442a1423b8abffca0b99145965b1dcb181947a5571a46fe8f3dcf3f6
+translation_source_hash: ecd674127aaf7142b74649daf0ad9d487604512c3fa9e4b14fdbcf30078dd6ab
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -20,7 +20,7 @@ Iroha 3 آپریٹر ورک فلو چار بنیادی بائنریوں کے گ�
 اوپر بہاؤ کے کام کی جگہ جڑ سے:
 
 ```bash
-cargo build --release \
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
@@ -43,10 +43,10 @@ kagami --help
 اگر آپ کسی بھی چیز کو عالمی سطح پر انسٹال نہیں کرنا چاہتے ہیں تو `cargo run` کا استعمال کریں۔
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run --locked --release -p irohad --bin iroha3d -- --help
+cargo run --locked --release -p irohad --bin iroha3d_taira -- --help
+cargo run --locked --release -p iroha_cli --bin iroha -- --help
+cargo run --locked --release -p iroha_kagami --bin kagami -- --help
 ```
 
 ## Docker تصویر {#docker-image}

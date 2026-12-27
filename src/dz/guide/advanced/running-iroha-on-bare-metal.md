@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5c96f40aaf3eb4c9213165c4c00c339a3ec2159da95ffb15774bb4826b5c4194
+translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
@@ -13,15 +13,7 @@ translation_engine: human-reviewed
 
 ## ༡ ཌའི་ལོག་ཚུ་བཟོ་ནི། {#_1-build-the-binaries}
 
-Iroha ལས་འགུལ་གྱི་ས་ཁོངས་ནང་ལས་:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-export PATH="$PWD/target/release:$PATH"
-```
+[གཞི་རྟེན་ནང་ལས་ བཟོ་སྐྲུན་འབད་](/dz/reference/binaries.md#build-from-source)
 
 འདིས་ཐོན་སྐྱེད་བྱེད།
 

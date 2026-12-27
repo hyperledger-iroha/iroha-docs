@@ -8,15 +8,7 @@ write matching genesis, peer configs, client config, and start/stop scripts.
 
 ## 1. Build the Binaries
 
-From the upstream Iroha workspace:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-export PATH="$PWD/target/release:$PATH"
-```
+[Build from Source](/reference/binaries.md#build-from-source)
 
 This produces:
 

@@ -44,13 +44,7 @@ export PATH="$PWD/target/debug:$PATH"
 
 For a smaller operator-focused build, compile just the main binaries:
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-export PATH="$PWD/target/release:$PATH"
-```
+[Build from Source](/reference/binaries.md#build-from-source)
 
 The resulting binaries are written to `target/debug/` or `target/release/`.
 

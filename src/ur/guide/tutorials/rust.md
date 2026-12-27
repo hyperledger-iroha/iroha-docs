@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 5a12a82531b6c280f12166f0507364d5d836bd3fd22eb9333cedc8d6392e8a09
+translation_source_hash: a2ba157727e77df8174c02e750b8a596953190912ba7cae53d3d4f0b3a1dc9d9
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -28,6 +28,7 @@ Rust لاگو کرنا بنیادی کام کی جگہ میں رہتا ہے او
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 رجسٹرڈ ڈیفالٹ کلائنٹ کی ترتیب کے ساتھ ریفرنس کلائنٹ چلائیں:

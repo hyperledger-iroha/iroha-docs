@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/binaries.md
-translation_source_hash: 226ec83d442a1423b8abffca0b99145965b1dcb181947a5571a46fe8f3dcf3f6
+translation_source_hash: ecd674127aaf7142b74649daf0ad9d487604512c3fa9e4b14fdbcf30078dd6ab
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -20,7 +20,7 @@ Iroha 3 操作員的工作流程圍繞四個主要二進位制:
 從上游工作空間的根源:
 
 ```bash
-cargo build --release \
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
@@ -43,10 +43,10 @@ kagami --help
 如果您不想在全球範圍內安裝任何東西,請使用 `cargo run`:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run --locked --release -p irohad --bin iroha3d -- --help
+cargo run --locked --release -p irohad --bin iroha3d_taira -- --help
+cargo run --locked --release -p iroha_cli --bin iroha -- --help
+cargo run --locked --release -p iroha_kagami --bin kagami -- --help
 ```
 
 ## Docker 影象 {#docker-image}

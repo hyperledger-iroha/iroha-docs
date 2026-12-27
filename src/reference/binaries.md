@@ -12,7 +12,7 @@ The Iroha 3 operator workflow revolves around four primary binaries:
 From the upstream workspace root:
 
 ```bash
-cargo build --release \
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
@@ -35,10 +35,10 @@ kagami --help
 If you do not want to install anything globally, use `cargo run`:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run --locked --release -p irohad --bin iroha3d -- --help
+cargo run --locked --release -p irohad --bin iroha3d_taira -- --help
+cargo run --locked --release -p iroha_cli --bin iroha -- --help
+cargo run --locked --release -p iroha_kagami --bin kagami -- --help
 ```
 
 ## Docker Image

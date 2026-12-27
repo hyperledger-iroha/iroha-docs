@@ -22,6 +22,7 @@ workspace itself:
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 Run the reference client with the checked-in default client config:

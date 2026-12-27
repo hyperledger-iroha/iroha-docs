@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5c96f40aaf3eb4c9213165c4c00c339a3ec2159da95ffb15774bb4826b5c4194
+translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -14,15 +14,7 @@ Utilisez ce flux de travail lorsque vous souhaitez exécuter des pairs réseau d
 
 ## 1. Construire les binaires {#_1-build-the-binaries}
 
-Depuis l’espace de travail en amont Iroha :
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-export PATH="$PWD/target/release:$PATH"
-```
+[Construire à partir du code source](/fr/reference/binaries.md#build-from-source)
 
 Ceci produit :
 

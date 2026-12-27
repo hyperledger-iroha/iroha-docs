@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5c96f40aaf3eb4c9213165c4c00c339a3ec2159da95ffb15774bb4826b5c4194
+translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -14,15 +14,7 @@ translation_engine: nllb-200-ct2
 
 ## 1. לבנות את השניים {#_1-build-the-binaries}
 
-מרחב העבודה Iroha מעלה המים:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-export PATH="$PWD/target/release:$PATH"
-```
+[בנייה ממקור](/he/reference/binaries.md#build-from-source)
 
 זה מייצר:
 

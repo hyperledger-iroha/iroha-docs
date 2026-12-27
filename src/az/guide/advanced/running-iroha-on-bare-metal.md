@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5c96f40aaf3eb4c9213165c4c00c339a3ec2159da95ffb15774bb4826b5c4194
+translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -14,15 +14,7 @@ Bu iş axınından istifadə edin, əgər şəbəkə yoldaşlarını Docker Comp
 
 ## 1. İkilik faylları qurun {#_1-build-the-binaries}
 
-Yuxarı axın Iroha iş sahəsindən:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-export PATH="$PWD/target/release:$PATH"
-```
+[Mənbədən qur](/az/reference/binaries.md#build-from-source)
 
 Bu nəticə verir:
 

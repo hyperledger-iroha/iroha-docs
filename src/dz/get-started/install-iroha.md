@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /get-started/install-iroha.md
-translation_source_hash: ad39f2ce5f237e4844588fb51a51b92c80dffac4ef981f6484fb85cf4e1733c5
+translation_source_hash: d97e71169077fff167bcf3be62c4216d1ca5c1fb07058f4e2f8b644ea35e24c2
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
@@ -49,13 +49,7 @@ export PATH="$PWD/target/debug:$PATH"
 
 བཀོལ་སྤྱོད་པ་ལུ་དམིགས་གཏད་བསྐྱེད་མི་བཟོ་བསྐྲུན་ཆུང་བ་ཅིག་གི་དོན་ལུ་ གཉིས་ལྡན་ངོ་མ་ཚུ་རྐྱངམ་ཅིག་བསྡུ་སྒྲིག་འབད།
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-export PATH="$PWD/target/release:$PATH"
-```
+[གཞི་རྟེན་ནང་ལས་ བཟོ་སྐྲུན་འབད་](/dz/reference/binaries.md#build-from-source)
 
 གྲུབ་འབྲས་གཉིས་ལྡན་ཚུ་ `target/debug/` ཡང་ན་ `target/release/` ལུ་བྲིས་ཡོདཔ་ཨིན།
 
