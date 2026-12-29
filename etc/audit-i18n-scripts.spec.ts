@@ -3,9 +3,9 @@ import {
   auditableEnglishLeakageWords,
   auditableUntranslatedEnglishRuns,
   englishLeakageWords,
-  isPreservedTechnicalLinkLabel,
   untranslatedEnglishRuns,
 } from './audit-i18n-scripts'
+import { isPreservedTechnicalLinkLabel } from './translate'
 
 describe('translation audit English detection', () => {
   test('does not split accented localized words into English fragments', () => {
