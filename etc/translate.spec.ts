@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { globby } from 'globby'
+import { globby, globbySync } from 'globby'
 import { describe, expect, test } from 'vitest'
 import { TRANSLATED_LOCALES } from './locales'
 import {
@@ -1506,7 +1506,16 @@ describe('Markdown translation protection', () => {
     ).toThrow('technical identifier NFTs drift (expected 1, found 0)')
   })
 
-  test('round-trips protected markers across every English documentation page', async () => {
+  // Give each page its own failure location and the standard per-test timeout.
+  const englishPages = globbySync('src/**/*.md', {
+    ignore: ['src/snippets/**', ...TRANSLATED_LOCALES.map((locale) => `src/${locale.path}/**`)],
+  }).sort()
+
+  test('discovers the English home page for marker checks', () => {
+    expect(englishPages).toContain('src/index.md')
+  })
+
+  test.each(englishPages)('round-trips protected markers in %s', async (file) => {
     const provider: TranslationProvider = {
       engine: 'identity-preflight',
       protectedMarkdownMode: 'inline-identifiers',
@@ -1514,15 +1523,7 @@ describe('Markdown translation protection', () => {
       translate: async (text) => text,
       translateBatch: async (texts) => [...texts],
     }
-    const files = await globby('src/**/*.md', {
-      ignore: ['src/snippets/**', ...TRANSLATED_LOCALES.map((locale) => `src/${locale.path}/**`)],
-    })
-
-    await Promise.all(
-      files.map(async (file) => {
-        await translateDocument(await readFile(file, 'utf8'), file.slice('src/'.length), french, provider)
-      }),
-    )
+    await translateDocument(await readFile(file, 'utf8'), file.slice('src/'.length), french, provider)
   })
 
   test('rejects structurally damaged provider output before writing a translated page', async () => {
