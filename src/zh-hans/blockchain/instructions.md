@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/instructions.md
-translation_source_hash: 16296dc9d40eb967f2389d50ac23f9084ab5b2141590a772fc06c2014f96cec5
+translation_source_hash: 6253ae73576c5407b17489a45e726988133f585ed2bb1dfa12b9c1c7c999747f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6+codex-semantic-review
 ---
@@ -324,7 +324,7 @@ Iroha 为常见的金融工作流提供原生指令：
 
 受治理的原子隐私结算指令族独立于透明的 Native AMX。`ActivatePrivateSettlementPoolV1` 根据经过脱敏的治理投影和规范的来源承诺，建立一个限定于单条路由的机密池。`RegisterAtomicPrivateSettlementPrepareV1` 在各委员会投票提交已准备的结算包之前，锁定该结算包使用的状态。`FinalizeAtomicPrivateSettlementV1` 以原子方式应用一个完整的、经委员会认证的结算包，而 `AbortAtomicPrivateSettlementV1` 只发布由赞助方授权的公开终止标记。
 
-`RotatePrivateSettlementPoolPolicyV1` 仅限隐私治理机制使用。它要求提供当前治理摘要的准确值，保留路由、池、资产绑定承诺、状态前沿、重放集合和已最终确认的回执，将公开修订号加一，并使用更新的审计方密钥纪元。轮换在其被纳入区块的高度激活，并且不能与同一路由/池的回执处于同一高度。公开的修订沿袭关系使轮换前最终确认的回执在重启后仍然有效，并且对完全相同的重放保持幂等。如果池上已登记处于准备阶段的结算包，轮换会被拒绝。运维人员必须为已存储的胶囊保留旧的解密密钥，或者在销毁这些密钥之前，对胶囊的重新封装进行治理和测试。
+`RotatePrivateSettlementPoolPolicyV1` 仅限隐私治理机制使用。它要求提供当前治理摘要的准确值，保留路由、池、资产绑定承诺、状态前沿、重放集合和已最终确认的回执，将公开修订号加一，并使用更新的审计方密钥纪元。轮换在其被纳入区块的高度激活，并且不能与同一路由/池的回执处于同一高度。公开的修订沿袭关系使轮换前最终确认的回执在重启后仍然有效，而对此类回执的完全相同的重放会被拒绝，且不会更改状态。如果池上已登记处于准备阶段的结算包，轮换会被拒绝。运维人员必须为已存储的胶囊保留旧的解密密钥，或者在销毁这些密钥之前，对胶囊的重新封装进行治理和测试。
 
 在治理机制于每个数据空间中激活结算池之前，该路径不执行任何操作，而且尚未达到生产使用标准。配置、授权账户、审计、恢复和发布要求参见[运行跨数据空间的原子隐私结算](/zh-hans/get-started/atomic-private-settlement)。
 

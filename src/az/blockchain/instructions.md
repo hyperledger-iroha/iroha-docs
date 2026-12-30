@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/instructions.md
-translation_source_hash: 16296dc9d40eb967f2389d50ac23f9084ab5b2141590a772fc06c2014f96cec5
+translation_source_hash: 6253ae73576c5407b17489a45e726988133f585ed2bb1dfa12b9c1c7c999747f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -324,7 +324,7 @@ Onların hər birinin həyat dövrü və avtorizasiyası üçün [Maliyyə alət
 
 İdarəetmə ilə təsdiqlənən atomik məxfi hesablaşma təlimatları ailəsi şəffaf Native AMX-dən ayrıdır. `ActivatePrivateSettlementPoolV1` idarəetmə məlumatının məxfi hissələri çıxarılmış proyeksiyası və kanonik başlanğıc kommitmentləri əsasında bir marşruta aid konfidensial fond yaradır. `RegisterAtomicPrivateSettlementPrepareV1` hazırlanmış dəstin istifadə etdiyi vəziyyəti komitələr onu təsdiqləmək üçün səs verməzdən əvvəl kilidləyir. `FinalizeAtomicPrivateSettlementV1` komitələrin sertifikatlaşdırdığı bir tam dəsti atomik şəkildə tətbiq edir, `AbortAtomicPrivateSettlementV1` isə yalnız sponsorun icazə verdiyi açıq son qeydi dərc edir.
 
-`RotatePrivateSettlementPoolPolicyV1` yalnız məxfilik idarəetməsinə açıqdır. O, cari idarəetmə daycestini dəqiq tələb edir, marşrutu, fondu, aktiv bağlama kommitmentini, vəziyyətin ön sərhədini, təkrar göndərmədən qorunma dəstlərini və yekunlaşmış qəbzləri saxlayır, açıq redaksiyanı bir vahid artırır və daha yeni auditor açarı epoxasından istifadə edir. Rotasiya daxil edildiyi blokun hündürlüyündə aktivləşir və eyni marşrut/fond üçün qəbzlə eyni hündürlükdə ola bilməz. Açıq redaksiyaların ardıcıllığı sayəsində rotasiyadan əvvəl yekunlaşmış qəbzlər yenidən işə düşdükdən sonra da etibarlı, eynilə təkrar göndərildikdə isə idempotent qalır. Fondda hazırlanmış dəst qeydiyyatda olduğu müddətdə rotasiya rədd edilir. Operatorlar saxlanılan kapsullar üçün köhnə deşifrə açarlarını saxlamalı və ya onları məhv etməzdən əvvəl kapsulların yenidən bükülməsini idarəetmə ilə təsdiqləyib sınaqdan keçirməlidir.
+`RotatePrivateSettlementPoolPolicyV1` yalnız məxfilik idarəetməsinə açıqdır. O, cari idarəetmə daycestini dəqiq tələb edir, marşrutu, fondu, aktiv bağlama kommitmentini, vəziyyətin ön sərhədini, təkrar göndərmədən qorunma dəstlərini və yekunlaşmış qəbzləri saxlayır, açıq redaksiyanı bir vahid artırır və daha yeni auditor açarı epoxasından istifadə edir. Rotasiya daxil edildiyi blokun hündürlüyündə aktivləşir və eyni marşrut/fond üçün qəbzlə eyni hündürlükdə ola bilməz. Açıq redaksiyaların ardıcıllığı sayəsində rotasiyadan əvvəl yekunlaşmış qəbzlər yenidən işə düşdükdən sonra da etibarlı qalır, belə bir qəbzin dəqiq təkrarı isə vəziyyəti dəyişdirmədən rədd edilir. Fondda hazırlanmış dəst qeydiyyatda olduğu müddətdə rotasiya rədd edilir. Operatorlar saxlanılan kapsullar üçün köhnə deşifrə açarlarını saxlamalı və ya onları məhv etməzdən əvvəl kapsulların yenidən bükülməsini idarəetmə ilə təsdiqləyib sınaqdan keçirməlidir.
 
 İdarəetmə hər məlumat məkanında hesablaşma fondunu aktivləşdirənə qədər bu yol heç nə etmir və onun real istismar üçün yararlılığı təsdiqlənməyib. Konfiqurasiya, səlahiyyət, audit, bərpa və buraxılış tələbləri üçün [Məlumat məkanları arasında atomik məxfi hesablaşmanın icrası](/az/get-started/atomic-private-settlement) səhifəsinə baxın.
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/instructions.md
-translation_source_hash: 16296dc9d40eb967f2389d50ac23f9084ab5b2141590a772fc06c2014f96cec5
+translation_source_hash: 6253ae73576c5407b17489a45e726988133f585ed2bb1dfa12b9c1c7c999747f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6+codex-semantic-review
 ---
@@ -324,7 +324,7 @@ Iroha 具有適用於常見金融工作流程的原生指令：
 
 受治理的原子隱私結算指令系列與透明的 Native AMX 彼此獨立。`ActivatePrivateSettlementPoolV1` 會依據經過遮蓋處理的治理投影與規範來源承諾，建立一個限定於單一路由的機密池。`RegisterAtomicPrivateSettlementPrepareV1` 會在委員會投票提交已準備好的組合之前，鎖定該組合所使用的狀態。`FinalizeAtomicPrivateSettlementV1` 會以原子方式套用一個經委員會完整認證的組合，而 `AbortAtomicPrivateSettlementV1` 只會發布由贊助者授權的公開終結標記。
 
-`RotatePrivateSettlementPoolPolicyV1` 僅限隱私治理使用。它要求提供完全相符的目前治理摘要，保留路由、結算池、資產繫結承諾、狀態前緣、重放集合與已完成的收據，將公開修訂版遞增一，並使用較新的稽核者金鑰紀元。輪替會在其被納入的高度啟用，而且不能與同一路由／結算池的收據位於相同高度。公開的修訂版沿革可讓輪替前完成的收據在重新啟動後仍然有效，且完全相同的重放具有冪等性。只要結算池上仍註冊有已準備好的組合，輪替就會遭到拒絕。維運人員必須為已儲存的膠囊保留舊的解密金鑰，或在銷毀這些金鑰之前，先對膠囊重新包覆進行治理與測試。
+`RotatePrivateSettlementPoolPolicyV1` 僅限隱私治理使用。它要求提供完全相符的目前治理摘要，保留路由、結算池、資產繫結承諾、狀態前緣、重放集合與已完成的收據，將公開修訂版遞增一，並使用較新的稽核者金鑰紀元。輪替會在其被納入的高度啟用，而且不能與同一路由／結算池的收據位於相同高度。公開的修訂版沿革可讓輪替前完成的收據在重新啟動後仍然有效，而對這類收據的完全相同重放會遭到拒絕，且不會變更狀態。只要結算池上仍註冊有已準備好的組合，輪替就會遭到拒絕。維運人員必須為已儲存的膠囊保留舊的解密金鑰，或在銷毀這些金鑰之前，先對膠囊重新包覆進行治理與測試。
 
 在治理程序為各資料空間啟用結算池之前，此路徑不會有任何作用，而且也不具備正式環境資格。設定、授權、稽核、復原與發行要求請參閱[執行跨資料空間的原子隱私結算](/zh-hant/get-started/atomic-private-settlement)。
 

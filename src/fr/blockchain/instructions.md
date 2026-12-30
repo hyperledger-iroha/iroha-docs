@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/instructions.md
-translation_source_hash: 16296dc9d40eb967f2389d50ac23f9084ab5b2141590a772fc06c2014f96cec5
+translation_source_hash: 6253ae73576c5407b17489a45e726988133f585ed2bb1dfa12b9c1c7c999747f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -324,7 +324,7 @@ Voir [Instruments financiers](/fr/blockchain/financial-instruments.md) pour le c
 
 La famille d’instructions de règlement privé atomique, soumise à la gouvernance, est distincte de l’AMX natif transparent. `ActivatePrivateSettlementPoolV1` établit un pool confidentiel propre à une route, à partir d’une projection de gouvernance expurgée et d’engagements d’origine canoniques. `RegisterAtomicPrivateSettlementPrepareV1` verrouille l’état utilisé par un lot préparé, avant que les comités ne votent sa finalisation. `FinalizeAtomicPrivateSettlementV1` applique de façon atomique un lot complet certifié par les comités, tandis que `AbortAtomicPrivateSettlementV1` publie uniquement le marqueur terminal public autorisé par le sponsor.
 
-`RotatePrivateSettlementPoolPolicyV1` est réservée à la gouvernance de la confidentialité. Elle exige l’empreinte de gouvernance exacte en vigueur, préserve la route, le pool, l’engagement de liaison des actifs, la frontière d’état, les ensembles de protection contre le rejeu et les reçus finalisés, augmente la révision publique de un et utilise une époque de clé d’auditeur plus récente. La rotation prend effet à la hauteur où elle est incluse et ne peut pas partager cette hauteur avec un reçu de la même route ou du même pool. La lignée des révisions publiques garantit que les reçus finalisés avant la rotation restent valides après un redémarrage et idempotents en cas de rejeu exact. Une rotation est refusée tant qu’un lot préparé est enregistré sur le pool. Les opérateurs doivent conserver les anciennes clés de déchiffrement des capsules stockées, ou bien soumettre à la gouvernance et tester la réencapsulation des capsules avant de détruire ces clés.
+`RotatePrivateSettlementPoolPolicyV1` est réservée à la gouvernance de la confidentialité. Elle exige l’empreinte de gouvernance exacte en vigueur, préserve la route, le pool, l’engagement de liaison des actifs, la frontière d’état, les ensembles de protection contre le rejeu et les reçus finalisés, augmente la révision publique de un et utilise une époque de clé d’auditeur plus récente. La rotation prend effet à la hauteur où elle est incluse et ne peut pas partager cette hauteur avec un reçu de la même route ou du même pool. La lignée des révisions publiques garantit que les reçus finalisés avant la rotation restent valides après un redémarrage, et le rejeu exact d’un tel reçu est rejeté sans modifier l’état. Une rotation est refusée tant qu’un lot préparé est enregistré sur le pool. Les opérateurs doivent conserver les anciennes clés de déchiffrement des capsules stockées, ou bien soumettre à la gouvernance et tester la réencapsulation des capsules avant de détruire ces clés.
 
 Ce parcours ne fait rien tant que la gouvernance n’a pas activé un pool de règlement dans chaque espace de données, et il n’est pas qualifié pour la production. Voir [Exécuter un règlement privé atomique entre espaces de données](/fr/get-started/atomic-private-settlement) pour les exigences de configuration, d’autorité, d’audit, de récupération et de publication.
 

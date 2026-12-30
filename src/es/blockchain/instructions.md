@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /blockchain/instructions.md
-translation_source_hash: 16296dc9d40eb967f2389d50ac23f9084ab5b2141590a772fc06c2014f96cec5
+translation_source_hash: 6253ae73576c5407b17489a45e726988133f585ed2bb1dfa12b9c1c7c999747f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -324,7 +324,7 @@ Consulta [Instrumentos financieros](/es/blockchain/financial-instruments.md) par
 
 La familia de instrucciones de liquidación privada atómica, sujeta a la gobernanza, es independiente del Native AMX transparente. `ActivatePrivateSettlementPoolV1` establece un pool confidencial limitado a una ruta a partir de una proyección de gobernanza censurada y de compromisos de origen canónicos. `RegisterAtomicPrivateSettlementPrepareV1` bloquea el estado que usa un paquete preparado, antes de que los comités voten para confirmarlo. `FinalizeAtomicPrivateSettlementV1` aplica de forma atómica un paquete completo certificado por los comités, mientras que `AbortAtomicPrivateSettlementV1` publica solo la marca terminal pública autorizada por el patrocinador.
 
-`RotatePrivateSettlementPoolPolicyV1` está restringida a la gobernanza de privacidad. Exige el resumen criptográfico exacto de la gobernanza actual, conserva la ruta, el pool, el compromiso de vinculación del activo, la frontera de estado, los conjuntos de protección contra repeticiones y los recibos finalizados, incrementa en uno la revisión pública y usa una época de clave de auditor más reciente. La rotación se activa a la altura en la que se incluye y no puede compartir esa altura con un recibo de la misma ruta y pool. El linaje público de revisiones hace que los recibos finalizados antes de la rotación sigan siendo válidos tras un reinicio e idempotentes ante una repetición exacta. La rotación se rechaza mientras haya un paquete preparado registrado en el pool. Los operadores deben conservar las claves de descifrado antiguas para las cápsulas almacenadas, o bien someter a la gobernanza y probar el recifrado de las claves de las cápsulas antes de destruirlas.
+`RotatePrivateSettlementPoolPolicyV1` está restringida a la gobernanza de privacidad. Exige el resumen criptográfico exacto de la gobernanza actual, conserva la ruta, el pool, el compromiso de vinculación del activo, la frontera de estado, los conjuntos de protección contra repeticiones y los recibos finalizados, incrementa en uno la revisión pública y usa una época de clave de auditor más reciente. La rotación se activa a la altura en la que se incluye y no puede compartir esa altura con un recibo de la misma ruta y pool. El linaje público de revisiones hace que los recibos finalizados antes de la rotación sigan siendo válidos tras un reinicio, y la repetición exacta de un recibo de este tipo se rechaza sin modificar el estado. La rotación se rechaza mientras haya un paquete preparado registrado en el pool. Los operadores deben conservar las claves de descifrado antiguas para las cápsulas almacenadas, o bien someter a la gobernanza y probar el recifrado de las claves de las cápsulas antes de destruirlas.
 
 Esta ruta no hace nada hasta que la gobernanza activa un pool de liquidación en cada espacio de datos, y no está cualificada para producción. Consulta [Ejecutar una liquidación privada atómica entre espacios de datos](/es/get-started/atomic-private-settlement) para conocer los requisitos de configuración, autoridad, auditoría, recuperación y publicación.
 

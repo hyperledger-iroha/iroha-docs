@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/instructions.md
-translation_source_hash: 16296dc9d40eb967f2389d50ac23f9084ab5b2141590a772fc06c2014f96cec5
+translation_source_hash: 6253ae73576c5407b17489a45e726988133f585ed2bb1dfa12b9c1c7c999747f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6+codex-semantic-review
 ---
@@ -324,7 +324,7 @@ Ularning har birining hayot sikli va avtorizatsiyasi [Moliyaviy instrumentlar](/
 
 Boshqaruv tomonidan belgilangan atomik maxfiy hisob-kitob ko‘rsatmalari oilasi shaffof o‘rnatilgan AMX mexanizmidan alohida. `ActivatePrivateSettlementPoolV1` boshqaruvning maxfiy qismlari olib tashlangan proyeksiyasi va kanonik boshlang‘ich kommitmentlar asosida bitta marshrutga tegishli maxfiy jamg‘armani yaratadi. `RegisterAtomicPrivateSettlementPrepareV1` qo‘mitalar to‘plamni yakunlash uchun ovoz berishidan oldin tayyorlangan to‘plam ishlatadigan holatni qulflaydi. `FinalizeAtomicPrivateSettlementV1` qo‘mitalar sertifikatlagan bitta to‘liq to‘plamni atomik ravishda qo‘llaydi, `AbortAtomicPrivateSettlementV1` esa faqat homiy ruxsat bergan ochiq yakuniy belgini e’lon qiladi.
 
-`RotatePrivateSettlementPoolPolicyV1` faqat maxfiylik bo‘yicha boshqaruvga ruxsat etilgan. U joriy boshqaruv dayjestini aniq ko‘rsatishni talab qiladi, marshrut, jamg‘arma, aktivni bog‘lash kommitmenti, holat chegarasi, takrorlanishdan himoya to‘plamlari va yakunlangan kvitansiyalarni saqlab qoladi, ochiq tahrirni bittaga oshiradi va auditor kalitining yangiroq epoxasidan foydalanadi. Almashtirish o‘zi blokka kiritilgan balandlikda faollashadi va bu balandlikda o‘sha marshrut/jamg‘armaga tegishli kvitansiya bo‘lishi mumkin emas. Ochiq tahrirlar shajarasi tufayli almashtirishdan oldin yakunlangan kvitansiyalar qayta ishga tushirishdan keyin ham yaroqli, aynan takrorlanganda esa idempotent bo‘lib qoladi. Jamg‘armada tayyorlangan to‘plam ro‘yxatdan o‘tgan bo‘lsa, almashtirish rad etiladi. Operatorlar saqlangan kapsulalar uchun eski shifr ochish kalitlarini saqlab qolishi yoki ularni yo‘q qilishdan oldin kapsulalarni qayta o‘rashni boshqaruv orqali tasdiqlashi va sinab ko‘rishi shart.
+`RotatePrivateSettlementPoolPolicyV1` faqat maxfiylik bo‘yicha boshqaruvga ruxsat etilgan. U joriy boshqaruv dayjestini aniq ko‘rsatishni talab qiladi, marshrut, jamg‘arma, aktivni bog‘lash kommitmenti, holat chegarasi, takrorlanishdan himoya to‘plamlari va yakunlangan kvitansiyalarni saqlab qoladi, ochiq tahrirni bittaga oshiradi va auditor kalitining yangiroq epoxasidan foydalanadi. Almashtirish o‘zi blokka kiritilgan balandlikda faollashadi va bu balandlikda o‘sha marshrut/jamg‘armaga tegishli kvitansiya bo‘lishi mumkin emas. Ochiq tahrirlar shajarasi tufayli almashtirishdan oldin yakunlangan kvitansiyalar qayta ishga tushirishdan keyin ham yaroqli bo‘lib qoladi, bunday kvitansiyaning aynan takrorlanishi esa holatni o‘zgartirmasdan rad etiladi. Jamg‘armada tayyorlangan to‘plam ro‘yxatdan o‘tgan bo‘lsa, almashtirish rad etiladi. Operatorlar saqlangan kapsulalar uchun eski shifr ochish kalitlarini saqlab qolishi yoki ularni yo‘q qilishdan oldin kapsulalarni qayta o‘rashni boshqaruv orqali tasdiqlashi va sinab ko‘rishi shart.
 
 Boshqaruv har bir ma’lumotlar makonida hisob-kitob jamg‘armasini faollashtirmaguncha bu yo‘l hech narsa qilmaydi va u ishlab chiqarish muhiti uchun tasdiqlanmagan. Konfiguratsiya, vakolat, audit, tiklash va reliz talablari uchun [Ma’lumotlar makonlari o‘rtasida atomik maxfiy hisob-kitobni amalga oshirish](/uz/get-started/atomic-private-settlement) sahifasiga qarang.
 

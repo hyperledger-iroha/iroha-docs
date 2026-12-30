@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/instructions.md
-translation_source_hash: 16296dc9d40eb967f2389d50ac23f9084ab5b2141590a772fc06c2014f96cec5
+translation_source_hash: 6253ae73576c5407b17489a45e726988133f585ed2bb1dfa12b9c1c7c999747f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -324,7 +324,7 @@ Consulte [Instrumentos financeiros](/pt/blockchain/financial-instruments.md) par
 
 A família governada de instruções de liquidação privada atômica é separada do Native AMX transparente. `ActivatePrivateSettlementPoolV1` estabelece um pool confidencial restrito a uma rota a partir de uma projeção de governança com dados ocultados e de compromissos de origem canônicos. `RegisterAtomicPrivateSettlementPrepareV1` bloqueia o estado que um pacote preparado usa, antes que os comitês votem para confirmá-lo. `FinalizeAtomicPrivateSettlementV1` aplica atomicamente um pacote completo certificado pelos comitês, enquanto `AbortAtomicPrivateSettlementV1` publica apenas o marcador terminal público autorizado pelo patrocinador.
 
-`RotatePrivateSettlementPoolPolicyV1` é restrita à governança de privacidade. Ela exige o digest de governança atual exato, preserva a rota, o pool, o compromisso de vínculo do ativo, a fronteira do estado, os conjuntos de repetição e os recibos finalizados, avança a revisão pública em uma unidade e usa uma época de chave de auditor mais recente. A rotação é ativada na altura em que é incluída e não pode compartilhar essa altura com um recibo da mesma rota/pool. A linhagem pública de revisões mantém os recibos finalizados antes da rotação válidos após reinicializações e idempotentes em repetições exatas. Uma rotação é recusada enquanto houver um pacote preparado registrado no pool. Os operadores devem guardar as chaves de descriptografia antigas para as cápsulas armazenadas, ou governar e testar o reencapsulamento das cápsulas, antes de destruí-las.
+`RotatePrivateSettlementPoolPolicyV1` é restrita à governança de privacidade. Ela exige o digest de governança atual exato, preserva a rota, o pool, o compromisso de vínculo do ativo, a fronteira do estado, os conjuntos de repetição e os recibos finalizados, avança a revisão pública em uma unidade e usa uma época de chave de auditor mais recente. A rotação é ativada na altura em que é incluída e não pode compartilhar essa altura com um recibo da mesma rota/pool. A linhagem pública de revisões mantém os recibos finalizados antes da rotação válidos após reinicializações, e uma repetição exata de um recibo desse tipo é rejeitada sem alterar o estado. Uma rotação é recusada enquanto houver um pacote preparado registrado no pool. Os operadores devem guardar as chaves de descriptografia antigas para as cápsulas armazenadas, ou governar e testar o reencapsulamento das cápsulas, antes de destruí-las.
 
 O caminho não faz nada até que a governança ative um pool de liquidação em cada espaço de dados e não está qualificado para produção. Consulte [Executar uma liquidação privada atômica entre espaços de dados](/pt/get-started/atomic-private-settlement) para conhecer os requisitos de configuração, autoridade, auditoria, recuperação e lançamento.
 
