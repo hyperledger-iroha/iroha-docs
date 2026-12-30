@@ -27,9 +27,11 @@ pnpm build
 pnpm serve
 ```
 
-The build caps Node's old-space heap at 7 GiB. Static syntax-highlighted code
-is compiled as one HTML literal per fence so the multilingual site can keep
-its full local search index within that budget.
+The build caps Node's old-space heap at 6 GiB. Static syntax-highlighted code
+is compiled as one HTML literal per fence, and the plugins in
+`etc/build-memory.ts` release what the build no longer needs, so the
+multilingual site can keep its full local search index within that budget. Do
+not raise the cap: the Vercel build machine has too little memory for it.
 
 Vercel publishes `main` at the domain root for `docs.iroha.tech`. The GitHub
 Actions workflow also builds with `/iroha-docs/` as its public path and deploys

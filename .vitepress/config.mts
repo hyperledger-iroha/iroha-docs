@@ -24,6 +24,7 @@ import {
   type NavigationLabels,
 } from '../etc/locales'
 import { localizeShellA11yHtml } from '../etc/localize-shell'
+import { releaseWrittenFiles, skipServerSearchIndex } from '../etc/build-memory'
 import { renderSearchHeadings, splitSearchHeadings, tokenizeSearch } from '../etc/search-index'
 
 const REPOSITORY_ROOT = resolve(__dirname, '..')
@@ -857,7 +858,7 @@ export default defineConfig({
   transformHead: ({ pageData }) => documentHead(pageData.relativePath),
   transformHtml: (code, _id, { pageData }) => localizeShellA11yHtml(code, pageData.relativePath),
   vite: {
-    plugins: [ViteUnoCSS('../uno.config.ts'), ViteSvgLoader()],
+    plugins: [ViteUnoCSS('../uno.config.ts'), ViteSvgLoader(), skipServerSearchIndex(), releaseWrittenFiles()],
     envDir: resolve(__dirname, '../'),
   },
   vue: {
