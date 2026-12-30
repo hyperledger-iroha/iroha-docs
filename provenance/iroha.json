@@ -2,10 +2,7 @@
   "schema_version": 1,
   "source": {
     "repository": "https://github.com/hyperledger-iroha/iroha.git",
-    "track": {
-      "branch": "optimizations",
-      "release_tags": "v3*"
-    },
+    "track": { "branch": "optimizations", "release_tags": "v3*" },
     "ref": "refs/heads/optimizations",
     "commit": "ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76"
   },
@@ -54,7 +51,7 @@
       ],
       "inputs": ["crates/iroha_data_model", "crates/iroha_genesis", "crates/iroha_kagami", "crates/norito"],
       "target": "src/snippets/genesis-types.md",
-      "sha256": "468ffb987e6e493a47d60ed457618de3615e2c1a950d981e4cedbb5437615f5e"
+      "sha256": "e4730347985a11e78d7da6880457aba1f82de2506113148655fa4ec22ef55222"
     },
     {
       "id": "torii-openapi",
