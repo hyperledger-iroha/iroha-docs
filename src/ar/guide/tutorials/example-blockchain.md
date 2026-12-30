@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /guide/tutorials/example-blockchain.md
-translation_source_hash: f0f7af6a7ba92b6a1694ce2c30af2f4bd4f9a7652fcf331db768d8063f6a0b58
+translation_source_hash: d8ad1cab49e8bf29214dba74754227513fb1e2d4cdde654b50db8da5bd8ddb30
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,6 +19,10 @@ translation_engine: claude-opus-5-6
 | يدفع الأعضاء كل شهر من دون تذكير | [عقد له محفز زمني](#_4-collect-the-dues) |
 | يتبادل الأعضاء فيما بينهم من دون حاجة إلى ثقة متبادلة | [مبادلة ذرية](#_5-exchange-two-assets) |
 | للنادي قاعدة وصول خاصة به | [إذن خاص بعقد](#_6-add-your-own-access-rule) |
+
+يعرض هذا الفيديو الخطوات من 1 إلى 5 في دقيقتين ونصف. وهو بلا صوت، ونصه بالإنجليزية:
+
+<video controls preload="metadata" src="/videos/example-network.mp4"></video>
 
 تحتاج إلى الملفات التنفيذية `iroha` و`iroha3d` و`kagami` و`musubi` وإلى `jq`. راجع [تثبيت Iroha](/ar/get-started/install-iroha.md). نفّذ كل الأوامر في طرفية واحدة وفي مجلد جديد واحد.
 
@@ -208,7 +212,7 @@ for person in alice bob; do
 done
 ```
 
-لترى الحماية، اجعل Alice تعرض نقاطًا أكثر مما لديها. سترفض الشبكة استدعاء Bob لـ `accept`، ويبقى ما لديه من XOR في حسابه. وللصفقات بين المؤسسات، استخدم [تعليمات التسوية](/ar/blockchain/payments.md#settle-trades). فهي لا تحتاج إلى عقد.
+لترى الحماية، اجعل Alice تعرض نقاطًا أكثر مما لديها. سترفض الشبكة استدعاء Bob لـ `accept`. ويحتفظ Bob بمبلغ 6 XOR ولا يدفع إلا الرسوم. وللصفقات بين المؤسسات، استخدم [تعليمات التسوية](/ar/blockchain/payments.md#settle-trades). فهي لا تحتاج إلى عقد.
 
 ## 6. إضافة قاعدة وصول خاصة بك {#_6-add-your-own-access-rule}
 

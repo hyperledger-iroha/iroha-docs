@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/example-blockchain.md
-translation_source_hash: f0f7af6a7ba92b6a1694ce2c30af2f4bd4f9a7652fcf331db768d8063f6a0b58
+translation_source_hash: d8ad1cab49e8bf29214dba74754227513fb1e2d4cdde654b50db8da5bd8ddb30
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,6 +19,10 @@ translation_engine: claude-opus-5-6
 | חברים משלמים בכל חודש בלי תזכורת | [חוזה עם טריגר זמן](#_4-collect-the-dues) |
 | חברים סוחרים זה עם זה בלי לתת אמון זה בזה | [החלפה אטומית](#_5-exchange-two-assets) |
 | למועדון יש כלל גישה משלו | [הרשאה של חוזה](#_6-add-your-own-access-rule) |
+
+הסרטון הזה מציג את שלבים 1 עד 5 בשתי דקות וחצי. אין בו קול, והטקסט שלו באנגלית:
+
+<video controls preload="metadata" src="/videos/example-network.mp4"></video>
 
 תזדקקו לקבצים הבינאריים `iroha`, `iroha3d`, `kagami` ו-`musubi`, וכן ל-`jq`. ראו [התקנת Iroha](/he/get-started/install-iroha.md). הריצו את כל הפקודות בחלון מסוף אחד ובתיקייה חדשה אחת.
 
@@ -208,7 +212,7 @@ for person in alice bob; do
 done
 ```
 
-כדי לראות את ההגנה, תנו ל-Alice להציע יותר נקודות משיש לה. הרשת דוחה את הקריאה של Bob ל-`accept`, וה-XOR שלו נשארים בחשבון שלו. למסחר בין מוסדות, השתמשו ב[הוראות הסליקה](/he/blockchain/payments.md#settle-trades). הן אינן דורשות חוזה.
+כדי לראות את ההגנה, תנו ל-Alice להציע יותר נקודות משיש לה. הרשת דוחה את הקריאה של Bob ל-`accept`. הוא שומר על 6 ה-XOR שלו ומשלם רק את העמלה. למסחר בין מוסדות, השתמשו ב[הוראות הסליקה](/he/blockchain/payments.md#settle-trades). הן אינן דורשות חוזה.
 
 ## 6. הוספת כלל גישה משלכם {#_6-add-your-own-access-rule}
 

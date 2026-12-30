@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /cookbook/multisig.md
-translation_source_hash: 23df88c176603b12479760af692e127363fe93fea2946ce908f5ce5e86a6f0de
+translation_source_hash: 8e910e308468de2c6f61ec9a47955bf07e169a1b4e21ad3a160d6656272624df
 translation_status: machine-validated
 translation_engine: bing-translator-llm+gpt-6.3-astra+claude-opus-5-6
 ---
@@ -197,6 +197,7 @@ import {
   buildProposeMultisigInstruction,
   buildRegisterMultisigInstruction,
   buildSetAccountKeyValueInstruction,
+  noritoEncodeInstruction,
   publicKeyMultihash,
   quoteAndSignTransaction,
 } from "@iroha/iroha-js";
@@ -223,6 +224,19 @@ async function submit(keys, instruction) {
   return torii.submitTransactionAndWait(signed.signedTransaction);
 }
 
+// The API returns a hash as plain hex. An instruction needs `hash:<HEX>#<CRC-16>`.
+function hashLiteral(hex) {
+  const body = hex.toUpperCase();
+  let crc = 0xffff;
+  for (const byte of Buffer.from(`hash:${body}`)) {
+    crc ^= byte << 8;
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = (crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1) & 0xffff;
+    }
+  }
+  return `hash:${body}#${crc.toString(16).toUpperCase().padStart(4, "0")}`;
+}
+
 // 1. Register the policy: C and one other member must agree.
 const spec = new MultisigSpecBuilder()
   .setThreshold(3)
@@ -239,21 +253,24 @@ await submit(
 
 // 2. A proposes. Store the nonce first, so that a retry uses the same one.
 const proposalNonce = randomBytes(32).toString("hex");
+const change = buildSetAccountKeyValueInstruction({
+  accountId: multisigAccountId,
+  key: "cookbook_quorum",
+  value: "approved",
+});
 await submit(
   keysA,
+  // In TypeScript, add `as any` to these options: the SDK types lack `proposalNonce`
+  // and do not accept encoded instructions.
   buildProposeMultisigInstruction({
     accountId: multisigAccountId,
     spec,
-    // In TypeScript, put `// @ts-expect-error` here: the SDK types lack this field.
     proposalNonce,
     // The node needs this value. It can be at most the limit of the policy.
     transactionTtlMs: 3_600_000,
+    // The node reads a proposed instruction only in its encoded form.
     instructions: [
-      buildSetAccountKeyValueInstruction({
-        accountId: multisigAccountId,
-        key: "cookbook_quorum",
-        value: "approved",
-      }),
+      noritoEncodeInstruction(change, chainDiscriminant).toString("base64"),
     ],
   }),
 );
@@ -272,7 +289,7 @@ await submit(keysC, {
       Approve: {
         account: multisigAccountId,
         proposal_id: proposal.proposal_id,
-        instructions_hash: proposal.instructions_hash,
+        instructions_hash: hashLiteral(proposal.instructions_hash),
       },
     },
   },
@@ -333,6 +350,7 @@ iroha --config "$CONFIG" ledger multisig inspect \
 ## ችግሮችን መፍታት {#troubleshooting}
 
 - `not qualified to propose multisig` ወይም `not qualified to approve multisig` ከታየ የደንበኛው ቁልፍ በፖሊሲው የአባላት ዝርዝር ውስጥ የለም።
+- `custom instructions require an executor upgrade` ማለት ኖዱ ፕሮግራምዎ የሠራውን የባለብዙ ፊርማ ትእዛዝ ማንበብ አልቻለም ማለት ሊሆን ይችላል። የኖዱ ምዝግብ ማስታወሻ ምክንያቱን ያሳያል፤ ለምሳሌ `transaction_ttl_ms` አለመኖሩን።
 - `multisig occurrence already reserved` ከታየ ይህን ለአንድ ጊዜ ብቻ የሚያገለግል እሴት የያዘ የውሳኔ ሐሳብ መዝገቡ ላይ ደርሷል። ለአንድ ጊዜ ብቻ በሚያገለግል አዲስ እሴት ሌላ ከመፍጠርዎ በፊት የቀደመውን ይፈልጉ።
 - ባለብዙ ፊርማው መለያ የቀረቡትን ትእዛዞች የመፈጸም ፈቃድ ከሌለው የመጨረሻው ማጽደቂያ ውድቅ ሊደረግ ይችላል። ሥልጣኑን ለእያንዳንዱ ፈራሚ ብቻ ሳይሆን ለባለብዙ ፊርማው መለያ ራሱ ይስጡ። ከዚያ ካልፈረሙት አንዱ እንደገና እንዲሞክር ያድርጉ።
 - በመጠባበቅ ላይ የነበረ የውሳኔ ሐሳብ ካልታየ ምልአተ ጉባኤው ቀድሞውኑ ተሟልቶ፣ TTL አብቅቶ ወይም የተሳሳተ መለያ ተመርጦ ሊሆን ይችላል። እንደገና ሐሳብ ከማቅረብዎ በፊት የተገኘውን ሁኔታ በንባብ ጥያቄ ይፈትሹ።

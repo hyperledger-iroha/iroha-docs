@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /guide/tutorials/example-blockchain.md
-translation_source_hash: f0f7af6a7ba92b6a1694ce2c30af2f4bd4f9a7652fcf331db768d8063f6a0b58
+translation_source_hash: d8ad1cab49e8bf29214dba74754227513fb1e2d4cdde654b50db8da5bd8ddb30
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,6 +19,10 @@ translation_engine: claude-opus-5-6
 | Ағзалар иҫкә төшөрөүһеҙ ай һайын түләй | [Ваҡыт триггеры булған контракт](#_4-collect-the-dues) |
 | Ағзалар бер-береһенә ышанмаһа ла, алмашыу яһай ала | [Атомар алмашыу](#_5-exchange-two-assets) |
 | Клубтың инеү тураһында үҙ ҡағиҙәһе бар | [Контракт рөхсәте](#_6-add-your-own-access-rule) |
+
+Был видео 1–5-се аҙымдарҙы ике минут ярымда күрһәтә. Уның тауышы юҡ, ә тексы инглиз телендә:
+
+<video controls preload="metadata" src="/videos/example-network.mp4"></video>
 
 Һеҙгә `iroha`, `iroha3d`, `kagami` һәм `musubi` башҡарылма файлдары һәм `jq` кәрәк. [Iroha-ны урынлаштырыу](/ba/get-started/install-iroha.md) бүлеген ҡарағыҙ. Бөтә командаларҙы бер терминалда һәм бер яңы каталогта башҡарығыҙ.
 
@@ -208,7 +212,7 @@ for person in alice bob; do
 done
 ```
 
-Һаҡлауҙы күреү өсөн Alice үҙендә булғандан күберәк мәрәй тәҡдим итһен. Селтәр Bob ебәргән `accept` саҡырыуын кире ҡаға, һәм уның XOR аҡсаһы үҙ аккаунтында ҡала. Ойошмалар араһындағы алыш-бирештәр өсөн [алыш-бирештәр буйынса иҫәпләшеү инструкцияларын](/ba/blockchain/payments.md#settle-trades) ҡулланығыҙ. Улар өсөн контракт кәрәкмәй.
+Һаҡлауҙы күреү өсөн Alice үҙендә булғандан күберәк мәрәй тәҡдим итһен. Селтәр Bob ебәргән `accept` саҡырыуын кире ҡаға. Уның 6 XOR аҡсаһы үҙендә ҡала, һәм ул комиссияны ғына түләй. Ойошмалар араһындағы алыш-бирештәр өсөн [алыш-бирештәр буйынса иҫәпләшеү инструкцияларын](/ba/blockchain/payments.md#settle-trades) ҡулланығыҙ. Улар өсөн контракт кәрәкмәй.
 
 ## 6. Инеү тураһында үҙ ҡағиҙәгеҙҙе өҫтәү {#_6-add-your-own-access-rule}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /guide/tutorials/example-blockchain.md
-translation_source_hash: f0f7af6a7ba92b6a1694ce2c30af2f4bd4f9a7652fcf331db768d8063f6a0b58
+translation_source_hash: d8ad1cab49e8bf29214dba74754227513fb1e2d4cdde654b50db8da5bd8ddb30
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,6 +19,10 @@ Vous utiliserez ensemble ces éléments d’Iroha :
 | Les membres paient chaque mois sans rappel | [Un contrat avec un déclencheur temporel](#_4-collect-the-dues) |
 | Les membres font des échanges entre eux sans devoir se faire confiance | [Un échange atomique](#_5-exchange-two-assets) |
 | Le club a sa propre règle d’accès | [Une permission de contrat](#_6-add-your-own-access-rule) |
+
+Cette vidéo montre les étapes 1 à 5 en deux minutes et demie. Elle n’a pas de son et son texte est en anglais :
+
+<video controls preload="metadata" src="/videos/example-network.mp4"></video>
 
 Il vous faut les binaires `iroha`, `iroha3d`, `kagami` et `musubi`, ainsi que `jq`. Voir [Installer Iroha](/fr/get-started/install-iroha.md). Exécutez toutes les commandes dans un seul terminal et dans un seul nouveau répertoire.
 
@@ -208,7 +212,7 @@ for person in alice bob; do
 done
 ```
 
-Pour voir la protection, faites en sorte qu’Alice propose plus de points qu’elle n’en a. Le réseau rejette l’appel `accept` de Bob, et ses XOR restent sur son compte. Pour les échanges entre institutions, utilisez les [instructions de règlement](/fr/blockchain/payments.md#settle-trades). Elles ne nécessitent aucun contrat.
+Pour voir la protection, faites en sorte qu’Alice propose plus de points qu’elle n’en a. Le réseau rejette l’appel `accept` de Bob. Il garde ses 6 XOR et ne paie que les frais. Pour les échanges entre institutions, utilisez les [instructions de règlement](/fr/blockchain/payments.md#settle-trades). Elles ne nécessitent aucun contrat.
 
 ## 6. Ajouter votre propre règle d’accès {#_6-add-your-own-access-rule}
 

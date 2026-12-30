@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/example-blockchain.md
-translation_source_hash: f0f7af6a7ba92b6a1694ce2c30af2f4bd4f9a7652fcf331db768d8063f6a0b58
+translation_source_hash: d8ad1cab49e8bf29214dba74754227513fb1e2d4cdde654b50db8da5bd8ddb30
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,6 +19,10 @@ translation_engine: claude-opus-5-6
 | Անդամներն ամեն ամիս վճարում են առանց հիշեցման | [Ժամանակային տրիգերով պայմանագիր](#_4-collect-the-dues) |
 | Անդամներն իրար հետ առևտուր են անում՝ առանց միմյանց վստահելու անհրաժեշտության | [Ատոմար փոխանակում](#_5-exchange-two-assets) |
 | Ակումբն ունի մուտքի իր սեփական կանոնը | [Պայմանագրի թույլտվություն](#_6-add-your-own-access-rule) |
+
+Այս տեսանյութը երկուսուկես րոպեում ցույց է տալիս 1-ից 5-րդ քայլերը։ Այն ձայն չունի, իսկ տեքստն անգլերեն է՝
+
+<video controls preload="metadata" src="/videos/example-network.mp4"></video>
 
 Ձեզ անհրաժեշտ են `iroha`, `iroha3d`, `kagami` և `musubi` երկուական ֆայլերը, ինչպես նաև `jq`։ Տե՛ս [Iroha-ի տեղադրում](/hy/get-started/install-iroha.md)։ Բոլոր հրամանները գործարկեք մեկ տերմինալում և մեկ նոր գրացուցակում։
 
@@ -208,7 +212,7 @@ for person in alice bob; do
 done
 ```
 
-Պաշտպանությունը տեսնելու համար Alice-ի անունից առաջարկեք ավելի շատ միավոր, քան նա ունի։ Ցանցը մերժում է Bob-ի `accept`-ը, և նրա XOR-ը մնում է նրա հաշվում։ Հաստատությունների միջև առևտրային գործարքների համար օգտագործեք [վերջնահաշվարկի հրահանգները](/hy/blockchain/payments.md#settle-trades)։ Դրանց պայմանագիր պետք չէ։
+Պաշտպանությունը տեսնելու համար Alice-ի անունից առաջարկեք ավելի շատ միավոր, քան նա ունի։ Ցանցը մերժում է Bob-ի `accept`-ը։ Նա պահպանում է իր 6 XOR-ը և վճարում է միայն միջնորդավճարը։ Հաստատությունների միջև առևտրային գործարքների համար օգտագործեք [վերջնահաշվարկի հրահանգները](/hy/blockchain/payments.md#settle-trades)։ Դրանց պայմանագիր պետք չէ։
 
 ## 6. Մուտքի սեփական կանոնի ավելացում {#_6-add-your-own-access-rule}
 

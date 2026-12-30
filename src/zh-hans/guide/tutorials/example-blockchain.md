@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/tutorials/example-blockchain.md
-translation_source_hash: f0f7af6a7ba92b6a1694ce2c30af2f4bd4f9a7652fcf331db768d8063f6a0b58
+translation_source_hash: d8ad1cab49e8bf29214dba74754227513fb1e2d4cdde654b50db8da5bd8ddb30
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,6 +19,10 @@ translation_engine: claude-opus-5-6
 | 会员每月缴费，无需提醒 | [带有时间触发器的合约](#_4-collect-the-dues) |
 | 会员之间无需互相信任即可交换资产 | [原子交换](#_5-exchange-two-assets) |
 | 俱乐部有自己的访问规则 | [合约权限](#_6-add-your-own-access-rule) |
+
+这段视频用两分半钟展示步骤 1 至 5。视频没有声音，文字为英文：
+
+<video controls preload="metadata" src="/videos/example-network.mp4"></video>
 
 你需要 `iroha`、`iroha3d`、`kagami` 和 `musubi` 二进制文件，以及 `jq`。参见[安装 Iroha](/zh-hans/get-started/install-iroha.md)。在同一个终端和同一个新目录中运行所有命令。
 
@@ -208,7 +212,7 @@ for person in alice bob; do
 done
 ```
 
-要查看这种保护，让 Alice 出售的积分多于她拥有的积分。网络会拒绝 Bob 的 `accept`，他的 XOR 会留在他的账户中。对于机构之间的买卖交易，使用[结算指令](/zh-hans/blockchain/payments.md#settle-trades)。它们不需要合约。
+要查看这种保护，让 Alice 出售的积分多于她拥有的积分。网络会拒绝 Bob 的 `accept`。他保留自己的 6 XOR，只需支付手续费。对于机构之间的买卖交易，使用[结算指令](/zh-hans/blockchain/payments.md#settle-trades)。它们不需要合约。
 
 ## 6. 添加自己的访问规则 {#_6-add-your-own-access-rule}
 

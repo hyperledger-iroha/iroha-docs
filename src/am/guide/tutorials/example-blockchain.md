@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/example-blockchain.md
-translation_source_hash: f0f7af6a7ba92b6a1694ce2c30af2f4bd4f9a7652fcf331db768d8063f6a0b58
+translation_source_hash: d8ad1cab49e8bf29214dba74754227513fb1e2d4cdde654b50db8da5bd8ddb30
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,6 +19,10 @@ translation_engine: claude-opus-5-6
 | አባላት ያለ ማስታወሻ በየወሩ ይከፍላሉ | [የጊዜ ቀስቅሴ ያለው ውል](#_4-collect-the-dues) |
 | አባላት አንዱ ሌላውን ማመን ሳያስፈልገው እርስ በርስ ይገበያያሉ | [የማይነጣጠል ልውውጥ](#_5-exchange-two-assets) |
 | ክለቡ የራሱ የመዳረሻ ደንብ አለው | [የውል ፈቃድ](#_6-add-your-own-access-rule) |
+
+ይህ ቪዲዮ ከደረጃ 1 እስከ 5 ያሉትን በሁለት ደቂቃ ተኩል ያሳያል። ድምፅ የለውም፣ ጽሑፉም በእንግሊዝኛ ነው፦
+
+<video controls preload="metadata" src="/videos/example-network.mp4"></video>
 
 የ`iroha`፣ `iroha3d`፣ `kagami` እና `musubi` ሁለትዮሽ ፋይሎች እንዲሁም `jq` ያስፈልጉዎታል። [Irohaን መጫን](/am/get-started/install-iroha.md) ይመልከቱ። ሁሉንም ትእዛዞች በአንድ ተርሚናልና በአንድ አዲስ ማውጫ ውስጥ ያስኪዱ።
 
@@ -208,7 +212,7 @@ for person in alice bob; do
 done
 ```
 
-ጥበቃውን ለማየት Alice ካላት በላይ ነጥቦችን ለሽያጭ እንድታቀርብ ያድርጉ። አውታረ መረቡ የBobን `accept` ውድቅ ያደርጋል፣ የእሱ XOR በመለያው ውስጥ ይቆያል። በተቋማት መካከል ለሚደረጉ የንብረት ልውውጦች [የሒሳብ ማወራረጃ ትእዛዞችን](/am/blockchain/payments.md#settle-trades) ይጠቀሙ። ለእነሱ ውል አያስፈልግም።
+ጥበቃውን ለማየት Alice ካላት በላይ ነጥቦችን ለሽያጭ እንድታቀርብ ያድርጉ። አውታረ መረቡ የBobን `accept` ውድቅ ያደርጋል። የእሱ 6 XOR ከእሱ ጋር ይቆያል፣ የሚከፍለውም ክፍያውን ብቻ ነው። በተቋማት መካከል ለሚደረጉ የንብረት ልውውጦች [የሒሳብ ማወራረጃ ትእዛዞችን](/am/blockchain/payments.md#settle-trades) ይጠቀሙ። ለእነሱ ውል አያስፈልግም።
 
 ## 6. የራስዎን የመዳረሻ ደንብ ይጨምሩ {#_6-add-your-own-access-rule}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /guide/tutorials/example-blockchain.md
-translation_source_hash: f0f7af6a7ba92b6a1694ce2c30af2f4bd4f9a7652fcf331db768d8063f6a0b58
+translation_source_hash: d8ad1cab49e8bf29214dba74754227513fb1e2d4cdde654b50db8da5bd8ddb30
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,6 +19,10 @@ translation_engine: claude-opus-5-6
 | Члены клуба платят каждый месяц без напоминаний | [Контракт с триггером по времени](#_4-collect-the-dues) |
 | Члены клуба обмениваются активами, даже если не доверяют друг другу | [Атомарный обмен](#_5-exchange-two-assets) |
 | У клуба есть собственное правило доступа | [Разрешение контракта](#_6-add-your-own-access-rule) |
+
+Это видео показывает шаги 1–5 за две с половиной минуты. В нём нет звука, а текст на английском языке:
+
+<video controls preload="metadata" src="/videos/example-network.mp4"></video>
 
 Вам понадобятся бинарные файлы `iroha`, `iroha3d`, `kagami` и `musubi`, а также `jq`. См. [Установка Iroha](/ru/get-started/install-iroha.md). Выполняйте все команды в одном терминале и в одном новом каталоге.
 
@@ -208,7 +212,7 @@ for person in alice bob; do
 done
 ```
 
-Чтобы увидеть защиту в действии, пусть Alice предложит больше баллов, чем у неё есть. Сеть отклонит вызов `accept` от Bob, и его XOR останутся на его аккаунте. Для сделок между организациями используйте [инструкции для расчётов по сделкам](/ru/blockchain/payments.md#settle-trades). Контракт для них не нужен.
+Чтобы увидеть защиту в действии, пусть Alice предложит больше баллов, чем у неё есть. Сеть отклонит вызов `accept` от Bob. Он сохранит свои 6 XOR и заплатит только комиссию. Для сделок между организациями используйте [инструкции для расчётов по сделкам](/ru/blockchain/payments.md#settle-trades). Контракт для них не нужен.
 
 ## 6. Добавьте собственное правило доступа {#_6-add-your-own-access-rule}
 

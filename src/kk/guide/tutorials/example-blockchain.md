@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /guide/tutorials/example-blockchain.md
-translation_source_hash: f0f7af6a7ba92b6a1694ce2c30af2f4bd4f9a7652fcf331db768d8063f6a0b58
+translation_source_hash: d8ad1cab49e8bf29214dba74754227513fb1e2d4cdde654b50db8da5bd8ddb30
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,6 +19,10 @@ Iroha жүйесінің мына бөліктерін бірге пайдала
 | Мүшелер ай сайын еске салусыз төлейді | [Уақыт триггері бар келісімшарт](#_4-collect-the-dues) |
 | Мүшелер бір-біріне сенбесе де, айырбас жасай алады | [Атомарлық айырбас](#_5-exchange-two-assets) |
 | Клубтың өз қол жеткізу ережесі бар | [Келісімшарт рұқсаты](#_6-add-your-own-access-rule) |
+
+Бұл бейне 1–5-қадамдарды екі жарым минутта көрсетеді. Оның дыбысы жоқ, ал мәтіні ағылшын тілінде:
+
+<video controls preload="metadata" src="/videos/example-network.mp4"></video>
 
 Сізге `iroha`, `iroha3d`, `kagami` және `musubi` екілік файлдары мен `jq` қажет. [Iroha орнату](/kk/get-started/install-iroha.md) бетін қараңыз. Барлық пәрменді бір терминалда және бір жаңа каталогта іске қосыңыз.
 
@@ -208,7 +212,7 @@ for person in alice bob; do
 done
 ```
 
-Қорғанысты көру үшін Alice өзінде бар ұпайдан көбірек ұсынсын. Желі Bob жіберген `accept` шақыруын қабылдамайды, ал оның XOR қаражаты өз аккаунтында қалады. Ұйымдар арасындағы мәмілелер үшін [мәмілелер бойынша есеп айырысу нұсқауларын](/kk/blockchain/payments.md#settle-trades) пайдаланыңыз. Оларға келісімшарт қажет емес.
+Қорғанысты көру үшін Alice өзінде бар ұпайдан көбірек ұсынсын. Желі Bob жіберген `accept` шақыруын қабылдамайды. Оның 6 XOR қаражаты өзінде қалады, ол тек комиссияны төлейді. Ұйымдар арасындағы мәмілелер үшін [мәмілелер бойынша есеп айырысу нұсқауларын](/kk/blockchain/payments.md#settle-trades) пайдаланыңыз. Оларға келісімшарт қажет емес.
 
 ## 6. Өз қол жеткізу ережеңізді қосу {#_6-add-your-own-access-rule}
 

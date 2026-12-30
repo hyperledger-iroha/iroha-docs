@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/example-blockchain.md
-translation_source_hash: f0f7af6a7ba92b6a1694ce2c30af2f4bd4f9a7652fcf331db768d8063f6a0b58
+translation_source_hash: d8ad1cab49e8bf29214dba74754227513fb1e2d4cdde654b50db8da5bd8ddb30
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,6 +19,10 @@ translation_engine: claude-opus-5-6
 | ارکان یاد دہانی کے بغیر ہر مہینے ادائیگی کریں | [ٹائم ٹرگر والا کنٹریکٹ](#_4-collect-the-dues) |
 | ارکان ایک دوسرے پر بھروسا کیے بغیر آپس میں لین دین کریں | [اٹامک تبادلہ](#_5-exchange-two-assets) |
 | کلب کا رسائی کا اپنا قاعدہ ہو | [کنٹریکٹ کی اجازت](#_6-add-your-own-access-rule) |
+
+یہ ویڈیو ڈھائی منٹ میں مرحلہ 1 سے 5 تک دکھاتی ہے۔ اس میں آواز نہیں ہے، اور اس کا متن انگریزی میں ہے:
+
+<video controls preload="metadata" src="/videos/example-network.mp4"></video>
 
 آپ کو `iroha`، `iroha3d`، `kagami` اور `musubi` بائنریز اور `jq` درکار ہیں۔ [Iroha انسٹال کریں](/ur/get-started/install-iroha.md) دیکھیں۔ تمام کمانڈز ایک ہی ٹرمینل میں اور ایک ہی نئی ڈائریکٹری میں چلائیں۔
 
@@ -208,7 +212,7 @@ for person in alice bob; do
 done
 ```
 
-حفاظت دیکھنے کے لیے Alice سے اس کے پاس موجود پوائنٹس سے زیادہ کی پیشکش کروائیں۔ نیٹ ورک Bob کی `accept` کال رد کر دیتا ہے، اور اس کے XOR اس کے اکاؤنٹ ہی میں رہتے ہیں۔ اداروں کے درمیان سودوں کے لیے [تصفیے کی انسٹرکشنز](/ur/blockchain/payments.md#settle-trades) استعمال کریں۔ انہیں کسی کنٹریکٹ کی ضرورت نہیں۔
+حفاظت دیکھنے کے لیے Alice سے اس کے پاس موجود پوائنٹس سے زیادہ کی پیشکش کروائیں۔ نیٹ ورک Bob کی `accept` کال رد کر دیتا ہے۔ اس کے 6 XOR اسی کے پاس رہتے ہیں، اور وہ صرف فیس ادا کرتا ہے۔ اداروں کے درمیان سودوں کے لیے [تصفیے کی انسٹرکشنز](/ur/blockchain/payments.md#settle-trades) استعمال کریں۔ انہیں کسی کنٹریکٹ کی ضرورت نہیں۔
 
 ## 6. رسائی کا اپنا قاعدہ شامل کریں {#_6-add-your-own-access-rule}
 

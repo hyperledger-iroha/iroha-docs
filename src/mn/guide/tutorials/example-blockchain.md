@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /guide/tutorials/example-blockchain.md
-translation_source_hash: f0f7af6a7ba92b6a1694ce2c30af2f4bd4f9a7652fcf331db768d8063f6a0b58
+translation_source_hash: d8ad1cab49e8bf29214dba74754227513fb1e2d4cdde654b50db8da5bd8ddb30
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,6 +19,10 @@ translation_engine: claude-opus-5-6
 | Гишүүд сануулгагүйгээр сар бүр төлнө | [Цагийн триггертэй гэрээ](#_4-collect-the-dues) |
 | Гишүүд бие биедээ итгэх шаардлагагүйгээр арилжаа хийнэ | [Атомар солилцоо](#_5-exchange-two-assets) |
 | Клуб хандалтын өөрийн дүрэмтэй | [Гэрээний зөвшөөрөл](#_6-add-your-own-access-rule) |
+
+Энэ видео 1–5-р алхмыг хоёр минут хагаст харуулна. Дуугүй бөгөөд бичвэр нь англи хэл дээр байна:
+
+<video controls preload="metadata" src="/videos/example-network.mp4"></video>
 
 Танд `iroha`, `iroha3d`, `kagami`, `musubi` бинар файлууд болон `jq` хэрэгтэй. [Iroha суулгах](/mn/get-started/install-iroha.md) хуудсыг үзнэ үү. Бүх командыг нэг терминалд, нэг шинэ хавтаст ажиллуулна уу.
 
@@ -208,7 +212,7 @@ for person in alice bob; do
 done
 ```
 
-Хамгаалалтыг харахын тулд Alice-аар өөрт нь байгаагаас олон оноо санал болгуулж үзнэ үү. Сүлжээ Bob-ийн `accept`-ээс татгалзах бөгөөд түүний XOR дансанд нь үлдэнэ. Байгууллага хоорондын арилжаанд [тооцооны зааврыг](/mn/blockchain/payments.md#settle-trades) ашиглана уу. Тэдгээрт гэрээ хэрэггүй.
+Хамгаалалтыг харахын тулд Alice-аар өөрт нь байгаагаас олон оноо санал болгуулж үзнэ үү. Сүлжээ Bob-ийн `accept`-ээс татгалзана. Түүний 6 XOR өөрт нь үлдэх бөгөөд тэрээр зөвхөн шимтгэл төлнө. Байгууллага хоорондын арилжаанд [тооцооны зааврыг](/mn/blockchain/payments.md#settle-trades) ашиглана уу. Тэдгээрт гэрээ хэрэггүй.
 
 ## 6. Хандалтын өөрийн дүрмийг нэмэх {#_6-add-your-own-access-rule}
 

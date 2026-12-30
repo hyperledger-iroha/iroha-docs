@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/example-blockchain.md
-translation_source_hash: f0f7af6a7ba92b6a1694ce2c30af2f4bd4f9a7652fcf331db768d8063f6a0b58
+translation_source_hash: d8ad1cab49e8bf29214dba74754227513fb1e2d4cdde654b50db8da5bd8ddb30
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,6 +19,10 @@ Iroha の次の機能を組み合わせて使います：
 | 催促しなくても、メンバーが毎月支払う | [時間トリガー付きのコントラクト](#_4-collect-the-dues) |
 | 互いを信頼しなくても、メンバー同士で取引できる | [アトミックな交換](#_5-exchange-two-assets) |
 | クラブに独自のアクセスルールがある | [コントラクト権限](#_6-add-your-own-access-rule) |
+
+この動画では、手順 1 から 5 までを 2 分半で紹介します。音声はなく、文字は英語です。
+
+<video controls preload="metadata" src="/videos/example-network.mp4"></video>
 
 `iroha`、`iroha3d`、`kagami`、`musubi` のバイナリと、`jq` が必要です。[Iroha のインストール](/ja/get-started/install-iroha.md)をご覧ください。すべてのコマンドは、1 つのターミナルで、1 つの新しいディレクトリの中で実行してください。
 
@@ -208,7 +212,7 @@ for person in alice bob; do
 done
 ```
 
-この保護を確かめるには、Alice が持っている数より多いポイントを売りに出してみてください。ネットワークは Bob の `accept` を拒否し、XOR は Bob のアカウントに残ります。機関同士の取引には、[決済命令](/ja/blockchain/payments.md#settle-trades)を使ってください。コントラクトは必要ありません。
+この保護を確かめるには、Alice が持っている数より多いポイントを売りに出してみてください。ネットワークは Bob の `accept` を拒否します。Bob の 6 XOR は手元に残り、支払うのは手数料だけです。機関同士の取引には、[決済命令](/ja/blockchain/payments.md#settle-trades)を使ってください。コントラクトは必要ありません。
 
 ## 6. 独自のアクセスルールを追加する {#_6-add-your-own-access-rule}
 

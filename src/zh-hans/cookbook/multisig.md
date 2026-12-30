@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /cookbook/multisig.md
-translation_source_hash: 23df88c176603b12479760af692e127363fe93fea2946ce908f5ce5e86a6f0de
+translation_source_hash: 8e910e308468de2c6f61ec9a47955bf07e169a1b4e21ad3a160d6656272624df
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -197,6 +197,7 @@ import {
   buildProposeMultisigInstruction,
   buildRegisterMultisigInstruction,
   buildSetAccountKeyValueInstruction,
+  noritoEncodeInstruction,
   publicKeyMultihash,
   quoteAndSignTransaction,
 } from "@iroha/iroha-js";
@@ -223,6 +224,19 @@ async function submit(keys, instruction) {
   return torii.submitTransactionAndWait(signed.signedTransaction);
 }
 
+// The API returns a hash as plain hex. An instruction needs `hash:<HEX>#<CRC-16>`.
+function hashLiteral(hex) {
+  const body = hex.toUpperCase();
+  let crc = 0xffff;
+  for (const byte of Buffer.from(`hash:${body}`)) {
+    crc ^= byte << 8;
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = (crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1) & 0xffff;
+    }
+  }
+  return `hash:${body}#${crc.toString(16).toUpperCase().padStart(4, "0")}`;
+}
+
 // 1. Register the policy: C and one other member must agree.
 const spec = new MultisigSpecBuilder()
   .setThreshold(3)
@@ -239,21 +253,24 @@ await submit(
 
 // 2. A proposes. Store the nonce first, so that a retry uses the same one.
 const proposalNonce = randomBytes(32).toString("hex");
+const change = buildSetAccountKeyValueInstruction({
+  accountId: multisigAccountId,
+  key: "cookbook_quorum",
+  value: "approved",
+});
 await submit(
   keysA,
+  // In TypeScript, add `as any` to these options: the SDK types lack `proposalNonce`
+  // and do not accept encoded instructions.
   buildProposeMultisigInstruction({
     accountId: multisigAccountId,
     spec,
-    // In TypeScript, put `// @ts-expect-error` here: the SDK types lack this field.
     proposalNonce,
     // The node needs this value. It can be at most the limit of the policy.
     transactionTtlMs: 3_600_000,
+    // The node reads a proposed instruction only in its encoded form.
     instructions: [
-      buildSetAccountKeyValueInstruction({
-        accountId: multisigAccountId,
-        key: "cookbook_quorum",
-        value: "approved",
-      }),
+      noritoEncodeInstruction(change, chainDiscriminant).toString("base64"),
     ],
   }),
 );
@@ -272,7 +289,7 @@ await submit(keysC, {
       Approve: {
         account: multisigAccountId,
         proposal_id: proposal.proposal_id,
-        instructions_hash: proposal.instructions_hash,
+        instructions_hash: hashLiteral(proposal.instructions_hash),
       },
     },
   },
@@ -333,6 +350,7 @@ iroha --config "$CONFIG" ledger multisig inspect \
 ## 故障排除 {#troubleshooting}
 
 - `not qualified to propose multisig` 或 `not qualified to approve multisig` 表示客户端的密钥不是该策略的成员。
+- `custom instructions require an executor upgrade` 可能表示节点无法读取您的程序所创建的多签指令。节点的日志会显示原因，例如缺少 `transaction_ttl_ms`。
 - `multisig occurrence already reserved` 表示使用此 nonce 的提案已到达账本。在使用新的 nonce 创建另一个提案之前，先查找该提案。
 - 如果多签账户缺少执行所提议指令的权限，最后一次批准可能会被拒绝。应将权限授予多签账户，而不只是授予其各个签名者，然后让尚未批准的签名者重试。
 - 找不到待处理的提案，可能表示已达到法定人数、TTL 已过期，或选错了账户。再次提议之前，先查询由此产生的状态。

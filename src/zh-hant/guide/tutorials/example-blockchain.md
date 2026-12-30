@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/example-blockchain.md
-translation_source_hash: f0f7af6a7ba92b6a1694ce2c30af2f4bd4f9a7652fcf331db768d8063f6a0b58
+translation_source_hash: d8ad1cab49e8bf29214dba74754227513fb1e2d4cdde654b50db8da5bd8ddb30
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,6 +19,10 @@ translation_engine: claude-opus-5-6
 | 會員每月繳費，無需提醒 | [具有時間觸發器的合約](#_4-collect-the-dues) |
 | 會員之間無需互相信任即可交換資產 | [原子交換](#_5-exchange-two-assets) |
 | 俱樂部有自己的存取規則 | [合約權限](#_6-add-your-own-access-rule) |
+
+這部影片用兩分半鐘展示步驟 1 至 5。影片沒有聲音，文字為英文：
+
+<video controls preload="metadata" src="/videos/example-network.mp4"></video>
 
 您需要 `iroha`、`iroha3d`、`kagami` 與 `musubi` 二進位檔，以及 `jq`。請參閱[安裝 Iroha](/zh-hant/get-started/install-iroha.md)。請在同一個終端機與同一個新目錄中執行所有命令。
 
@@ -208,7 +212,7 @@ for person in alice bob; do
 done
 ```
 
-若要查看這項保護，請讓 Alice 出售的點數多於她所擁有的點數。網路會拒絕 Bob 的 `accept`，他的 XOR 會留在他的帳戶中。對於機構之間的買賣，請使用[結算指令](/zh-hant/blockchain/payments.md#settle-trades)。它們不需要合約。
+若要查看這項保護，請讓 Alice 出售的點數多於她所擁有的點數。網路會拒絕 Bob 的 `accept`。他保留自己的 6 XOR，只需支付手續費。對於機構之間的買賣，請使用[結算指令](/zh-hant/blockchain/payments.md#settle-trades)。它們不需要合約。
 
 ## 6. 新增自己的存取規則 {#_6-add-your-own-access-rule}
 

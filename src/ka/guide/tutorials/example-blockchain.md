@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /guide/tutorials/example-blockchain.md
-translation_source_hash: f0f7af6a7ba92b6a1694ce2c30af2f4bd4f9a7652fcf331db768d8063f6a0b58
+translation_source_hash: d8ad1cab49e8bf29214dba74754227513fb1e2d4cdde654b50db8da5bd8ddb30
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,6 +19,10 @@ Iroha-ს ამ ნაწილებს ერთად გამოიყე�
 | წევრები ყოველთვიურად შეხსენების გარეშე იხდიან | [კონტრაქტი დროის ტრიგერით](#_4-collect-the-dues) |
 | წევრები ერთმანეთთან ისე ვაჭრობენ, რომ ნდობა საჭირო არ არის | [ატომური გაცვლა](#_5-exchange-two-assets) |
 | კლუბს წვდომის საკუთარი წესი აქვს | [კონტრაქტის უფლება](#_6-add-your-own-access-rule) |
+
+ეს ვიდეო 1-დან 5-მდე ნაბიჯებს ორწუთნახევარში აჩვენებს. მას ხმა არ აქვს, ტექსტი კი ინგლისურ ენაზეა:
+
+<video controls preload="metadata" src="/videos/example-network.mp4"></video>
 
 დაგჭირდებათ ბინარული ფაილები `iroha`, `iroha3d`, `kagami` და `musubi`, აგრეთვე `jq`. იხილეთ [Iroha-ს ინსტალაცია](/ka/get-started/install-iroha.md). ყველა ბრძანება ერთ ტერმინალში და ერთ ახალ დირექტორიაში გაუშვით.
 
@@ -208,7 +212,7 @@ for person in alice bob; do
 done
 ```
 
-დაცვის სანახავად Alice-ის სახელით იმაზე მეტი ქულა შესთავაზეთ, ვიდრე მას აქვს. ქსელი Bob-ის `accept`-ს უარყოფს და მისი XOR მის ანგარიშზე რჩება. დაწესებულებებს შორის გარიგებებისთვის გამოიყენეთ [ანგარიშსწორების ინსტრუქციები](/ka/blockchain/payments.md#settle-trades). მათ კონტრაქტი არ სჭირდება.
+დაცვის სანახავად Alice-ის სახელით იმაზე მეტი ქულა შესთავაზეთ, ვიდრე მას აქვს. ქსელი Bob-ის `accept`-ს უარყოფს. მას თავისი 6 XOR რჩება და მხოლოდ საკომისიოს იხდის. დაწესებულებებს შორის გარიგებებისთვის გამოიყენეთ [ანგარიშსწორების ინსტრუქციები](/ka/blockchain/payments.md#settle-trades). მათ კონტრაქტი არ სჭირდება.
 
 ## 6. წვდომის საკუთარი წესის დამატება {#_6-add-your-own-access-rule}
 

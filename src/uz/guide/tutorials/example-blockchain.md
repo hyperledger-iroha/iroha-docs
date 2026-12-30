@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/example-blockchain.md
-translation_source_hash: f0f7af6a7ba92b6a1694ce2c30af2f4bd4f9a7652fcf331db768d8063f6a0b58
+translation_source_hash: d8ad1cab49e8bf29214dba74754227513fb1e2d4cdde654b50db8da5bd8ddb30
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,6 +19,10 @@ Iroha-ning quyidagi qismlaridan birgalikda foydalanasiz:
 | A’zolar har oy eslatmasiz to‘laydi | [Vaqt triggeri bor shartnoma](#_4-collect-the-dues) |
 | A’zolar bir-biriga ishonishi shart bo‘lmagan holda savdo qiladi | [Atomik ayirboshlash](#_5-exchange-two-assets) |
 | Klubning o‘z kirish qoidasi bor | [Shartnoma ruxsati](#_6-add-your-own-access-rule) |
+
+Bu video 1–5-qadamlarni ikki yarim daqiqada ko‘rsatadi. Unda ovoz yo‘q, matni esa ingliz tilida:
+
+<video controls preload="metadata" src="/videos/example-network.mp4"></video>
 
 Sizga `iroha`, `iroha3d`, `kagami` va `musubi` bajariladigan fayllari hamda `jq` kerak. [Iroha-ni o‘rnatish](/uz/get-started/install-iroha.md) sahifasiga qarang. Barcha buyruqlarni bitta terminalda va bitta yangi katalogda bajaring.
 
@@ -208,7 +212,7 @@ for person in alice bob; do
 done
 ```
 
-Himoyani ko‘rish uchun Alice nomidan unda boridan ko‘proq ball taklif qiling. Tarmoq Bobning `accept` chaqiruvini rad etadi va uning XOR mablag‘i o‘z hisobida qoladi. Tashkilotlar o‘rtasidagi bitimlar uchun [hisob-kitob ko‘rsatmalaridan](/uz/blockchain/payments.md#settle-trades) foydalaning. Ularga shartnoma kerak emas.
+Himoyani ko‘rish uchun Alice nomidan unda boridan ko‘proq ball taklif qiling. Tarmoq Bobning `accept` chaqiruvini rad etadi. Uning 6 XOR mablag‘i o‘zida qoladi va u faqat komissiyani to‘laydi. Tashkilotlar o‘rtasidagi bitimlar uchun [hisob-kitob ko‘rsatmalaridan](/uz/blockchain/payments.md#settle-trades) foydalaning. Ularga shartnoma kerak emas.
 
 ## 6. O‘z kirish qoidangizni qo‘shish {#_6-add-your-own-access-rule}
 

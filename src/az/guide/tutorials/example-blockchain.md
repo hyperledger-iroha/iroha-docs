@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/example-blockchain.md
-translation_source_hash: f0f7af6a7ba92b6a1694ce2c30af2f4bd4f9a7652fcf331db768d8063f6a0b58
+translation_source_hash: d8ad1cab49e8bf29214dba74754227513fb1e2d4cdde654b50db8da5bd8ddb30
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,6 +19,10 @@ Iroha-nın bu hissələrindən birlikdə istifadə edəcəksiniz:
 | Üzvlər hər ay xatırlatma olmadan ödəyir | [Vaxt triggeri olan müqavilə](#_4-collect-the-dues) |
 | Üzvlər bir-birinə etibar etmək məcburiyyətində qalmadan ticarət edir | [Atomik mübadilə](#_5-exchange-two-assets) |
 | Klubun öz giriş qaydası var | [Müqavilə icazəsi](#_6-add-your-own-access-rule) |
+
+Bu video 1-dən 5-ə qədər olan addımları iki dəqiqə yarımda göstərir. Videoda səs yoxdur, mətni isə ingilis dilindədir:
+
+<video controls preload="metadata" src="/videos/example-network.mp4"></video>
 
 Sizə `iroha`, `iroha3d`, `kagami` və `musubi` icra faylları, həmçinin `jq` lazımdır. [Iroha-nın quraşdırılması](/az/get-started/install-iroha.md) səhifəsinə baxın. Bütün əmrləri bir terminalda və bir yeni qovluqda icra edin.
 
@@ -208,7 +212,7 @@ for person in alice bob; do
 done
 ```
 
-Qorunmanı görmək üçün Alice-in adından onda olandan daha çox xal təklif edin. Şəbəkə Bob-un `accept` çağırışını rədd edir və onun XOR vəsaiti öz hesabında qalır. Təşkilatlar arasındakı əqdlər üçün [hesablaşma təlimatlarından](/az/blockchain/payments.md#settle-trades) istifadə edin. Onlara müqavilə lazım deyil.
+Qorunmanı görmək üçün Alice-in adından onda olandan daha çox xal təklif edin. Şəbəkə Bob-un `accept` çağırışını rədd edir. Onun 6 XOR vəsaiti özündə qalır və o, yalnız komissiya ödəyir. Təşkilatlar arasındakı əqdlər üçün [hesablaşma təlimatlarından](/az/blockchain/payments.md#settle-trades) istifadə edin. Onlara müqavilə lazım deyil.
 
 ## 6. Öz giriş qaydanızın əlavə edilməsi {#_6-add-your-own-access-rule}
 

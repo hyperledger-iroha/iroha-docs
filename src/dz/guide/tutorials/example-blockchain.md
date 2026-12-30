@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /guide/tutorials/example-blockchain.md
-translation_source_hash: f0f7af6a7ba92b6a1694ce2c30af2f4bd4f9a7652fcf331db768d8063f6a0b58
+translation_source_hash: d8ad1cab49e8bf29214dba74754227513fb1e2d4cdde654b50db8da5bd8ddb30
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -19,6 +19,10 @@ translation_engine: claude-opus-5-6
 | འཐུས་མི་ཚུ་གིས་དྲན་སྐུལ་མེད་པར་ཟླ་རིམ་བཞིན་སྤྲོདཔ་ཨིན | [དུས་ཚོད་སྐུལ་རྟེན་ཡོད་པའི་གན་རྒྱ](#_4-collect-the-dues) |
 | འཐུས་མི་ཚུ་གིས་ཕན་ཚུན་བློ་གཏད་མ་དགོ་པར་ཉོ་ཚོང་འབདཝ་ཨིན | [ཁ་དབྱེ་མ་བཏུབ་པའི་བརྗེ་སོར](#_5-exchange-two-assets) |
 | ཚོགས་པ་ལུ་རང་སོའི་འཛུལ་སྤྱོད་ལམ་ལུགས་ཡོད | [གན་རྒྱའི་གནང་བ](#_6-add-your-own-access-rule) |
+
+བརྙན་འདི་གིས་ གོམ་པ་ 1 ལས་ 5 ཚུན་ སྐར་མ་ཕྱེད་དང་གསུམ་ནང་ སྟོནམ་ཨིན། འདི་ལུ་སྒྲ་མེད་ དེ་ལས་ འདི་གི་ཚིག་ཡིག་འདི་ ཨིང་ལིཤ་ནང་ཨིན།
+
+<video controls preload="metadata" src="/videos/example-network.mp4"></video>
 
 ཁྱོད་ལུ་ `iroha` དང་ `iroha3d` དང་ `kagami` དེ་ལས་ `musubi` བཱའི་ན་རི་ཚུ་དང་ `jq` དགོ། [Iroha གཞི་བཙུགས་འབད་ནི](/dz/get-started/install-iroha.md) ལུ་བལྟ། བརྡ་བཀོད་ག་ར་ ཊར་མི་ནལ་གཅིག་དང་སྣོད་ཐོ་གསརཔ་གཅིག་ནང་གཡོག་བཀོལ།
 
@@ -208,7 +212,7 @@ for person in alice bob; do
 done
 ```
 
-ཉེན་སྲུང་འདི་བལྟ་ནི་ལུ་ Alice གིས་རང་ལུ་ཡོད་མི་ལས་ལྷག་པའི་སྐུགས་བཙོང་ནིའི་གྲོས་འཆར་བཀོད་བཅུག། ཡོངས་འབྲེལ་གྱིས་ Bob གི་ `accept` ངོས་ལེན་མི་འབདཝ་ལས་ ཁོ་གི་ XOR ཁོ་གི་རྩིས་ཐོ་ནང་ལུསཔ་ཨིན། གཙུག་སྡེ་ཕན་ཚུན་གྱི་ཉོ་ཚོང་ལུ་ [རྩིས་སྤྲོད་ཀྱི་བཀོད་རྒྱ་ཚུ](/dz/blockchain/payments.md#settle-trades) ལག་ལེན་འཐབ། དེ་ཚུ་ལུ་གན་རྒྱ་མི་དགོ།
+ཉེན་སྲུང་འདི་བལྟ་ནི་ལུ་ Alice གིས་རང་ལུ་ཡོད་མི་ལས་ལྷག་པའི་སྐུགས་བཙོང་ནིའི་གྲོས་འཆར་བཀོད་བཅུག། ཡོངས་འབྲེལ་གྱིས་ Bob གི་ `accept` ངོས་ལེན་མི་འབད། ཁོ་གི་ 6 XOR ཁོ་ལུ་ལུསཔ་ཨིནམ་དང་ ཁོ་གིས་འཐུས་རྐྱངམ་ཅིག་སྤྲོདཔ་ཨིན། གཙུག་སྡེ་ཕན་ཚུན་གྱི་ཉོ་ཚོང་ལུ་ [རྩིས་སྤྲོད་ཀྱི་བཀོད་རྒྱ་ཚུ](/dz/blockchain/payments.md#settle-trades) ལག་ལེན་འཐབ། དེ་ཚུ་ལུ་གན་རྒྱ་མི་དགོ།
 
 ## 6. རང་སོའི་འཛུལ་སྤྱོད་ལམ་ལུགས་ཁ་སྐོང་རྐྱབ། {#_6-add-your-own-access-rule}
 

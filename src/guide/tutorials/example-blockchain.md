@@ -14,6 +14,11 @@ You will use these parts of Iroha together:
 | Members trade with each other without trust | [An atomic exchange](#_5-exchange-two-assets) |
 | The club has its own access rule | [A contract permission](#_6-add-your-own-access-rule) |
 
+This video shows steps 1 to 5 in two and a half minutes. It has no sound, and its text is in
+English:
+
+<video controls preload="metadata" src="/videos/example-network.mp4"></video>
+
 You need the `iroha`, `iroha3d`, `kagami`, and `musubi` binaries and `jq`. See
 [Install Iroha](/get-started/install-iroha.md). Run all commands in one terminal and in
 one new directory.
@@ -233,7 +238,7 @@ done
 ```
 
 To see the protection, let Alice offer more points than she has. The network rejects Bob's
-`accept`, and his XOR stays in his account. For trades between institutions, use the
+`accept`. He keeps his 6 XOR and pays only the fee. For trades between institutions, use the
 [settlement instructions](/blockchain/payments.md#settle-trades). They need no contract.
 
 ## 6. Add Your Own Access Rule
