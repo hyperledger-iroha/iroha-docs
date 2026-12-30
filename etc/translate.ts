@@ -3813,7 +3813,7 @@ function sha256(content: string): string {
 export function technicalIdentifiers(source: string): Map<string, number> {
   // Translation joins soft-wrapped prose and may omit emphasis delimiters.
   // Count identifiers in the same visible prose on both sides; keep code literal.
-  const text = markdownTranslationUnits(source)
+  const text = markdownTranslationUnits(source.replace(/\r\n/gu, '\n'))
     .map((unit) =>
       unit.translate && unit.content.includes('_') ? removeTranslatableEmphasis(unit.content) : unit.content,
     )
