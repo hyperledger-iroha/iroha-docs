@@ -74,7 +74,9 @@ export function renderSearchHeadings(
     const alias = aliases[`${path}#${section.anchor}`]
     // Keep only short code literals in the unstored search field. Never ship
     // example bodies, generated output, or duplicate copies of the prose.
-    section.text = [alias, ...terms].filter(Boolean).join(' ')
+    // Repeat the curated terms so that a section with many literals still
+    // outranks pages that only mention the same term.
+    section.text = [alias, alias, alias, ...terms].filter(Boolean).join(' ')
     terms.clear()
   }
 
