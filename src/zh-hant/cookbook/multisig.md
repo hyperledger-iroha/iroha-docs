@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /cookbook/multisig.md
-translation_source_hash: 9774e7f141e4f1fe5a7e93aee6d13d9cf3d1846ebc2e4640edcfdbf7121eec3f
+translation_source_hash: 927d52724f2d7e06212da3d3808abc3309ab1a9e7732be186d1933cf708290c9
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -184,6 +184,128 @@ signer_c_client.submit::<InstructionBox>(
 ```
 
 `nonce_bytes` 是非零的隨機 `[u8; 32]`。如果帳戶 ID 與政策不符，註冊會遭到拒絕。
+
+### 6. 使用 JavaScript 執行相同的操作 {#_6-do-the-same-from-javascript}
+
+此範例使用 [JavaScript 教學](/zh-hant/guide/tutorials/javascript.md#connect)中的連線。`keysA`、`keysB` 與 `keysC` 是三位成員的金鑰對，而 `registrarKeys` 屬於一個已注資的帳戶。在實際的應用程式中，每位成員都在自己的裝置上簽署：
+
+```js
+import { randomBytes } from "node:crypto";
+import {
+  AccountAddress,
+  MultisigSpecBuilder,
+  buildProposeMultisigInstruction,
+  buildRegisterMultisigInstruction,
+  buildSetAccountKeyValueInstruction,
+  publicKeyMultihash,
+  quoteAndSignTransaction,
+} from "@iroha/iroha-js";
+
+const accountOf = (keys) =>
+  AccountAddress.fromAccount(keys).toI105(chainDiscriminant);
+const memberKey = (keys) =>
+  publicKeyMultihash(keys.publicKey, { algorithm: keys.algorithm });
+
+async function submit(keys, instruction) {
+  const authority = accountOf(keys);
+  const signed = await quoteAndSignTransaction(
+    torii,
+    {
+      networkId,
+      authority,
+      instructions: [instruction],
+      feePayment: { payer: "authority", chargeLimits: [] },
+      privateKey: keys.privateKey,
+      privateKeyAlgorithm: keys.algorithm,
+    },
+    { canonicalAuth: { accountId: authority, privateKey: keys.privateKey } },
+  );
+  return torii.submitTransactionAndWait(signed.signedTransaction);
+}
+
+// 1. Register the policy: C and one other member must agree.
+const spec = new MultisigSpecBuilder()
+  .setThreshold(3)
+  .setTransactionTtlMs(3_600_000)
+  .addMember(memberKey(keysA), 1)
+  .addMember(memberKey(keysB), 1)
+  .addMember(memberKey(keysC), 2)
+  .build();
+const multisigAccountId = spec.accountAddress().toI105(chainDiscriminant);
+await submit(
+  registrarKeys,
+  buildRegisterMultisigInstruction({ accountId: multisigAccountId, spec }),
+);
+
+// 2. A proposes. Store the nonce first, so that a retry uses the same one.
+const proposalNonce = randomBytes(32).toString("hex");
+await submit(
+  keysA,
+  buildProposeMultisigInstruction({
+    accountId: multisigAccountId,
+    spec,
+    proposalNonce,
+    instructions: [
+      buildSetAccountKeyValueInstruction({
+        accountId: multisigAccountId,
+        key: "cookbook_quorum",
+        value: "approved",
+      }),
+    ],
+  }),
+);
+
+// 3. C reads the proposal, checks its instructions, and approves it.
+const { proposals } = await torii.queryMultisigProposals(
+  { multisigAccountId },
+  { canonicalAuth: { accountId: accountOf(keysC), privateKey: keysC.privateKey } },
+);
+const [proposal] = proposals;
+console.log(JSON.stringify(proposal, null, 2));
+
+await submit(keysC, {
+  Custom: {
+    payload: {
+      Approve: {
+        account: multisigAccountId,
+        proposal_id: proposal.proposal_id,
+        instructions_hash: proposal.instructions_hash,
+      },
+    },
+  },
+});
+```
+
+SDK 目前還沒有用於核准的建構器，因此本範例直接寫出這個指令。
+
+### 7. 使用 Python 計算位址 {#_7-calculate-the-address-in-python}
+
+Python SDK 會根據多重簽章帳戶的政策計算其位址。在將資金傳送到某個位址之前，請用它檢查該位址。此 SDK 無法註冊政策、提案或核准。對於這些步驟，請從您的程式呼叫上述 CLI 命令。
+
+```bash
+export KEY_A KEY_B KEY_C
+```
+
+```python
+import os
+
+from iroha_python import AccountAddress, CurveId, MultisigMember
+
+
+def member(variable: str, weight: int) -> MultisigMember:
+    # `client-configs` creates Ed25519 keys. The first 3 bytes are the type and the length.
+    public_key = bytes.fromhex(os.environ[variable])[3:]
+    return MultisigMember(CurveId.ED25519, public_key, weight)
+
+
+address = AccountAddress.from_multisig_policy(
+    threshold=3,
+    members=[member("KEY_A", 1), member("KEY_B", 1), member("KEY_C", 2)],
+)
+print(address.to_i105(753))
+```
+
+結果必須與 `$MULTISIG_ACCOUNT` 相同。因此，每位成員都必須知道金鑰、權重與法定人數。只要有一個值不同，就會得到不同的帳戶。
 
 ## 驗證 {#verify}
 

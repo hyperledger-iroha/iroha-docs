@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /blockchain/permissions.md
-translation_source_hash: 43386aeee4bbdb70356113f046630182e10d7bc32357916a3df172396d101f4d
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+reviewed-supplemental-naming-link
 ---
@@ -140,6 +140,8 @@ client.submit(
 ایگزیکیوٹر یا تو کارروائی کی اجازت دیتا ہے یا وجہ بتا کر انکار کر دیتا ہے۔ اگر ٹرانزیکشن کی ایک انسٹرکشن کو بھی انکار ہو جائے تو پوری ٹرانزیکشن رد ہو جاتی ہے اور اس کی کوئی تبدیلی لاگو نہیں ہوتی۔
 
 ڈیفالٹ ایگزیکیوٹر صرف وہی انسٹرکشنز قبول کرتا ہے جنہیں وہ جانتا ہے۔ [انسٹرکشنز کا حوالہ](/ur/reference/instructions.md#availability) دکھاتا ہے کہ کن انسٹرکشنز کے لیے مختلف ایگزیکیوٹر درکار ہے۔
+
+[ایگزیکیوٹر اور اجازتوں کی پالیسی](/ur/blockchain/executor.md) بتاتا ہے کہ اجازت دینا کب کافی ہے، نیا ایگزیکیوٹر کب درکار ہے، اور تبدیلی کا جائزہ کیسے لیا جائے۔
 
 ## سپورٹ شدہ کوئریز {#supported-queries}
 

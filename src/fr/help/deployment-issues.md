@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /help/deployment-issues.md
-translation_source_hash: 83f206e2ae8cddcfeffb88aa22f8caf9f7b65ccc6703c9e6a471b9996ccf0fbf
+translation_source_hash: a4511dd5ce8124f14ee12b4f83739c7ae47271c25437b44de5a9732798163e8f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+codex+reviewed-source-amendment
 ---
@@ -111,11 +111,11 @@ Le fichier Compose généré monte le répertoire `nodes/peerN` de chaque pair �
 
 ## Kubernetes {#kubernetes}
 
-Pour Kubernetes, traitez chaque validateur comme une infrastructure à état :
+[Exécuter Iroha sur Kubernetes](/fr/guide/advanced/kubernetes.md) contient des manifestes et des instructions complets. Traitez chaque validateur comme une infrastructure à état :
 
 - donnez à chaque pair une clé d’identité stable et un volume persistant stable. N’exécutez jamais deux pods avec la même clé de validateur
 - exposez des adresses P2P que les autres pairs peuvent résoudre depuis l’intérieur du cluster
-- montez les fichiers de configuration et de genèse comme une configuration immuable pour un déploiement progressif
+- copiez les fichiers de configuration, de genèse et de clés sur le volume. `iroha3d` refuse un fichier de nœud ou une clé privée qui est un lien symbolique, et les montages Kubernetes sont des liens symboliques
 - déployez délibérément tous les changements de genèse ou de topologie, et non par une actualisation automatique de la config-map
 
 Si un pod redémarre à répétition, comparez la configuration produite dans le pod au [`peer.template.toml`](/fr/reference/peer-config/index.md#template) attendu et vérifiez si le pair rejoue d’anciennes données Kura.

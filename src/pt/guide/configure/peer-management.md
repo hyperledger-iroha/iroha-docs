@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /guide/configure/peer-management.md
-translation_source_hash: 3d60b79c64b37fa9ea7ef5697e739de90ecce967c0950befdf6328597a5eff00
+translation_source_hash: 6ed26ead9ad8123010965123e2d074eb8c68b77e38697f08f5823af4c9db4618
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -72,22 +72,145 @@ Para validadores que usam chaves pós-quânticas ML-DSA-65, passe `--validator-a
 
 ## Adicionar um observador {#add-an-observer}
 
-Um observador não precisa de registro nem de voto:
+Você pode adicionar um observador a uma rede em funcionamento a qualquer momento. Ele não precisa de registro nem de aprovação dos validadores, e não é necessário reiniciar os outros nós. Os quatro arquivos de que ele precisa contêm somente valores públicos.
 
-1. Execute `kagami node init` no novo host.
-2. Copie os mesmos quatro arquivos de rede para o diretório do nó.
-3. Defina o papel no `config.toml` do nó:
+Nestes exemplos, `./network` é o diretório de saída de `kagami network create`, e `203.0.113.9` é o endereço do novo host. Anote primeiro o estado da rede, para poder compará-lo depois:
 
-   ```toml
-   [sumeragi]
-   role = "observer"
+```bash
+curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
+  jq '{blocks, peers}'
+```
+
+`peers` conta os nós que estão conectados a este validador, sem incluir o próprio validador. Em uma rede de quatro validadores, o valor é `3`.
+
+### Em bare metal {#on-bare-metal}
+
+1. Crie o diretório do nó no novo host e copie os arquivos de rede para ele:
+
+   ```bash
+   kagami node init --dir ./observer --public-address 203.0.113.9:1337
+   cp ./network/network.toml ./network/genesis.signed.nrt \
+     ./network/genesis.expected_hash ./network/nexus-amx-context.v1.bin \
+     ./observer/
    ```
 
-4. Inicie-o com `iroha3d --config node/config.toml`.
+2. Defina o papel:
+
+   ```bash
+   printf '\n[sumeragi]\nrole = "observer"\n' >> ./observer/config.toml
+   ```
+
+3. Verifique a configuração e inicie o nó:
+
+   ```bash
+   iroha3d --config ./observer/config.toml --check-config
+   iroha3d --config ./observer/config.toml
+   ```
+
+### Com uma imagem Docker {#with-a-docker-image}
+
+1. Crie o diretório como nas etapas acima, mas faça o Torii escutar em todas as interfaces do contêiner:
+
+   ```bash
+   kagami node init --dir ./observer --public-address 203.0.113.9:1337 \
+     --api-address 0.0.0.0:8080
+   ```
+
+   Depois, copie os arquivos de rede e defina o papel da mesma forma.
+
+2. Inicie um contêiner. A imagem deve ter a mesma versão do Iroha que a rede:
+
+   ```bash
+   export IMAGE='hyperledger/iroha@sha256:<DIGEST>'
+
+   docker run --detach --name iroha-observer \
+     --restart unless-stopped \
+     --user "$(id -u):$(id -g)" \
+     --volume "$PWD/observer:/var/lib/iroha/node" \
+     --publish 1337:1337 --publish 127.0.0.1:8080:8080 \
+     --entrypoint iroha3d \
+     "$IMAGE" --config /var/lib/iroha/node/config.toml
+   ```
+
+   `--user` executa o nó como o proprietário do diretório. O `iroha3d` recusa chaves privadas que pertencem a outro usuário. O observador mantém sua cadeia no diretório montado, portanto você pode substituir o contêiner sem perdê-la.
+
+3. Leia o log:
+
+   ```bash
+   docker logs --follow iroha-observer
+   ```
+
+### Verificar se ele se sincronizou {#check-that-it-has-caught-up}
+
+O observador baixa e executa a cadeia desde o gênesis. Compare a altura dele com a de um validador:
+
+```bash
+curl -fsS http://203.0.113.7:8080/status/blocks; echo
+curl -fsS http://127.0.0.1:8080/status/blocks; echo
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
+```
+
+Ele se sincronizou quando as duas alturas são iguais e `/readyz` responde `Ready`. Não envie tráfego de aplicações a ele antes disso. Em uma rede ociosa, envie uma transação e verifique se as duas alturas aumentam.
+
+Depois, compare a rede com o estado anterior:
+
+| | Antes | Com o observador | Depois de removê-lo |
+| --- | --- | --- | --- |
+| Validadores | 4 | 4 | 4 |
+| Observadores | 0 | 1 | 0 |
+| `peers` em um validador | 3 | 4 | 3 |
+| Votos necessários para um bloco | 3 | 3 | 3 |
+
+Um observador não aumenta nem reduz a tolerância a falhas da rede.
 
 Não adicione a prova de posse do observador a `trusted_peers_pop`. Essa lista indica somente validadores. Um nó confiável sem prova é tratado como observador.
 
 Para limitar quais nós podem se conectar a um nó, defina `network.allowlist_only = true` e liste as chaves públicas deles em `network.allow_keys`. `network.deny_keys` bloqueia nós individuais.
+
+### Remover o observador {#remove-the-observer}
+
+Pare de enviar tráfego a ele e depois pare o processo ou o contêiner:
+
+```bash
+docker stop iroha-observer
+docker rm iroha-observer
+```
+
+Nada muda na cadeia, porque o observador nunca foi registrado. Mantenha o diretório dele se quiser iniciá-lo novamente mais tarde. Caso contrário, exclua o diretório, porque ele contém chaves privadas.
+
+## Quantos nós você pode adicionar ou remover {#how-many-nodes-you-can-add-or-remove}
+
+| Nós | Adicionar | Remover ou parar |
+| --- | --- | --- |
+| Observadores | Qualquer número. Cada um baixa a cadeia inteira, portanto adicione-os um após o outro | Qualquer número, a qualquer momento |
+| Validadores em uma rede `permissioned` | Nenhum. O gênesis fixa o grupo | Pare no máximo `f` ao mesmo tempo. Se mais estiverem fora do ar, a rede para até que eles voltem |
+| Candidatos em uma rede `npos` | Qualquer número. Somente uma eleição dá a eles um voto | Não enquanto o candidato for um validador. Ele deve primeiro [sair](/pt/blockchain/staking.md) |
+
+Com `n = 3f + 1` validadores, um bloco precisa de `2f + 1` votos:
+
+| Validadores | Podem estar fora do ar (`f`) | Votos necessários |
+| --- | --- | --- |
+| 4 | 1 | 3 |
+| 7 | 2 | 5 |
+| 10 | 3 | 7 |
+| 31 | 10 | 21 |
+
+Para a manutenção, reinicie um validador por vez. Espere até que a altura dele seja igual à dos outros antes de parar o próximo.
+
+## O que as ferramentas de implantação podem e não podem fazer {#what-deployment-tools-can-and-cannot-do}
+
+O Kagami, o Docker Compose e o Kubernetes criam arquivos e iniciam processos. Eles não decidem quem vota:
+
+| Tarefa | Ferramenta de implantação | Na cadeia |
+| --- | --- | --- |
+| Criar as chaves, a configuração e o gênesis de uma nova rede | Sim | — |
+| Iniciar, parar ou mover um nó | Sim | — |
+| Adicionar um observador | Sim | — |
+| Registrar um candidato | — | `ledger peer register` |
+| Dar um voto a um candidato | — | Uma eleição `npos` |
+| Substituir um validador em uma rede `permissioned` | Criar uma nova rede | — |
+
+Se você executar um gerador novamente com um número maior de nós, obterá outra rede com outro gênesis. Isso não amplia a rede em funcionamento.
 
 ## Registrar nós {#registering-peers}
 
@@ -107,7 +230,7 @@ Tratamos das permissões e dos papéis com mais detalhes em um [capítulo separa
 
 ### 2. Configurar um nó {#_2-set-up-a-peer}
 
-Prepare o novo nó como descrito em [Adicionar um observador](#add-an-observer), mas deixe `role` com o valor padrão, `validator`. O nó acompanha a cadeia sem votar até que uma eleição o selecione.
+Prepare o novo nó como descrito em [Adicionar um observador](#add-an-observer), mas deixe `role` com o valor padrão, `validator`. O nó acompanha a cadeia sem votar até que uma eleição o selecione. Espere até que ele [tenha se sincronizado](#check-that-it-has-caught-up) antes de registrá-lo.
 
 ### 3. Enviar a instrução {#_3-submit-the-instruction}
 

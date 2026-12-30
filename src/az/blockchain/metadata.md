@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/metadata.md
-translation_source_hash: b2097e4267384d969b1893f085a368535406e3a27318378cb58dafcfb5a77471
+translation_source_hash: d057596f709115dc1d37416dc0bb30e918c452fe749d6c6598ec9e2c73265d22
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -163,6 +163,47 @@ fn move_demo_metadata(
     Ok(())
 }
 ```
+
+## Sahə hansı obyektə aiddir {#which-object-owns-a-field}
+
+Metaməlumat sahəsi bir obyektə aiddir. Sahəni kimin dəyişə, kimin oxuya biləcəyini və sonradan onunla nə baş verəcəyini həmin obyekt müəyyən edir:
+
+| Sahəni hara qoymalı | Nəyi təsvir edir | Onu kim dəyişə bilər |
+| --- | --- | --- |
+| Hesab | Bir müştərini və ya bir sistemi | Hesabın özü və ya bu hesab üçün `CanModifyAccountMetadata` icazəsi olan hesab |
+| Aktiv tərifi | Bütövlükdə valyutanı və ya tokeni, ona malik olan bütün hesablar üçün | Tərifin sahibi və ya `CanModifyAssetDefinitionMetadata` icazəsi olan hesab |
+| Aktiv balansı | Bir hesabdakı bir aktivin balansını | Balansın olduğu hesab, tərifin sahibi, yaxud `CanModifyAssetMetadata` və ya `CanModifyAssetMetadataWithDefinition` icazəsi olan hesab |
+| Domen | Təşkilatı və ya ad məkanını | Domenin sahibi və ya `CanModifyDomainMetadata` icazəsi olan hesab |
+| NFT | Bir unikal əşyanı. Əşyanın yeni sahibi olduqda sahələr onunla birlikdə keçir | NFT domeninin sahibi və ya `CanModifyNftMetadata` icazəsi olan hesab. Təkcə NFT sahibi olmaq onu dəyişmək üçün kifayət deyil |
+| Tranzaksiya | Bir sorğunu. Sonradan onu heç kim dəyişə bilməz | İmzalayan, imzadan əvvəl |
+
+Məsələn, müştərinin loyallıq səviyyəsinin yeri müştərinin hesabıdır. Saatın zəmanətinin yeri isə saatın NFT obyektidir, çünki o, növbəti sahibə lazım olacaq.
+
+Açar-dəyər məlumatlarını saxlayan aktiv tipi yoxdur. Bir neçə hesabın paylaşdığı “anbar” axtarırsınızsa, domenin və ya NFT obyektinin metaməlumatından, yaxud [müqavilənin](/az/blockchain/smart-contracts.md) vəziyyətindən istifadə edin. [Metaməlumat və reyestrdə saxlama seçimləri](/az/guide/configure/metadata-and-store-assets.md) səhifəsinə baxın.
+
+## Metaməlumatın müqavilədən dəyişdirilməsi {#change-metadata-from-a-contract}
+
+Müqavilə metaməlumatı `ledger::account::set_metadata` və `ledger::nft::set_metadata` ilə dəyişir. Bu müqavilə müştərilərin loyallıq səviyyəsini saxlayır:
+
+<<< @/public/examples/contracts/labels.ko{kotodama}
+
+İki icazə lazımdır. Onlardan hər hansı biri olmadıqda çağırış uğursuz olur və heç nə dəyişmir:
+
+- **Çağıran üçün.** Müqavilənin sahibi səviyyəni dəyişə bilməli olan hər hesaba `Editor` icazəsini verir. Bu icazə sahibin öz hesabına da lazımdır.
+- **Müqavilə üçün.** Müqavilə çağıranın adından yox, öz hesabı ilə hərəkət edir. Buna görə hər müştəri öz hesabı üçün `CanModifyAccountMetadata` icazəsini müqavilənin hesabına verir.
+
+Bir dəyişiklik ilə çoxlu dəyişiklik arasında seçim edin:
+
+| | `set_level` | `set_level_for_all` |
+| --- | --- | --- |
+| Bir çağırışdakı hesablar | 1 | Ən çoxu 16 |
+| Bir hesabda uğursuzluq olarsa | Digər çağırışlara təsir etmir | Heç bir hesab dəyişmir |
+| Tranzaksiyalar və komissiyalar | Hər hesab üçün bir | Bütün siyahı üçün bir, daha çox gas ilə |
+| Nə üçün istifadə etməli | Bir-birindən asılı olmayan dəyişikliklər | Bir-birinə bağlı dəyişikliklər |
+
+Kotodama siyahısının sabit maksimum uzunluğu var və bu uzunluq ən çoxu 64 ola bilər. Daha çox hesab üçün bir neçə çağırış göndərin və hansılarının yerinə yetirildiyini qeyd edin.
+
+`json { level: level }` tam ədədi onluq sətir kimi saxlayır, məsələn, `{"level":"2"}`. `get_int` yalnız bu formanı oxuyur. Müştəri proqramı JSON ədədi olaraq `2` yazarsa, müqavilə dekodlaşdırma xətası ilə dayanır. Bütün müştəri proqramlarında tam ədədləri sətir kimi yazın.
 
 ## CLI üçün JSON girişi {#json-input-for-the-cli}
 

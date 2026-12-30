@@ -1,9 +1,9 @@
 ---
 translation_locale: ba
 translation_source: /blockchain/permissions.md
-translation_source_hash: 43386aeee4bbdb70356113f046630182e10d7bc32357916a3df172396d101f4d
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra+reviewed-supplemental-naming-link
+translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra+reviewed-supplemental-naming-link+claude-opus-5-6
 ---
 
 # Рөхсәттәр {#permissions}
@@ -140,6 +140,8 @@ client.submit(
 Башҡарыусы йә ғәмәлгә рөхсәт бирә, йә сәбәбен күрһәтеп кире ҡаға. Транзакциялағы бер генә инструкция кире ҡағылһа ла, бөтә транзакция кире ҡағыла һәм ундағы үҙгәрештәрҙең береһе лә индерелмәй.
 
 Ғәҙәттәге башҡарыусы үҙенә таныш инструкцияларҙы ғына ҡабул итә. [Инструкциялар белешмәһендә](/ba/reference/instructions.md#availability) ниндәй инструкцияларға башҡа башҡарыусы кәрәклеге күрһәтелә.
+
+[Башҡарыусы һәм рөхсәттәр сәйәсәте](/ba/blockchain/executor.md) бүлегендә ҡасан рөхсәт биреү етә, ҡасан яңы башҡарыусы кәрәк һәм үҙгәреште нисек тикшерергә икәне аңлатыла.
 
 ## Мөмкин булған уҡыу һорауҙары {#supported-queries}
 

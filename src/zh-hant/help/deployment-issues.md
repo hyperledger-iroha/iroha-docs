@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /help/deployment-issues.md
-translation_source_hash: 83f206e2ae8cddcfeffb88aa22f8caf9f7b65ccc6703c9e6a471b9996ccf0fbf
+translation_source_hash: a4511dd5ce8124f14ee12b4f83739c7ae47271c25437b44de5a9732798163e8f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+codex
 ---
@@ -111,11 +111,11 @@ docker compose -f ./docker-compose.yml up
 
 ## Kubernetes {#kubernetes}
 
-對於 Kubernetes，請將每個驗證節點視為具狀態的基礎設施：
+[在 Kubernetes 上執行 Iroha](/zh-hant/guide/advanced/kubernetes.md) 提供完整的資訊清單與操作步驟。請將每個驗證節點視為具狀態的基礎設施：
 
 - 為每個對等節點提供穩定的身分金鑰與穩定的持久磁碟區。切勿以同一把驗證節點金鑰執行兩個 pod
 - 公開其他對等節點可以從叢集內部解析的 P2P 位址
-- 將設定檔與創世區塊檔案掛載為該次推出的不可變設定
+- 將設定檔、創世區塊檔案與金鑰檔案複製到磁碟區。如果節點檔案或私鑰是符號連結，`iroha3d` 會拒絕使用，而 Kubernetes 掛載的檔案正是符號連結
 - 審慎推出所有創世區塊或拓撲變更，而不要透過自動的 config-map 重新整理進行
 
 如果 pod 反覆重新啟動，請將該 pod 中產生的設定與預期的 [`peer.template.toml`](/zh-hant/reference/peer-config/index.md#template) 比較，並檢查對等節點是否正在重放舊的 Kura 資料。

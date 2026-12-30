@@ -1,9 +1,9 @@
 ---
 translation_locale: my
 translation_source: /blockchain/instructions.md
-translation_source_hash: 6253ae73576c5407b17489a45e726988133f585ed2bb1dfa12b9c1c7c999747f
+translation_source_hash: 44b94b9bc18250406873ff94c86d5f69036c0dc08efa65bf3137a5b0b8c2cde5
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+gpt-6.3-astra
+translation_engine: nllb-200-ct2+gpt-6.3-astra+claude-opus-5-6
 ---
 
 # Iroha အထူးညွှန်ကြားချက်များ {#iroha-special-instructions}
@@ -435,7 +435,7 @@ Iroha က ရန်းတိုင်မ်နှင့် ညွှန်ကြ
 
 - `Log`: လုပ်ဆောင်နေစဉ် လုပ်ဆောင်မှုမှတ်တမ်း တစ်ကြောင်း ထုတ်ပေးသည်
 - `CustomInstruction` ဖြင့် ညွှန်ကြားချက် လုပ်ဆောင်ပေးသည့် ပရိုဂရမ်အလိုက် သီးသန့်သတ်မှတ်ထားသော JSON ဒေတာကို ပေးပို့သည်။ မူလသတ်မှတ်ထားသော ညွှန်ကြားချက် လုပ်ဆောင်ပေးသည့် ပရိုဂရမ်က ၎င်း၏ ကိုယ်ပိုင် လက်မှတ်များစွာသုံးစနစ်အတွက် ပေးပို့သည့်ဒေတာကိုသာ လက်ခံသည်။
-- `Upgrade` ဖြင့် IVM ဘိုက်ကုဒ်အဖြစ် ကွန်ပိုင်လုပ်ထားသော [ညွှန်ကြားချက် လုပ်ဆောင်ပေးသည့် ပရိုဂရမ်](/my/blockchain/permissions.md#runtime-validators) ကို ထည့်သွင်းသည်။ အကောင့်တွင် `CanUpgradeExecutor` လိုသည်။
+- `Upgrade` ဖြင့် IVM ဘိုက်ကုဒ်အဖြစ် ကွန်ပိုင်လုပ်ထားသော [ညွှန်ကြားချက် လုပ်ဆောင်ပေးသည့် ပရိုဂရမ်](/my/blockchain/executor.md#replace-the-executor) ကို ထည့်သွင်းသည်။ အကောင့်တွင် `CanUpgradeExecutor` လိုသည်။
 
 ping အကူလုပ်ဆောင်ချက်ဖြင့် `Log` ညွှန်ကြားချက်တစ်ခု တင်သွင်းပါ:
 

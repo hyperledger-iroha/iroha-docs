@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /help/deployment-issues.md
-translation_source_hash: 83f206e2ae8cddcfeffb88aa22f8caf9f7b65ccc6703c9e6a471b9996ccf0fbf
+translation_source_hash: a4511dd5ce8124f14ee12b4f83739c7ae47271c25437b44de5a9732798163e8f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+codex+reviewed-source-amendment
 ---
@@ -111,11 +111,11 @@ Compose のデプロイ環境が起動した後に停滞する場合は、デー
 
 ## Kubernetes {#kubernetes}
 
-Kubernetes では、各バリデーターをステートフルなインフラストラクチャとして扱ってください：
+[Kubernetes で Iroha を実行する](/ja/guide/advanced/kubernetes.md)に、完全なマニフェストと手順があります。各バリデーターはステートフルなインフラストラクチャとして扱ってください：
 
 - 各ピアに、変わらないアイデンティティ鍵と安定した永続ボリュームを割り当てる。同じバリデーター鍵で 2 つのポッドを実行してはならない
 - 他のピアがクラスター内から解決できる P2P アドレスを公開する
-- 設定ファイルとジェネシスファイルを、ロールアウトごとに不変の設定としてマウントする
+- 設定、ジェネシス、鍵の各ファイルをボリュームにコピーしてください。`iroha3d` は、シンボリックリンクになっているノードファイルや秘密鍵を拒否しますが、Kubernetes のマウントはシンボリックリンクです
 - ジェネシスやトポロジーの変更は、設定マップの自動更新に任せず、すべて意図的に展開する
 
 ポッドが繰り返し再起動する場合は、ポッド内で実際に適用されている設定を、想定される [`peer.template.toml`](/ja/reference/peer-config/index.md#template) と比較し、ピアが古い Kura のデータをリプレイしていないかどうかを確認してください。

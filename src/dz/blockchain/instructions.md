@@ -1,9 +1,9 @@
 ---
 translation_locale: dz
 translation_source: /blockchain/instructions.md
-translation_source_hash: 6253ae73576c5407b17489a45e726988133f585ed2bb1dfa12b9c1c7c999747f
+translation_source_hash: 44b94b9bc18250406873ff94c86d5f69036c0dc08efa65bf3137a5b0b8c2cde5
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra+human-reviewed
+translation_engine: gpt-6.3-astra+human-reviewed+claude-opus-5-6
 ---
 
 # Iroha གི་དམིགས་བསལ་བཀོད་རྒྱ་ཚུ {#iroha-special-instructions}
@@ -435,7 +435,7 @@ Iroha གིས་གཡོག་བཀོལ་མ་ལག་དང་ལག�
 
 - `Log`: ལག་བསྟར་འབད་བའི་སྐབས་དྲན་ཐོ་ཅིག་བཏོན་ནི
 - `CustomInstruction` གིས་ལག་བསྟར་འབད་མི་བྱེ་བྲག་གི་ JSON ནང་དོན་གནད་སྡུད་འབགཔ་ཨིན། སྔོན་སྒྲིག་ལག་བསྟར་འབད་མི་གིས་རང་གི་མིང་རྟགས་སྣ་མང་ནང་དོན་གནད་སྡུད་རྐྱངམ་ཅིག་ངོས་ལེན་འབདཝ་ཨིན།
-- `Upgrade` གིས་ IVM བཱའིཊི་ཀོཌི་ལུ་ཕྱོགས་སྒྲིག་འབད་མི་ [ལག་བསྟར་འབད་མི](/dz/blockchain/permissions.md#runtime-validators) ཅིག་གཞི་བཙུགས་འབདཝ་ཨིན། རྩིས་ཐོ་ལུ་ `CanUpgradeExecutor` དགོ།
+- `Upgrade` གིས་ IVM བཱའིཊི་ཀོཌི་ལུ་ཕྱོགས་སྒྲིག་འབད་མི་ [ལག་བསྟར་འབད་མི](/dz/blockchain/executor.md#replace-the-executor) ཅིག་གཞི་བཙུགས་འབདཝ་ཨིན། རྩིས་ཐོ་ལུ་ `CanUpgradeExecutor` དགོ།
 
 ping གི་གྲོགས་རམ་ལས་འགན་ལག་ལེན་འཐབ་སྟེ་ `Log` བཀོད་རྒྱ་ཅིག་ཕུལ:
 

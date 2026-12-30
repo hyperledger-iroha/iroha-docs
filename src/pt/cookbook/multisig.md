@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /cookbook/multisig.md
-translation_source_hash: 9774e7f141e4f1fe5a7e93aee6d13d9cf3d1846ebc2e4640edcfdbf7121eec3f
+translation_source_hash: 927d52724f2d7e06212da3d3808abc3309ab1a9e7732be186d1933cf708290c9
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -184,6 +184,128 @@ signer_c_client.submit::<InstructionBox>(
 ```
 
 `nonce_bytes` é um `[u8; 32]` aleatório diferente de zero. O registro rejeita um ID de conta que não corresponda à política.
+
+### 6. Fazer o mesmo em JavaScript {#_6-do-the-same-from-javascript}
+
+Este exemplo usa a conexão do [tutorial de JavaScript](/pt/guide/tutorials/javascript.md#connect). `keysA`, `keysB` e `keysC` são os pares de chaves dos três membros, e `registrarKeys` pertence a uma conta com fundos. Em uma aplicação real, cada membro assina no próprio dispositivo:
+
+```js
+import { randomBytes } from "node:crypto";
+import {
+  AccountAddress,
+  MultisigSpecBuilder,
+  buildProposeMultisigInstruction,
+  buildRegisterMultisigInstruction,
+  buildSetAccountKeyValueInstruction,
+  publicKeyMultihash,
+  quoteAndSignTransaction,
+} from "@iroha/iroha-js";
+
+const accountOf = (keys) =>
+  AccountAddress.fromAccount(keys).toI105(chainDiscriminant);
+const memberKey = (keys) =>
+  publicKeyMultihash(keys.publicKey, { algorithm: keys.algorithm });
+
+async function submit(keys, instruction) {
+  const authority = accountOf(keys);
+  const signed = await quoteAndSignTransaction(
+    torii,
+    {
+      networkId,
+      authority,
+      instructions: [instruction],
+      feePayment: { payer: "authority", chargeLimits: [] },
+      privateKey: keys.privateKey,
+      privateKeyAlgorithm: keys.algorithm,
+    },
+    { canonicalAuth: { accountId: authority, privateKey: keys.privateKey } },
+  );
+  return torii.submitTransactionAndWait(signed.signedTransaction);
+}
+
+// 1. Register the policy: C and one other member must agree.
+const spec = new MultisigSpecBuilder()
+  .setThreshold(3)
+  .setTransactionTtlMs(3_600_000)
+  .addMember(memberKey(keysA), 1)
+  .addMember(memberKey(keysB), 1)
+  .addMember(memberKey(keysC), 2)
+  .build();
+const multisigAccountId = spec.accountAddress().toI105(chainDiscriminant);
+await submit(
+  registrarKeys,
+  buildRegisterMultisigInstruction({ accountId: multisigAccountId, spec }),
+);
+
+// 2. A proposes. Store the nonce first, so that a retry uses the same one.
+const proposalNonce = randomBytes(32).toString("hex");
+await submit(
+  keysA,
+  buildProposeMultisigInstruction({
+    accountId: multisigAccountId,
+    spec,
+    proposalNonce,
+    instructions: [
+      buildSetAccountKeyValueInstruction({
+        accountId: multisigAccountId,
+        key: "cookbook_quorum",
+        value: "approved",
+      }),
+    ],
+  }),
+);
+
+// 3. C reads the proposal, checks its instructions, and approves it.
+const { proposals } = await torii.queryMultisigProposals(
+  { multisigAccountId },
+  { canonicalAuth: { accountId: accountOf(keysC), privateKey: keysC.privateKey } },
+);
+const [proposal] = proposals;
+console.log(JSON.stringify(proposal, null, 2));
+
+await submit(keysC, {
+  Custom: {
+    payload: {
+      Approve: {
+        account: multisigAccountId,
+        proposal_id: proposal.proposal_id,
+        instructions_hash: proposal.instructions_hash,
+      },
+    },
+  },
+});
+```
+
+O SDK ainda não tem uma função para montar uma aprovação, portanto o exemplo escreve essa instrução diretamente.
+
+### 7. Calcular o endereço em Python {#_7-calculate-the-address-in-python}
+
+O SDK para Python calcula o endereço de uma conta multisig a partir da política dela. Use-o para verificar um endereço antes de enviar dinheiro a ele. O SDK não pode registrar uma política, propor nem aprovar. Para essas etapas, chame a partir do seu programa os comandos da CLI mostrados acima.
+
+```bash
+export KEY_A KEY_B KEY_C
+```
+
+```python
+import os
+
+from iroha_python import AccountAddress, CurveId, MultisigMember
+
+
+def member(variable: str, weight: int) -> MultisigMember:
+    # `client-configs` creates Ed25519 keys. The first 3 bytes are the type and the length.
+    public_key = bytes.fromhex(os.environ[variable])[3:]
+    return MultisigMember(CurveId.ED25519, public_key, weight)
+
+
+address = AccountAddress.from_multisig_policy(
+    threshold=3,
+    members=[member("KEY_A", 1), member("KEY_B", 1), member("KEY_C", 2)],
+)
+print(address.to_i105(753))
+```
+
+O resultado deve ser igual a `$MULTISIG_ACCOUNT`. Portanto, todos os membros devem conhecer as chaves, os pesos e o quórum. Um único valor diferente resulta em uma conta diferente.
 
 ## Verificar {#verify}
 

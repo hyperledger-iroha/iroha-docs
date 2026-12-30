@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/metadata.md
-translation_source_hash: b2097e4267384d969b1893f085a368535406e3a27318378cb58dafcfb5a77471
+translation_source_hash: d057596f709115dc1d37416dc0bb30e918c452fe749d6c6598ec9e2c73265d22
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -163,6 +163,47 @@ fn move_demo_metadata(
     Ok(())
 }
 ```
+
+## 字段属于哪个对象 {#which-object-owns-a-field}
+
+一个元数据字段属于一个对象。该对象决定谁可以更改该字段、谁可以读取它，以及它之后会怎样：
+
+| 字段放在哪里 | 字段描述什么 | 谁可以更改它 |
+| --- | --- | --- |
+| 账户 | 一个客户或一个系统 | 该账户，或针对该账户的 `CanModifyAccountMetadata` 的持有者 |
+| 资产定义 | 整个货币或代币，适用于每个持有者 | 该定义的所有者，或 `CanModifyAssetDefinitionMetadata` 的持有者 |
+| 资产余额 | 一个账户中一种资产的余额 | 持有该余额的账户、该定义的所有者，或者 `CanModifyAssetMetadata` 或 `CanModifyAssetMetadataWithDefinition` 的持有者 |
+| 域 | 一个组织或一个命名空间 | 该域的所有者，或 `CanModifyDomainMetadata` 的持有者 |
+| NFT | 一件独一无二的物品。物品更换所有者时，字段随之转移 | 该 NFT 所在域的所有者，或 `CanModifyNftMetadata` 的持有者。仅凭 NFT 所有者的身份无法更改它 |
+| 交易 | 一个请求。之后任何人都无法更改它 | 签名者，且只能在签名之前 |
+
+例如，客户的忠诚度等级应放在客户的账户上。手表的保修信息应放在该手表的 NFT 上，因为下一位所有者需要它。
+
+没有用于存储键值数据的资产类型。如果你需要一个由多个账户共享的“存储区”，使用域或 NFT 的元数据，或者使用[合约](/zh-hans/blockchain/smart-contracts.md)的状态。参见[元数据与账本存储方案选择](/zh-hans/guide/configure/metadata-and-store-assets.md)。
+
+## 通过合约更改元数据 {#change-metadata-from-a-contract}
+
+合约使用 `ledger::account::set_metadata` 和 `ledger::nft::set_metadata` 更改元数据。以下合约存储客户的忠诚度等级：
+
+<<< @/public/examples/contracts/labels.ko{kotodama}
+
+需要两项权限。缺少其中任何一项，调用都会失败，并且不会发生任何更改：
+
+- **调用方。** 合约的所有者将 `Editor` 授予每个可以更改等级的账户。所有者自己的账户也需要这项授权。
+- **合约。** 合约以自己的账户而不是调用方的身份执行操作。因此，每个客户都要将针对自己账户的 `CanModifyAccountMetadata` 授予合约的账户。
+
+在单项更改和多项更改之间选择：
+
+| | `set_level` | `set_level_for_all` |
+| --- | --- | --- |
+| 一次调用中的账户数 | 1 | 最多 16 |
+| 如果一个账户失败 | 其他调用不受影响 | 所有账户都不会更改 |
+| 交易和费用 | 每个账户一笔 | 整个列表一笔，但消耗更多 gas |
+| 适用于 | 相互独立的更改 | 必须一起进行的更改 |
+
+Kotodama 列表有固定的最大长度，最大可设为 64。如果账户更多，发送多次调用，并记录哪些调用已经完成。
+
+`json { level: level }` 将整数存储为十进制字符串，例如 `{"level":"2"}`。`get_int` 只能读取这种形式。如果客户端写入 JSON 数字 `2`，合约会因解码错误而停止。在每个客户端中，都要将整数写为字符串。
 
 ## CLI 的 JSON 输入 {#json-input-for-the-cli}
 

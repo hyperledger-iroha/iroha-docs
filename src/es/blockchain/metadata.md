@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /blockchain/metadata.md
-translation_source_hash: b2097e4267384d969b1893f085a368535406e3a27318378cb58dafcfb5a77471
+translation_source_hash: d057596f709115dc1d37416dc0bb30e918c452fe749d6c6598ec9e2c73265d22
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -163,6 +163,47 @@ fn move_demo_metadata(
     Ok(())
 }
 ```
+
+## A qué objeto pertenece un campo {#which-object-owns-a-field}
+
+Un campo de metadatos pertenece a un solo objeto. El objeto determina quién puede cambiar el campo, quién puede leerlo y qué ocurre con él más adelante:
+
+| Pon el campo en | Cuando describe | Quién puede cambiarlo |
+| --- | --- | --- |
+| Una cuenta | Un cliente o un sistema | La cuenta, o un titular de `CanModifyAccountMetadata` para ella |
+| Una definición de activo | Una moneda o un token en su conjunto, para todos los titulares | El propietario de la definición, o un titular de `CanModifyAssetDefinitionMetadata` |
+| Un saldo de activo | El saldo de un activo en una cuenta | La cuenta que tiene el saldo, el propietario de la definición, o un titular de `CanModifyAssetMetadata` o `CanModifyAssetMetadataWithDefinition` |
+| Un dominio | Una organización o un espacio de nombres | El propietario del dominio, o un titular de `CanModifyDomainMetadata` |
+| Un NFT | Un elemento único. Los campos acompañan al elemento cuando pasa a un nuevo propietario | El propietario del dominio del NFT, o un titular de `CanModifyNftMetadata`. El propietario del NFT por sí solo no puede cambiarlo |
+| Una transacción | Una solicitud. Nadie puede cambiarla después | El firmante, antes de la firma |
+
+Por ejemplo, el nivel de fidelidad de un cliente debe estar en la cuenta del cliente. La garantía de un reloj debe estar en el NFT del reloj, porque el siguiente propietario la necesita.
+
+No hay ningún tipo de activo que almacene datos de clave y valor. Si buscas un «almacén» que compartan varias cuentas, usa los metadatos de un dominio o de un NFT, o el estado de un [contrato](/es/blockchain/smart-contracts.md). Consulta [Opciones de almacenamiento: metadatos y libro mayor](/es/guide/configure/metadata-and-store-assets.md).
+
+## Cambiar los metadatos desde un contrato {#change-metadata-from-a-contract}
+
+Un contrato cambia los metadatos con `ledger::account::set_metadata` y `ledger::nft::set_metadata`. Este contrato almacena el nivel de fidelidad de los clientes:
+
+<<< @/public/examples/contracts/labels.ko{kotodama}
+
+Se necesitan dos permisos. Si falta cualquiera de los dos, la llamada falla y no cambia nada:
+
+- **Para la cuenta que llama.** El propietario del contrato concede `Editor` a cada cuenta que puede cambiar un nivel. La cuenta del propio propietario también necesita esta concesión.
+- **Para el contrato.** Un contrato actúa como su propia cuenta, no como la cuenta que llama. Por eso, cada cliente concede a la cuenta del contrato el permiso `CanModifyAccountMetadata` para la cuenta del propio cliente.
+
+Elige entre un solo cambio y varios:
+
+| | `set_level` | `set_level_for_all` |
+| --- | --- | --- |
+| Cuentas en una llamada | 1 | Hasta 16 |
+| Si falla una cuenta | Las demás llamadas no se ven afectadas | No cambia ninguna cuenta |
+| Transacciones y comisiones | Una por cada cuenta | Una para toda la lista, con más gas |
+| Úsalo para | Cambios independientes | Cambios que deben ir juntos |
+
+Una lista de Kotodama tiene una longitud máxima fija, y 64 es la mayor posible. Para más cuentas, envía varias llamadas y anota cuáles se han completado.
+
+`json { level: level }` almacena un entero como una cadena de texto decimal, por ejemplo `{"level":"2"}`. `get_int` solo lee esta forma. Si una aplicación cliente escribe el número JSON `2`, el contrato se detiene con un error de decodificación. Escribe los enteros como cadenas de texto en todas las aplicaciones cliente.
 
 ## Entrada JSON para la CLI {#json-input-for-the-cli}
 

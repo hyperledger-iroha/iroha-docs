@@ -1,9 +1,9 @@
 ---
 translation_locale: dz
 translation_source: /blockchain/permissions.md
-translation_source_hash: 43386aeee4bbdb70356113f046630182e10d7bc32357916a3df172396d101f4d
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
-translation_engine: reviewed-delta+gpt-6.3-astra+human-reviewed+reviewed-supplemental-naming-link
+translation_engine: reviewed-delta+gpt-6.3-astra+human-reviewed+reviewed-supplemental-naming-link+claude-opus-5-6
 ---
 
 # གནང་བ་ཚུ {#permissions}
@@ -140,6 +140,8 @@ client.submit(
 ལག་བསྟར་འབད་མི་གིས་བཀོལ་སྤྱོད་ལུ་གནང་བ་བྱིནམ་ཨིན་ ཡང་ན་ རྒྱུ་མཚན་བཀོད་དེ་ངོས་ལེན་མི་འབད། ཚོང་འབྲེལ་ནང་བཀོད་རྒྱ་གཅིག་ལུ་གནང་བ་མ་བྱིན་པ་ཅིན་ ཚོང་འབྲེལ་ཧྲིལ་བུ་ངོས་ལེན་མ་འབད་བར་བསྒྱུར་བཅོས་གཅིག་ཡང་མི་འཇུག།
 
 སྔོན་སྒྲིག་ལག་བསྟར་འབད་མི་གིས་རང་གིས་ངོ་ཤེས་མི་བཀོད་རྒྱ་རྐྱངམ་ཅིག་ངོས་ལེན་འབདཝ་ཨིན། བཀོད་རྒྱ་ག་ཅི་ལུ་ལག་བསྟར་འབད་མི་སོ་སོ་དགོཔ་ཨིན་ན་ [བཀོད་རྒྱའི་གཞི་བསྟུན](/dz/reference/instructions.md#availability) ནང་སྟོན་ཡོད།
+
+གནང་བ་སྤྲོད་ནི་རྐྱངམ་ཅིག་གིས་ནམ་ལངམ་ཨིན་ན་དང་ ལག་བསྟར་འབད་མི་གསརཔ་ནམ་དགོཔ་ཨིན་ན་ བསྒྱུར་བཅོས་དེ་ག་དེ་སྦེ་བསྐྱར་ཞིབ་འབད་ནི་ཨིན་ན་ [ལག་བསྟར་འབད་མི་དང་གནང་བའི་སྲིད་བྱུས](/dz/blockchain/executor.md) ནང་འགྲེལ་བཤད་བརྐྱབ་སྟེ་ཡོད།
 
 ## ལག་ལེན་འཐབ་བཏུབ་པའི་འདྲི་དཔྱད་ཚུ {#supported-queries}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /cookbook/multisig.md
-translation_source_hash: 9774e7f141e4f1fe5a7e93aee6d13d9cf3d1846ebc2e4640edcfdbf7121eec3f
+translation_source_hash: 927d52724f2d7e06212da3d3808abc3309ab1a9e7732be186d1933cf708290c9
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -184,6 +184,128 @@ signer_c_client.submit::<InstructionBox>(
 ```
 
 `nonce_bytes` 是一个非零的随机 `[u8; 32]`。如果账户 ID 与策略不匹配，注册会被拒绝。
+
+### 6. 在 JavaScript 中执行相同操作 {#_6-do-the-same-from-javascript}
+
+此示例使用 [JavaScript 教程](/zh-hans/guide/tutorials/javascript.md#connect)中的连接。`keysA`、`keysB` 和 `keysC` 是三名成员的密钥对，`registrarKeys` 属于一个已注资的账户。在实际应用中，每个成员都在自己的设备上签名：
+
+```js
+import { randomBytes } from "node:crypto";
+import {
+  AccountAddress,
+  MultisigSpecBuilder,
+  buildProposeMultisigInstruction,
+  buildRegisterMultisigInstruction,
+  buildSetAccountKeyValueInstruction,
+  publicKeyMultihash,
+  quoteAndSignTransaction,
+} from "@iroha/iroha-js";
+
+const accountOf = (keys) =>
+  AccountAddress.fromAccount(keys).toI105(chainDiscriminant);
+const memberKey = (keys) =>
+  publicKeyMultihash(keys.publicKey, { algorithm: keys.algorithm });
+
+async function submit(keys, instruction) {
+  const authority = accountOf(keys);
+  const signed = await quoteAndSignTransaction(
+    torii,
+    {
+      networkId,
+      authority,
+      instructions: [instruction],
+      feePayment: { payer: "authority", chargeLimits: [] },
+      privateKey: keys.privateKey,
+      privateKeyAlgorithm: keys.algorithm,
+    },
+    { canonicalAuth: { accountId: authority, privateKey: keys.privateKey } },
+  );
+  return torii.submitTransactionAndWait(signed.signedTransaction);
+}
+
+// 1. Register the policy: C and one other member must agree.
+const spec = new MultisigSpecBuilder()
+  .setThreshold(3)
+  .setTransactionTtlMs(3_600_000)
+  .addMember(memberKey(keysA), 1)
+  .addMember(memberKey(keysB), 1)
+  .addMember(memberKey(keysC), 2)
+  .build();
+const multisigAccountId = spec.accountAddress().toI105(chainDiscriminant);
+await submit(
+  registrarKeys,
+  buildRegisterMultisigInstruction({ accountId: multisigAccountId, spec }),
+);
+
+// 2. A proposes. Store the nonce first, so that a retry uses the same one.
+const proposalNonce = randomBytes(32).toString("hex");
+await submit(
+  keysA,
+  buildProposeMultisigInstruction({
+    accountId: multisigAccountId,
+    spec,
+    proposalNonce,
+    instructions: [
+      buildSetAccountKeyValueInstruction({
+        accountId: multisigAccountId,
+        key: "cookbook_quorum",
+        value: "approved",
+      }),
+    ],
+  }),
+);
+
+// 3. C reads the proposal, checks its instructions, and approves it.
+const { proposals } = await torii.queryMultisigProposals(
+  { multisigAccountId },
+  { canonicalAuth: { accountId: accountOf(keysC), privateKey: keysC.privateKey } },
+);
+const [proposal] = proposals;
+console.log(JSON.stringify(proposal, null, 2));
+
+await submit(keysC, {
+  Custom: {
+    payload: {
+      Approve: {
+        account: multisigAccountId,
+        proposal_id: proposal.proposal_id,
+        instructions_hash: proposal.instructions_hash,
+      },
+    },
+  },
+});
+```
+
+SDK 目前还没有用于批准操作的构建器，因此该示例直接写出这条指令。
+
+### 7. 在 Python 中计算地址 {#_7-calculate-the-address-in-python}
+
+Python SDK 根据多签账户的策略计算其地址。在向某个地址转入资金之前，用它检查该地址。该 SDK 不能注册策略、提议或批准。对于这些步骤，从你的程序中调用上述 CLI 命令。
+
+```bash
+export KEY_A KEY_B KEY_C
+```
+
+```python
+import os
+
+from iroha_python import AccountAddress, CurveId, MultisigMember
+
+
+def member(variable: str, weight: int) -> MultisigMember:
+    # `client-configs` creates Ed25519 keys. The first 3 bytes are the type and the length.
+    public_key = bytes.fromhex(os.environ[variable])[3:]
+    return MultisigMember(CurveId.ED25519, public_key, weight)
+
+
+address = AccountAddress.from_multisig_policy(
+    threshold=3,
+    members=[member("KEY_A", 1), member("KEY_B", 1), member("KEY_C", 2)],
+)
+print(address.to_i105(753))
+```
+
+结果必须与 `$MULTISIG_ACCOUNT` 相同。因此，每个成员都必须知道密钥、权重和法定人数。只要有一个值不同，就会得到不同的账户。
 
 ## 验证 {#verify}
 

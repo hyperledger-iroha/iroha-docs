@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /blockchain/permissions.md
-translation_source_hash: 43386aeee4bbdb70356113f046630182e10d7bc32357916a3df172396d101f4d
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+reviewed-supplemental-naming-link
 ---
@@ -140,6 +140,8 @@ client.submit(
 Կատարիչը կա՛մ թույլատրում է գործողությունը, կա՛մ մերժում այն՝ նշելով պատճառը։ Եթե գործարքի մեկ հրահանգը մերժվում է, մերժվում է ամբողջ գործարքը, և դրա ոչ մի փոփոխություն չի կիրառվում։
 
 Լռելյայն կատարիչն ընդունում է միայն իրեն հայտնի հրահանգները։ [Հրահանգների տեղեկատուն](/hy/reference/instructions.md#availability) ցույց է տալիս, թե որ հրահանգներին է անհրաժեշտ այլ կատարիչ։
+
+[Կատարիչ և թույլտվությունների քաղաքականություն](/hy/blockchain/executor.md) էջը բացատրում է, թե երբ է բավական թույլտվություն տրամադրելը, երբ է ձեզ անհրաժեշտ նոր կատարիչ և ինչպես ուսումնասիրել փոփոխությունը։
 
 ## Աջակցվող հարցումներ {#supported-queries}
 

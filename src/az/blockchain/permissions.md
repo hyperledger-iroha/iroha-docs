@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/permissions.md
-translation_source_hash: 43386aeee4bbdb70356113f046630182e10d7bc32357916a3df172396d101f4d
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-supplemental-naming-link
 ---
@@ -140,6 +140,8 @@ Tokenlərin mənbə koduna əsaslanan dəqiq siyahısı [İcazə tokenləri](/az
 İcraçı əməliyyata ya icazə verir, ya da səbəbini göstərməklə onu rədd edir. Tranzaksiyadakı bir təlimat rədd edilərsə, bütün tranzaksiya rədd olunur və onun heç bir dəyişikliyi tətbiq edilmir.
 
 Standart icraçı yalnız tanıdığı təlimatları qəbul edir. [Təlimatlar üzrə istinad səhifəsi](/az/reference/instructions.md#availability) hansı təlimatlara başqa icraçı lazım olduğunu göstərir.
+
+[İcraçı və icazə siyasəti](/az/blockchain/executor.md) səhifəsi icazə verməyin nə vaxt kifayət etdiyini, yeni icraçının nə vaxt lazım olduğunu və dəyişikliyi necə nəzərdən keçirməyi izah edir.
 
 ## Dəstəklənən sorğular {#supported-queries}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /blockchain/instructions.md
-translation_source_hash: 6253ae73576c5407b17489a45e726988133f585ed2bb1dfa12b9c1c7c999747f
+translation_source_hash: 44b94b9bc18250406873ff94c86d5f69036c0dc08efa65bf3137a5b0b8c2cde5
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -435,7 +435,7 @@ Iroha предоставляет также низкоуровневые инс�
 
 - `Log`: создать запись в журнале во время исполнения
 - `CustomInstruction`: передаёт полезные нагрузки JSON, специфичные для исполнителя. Исполнитель по умолчанию принимает только собственные полезные нагрузки мультиподписи.
-- `Upgrade`: устанавливает [исполнитель](/ru/blockchain/permissions.md#runtime-validators), скомпилированный в байт-код IVM. Аккаунту нужно разрешение `CanUpgradeExecutor`.
+- `Upgrade`: устанавливает [исполнитель](/ru/blockchain/executor.md#replace-the-executor), скомпилированный в байт-код IVM. Аккаунту нужно разрешение `CanUpgradeExecutor`.
 
 Отправьте инструкцию `Log` с помощью вспомогательной команды ping:
 

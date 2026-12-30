@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /blockchain/permissions.md
-translation_source_hash: 43386aeee4bbdb70356113f046630182e10d7bc32357916a3df172396d101f4d
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra+reviewed-supplemental-naming-link+claude-opus-5-6
 ---
 
 # ፈቃዶች {#permissions}
@@ -140,6 +140,8 @@ client.submit(
 አስፈጻሚው ክዋኔውን ይፈቅዳል ወይም ምክንያቱን ገልጾ ይከለክላል። በግብይት ውስጥ አንድ ትእዛዝ ከተከለከለ ሙሉው ግብይት ውድቅ ይሆናል፣ ከለውጦቹም አንዱም ተፈጻሚ አይሆንም።
 
 ነባሪው አስፈጻሚ የሚቀበለው የሚያውቃቸውን ትእዛዞች ብቻ ነው። [የትእዛዞች ማጣቀሻው](/am/reference/instructions.md#availability) የትኞቹ ትእዛዞች ሌላ አስፈጻሚ እንደሚያስፈልጋቸው ያሳያል።
+
+[አስፈጻሚ እና የፈቃድ ፖሊሲ](/am/blockchain/executor.md) ፈቃድ መስጠት ብቻውን መቼ እንደሚበቃ፣ አዲስ አስፈጻሚ መቼ እንደሚያስፈልግና ለውጡን እንዴት እንደሚገመግሙ ያብራራል።
 
 ## የሚደገፉ የንባብ ጥያቄዎች {#supported-queries}
 

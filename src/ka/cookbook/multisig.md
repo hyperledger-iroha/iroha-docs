@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /cookbook/multisig.md
-translation_source_hash: 9774e7f141e4f1fe5a7e93aee6d13d9cf3d1846ebc2e4640edcfdbf7121eec3f
+translation_source_hash: 927d52724f2d7e06212da3d3808abc3309ab1a9e7732be186d1933cf708290c9
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -184,6 +184,128 @@ signer_c_client.submit::<InstructionBox>(
 ```
 
 `nonce_bytes` ნულისგან განსხვავებული შემთხვევითი `[u8; 32]`-ია. რეგისტრაცია უარყოფს ანგარიშის ID-ს, რომელიც პოლიტიკას არ შეესაბამება.
+
+### 6. იგივე JavaScript-ით {#_6-do-the-same-from-javascript}
+
+ეს მაგალითი იყენებს კავშირს [JavaScript-ის პრაქტიკული გაკვეთილიდან](/ka/guide/tutorials/javascript.md#connect). `keysA`, `keysB` და `keysC` სამი წევრის გასაღებების წყვილებია, `registrarKeys` კი თანხის მქონე ანგარიშს ეკუთვნის. ნამდვილ აპლიკაციაში თითოეული წევრი ხელს საკუთარ მოწყობილობაზე აწერს:
+
+```js
+import { randomBytes } from "node:crypto";
+import {
+  AccountAddress,
+  MultisigSpecBuilder,
+  buildProposeMultisigInstruction,
+  buildRegisterMultisigInstruction,
+  buildSetAccountKeyValueInstruction,
+  publicKeyMultihash,
+  quoteAndSignTransaction,
+} from "@iroha/iroha-js";
+
+const accountOf = (keys) =>
+  AccountAddress.fromAccount(keys).toI105(chainDiscriminant);
+const memberKey = (keys) =>
+  publicKeyMultihash(keys.publicKey, { algorithm: keys.algorithm });
+
+async function submit(keys, instruction) {
+  const authority = accountOf(keys);
+  const signed = await quoteAndSignTransaction(
+    torii,
+    {
+      networkId,
+      authority,
+      instructions: [instruction],
+      feePayment: { payer: "authority", chargeLimits: [] },
+      privateKey: keys.privateKey,
+      privateKeyAlgorithm: keys.algorithm,
+    },
+    { canonicalAuth: { accountId: authority, privateKey: keys.privateKey } },
+  );
+  return torii.submitTransactionAndWait(signed.signedTransaction);
+}
+
+// 1. Register the policy: C and one other member must agree.
+const spec = new MultisigSpecBuilder()
+  .setThreshold(3)
+  .setTransactionTtlMs(3_600_000)
+  .addMember(memberKey(keysA), 1)
+  .addMember(memberKey(keysB), 1)
+  .addMember(memberKey(keysC), 2)
+  .build();
+const multisigAccountId = spec.accountAddress().toI105(chainDiscriminant);
+await submit(
+  registrarKeys,
+  buildRegisterMultisigInstruction({ accountId: multisigAccountId, spec }),
+);
+
+// 2. A proposes. Store the nonce first, so that a retry uses the same one.
+const proposalNonce = randomBytes(32).toString("hex");
+await submit(
+  keysA,
+  buildProposeMultisigInstruction({
+    accountId: multisigAccountId,
+    spec,
+    proposalNonce,
+    instructions: [
+      buildSetAccountKeyValueInstruction({
+        accountId: multisigAccountId,
+        key: "cookbook_quorum",
+        value: "approved",
+      }),
+    ],
+  }),
+);
+
+// 3. C reads the proposal, checks its instructions, and approves it.
+const { proposals } = await torii.queryMultisigProposals(
+  { multisigAccountId },
+  { canonicalAuth: { accountId: accountOf(keysC), privateKey: keysC.privateKey } },
+);
+const [proposal] = proposals;
+console.log(JSON.stringify(proposal, null, 2));
+
+await submit(keysC, {
+  Custom: {
+    payload: {
+      Approve: {
+        account: multisigAccountId,
+        proposal_id: proposal.proposal_id,
+        instructions_hash: proposal.instructions_hash,
+      },
+    },
+  },
+});
+```
+
+SDK-ს დამტკიცების ასაგები ფუნქცია ჯერ არ აქვს, ამიტომ მაგალითი ამ ინსტრუქციას პირდაპირ წერს.
+
+### 7. მისამართის გამოთვლა Python-ში {#_7-calculate-the-address-in-python}
+
+Python SDK მრავალხელმოწერიანი ანგარიშის მისამართს მისი პოლიტიკიდან ითვლის. გამოიყენეთ ის მისამართის შესამოწმებლად, სანამ მასზე ფულს გაგზავნით. SDK-ს არ შეუძლია პოლიტიკის რეგისტრაცია, წინადადების წარდგენა ან დამტკიცება. ამ ნაბიჯებისთვის ზემოთ მოცემული CLI ბრძანებები თქვენი პროგრამიდან გამოიძახეთ.
+
+```bash
+export KEY_A KEY_B KEY_C
+```
+
+```python
+import os
+
+from iroha_python import AccountAddress, CurveId, MultisigMember
+
+
+def member(variable: str, weight: int) -> MultisigMember:
+    # `client-configs` creates Ed25519 keys. The first 3 bytes are the type and the length.
+    public_key = bytes.fromhex(os.environ[variable])[3:]
+    return MultisigMember(CurveId.ED25519, public_key, weight)
+
+
+address = AccountAddress.from_multisig_policy(
+    threshold=3,
+    members=[member("KEY_A", 1), member("KEY_B", 1), member("KEY_C", 2)],
+)
+print(address.to_i105(753))
+```
+
+შედეგი უნდა ემთხვეოდეს `$MULTISIG_ACCOUNT`-ს. ამიტომ ყველა წევრმა უნდა იცოდეს გასაღებები, წონები და კვორუმი. ერთი განსხვავებული მნიშვნელობა სხვა ანგარიშს იძლევა.
 
 ## შემოწმება {#verify}
 

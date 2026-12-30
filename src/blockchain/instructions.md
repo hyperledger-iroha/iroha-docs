@@ -427,7 +427,7 @@ Iroha also exposes lower-level instructions for runtime and executor integration
 
 - `Log`: emit a log entry during execution
 - `CustomInstruction`: carry executor-specific JSON payloads. The default executor accepts only its own multisig payloads.
-- `Upgrade`: install an [executor](/blockchain/permissions.md#runtime-validators) compiled to IVM bytecode. The account needs `CanUpgradeExecutor`.
+- `Upgrade`: install an [executor](/blockchain/executor.md#replace-the-executor) compiled to IVM bytecode. The account needs `CanUpgradeExecutor`.
 
 Submit a `Log` instruction with the ping helper:
 

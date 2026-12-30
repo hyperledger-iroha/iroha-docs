@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/permissions.md
-translation_source_hash: 43386aeee4bbdb70356113f046630182e10d7bc32357916a3df172396d101f4d
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-supplemental-naming-link
 ---
@@ -140,6 +140,8 @@ As verificações de permissão são aplicadas pelo executor ativo. O executor p
 O executor permite uma operação ou a nega informando o motivo. Se uma instrução de uma transação for negada, toda a transação será rejeitada e nenhuma de suas mudanças será aplicada.
 
 O executor padrão admite somente as instruções que conhece. A [referência de instruções](/pt/reference/instructions.md#availability) mostra quais instruções precisam de um executor diferente.
+
+[Executor e política de permissões](/pt/blockchain/executor.md) explica quando basta uma concessão, quando você precisa de um novo executor e como revisar a mudança.
 
 ## Consultas disponíveis {#supported-queries}
 

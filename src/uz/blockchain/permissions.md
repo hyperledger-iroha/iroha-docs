@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/permissions.md
-translation_source_hash: 43386aeee4bbdb70356113f046630182e10d7bc32357916a3df172396d101f4d
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+reviewed-supplemental-naming-link
 ---
@@ -140,6 +140,8 @@ Ruxsat tekshiruvlarini faol ijrochi amalga oshiradi. Standart ijrochi ruxsatlarn
 Ijrochi amalga yo ruxsat beradi, yo sababini ko‘rsatib uni rad etadi. Tranzaksiyadagi bitta ko‘rsatma rad etilsa, butun tranzaksiya rad etiladi va uning hech bir o‘zgarishi qo‘llanmaydi.
 
 Standart ijrochi faqat o‘zi biladigan ko‘rsatmalarni qabul qiladi. Qaysi ko‘rsatmalarga boshqa ijrochi kerakligi [ko‘rsatmalar ma’lumotnomasida](/uz/reference/instructions.md#availability) ko‘rsatilgan.
+
+[Ijrochi va ruxsat siyosati](/uz/blockchain/executor.md) sahifasida qachon ruxsat berish yetarli ekani, qachon yangi ijrochi kerakligi va o‘zgarishni qanday ko‘rib chiqish tushuntiriladi.
 
 ## Qo‘llab-quvvatlanadigan so‘rovlar {#supported-queries}
 

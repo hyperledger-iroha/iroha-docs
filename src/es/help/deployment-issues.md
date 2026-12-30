@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /help/deployment-issues.md
-translation_source_hash: 83f206e2ae8cddcfeffb88aa22f8caf9f7b65ccc6703c9e6a471b9996ccf0fbf
+translation_source_hash: a4511dd5ce8124f14ee12b4f83739c7ae47271c25437b44de5a9732798163e8f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+codex
 ---
@@ -111,11 +111,11 @@ El archivo Compose generado monta el directorio `nodes/peerN` de cada nodo desde
 
 ## Kubernetes {#kubernetes}
 
-En Kubernetes, trata cada validador como infraestructura con estado:
+[Ejecutar Iroha en Kubernetes](/es/guide/advanced/kubernetes.md) contiene manifiestos e instrucciones completos. Trata cada validador como infraestructura con estado:
 
 - asigna a cada nodo una clave de identidad estable y un volumen persistente estable. Nunca ejecutes dos pods con la misma clave de validador
 - expón direcciones P2P que otros nodos puedan resolver desde dentro del clúster
-- monta los archivos de configuración y de génesis como configuración inmutable durante cada despliegue
+- copia los archivos de configuración, de génesis y de claves al volumen. `iroha3d` rechaza un archivo de nodo o una clave privada que sea un enlace simbólico, y los montajes de Kubernetes son enlaces simbólicos
 - aplica todos los cambios del génesis o de la topología de forma deliberada, no como una actualización automática de un config map
 
 Si un pod se reinicia una y otra vez, compara la configuración generada en el pod con el [`peer.template.toml`](/es/reference/peer-config/index.md#template) esperado y comprueba si el nodo está reproduciendo datos antiguos de Kura.

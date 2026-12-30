@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/instructions.md
-translation_source_hash: 6253ae73576c5407b17489a45e726988133f585ed2bb1dfa12b9c1c7c999747f
+translation_source_hash: 44b94b9bc18250406873ff94c86d5f69036c0dc08efa65bf3137a5b0b8c2cde5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6+codex-semantic-review
 ---
@@ -435,7 +435,7 @@ Iroha bajarish muhiti va ijrochi bilan integratsiya uchun quyiroq darajadagi ko�
 
 - `Log`: bajarilish vaqtida jurnalga yozuv chiqarish
 - `CustomInstruction`: ijrochiga xos JSON foydali yuklarini tashish. Standart ijrochi faqat o‘zining ko‘p imzoli hisoblarga oid foydali yuklarini qabul qiladi.
-- `Upgrade`: IVM baytkodiga kompilyatsiya qilingan [ijrochini](/uz/blockchain/permissions.md#runtime-validators) o‘rnatish. Hisobga `CanUpgradeExecutor` kerak.
+- `Upgrade`: IVM baytkodiga kompilyatsiya qilingan [ijrochini](/uz/blockchain/executor.md#replace-the-executor) o‘rnatish. Hisobga `CanUpgradeExecutor` kerak.
 
 Ping yordamchisi bilan `Log` ko‘rsatmasini yuboring:
 

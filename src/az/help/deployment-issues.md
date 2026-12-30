@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /help/deployment-issues.md
-translation_source_hash: 83f206e2ae8cddcfeffb88aa22f8caf9f7b65ccc6703c9e6a471b9996ccf0fbf
+translation_source_hash: a4511dd5ce8124f14ee12b4f83739c7ae47271c25437b44de5a9732798163e8f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+codex
 ---
@@ -111,11 +111,11 @@ Yaradılmış Compose faylı lokal şəbəkə dəstindən hər qovşağın `node
 
 ## Kubernetes {#kubernetes}
 
-Kubernetes üçün validatorların hər birinə vəziyyət saxlayan infrastruktur kimi yanaşın:
+[Iroha-nın Kubernetes-də işə salınması](/az/guide/advanced/kubernetes.md) səhifəsində tam manifestlər və göstərişlər var. Validatorların hər birinə vəziyyət saxlayan infrastruktur kimi yanaşın:
 
 - hər qovşağa sabit kimlik açarı və sabit daimi disk həcmi verin. Eyni validatorun açarı ilə heç vaxt iki pod işlətməyin
 - digər qovşaqların klasterin daxilindən tapa bildiyi P2P ünvanlarını açın
-- konfiqurasiya və genezis fayllarını yayım üçün dəyişməz konfiqurasiya kimi qoşun
+- konfiqurasiya, genezis və açar fayllarını disk həcminə kopyalayın. `iroha3d` simvolik keçid olan qovşaq faylını və ya şəxsi açarı rədd edir, Kubernetes isə faylları simvolik keçidlər kimi qoşur
 - genezis və topologiya dəyişikliklərinin hamısını config-map-in avtomatik yenilənməsi kimi deyil, düşünülmüş şəkildə tətbiq edin
 
 Pod dəfələrlə yenidən işə düşürsə, poddakı yaradılmış konfiqurasiyanı gözlənilən [`peer.template.toml`](/az/reference/peer-config/index.md#template) ilə müqayisə edin və qovşağın köhnə Kura məlumatlarını təkrar icra edib-etmədiyini yoxlayın.

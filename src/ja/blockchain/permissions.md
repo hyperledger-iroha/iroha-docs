@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/permissions.md
-translation_source_hash: 43386aeee4bbdb70356113f046630182e10d7bc32357916a3df172396d101f4d
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-supplemental-naming-link
 ---
@@ -140,6 +140,8 @@ client.submit(
 エグゼキューターは、操作を許可するか、理由を示して拒否します。トランザクション内の命令が 1 つでも拒否されると、トランザクション全体が拒否され、その変更はどれも適用されません。
 
 既定のエグゼキューターは、自身が知っている命令だけを受け入れます。別のエグゼキューターが必要な命令は、[命令リファレンス](/ja/reference/instructions.md#availability)に記載されています。
+
+[エグゼキューターと権限ポリシー](/ja/blockchain/executor.md)では、権限の付与で十分な場合、新しいエグゼキューターが必要な場合、変更のレビュー方法を説明しています。
 
 ## 対応しているクエリ {#supported-queries}
 

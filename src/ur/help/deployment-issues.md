@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /help/deployment-issues.md
-translation_source_hash: 83f206e2ae8cddcfeffb88aa22f8caf9f7b65ccc6703c9e6a471b9996ccf0fbf
+translation_source_hash: a4511dd5ce8124f14ee12b4f83739c7ae47271c25437b44de5a9732798163e8f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+codex
 ---
@@ -111,11 +111,11 @@ docker compose -f ./docker-compose.yml up
 
 ## Kubernetes {#kubernetes}
 
-Kubernetes میں ہر ویلیڈیٹر کو ایسا انفراسٹرکچر سمجھیں جو اپنی حالت محفوظ رکھتا ہے:
+مکمل مینی فیسٹس اور ہدایات [Kubernetes پر Iroha چلائیں](/ur/guide/advanced/kubernetes.md) میں موجود ہیں۔ ہر ویلیڈیٹر کو ایسا انفراسٹرکچر سمجھیں جو اپنی حالت محفوظ رکھتا ہے:
 
 - ہر پیئر کو ایک مستقل شناختی کلید اور ایک مستقل پرسسٹنٹ والیوم دیں۔ ایک ہی ویلیڈیٹر کلید کے ساتھ کبھی دو pods نہ چلائیں
 - ایسے P2P ایڈریسز فراہم کریں جنہیں دوسرے پیئرز کلسٹر کے اندر سے ریزولو کر سکیں
-- رول آؤٹ کے لیے کنفیگریشن اور جینیسس فائلیں ناقابلِ تبدیل کنفیگریشن کے طور پر ماؤنٹ کریں
+- کنفیگریشن، جینیسس اور کلیدوں کی فائلیں والیوم میں کاپی کریں۔ `iroha3d` ایسی نوڈ فائل یا نجی کلید کو رد کر دیتا ہے جو سمبولک لنک ہو، اور Kubernetes کے ماؤنٹس سمبولک لنک ہوتے ہیں
 - جینیسس یا ٹوپولوجی کی تمام تبدیلیاں سوچ سمجھ کر خود نافذ کریں، config map کی خودکار تازہ کاری کے طور پر نہیں
 
 اگر کوئی pod بار بار ری اسٹارٹ ہو تو pod میں تیار ہونے والی کنفیگریشن کا متوقع [`peer.template.toml`](/ur/reference/peer-config/index.md#template) سے موازنہ کریں اور دیکھیں کہ پیئر Kura کے پرانے ڈیٹا کا ری پلے تو نہیں کر رہا۔

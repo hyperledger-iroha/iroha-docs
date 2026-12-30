@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/instructions.md
-translation_source_hash: 6253ae73576c5407b17489a45e726988133f585ed2bb1dfa12b9c1c7c999747f
+translation_source_hash: 44b94b9bc18250406873ff94c86d5f69036c0dc08efa65bf3137a5b0b8c2cde5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6+codex-semantic-review
 ---
@@ -435,7 +435,7 @@ Iroha 还为运行时和执行器的集成提供了较低层的指令：
 
 - `Log`：在执行期间输出一条日志记录
 - `CustomInstruction`：携带执行器特定的 JSON 载荷。默认执行器只接受其自身的多签载荷。
-- `Upgrade`：安装编译为 IVM 字节码的[执行器](/zh-hans/blockchain/permissions.md#runtime-validators)。账户需要 `CanUpgradeExecutor`。
+- `Upgrade`：安装编译为 IVM 字节码的[执行器](/zh-hans/blockchain/executor.md#replace-the-executor)。账户需要 `CanUpgradeExecutor`。
 
 使用 ping 辅助命令提交一条 `Log` 指令：
 

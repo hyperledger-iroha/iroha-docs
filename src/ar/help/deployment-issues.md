@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /help/deployment-issues.md
-translation_source_hash: 83f206e2ae8cddcfeffb88aa22f8caf9f7b65ccc6703c9e6a471b9996ccf0fbf
+translation_source_hash: a4511dd5ce8124f14ee12b4f83739c7ae47271c25437b44de5a9732798163e8f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+codex
 ---
@@ -111,11 +111,11 @@ docker compose -f ./docker-compose.yml up
 
 ## Kubernetes {#kubernetes}
 
-في Kubernetes، تعامل مع كل مدقق على أنه بنية تحتية ذات حالة:
+تجد في [تشغيل Iroha على Kubernetes](/ar/guide/advanced/kubernetes.md) ملفات بيان كاملة وتعليمات. تعامل مع كل مدقق على أنه بنية تحتية ذات حالة:
 
 - امنح كل نظير مفتاح هوية ثابتًا ووحدة تخزين دائمة ثابتة. ولا تشغّل أبدًا اثنتين من وحدات pods بمفتاح المدقق نفسه
 - اعرض عناوين P2P يستطيع النظراء الآخرون الوصول إليها من داخل العنقود
-- ركّب ملفات الإعدادات والتكوين بوصفها إعدادات غير قابلة للتغيير لكل عملية طرح
+- انسخ ملفات الإعدادات والتكوين والمفاتيح إلى وحدة التخزين. يرفض `iroha3d` ملف العقدة أو المفتاح الخاص إذا كان رابطًا رمزيًا، والملفات التي يركّبها Kubernetes روابط رمزية
 - اطرح جميع تغييرات كتلة التكوين أو بنية الشبكة عن قصد، لا عبر تحديث تلقائي لـ config-map
 
 إذا تكررت إعادة تشغيل pod، فقارن الإعدادات الناتجة داخله بملف [`peer.template.toml`](/ar/reference/peer-config/index.md#template) المتوقع، وتحقق من أن النظير لا يعيد تنفيذ بيانات Kura قديمة.

@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /blockchain/metadata.md
-translation_source_hash: b2097e4267384d969b1893f085a368535406e3a27318378cb58dafcfb5a77471
+translation_source_hash: d057596f709115dc1d37416dc0bb30e918c452fe749d6c6598ec9e2c73265d22
 translation_status: machine-validated
-translation_engine: bing-translator-llm+gpt-6.3-astra
+translation_engine: bing-translator-llm+gpt-6.3-astra+claude-opus-5-6
 ---
 
 # ሜታዳታ {#metadata}
@@ -163,6 +163,47 @@ fn move_demo_metadata(
     Ok(())
 }
 ```
+
+## መስኩ የየትኛው አካል ነው {#which-object-owns-a-field}
+
+አንድ የሜታዳታ መስክ የአንድ የመዝገብ አካል ነው። መስኩን ማን መቀየር እንደሚችል፣ ማን ማንበብ እንደሚችልና በኋላ ምን እንደሚሆን የሚወስነው ያ አካል ነው፦
+
+| መስኩን የሚያስቀምጡበት | መስኩ የሚገልጸው | መቀየር የሚችለው |
+| --- | --- | --- |
+| መለያ | አንድ ደንበኛ ወይም አንድ ሥርዓት | መለያው ራሱ፣ ወይም ለዚያ መለያ የ`CanModifyAccountMetadata` ፈቃድ ያለው |
+| የንብረት ዓይነት መግለጫ | ለሁሉም ያዦች፣ አንድ ገንዘብ ወይም ቶከን በጠቅላላው | የመግለጫው ባለቤት፣ ወይም የ`CanModifyAssetDefinitionMetadata` ፈቃድ ያለው |
+| የንብረት ቀሪ ሒሳብ | በአንድ መለያ ውስጥ ያለ የአንድ ንብረት ቀሪ ሒሳብ | ቀሪ ሒሳቡን የያዘው መለያ፣ የመግለጫው ባለቤት፣ ወይም የ`CanModifyAssetMetadata` ወይም የ`CanModifyAssetMetadataWithDefinition` ፈቃድ ያለው |
+| ጎራ | አንድ ድርጅት ወይም የስም ክልል | የጎራው ባለቤት፣ ወይም የ`CanModifyDomainMetadata` ፈቃድ ያለው |
+| NFT | አንድ ልዩ ዕቃ። ዕቃው አዲስ ባለቤት ሲያገኝ መስኮቹም አብረውት ይሄዳሉ | የNFT ጎራ ባለቤት፣ ወይም የ`CanModifyNftMetadata` ፈቃድ ያለው። የNFT ባለቤት መሆን ብቻውን ለመቀየር አያስችልም |
+| ግብይት | አንድ ጥያቄ። በኋላ ማንም ሊቀይረው አይችልም | ፈራሚው፣ ከመፈረሙ በፊት |
+
+ለምሳሌ የደንበኛ የታማኝነት ደረጃ የሚቀመጠው በደንበኛው መለያ ላይ ነው። የእጅ ሰዓት ዋስትና ደግሞ ቀጣዩ ባለቤት ስለሚያስፈልገው የሚቀመጠው በሰዓቱ NFT ላይ ነው።
+
+የቁልፍና የእሴት ጥንዶችን የሚያከማች የንብረት ዓይነት የለም። በርካታ መለያዎች የሚጋሩት «ማከማቻ» ከፈለጉ የጎራን ወይም የNFT ሜታዳታን፣ ወይም የ[ውል](/am/blockchain/smart-contracts.md) ሁኔታን ይጠቀሙ። [ሜታዳታና በመዝገቡ ላይ የማከማቻ አማራጮች](/am/guide/configure/metadata-and-store-assets.md) ይመልከቱ።
+
+## ሜታዳታን ከውል መቀየር {#change-metadata-from-a-contract}
+
+ውል ሜታዳታን የሚቀይረው በ`ledger::account::set_metadata` እና በ`ledger::nft::set_metadata` ነው። ይህ ውል የደንበኞችን የታማኝነት ደረጃ ያከማቻል፦
+
+<<< @/public/examples/contracts/labels.ko{kotodama}
+
+ሁለት ፈቃዶች ያስፈልጋሉ። ከሁለቱ አንዱ ከሌለ ጥሪው አይሳካም፣ ምንም ነገርም አይቀየርም፦
+
+- **ለጠሪው።** የውሉ ባለቤት ደረጃን መቀየር ለሚችል ለእያንዳንዱ መለያ `Editor`ን ይሰጣል። ለባለቤቱ ለራሱ መለያም ይህ ፈቃድ መሰጠት አለበት።
+- **ለውሉ።** ውል የሚሠራው እንደ ጠሪው ሳይሆን እንደ ራሱ መለያ ነው። ስለዚህ እያንዳንዱ ደንበኛ ለራሱ መለያ የሚያገለግለውን `CanModifyAccountMetadata` ለውሉ መለያ ይሰጣል።
+
+በአንድ ለውጥና በብዙ ለውጦች መካከል ይምረጡ፦
+
+| | `set_level` | `set_level_for_all` |
+| --- | --- | --- |
+| በአንድ ጥሪ ውስጥ ያሉ መለያዎች | 1 | እስከ 16 |
+| አንድ መለያ ካልተሳካ | ሌሎቹ ጥሪዎች አይነኩም | ምንም መለያ አይቀየርም |
+| ግብይቶችና ክፍያዎች | ለእያንዳንዱ መለያ አንድ | ለመላው ዝርዝር አንድ፣ ከተጨማሪ ጋዝ ጋር |
+| የሚጠቀሙበት | እርስ በርስ ለማይዛመዱ ለውጦች | አብረው መፈጸም ላለባቸው ለውጦች |
+
+የKotodama ዝርዝር የማይቀየር ከፍተኛ ርዝመት አለው። ትልቁ የሚፈቀደው 64 ነው። ከዚያ በላይ መለያዎች ካሉ በርካታ ጥሪዎችን ይላኩና የትኞቹ እንደተጠናቀቁ ይመዝግቡ።
+
+`json { level: level }` ኢንቲጀርን እንደ `{"level":"2"}` ባለ የአስርዮሽ ሕብረቁምፊ ያከማቻል። `get_int` የሚያነበው ይህን ቅርጽ ብቻ ነው። ደንበኛ ፕሮግራም የJSON ቁጥር `2` ከጻፈ ውሉ በዲኮድ ስህተት (decode error) ይቆማል። በሁሉም ደንበኛ ፕሮግራሞች ውስጥ ኢንቲጀሮችን እንደ ሕብረቁምፊ ይጻፉ።
 
 ## የJSON ግብዓት ለCLI {#json-input-for-the-cli}
 

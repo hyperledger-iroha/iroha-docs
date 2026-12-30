@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /blockchain/permissions.md
-translation_source_hash: 43386aeee4bbdb70356113f046630182e10d7bc32357916a3df172396d101f4d
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-supplemental-naming-link
 ---
@@ -140,6 +140,8 @@ El ejecutor activo aplica las comprobaciones de permisos. El ejecutor predetermi
 El ejecutor permite una operación o la deniega con un motivo. Si se deniega una instrucción de una transacción, se rechaza toda la transacción y no se aplica ninguno de sus cambios.
 
 El ejecutor predeterminado admite solo las instrucciones que conoce. La [referencia de instrucciones](/es/reference/instructions.md#availability) muestra qué instrucciones necesitan otro ejecutor.
+
+[Ejecutor y política de permisos](/es/blockchain/executor.md) explica cuándo basta con una concesión, cuándo necesitas un ejecutor nuevo y cómo revisar el cambio.
 
 ## Consultas admitidas {#supported-queries}
 

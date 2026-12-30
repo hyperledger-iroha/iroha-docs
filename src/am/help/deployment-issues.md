@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /help/deployment-issues.md
-translation_source_hash: 83f206e2ae8cddcfeffb88aa22f8caf9f7b65ccc6703c9e6a471b9996ccf0fbf
+translation_source_hash: a4511dd5ce8124f14ee12b4f83739c7ae47271c25437b44de5a9732798163e8f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra+claude-opus-5-6+codex
 ---
@@ -111,11 +111,11 @@ docker compose -f ./docker-compose.yml up
 
 ## Kubernetes {#kubernetes}
 
-Kubernetes ሲጠቀሙ እያንዳንዱን አረጋጋጭ የሁኔታ ውሂቡን እንደሚያቆይ መሠረተ ልማት ያስተዳድሩት፦
+[Irohaን በKubernetes ላይ ማስኬድ](/am/guide/advanced/kubernetes.md) የተሟሉ ማኒፌስቶችንና መመሪያዎችን ይዟል። እያንዳንዱን አረጋጋጭ የሁኔታ ውሂቡን እንደሚያቆይ መሠረተ ልማት ያስተዳድሩት፦
 
 - ለእያንዳንዱ አቻ የማንነት ቁልፍና ቋሚ የማከማቻ ክፍል ይመድቡ። ሁለቱም ሳይለወጡ መቆየት አለባቸው። ሁለት ፖዶችን በአንድ የአረጋጋጭ ቁልፍ ፈጽሞ አያስኪዱ።
 - የP2P አድራሻዎችን ሲያሳውቁ ሌሎች አቻዎች ከክላስተሩ ውስጥ ለእነዚያ ስሞች የሚዛመዱትን ቁጥራዊ አድራሻዎች ማግኘት እንዲችሉ ያድርጉ
-- የውቅርና የጀነሲስ ፋይሎችን በማሰማራቱ ወቅት ሊቀየር እንደማይችል ውቅር ከፋይል ሥርዓቱ ጋር ያገናኙ
+- የውቅር፣ የጀነሲስና የቁልፍ ፋይሎችን ወደ ማከማቻ ክፍሉ ይቅዱ። `iroha3d` ምሳሌያዊ አገናኝ የሆነ የኖድ ፋይል ወይም የግል ቁልፍ አይቀበልም። Kubernetes ከፋይል ሥርዓቱ ጋር የሚያገናኛቸው ፋይሎች ደግሞ ምሳሌያዊ አገናኞች ናቸው
 - ሁሉንም የጀነሲስ ወይም የአውታረ መረብ አወቃቀር ለውጦች አቅደው ያሰማሩ። የውቅር ካርታው በራስ ሰር ሲታደስ አብረው እንዲተገበሩ አያድርጉ
 
 አንድ ፖድ በተደጋጋሚ እንደገና የሚነሳ ከሆነ በፖዱ ውስጥ የተዘጋጀውን ውቅር ከሚጠበቀው [`peer.template.toml`](/am/reference/peer-config/index.md#template) ጋር ያነጻጽሩ። አቻው የቀድሞ የKura ውሂብን እንደገና እያስኬደ መሆኑንም ይፈትሹ።

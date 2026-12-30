@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /blockchain/permissions.md
-translation_source_hash: 43386aeee4bbdb70356113f046630182e10d7bc32357916a3df172396d101f4d
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+reviewed-supplemental-naming-link
 ---
@@ -140,6 +140,8 @@ client.submit(
 רכיב הביצוע מאפשר פעולה או דוחה אותה עם סיבה. אם הוראה אחת בעסקה נדחית, העסקה כולה נדחית ואף אחד מהשינויים שלה אינו חל.
 
 רכיב הביצוע של ברירת המחדל מקבל רק את ההוראות שהוא מכיר. [חומר העזר להוראות](/he/reference/instructions.md#availability) מראה אילו הוראות צריכות רכיב ביצוע אחר.
+
+הדף [רכיב הביצוע ומדיניות ההרשאות](/he/blockchain/executor.md) מסביר מתי די בהענקת הרשאה, מתי צריך רכיב ביצוע חדש ואיך סוקרים את השינוי.
 
 ## שאילתות נתמכות {#supported-queries}
 

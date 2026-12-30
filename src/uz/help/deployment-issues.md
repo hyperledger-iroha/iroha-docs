@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /help/deployment-issues.md
-translation_source_hash: 83f206e2ae8cddcfeffb88aa22f8caf9f7b65ccc6703c9e6a471b9996ccf0fbf
+translation_source_hash: a4511dd5ce8124f14ee12b4f83739c7ae47271c25437b44de5a9732798163e8f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+codex
 ---
@@ -111,11 +111,11 @@ Yaratilgan Compose fayli mahalliy tarmoq to‘plamidan har bir tugunning `nodes/
 
 ## Kubernetes {#kubernetes}
 
-Kubernetes muhitida har bir validatorni holatni saqlaydigan infratuzilma deb hisoblang:
+[Iroha-ni Kubernetes muhitida ishga tushirish](/uz/guide/advanced/kubernetes.md) sahifasida to‘liq manifestlar va yo‘riqnomalar bor. Har bir validatorni holatni saqlaydigan infratuzilma deb hisoblang:
 
 - har bir tugunga barqaror identifikatsiya kaliti va barqaror doimiy tom bering. Bitta validator kaliti bilan hech qachon ikkita podni ishga tushirmang
 - boshqa tugunlar klaster ichidan aniqlay oladigan P2P manzillarini e’lon qiling
-- bosqichma-bosqich chiqarish davomida konfiguratsiya va genezis fayllarini o‘zgarmas konfiguratsiya sifatida ulang
+- konfiguratsiya, genezis va kalit fayllarini tomga nusxalang. `iroha3d` ramziy havola bo‘lgan tugun faylini yoki maxfiy kalitni rad etadi, Kubernetes esa fayllarni aynan ramziy havolalar sifatida ulaydi
 - genezis yoki topologiyadagi barcha o‘zgarishlarni config-map avtomatik yangilanishi sifatida emas, ataylab va bosqichma-bosqich joriy qiling
 
 Pod qayta-qayta ishga tushsa, undagi to‘ldirilgan konfiguratsiyani kutilgan [`peer.template.toml`](/uz/reference/peer-config/index.md#template) bilan solishtiring va tugun eski Kura ma’lumotlarini qayta ijro etmayotganini tekshiring.

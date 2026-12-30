@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/configure/peer-management.md
-translation_source_hash: 3d60b79c64b37fa9ea7ef5697e739de90ecce967c0950befdf6328597a5eff00
+translation_source_hash: 6ed26ead9ad8123010965123e2d074eb8c68b77e38697f08f5823af4c9db4618
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -72,22 +72,145 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 
 ## 新增觀察者 {#add-an-observer}
 
-觀察者不需要註冊，也不需要投票權：
+您可以隨時將觀察者新增到執行中的網路。它不需要註冊，不需要驗證節點核准，也不需要重新啟動其他節點。它所需的四個檔案只包含公開值。
 
-1. 在新主機上執行 `kagami node init`。
-2. 將相同的四個網路檔案複製到其節點目錄。
-3. 在其 `config.toml` 中設定角色：
+在這些範例中，`./network` 是 `kagami network create` 的輸出目錄，`203.0.113.9` 是新主機的位址。請先記錄網路的狀態，以便之後進行比較：
 
-   ```toml
-   [sumeragi]
-   role = "observer"
+```bash
+curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
+  jq '{blocks, peers}'
+```
+
+`peers` 計算連線到此驗證節點的節點數，不包括該驗證節點本身。在由四個驗證節點組成的網路中，它是 `3`。
+
+### 在裸機上 {#on-bare-metal}
+
+1. 在新主機上建立節點目錄，並將網路檔案複製到其中：
+
+   ```bash
+   kagami node init --dir ./observer --public-address 203.0.113.9:1337
+   cp ./network/network.toml ./network/genesis.signed.nrt \
+     ./network/genesis.expected_hash ./network/nexus-amx-context.v1.bin \
+     ./observer/
    ```
 
-4. 使用 `iroha3d --config node/config.toml` 啟動。
+2. 設定角色：
+
+   ```bash
+   printf '\n[sumeragi]\nrole = "observer"\n' >> ./observer/config.toml
+   ```
+
+3. 檢查設定，然後啟動節點：
+
+   ```bash
+   iroha3d --config ./observer/config.toml --check-config
+   iroha3d --config ./observer/config.toml
+   ```
+
+### 使用 Docker 映像檔 {#with-a-docker-image}
+
+1. 依照上述步驟建立目錄，但讓 Torii 在容器的所有網路介面上接聽：
+
+   ```bash
+   kagami node init --dir ./observer --public-address 203.0.113.9:1337 \
+     --api-address 0.0.0.0:8080
+   ```
+
+   接著以相同方式複製網路檔案並設定角色。
+
+2. 啟動一個容器。映像檔的 Iroha 版本必須與網路相同：
+
+   ```bash
+   export IMAGE='hyperledger/iroha@sha256:<DIGEST>'
+
+   docker run --detach --name iroha-observer \
+     --restart unless-stopped \
+     --user "$(id -u):$(id -g)" \
+     --volume "$PWD/observer:/var/lib/iroha/node" \
+     --publish 1337:1337 --publish 127.0.0.1:8080:8080 \
+     --entrypoint iroha3d \
+     "$IMAGE" --config /var/lib/iroha/node/config.toml
+   ```
+
+   `--user` 會讓節點以該目錄擁有者的身分執行。`iroha3d` 會拒絕使用屬於其他使用者的私鑰。觀察者將其鏈保存在掛載的目錄中，因此您可以替換容器而不會遺失鏈。
+
+3. 讀取日誌：
+
+   ```bash
+   docker logs --follow iroha-observer
+   ```
+
+### 檢查它是否已追上 {#check-that-it-has-caught-up}
+
+觀察者會從創世區塊開始下載並執行整條鏈。請將其區塊高度與某個驗證節點進行比較：
+
+```bash
+curl -fsS http://203.0.113.7:8080/status/blocks; echo
+curl -fsS http://127.0.0.1:8080/status/blocks; echo
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
+```
+
+當兩個高度相等，且 `/readyz` 回傳 `Ready` 時，它就已追上。在此之前，請勿將應用程式流量傳送給它。在閒置的網路上，請送出一筆交易，並檢查兩個高度是否都增加。
+
+接著將網路與先前的狀態進行比較：
+
+| | 之前 | 有觀察者時 | 移除觀察者之後 |
+| --- | --- | --- | --- |
+| 驗證節點 | 4 | 4 | 4 |
+| 觀察者 | 0 | 1 | 0 |
+| 驗證節點上的 `peers` | 3 | 4 | 3 |
+| 一個區塊所需的票數 | 3 | 3 | 3 |
+
+觀察者既不會提高也不會降低網路的容錯能力。
 
 請勿將觀察者的持有證明加入 `trusted_peers_pop`。該清單只列出驗證節點。沒有證明的受信任對等節點會視為觀察者。
 
 若要限制哪些對等節點可以連線至某個節點，請設定 `network.allowlist_only = true`，並在 `network.allow_keys` 中列出其公鑰。`network.deny_keys` 用於封鎖個別對等節點。
+
+### 移除觀察者 {#remove-the-observer}
+
+請停止將流量傳送給它，然後停止該處理程序或容器：
+
+```bash
+docker stop iroha-observer
+docker rm iroha-observer
+```
+
+鏈上不會有任何變更，因為觀察者從未註冊。如果您之後想再次啟動它，請保留其目錄。否則，請刪除該目錄，因為其中包含私鑰。
+
+## 可以新增或移除多少個節點 {#how-many-nodes-you-can-add-or-remove}
+
+| 節點 | 新增 | 移除或停止 |
+| --- | --- | --- |
+| 觀察者 | 任意數量。每個觀察者都會下載整條鏈，因此請逐一新增 | 任意數量，任何時候 |
+| `permissioned` 網路中的驗證節點 | 不能新增。創世區塊固定了驗證節點群組 | 同時最多停止 `f` 個。如果停機的更多，網路會停止，直到它們恢復 |
+| `npos` 網路中的候選者 | 任意數量。只有選舉才能賦予它們投票權 | 候選者是驗證節點期間不可以。它必須先[退出](/zh-hant/blockchain/staking.md) |
+
+當有 `n = 3f + 1` 個驗證節點時，一個區塊需要 `2f + 1` 票：
+
+| 驗證節點 | 可停機的數量（`f`） | 所需票數 |
+| --- | --- | --- |
+| 4 | 1 | 3 |
+| 7 | 2 | 5 |
+| 10 | 3 | 7 |
+| 31 | 10 | 21 |
+
+進行維護時，請一次只重新啟動一個驗證節點。等到其區塊高度與其他驗證節點一致後，再停止下一個。
+
+## 部署工具能做什麼、不能做什麼 {#what-deployment-tools-can-and-cannot-do}
+
+Kagami、Docker Compose 與 Kubernetes 會建立檔案並啟動處理程序。它們不會決定由誰投票：
+
+| 工作 | 部署工具 | 鏈上 |
+| --- | --- | --- |
+| 為新網路建立金鑰、設定與創世區塊 | 可以 | — |
+| 啟動、停止或搬移節點 | 可以 | — |
+| 新增觀察者 | 可以 | — |
+| 註冊候選者 | — | `ledger peer register` |
+| 賦予候選者投票權 | — | `npos` 選舉 |
+| 替換 `permissioned` 網路中的驗證節點 | 建立新網路 | — |
+
+如果您以更大的對等節點數量再次執行產生器，您會得到另一個具有不同創世區塊的網路。這不會擴充執行中的網路。
 
 ## 註冊對等節點 {#registering-peers}
 
@@ -107,7 +230,7 @@ NPoS 網路接受新的驗證節點候選者。必須先在鏈上註冊候選者
 
 ### 2. 設定對等節點 {#_2-set-up-a-peer}
 
-依照[新增觀察者](#add-an-observer)中的說明準備新節點，但將 `role` 保留為預設值 `validator`。在選舉選中該節點之前，它會跟隨鏈的進度但不投票。
+請依照[新增觀察者](#add-an-observer)中的說明準備新節點，但將 `role` 保留為預設值 `validator`。在選舉選中該節點之前，它會跟隨鏈的進度但不投票。請等到它[已追上](#check-that-it-has-caught-up)之後，再註冊它。
 
 ### 3. 送出指令 {#_3-submit-the-instruction}
 

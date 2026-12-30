@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/metadata.md
-translation_source_hash: b2097e4267384d969b1893f085a368535406e3a27318378cb58dafcfb5a77471
+translation_source_hash: d057596f709115dc1d37416dc0bb30e918c452fe749d6c6598ec9e2c73265d22
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -163,6 +163,47 @@ fn move_demo_metadata(
     Ok(())
 }
 ```
+
+## À quel objet appartient un champ {#which-object-owns-a-field}
+
+Un champ de métadonnées appartient à un seul objet. L’objet détermine qui peut modifier le champ, qui peut le lire et ce qu’il en advient plus tard :
+
+| Placez le champ sur | Lorsqu’il décrit | Qui peut le modifier |
+| --- | --- | --- |
+| Un compte | Un client ou un système | Le compte, ou un détenteur de `CanModifyAccountMetadata` pour ce compte |
+| Une définition d’actif | Une monnaie ou un jeton dans son ensemble, pour tous les détenteurs | Le propriétaire de la définition, ou un détenteur de `CanModifyAssetDefinitionMetadata` |
+| Un solde d’actif | Le solde d’un actif dans un compte | Le compte qui détient le solde, le propriétaire de la définition, ou un détenteur de `CanModifyAssetMetadata` ou de `CanModifyAssetMetadataWithDefinition` |
+| Un domaine | Une organisation ou un espace de noms | Le propriétaire du domaine, ou un détenteur de `CanModifyDomainMetadata` |
+| Un NFT | Un élément unique. Les champs suivent cet élément lorsqu’il change de propriétaire | Le propriétaire du domaine du NFT, ou un détenteur de `CanModifyNftMetadata`. Le propriétaire du NFT ne peut pas le modifier à lui seul |
+| Une transaction | Une demande. Personne ne peut la modifier plus tard | Le signataire, avant la signature |
+
+Par exemple, le niveau de fidélité d’un client a sa place sur le compte du client. La garantie d’une montre a sa place sur le NFT de la montre, car le propriétaire suivant en a besoin.
+
+Aucun type d’actif ne stocke de données clé-valeur. Si vous cherchez un « stockage » que plusieurs comptes partagent, utilisez les métadonnées d’un domaine ou d’un NFT, ou l’état d’un [contrat](/fr/blockchain/smart-contracts.md). Voir [Choix de stockage : métadonnées et registre](/fr/guide/configure/metadata-and-store-assets.md).
+
+## Modifier les métadonnées depuis un contrat {#change-metadata-from-a-contract}
+
+Un contrat modifie les métadonnées avec `ledger::account::set_metadata` et `ledger::nft::set_metadata`. Ce contrat stocke le niveau de fidélité des clients :
+
+<<< @/public/examples/contracts/labels.ko{kotodama}
+
+Deux permissions sont nécessaires. S’il manque l’une ou l’autre, l’appel échoue et rien ne change :
+
+- **Pour l’appelant.** Le propriétaire du contrat accorde `Editor` à chaque compte qui peut modifier un niveau. Le compte du propriétaire lui-même a aussi besoin de cet octroi.
+- **Pour le contrat.** Un contrat agit avec son propre compte, et non avec celui de l’appelant. Chaque client accorde donc au compte du contrat la permission `CanModifyAccountMetadata` pour le compte du client lui-même.
+
+Choisissez entre une seule modification et plusieurs :
+
+| | `set_level` | `set_level_for_all` |
+| --- | --- | --- |
+| Comptes par appel | 1 | Jusqu’à 16 |
+| Si un compte échoue | Les autres appels ne sont pas touchés | Aucun compte ne change |
+| Transactions et frais | Une par compte | Une seule pour toute la liste, avec plus de gaz |
+| À utiliser pour | Des modifications indépendantes | Des modifications qui vont ensemble |
+
+Une liste Kotodama a une longueur maximale fixe, et 64 est la plus grande possible. Pour davantage de comptes, envoyez plusieurs appels et notez ceux qui sont terminés.
+
+`json { level: level }` stocke un entier sous forme de chaîne de caractères décimale, par exemple `{"level":"2"}`. `get_int` ne lit que cette forme. Si une application cliente écrit le nombre JSON `2`, le contrat s’arrête avec une erreur de décodage. Écrivez les entiers sous forme de chaînes de caractères dans toutes les applications clientes.
 
 ## Entrée JSON pour la CLI {#json-input-for-the-cli}
 

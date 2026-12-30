@@ -250,6 +250,10 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
           link: '/guide/tutorials/sample-apps',
         },
         {
+          text: 'Example Network',
+          link: '/guide/tutorials/example-blockchain',
+        },
+        {
           text: 'Embed Kaigi',
           link: '/guide/tutorials/kaigi',
         },
@@ -341,6 +345,10 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
         {
           text: 'Run on Bare Metal',
           link: '/guide/advanced/running-iroha-on-bare-metal.md',
+        },
+        {
+          text: 'Run on Kubernetes',
+          link: '/guide/advanced/kubernetes.md',
         },
         {
           text: 'Hot Reload',
@@ -528,6 +536,10 @@ function sidebarChain(): DefaultTheme.SidebarItem[] {
           link: '/blockchain/permissions',
         },
         {
+          text: 'Executor',
+          link: '/blockchain/executor',
+        },
+        {
           text: 'Smart Contracts',
           link: '/blockchain/smart-contracts',
         },
@@ -642,6 +654,10 @@ function sidebarReference(): DefaultTheme.SidebarItem[] {
         {
           text: 'Configuration Parameters',
           link: '/reference/peer-config/params.md',
+        },
+        {
+          text: 'All Node Settings',
+          link: '/reference/peer-config/all-parameters.md',
         },
         {
           text: 'Binaries',

@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /blockchain/instructions.md
-translation_source_hash: 6253ae73576c5407b17489a45e726988133f585ed2bb1dfa12b9c1c7c999747f
+translation_source_hash: 44b94b9bc18250406873ff94c86d5f69036c0dc08efa65bf3137a5b0b8c2cde5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6+codex-semantic-review
 ---
@@ -435,7 +435,7 @@ Iroha-ն նաև տրամադրում է ավելի ցածր մակարդակի �
 
 - `Log`՝ կատարման ընթացքում լոգում գրառում է ավելացնում
 - `CustomInstruction`՝ փոխադրում է կատարիչին հատուկ JSON բովանդակություն։ Լռելյայն կատարիչն ընդունում է միայն բազմաստորագրային իր սեփական բովանդակությունը։
-- `Upgrade`՝ տեղադրում է IVM բայթկոդի կոմպիլացված [կատարիչ](/hy/blockchain/permissions.md#runtime-validators)։ Հաշվին անհրաժեշտ է `CanUpgradeExecutor`։
+- `Upgrade`՝ տեղադրում է IVM բայթկոդի կոմպիլացված [կատարիչ](/hy/blockchain/executor.md#replace-the-executor)։ Հաշվին անհրաժեշտ է `CanUpgradeExecutor`։
 
 Ուղարկեք `Log` հրահանգ ping օժանդակ հրամանով՝
 

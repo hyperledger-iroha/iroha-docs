@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/instructions.md
-translation_source_hash: 6253ae73576c5407b17489a45e726988133f585ed2bb1dfa12b9c1c7c999747f
+translation_source_hash: 44b94b9bc18250406873ff94c86d5f69036c0dc08efa65bf3137a5b0b8c2cde5
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -435,7 +435,7 @@ Iroha icra mühiti və icraçı ilə inteqrasiya üçün daha aşağı səviyyə
 
 - `Log`: icra zamanı loq yazısı yaradır
 - `CustomInstruction`: icraçıya aid JSON məzmununu daşıyır. Standart icraçı yalnız öz çoximzalı məzmununu qəbul edir.
-- `Upgrade`: IVM baytkoduna kompilyasiya edilmiş [icraçını](/az/blockchain/permissions.md#runtime-validators) quraşdırır. Hesaba `CanUpgradeExecutor` icazəsi lazımdır.
+- `Upgrade`: IVM baytkoduna kompilyasiya edilmiş [icraçını](/az/blockchain/executor.md#replace-the-executor) quraşdırır. Hesaba `CanUpgradeExecutor` icazəsi lazımdır.
 
 Ping köməkçisi ilə `Log` təlimatını göndərin:
 

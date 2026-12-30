@@ -133,6 +133,9 @@ The executor either allows an operation or denies it with a reason. If one instr
 
 The default executor admits only the instructions it knows. The [instruction reference](/reference/instructions.md#availability) shows which instructions need a different executor.
 
+[Executor and Permission Policy](/blockchain/executor.md) explains when a grant is enough,
+when you need a new executor, and how to review the change.
+
 ## Supported Queries
 
 Permission tokens and roles can be queried.

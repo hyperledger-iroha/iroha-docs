@@ -1,9 +1,9 @@
 ---
 translation_locale: ba
 translation_source: /blockchain/instructions.md
-translation_source_hash: 6253ae73576c5407b17489a45e726988133f585ed2bb1dfa12b9c1c7c999747f
+translation_source_hash: 44b94b9bc18250406873ff94c86d5f69036c0dc08efa65bf3137a5b0b8c2cde5
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+gpt-6.3-astra+codex-semantic-review
+translation_engine: nllb-200-ct2+gpt-6.3-astra+codex-semantic-review+claude-opus-5-6
 ---
 
 # Махсус Iroha инструкциялары {#iroha-special-instructions}
@@ -435,7 +435,7 @@ Iroha шулай уҡ башҡарыу мөхите һәм башҡарыусы 
 
 - `Log`: башҡарыу барышында журналға яҙма өҫтәү
 - `CustomInstruction` — айырым башҡарыусыға хас файҙалы мәғлүмәттәрҙе JSON форматында ташый. Ғәҙәттәге башҡарыусы күп ҡултамға өсөн үҙенең файҙалы мәғлүмәттәрен генә ҡабул итә.
-- `Upgrade` — IVM байт-кодына компиляцияланған [башҡарыусыны](/ba/blockchain/permissions.md#runtime-validators) урынлаштыра. Аккаунтҡа `CanUpgradeExecutor` рөхсәте кәрәк.
+- `Upgrade` — IVM байт-кодына компиляцияланған [башҡарыусыны](/ba/blockchain/executor.md#replace-the-executor) урынлаштыра. Аккаунтҡа `CanUpgradeExecutor` рөхсәте кәрәк.
 
 Пинг өсөн ярҙамсы команда менән `Log` инструкцияһын ебәрегеҙ:
 

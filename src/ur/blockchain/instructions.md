@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /blockchain/instructions.md
-translation_source_hash: 6253ae73576c5407b17489a45e726988133f585ed2bb1dfa12b9c1c7c999747f
+translation_source_hash: 44b94b9bc18250406873ff94c86d5f69036c0dc08efa65bf3137a5b0b8c2cde5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6+codex-semantic-review
 ---
@@ -435,7 +435,7 @@ Iroha رن ٹائم اور ایگزیکیوٹر کے ساتھ انٹیگریشن
 
 - `Log`: عمل درآمد کے دوران لاگ کا اندراج جاری کرتی ہے
 - `CustomInstruction`: ایگزیکیوٹر کے مخصوص JSON پے لوڈ لے جاتی ہے۔ ڈیفالٹ ایگزیکیوٹر صرف اپنے ملٹی سگ پے لوڈ قبول کرتا ہے۔
-- `Upgrade`: IVM بائٹ کوڈ میں کمپائل شدہ [ایگزیکیوٹر](/ur/blockchain/permissions.md#runtime-validators) انسٹال کرتی ہے۔ اکاؤنٹ کے پاس `CanUpgradeExecutor` اجازت ہونی چاہیے۔
+- `Upgrade`: IVM بائٹ کوڈ میں کمپائل شدہ [ایگزیکیوٹر](/ur/blockchain/executor.md#replace-the-executor) انسٹال کرتی ہے۔ اکاؤنٹ کے پاس `CanUpgradeExecutor` اجازت ہونی چاہیے۔
 
 ping کے معاون ٹول سے `Log` انسٹرکشن جمع کرائیں:
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /guide/configure/peer-management.md
-translation_source_hash: 3d60b79c64b37fa9ea7ef5697e739de90ecce967c0950befdf6328597a5eff00
+translation_source_hash: 6ed26ead9ad8123010965123e2d074eb8c68b77e38697f08f5823af4c9db4618
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -72,22 +72,145 @@ Pour les validateurs qui utilisent des clés post-quantiques ML-DSA-65, passez `
 
 ## Ajouter un observateur {#add-an-observer}
 
-Un observateur n’a besoin ni d’enregistrement ni de vote :
+Vous pouvez ajouter un observateur à un réseau en service à tout moment. Il n’a besoin ni d’enregistrement ni d’approbation des validateurs, et les autres nœuds n’ont pas à redémarrer. Les quatre fichiers dont il a besoin ne contiennent que des valeurs publiques.
 
-1. Exécutez `kagami node init` sur le nouvel hôte.
-2. Copiez les quatre mêmes fichiers de réseau dans son répertoire de nœud.
-3. Définissez le rôle dans son `config.toml` :
+Dans ces exemples, `./network` est le répertoire de sortie de `kagami network create`, et `203.0.113.9` est l’adresse du nouvel hôte. Notez d’abord l’état du réseau, afin de pouvoir le comparer ensuite :
 
-   ```toml
-   [sumeragi]
-   role = "observer"
+```bash
+curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
+  jq '{blocks, peers}'
+```
+
+`peers` compte les nœuds connectés à ce validateur, sans le validateur lui-même. Dans un réseau de quatre validateurs, la valeur est `3`.
+
+### Directement sur la machine hôte {#on-bare-metal}
+
+1. Créez le répertoire du nœud sur le nouvel hôte, et copiez-y les fichiers de réseau :
+
+   ```bash
+   kagami node init --dir ./observer --public-address 203.0.113.9:1337
+   cp ./network/network.toml ./network/genesis.signed.nrt \
+     ./network/genesis.expected_hash ./network/nexus-amx-context.v1.bin \
+     ./observer/
    ```
 
-4. Démarrez-le avec `iroha3d --config node/config.toml`.
+2. Définissez le rôle :
+
+   ```bash
+   printf '\n[sumeragi]\nrole = "observer"\n' >> ./observer/config.toml
+   ```
+
+3. Vérifiez la configuration et démarrez le nœud :
+
+   ```bash
+   iroha3d --config ./observer/config.toml --check-config
+   iroha3d --config ./observer/config.toml
+   ```
+
+### Avec une image Docker {#with-a-docker-image}
+
+1. Créez le répertoire comme dans les étapes ci-dessus, mais faites écouter Torii sur toutes les interfaces du conteneur :
+
+   ```bash
+   kagami node init --dir ./observer --public-address 203.0.113.9:1337 \
+     --api-address 0.0.0.0:8080
+   ```
+
+   Copiez ensuite les fichiers de réseau et définissez le rôle de la même manière.
+
+2. Démarrez un conteneur. L’image doit avoir la même version d’Iroha que le réseau :
+
+   ```bash
+   export IMAGE='hyperledger/iroha@sha256:<DIGEST>'
+
+   docker run --detach --name iroha-observer \
+     --restart unless-stopped \
+     --user "$(id -u):$(id -g)" \
+     --volume "$PWD/observer:/var/lib/iroha/node" \
+     --publish 1337:1337 --publish 127.0.0.1:8080:8080 \
+     --entrypoint iroha3d \
+     "$IMAGE" --config /var/lib/iroha/node/config.toml
+   ```
+
+   `--user` exécute le nœud en tant que propriétaire du répertoire. `iroha3d` refuse les clés privées qui appartiennent à un autre utilisateur. L’observateur conserve sa chaîne dans le répertoire monté ; vous pouvez donc remplacer le conteneur sans la perdre.
+
+3. Lisez le journal :
+
+   ```bash
+   docker logs --follow iroha-observer
+   ```
+
+### Vérifier qu’il a rattrapé son retard {#check-that-it-has-caught-up}
+
+L’observateur télécharge et exécute la chaîne depuis la genèse. Comparez sa hauteur à celle d’un validateur :
+
+```bash
+curl -fsS http://203.0.113.7:8080/status/blocks; echo
+curl -fsS http://127.0.0.1:8080/status/blocks; echo
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
+```
+
+Il a rattrapé son retard lorsque les deux hauteurs sont égales et que `/readyz` répond `Ready`. Ne lui envoyez pas de trafic applicatif avant cela. Sur un réseau inactif, soumettez une transaction et vérifiez que les deux hauteurs augmentent.
+
+Comparez ensuite le réseau à son état antérieur :
+
+| | Avant | Avec l’observateur | Après son retrait |
+| --- | --- | --- | --- |
+| Validateurs | 4 | 4 | 4 |
+| Observateurs | 0 | 1 | 0 |
+| `peers` sur un validateur | 3 | 4 | 3 |
+| Votes nécessaires pour un bloc | 3 | 3 | 3 |
+
+Un observateur n’augmente ni ne réduit la tolérance aux pannes du réseau.
 
 N’ajoutez pas la preuve de possession de l’observateur à `trusted_peers_pop`. Cette liste ne désigne que des validateurs. Un pair de confiance sans preuve est traité comme un observateur.
 
 Pour limiter les pairs qui peuvent se connecter à un nœud, définissez `network.allowlist_only = true` et indiquez leurs clés publiques dans `network.allow_keys`. `network.deny_keys` bloque des pairs individuels.
+
+### Retirer l’observateur {#remove-the-observer}
+
+Cessez de lui envoyer du trafic, puis arrêtez le processus ou le conteneur :
+
+```bash
+docker stop iroha-observer
+docker rm iroha-observer
+```
+
+Rien ne change sur la chaîne, car l’observateur n’a jamais été enregistré. Conservez son répertoire si vous voulez le redémarrer plus tard. Sinon, supprimez le répertoire, car il contient des clés privées.
+
+## Combien de nœuds vous pouvez ajouter ou retirer {#how-many-nodes-you-can-add-or-remove}
+
+| Nœuds | Ajouter | Retirer ou arrêter |
+| --- | --- | --- |
+| Observateurs | Autant que vous voulez. Chacun télécharge toute la chaîne ; ajoutez-les donc l’un après l’autre | Autant que vous voulez, à tout moment |
+| Validateurs d’un réseau `permissioned` | Aucun. La genèse fixe le groupe | Arrêtez au plus `f` validateurs en même temps. Si davantage sont arrêtés, le réseau s’arrête jusqu’à leur retour |
+| Candidats d’un réseau `npos` | Autant que vous voulez. Seule une élection leur donne une voix | Pas tant que le candidat est validateur. Il doit d’abord [sortir](/fr/blockchain/staking.md) |
+
+Avec `n = 3f + 1` validateurs, un bloc nécessite `2f + 1` votes :
+
+| Validateurs | Peuvent être arrêtés (`f`) | Votes nécessaires |
+| --- | --- | --- |
+| 4 | 1 | 3 |
+| 7 | 2 | 5 |
+| 10 | 3 | 7 |
+| 31 | 10 | 21 |
+
+Pour la maintenance, redémarrez un seul validateur à la fois. Attendez que sa hauteur corresponde à celle des autres avant d’arrêter le suivant.
+
+## Ce que les outils de déploiement peuvent et ne peuvent pas faire {#what-deployment-tools-can-and-cannot-do}
+
+Kagami, Docker Compose et Kubernetes créent des fichiers et démarrent des processus. Ils ne décident pas qui vote :
+
+| Tâche | Outil de déploiement | Sur la chaîne |
+| --- | --- | --- |
+| Créer les clés, la configuration et la genèse d’un nouveau réseau | Oui | — |
+| Démarrer, arrêter ou déplacer un nœud | Oui | — |
+| Ajouter un observateur | Oui | — |
+| Enregistrer un candidat | — | `ledger peer register` |
+| Donner une voix à un candidat | — | Une élection `npos` |
+| Remplacer un validateur dans un réseau `permissioned` | Créer un nouveau réseau | — |
+
+Si vous exécutez de nouveau un générateur avec un plus grand nombre de pairs, vous obtenez un autre réseau avec une autre genèse. Cela n’étend pas le réseau en service.
 
 ## Enregistrer des pairs {#registering-peers}
 
@@ -107,7 +230,7 @@ Les permissions et les rôles sont traités plus en détail dans un [chapitre di
 
 ### 2. Configurer un pair {#_2-set-up-a-peer}
 
-Préparez le nouveau nœud comme décrit dans [Ajouter un observateur](#add-an-observer), mais laissez `role` à sa valeur par défaut, `validator`. Le nœud suit la chaîne sans voter jusqu’à ce qu’une élection le sélectionne.
+Préparez le nouveau nœud comme décrit dans [Ajouter un observateur](#add-an-observer), mais laissez `role` à sa valeur par défaut, `validator`. Le nœud suit la chaîne sans voter jusqu’à ce qu’une élection le sélectionne. Attendez qu’il [ait rattrapé son retard](#check-that-it-has-caught-up) avant de l’enregistrer.
 
 ### 3. Soumettre l’instruction {#_3-submit-the-instruction}
 

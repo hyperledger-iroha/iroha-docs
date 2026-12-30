@@ -173,6 +173,59 @@ fn move_demo_metadata(
 }
 ```
 
+## Which Object Owns a Field
+
+A metadata field belongs to one object. The object decides who can change the field, who
+can read it, and what happens to it later:
+
+| Put the field on | When it describes | Who can change it |
+| --- | --- | --- |
+| An account | One customer or one system | The account, or a holder of `CanModifyAccountMetadata` for it |
+| An asset definition | A currency or a token as a whole, for every holder | The owner of the definition, or a holder of `CanModifyAssetDefinitionMetadata` |
+| An asset balance | The balance of one asset in one account | The account that holds the balance, the owner of the definition, or a holder of `CanModifyAssetMetadata` or `CanModifyAssetMetadataWithDefinition` |
+| A domain | An organization or a namespace | The owner of the domain, or a holder of `CanModifyDomainMetadata` |
+| An NFT | One unique item. The fields move with the item when it gets a new owner | The owner of the NFT's domain, or a holder of `CanModifyNftMetadata`. The owner of the NFT alone cannot change it |
+| A transaction | One request. Nobody can change it later | The signer, before the signature |
+
+For example, the loyalty level of a customer belongs on the customer's account. The
+warranty of a watch belongs on the NFT of the watch, because the next owner needs it.
+
+There is no asset type that stores key-value data. If you look for a "store" that several
+accounts share, use the metadata of a domain or an NFT, or the state of a
+[contract](/blockchain/smart-contracts.md). See
+[Metadata and Ledger Storage Choices](/guide/configure/metadata-and-store-assets.md).
+
+## Change Metadata from a Contract
+
+A contract changes metadata with `ledger::account::set_metadata` and
+`ledger::nft::set_metadata`. This contract stores the loyalty level of customers:
+
+<<< @/public/examples/contracts/labels.ko{kotodama}
+
+Two permissions are necessary. Without either one, the call fails, and nothing changes:
+
+- **For the caller.** The owner of the contract grants `Editor` to each account that can
+  change a level. The owner's own account needs this grant too.
+- **For the contract.** A contract acts as its own account, not as the caller. Therefore,
+  each customer grants `CanModifyAccountMetadata` for their own account to the contract's
+  account.
+
+Choose between one change and many:
+
+| | `set_level` | `set_level_for_all` |
+| --- | --- | --- |
+| Accounts in one call | 1 | Up to 16 |
+| If one account fails | The other calls are not affected | No account changes |
+| Transactions and fees | One for each account | One for the whole list, with more gas |
+| Use it for | Independent changes | Changes that belong together |
+
+A Kotodama list has a fixed maximum length, and 64 is the largest. For more accounts, send
+several calls and record which ones are done.
+
+`json { level: level }` stores an integer as a decimal string, such as `{"level":"2"}`.
+`get_int` reads only this form. If a client writes the JSON number `2`, the contract
+stops with a decode error. Write integers as strings in every client.
+
 ## JSON Input for the CLI
 
 `meta set` reads the value from standard input and accepts it only as canonical

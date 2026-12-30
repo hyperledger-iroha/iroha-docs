@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /guide/configure/peer-management.md
-translation_source_hash: 3d60b79c64b37fa9ea7ef5697e739de90ecce967c0950befdf6328597a5eff00
+translation_source_hash: 6ed26ead9ad8123010965123e2d074eb8c68b77e38697f08f5823af4c9db4618
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -72,22 +72,145 @@ translation_engine: claude-opus-5-6
 
 ## オブザーバーを追加する {#add-an-observer}
 
-オブザーバーには、登録も票も必要ありません：
+稼働中のネットワークには、いつでもオブザーバーを追加できます。登録も、バリデーターの承認も、ほかのノードの再起動も必要ありません。オブザーバーに必要な 4 つのファイルに含まれるのは、公開してよい値だけです。
 
-1. 新しいホストで `kagami node init` を実行します。
-2. 同じ 4 つのネットワークファイルを、そのノードディレクトリにコピーします。
-3. その `config.toml` で役割を設定します：
+次の例では、`./network` は `kagami network create` の出力ディレクトリ、`203.0.113.9` は新しいホストのアドレスです。後で比較できるように、先にネットワークの状態を記録します：
 
-   ```toml
-   [sumeragi]
-   role = "observer"
+```bash
+curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
+  jq '{blocks, peers}'
+```
+
+`peers` は、このバリデーターに接続しているノードの数で、このバリデーター自身は含みません。4 つのバリデーターからなるネットワークでは `3` です。
+
+### ベアメタルの場合 {#on-bare-metal}
+
+1. 新しいホストでノードディレクトリを作成し、そこにネットワークのファイルをコピーします：
+
+   ```bash
+   kagami node init --dir ./observer --public-address 203.0.113.9:1337
+   cp ./network/network.toml ./network/genesis.signed.nrt \
+     ./network/genesis.expected_hash ./network/nexus-amx-context.v1.bin \
+     ./observer/
    ```
 
-4. `iroha3d --config node/config.toml` で起動します。
+2. 役割を設定します：
+
+   ```bash
+   printf '\n[sumeragi]\nrole = "observer"\n' >> ./observer/config.toml
+   ```
+
+3. 設定を確認し、ノードを起動します：
+
+   ```bash
+   iroha3d --config ./observer/config.toml --check-config
+   iroha3d --config ./observer/config.toml
+   ```
+
+### Docker イメージを使う場合 {#with-a-docker-image}
+
+1. 上記の手順と同じようにディレクトリを作成しますが、Torii がコンテナのすべてのインターフェイスでリッスンするようにします：
+
+   ```bash
+   kagami node init --dir ./observer --public-address 203.0.113.9:1337 \
+     --api-address 0.0.0.0:8080
+   ```
+
+   次に、同じ方法でネットワークのファイルをコピーし、役割を設定します。
+
+2. コンテナを 1 つ起動します。イメージの Iroha のバージョンは、ネットワークと同じでなければなりません：
+
+   ```bash
+   export IMAGE='hyperledger/iroha@sha256:<DIGEST>'
+
+   docker run --detach --name iroha-observer \
+     --restart unless-stopped \
+     --user "$(id -u):$(id -g)" \
+     --volume "$PWD/observer:/var/lib/iroha/node" \
+     --publish 1337:1337 --publish 127.0.0.1:8080:8080 \
+     --entrypoint iroha3d \
+     "$IMAGE" --config /var/lib/iroha/node/config.toml
+   ```
+
+   `--user` を指定すると、ノードはディレクトリの所有者として実行されます。`iroha3d` は、別のユーザーが所有する秘密鍵を拒否します。オブザーバーは、マウントされたディレクトリにチェーンを保存するため、チェーンを失わずにコンテナを置き換えられます。
+
+3. ログを読みます：
+
+   ```bash
+   docker logs --follow iroha-observer
+   ```
+
+### チェーンに追いついたことを確認する {#check-that-it-has-caught-up}
+
+オブザーバーは、ジェネシスからチェーンをダウンロードして実行します。ブロックの高さを、バリデーターと比較します：
+
+```bash
+curl -fsS http://203.0.113.7:8080/status/blocks; echo
+curl -fsS http://127.0.0.1:8080/status/blocks; echo
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
+```
+
+両方の高さが等しくなり、`/readyz` が `Ready` を返せば、追いついています。それまでは、アプリケーションのトラフィックをオブザーバーに送らないでください。トランザクションが流れていないネットワークでは、トランザクションを 1 件送信し、両方の高さが増えることを確認します。
+
+次に、ネットワークを以前の状態と比較します：
+
+| | 追加前 | オブザーバーがある状態 | オブザーバーの削除後 |
+| --- | --- | --- | --- |
+| バリデーター | 4 | 4 | 4 |
+| オブザーバー | 0 | 1 | 0 |
+| バリデーターの `peers` | 3 | 4 | 3 |
+| 1 ブロックに必要な票数 | 3 | 3 | 3 |
+
+オブザーバーによって、ネットワークの耐障害性が上がることも下がることもありません。
 
 オブザーバーの所有証明を `trusted_peers_pop` に追加しないでください。このリストに記載するのは、バリデーターだけです。証明のない信頼済みピアは、オブザーバーとして扱われます。
 
 ノードに接続できるピアを制限するには、`network.allowlist_only = true` を設定し、許可するピアの公開鍵を `network.allow_keys` に列挙します。`network.deny_keys` は、個々のピアをブロックします。
+
+### オブザーバーを削除する {#remove-the-observer}
+
+オブザーバーへのトラフィックの送信を止めてから、プロセスまたはコンテナを停止します：
+
+```bash
+docker stop iroha-observer
+docker rm iroha-observer
+```
+
+オブザーバーは登録されていなかったため、オンチェーンでは何も変わりません。後でもう一度起動する場合は、ディレクトリを残しておいてください。そうでない場合は、秘密鍵が含まれているため、ディレクトリを削除してください。
+
+## 追加または削除できるノードの数 {#how-many-nodes-you-can-add-or-remove}
+
+| ノード | 追加 | 削除または停止 |
+| --- | --- | --- |
+| オブザーバー | いくつでも追加できます。それぞれがチェーン全体をダウンロードするため、1 つずつ追加してください | いくつでも、いつでもできます |
+| `permissioned` ネットワークのバリデーター | 追加できません。グループはジェネシスで固定されています | 同時に停止するのは `f` 以下にしてください。それより多く停止すると、復帰するまでネットワークが停止します |
+| `npos` ネットワークの候補 | いくつでも追加できます。票を与えるのは選出だけです | 候補がバリデーターである間はできません。先に[離脱](/ja/blockchain/staking.md)する必要があります |
+
+バリデーターが `n = 3f + 1` の場合、1 つのブロックには `2f + 1` 票が必要です：
+
+| バリデーター | 停止していてもよい数（`f`） | 必要な票数 |
+| --- | --- | --- |
+| 4 | 1 | 3 |
+| 7 | 2 | 5 |
+| 10 | 3 | 7 |
+| 31 | 10 | 21 |
+
+メンテナンスでは、バリデーターを 1 つずつ再起動してください。ブロックの高さがほかと一致するまで待ってから、次のバリデーターを停止します。
+
+## デプロイツールでできること、できないこと {#what-deployment-tools-can-and-cannot-do}
+
+Kagami、Docker Compose、Kubernetes は、ファイルを作成し、プロセスを起動します。誰が投票するかを決めるものではありません：
+
+| 作業 | デプロイツール | オンチェーン |
+| --- | --- | --- |
+| 新しいネットワークの鍵、設定、ジェネシスを作成する | 可能 | — |
+| ノードを起動、停止、または移動する | 可能 | — |
+| オブザーバーを追加する | 可能 | — |
+| 候補を登録する | — | `ledger peer register` |
+| 候補に票を与える | — | `npos` の選出 |
+| `permissioned` ネットワークのバリデーターを置き換える | 新しいネットワークを作成する | — |
+
+ピアの数を増やして生成ツールをもう一度実行すると、ジェネシスが異なる別のネットワークができます。稼働中のネットワークが拡張されるわけではありません。
 
 ## ピアを登録する {#registering-peers}
 
@@ -107,7 +230,7 @@ NPoS ネットワークは、新しいバリデーター候補を受け入れま
 
 ### 2. ピアをセットアップする {#_2-set-up-a-peer}
 
-新しいノードを[オブザーバーを追加する](#add-an-observer)の説明に従って準備しますが、`role` は既定の `validator` のままにします。ノードは、選出で選ばれるまで、投票せずにチェーンに追従します。
+新しいノードを[オブザーバーを追加する](#add-an-observer)の説明に従って準備しますが、`role` は既定の `validator` のままにします。ノードは、選出で選ばれるまで、投票せずにチェーンに追従します。ノードが[チェーンに追いつく](#check-that-it-has-caught-up)まで待ってから、登録してください。
 
 ### 3. 命令を送信する {#_3-submit-the-instruction}
 

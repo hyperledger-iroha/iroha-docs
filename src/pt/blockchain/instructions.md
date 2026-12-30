@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/instructions.md
-translation_source_hash: 6253ae73576c5407b17489a45e726988133f585ed2bb1dfa12b9c1c7c999747f
+translation_source_hash: 44b94b9bc18250406873ff94c86d5f69036c0dc08efa65bf3137a5b0b8c2cde5
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -435,7 +435,7 @@ O Iroha também expõe instruções de nível mais baixo para a integração com
 
 - `Log`: emite uma entrada de log durante a execução
 - `CustomInstruction`: transporta cargas úteis JSON específicas do executor. O executor padrão aceita apenas suas próprias cargas úteis de multisig.
-- `Upgrade`: instala um [executor](/pt/blockchain/permissions.md#runtime-validators) compilado para bytecode da IVM. A conta precisa de `CanUpgradeExecutor`.
+- `Upgrade`: instala um [executor](/pt/blockchain/executor.md#replace-the-executor) compilado para bytecode da IVM. A conta precisa de `CanUpgradeExecutor`.
 
 Envie uma instrução `Log` com o utilitário de ping:
 

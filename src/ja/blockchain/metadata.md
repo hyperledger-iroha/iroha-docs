@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/metadata.md
-translation_source_hash: b2097e4267384d969b1893f085a368535406e3a27318378cb58dafcfb5a77471
+translation_source_hash: d057596f709115dc1d37416dc0bb30e918c452fe749d6c6598ec9e2c73265d22
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -163,6 +163,47 @@ fn move_demo_metadata(
     Ok(())
 }
 ```
+
+## フィールドはどのオブジェクトに属するか {#which-object-owns-a-field}
+
+メタデータのフィールドは、1 つのオブジェクトに属します。フィールドを変更できる人、読み取れる人、その後フィールドがどうなるかは、そのオブジェクトによって決まります：
+
+| フィールドを置く場所 | フィールドが表すもの | 変更できる人 |
+| --- | --- | --- |
+| アカウント | 1 人の顧客または 1 つのシステム | そのアカウント、またはそのアカウントに対する `CanModifyAccountMetadata` の保有者 |
+| 資産定義 | すべての保有者に共通する、通貨またはトークン全体 | 定義の所有者、または `CanModifyAssetDefinitionMetadata` の保有者 |
+| 資産残高 | 1 つのアカウントにある 1 つの資産の残高 | 残高を保有するアカウント、定義の所有者、または `CanModifyAssetMetadata` か `CanModifyAssetMetadataWithDefinition` の保有者 |
+| ドメイン | 組織または名前空間 | ドメインの所有者、または `CanModifyDomainMetadata` の保有者 |
+| NFT | 1 つしかない品物。新しい所有者に移ると、フィールドも一緒に移ります | NFT のドメインの所有者、または `CanModifyNftMetadata` の保有者。NFT の所有者であるだけでは変更できません |
+| トランザクション | 1 つのリクエスト。後から変更することは誰にもできません | 署名者（署名する前のみ） |
+
+たとえば、顧客のロイヤルティレベルは、顧客のアカウントに置きます。腕時計の保証は、次の所有者にも必要なので、腕時計の NFT に置きます。
+
+キーと値のデータを保存する資産型はありません。複数のアカウントで共有する「ストア」が必要な場合は、ドメインや NFT のメタデータ、または[コントラクト](/ja/blockchain/smart-contracts.md)の状態を使ってください。[メタデータと台帳ストレージの選択](/ja/guide/configure/metadata-and-store-assets.md)を参照してください。
+
+## コントラクトからメタデータを変更する {#change-metadata-from-a-contract}
+
+コントラクトは、`ledger::account::set_metadata` と `ledger::nft::set_metadata` でメタデータを変更します。次のコントラクトは、顧客のロイヤルティレベルを保存します：
+
+<<< @/public/examples/contracts/labels.ko{kotodama}
+
+2 つの権限が必要です。どちらか一方でも欠けていると、呼び出しは失敗し、何も変更されません：
+
+- **呼び出し元。** コントラクトの所有者は、レベルを変更してよい各アカウントに `Editor` を付与します。所有者自身のアカウントにも、この付与が必要です。
+- **コントラクト。** コントラクトは、呼び出し元としてではなく、自身のアカウントとして動作します。そのため、各顧客は、自分のアカウントに対する `CanModifyAccountMetadata` を、コントラクトのアカウントに付与します。
+
+1 件ずつ変更するか、まとめて変更するかを選びます：
+
+| | `set_level` | `set_level_for_all` |
+| --- | --- | --- |
+| 1 回の呼び出しで変更するアカウント数 | 1 | 最大 16 |
+| 1 つのアカウントで失敗した場合 | ほかの呼び出しには影響しない | どのアカウントも変更されない |
+| トランザクションと手数料 | アカウントごとに 1 件 | リスト全体で 1 件。ただし、ガスの消費は多くなる |
+| 用途 | 互いに独立した変更 | まとめて行うべき変更 |
+
+Kotodama のリストには固定の最大長があり、指定できる上限は 64 です。アカウントがそれより多い場合は、複数の呼び出しを送信し、どれが完了したかを記録してください。
+
+`json { level: level }` は、整数を `{"level":"2"}` のような 10 進数の文字列として保存します。`get_int` が読み取れるのは、この形式だけです。クライアントが JSON の数値 `2` を書き込むと、コントラクトはデコードエラーで停止します。すべてのクライアントで、整数を文字列として書き込んでください。
 
 ## CLI の JSON 入力 {#json-input-for-the-cli}
 

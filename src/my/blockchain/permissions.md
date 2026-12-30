@@ -1,9 +1,9 @@
 ---
 translation_locale: my
 translation_source: /blockchain/permissions.md
-translation_source_hash: 43386aeee4bbdb70356113f046630182e10d7bc32357916a3df172396d101f4d
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra+reviewed-supplemental-naming-link
+translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra+reviewed-supplemental-naming-link+claude-opus-5-6
 ---
 
 # ခွင့်ပြုချက်များ {#permissions}
@@ -140,6 +140,8 @@ client.submit(
 ညွှန်ကြားချက် လုပ်ဆောင်ပေးသည့် ပရိုဂရမ်က လုပ်ဆောင်ချက်တစ်ခုကို ခွင့်ပြုသည် သို့မဟုတ် အကြောင်းပြချက်ဖြင့် ငြင်းပယ်သည်။ ထရန်ဇက်ရှင်တစ်ခုထဲမှ ညွှန်ကြားချက်တစ်ခု ငြင်းပယ်ခံရလျှင် ထရန်ဇက်ရှင်တစ်ခုလုံးကို ငြင်းပယ်ပြီး ၎င်း၏ ပြောင်းလဲချက်တစ်ခုမျှ အကျိုးမသက်ရောက်ပါ။
 
 မူလသတ်မှတ်ထားသော ညွှန်ကြားချက် လုပ်ဆောင်ပေးသည့် ပရိုဂရမ်က ၎င်းသိသည့် ညွှန်ကြားချက်များကိုသာ လက်ခံသည်။ အခြားပရိုဂရမ်တစ်ခု လိုအပ်သည့် ညွှန်ကြားချက်များကို [ညွှန်ကြားချက် ကိုးကားချက်](/my/reference/instructions.md#availability) တွင် ပြထားသည်။
+
+ခွင့်ပြုချက်ပေးအပ်ရုံဖြင့် မည်သည့်အခါ လုံလောက်သည်၊ ညွှန်ကြားချက် လုပ်ဆောင်ပေးသည့် ပရိုဂရမ်အသစ် မည်သည့်အခါ လိုအပ်သည်နှင့် အပြောင်းအလဲကို မည်သို့ စိစစ်ရမည်တို့ကို [ညွှန်ကြားချက် လုပ်ဆောင်ပေးသည့် ပရိုဂရမ်နှင့် ခွင့်ပြုချက် မူဝါဒ](/my/blockchain/executor.md) တွင် ရှင်းပြထားသည်။
 
 ## သုံးနိုင်သည့် ဒေတာဖတ်ရန် တောင်းဆိုချက်များ {#supported-queries}
 

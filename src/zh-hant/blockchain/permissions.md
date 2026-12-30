@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/permissions.md
-translation_source_hash: 43386aeee4bbdb70356113f046630182e10d7bc32357916a3df172396d101f4d
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+reviewed-supplemental-naming-link
 ---
@@ -140,6 +140,8 @@ client.submit(
 執行器會允許某項操作，或附上理由予以拒絕。如果交易中的一個指令遭到拒絕，整筆交易就會遭到拒絕，且其任何變更都不會套用。
 
 預設執行器只接受它所知道的指令。[指令參考](/zh-hant/reference/instructions.md#availability)說明了哪些指令需要不同的執行器。
+
+[執行器與權限政策](/zh-hant/blockchain/executor.md)說明何時只需授予權限、何時需要新的執行器，以及如何審查這類變更。
 
 ## 支援的查詢 {#supported-queries}
 

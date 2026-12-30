@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /blockchain/permissions.md
-translation_source_hash: 43386aeee4bbdb70356113f046630182e10d7bc32357916a3df172396d101f4d
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-supplemental-naming-link
 ---
@@ -140,6 +140,8 @@ client.submit(
 Орындаушы модуль операцияға не рұқсат береді, не себебін көрсетіп тыйым салады. Транзакциядағы бір нұсқауға тыйым салынса, бүкіл транзакция қабылданбайды және оның ешқандай өзгерісі қолданылмайды.
 
 Әдепкі орындаушы модуль тек өзі білетін нұсқауларды қабылдайды. Қай нұсқауларға басқа орындаушы модуль қажет екені [нұсқаулар анықтамасында](/kk/reference/instructions.md#availability) көрсетілген.
+
+[Орындаушы модуль және рұқсаттар саясаты](/kk/blockchain/executor.md) бетінде рұқсат беру қашан жеткілікті екені, жаңа орындаушы модуль қашан қажет екені және өзгерісті қалай тексеру керегі түсіндіріледі.
 
 ## Қолдау көрсетілетін сұраулар {#supported-queries}
 

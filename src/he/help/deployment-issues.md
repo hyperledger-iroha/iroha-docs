@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /help/deployment-issues.md
-translation_source_hash: 83f206e2ae8cddcfeffb88aa22f8caf9f7b65ccc6703c9e6a471b9996ccf0fbf
+translation_source_hash: a4511dd5ce8124f14ee12b4f83739c7ae47271c25437b44de5a9732798163e8f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+codex
 ---
@@ -111,11 +111,11 @@ docker compose -f ./docker-compose.yml up
 
 ## Kubernetes {#kubernetes}
 
-ב-Kubernetes, התייחסו לכל מאמת כאל תשתית ששומרת מצב:
+בדף [הפעלת Iroha ב-Kubernetes](/he/guide/advanced/kubernetes.md) יש מניפסטים מלאים והנחיות. התייחסו לכל מאמת כאל תשתית ששומרת מצב:
 
 - תנו לכל עמית מפתח זהות קבוע ואמצעי אחסון מתמיד וקבוע. לעולם אל תריצו שני pods עם אותו מפתח מאמת
 - חשפו כתובות P2P שעמיתים אחרים יכולים לאתר מתוך האשכול
-- עגנו את קובצי התצורה ואת קובצי בלוק הבראשית כתצורה שאינה ניתנת לשינוי במהלך ההשקה
+- העתיקו את קובצי התצורה, הבראשית והמפתחות לאמצעי האחסון. `iroha3d` דוחה קובץ צומת או מפתח פרטי שהוא קישור סימבולי, והקבצים ש-Kubernetes מעגן הם קישורים סימבוליים
 - פרסו כל שינוי בבלוק הבראשית או בטופולוגיה בכוונה תחילה, ולא כרענון אוטומטי של config-map
 
 אם pod מופעל מחדש שוב ושוב, השוו את התצורה שנוצרה ב-pod לקובץ הצפוי [`peer.template.toml`](/he/reference/peer-config/index.md#template), ובדקו אם העמית מריץ מחדש נתוני Kura ישנים.

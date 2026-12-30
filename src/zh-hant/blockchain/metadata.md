@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/metadata.md
-translation_source_hash: b2097e4267384d969b1893f085a368535406e3a27318378cb58dafcfb5a77471
+translation_source_hash: d057596f709115dc1d37416dc0bb30e918c452fe749d6c6598ec9e2c73265d22
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -163,6 +163,47 @@ fn move_demo_metadata(
     Ok(())
 }
 ```
+
+## 欄位屬於哪個物件 {#which-object-owns-a-field}
+
+一個中繼資料欄位屬於一個物件。該物件決定誰可以變更該欄位、誰可以讀取它，以及它之後會如何：
+
+| 欄位放在哪裡 | 欄位描述什麼 | 誰可以變更它 |
+| --- | --- | --- |
+| 帳戶 | 一位客戶或一個系統 | 該帳戶，或針對該帳戶之 `CanModifyAccountMetadata` 的持有者 |
+| 資產定義 | 整個貨幣或代幣，適用於每位持有者 | 該定義的擁有者，或 `CanModifyAssetDefinitionMetadata` 的持有者 |
+| 資產餘額 | 一個帳戶中某項資產的餘額 | 持有該餘額的帳戶、該定義的擁有者，或者 `CanModifyAssetMetadata` 或 `CanModifyAssetMetadataWithDefinition` 的持有者 |
+| 網域 | 一個組織或一個命名空間 | 該網域的擁有者，或 `CanModifyDomainMetadata` 的持有者 |
+| NFT | 一件獨一無二的物品。物品更換擁有者時，欄位會隨之移轉 | 該 NFT 所在網域的擁有者，或 `CanModifyNftMetadata` 的持有者。僅憑 NFT 擁有者的身分無法變更它 |
+| 交易 | 一項請求。之後任何人都無法變更它 | 簽署者，且只能在簽署之前 |
+
+例如，客戶的忠誠度等級應放在客戶的帳戶上。手錶的保固資訊應放在該手錶的 NFT 上，因為下一位擁有者需要它。
+
+沒有用來儲存鍵值資料的資產型別。如果您需要由數個帳戶共用的「儲存區」，請使用網域或 NFT 的中繼資料，或使用[合約](/zh-hant/blockchain/smart-contracts.md)的狀態。請參閱[中繼資料與帳本儲存方式的選擇](/zh-hant/guide/configure/metadata-and-store-assets.md)。
+
+## 透過合約變更中繼資料 {#change-metadata-from-a-contract}
+
+合約使用 `ledger::account::set_metadata` 與 `ledger::nft::set_metadata` 變更中繼資料。下列合約會儲存客戶的忠誠度等級：
+
+<<< @/public/examples/contracts/labels.ko{kotodama}
+
+需要兩項權限。缺少其中任何一項，呼叫都會失敗，不會發生任何變更：
+
+- **呼叫者。** 合約的擁有者將 `Editor` 授予每個可以變更等級的帳戶。擁有者自己的帳戶也需要這項授權。
+- **合約。** 合約以自己的帳戶而不是呼叫者的身分執行動作。因此，每位客戶都要將針對自己帳戶的 `CanModifyAccountMetadata` 授予合約的帳戶。
+
+請在單項變更與多項變更之間選擇：
+
+| | `set_level` | `set_level_for_all` |
+| --- | --- | --- |
+| 單次呼叫中的帳戶數 | 1 | 最多 16 |
+| 如果一個帳戶失敗 | 其他呼叫不受影響 | 所有帳戶都不會變更 |
+| 交易與費用 | 每個帳戶一筆 | 整份清單一筆，但消耗更多 gas |
+| 適用於 | 互相獨立的變更 | 必須一起進行的變更 |
+
+Kotodama 清單有固定的最大長度，最大可設為 64。如果帳戶更多，請送出多次呼叫，並記錄哪些呼叫已經完成。
+
+`json { level: level }` 會將整數儲存為十進位字串，例如 `{"level":"2"}`。`get_int` 只能讀取這種形式。如果用戶端寫入 JSON 數字 `2`，合約會因解碼錯誤而停止。請在每個用戶端中都將整數寫為字串。
 
 ## CLI 的 JSON 輸入 {#json-input-for-the-cli}
 

@@ -133,12 +133,14 @@ old block storage with a new genesis.
 
 ## Kubernetes
 
-For Kubernetes, treat each validator as stateful infrastructure:
+[Run Iroha on Kubernetes](/guide/advanced/kubernetes.md) has complete manifests and
+instructions. Treat each validator as stateful infrastructure:
 
 - give each peer a stable identity key and stable persistent volume. Never run two
   pods with the same validator key
 - expose P2P addresses that other peers can resolve from inside the cluster
-- mount config and genesis files as immutable config for a rollout
+- copy config, genesis, and key files to the volume. `iroha3d` refuses a node file or
+  a private key that is a symbolic link, and Kubernetes mounts are symbolic links
 - roll out all genesis or topology changes deliberately, not as an
   automatic config-map refresh
 

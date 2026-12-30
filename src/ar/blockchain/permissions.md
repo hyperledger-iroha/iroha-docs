@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/permissions.md
-translation_source_hash: 43386aeee4bbdb70356113f046630182e10d7bc32357916a3df172396d101f4d
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-supplemental-naming-link
 ---
@@ -140,6 +140,8 @@ client.submit(
 إما أن تسمح وحدة التنفيذ بالعملية وإما أن ترفضها مع ذكر السبب. وإذا رُفضت تعليمة واحدة في معاملة، رُفضت المعاملة كلها ولم يُطبَّق أي من تغييراتها.
 
 لا تقبل وحدة التنفيذ الافتراضية إلا التعليمات التي تعرفها. ويبيّن [مرجع التعليمات](/ar/reference/instructions.md#availability) أي التعليمات يحتاج إلى وحدة تنفيذ مختلفة.
+
+تشرح صفحة [وحدة التنفيذ وسياسة الأذونات](/ar/blockchain/executor.md) متى يكفي منح إذن، ومتى تحتاج إلى وحدة تنفيذ جديدة، وكيف تراجع التغيير.
 
 ## الاستعلامات المدعومة {#supported-queries}
 

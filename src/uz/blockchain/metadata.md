@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/metadata.md
-translation_source_hash: b2097e4267384d969b1893f085a368535406e3a27318378cb58dafcfb5a77471
+translation_source_hash: d057596f709115dc1d37416dc0bb30e918c452fe749d6c6598ec9e2c73265d22
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -163,6 +163,47 @@ fn move_demo_metadata(
     Ok(())
 }
 ```
+
+## Maydon qaysi obyektga tegishli {#which-object-owns-a-field}
+
+Metama’lumot maydoni bitta obyektga tegishli. Maydonni kim o‘zgartirishi va kim o‘qishi mumkinligini hamda keyin u bilan nima bo‘lishini shu obyekt belgilaydi:
+
+| Maydonni qayerga joylash kerak | U nimani tavsiflaydi | Uni kim o‘zgartira oladi |
+| --- | --- | --- |
+| Hisob | Bitta mijoz yoki bitta tizim | Hisobning o‘zi yoki shu hisob uchun `CanModifyAccountMetadata` ruxsatiga ega hisob |
+| Aktiv ta’rifi | Butun valyuta yoki token, unga ega barcha hisoblar uchun | Ta’rif egasi yoki `CanModifyAssetDefinitionMetadata` ruxsatiga ega hisob |
+| Aktiv balansi | Bitta hisobdagi bitta aktivning balansi | Balans turgan hisob, ta’rif egasi yoxud `CanModifyAssetMetadata` yoki `CanModifyAssetMetadataWithDefinition` ruxsatiga ega hisob |
+| Domen | Tashkilot yoki nomlar fazosi | Domen egasi yoki `CanModifyDomainMetadata` ruxsatiga ega hisob |
+| NFT | Bitta noyob buyum. Buyum yangi egaga o‘tganda maydonlar ham u bilan birga o‘tadi | NFT domenining egasi yoki `CanModifyNftMetadata` ruxsatiga ega hisob. Faqat NFT egasi bo‘lish uni o‘zgartirish uchun yetarli emas |
+| Tranzaksiya | Bitta so‘rov. Keyin uni hech kim o‘zgartira olmaydi | Imzolovchi, imzolashdan oldin |
+
+Masalan, mijozning sodiqlik darajasi mijoz hisobida turishi kerak. Soat kafolati esa soatning NFT obyektida turishi kerak, chunki u keyingi egaga kerak bo‘ladi.
+
+Kalit-qiymat ma’lumotlarini saqlaydigan aktiv turi yo‘q. Bir nechta hisob birga foydalanadigan “ombor” kerak bo‘lsa, domen yoki NFT metama’lumotlaridan yoxud [shartnoma](/uz/blockchain/smart-contracts.md) holatidan foydalaning. [Metama’lumotlar va reyestr omborini tanlash](/uz/guide/configure/metadata-and-store-assets.md) sahifasiga qarang.
+
+## Metama’lumotlarni shartnomadan o‘zgartirish {#change-metadata-from-a-contract}
+
+Shartnoma metama’lumotlarni `ledger::account::set_metadata` va `ledger::nft::set_metadata` bilan o‘zgartiradi. Bu shartnoma mijozlarning sodiqlik darajasini saqlaydi:
+
+<<< @/public/examples/contracts/labels.ko{kotodama}
+
+Ikkita ruxsat kerak. Ulardan birortasi bo‘lmasa, chaqiruv muvaffaqiyatsiz tugaydi va hech narsa o‘zgarmaydi:
+
+- **Chaqiruvchi uchun.** Shartnoma egasi darajani o‘zgartira olishi kerak bo‘lgan har bir hisobga `Editor` ruxsatini beradi. Bu ruxsat egasining o‘z hisobiga ham kerak.
+- **Shartnoma uchun.** Shartnoma chaqiruvchi nomidan emas, balki o‘z hisobi bilan harakat qiladi. Shuning uchun har bir mijoz o‘z hisobi uchun `CanModifyAccountMetadata` ruxsatini shartnoma hisobiga beradi.
+
+Bitta o‘zgarish va ko‘p o‘zgarishlar orasidan tanlang:
+
+| | `set_level` | `set_level_for_all` |
+| --- | --- | --- |
+| Bitta chaqiruvdagi hisoblar | 1 | Ko‘pi bilan 16 |
+| Bitta hisobda xato yuz bersa | Boshqa chaqiruvlarga ta’sir qilmaydi | Hech bir hisob o‘zgarmaydi |
+| Tranzaksiyalar va komissiyalar | Har bir hisob uchun bittadan | Butun ro‘yxat uchun bitta, ko‘proq gaz bilan |
+| Nima uchun ishlatish kerak | Bir-biriga bog‘liq bo‘lmagan o‘zgarishlar | Birga bajarilishi kerak bo‘lgan o‘zgarishlar |
+
+Kotodama ro‘yxatining belgilangan maksimal uzunligi bor va u ko‘pi bilan 64 bo‘lishi mumkin. Hisoblar ko‘proq bo‘lsa, bir nechta chaqiruv yuboring va qaysilari bajarilganini qayd eting.
+
+`json { level: level }` butun sonni o‘nlik satr sifatida saqlaydi, masalan, `{"level":"2"}`. `get_int` faqat shu shaklni o‘qiydi. Agar mijoz dasturi JSON soni sifatida `2` yozsa, shartnoma dekodlash xatosi bilan to‘xtaydi. Barcha mijoz dasturlarida butun sonlarni satr sifatida yozing.
 
 ## CLI uchun JSON kiritish {#json-input-for-the-cli}
 

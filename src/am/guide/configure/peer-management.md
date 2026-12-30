@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /guide/configure/peer-management.md
-translation_source_hash: 3d60b79c64b37fa9ea7ef5697e739de90ecce967c0950befdf6328597a5eff00
+translation_source_hash: 6ed26ead9ad8123010965123e2d074eb8c68b77e38697f08f5823af4c9db4618
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+claude-opus-5-6
 ---
 
 # የአቻዎች አስተዳደር {#peer-management}
@@ -72,22 +72,145 @@ translation_engine: gpt-6.3-astra
 
 ## ታዛቢ መጨመር {#add-an-observer}
 
-ለታዛቢ ምዝገባም ሆነ ድምፅ አያስፈልገውም፦
+በሥራ ላይ ባለ አውታረ መረብ ላይ በማንኛውም ጊዜ ታዛቢ መጨመር ይችላሉ። ምዝገባ፣ የአረጋጋጮቹ ይሁንታ ወይም ሌሎቹን ኖዶች ዳግም ማስነሳት አያስፈልግም። ታዛቢው የሚያስፈልጉት አራት ፋይሎች የያዙት ይፋዊ እሴቶችን ብቻ ነው።
 
-1. በአዲሱ አስተናጋጅ ኮምፒውተር ላይ `kagami node init` ያስኪዱ።
-2. እነዚያኑ አራት የአውታረ መረብ ፋይሎች ወደ ኖዱ ማውጫ ይቅዱ።
-3. በኖዱ `config.toml` ውስጥ ሚናውን ይወስኑ፦
+በእነዚህ ምሳሌዎች `./network` የ`kagami network create` የውጤት ማውጫ ሲሆን `203.0.113.9` የአዲሱ አስተናጋጅ ኮምፒውተር አድራሻ ነው። በኋላ ማነጻጸር እንዲችሉ በመጀመሪያ የአውታረ መረቡን ሁኔታ ይመዝግቡ፦
 
-   ```toml
-   [sumeragi]
-   role = "observer"
+```bash
+curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
+  jq '{blocks, peers}'
+```
+
+`peers` ከዚህ አረጋጋጭ ጋር የተገናኙትን ኖዶች ይቆጥራል፣ አረጋጋጩን ራሱን ግን አይቆጥርም። አራት አረጋጋጮች ባሉት አውታረ መረብ ውስጥ `3` ነው።
+
+### በቀጥታ በኮምፒውተር ላይ {#on-bare-metal}
+
+1. በአዲሱ አስተናጋጅ ኮምፒውተር ላይ የኖዱን ማውጫ ይፍጠሩና የአውታረ መረቡን ፋይሎች ወደ እሱ ይቅዱ፦
+
+   ```bash
+   kagami node init --dir ./observer --public-address 203.0.113.9:1337
+   cp ./network/network.toml ./network/genesis.signed.nrt \
+     ./network/genesis.expected_hash ./network/nexus-amx-context.v1.bin \
+     ./observer/
    ```
 
-4. በ`iroha3d --config node/config.toml` ያስነሱት።
+2. ሚናውን ይወስኑ፦
+
+   ```bash
+   printf '\n[sumeragi]\nrole = "observer"\n' >> ./observer/config.toml
+   ```
+
+3. ውቅሩን ይፈትሹና ኖዱን ያስነሱ፦
+
+   ```bash
+   iroha3d --config ./observer/config.toml --check-config
+   iroha3d --config ./observer/config.toml
+   ```
+
+### በDocker ምስል {#with-a-docker-image}
+
+1. ማውጫውን ከላይ ባሉት ደረጃዎች እንደተገለጸው ይፍጠሩ፣ Torii ግን በሁሉም የኮንቴይነሩ የአውታረ መረብ በይነገጾች ላይ እንዲያዳምጥ ያድርጉ፦
+
+   ```bash
+   kagami node init --dir ./observer --public-address 203.0.113.9:1337 \
+     --api-address 0.0.0.0:8080
+   ```
+
+   ከዚያ በተመሳሳይ መንገድ የአውታረ መረቡን ፋይሎች ይቅዱና ሚናውን ይወስኑ።
+
+2. አንድ ኮንቴይነር ያስነሱ። የኮንቴይነሩ ምስል ከአውታረ መረቡ ጋር አንድ ዓይነት የIroha ስሪት ሊኖረው ይገባል፦
+
+   ```bash
+   export IMAGE='hyperledger/iroha@sha256:<DIGEST>'
+
+   docker run --detach --name iroha-observer \
+     --restart unless-stopped \
+     --user "$(id -u):$(id -g)" \
+     --volume "$PWD/observer:/var/lib/iroha/node" \
+     --publish 1337:1337 --publish 127.0.0.1:8080:8080 \
+     --entrypoint iroha3d \
+     "$IMAGE" --config /var/lib/iroha/node/config.toml
+   ```
+
+   `--user` ኖዱን በማውጫው ባለቤት ስም ያስኬዳል። `iroha3d` የሌላ ተጠቃሚ የሆኑ የግል ቁልፎችን አይቀበልም። ታዛቢው ሰንሰለቱን የሚያስቀምጠው ከኮንቴይነሩ ፋይል ሥርዓት ጋር በተገናኘው ማውጫ ውስጥ ስለሆነ ሰንሰለቱን ሳያጡ ኮንቴይነሩን መተካት ይችላሉ።
+
+3. የክንውን መዝገቡን ያንብቡ፦
+
+   ```bash
+   docker logs --follow iroha-observer
+   ```
+
+### ሌሎቹን መድረሱን ማረጋገጥ {#check-that-it-has-caught-up}
+
+ታዛቢው ሰንሰለቱን ከጀነሲስ ጀምሮ ያወርዳል፣ ይፈጽማልም። ከፍታውን ከአንድ አረጋጋጭ ከፍታ ጋር ያነጻጽሩ፦
+
+```bash
+curl -fsS http://203.0.113.7:8080/status/blocks; echo
+curl -fsS http://127.0.0.1:8080/status/blocks; echo
+curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
+```
+
+ሁለቱ ከፍታዎች እኩል ሲሆኑና `/readyz` `Ready` ብሎ ሲመልስ ታዛቢው ሌሎቹን ደርሷል። ከዚያ በፊት የመተግበሪያ የውሂብ ፍሰት አይላኩለት። እንቅስቃሴ በሌለበት አውታረ መረብ ላይ አንድ ግብይት ያስገቡና ሁለቱም ከፍታዎች መጨመራቸውን ይፈትሹ።
+
+ከዚያ አውታረ መረቡን ከቀድሞው ሁኔታ ጋር ያነጻጽሩ፦
+
+| | ከመጨመሩ በፊት | ታዛቢው ባለበት | ካስወገዱት በኋላ |
+| --- | --- | --- | --- |
+| አረጋጋጮች | 4 | 4 | 4 |
+| ታዛቢዎች | 0 | 1 | 0 |
+| በአንድ አረጋጋጭ ላይ ያለው `peers` | 3 | 4 | 3 |
+| ለአንድ ብሎክ የሚያስፈልጉ ድምፆች | 3 | 3 | 3 |
+
+ታዛቢ የአውታረ መረቡን ብልሽት የመቋቋም አቅም አይጨምርም፣ አይቀንስምም።
 
 የታዛቢውን የቁልፍ ይዞታ ማስረጃ ወደ `trusted_peers_pop` አይጨምሩ። ዝርዝሩ አረጋጋጮችን ብቻ ይጠቅሳል። ማስረጃ የሌለው የታመነ አቻ እንደ ታዛቢ ይቆጠራል።
 
 ከኖድ ጋር መገናኘት የሚችሉትን አቻዎች ለመገደብ `network.allowlist_only = true` ያዋቅሩና ይፋዊ ቁልፎቻቸውን በ`network.allow_keys` ውስጥ ይዘርዝሩ። `network.deny_keys` አቻዎችን በተናጠል ያግዳል።
+
+### ታዛቢውን ማስወገድ {#remove-the-observer}
+
+ወደ እሱ የውሂብ ፍሰት መላክ ያቁሙ፣ ከዚያ ሂደቱን ወይም ኮንቴይነሩን ያቁሙ፦
+
+```bash
+docker stop iroha-observer
+docker rm iroha-observer
+```
+
+ታዛቢው ፈጽሞ ስላልተመዘገበ በሰንሰለቱ ላይ ምንም አይቀየርም። በኋላ እንደገና ማስነሳት ከፈለጉ ማውጫውን ያቆዩ። ካልሆነ ግን የግል ቁልፎችን ስለያዘ ማውጫውን ይሰርዙ።
+
+## ስንት ኖዶችን መጨመር ወይም ማስወገድ ይችላሉ {#how-many-nodes-you-can-add-or-remove}
+
+| ኖዶች | መጨመር | ማስወገድ ወይም ማቆም |
+| --- | --- | --- |
+| ታዛቢዎች | ማንኛውም ብዛት። እያንዳንዱ መላውን ሰንሰለት ስለሚያወርድ አንዱን ከሌላው በኋላ ይጨምሩ | ማንኛውም ብዛት፣ በማንኛውም ጊዜ |
+| በ`permissioned` አውታረ መረብ ውስጥ ያሉ አረጋጋጮች | መጨመር አይቻልም። ቡድኑን በቋሚነት የሚወስነው ጀነሲስ ነው | በአንድ ጊዜ ቢበዛ `f` ያቁሙ። ከዚያ በላይ ከቆሙ እስኪመለሱ ድረስ አውታረ መረቡ ይቆማል |
+| በ`npos` አውታረ መረብ ውስጥ ያሉ እጩዎች | ማንኛውም ብዛት። የድምፅ መስጠት መብት የሚሰጣቸው ምርጫ ብቻ ነው | እጩው አረጋጋጭ ሆኖ ሳለ አያስወግዱት፣ አያቁሙትም። በመጀመሪያ [መውጣት](/am/blockchain/staking.md) አለበት |
+
+`n = 3f + 1` አረጋጋጮች ሲኖሩ ለአንድ ብሎክ `2f + 1` ድምፆች ያስፈልጋሉ፦
+
+| አረጋጋጮች | ሊቆሙ የሚችሉት ብዛት (`f`) | የሚያስፈልጉ ድምፆች |
+| --- | --- | --- |
+| 4 | 1 | 3 |
+| 7 | 2 | 5 |
+| 10 | 3 | 7 |
+| 31 | 10 | 21 |
+
+ለጥገና በአንድ ጊዜ አንድ አረጋጋጭ ብቻ ዳግም ያስነሱ። ቀጣዩን ከማቆምዎ በፊት የዚህኛው ከፍታ ከሌሎቹ ጋር እኩል እስኪሆን ይጠብቁ።
+
+## የማሰማሪያ መሣሪያዎች ማድረግ የሚችሉትና የማይችሉት {#what-deployment-tools-can-and-cannot-do}
+
+Kagami፣ Docker Compose እና Kubernetes ፋይሎችን ይፈጥራሉ፣ ሂደቶችንም ያስነሳሉ። ማን ድምፅ እንደሚሰጥ ግን አይወስኑም፦
+
+| ሥራ | የማሰማሪያ መሣሪያ | በሰንሰለቱ ላይ |
+| --- | --- | --- |
+| ለአዲስ አውታረ መረብ ቁልፎችን፣ ውቅርንና ጀነሲስን መፍጠር | ይችላል | — |
+| ኖድን ማስነሳት፣ ማቆም ወይም ማዛወር | ይችላል | — |
+| ታዛቢ መጨመር | ይችላል | — |
+| እጩን መመዝገብ | — | `ledger peer register` |
+| ለእጩ የድምፅ መስጠት መብት መስጠት | — | የ`npos` ምርጫ |
+| በ`permissioned` አውታረ መረብ ውስጥ አረጋጋጭን መተካት | አዲስ አውታረ መረብ ይፍጠሩ | — |
+
+ፋይሎቹን የሚያመነጨውን መሣሪያ በበለጠ የአቻዎች ብዛት እንደገና ቢያስኬዱ ሌላ ጀነሲስ ያለው ሌላ አውታረ መረብ ያገኛሉ። በሥራ ላይ ያለውን አውታረ መረብ አያሰፋም።
 
 ## አቻዎችን መመዝገብ {#registering-peers}
 
@@ -107,7 +230,7 @@ translation_engine: gpt-6.3-astra
 
 ### 2. አቻ ያዘጋጁ {#_2-set-up-a-peer}
 
-[ታዛቢ መጨመር](#add-an-observer) በሚለው ክፍል እንደተገለጸው አዲሱን ኖድ ያዘጋጁ፣ ሆኖም የ`role` እሴት በነባሪው `validator` ይቆይ። ኖዱ በምርጫ እስኪመረጥ ድረስ ድምፅ ሳይሰጥ ሰንሰለቱን ይከታተላል።
+[ታዛቢ መጨመር](#add-an-observer) በሚለው ክፍል እንደተገለጸው አዲሱን ኖድ ያዘጋጁ፣ ሆኖም የ`role` እሴት በነባሪው `validator` ይቆይ። ኖዱ በምርጫ እስኪመረጥ ድረስ ድምፅ ሳይሰጥ ሰንሰለቱን ይከታተላል። ከመመዝገብዎ በፊት [ሌሎቹን እስኪደርስ](#check-that-it-has-caught-up) ድረስ ይጠብቁ።
 
 ### 3. ትእዛዙን ያስገቡ {#_3-submit-the-instruction}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/permissions.md
-translation_source_hash: 43386aeee4bbdb70356113f046630182e10d7bc32357916a3df172396d101f4d
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+reviewed-supplemental-naming-link
 ---
@@ -140,6 +140,8 @@ client.submit(
 执行器要么允许某个操作，要么拒绝该操作并给出原因。如果交易中有一条指令被拒绝，整笔交易都会被拒绝，其中的任何更改都不会应用。
 
 默认执行器只允许它所认识的指令。[指令参考](/zh-hans/reference/instructions.md#availability)说明了哪些指令需要不同的执行器。
+
+[执行器与权限策略](/zh-hans/blockchain/executor.md)说明何时只需授予权限、何时需要新的执行器，以及如何审查这类更改。
 
 ## 支持的查询 {#supported-queries}
 

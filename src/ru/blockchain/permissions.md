@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /blockchain/permissions.md
-translation_source_hash: 43386aeee4bbdb70356113f046630182e10d7bc32357916a3df172396d101f4d
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-supplemental-naming-link
 ---
@@ -140,6 +140,8 @@ client.submit(
 Исполнитель либо допускает операцию, либо отклоняет её с указанием причины. Если отклонена хотя бы одна инструкция транзакции, отклоняется вся транзакция и ни одно из её изменений не применяется.
 
 Исполнитель по умолчанию допускает только известные ему инструкции. Для каких инструкций нужен другой исполнитель, указано в [справочнике инструкций](/ru/reference/instructions.md#availability).
+
+В разделе [Исполнитель и политика разрешений](/ru/blockchain/executor.md) объясняется, когда достаточно выдать разрешение, когда нужен новый исполнитель и как проверить изменение.
 
 ## Поддерживаемые запросы {#supported-queries}
 

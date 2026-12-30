@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /help/deployment-issues.md
-translation_source_hash: 83f206e2ae8cddcfeffb88aa22f8caf9f7b65ccc6703c9e6a471b9996ccf0fbf
+translation_source_hash: a4511dd5ce8124f14ee12b4f83739c7ae47271c25437b44de5a9732798163e8f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+codex
 ---
@@ -111,11 +111,11 @@ docker compose -f ./docker-compose.yml up
 
 ## Kubernetes {#kubernetes}
 
-对于 Kubernetes，将每个验证节点视为有状态的基础设施：
+[在 Kubernetes 上运行 Iroha](/zh-hans/guide/advanced/kubernetes.md) 提供完整的清单文件和操作步骤。将每个验证节点视为有状态的基础设施：
 
 - 为每个对等节点提供稳定的身份密钥和稳定的持久卷。切勿使用同一个验证节点密钥运行两个 Pod
 - 公布其他对等节点可以从集群内部解析的 P2P 地址
-- 在一次发布中，将配置文件和创世文件作为不可变配置挂载
+- 将配置文件、创世文件和密钥文件复制到卷中。如果节点文件或私钥是符号链接，`iroha3d` 会拒绝使用，而 Kubernetes 挂载的文件正是符号链接
 - 有计划地发布所有创世区块变更或拓扑变更，而不是通过 config-map 的自动刷新进行
 
 如果某个 pod 反复重新启动，将该 pod 中渲染后的配置与预期的 [`peer.template.toml`](/zh-hans/reference/peer-config/index.md#template) 进行比较，并检查对等节点是否正在重放旧的 Kura 数据。

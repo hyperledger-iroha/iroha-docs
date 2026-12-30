@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /blockchain/permissions.md
-translation_source_hash: 43386aeee4bbdb70356113f046630182e10d7bc32357916a3df172396d101f4d
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-supplemental-naming-link
 ---
@@ -140,6 +140,8 @@ client.submit(
 Гүйцэтгэгч үйлдлийг зөвшөөрнө, эсвэл шалтгаантайгаар татгалзана. Гүйлгээний нэг зааварт татгалзвал гүйлгээ бүхэлдээ татгалзагдаж, түүний аль ч өөрчлөлт хэрэгжихгүй.
 
 Анхдагч гүйцэтгэгч зөвхөн өөрийн мэддэг зааврыг хүлээн авна. Аль зааварт өөр гүйцэтгэгч хэрэгтэйг [зааврын лавлагаа](/mn/reference/instructions.md#availability) харуулна.
+
+Хэзээ зөвшөөрөл олгоход хангалттай, хэзээ шинэ гүйцэтгэгч хэрэгтэй, өөрчлөлтийг хэрхэн хянан үзэхийг [Гүйцэтгэгч ба зөвшөөрлийн бодлого](/mn/blockchain/executor.md) хуудас тайлбарлана.
 
 ## Дэмждэг лавлах хүсэлтүүд {#supported-queries}
 
