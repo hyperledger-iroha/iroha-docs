@@ -1,9 +1,9 @@
 ---
 translation_locale: fr
 translation_source: /help/integration-issues.md
-translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Résolution des problèmes d'intégration {#troubleshooting-integration-issues}
@@ -23,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 Pour les vérifications CLI, passez explicitement le même fichier :
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 Si le pair réseau fonctionne dans Docker ou Kubernetes, utilisez l'adresse de l'hôte ou du service qui est accessible depuis le processus client. `127.0.0.1` à l'intérieur d'un conteneur n'est pas la machine hôte.
@@ -47,12 +47,12 @@ La plupart des échecs de transaction sont causés par une incompatibilité d'id
 - la clé publique du compte dans la configuration du client ne correspond pas à la clé privée utilisée pour la signature
 - le compte n'est pas enregistré dans le génésis de la blockchain ni par une transaction antérieure
 - le compte ne dispose pas du jeton de permission ou du rôle requis par le validateur d'exécution du logiciel
-- un identifiant de domaine manque de sa qualification d’espace de données, comme `domain.dataspace`
+- un ID de domaine ne comporte pas sa qualification d’espace de données, comme dans `domain.dataspace`
 
 Utilisez `--output-format text` lors du débogage des commandes CLI afin que les erreurs soient plus faciles à lire :
 
 ```bash
-iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## Les requêtes renvoient des résultats vides {#queries-return-empty-results}
@@ -67,7 +67,7 @@ Des résultats de requête vides ne signifient pas toujours que la requête a é
 Pour les vérifications de domaine, commencez par la requête la plus large :
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## Les flux d’événements ou de blocs s’arrêtent prématurément {#event-or-block-streams-stop-early}

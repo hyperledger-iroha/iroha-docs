@@ -1,16 +1,17 @@
 ---
 translation_locale: es
 translation_source: /reference/glossary.md
-translation_source_hash: ab484310e7e0b0662c1d4bb133e7ae337c71b09b5fdc8e678581234d74ee9b29
+translation_source_hash: 31a5f9eb84b649e6da174e57d9d5ea373532fbee395fc0f7f41b7a5853f07cb6
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
 ---
-
 # Glosario <!-- omit in toc --> {#glossary}
 
 Aquí puedes encontrar definiciones de todas las entidades relacionadas con Iroha.
 
 - [par de red](#peer)
+- [Espacio de datos](#data-space)
+- [Carril](#lane)
 - [Activo](#asset)
 - [Tolerancia a fallos bizantina (BFT)](#byzantine-fault-tolerance-bft)
 - [Iroha Componentes](#iroha-components)
@@ -42,11 +43,25 @@ Durante la época medieval, los libros de contabilidad en blockchain estaban abi
 
 ## par de red {#peer}
 
-Un par de red en Iroha significa una instancia de proceso Iroha a la que otros procesos Iroha y aplicaciones cliente pueden conectarse. Una sola máquina puede albergar varios pares de red Iroha. Los pares de la red son iguales en cuanto a sus recursos y capacidades, con una excepción importante: solo uno de los pares de la red ejecuta el bloque génesis de la cadena de bloques en la etapa de arranque de la red Iroha.
+Un par es un proceso de nodo Iroha que acepta conexiones de otros pares y aplicaciones cliente. Una máquina puede alojar varios pares con configuración y almacenamiento separados. Cada par que inicia el consenso desde un estado vacío autentica y aplica el génesis firmado de la red; los pares restaurados desde instantáneas autenticadas reanudan la operación desde ese estado.
 
 Otras cadenas de bloques pueden referirse al mismo concepto como un nodo o un validador.
 
 Un par de red puede ser un proceso en su sistema host. También puede estar contenido en un contenedor Docker y en un pod de Kubernetes.
+
+## Espacio de datos {#data-space}
+
+Un espacio de datos es un entorno de SORA Nexus para el estado, la autoridad, la gobernanza, la política de privacidad y acceso y las aplicaciones de una institución o de una aplicación. `DataSpaceId` lo identifica y el catálogo de espacios de datos (`[[nexus.dataspace_catalog]]`) lo define. Los carriles hacen referencia a entradas del catálogo de espacios de datos, pero nunca las crean.
+
+Un espacio de datos y sus [carriles](#lane) son distintos: varios carriles pueden servir a un mismo espacio de datos, y añadir un carril no crea un espacio de datos. Por ejemplo, la [configuración predeterminada de SORA Nexus](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/defaults/nexus/config.toml) asigna los carriles `core`, `governance` y `zk` al espacio de datos `universal`.
+
+Una raíz de espacio de datos firmada de forma independiente es un límite de ejecución separado con su propio génesis firmado, su propio State, su instancia de consenso y su finalidad local. Una entrada del catálogo de espacios de datos no crea por sí sola una raíz de ese tipo. Consulte [Consenso multicarril](/es/blockchain/consensus.md#multilane-consensus).
+
+## Carril {#lane}
+
+Un carril es un mecanismo de enrutamiento, difusión y certificación de un [espacio de datos](#data-space). El catálogo de carriles (`[[nexus.lane_catalog]]`) define los carriles. En el `LaneConfig` de cada carril, `id` es su `LaneId` y `dataspace_id` es el `DataSpaceId` de su espacio de datos. Los dos identificadores no son intercambiables, ni siquiera en un despliegue con un carril por espacio de datos.
+
+La cadena global secuencia directamente el carril `0`; los demás carriles públicos activos certifican lotes ordenados que la cadena global fusiona y ejecuta sobre el estado compartido. Un certificado de carril no cambia el State y no constituye la finalidad del State. Consulte [Consenso multicarril](/es/blockchain/consensus.md#multilane-consensus).
 
 ## Activo {#asset}
 
@@ -80,7 +95,7 @@ El [bloque génesis de blockchain](/es/guide/configure/genesis.md) establece est
 
 ## Tolerancia a fallos bizantina (BFT) {#byzantine-fault-tolerance-bft}
 
-La propiedad de poder funcionar correctamente con una red que contiene un cierto porcentaje de actores maliciosos. Iroha es capaz de funcionar con hasta un 33% de actores maliciosos en su red peer-to-peer.
+La propiedad de poder funcionar correctamente con una red que contiene un cierto porcentaje de actores maliciosos. Un comité de Sumeragi tiene exactamente `3f + 1` validadores y tolera hasta `f` validadores bizantinos, menos de un tercio del comité.
 
 ## Iroha Componentes {#iroha-components}
 
@@ -92,7 +107,7 @@ El módulo Iroha responsable del consenso.
 
 ### Torii (Puerta) {#torii-gate}
 
-Módulo con la lógica de manejo de solicitudes entrantes para el [par de red](#peer). Se utiliza para recibir, aceptar y enrutar instrucciones entrantes, y consultas HTTP, así como actualizaciones de configuración en tiempo de ejecución.
+Módulo con la lógica de procesamiento de solicitudes entrantes del [par](#peer). Se utiliza para recibir, aceptar y enrutar instrucciones entrantes, consultas HTTP e inspecciones de la configuración del operador.
 
 ### Kura (Almacén) {#kura-warehouse}
 
@@ -108,7 +123,7 @@ Una estructura de datos utilizada para validar y verificar el estado en cada alt
 
 ### Contratos inteligentes {#smart-contracts}
 
-Los contratos inteligentes son programas basados en blockchain que se ejecutan cuando se cumple un conjunto específico de condiciones. En Iroha los contratos inteligentes se implementan utilizando [operaciones de instrucciones centrales Iroha](#core-iroha-special-instructions).
+Los contratos inteligentes son programas basados en blockchain que se ejecutan cuando se cumple un conjunto específico de condiciones. En Iroha 3, los contratos inteligentes se escriben en Kotodama y se compilan a bytecode de IVM (`.to`); un contrato cambia el estado emitiendo [instrucciones especiales de Iroha](#core-iroha-special-instructions) mediante llamadas al host.
 
 ### Desencadenantes {#triggers}
 
@@ -116,11 +131,11 @@ Un tipo de evento que permite invocar una instrucción especial Iroha en un comm
 
 ### Control de versiones {#versioning}
 
-Cada solicitud está etiquetada con la versión de la API a la que pertenece. Esto permite que distintas versiones binarias del software cliente y de pares de Iroha interoperen, lo que a su vez permite actualizar el software de la red Iroha.
+La primera versión de Iroha 3 admite una única versión canónica del formato de transmisión de bloques. El punto de acceso `/v1/api/version` informa de `SignedBlock::WIRE_VERSION` después de aplicar el génesis y devuelve una respuesta de indisponibilidad antes de ese momento. Esto indica el formato de transmisión admitido; no negocia la compatibilidad entre distintas disposiciones del protocolo ni autoriza una actualización de la red.
 
 ### Hijiri (sistema de reputación de pares en la red) {#hijiri-peer-reputation-system}
 
-El sistema de reputación de Iroha. Permite priorizar la comunicación con [pares de red](#peer) que tienen un buen historial y reducir el daño que puede ser causado por [pares de red](#peer) malintencionados.
+El sistema de reputación de pares de red y cuentas de Iroha. Sus parámetros, gestionados por el consenso, contienen la política de comisiones de Hijiri y los registros de riesgo de cuentas, y los registros de observadores sujetos a gobernanza emiten atestaciones de cuentas que ajustan la puntuación de riesgo de una cuenta.
 
 ## Iroha Módulos {#iroha-modules}
 
@@ -132,7 +147,7 @@ Una biblioteca de contratos inteligentes proporcionada con Iroha. Estos se puede
 
 #### Operaciones de instrucciones de utilidad Iroha {#utility-iroha-special-instructions}
 
-Este conjunto de [isi](#iroha-special-instructions-isi) contiene instrucciones lógicas como `If`, relacionadas con E/S como `Notify` y composiciones como `Sequence`. Se utilizan principalmente como [instrucciones personalizadas](#custom-iroha-special-instruction).
+Este conjunto de [isi](#iroha-special-instructions-isi) contiene instrucciones que no modifican una entidad específica de un dominio, como `Log`, `ExecuteTrigger`, `SetParameter` y `Upgrade`. Iroha 3 no tiene instrucciones `If`, `Notify` ni `Sequence`.
 
 ### Operaciones de instrucción núcleo Iroha {#core-iroha-special-instructions}
 
@@ -160,4 +175,4 @@ Representación en memoria del estado actual de la cadena de bloques. El WSV con
 
 ## Líder {#leader}
 
-En una red Iroha, un par de la red se selecciona al azar y se le concede el privilegio especial de formar el siguiente bloque. Este privilegio puede ser revocado en redes que logran [Tolerancia a fallos bizantinos](#byzantine-fault-tolerance-bft) a través de [cambio de vista](#view-change).
+Para cada altura y vista, Sumeragi determina el proponente de forma determinista a partir del comité, la semilla autenticada del líder y el historial confirmado de líderes omitidos. Un [cambio de vista](#view-change) pasa al siguiente miembro elegible del comité bajo las mismas reglas de [tolerancia a fallos bizantinos](#byzantine-fault-tolerance-bft).

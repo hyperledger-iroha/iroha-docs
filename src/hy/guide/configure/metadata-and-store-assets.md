@@ -5,7 +5,6 @@ translation_source_hash: b538b2cad11d4fd3b2b7d201a20882389049d3e4453f11baa6f8548
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # Մետատվյալների և ռեեստրի պահպանման տարբերակներ {#metadata-and-ledger-storage-choices}
 
 Iroha 3 տվյալների մոդելը չի ունենա `Store` ակտիվի առանձին տեսակ կամայական առանցքային արժեքի տվյալների համար: Օգտագործեք հետեւյալ պահեստավորման տարբերակները.

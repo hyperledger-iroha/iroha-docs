@@ -1,9 +1,9 @@
 ---
 translation_locale: az
 translation_source: /help/configuration-issues.md
-translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
+translation_source_hash: 86e8d8786a8bcbbe2031b3366e9d8750da62b4b545ce2bc590a46c28036eae6c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Konfiqurasiya Problemlərinin Həlli {#troubleshooting-configuration-issues}
@@ -40,7 +40,7 @@ Canlı şəbəkədə blokçeyn genesis-ini əvəz etmək üçün ümumi avtomati
 
 Əgər əvvəllər çoxlu hash ilə işləməyibsinizsə, sağ tərəfin açar baytlarının onaltılıq təmsili olmadığı qənaətinə gəlmək təbii olar (hər biri iki simvol) bayt), lakin ASCII (və ya UTF-8) kimi kodlanmış baytlardır və həm `public_key`, həm də `private_key` instansiyalaşdırmasında string literal üzərində `from_hex`-ı çağırın.
 
-Eyni zamanda, sətir ədədində `PrivateKey::try_from_str` çağırmağın yalnız düzgün açarı verəcəyini fərz etmək təbii olar. Beləliklə, əgər açarın bit sayını yanlış təyin etsəniz, məsələn, 32 bayt əvəzinə 64, bu, səhv mesajı verər.
+Eyni zamanda, sətir literalını `str::parse::<PrivateKey>()` ilə təhlil etməyin yalnız düzgün açarı verəcəyini fərz etmək təbii olar. Beləliklə, əgər açarın bit sayını yanlış təyin etsəniz, məsələn, 32 bayt əvəzinə 64, bu, səhv mesajı verər.
 
 Hər iki bu fərziyyə yanlışdır. Təəssüf ki, səhv mesajları bu xüsusi növ uğursuzluğu düzəltməkdə kömək etmir.
 
@@ -48,7 +48,7 @@ Düzəltmək üçün: `hex_literal` istifadə edin. Bu həm də çirkin simvolla
 
 ::: warning
 
-Hətta `try_from_str` tətbiqi də verilmiş stringin etibarlı `PrivateKey` olub olmadığını yoxlaya bilməz və əgər yoxdursa, sizi xəbərdar edə bilməz.
+Hətta `FromStr` tətbiqi də verilmiş stringin etibarlı `PrivateKey` olub olmadığını yoxlaya bilməz və əgər yoxdursa, sizi xəbərdar edə bilməz.
 
 O, bəzi açıq səhvləri aşkar edəcək, məsələn, əgər sətir etibarsız simvol ehtiva edirsə. Lakin, çoxlu açar formatlarını dəstəkləməyi nəzərdə tutduğumuz üçün, o, başqa çox bir şey edə bilmir. O, həmçinin açarın verilmiş hesab üçün düzgün şəxsi açar olub-olmadığını deyə bilməz, əgər siz göstəriş göndərməsəniz.
 

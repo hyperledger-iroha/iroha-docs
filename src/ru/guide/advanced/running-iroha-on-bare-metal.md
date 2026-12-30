@@ -1,9 +1,9 @@
 ---
 translation_locale: ru
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Запуск Iroha на «голом железе» {#running-iroha-on-bare-metal}
@@ -27,10 +27,10 @@ translation_engine: bing-translator-llm
 Создайте четырёхпировую Iroha 3 локальную сеть:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-Каталог вывода содержит сгенерированные файлы `genesis.json`, `genesis.signed.nrt`, узла сети `config.toml`, `client.toml`, вспомогательные скрипты и сгенерированный `README.md` с точными командами для этого пакета.
+Каталог вывода содержит сгенерированные файлы `genesis.json`, `genesis.signed.nrt`, `genesis.expected_hash`, по одному `peerN.toml` на каждый валидатор, `client.toml`, скрипты `start.sh` и `stop.sh` и сгенерированный `README.md` с точными командами для этого пакета.
 
 ## 3. Запустить сетевые узлы {#_3-start-peers}
 
@@ -40,14 +40,14 @@ kagami localnet --peers 4 --out-dir ./localnet
 ./localnet/start.sh
 ```
 
-Если вам нужно подключить каждого сетевого участника к менеджеру процессов, такому как systemd, используйте команду запуска, записанную в `./localnet/README.md`, для каждого сетевого участника. Сохраняйте `config.toml`, приватный ключ, каталог хранения и порты каждого сетевого участника отдельно.
+Если вам нужно подключить каждого сетевого участника к менеджеру процессов, такому как systemd, следуйте команде для каждого узла в `./localnet/start.sh`: запускайте `iroha3d --config <bundle>/peerN.toml` из `<bundle>/state/peerN` и передавайте `--sumeragi-assert-fresh-key` только при первом запуске этого узла. Сохраняйте `peerN.toml`, приватный ключ, каталог хранения и порты каждого сетевого участника отдельно.
 
 ## 4. Управлять сетью {#_4-operate-the-network}
 
 Используйте сгенерированную конфигурацию клиента:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 

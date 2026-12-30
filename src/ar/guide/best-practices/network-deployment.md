@@ -5,7 +5,6 @@ translation_source_hash: 489b174b9bdd21a4c4c2c896911686a6020e2833c8808304cfd37a5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # نشر الشبكة {#network-deployment}
 
 عامل شبكة Iroha كنظام منسق. يجب أن يتفق المدققون على أصل البلوك تشين، والتضاريس، ونظراء الشبكة الموثوقين، والتكوين المرتبط بالإجماع قبل أن تتمكن الشبكة من البدء ومواصلة إنهاء الكتل.

@@ -5,7 +5,6 @@ translation_source_hash: d40a0298466fdcbd30a9fdff979887b033e069646fcf3e437527d4d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # Հանդիպման սանձազերծող օրինակ {#event-trigger-example}
 
 Այս օրինակում օգտագործվում է IDs կանոնիկ դոմեյնային հաշիվ եւ Iroha 3 տվյալների մոդելում կանխատեսված ակտիվների սահմանումները:

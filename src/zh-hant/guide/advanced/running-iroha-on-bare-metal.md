@@ -1,9 +1,9 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # 在裸機上執行 Iroha {#running-iroha-on-bare-metal}
@@ -27,10 +27,10 @@ translation_engine: nllb-200-ct2
 建立一個四對的 Iroha 3 本地網路:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-輸出目錄包含生成的 `genesis.json`, `genesis.signed.nrt`,對等節點`config.toml`檔案, `client.toml`,輔助指令碼以及生成的 `README.md`,其中包含該捆綁的確切命令.
+輸出目錄包含產生的 `genesis.json`、`genesis.signed.nrt`、`genesis.expected_hash`、每個驗證者各一個的 `peerN.toml`、`client.toml`、`start.sh` 與 `stop.sh` 指令碼，以及一個產生的 `README.md`，其中包含該套件的確切命令。
 
 ## 3. 啟動對等節點 {#_3-start-peers}
 
@@ -40,14 +40,14 @@ kagami localnet --peers 4 --out-dir ./localnet
 ./localnet/start.sh
 ```
 
-如果您需要將每個對等節點連線到像 systemd 這樣的程序管理器中,請使用為每一個對等節點記錄在 `./localnet/README.md` 的啟動命令. 保持每個對等節點的 `config.toml`,私鑰,儲存目錄和埠分開.
+如果您需要將每個對等節點接入 systemd 等程序管理器，請遵循 `./localnet/start.sh` 中針對每個對等節點的命令：在 `<bundle>/state/peerN` 目錄下執行 `iroha3d --config <bundle>/peerN.toml`，並且僅在該對等節點首次啟動時傳入 `--sumeragi-assert-fresh-key`。請將每個對等節點的 `peerN.toml`、私鑰、儲存目錄與連接埠分開保存。
 
 ## 4. 運營網路 {#_4-operate-the-network}
 
 使用生成的客戶端配置:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
@@ -59,7 +59,7 @@ iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 
 ## 5. 產品說明 {#_5-production-notes}
 
-- 建立生產的新私鑰,並將其儲存在倉庫外.
+- 為正式環境產生新的私鑰，並將其存放於程式碼儲存庫之外。
 - 讓每個對等節點都同意相同的簽名創世交易,拓,可信任的對等節點和驗證器 PoPs.
 - 只有在其他機器不能從對等節點到達時,將收聽器繫結到主機本地介面.
 - 使用反向代理或防火牆來對 Torii 曝光,基礎 auth, TLS 和速度限制.

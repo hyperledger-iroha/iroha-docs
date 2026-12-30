@@ -1,11 +1,10 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/kaigi.md
-translation_source_hash: 7a9f03e45a17ecbc4a2d7182d4c9aff88d5f6f0b77e0ecfde86bed56d0ddebba
+translation_source_hash: e1ef2d6d48967230de48bba86470f45c3fee571c74b40f68124219563cf19d3d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # Kaigi ን በ JavaScript መተግበሪያ ውስጥ መክተት {#embed-kaigi-in-a-javascript-app}
 
 Kaigi አሳሹ ኦዲዮ እና ቪዲዮን በ WebRTC ሲያስተላልፍ የስብሰባውን የህይወት ኡደት በ Iroha ይመዘግባል። የብሎክቼይን መዝገብ ጥሪውን፣ በስም ዝርዝር ላይ የተደረጉ ለውጦችን፣ የተመሰጠረ የምልክት ሜታዳታ እና የመጨረሻ ሁኔታን ያከማቻል። የሚዲያ ቅብብል አይደለም።
@@ -35,7 +34,8 @@ Kaigi አሳሹ ኦዲዮ እና ቪዲዮን በ WebRTC ሲያስተላልፍ �
 ```bash
 mkdir iroha-wallet-workspace
 cd iroha-wallet-workspace
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+git -C iroha checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 git clone https://github.com/soramitsu/iroha-demo-javascript.git
 
 cd iroha/javascript/iroha_js
@@ -48,7 +48,7 @@ npm install
 npm run dev
 ```
 
-ንፁህ SDK ጥቅሉ የሚፈለገውን የጭነት የስራ ቦታ አያካትትም። `npm run build:native`, ስለዚህ በ ውስጥ እንደገና ይገንቡት Iroha ምንጭ-ኮድ የስራ ቅጂ በኋላ SDK ለውጦች. በሰነድ የተመዘገበው SDK ምንጩ በ ላይ ተሰክቷል [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js).
+ንፁህ SDK ጥቅሉ የሚፈለገውን የጭነት የስራ ቦታ አያካትትም። `npm run build:native`, ስለዚህ በ ውስጥ እንደገና ይገንቡት Iroha ምንጭ-ኮድ የስራ ቅጂ በኋላ SDK ለውጦች. በሰነድ የተመዘገበው SDK ምንጩ በ ላይ ተሰክቷል [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc/javascript/iroha_js).
 
 ## የ API የመጨረሻ ነጥብ ያረጋግጡ {#check-the-endpoint}
 

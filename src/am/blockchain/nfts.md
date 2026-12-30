@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /blockchain/nfts.md
-translation_source_hash: 86854326dfc7d0e0a1f7cef926ae5717b0dfa7ce6a7add0d3aeb3a9cb9370a0c
+translation_source_hash: 7b0977124f04d8fa594cf3359506c8fd87afa0ac3d91a0839ef62b151632e85b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # NFTs {#nfts}
@@ -29,7 +29,7 @@ translation_engine: bing-translator-llm
 የህዝብ Taira የሙከራ መረብ በአሁኑ ጊዜ NFT መዝገቦች እንዳሉት ያረጋግጡ -
 
 ```bash
-curl -fsS 'https://taira.sora.org/v1/nfts?limit=5' \
+curl -fsS 'https://taira.sora.org/v1/nfts?limit=5&include_total=true' \
   | jq '{total, nft_ids: [.items[].id]}'
 ```
 
@@ -51,7 +51,7 @@ name$domain
 name$domain.dataspace
 ```
 
-ለምሳሌ፣ `badge$docs.universal` በ`docs.universal` ጎራ ውስጥ ያለውን `badge` NFT ይለያል። የውሂብ ክፍተቱ ከተተወ፣ የአሁኑ ተንታኝ የ `universal` ዳታ ቦታን ይጠቀማል፣ ስለዚህ `badge$docs` ወደ `badge$docs.universal` ይፈታል።
+ለምሳሌ `badge$docs.universal` በ`docs.universal` ጎራ ውስጥ ያለውን `badge` NFT ይለያል። የውሂብ ቦታው ካልተጠቀሰ አሁን ያለው ፓርሰር `universal` የውሂብ ቦታን ይጠቀማል፤ ስለዚህ `badge$docs` ወደ `badge$docs.universal` ይፈታል።
 
 ለ NFT መታወቂያዎች የተረጋጋ ስሞችን ተጠቀም። መታወቂያው በመመሪያዎች፣ መጠይቆች፣ ፈቃዶች፣ የክስተት ማጣሪያዎች እና የመተግበሪያ ማጣቀሻዎች ጥቅም ላይ የሚውለው የነገር ማንነት ነው።
 
@@ -70,17 +70,17 @@ NFT የሕይወት ዑደት ክዋኔዎች ይጠቀሙ Iroha የመመሪያ
 
 ```bash
 export IROHA_CONFIG=./localnet/client.toml
-export NFT_DOMAIN=wonderland.universal
-export NFT_ID='badge_intro$wonderland.universal'
+export NFT_DOMAIN='<OWNED_DOMAIN>.universal'
+export NFT_ID="badge_intro\$$NFT_DOMAIN"
 ```
 
-የተፈጠረው አካባቢያዊ መረብ አስቀድሞ `wonderland.universal` እና SNS የሊዝ ውሉን አዘጋጅቷል። የተለየ ጎራ ለመጠቀም በመጀመሪያ በ[ጎራዎች](/am/blockchain/domains.md#registration) ውስጥ በተገለጸው ገላጭ `app alias setup plan` እና `app alias setup apply` የስራ ፍሰት ይፍጠሩት።
+የተፈጠረ አካባቢያዊ አውታረ መረብ ለደንበኛው የመተግበሪያ ጎራ አይመዘግብም። `NFT_DOMAIN`ን ፈራሚው መለያ ባለቤት ወደሆነበት ወይም `CanRegisterNft` ፈቃድ ወዳለው ጎራ ያዘጋጁ። አዲስ ለመፍጠር በ[ጎራዎች](/am/blockchain/domains.md#registration) የተገለጸውን አዋጅ መሰል `app alias setup plan` እና `app alias setup apply` ሂደት ይጠቀሙ።
 
 NFT ይመዝገቡ። ምዝገባ የመጀመሪያውን ይዘት JSON ከመደበኛ ግቤት ያነባል -
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  iroha --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
@@ -91,14 +91,14 @@ iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
 iroha --config "$IROHA_CONFIG" \
-  ledger nft list all --verbose
+  ledger nft list --all
 ```
 
 ሜታዳታ ቁልፍ ያክሉ እና NFT ን እንደገና ያንብቡ -
 
 ```bash
 printf '{"color":"blue","rarity":"tutorial"}\n' |
-  iroha --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
 iroha --config "$IROHA_CONFIG" \
@@ -108,27 +108,27 @@ iroha --config "$IROHA_CONFIG" \
 የሜታዳታ ቁልፉን ያስወግዱ
 
 ```bash
-iroha --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
-እንደ አማራጭ NFT ን ያስተላልፉ። የአሁኑን ባለቤት ከ`owned_by` ለማንበብ `ledger nft get`ን ይጠቀሙ እና የመድረሻ መለያ መታወቂያ ለማግኘት `ledger account list all`ን ይጠቀሙ።
+ከፈለጉ NFTን ያስተላልፉ። የአሁኑን ባለቤት ከ`owned_by` ለማንበብ `ledger nft get`፣ የመዳረሻ መለያ ID ለማግኘትም `account list --all` ይጠቀሙ።
 
 ```bash
 iroha --config "$IROHA_CONFIG" \
-  ledger account list all
+  account list --all
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-iroha --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
 መመሪያውን ከጨረሱ በኋላ የምሳሌውን NFT ያስወግዱ። ካስተላለፉት ወደ ነበረበት ይመልሱት ወይም የአሁኑን ባለቤት መለያ ውቅር ተጠቅመው የምዝገባ-ማስወገጃ ትዕዛዙን ያስገቡ።
 
 ```bash
-iroha --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 

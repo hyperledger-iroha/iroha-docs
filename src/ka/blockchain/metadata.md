@@ -5,7 +5,6 @@ translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # მეტამონაცემები {#metadata}
 
 მეტამონაცემები რეესტრის ობიექტებზე მიმაგრებული, შემოწმებული გასაღები-მნიშვნელობის ასახვაა. გასაღებები `Name` მნიშვნელობებია, ხოლო მნიშვნელობები — JSON (`Json`) დატვირთვები.

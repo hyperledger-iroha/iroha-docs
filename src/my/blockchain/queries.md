@@ -5,7 +5,6 @@ translation_source_hash: 234c831c97bb93996e6cf51505921ff509e233408cf2faf6a9b2364
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 <script setup>
 import WarningFatQuery from './WarningFatQuery.vue'
 </script>
@@ -60,7 +59,7 @@ let query = FindAssetsByAccountId::new(alice_id);
 
 တစ်ပုဒ်တည်းသော မေးမြန်းချက်များနှင့် အသေးစား အပြန်အလှန်မေးမြန်းနိုင်သည့် မေးမြန်းမှုများအတွက် `client.request` ကို အသုံးပြု၍ မေးမြန်းချက်ကို တင်ပြပြီး ရလဒ်ကို တစ်ကြိမ်တည်းရယူနိုင်သည်။
 
-သို့သော်လည်း `FindAccounts`, `FindAssets` သို့မဟုတ် `FindBlocks` ကဲ့သို့သော ကျယ်ပြန့်သော အပြန်အလှန်မေးမြန်းနိုင်သည့် မေးမြန်းချက်များသည် ကြီးမားသော ရလဒ်စုများကို ပြန်လည်ပေးပို့နိုင်သည်။ ကွန်ရက် peer နှင့် client များတွင် ဝန်ထမ်းမှုလျှော့ချရန် pagination ကိုအသုံးပြုပါ။
+သို့သော် `FindAccounts`၊ `FindAssets` သို့မဟုတ် `FindBlocks` ကဲ့သို့ ကျယ်ပြန့်သော အစုလိုက်ရလဒ်ရ query များသည် ရလဒ်အစုကြီးများကို ပြန်ပေးနိုင်သည်။ Peer နှင့် client အပေါ် ဝန်ကို လျှော့ချရန် စာမျက်နှာခွဲခြင်းကို သုံးပါ။
 
 `Pagination` ကို တည်ဆောက်ရန်အတွက် `client.request_with_pagination(query, pagination)` ကို ခေါ်ယူရန် လိုအပ်ပြီး `pagination` ကို အောက်ပါအတိုင်း တည်ဆောက်ထားသည်။
 
@@ -78,11 +77,11 @@ let pagination = Pagination::new(Some(starting_result), Some(limit));
 
 ## အမျိုးအစားခွဲခြင်း {#sorting}
 
-Iroha သည် စာမေးပွဲတည်ဆောက်ရာတွင် sort လုပ်ရန် key ကိုပေးပါက [metadata များ](/my/blockchain/metadata.md) နှင့်အတူ lexicographically items များကို sort လုပ်နိုင်သည်။ သာမန်အသုံးပြုမှုဖြစ်ရပ်တစ်ခုမှာ အကောင့်များအတွက် `registered-on` metadata entry ရှိသည်၊ ဤသို့ sorted ဖြစ်သောအခါ, အကောင့်မှတ်ပုံတင်သမိုင်းကိုကြည့်ရှုခွင့်ပြုသည်။
+Query တည်ဆောက်ချိန်တွင် အစီအစဉ်စီရန် ကီးတစ်ခု ပေးလျှင် Iroha သည် [metadata](/my/blockchain/metadata.md) ပါသော အရာများကို အဘိဓာန်အစီအစဉ်အတိုင်း စီနိုင်သည်။ အသုံးများသော ဥပမာမှာ အကောင့်များ၌ `registered-on` metadata မှတ်တမ်း ထားရှိခြင်းဖြစ်သည်။ ၎င်းအလိုက် အစီအစဉ်စီလျှင် အကောင့်မှတ်ပုံတင်မှု သမိုင်းကို ကြည့်နိုင်သည်။
 
 Query ရလဒ်များကို metadata ကီးဖြင့် အစဉ်စီသောကြောင့် [metadata](/my/blockchain/metadata.md) ရှိသည့် entity များကိုသာ အစဉ်စီနိုင်သည်။
 
-Pagination နဲ့ Filter တွေကို ပေါင်းစပ်လို့ရပါတယ်။ Pagination ပါတဲ့ Query အများစုမှာ မလိုတော့ဘူး ဆိုတာကို သတိထားပါ။
+အစီအစဉ်စီခြင်းကို စာမျက်နှာခွဲခြင်း၊ filter များနှင့် ပေါင်းစပ်နိုင်သည်။ အစီအစဉ်စီခြင်းသည် ရွေးချယ်အသုံးပြုနိုင်သော လုပ်ဆောင်ချက်ဖြစ်ပြီး စာမျက်နှာခွဲထားသော query အများစု၌ မလိုအပ်ကြောင်း သတိပြုပါ။
 
 ## ရည်ညွှန်းချက် {#reference}
 

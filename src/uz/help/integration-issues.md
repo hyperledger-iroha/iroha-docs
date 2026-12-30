@@ -1,9 +1,9 @@
 ---
 translation_locale: uz
 translation_source: /help/integration-issues.md
-translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Integratsiya muammolarini bartaraf etish {#troubleshooting-integration-issues}
@@ -23,12 +23,12 @@ torii_url = "http://127.0.0.1:8080/"
 CLI tekshiruvlari uchun, bir xil faylni aniq ko‘rsatib o'ting:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 Agar tarmoq hamkori Docker yoki Kubernetesda ishlasa, mijoz jarayonidan yetib boriladigan host yoki xizmat manzilidan foydalaning. Konteyner ichidagi `127.0.0.1` host mashina emas.
 
-Jamoat Taira testlari uchun, imzosiz API endpoint probe bilan boshlang:
+Ochiq Taira sinovlarini imzolanmagan endpoint tekshiruvidan boshlang:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -38,7 +38,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
   | jq -r '.items[].id'
 ```
 
-Agar ushbu buyruqlar `502`, TLS, DNS yoki timeout xatoliklari bilan ishlamasa, tarmoqga ulanish imkoniyatini tuzating yoki hisob kalitlarini yoki tranzaksiya paketlarini tekshirishdan oldin jamoat testnet API tugunini kuting.
+Bu buyruqlar `502`, TLS, DNS yoki vaqt cheklovi xatolari bilan tugasa, hisob kalitlari yoki tranzaksiya foydali yuklarini tekshirishdan oldin tarmoq ulanishini tuzating yoki ochiq testnet endpointi ishlashini kuting.
 
 ## Tranzaksiyalar rad etildi {#transactions-are-rejected}
 
@@ -47,12 +47,12 @@ Ko‘pgina tranzaksiya muvaffaqiyatsizliklarining sababi shaxsni tasdiqlash yoki
 - mijoz konfiguratsiyasidagi hisobning jamoa kaliti imzolash uchun ishlatiladigan shaxsiy kalit bilan mos kelmaydi
 - hisob blockchain genesisda yoki oldingi tranzaksiya orqali ro‘yxatdan o‘tgan emas
 - hisobda dasturiy ta'minotni ishga tushirish muhiti tekshiruvchisi talab qiladigan ruxsat tokeni yoki rol yo‘q
-- domen ID o'zining ma’lumotlar makoni kvalifikatsiyasiga ega emas, masalan `domain.dataspace`
+- domen ID sida `domain.dataspace` kabi ma’lumotlar makoni aniqlashtirishi yetishmaydi
 
 `--output-format text` dan CLI buyruqlarini xatoliklarni osonroq o‘qish uchun tekshirish paytida foydalaning:
 
 ```bash
-iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## So‘rovlar bo‘sh natijalarni qaytaradi {#queries-return-empty-results}
@@ -67,16 +67,16 @@ Bo'sh so'rov natijalari har doim so'rov muvaffaqiyatsiz bo'lganini anglatmaydi. 
 Domen tekshiruvlari uchun eng keng qamrovli so'rovdan boshlang:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## Voqea yoki blok oqimlari erta to'xtaydi {#event-or-block-streams-stop-early}
 
-Blok va hodisa oqimi misollari Torii oqim API tugunlariga tayanadi. Tarmoq hamkorining hali ham ishlayotganini tekshiring, so‘ngra vaqt tugashi bilan sinab ko‘ring:
+Blok va hodisa oqimi misollari Torii oqim endpointlariga tayanadi. Tengdosh hali ishlayotganini tekshiring, so‘ng vaqt cheklovi bilan sinang:
 
 ```bash
 iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
 iroha --config ./localnet/client.toml ledger events block
 ```
 
-HTTP integratsiyalari uchun, o'zingizning API endpoint yo'llaringizni joriy [Torii API oxirgi nuqta ma'lumotnoması](/uz/reference/torii-endpoints.md) bilan solishtiring.
+HTTP integratsiyalari uchun endpoint yo‘llaringizni joriy [Torii endpointlari ma’lumotnomasi](/uz/reference/torii-endpoints.md) bilan solishtiring.

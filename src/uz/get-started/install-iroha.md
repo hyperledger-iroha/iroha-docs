@@ -1,9 +1,9 @@
 ---
 translation_locale: uz
 translation_source: /get-started/install-iroha.md
-translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
+translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Iroha 3 ni o'rnatish {#install-iroha-3}
@@ -18,15 +18,16 @@ Bevosita xostga o‘rnatish uchun quyidagi Rust ko‘rsatmalariga amal qiling. D
 
 Avval bularni o‘rnating:
 
-- [rustup](https://www.rust-lang.org/tools/install), shuning uchun biriktirilgan `rust-toolchain.toml` asboblar to'plami (`1.93.1`) avtomatik ravishda o'rnatiladi
+- [rustup](https://www.rust-lang.org/tools/install), shuning uchun biriktirilgan `rust-toolchain.toml` asboblar to'plami (`1.99.1`) avtomatik ravishda o'rnatiladi
 - `git`
 - ixtiyoriy ravishda, mahalliy ko‘p ulanuvchi tezkor boshlash uchun Docker va Docker Compose
 
 ## 2. Ish joyini klonlash {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
 ### Ixtiyoriy Nix dasturlash muhiti {#optional-nix-development-shell}
@@ -69,14 +70,15 @@ Siz odatda ishlatasiz to'rtta ikkilik fayllar quyidagilar:
 
 - `iroha3d` standart tarmoq tengdosh daemon uchun
 - `iroha3d_taira` kanonik Taira tasdiqlovchi tugunini ishga tushirish uchun
-- `iroha` Torii va operator API endpointlariga CLI kirish uchun
+- Torii va operator endpointlariga CLI orqali kirish uchun `iroha`
 - `kagami` kalitlar, blokcheyn genesis manifestlari va localnet profillari uchun
 
 ## 5. Ixtiyoriy Localnet va Docker Yo‘l {#_5-optional-localnet-and-docker-path}
 
 Hozirgi manba bilan qo‘llab-quvvatlanadigan localnet oqimi Kagami tomonidan yaratiladi. U tarmoq hamkasblari konfiguratsiyalarini, blokcheyn genesis fayllarini, mijoz konfiguratsiyasini, yordamchi skriptlarni va tekshirilgan kodga mos keladigan ixtiyoriy Compose faylini yozadi:
 
-- `kagami localnet` mahalliy tarmoq tengdosh skriptlari uchun
+- Kagami ishga tushiradigan va nazorat qiladigan boshqariluvchi mahalliy tarmoq uchun `kagami localnet up`
+- nativ mahalliy tengdosh skriptlari uchun `kagami localnet generate`
 - Docker Compose uchun `kagami docker` localnet papkasidan yaratilgan
 
 [Ishga tushurish Iroha 3](/uz/get-started/launch-iroha.md) bilan davom eting.

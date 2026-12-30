@@ -5,7 +5,6 @@ translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # Metadatos {#metadata}
 
 Los metadatos son un mapa validado de claves y valores asociado a los objetos del libro mayor. Las claves son valores `Name` y los valores, cargas JSON (`Json`).

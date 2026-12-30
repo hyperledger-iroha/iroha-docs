@@ -1,9 +1,9 @@
 ---
 translation_locale: dz
 translation_source: /help/integration-issues.md
-translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
-translation_engine: human-reviewed
+translation_engine: human-reviewed+reviewed-delta
 ---
 # མཐུན་རྐྱེན་གྱི་དཀའ་ངལ་སེལ་འཐུ་འབད་ {#troubleshooting-integration-issues}
 
@@ -22,7 +22,7 @@ torii_url = "http://127.0.0.1:8080/"
 CLI བརྟག་དཔྱད་ཚུ་གི་དོན་ལུ་ ཌའི་ལོག་གི་ཡིག་སྣོད་དེ་ གསལ་ཏོག་ཏོ་སྦེ་གཏང་དགོ།
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ཡོངས་འབྲེལ་ཆ་རོགས་འདི་ Docker ཡང་ན་ Kubernetes ནང་ལུ་གཡོག་བཀོལ་བ་ཅིན་ མཁོ་སྤྲོད་འབད་མི་བྱ་རིམ་ལས་ ལྷོད་ཚུགས་པའི་ ཧོསིཊི་ཡང་ན་ ཞབས་ཏོག་ཁ་བྱང་འདི་ལག་ལེན་འཐབ། `127.0.0.1` ནང་ཁུལ་གྱི་དོས་ཁང་འདི་གཙོ་བོ་འཕྲུལ་ཆས་མིན།
@@ -46,12 +46,12 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - མཁོ་སྤྲོད་འབད་མི་རིམ་སྒྲིག་ནང་ རྩིས་ཐོའི་མི་མང་ལྡེ་མིག་འདི་ མིང་རྟགས་བཀོད་ནིའི་དོན་ལུ་ལག་ལེན་འཐབ་མི་ སྒེར་གྱི་ལྡེ་མིག་དང་མཐུན་སྒྲིག་མི་འབད།
 - རྩིས་ཐོ་འདི་ རིགས་མཚན་ནང་ ཡང་ན་ སྔོན་འགྲོའི་ཚོང་འབྲེལ་གྱི་ཐོག་ལས་ ཐོ་བཀོད་འབད་དེ་མེདཔ་ཨིན།
 - རྩིས་ཐོ་འདི་ལུ་ རན་ཊའིམ་བདེན་བཤད་འབད་མི་གིས་དགོ་པའི་གནང་བ་ཊོ་ཀེན་ཡང་ན་འགན་ཁུར་མེདཔ་ཨིན།
-- མངའ་ཁོངས་ཨའི་ཌི་ཅིག་ལུ་ `domain.dataspace` བཟུམ་གྱི་ གནད་སྡུད་ས་སྟོང་ཤེས་ཚད་མེདཔ་ཨིན།
+- མངའ་ཁོངས་ངོ་རྟགས་ཅིག་ནང་ `domain.dataspace` བཟུམ་གྱི་ གནད་སྡུད་ས་སྟོང་ཁྱད་པར་བཀོད་མི་མེདཔ།
 
 ཁྱོད་ཀྱིས་ `--output-format text` ལག་ལེན་འཐབ་སྟེ་ CLI བཀའ་རྒྱ་ཚུ་ཉམས་བཅོས་འབད་བའི་སྐབས་ལུ་ འཛོལ་བ་ཚུ་ལྷག་ནི་ལུ་འཇམ་ཏོང་ཏོ་ཨིན།
 
 ```bash
-iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## ཞིབ་འཚོལ་འདི་གིས་ གྲུབ་འབྲས་སྟོང་པ་ཅིག་ བཏང་ཨིན། {#queries-return-empty-results}
@@ -66,7 +66,7 @@ iroha --config ./localnet/client.toml --output-format text ledger transaction pi
 མངའ་ཁོངས་ཞིབ་དཔྱད་ཚུ་གི་དོན་ལུ་ འདྲི་དཔྱད་རྒྱ་ཆེ་ཤོས་ལས་འགོ་བཙུགས།
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## འབྱུང་རྐྱེན་དང་མ་མཐུན་པའི་རྒྱུན་ཚུ་ དུས་ཡུན་རིངམོ་སྦེ་མཚམས་འཇོག་འབདཝ་ཨིན། {#event-or-block-streams-stop-early}

@@ -1,9 +1,9 @@
 ---
 translation_locale: mn
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 7b6766959fe3a1882fd6b20188a6ceb1d3ac25a976d17b14230cdb686f16a675
+translation_source_hash: 2b95dab852401e7e466fe3e0a9785b035a42d35a3f61ccb937a61b4a47db1e39
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Клиент тохиргоо {#client-configuration}
@@ -20,22 +20,24 @@ Iroha CLI ба SDK хэрэглэгчид TOML тохиргоог ашиглад
 
 ## Үндсэн талбарууд {#core-fields}
 
-Хамгийн багадаа, клиент тохиргоо нь сүлжээ, Torii API төгсгөл цэг, болон гарын үсэг зурсан дансыг тодорхойлдог:
+Үйлчлүүлэгчийн тохиргоо хамгийн багадаа сүлжээ, түүний сүлжээний таних тэмдэг, Torii төгсгөлийн цэг, дансны сүлжээний нөхцөл болон гарын үсгийн түлхүүрийг тодорхойлно:
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
-torii_url = "http://127.0.0.1:8080"
+network_id = "hash:32C903E5B3497E34C2B844EBFE8A39C19E6CF8F95D44C1FFB8BA9DCB42F91149#A2F0"
+torii_url = "http://127.0.0.1:8080/"
 
 [account]
-domain = "wonderland.universal"
+chain_discriminant = 753
 public_key = "ed0120..."
 private_key = "802620..."
 ```
 
 - `chain` илгээсэн гүйлгээг ямар гинжид хамаарахыг сонгодог.
+- `network_id` нь эхлэл төлөвөөс үүссэн, гарын үсэгтэй хүсэлт бүр холбогдох сүлжээний таних тэмдэг юм. `network_id` эсвэл `network_id_file`-ийн яг нэгийг тохируулна; зангилаа утгыг `GET /v1/accounts/capabilities` дээр зарлана.
 - `torii_url` сүлжээний түнш Torii HTTP API руу зааж байна.
-- `[account].domain` нь CLI товчлол болон хаяг-сонгогч кодчилолд ашиглагддаг; ганцхан протокол-стандарт `AccountId` нь өөрийн гэсэн домайнгүй.
-- `[account].public_key` ба `[account].private_key` гүйлгээний баримтыг гарын үсэг зурна.
+- `[account].chain_discriminant` нь сүлжээний I105 дансны угтварыг сонгоно. Нийтийн сүлжээнүүд оронд нь `[account].profile = "taira"` эсвэл `"minamoto"`-г ашиглаж болно. Хоёрын аль нэг нь заавал байх ёстой бөгөөд хоёуланг нь тохируулсан бол тэдгээр нь тохирч байх ёстой. Каноник `AccountId` өөрөө домэйнгүй.
+- `[account].public_key` ба `[account].private_key` нь гүйлгээнд гарын үсэг зурна; `private_key_file` нь `private_key`-г орлож болно.
 
 Тооцоо аль хэдийн блокчейн дээр байх ёстой. Анхдагч локал сүлжээнд үүнийг багцлагдсан блокчейн генезис техникийн manifest-аар удирддаг.
 
@@ -72,25 +74,25 @@ nonce = false
 
 ## Эрэмбэлэх Төлөвлөлтийн Тохиргоо {#connect-queue-settings}
 
-Одоогийн Iroha хэрэглэгчид мөн орон нутгийн эгнээгийн төлөвийн хувилбар `[connect]` хэсгийг ашиглаж болно:
+`iroha` CLI дотоод дарааллын төлөвт зориулсан, заавал байх албагүй `[connect]` хэсгийг мөн уншина. Дахин ашиглах SDK тохиргоо үүнийг хүлээн авахгүй:
 
 ```toml
 [connect]
 queue_root = "./queue"
 ```
 
-Энэ нь ажлын урсгалд удаан хадгалах чадвартай клиент талын ээлжийн сан хэрэгтэй үед ашиглагдана.
+Ажлын урсгал үйлчлүүлэгч талд дарааллыг найдвартай хадгалах шаардлагатай үед үүнийг ашиглана. `connect.queue_root`-ийн анхдагч утга `~/.iroha/connect`; харьцангуй замыг үйлчлүүлэгчийн TOML файл байгаа хавтсаас тооцно.
 
 ## Тохиргоонуудыг үүсгэж байна {#generating-configurations}
 
 Түр хэрэглээний орон нутгийн сүлжээнүүдэд та Kagami-ийг илүүд үзээрэй, учир нь энэ нь тохирох Iroha 3 тохиргоонууд, блокчэйнын үүсгэл, скриптүүд, болон README-г бичдэг:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Үүсгэсэн `./localnet/client.toml`-ийг CLI–тэй ашиглана уу:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```

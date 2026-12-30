@@ -1,9 +1,9 @@
 ---
 translation_locale: az
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 7b6766959fe3a1882fd6b20188a6ceb1d3ac25a976d17b14230cdb686f16a675
+translation_source_hash: 2b95dab852401e7e466fe3e0a9785b035a42d35a3f61ccb937a61b4a47db1e39
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Müştəri Konfiqurasiyası {#client-configuration}
@@ -20,22 +20,24 @@ Iroha CLI və SDK müştəriləri TOML konfiqurasiyasından istifadə edirlər. 
 
 ## Əsas Sahələr {#core-fields}
 
-Ən azı, bir müştəri konfiqurasiyası zənciri, Torii API son nöqtəsini və imzalama hesabını müəyyən edir:
+Müştəri konfiqurasiyası ən azı zənciri, onun şəbəkə kimliyini, Torii son nöqtəsini, hesabın şəbəkə kontekstini və imzalama açarını müəyyən edir:
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
-torii_url = "http://127.0.0.1:8080"
+network_id = "hash:32C903E5B3497E34C2B844EBFE8A39C19E6CF8F95D44C1FFB8BA9DCB42F91149#A2F0"
+torii_url = "http://127.0.0.1:8080/"
 
 [account]
-domain = "wonderland.universal"
+chain_discriminant = 753
 public_key = "ed0120..."
 private_key = "802620..."
 ```
 
 - `chain` göndərilən əməliyyatların aid olduğu zənciri seçir.
+- `network_id` genezisdən törəyən və hər imzalanmış sorğunun bağlandığı şəbəkə kimliyidir. `network_id` və ya `network_id_file` seçimlərindən dəqiq birini konfiqurasiya edin; qovşaq qiyməti `GET /v1/accounts/capabilities` ünvanında elan edir.
 - `torii_url` şəbəkə yoldaşı Torii HTTP API-ə işarə edir.
-- `[account].domain` CLI qısayolları və ünvan-seçici kodlaşdırması tərəfindən istifadə olunur; tək protokol-standart `AccountId` özü sahəsizdir.
-- `[account].public_key` və `[account].private_key` əməliyyatları imzalayır.
+- `[account].chain_discriminant` şəbəkənin I105 hesab prefiksini seçir. İctimai şəbəkələr bunun əvəzinə `[account].profile = "taira"` və ya `"minamoto"` istifadə edə bilər. İkisindən biri tələb olunur və hər ikisi təyin edildikdə onlar uyğun gəlməlidir. Kanonik `AccountId` özü domensizdir.
+- `[account].public_key` və `[account].private_key` əməliyyatları imzalayır; `private_key_file` sahəsi `private_key` sahəsini əvəz edə bilər.
 
 Hesabın artıq zəncirdə mövcud olması lazımdır. Varsayılan yerli şəbəkə üçün bu, daxil edilmiş blokçeyn başlanğıc texniki manifesti tərəfindən idarə olunur.
 
@@ -72,25 +74,25 @@ nonce = false
 
 ## Növbə Parametrlərinə Qoşul {#connect-queue-settings}
 
-Hazırkı Iroha müştərilər həmçinin yerli növbə vəziyyəti üçün seçimi `[connect]` bölməsini istifadə edə bilərlər:
+`iroha` CLI yerli növbə vəziyyəti üçün məcburi olmayan `[connect]` bölməsini də oxuyur. Təkrar istifadə edilən SDK konfiqurasiyası bu bölməni qəbul etmir:
 
 ```toml
 [connect]
 queue_root = "./queue"
 ```
 
-Bunu iş axını davamlı müştəri tərəfi növbə saxlamağa ehtiyac duyduqda istifadə edin.
+İş axını müştəri tərəfində davamlı növbə saxlanması tələb etdikdə bundan istifadə edin. `connect.queue_root` üçün standart qiymət `~/.iroha/connect`-dir; nisbi yol müştərinin TOML faylını saxlayan qovluğa nəzərən həll olunur.
 
 ## Konfiqurasiyaların Yaradılması {#generating-configurations}
 
 Bir dəfəlik yerli şəbəkələr üçün Kagami-u seçin, çünki o, uyğun gələn Iroha 3 konfiqurasiyaları, blokçeyn ilkin konfiqurasiyasını, skriptləri və bir README yazır:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Yaradılmış `./localnet/client.toml`-dən CLI ilə istifadə edin:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```

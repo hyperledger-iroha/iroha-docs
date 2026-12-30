@@ -1,18 +1,17 @@
 ---
 translation_locale: hy
 translation_source: /reference/peer-config/index.md
-translation_source_hash: d82e506560e46db46767c35e94fd37786856596f36d1dd2de6e1dce0b057a6d7
+translation_source_hash: 9a8e4a45793470adfd2f31409224185e8265fec60f236169124d412d40d26385
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # Iroha կազմավորումը {#configuring-iroha}
 
 Տեղական հանգույցային կոֆիգուրացիան սահմանվում է TOML ֆայլերում: Սա տարբերվում է շղթայի վրա փոփոխված կոնֆիգորացիայից, որը փոխվում է [`SetParameter`](/hy/blockchain/instructions.md#setparameter) հրահանգների միջոցով: Արտադրման վարքագիծը պետք է ներկայացվի կազմավորման ֆայլում կամ շղթայի մեջ պարամետրով. Շրջակա միջավայրի փոփոխվողները չեն առանձնահատկությունների դարպասներ.
 
 Օգտագործեք [`--config`](../iroha3d-cli#arg-config) CLI փաստարկը ՝ կոնֆիգուրացիոն ֆայլի ուղին նշելու համար:
 
-Աշխատող հանգույցի՝ հաճախորդներին հասանելի կարգավորումները կարդալու համար ստորագրեք [`GET /v1/configuration`](/hy/reference/torii-endpoints.md#configuration-reads-and-updates) հարցումը օպերատորի թույլատրված բանալիով։ TOML ֆայլը խմբագրելուց հետո վերագործարկեք հանգույցը։
+Աշխատող հանգույցի՝ հաճախորդներին հասանելի կարգավորումները կարդալու համար ստորագրեք [`GET /v1/configuration`](/hy/reference/torii-endpoints.md#operator-request-protocol) հարցումը օպերատորի թույլատրված բանալիով։ TOML ֆայլը խմբագրելուց հետո վերագործարկեք հանգույցը։
 
 ## Թեմա {#template}
 

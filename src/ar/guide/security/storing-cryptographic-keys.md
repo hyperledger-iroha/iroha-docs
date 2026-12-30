@@ -1,9 +1,9 @@
 ---
 translation_locale: ar
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
+translation_source_hash: e750e7ec2bd7837564280e667c738e07ee71efcb968e12c23fb373fefb0b0695
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # تخزين المفاتيح التشفيرية {#storing-cryptographic-keys}
@@ -30,7 +30,7 @@ translation_engine: bing-translator-llm
 kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-يجب أن يكون الدليل الأب موجودًا. يجب أن يكون الهدف جديدًا أو مملوكًا بالفعل للمستخدم الحالي، الوضع `0700`، خاليًا من الروابط الرمزية وفارغًا. Kagami يكتب `public.key` و`private.key` بوضع `0600`؛ `--pop` أيضًا يكتب `pop.hex`. يفشل الأمر على المنصات التي لا يمكن فيها لـ Kagami فرض قواعد نظام الملفات الخاصة بالمالك فقط.
+يجب أن يكون الدليل الأب موجودًا. ويجب ألا يكون الهدف موجودًا، حتى لو كان دليلًا فارغًا. ينشئه Kagami بالأذونات `0700`، ويفرض فحوص نظام ملفات تقصر الوصول على المالك، ويرفض الروابط الرمزية، ويكتب `public.key` و`private.key` بالأذونات `0600`؛ ويضيف `--pop` الملف `pop.hex`. يفشل الأمر على المنصات التي لا يستطيع Kagami فيها فرض قواعد نظام الملفات الخاصة بالمالك وحده.
 
 ملف المفتاح الخاص هو تصدير غير مشفر. احتفظ به خارج التحكم بالمصدر والمجلدات المشتركة والسجلات والتذاكر والدردشة وملفات البناء. استورد مفتاح الإنتاج إلى نطاق الحفظ المعتمد له، ثم احذف التصدير وفقاً لإجراءات النشر. لا تعيد استخدام مفتاح التطوير في بيئة الإنتاج.
 

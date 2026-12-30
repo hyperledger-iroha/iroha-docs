@@ -1,9 +1,9 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: 020b3197706491e2021149eb6c81c35880b759c2f0bfa9954b21785c59cbc84d
+translation_source_hash: 2dc2ddf1b81937c3966a1cb97762640c60fa320d4fbfaed30682ebc485f89205
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
 
 # Kotlin, Android, וJava {#kotlin-android-and-java}
@@ -16,7 +16,7 @@ Kotlin SDK הוא סטק הלקוח המקובל עבור יישומים של JV
 | --- | --- | --- |
 |`org.hyperledger.iroha.sdk:core-jvm` |JAR |טהור Kotlin/JVM Norito, מודל נתונים, קריפטו, עסקאות, Torii וקוד פרוטוקול |
 |`org.hyperledger.iroha.sdk:client-android` |AAR |Android אחסון מפתח, טלמטריה של מכשיר ואינטגרציות לקוחות תומכות ב- JNI |
-|`org.hyperledger.iroha.sdk:offline-wallet-android` |AAR |Android הניתוחים והאינטגרציה של ארנקים מקוונים המבוססים על `client-android` |
+|`org.hyperledger.iroha.sdk:kagemusha-wallet-android` |AAR |Android הניתוחים והאינטגרציה של ארנקים מקוונים המבוססים על `client-android` |
 
 הארטפקטים עדיין לא פורסמו למאוון סנטרל. לבנות ולפרסם אותם מקומו מתוך העדכון המקור Iroha:
 
@@ -37,15 +37,15 @@ dependencies {
     // Android client features:
     // implementation("org.hyperledger.iroha.sdk:client-android:0.1.0")
     // Android offline-wallet features:
-    // implementation("org.hyperledger.iroha.sdk:offline-wallet-android:0.1.0")
+    // implementation("org.hyperledger.iroha.sdk:kagemusha-wallet-android:0.1.0")
 }
 ```
 
-`core-jvm` לא מכיל Android תלויות. Android קוד הלקוח ומחסור המפתח `client-android`, ושימוש `offline-wallet-android` עבור Android-רק ארנק מקוון ו JNI זורמים.
+`core-jvm` לא מכיל Android תלויות. Android קוד הלקוח ומחסור המפתח `client-android`, ושימוש `kagemusha-wallet-android` עבור Android-רק ארנק מקוון ו JNI זורמים.
 
 ## תאימות Kotlin ו-Java {#kotlin-and-java-compatibility}
 
-הקהל API הוא Kotlin-ראשון ומספק אינטרופ ג'אבה כאשר מתקשרים JVM זקוקים לו. שינויים מקבילים משתקפים בהתאם `java/` יישום. האינטגרציות חדשות Android צריכות להתחיל עם האריפקטים של Kotlin למעלה .
+ה־API הציבורי מיועד בראש ובראשונה ל־Kotlin, והוא המימוש הקנוני עבור מתקשרים מ־Java; בדיקות צרכנים בקוד מקור Java בתוך `core-jvm` מפעילות אותו ישירות. העץ `java/` מכיל מימושים כפולים שנמצאים בתהליך הוצאה משימוש ושילוב במודולי Kotlin. אינטגרציות Android חדשות צריכות להתחיל בתוצרי Kotlin שלמעלה.
 
 כולם. Kotlin מודולים אימונים JDK 8 API תאימות בזמן הקבלה עם `-Xjdk-release=8`, למרות שרשרת הכלים של הבנייה עצמה משתמשת JDK 21. לא להשתמש JDK 9+ APIs ב SDK קוד.
 
@@ -157,7 +157,7 @@ abstract class BlockActivity extends Activity {
 
 ## בנייה וניסוי {#build-and-test}
 
-להפעיל את בדיקות JVM ניידות:
+הריצו את בדיקות ה־JVM עם הספרייה `connect_norito_bridge` שנבנתה מאותו מקור ב־`IROHA_NATIVE_LIBRARY_PATH` ועם `kotlin-fixture-gen` ב־`IROHA_KOTLIN_FIXTURE_GEN_BIN`, כמתואר ב־README של Kotlin SDK; בלעדיהם הבדיקות התלויות ברכיבים מקוריים נכשלות:
 
 ```bash
 cd kotlin
@@ -168,7 +168,7 @@ cd kotlin
 
 ```bash
 ./gradlew :client-android:assembleRelease \
-  :offline-wallet-android:assembleRelease --quiet
+  :kagemusha-wallet-android:assembleRelease --quiet
 ```
 
 ## הכיסוי הנוכחי {#current-coverage}
@@ -179,8 +179,8 @@ cd kotlin
 - ניהול חשבונות קנוניים וכתובת נכסים
 - בניית עסקאות, חתימה ומעטפות לא מקוונות
 - לקוחות Torii HTTP, WebSocket, ו SSE
-- דוגמאות של חתימה מרובה, מחתום, SoraFS, Nexus ו- Connect
+- דוגמאות של חתימה מרובה, מחתום, SoraFS, SORA Nexus ו- Connect
 - Android אינטגרציות טלמטריה של מחסן מפתח ומכשיר
 - Android תחבורה מקוונת QR, קרובה NFC
 
-לעיון ב־APIs ייחודיים למודולים ובפקודות הבנייה המדויקות, ראו את [Kotlin SDK README](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/kotlin/README.md).
+לפרטים על APIs ייעודיים לכל מודול ועל פקודות הבנייה המדויקות, ראו [Kotlin SDK README](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/kotlin/README.md).

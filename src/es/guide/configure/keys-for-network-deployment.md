@@ -1,29 +1,29 @@
 ---
 translation_locale: es
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Claves para el Despliegue de la Red {#keys-for-network-deployment}
 
 [`iroha` · `iroha3d` · `kagami`](/es/reference/binaries.md)
 
-Cada red necesita material de clave distinto para clientes, pares de red, firma del génesis de la blockchain y, para NPoS o perfiles Nexus, identidades de validadores BLS.
+Cada red necesita claves distintas para los clientes, la firma de génesis y las identidades BLS-normal de los validadores con pruebas de posesión.
 
 ## Dónde se usan las llaves {#where-keys-are-used}
 
 - Las claves de firma del cliente se almacenan en `client.toml` bajo `[account]`.
 - Las claves de identidad de los pares de la red se almacenan en cada par de la red `config.toml` como `public_key` y `private_key`.
 - El descubrimiento de pares de red utiliza la clave pública de cada par de red en `trusted_peers`.
-- BLS los validadores Pruebas-de-Posesión se almacenan en `trusted_peers_pop` para perfiles NPoS.
+- Las pruebas de posesión BLS de los validadores se almacenan en `trusted_peers_pop` para cada validador, sea cual sea el modo de consenso.
 - La firma del génesis de la blockchain utiliza el `[genesis].public_key` en la configuración del par de red y la clave privada correspondiente al firmar el manifiesto técnico.
 
 Para implementaciones locales o de prueba, deja que Kagami genere todos estos archivos juntos:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Para una red o perfil existente, utilice el flujo guiado:

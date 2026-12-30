@@ -1,22 +1,22 @@
 ---
 translation_locale: kk
 translation_source: /blockchain/domains.md
-translation_source_hash: 8605a98701c7741baca2853dcf8c60075fa66e8d97cbd3c9a3e49bfc055f169f
+translation_source_hash: 1ede52109fce7c1ad94cd0a17e37a42e6cc75b139173c30626c7039563380aed
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Домендер {#domains}
 
 [`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
 
-Домендер `World` жүйесінде тіркелген аталған ат кеңістіктері болып табылады. Қазіргі Iroha 3 мәліметтер моделінде домен өз ата-аналық мәлімет кеңістігі арқылы анықталады, сондықтан бір ғана протокол-стандартты идентификатор бар:
+Домендер — `World` ішінде тіркелген атаулы кеңістіктер. Қазіргі Iroha 3 деректер моделінде домен өзінің ата-аналық деректер кеңістігімен нақтыланады, сондықтан канондық идентификаторы мынадай:
 
 ```text
 domain.dataspace
 ```
 
-Мысалы, `payments.universal` `universal` деректер кеңістігіндегі `payments` доменін атайды.
+Мысалы, `payments.universal` атауы `universal` деректер кеңістігіндегі `payments` доменін білдіреді.
 
 Бір деректер кеңістігінде екі банк бөлек домендерге иелік ете алады. Филиалдар да өз домендеріне иелік ете алады. Ортақ сыйақы бағдарламасының доменін басқаруды бір есептік жазбаға тапсыруға болады. Әр бүркеншік аттың қай есептік жазбаға тиесілі екенін жеке анықтаңыз. Жергілікті атаулардың сәйкес келуі екі есептік жазбаның бір екенін дәлелдемейді.
 
@@ -35,7 +35,7 @@ sam@rewards.paynet  → AccountId A
 
 Тіркелген `Domain` мыналарды қамтиды:
 
-- `id`: мәліметтер кеңістігімен анықталған `DomainId`
+- `id`: деректер кеңістігімен нақтыланған `DomainId`
 - `logo`: домен логотипі үшін міндетті емес `SoraFS` URI
 - `metadata`: кездейсоқ кілт-бағалы метадеректер
 - `owned_by`: доменді иеленетін есептік жазба, әдетте оны тіркеген есептік жазба
@@ -54,13 +54,13 @@ iroha --config ./defaults/client.toml \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-iroha --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
-Мақсатты анықтайды `payments.universal`, оның сандық деректер кеңістігі, бір протокол-стандарт I105 иесі, жалға алу мерзімін алу, және ағымдағы саясат/төлем ақысының бағасын тексеру қоры. Жоспарлаушы API соңғы нүкте `POST /v1/aliases/setup/plan`; оның қайтарылған жоспары тізбекке байланысты, транзакцияны растау тұлға, блокчейн есеп журналының жағдайы және мерзім. Доменді жою әлі де пайдаланады [`Unregister`](/kk/blockchain/instructions.md#un-register).
+Ниет `payments.universal` атауын, оның сандық деректер кеңістігін, канондық I105 иесін, жалға алу мерзімін және ағымдағы саясат/төлем бағасының тексеру шартын анықтайды. Жоспарлаушының соңғы нүктесі — `POST /v1/aliases/setup/plan`; қайтарылған жоспар тізбекке, өкілетті субъектіге, күйге және соңғы мерзімге байланған. Доменді жою үшін [`Unregister`](/kk/blockchain/instructions.md#un-register) қолданылады.
 
 Доменді құру немесе жою үшін тиісті доменді басқару рұқсаты қажет белсенді бағдарламалық қамтамасыз ету орындалу ортасын тексеруші. Домен метадеректерін жаңартуға болады [`SetKeyValue` және `RemoveKeyValue`](/kk/blockchain/instructions.md#setkeyvalue-removekeyvalue) уәкілетті субъектіде сол доменді өзгертуге рұқсаты бар кезде.
 
@@ -73,7 +73,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
   | jq -r '.items[].id'
 ```
 
-Қоғамдық атқару жолының каталогын деректер алаңының жарнамаларына қайта салыстырыңыз:
+Ашық орындау арнасының каталогын деректер кеңістігінің бүркеншік аттарымен сәйкестендіріңіз:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -82,24 +82,17 @@ curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
     | @tsv'
 ```
 
-Қолданба доменнің бар-жоғын тексеруі қажет болғанда бірінші команданы пайдаланыңыз. Деректер кеңістігінің жалпыға қолжетімді, шектеулі немесе негізгі орындалу жолынан артта қалғанын тексеру қажет болғанда орындалу жолы каталогын пайдаланыңыз.
+Қолданбаға доменнің бар-жоғын тексеру қажет болса, бірінші пәрменді пайдаланыңыз. Арна каталогы арқылы деректер кеңістігімен байланысты арналарды, соның ішінде әр арнаның ашық не шектеулі көрінуін және негізгі арнаға қатысты синхрондау күйін тексеріңіз.
 
-Доменді орнату – бұл ақы төленетін жазба. Оны Taira үстінде сынамас бұрын, тесттік желідегі қаржыландыру қызметінің көмегін [Taira сайтынан XOR тест желісін алыңыз](/kk/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) арқылы `taira_faucet_claim.py` ретінде сақтаңыз, криптографиялық қол қойғышты қоғамдық тесттік желі қаржыландыру қызметі арқылы қаржыландырыңыз және ақы метадеректерін тіркеңіз:
+Доменді баптау — комиссия төленетін жазу операциясы. Оны Taira желісінде сынамас бұрын [Taira желісінде тестілік XOR алу](/kk/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) бөліміндегі дайындау қадамы бар токен беру үдерісі арқылы қол қоюшыны қаржыландырыңыз, содан кейін жоспарды нақты комиссия төлеушімен қолданыңыз. CLI қол қою алдында нақты комиссия бағасын береді:
 
 ```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
 iroha --config ./taira.client.toml \
   app alias setup plan \
   --intent-file ./taira-domain.intent.json \
   --plan-file ./taira-domain.plan.json
 
-iroha --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
+iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-domain.plan.json
 ```
 

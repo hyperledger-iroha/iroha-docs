@@ -1,9 +1,9 @@
 ---
 translation_locale: ba
 translation_source: /get-started/install-iroha.md
-translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
+translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # Iroha 3 ҡуйыу {#install-iroha-3}
@@ -18,15 +18,16 @@ translation_engine: nllb-200-ct2
 
 Тәүҙә уларҙы урынлаштырығыҙ:
 
-- [rustup](https://www.rust-lang.org/tools/install), шуға күрә ҡуйылған `rust-toolchain.toml` ҡорамалдар сылбыры (`1.93.1`) автомат рәүештә ҡуйыла
+- [rustup](https://www.rust-lang.org/tools/install), шуға күрә ҡуйылған `rust-toolchain.toml` ҡорамалдар сылбыры (`1.99.1`) автомат рәүештә ҡуйыла
 - `git`
 - Docker һәм Docker Compose урындағы күп яҡлы тиҙ старт өсөн.
 
 ## 2. Эш урынын клонлаштырығыҙ {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
 ### Nix ярҙамында өҫтәмә эшләү мөхите {#optional-nix-development-shell}
@@ -76,7 +77,8 @@ kagami --help
 
 Әлеге сығанаҡ менән тәьмин ителгән локаль селтәр ағымы Kagami тарафынан барлыҡҡа килә. Ул пир конфигурацияларын, генез артефакттарын, клиент конфигурацияһын, ярҙамсы сценарийҙарын һәм тикшерелгән кодҡа тап килгән вариантлы Композит файлын яҙа:
 
-- `kagami localnet` локаль native пирҙар өсөн сценарийҙар
+- `kagami localnet up` — Kagami эшләткән һәм күҙәткән идара ителеүсе урындағы селтәр өсөн
+- `kagami localnet generate` — урындағы тиңдәштәрҙе натив эшләтеү скрипттары өсөн
 - `kagami docker` өсөн Docker Compose локаль селтәр каталогынан барлыҡҡа килгән
 
 [Отпуск менән дауам итегеҙ Iroha 3](/ba/get-started/launch-iroha.md).

@@ -1,9 +1,9 @@
 ---
 translation_locale: az
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Bare Metal-də Iroha işlətmək {#running-iroha-on-bare-metal}
@@ -27,10 +27,10 @@ Bu nəticə verir:
 Dörd iştirakçıdan ibarət Iroha 3 yerli şəbəkəsi yaradın:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-Çıxış qovluğu yaradılmış `genesis.json`, `genesis.signed.nrt`, şəbəkə həmrəyliyi `config.toml` fayllarını, `client.toml`, köməkçi skriptləri və həmin paket üçün dəqiq əmrləri olan yaradılmış `README.md` ehtiva edir.
+Çıxış qovluğu yaradılmış `genesis.json`, `genesis.signed.nrt`, `genesis.expected_hash` fayllarını, hər təsdiqləyici üçün bir `peerN.toml`, `client.toml`, `start.sh` və `stop.sh` skriptlərini və həmin paket üçün dəqiq əmrləri olan yaradılmış `README.md` faylını ehtiva edir.
 
 ## 3. Şəbəkə tərəfdaşlarını başlat {#_3-start-peers}
 
@@ -40,14 +40,14 @@ Yaradılmış birdəfəlik yerli şəbəkə üçün, yaradılmış skriptdən is
 ./localnet/start.sh
 ```
 
-Əgər hər bir şəbəkə yoldaşını systemd kimi bir proses menecerinə qoşmaq lazımdırsa, hər bir şəbəkə yoldaşı üçün `./localnet/README.md` da qeyd edilmiş işə salma əmrindən istifadə edin. Hər bir şəbəkə yoldaşının `config.toml` sini, şəxsi açarını, yaddaş qovluğunu və portlarını ayrı saxlayın.
+Əgər hər bir şəbəkə yoldaşını systemd kimi bir proses menecerinə qoşmaq lazımdırsa, `./localnet/start.sh` faylındakı hər şəbəkə yoldaşı üçün əmrə əməl edin: `<bundle>/state/peerN` qovluğundan `iroha3d --config <bundle>/peerN.toml` işə salın və `--sumeragi-assert-fresh-key` parametrini yalnız həmin şəbəkə yoldaşının ilk işə salınmasında ötürün. Hər bir şəbəkə yoldaşının `peerN.toml` faylını, şəxsi açarını, yaddaş qovluğunu və portlarını ayrı saxlayın.
 
 ## 4. Şəbəkəni İşlədin {#_4-operate-the-network}
 
 Yaradılmış müştəri konfiqurasiyasından istifadə edin:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 

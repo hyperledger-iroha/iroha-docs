@@ -1,9 +1,9 @@
 ---
 translation_locale: es
 translation_source: /help/deployment-issues.md
-translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
+translation_source_hash: 0def28c67ddf43ccf522ad5546521a9c1d118253614d9941075f156d4ce9ee3d
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Solución de problemas de implementación {#troubleshooting-deployment-issues}
@@ -17,7 +17,7 @@ Esta sección ofrece consejos para la solución de problemas de las implementaci
 Para implementaciones locales y de prueba, prefiera artefactos generados por Kagami en lugar de archivos de pares de red escritos a mano:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 El directorio generado contiene configuraciones de pares de red, material de génesis de la blockchain, scripts de inicio y un README para la línea de construcción Iroha 3.

@@ -1,9 +1,9 @@
 ---
 translation_locale: es
 translation_source: /get-started/install-iroha.md
-translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
+translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Instalar Iroha 3 {#install-iroha-3}
@@ -18,15 +18,16 @@ Siga las instrucciones de Rust de esta página para una instalación nativa. Par
 
 Instala estos primero:
 
-- [rustup](https://www.rust-lang.org/tools/install), por lo que la cadena de herramientas fijada `rust-toolchain.toml` (`1.93.1`) se instala automáticamente
+- [rustup](https://www.rust-lang.org/tools/install), por lo que la cadena de herramientas fijada `rust-toolchain.toml` (`1.99.1`) se instala automáticamente
 - `git`
 - opcionalmente, Docker y Docker Compose para el inicio rápido multi-par de la localidad
 
 ## 2. Clonar el espacio de trabajo {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
 ### Entorno de desarrollo opcional con Nix {#optional-nix-development-shell}
@@ -76,7 +77,8 @@ Los cuatro binarios que usualmente usarás son:
 
 El flujo actual de red local respaldado por el origen es generado por Kagami. Escribe configuraciones de pares de red, artefactos de génesis de blockchain, configuración del cliente, scripts auxiliares y un archivo Compose opcional que coincide con el código revisado:
 
-- `kagami localnet` para scripts de pares de red local nativos
+- `kagami localnet up` para una red local gestionada que Kagami inicia y supervisa
+- `kagami localnet generate` para scripts de pares locales nativos
 - `kagami docker` para Docker Compose generado desde un directorio localnet
 
 Continúa con [Lanzar Iroha 3](/es/get-started/launch-iroha.md).

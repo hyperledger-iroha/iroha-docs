@@ -1,9 +1,9 @@
 ---
 translation_locale: my
 translation_source: /get-started/install-iroha.md
-translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
+translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # Iroha 3 ကို တပ်ဆင်ပါ။ {#install-iroha-3}
@@ -18,15 +18,16 @@ translation_engine: nllb-200-ct2
 
 ဒါတွေကို အရင်တပ်ပါ။
 
-- [rustup](https://www.rust-lang.org/tools/install) ဆိုတော့ ပိတ်ထားတဲ့ `rust-toolchain.toml` toolchain (`1.93.1`) ကို အလိုအလျောက် တပ်ဆင်ထားတယ်။
+- [rustup](https://www.rust-lang.org/tools/install) ဆိုတော့ ပိတ်ထားတဲ့ `rust-toolchain.toml` toolchain (`1.99.1`) ကို အလိုအလျောက် တပ်ဆင်ထားတယ်။
 - `git`
 - စက်တွင်း peer အများအပြားဖြင့် အမြန်စတင်ရန် ရွေးချယ်နိုင်သော Docker နှင့် Docker Compose
 
 ## (၂) Workspace ကို clone လုပ်ပါ။ {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
 ### စိတ်ကြိုက်သုံးနိုင်သော Nix ဖွံ့ဖြိုးရေးပတ်ဝန်းကျင် {#optional-nix-development-shell}
@@ -76,7 +77,8 @@ kagami --help
 
 လက်ရှိ source နှင့် ကိုက်ညီသော localnet လုပ်ငန်းစဉ်ကို Kagami က ထုတ်လုပ်သည်။ ၎င်းက ထုတ်ယူထားသော ကုဒ်နှင့် ကိုက်ညီသည့် peer ပြင်ဆင်သတ်မှတ်မှုများ၊ genesis artifact များ၊ client ပြင်ဆင်သတ်မှတ်မှု၊ အကူ script များနှင့် ရွေးချယ်နိုင်သော Compose ဖိုင်ကို ရေးပေးသည် -
 
-- စက်တွင်း peer များအတွက် မူရင်း script များကို `kagami localnet` ဖြင့် ထုတ်လုပ်ပါ။
+- Kagami က စတင်၍ ကြီးကြပ်ပေးသော စီမံထိန်းသိမ်းထားသည့် ဒေသတွင်းကွန်ရက်အတွက် `kagami localnet up`
+- မူရင်းစနစ်ပေါ် လုပ်ဆောင်မည့် ဒေသတွင်း peer script များအတွက် `kagami localnet generate`
 - Localnet ဖိုင်တွဲ မှ Docker Compose ထုတ်လုပ်ရန် `kagami docker` ကို သုံးပါ။
 
 [လွှတ်တင်ခြင်း Iroha 3](/my/get-started/launch-iroha.md) ကို ဆက်လုပ်ပါ။

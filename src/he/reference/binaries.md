@@ -1,19 +1,19 @@
 ---
 translation_locale: he
 translation_source: /reference/binaries.md
-translation_source_hash: f24ec16be0ebc2db4be864d88cafa456b00896591987aa5a0a03de501b18d07b
+translation_source_hash: c2ff6d525d800bb1629c709f2272a374e0a5fc79222479c0cf7c89c2a8fc5d72
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # עבודה עם Iroha בינאריים {#working-with-iroha-binaries}
 
 זרימת העבודה של המפעיל Iroha 3 מסתובבת סביב ארבעה בינרים עיקריים:
 
-- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/irohad) לניהול דיימון צומת
+- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/irohad) לניהול דיימון צומת
 - `iroha3d_taira` למוצא ההסכם הקנוני Taira
-- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli) עבור פקודות CLI ושל המפעיל
-- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_kagami) עבור מפתחות, גנזיס, רשתות מקומיות ופרופילים
+- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli) עבור פקודות CLI ושל המפעיל
+- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_kagami) עבור מפתחות, גנזיס, רשתות מקומיות ופרופילים
 
 ## בנייה ממקור {#build-from-source}
 
@@ -56,6 +56,6 @@ cargo run --locked --release -p iroha_kagami --bin kagami -- --help
 ## איזה בינארי אני צריך להשתמש? {#which-binary-should-i-use}
 
 - השתמש `iroha3d` כאשר אתה מתחיל או מפעיל צמתים מחוץ לשחרור האישור הציבורי Taira.
-- השתמש `iroha3d_taira --sora` רק לשימוש ב-validator Taira קנוני; זה מכיל את הפרופיל של שרשרת, אחסון ומחתרת זמן הפעלה של Taira.
+- השתמשו ב־`iroha3d_taira --sora` רק לפריסה קנונית של מאמת Taira; הוא אוכף את פרופיל השרשרת, האחסון והחותם בזמן הריצה של Taira.
 - השתמש `iroha` כאשר אתה צריך לדרוש את הספר הגדול, להגיש עסקאות או לבחון נקודות הסיום של המפעיל .
 - השתמשו ב־`kagami` כאשר דרושים מפתחות, מניפסטים של genesis, חבילות פרופיל או ארטיפקטים של רשת מקומית.

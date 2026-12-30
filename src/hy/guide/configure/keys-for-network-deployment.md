@@ -1,29 +1,29 @@
 ---
 translation_locale: hy
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+codex-semantic-review
+translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
 
 # Համացանցի տեղակայման բանալիները {#keys-for-network-deployment}
 
 [`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
-Յուրաքանչյուր ցանց պահանջում է հաճախորդների, հանգույցների, գենեզի ստորագրման եւ NPoS կամ Nexus պրոֆիլների համար տարբեր հիմնական նյութեր BLS վավերացնող նույնականացման համար:
+Յուրաքանչյուր ցանցի պետք են առանձին բանալիային նյութեր հաճախորդների, ծագման ստորագրման և տիրապետման ապացույցներով BLS-normal վավերացնողների նույնությունների համար։
 
 ## Որտեղ են օգտագործվում բանալիները {#where-keys-are-used}
 
 - Հաճախորդի ստորագրման բանալիները պահվում են `client.toml` բաժնում՝ `[account]`:
 - Պերային նույնականացման բանալիները պահվում են յուրաքանչյուր պերային `config.toml` որպես `public_key` եւ `private_key`:
 - Պարբերականների հայտնաբերումը օգտագործում է յուրաքանչյուր պարբերականի հանրային բանալին `trusted_peers`
-- BLS վավերացնող NPoS պրոֆիլների համար տիրապետման ապացույցները պահվում են `trusted_peers_pop` բաժնում:
+- BLS վավերացնողների տիրապետման ապացույցները յուրաքանչյուր վավերացնողի համար պահվում են `trusted_peers_pop`-ում՝ անկախ կոնսենսուսի ռեժիմից։
 - Գենեզիսի ստորագրությունն օգտագործում է `[genesis].public_key` հանգույցների կարգավորման մեջ եւ համապատասխան մասնավոր բանալին՝ մանիֆեստը ստորագրելիս:
 
 Տեղական կամ փորձարկման տեղակայման համար, թույլ տվեք Kagami ստեղծել բոլոր այս ֆայլերը միասին:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Ներկայացած ցանցի կամ պրոֆիլի համար օգտագործեք ուղեցույցային հոսքը.

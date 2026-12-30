@@ -5,7 +5,6 @@ translation_source_hash: f085fa1587595414f95705bbe2cd285752b0fe12cffb9ef29a33399
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # Հանգույցների կառավարումը {#peer-management}
 
 Եթե դուք հետեւել եք որեւէ լեզվային ուղեցույցի, ապա այժմ ունեք լավ աշխատող ցանց, որի հետ մարդիկ կցանկանան միանալ:

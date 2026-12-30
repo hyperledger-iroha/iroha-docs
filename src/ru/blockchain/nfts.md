@@ -1,9 +1,9 @@
 ---
 translation_locale: ru
 translation_source: /blockchain/nfts.md
-translation_source_hash: 86854326dfc7d0e0a1f7cef926ae5717b0dfa7ce6a7add0d3aeb3a9cb9370a0c
+translation_source_hash: 7b0977124f04d8fa594cf3359506c8fd87afa0ac3d91a0839ef62b151632e85b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # NFTs {#nfts}
@@ -29,7 +29,7 @@ translation_engine: bing-translator-llm
 Проверьте, есть ли в публичной Taira тестовой сети текущие записи NFT:
 
 ```bash
-curl -fsS 'https://taira.sora.org/v1/nfts?limit=5' \
+curl -fsS 'https://taira.sora.org/v1/nfts?limit=5&include_total=true' \
   | jq '{total, nft_ids: [.items[].id]}'
 ```
 
@@ -51,7 +51,7 @@ name$domain
 name$domain.dataspace
 ```
 
-Например, `badge$docs.universal` идентифицирует `badge` NFT в домене `docs.universal`. Если пространство данных опущено, текущий парсер использует пространство данных `universal`, поэтому `badge$docs` разрешается как `badge$docs.universal`.
+Например, `badge$docs.universal` обозначает NFT `badge` в домене `docs.universal`. Если пространство данных не указано, текущий парсер использует `universal`, поэтому `badge$docs` разрешается в `badge$docs.universal`.
 
 Используйте стабильные имена для идентификаторов NFT. Идентификатор является идентичностью объекта, используемой инструкциями, запросами, разрешениями, фильтрами событий и ссылками на приложения.
 
@@ -70,17 +70,17 @@ NFT операции жизненного цикла используют Iroha 
 
 ```bash
 export IROHA_CONFIG=./localnet/client.toml
-export NFT_DOMAIN=wonderland.universal
-export NFT_ID='badge_intro$wonderland.universal'
+export NFT_DOMAIN='<OWNED_DOMAIN>.universal'
+export NFT_ID="badge_intro\$$NFT_DOMAIN"
 ```
 
-Сгенерированная локальная сеть уже настраивает `wonderland.universal` и его аренду SNS. Чтобы использовать другой домен, сначала создайте его с помощью декларативного рабочего процесса `app alias setup plan` и `app alias setup apply`, описанного в [Домены](/ru/blockchain/domains.md#registration).
+Сгенерированная локальная сеть не регистрирует домен приложения для своего клиента. Задайте в `NFT_DOMAIN` домен, принадлежащий учётной записи подписанта, либо домен, для которого у неё есть разрешение `CanRegisterNft`. Для создания домена используйте декларативную процедуру `app alias setup plan` и `app alias setup apply`, описанную в разделе [Домены](/ru/blockchain/domains.md#registration).
 
 Зарегистрируйте NFT. Регистрация считывает исходное содержимое JSON из стандартного ввода:
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  iroha --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
@@ -91,14 +91,14 @@ iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
 iroha --config "$IROHA_CONFIG" \
-  ledger nft list all --verbose
+  ledger nft list --all
 ```
 
 Добавьте ключ метаданных и снова прочитайте NFT:
 
 ```bash
 printf '{"color":"blue","rarity":"tutorial"}\n' |
-  iroha --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
 iroha --config "$IROHA_CONFIG" \
@@ -108,27 +108,27 @@ iroha --config "$IROHA_CONFIG" \
 Удалите ключ метаданных:
 
 ```bash
-iroha --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
-По желанию передайте NFT. Используйте `ledger nft get`, чтобы узнать текущего владельца из `owned_by`, и используйте `ledger account list all`, чтобы найти идентификатор целевого аккаунта.
+При необходимости передайте NFT. Команда `ledger nft get` позволяет прочитать текущего владельца из `owned_by`, а `account list --all` — найти идентификатор учётной записи получателя.
 
 ```bash
 iroha --config "$IROHA_CONFIG" \
-  ledger account list all
+  account list --all
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-iroha --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
 Удалите пример NFT после пошагового руководства. Если вы его перенесли, либо перенесите обратно, либо отправьте команду отмены регистрации с конфигурацией учетной записи текущего владельца.
 
 ```bash
-iroha --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 

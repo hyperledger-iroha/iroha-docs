@@ -5,7 +5,6 @@ translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # Метаданные {#metadata}
 
 Метаданные — это проверенная карта ключ-значение, прикреплённая к объектам распределённого реестра блокчейна. Ключи — это значения `Name`, а значения — это полезные нагрузки JSON (`Json`).

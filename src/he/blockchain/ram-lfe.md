@@ -1,16 +1,15 @@
 ---
 translation_locale: he
 translation_source: /blockchain/ram-lfe.md
-translation_source_hash: 66436bfdcdfea9bcd52834436dc8b6abe9812549583e6bfca06cbe73d5f75d35
+translation_source_hash: c08b67e5a58fea2012fdba7bbfcb88dd9bc329b7a549e7d40011a5f4fb0ef68c
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
-
 # RAM-LFE {#ram-lfe}
 
 RAM-LFE הוא ראשי תיבות של Random-Access Machine Laconic Function Evaluation. ב־Iroha זו שכבת פונקציות מוסתרות כללית לתוכניות שהמדיניות הציבורית שלהן נמצאת על השרשרת, אך לוגיקת ההערכה, הסודות או הקלט הגולמי שלהן אינם אמורים להיכתב למצב העולם. זרימות זיהוי של SORA Nexus משתמשות בה, למשל לחיפוש פרטי של טלפון או דוא״ל; אפשר לחשוף אותה גם כמסייעת כללית להפעלת תוכניות ב־Torii כאשר פרופיל ה־node מפעיל נתיבים הפונים ליישום.
 
-השרשרת שומרת את ההתחייבות הקריפטוגרפית למדיניות ואת המטא־נתונים לאימות האישור. הרכיב הפותר או סביבת הריצה של Torii מפעילים את התוכנית הנסתרת, מחזירים רק את הפלט המותר ומצרפים אישור. לקוחות, כלי תמיכה והוראות בספר החשבונות יכולים לאמת אותו מול המדיניות הרשומה.
+השרשרת שומרת את ההתחייבות הקריפטוגרפית למדיניות ואת המטא־נתונים לאימות הקבלה. הרכיב הפותר או סביבת הריצה של Torii מפעילים את התוכנית הנסתרת, מחזירים רק את הפלט המותר ומצרפים קבלה. לקוחות, כלי תמיכה והוראות בספר החשבונות יכולים לאמת אותה מול המדיניות הרשומה.
 
 ## שמות {#naming}
 
@@ -120,7 +119,7 @@ $$
 (\mathrm{backend}, \mathrm{policy\_hash}, P)
 $$
 
-הערכה מחשיבה מחדש את אותה ערך מהסוד של זמן ההפעלה. אם האש המחושב מחדש שונה, הערכה נכשלת עם חוסר התאמה בהתחייבויות.
+ההערכה מחשבת מחדש את אותו ערך מתוך הסוד של סביבת הריצה. אם הגיבוב המחושב שונה, ההערכה נכשלת בשל אי־התאמה להתחייבות.
 
 ### HKDF-SHA3-512 אחורה {#hkdf-sha3-512-backend}
 
@@ -764,6 +763,5 @@ ActivateIdentifierPolicy(policy_id = "phone#team")
 
 ## נושאים קשורים {#related-topics}
 
-- [דמי תמיכה למרחב נתונים פרטי ](/he/get-started/private-dataspace-fee-sponsor.md#_4-register-phone-and-email-privately-with-fhe)
 - [Torii נקודות קץ](/he/reference/torii-endpoints.md#app-and-sora-route-families)
 - [עסקאות אנונימיות ](/he/blockchain/anonymous-transactions.md)

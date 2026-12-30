@@ -1,9 +1,9 @@
 ---
 translation_locale: ja
 translation_source: /get-started/install-iroha.md
-translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
+translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Iroha 3 をインストールする {#install-iroha-3}
@@ -18,15 +18,16 @@ translation_engine: bing-translator-llm
 
 まずこれらをインストールしてください：
 
-- [rustup](https://www.rust-lang.org/tools/install)、そのため固定された`rust-toolchain.toml`ツールチェーン(`1.93.1`)が自動的にインストールされます
+- [rustup](https://www.rust-lang.org/tools/install)、そのため固定された`rust-toolchain.toml`ツールチェーン(`1.99.1`)が自動的にインストールされます
 - `git`
 - 任意で、ローカルマルチピアクイックスタート用の Docker と Docker Compose
 
 ## 2. ワークスペースをクローンする {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
 ### 任意の Nix 開発シェル {#optional-nix-development-shell}
@@ -76,7 +77,8 @@ kagami --help
 
 現在のソースバック付きローカルネットフローは Kagami によって生成されます。これはネットワークピアの設定、ブロックチェーンのジェネシスアーティファクト、クライアント設定、ヘルパースクリプト、およびチェックアウトされたコードに一致するオプションのComposeファイルを書き込みます:
 
-- `kagami localnet` ネイティブのローカルネットワークピアスクリプト用
+- `kagami localnet up`: Kagami が起動して監視する、管理されたローカルネットワーク用
+- `kagami localnet generate`: ネイティブのローカルピアを実行するスクリプトの生成用
 - Docker Compose のための `kagami docker` がローカルネットディレクトリから生成されました
 
 [Iroha 3 を起動](/ja/get-started/launch-iroha.md)を続けてください。

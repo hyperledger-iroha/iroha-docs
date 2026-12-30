@@ -1,29 +1,29 @@
 ---
 translation_locale: mn
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+codex-semantic-review
+translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
 
 # Сүлжээ байршуулалтын түлхүүрүүд {#keys-for-network-deployment}
 
 [`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
 
-Бүх сүлжээнд клиент, зангилаа, genesis-ийн гарын үсэг зурагч болон NPoS эсвэл Nexus профайлын BLS баталгаажуулагчийг таних түлхүүрийн материал шаардлагатай.
+Сүлжээ бүрд клиент, genesis-ийн гарын үсэг болон эзэмшлийн нотолгоотой (Proofs-of-Possession) BLS-normal баталгаажуулагчийн таних тэмдгүүдэд зориулсан тусдаа түлхүүрийн материал хэрэгтэй.
 
 ## Хэрэглэгдэх түлхүүр {#where-keys-are-used}
 
 - Клиентийн гарын үсгийн түлхүүрийг `client.toml` файлын `[account]` хэсэгт хадгална.
 - Зангилааны таних түлхүүрийг зангилаа бүрийн `config.toml` файлд `public_key` болон `private_key` болгон хадгална.
 - Зангилаа илрүүлэлт нь `trusted_peers` дэх зангилаа бүрийн нийтийн түлхүүрийг ашиглана.
-- NPoS профайлын BLS баталгаажуулагчийн эзэмшлийн нотолгоог `trusted_peers_pop`-д хадгална.
+- Баталгаажуулагчийн BLS эзэмшлийн нотолгоог (Proofs-of-Possession) зөвшилцлийн горимоос үл хамааран баталгаажуулагч бүрт `trusted_peers_pop`-д хадгална.
 - Genesis-д гарын үсэг зурахдаа зангилааны тохиргооны `[genesis].public_key` болон манифестад гарын үсэг зурах тохирох хувийн түлхүүрийг ашиглана.
 
 Орон нутгийн болон туршилтын хэрэглээний хувьд Kagami нь эдгээр файлуудыг нэгтгэн бүтээх болно:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Орчин үеийн сүлжээ эсвэл хувилбарын хувьд заасан урсгалыг ашиглах:

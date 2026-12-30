@@ -1,9 +1,9 @@
 ---
 translation_locale: pt
 translation_source: /help/deployment-issues.md
-translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
+translation_source_hash: 0def28c67ddf43ccf522ad5546521a9c1d118253614d9941075f156d4ce9ee3d
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Solução de Problemas de Implantação {#troubleshooting-deployment-issues}
@@ -17,7 +17,7 @@ Esta seção oferece dicas de solução de problemas para implantações Iroha 3
 Para implantações locais e de teste, prefira artefatos gerados por Kagami em vez de arquivos de pares de rede escritos à mão:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 O diretório gerado contém configurações dos pares de rede, material de gênese, scripts de inicialização e um README para a linha de compilação da Iroha 3.

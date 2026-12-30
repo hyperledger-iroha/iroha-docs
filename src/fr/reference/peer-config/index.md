@@ -1,18 +1,17 @@
 ---
 translation_locale: fr
 translation_source: /reference/peer-config/index.md
-translation_source_hash: d82e506560e46db46767c35e94fd37786856596f36d1dd2de6e1dce0b057a6d7
+translation_source_hash: 9a8e4a45793470adfd2f31409224185e8265fec60f236169124d412d40d26385
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # Configuration de Iroha {#configuring-iroha}
 
 La configuration des pairs du réseau local est définie dans TOML fichiers. Cela est différent de la configuration sur la chaîne modifiée via [`SetParameter`](/fr/blockchain/instructions.md#setparameter) instructions. Le comportement de production doit être représenté dans une configuration fichier ou un paramètre sur la chaîne ; les variables d'environnement ne sont pas des portes de fonctionnalité.
 
 Utiliser [`--config`](../iroha3d-cli#arg-config) CLI argument pour spécifier le chemin vers le fichier de configuration.
 
-Pour lire les paramètres que le nœud en cours d’exécution expose aux clients, signez [`GET /v1/configuration`](/fr/reference/torii-endpoints.md#configuration-reads-and-updates) avec une clé d’opérateur autorisée. Redémarrez le nœud après avoir modifié son fichier TOML.
+Pour lire les paramètres que le nœud en cours d’exécution expose aux clients, signez [`GET /v1/configuration`](/fr/reference/torii-endpoints.md#operator-request-protocol) avec une clé d’opérateur autorisée. Redémarrez le nœud après avoir modifié son fichier TOML.
 
 ## Modèle {#template}
 

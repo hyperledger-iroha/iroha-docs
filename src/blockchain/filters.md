@@ -32,18 +32,21 @@ pay the cost of trigger or subscriber matching.
 | `Configuration` | On-chain configuration events |
 | `Executor` | Runtime executor events |
 | `Proof` | Proof verification lifecycle events |
-| `Confidential` | Confidential asset events |
 | `VerifyingKey` | Verifying-key registry events |
 | `RuntimeUpgrade` | Runtime upgrade events |
 | `Soradns` | Resolver directory governance events |
 | `Sorafs` | SoraFS gateway compliance events |
+| `Musubi` | Musubi package-registry and archive lifecycle events |
 | `SpaceDirectory` | Space Directory manifest lifecycle events |
 | `Escrow` | Transparent native asset escrow lifecycle events |
-| `Offline` | Offline settlement events |
 | `Oracle` | Oracle feed events |
 | `Social` | Viral incentive events |
 | `Bridge` | Bridge events |
-| `Governance` | Governance events when the governance feature is enabled |
+| `Governance` | Governance lifecycle events |
+| `GameSession` | Native race events, optionally for one race |
+| `Sccp` | SCCP cross-chain events |
+| `KagemushaLoadCommitted` | KAGEMUSHA Load execution events, optionally for one receipt digest |
+| `Bond` | Native bond-servicing events, optionally for one bond |
 
 Most concrete filters also allow an optional ID matcher and an event-set mask.
 For example, an asset filter can match one asset or one class of asset events,

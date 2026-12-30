@@ -1,9 +1,9 @@
 ---
 translation_locale: az
 translation_source: /help/integration-issues.md
-translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # İnteqrasiya Problemlərinin Həlli {#troubleshooting-integration-issues}
@@ -23,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 CLI yoxlamaları üçün eyni faylı açıq şəkildə göndərin:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 Əgər şəbəkə tərəfdaşı Docker və ya Kubernetes-də işləyirsə, müştəri prosesindən əlçatan olan host və ya xidmət ünvanından istifadə edin. Konteyner içində `127.0.0.1` host maşın deyil.
@@ -47,12 +47,12 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - Müştəri konfiqurasiyasında olan hesabın açıq açarı imzalamaq üçün istifadə olunan şəxsi açarla uyğun gəlmir
 - hesab blockchain genesis-də və ya əvvəlki əməliyyat tərəfindən qeydiyyatdan keçməyib
 - hesabda proqramın icra mühiti doğrulayıcısı tərəfindən tələb olunan icazə tokeni və ya rol yoxdur
-- bir domen ID-si öz məlumatlar sahəsi kvalifikasiyasını itirib, məsələn `domain.dataspace`
+- domen ID-sində `domain.dataspace` kimi məlumat məkanı ilə tam müəyyənləşdirmə çatışmır
 
 Xətaları oxumağı asanlaşdırmaq üçün CLI əmrlərini ayıklayarkən `--output-format text` istifadə edin:
 
 ```bash
-iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## Sorğular boş nəticələr verir {#queries-return-empty-results}
@@ -67,7 +67,7 @@ Boş sorğu nəticələri həmişə sorğunun uğursuz olduğunu göstərmir. Yo
 Domain yoxlamaları üçün ən geniş sorğu ilə başlayın:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## Hadisə və ya blok axınları erkən dayandırılır {#event-or-block-streams-stop-early}

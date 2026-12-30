@@ -1,29 +1,29 @@
 ---
 translation_locale: ur
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+codex-semantic-review
+translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
 
 # نیٹ ورک کے تعیناتی کی چابیاں {#keys-for-network-deployment}
 
 [`iroha` · `iroha3d` · `kagami`](/ur/reference/binaries.md)
 
-ہر نیٹ ورک کو کلائنٹس، نیٹ ورک نوڈ، جینس دستخط اور NPoS یا Nexus پروفائلز کے لئے BLS تصدیق کنندہ کی شناختوں کے لئے الگ الگ کلیدی مواد کی ضرورت ہوتی ہے.
+ہر نیٹ ورک کو کلائنٹس، جینیسس پر دستخط، اور ملکیت کے ثبوتوں کے ساتھ BLS نارمل ویلیڈیٹر شناختوں کے لیے الگ کلیدی مواد درکار ہوتا ہے۔
 
 ## جہاں چابیاں استعمال کی جاتی ہیں {#where-keys-are-used}
 
 - کلائنٹ کے دستخط کی چابیاں `client.toml` میں محفوظ ہیں `[account]`.
 - نیٹ ورک نوڈ شناخت کی چابیاں ہر نیٹ ورک نوڈ `config.toml` میں `public_key` اور `private_key` کے طور پر ذخیرہ کی جاتی ہیں۔
 - نیٹ ورک نوڈ دریافت `trusted_peers` میں ہر نیٹ ورک نوڈ کی عوامی کلید کا استعمال کرتا ہے.
-- BLS توثیق کنندہ این پی او ایس پروفائلز کے لئے مالکیت کا ثبوت `trusted_peers_pop` میں محفوظ کیا جاتا ہے۔
+- BLS ویلیڈیٹر کی ملکیت کے ثبوت ہر ویلیڈیٹر کے لیے `trusted_peers_pop` میں محفوظ کیے جاتے ہیں، اتفاقِ رائے کا موڈ کچھ بھی ہو۔
 - پیدائش کے دستخط پر دستخط کرتے وقت پیئر ترتیب میں `[genesis].public_key` اور اسی طرح کی نجی کلید کا استعمال کیا جاتا ہے.
 
 مقامی یا ٹیسٹ کی تعیناتی کے لئے، Kagami کو ان تمام فائلوں کو ایک ساتھ پیدا کرنے دیں:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 ایک موجودہ نیٹ ورک یا پروفائل کے لئے، ہدایت شدہ بہاؤ کا استعمال کریں:

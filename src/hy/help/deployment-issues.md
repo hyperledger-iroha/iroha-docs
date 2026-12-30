@@ -1,9 +1,9 @@
 ---
 translation_locale: hy
 translation_source: /help/deployment-issues.md
-translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
+translation_source_hash: 0def28c67ddf43ccf522ad5546521a9c1d118253614d9941075f156d4ce9ee3d
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 # Տեղադրման խնդիրների լուծումը {#troubleshooting-deployment-issues}
 
@@ -16,7 +16,7 @@ translation_engine: nllb-200-ct2
 Տեղական եւ փորձարկման տեղակայման համար նախընտրեք Kagami կողմից ստեղծված արվեստի գործիքներ ձեռքով գրված զուգահեռ ֆայլերի փոխարեն.
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Ստեղծված ցուցակը պարունակում է հանգույցների կոնֆիգներ, գենեզի նյութեր, սկիզբային գրառումներ եւ README ՝ Iroha 3 կառուցման գծի համար:
@@ -59,7 +59,7 @@ Kubernetes-ի դեպքում յուրաքանչյուր վավերացնող դ�
 
 - տալ յուրաքանչյուր հանգույցին կայուն ինքնության բանալին եւ կայուն մշտական ծավալ:
 - բաց թողնել P2P հասցեները, որոնք այլ հանգույցներ կարող են լուծել կլաստերի ներսից:
-- տեղադրել config եւ genesis ֆայլերը որպես անփոխարինելի config հանելու համար
+- տեղակայման համար կարգավորումների և ծագման վիճակի ֆայլերը միացրեք որպես անփոփոխ կարգավորումներ
 - գործարկել բոլոր գենեզի կամ տոպոլոգիայի փոփոխությունները կանխամտածված, ոչ թե որպես ավտոմատ ձեւավորման քարտեզի թարմացում:
 
 Եթե պոդը վերսկսվում է բազմիցս, համեմատեք պոդում ներկայացված կոնֆիգը սպասվող [`peer.template.toml`](/hy/reference/peer-config/index.md#template)-ի հետ եւ ստուգեք, թե արդյոք հանգույցն կրկնում է հին Kura տվյալները:

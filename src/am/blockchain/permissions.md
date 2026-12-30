@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /blockchain/permissions.md
-translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
 
 # ፈቃዶች {#permissions}
@@ -56,7 +56,7 @@ translation_engine: bing-translator-llm
 
 ### አዲስ ሚና ይመዝገቡ {#register-a-new-role}
 
-በ Mouse መለያ ውስጥ ወደ [ሜታዳታ](/am/blockchain/metadata.md) ሌላ መለያ እንዲደርስ የሚፈቅድ አዲስ ሚና እንመዘግባለን -
+ሲሰጥ ሌላ መለያ በMouse መለያ ውስጥ ያለውን [ሜታዳታ](/am/blockchain/metadata.md) እንዲያገኝ የሚፈቅድ አዲስ ሚና እናስመዝግብ፦
 
 ```rust
 let role_id = RoleId::from_str("ACCESS_TO_MOUSE_METADATA")?;
@@ -73,14 +73,20 @@ let register_role = Register::role(role);
 
 ```rust
 let grant_role = Grant::account_role(role_id, alice_id);
-let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
-    .with_instructions([grant_role])
-    .sign(mouse_private_key);
+// `network_id` is the target network's `NetworkId`; the fee intent is bound
+// into the signature (use the intent returned by a fee quote).
+let grant_role_tx = TransactionBuilder::new(
+    network_id,
+    mouse_id,
+    FeePaymentIntent::authority(Vec::new(), None),
+)
+.with_instructions([grant_role])
+.sign(&mouse_private_key);
 ```
 
 ## የፈቃድ አረጋጋጮች {#permission-validators}
 
-ፈቃዶች ያሉት አስፈላጊው የፈቃድ ቶከን ያላቸው መለያዎች ብቻ የተጠበቀ ተግባር እንዲፈጽሙ ነው። ነባሪው አስፈጻሚ መመሪያዎች፣ መጠይቆች እና ኤክስፕሬሽኖች ሲፈጸሙ ፈቃዶችን ይፈትሻል።
+ፈቃዶች ያሉት አስፈላጊው የፈቃድ ቶከን ያላቸው መለያዎች ብቻ የተጠበቀ ተግባር እንዲፈጽሙ ነው። ነባሪው አስፈጻሚ ግብይቶችና መመሪያዎች ሲፈጸሙ እና መጠይቆች ሲረጋገጡ ፈቃዶችን ይፈትሻል።
 
 ነባሪው አረጋጋጭ ወለል በብሎክቼይን መዝገብ አካባቢ ተከፋፍሏል -
 
@@ -89,7 +95,7 @@ let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
 - NFTs እና የ ‹SEO› እና የ ‹SEO› ን
 - ቀስቅሴዎች
 - ሚናዎች እና ፈቃዶች
-- አስፈፃሚ/የአሂድ ጊዜ፣ ማረጋገጫዎች፣ ድልድዮች እና SORA/Nexus ሞጁሎች
+- አስፈፃሚ/የአሂድ ጊዜ፣ ማረጋገጫዎች፣ ድልድዮች እና SORA Nexus ሞጁሎች
 
 ትክክለኛው የቶከን ዝርዝር በ [የፍቃድ ቶከኖች ማጣቀሻ](/am/reference/permissions.md) ውስጥ በምንጭ የተደገፈ ነው።
 
@@ -97,7 +103,7 @@ let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
 
 የፍቃድ ፍተሻዎች የሚተገበሩት በነቃ አስፈፃሚው ነው። ነባሪው አስፈፃሚው አብሮገነብ የፍቃድ አረጋጋጮችን እና የቶከን ፍቺዎችን ያቀርባል፣ እና አውታረ መረብ የሚጠቀመውን አስፈፃሚ በማሻሻል ፖሊሲን ሊለውጥ ይችላል።
 
-አረጋጋጮች የማረጋገጫ ውሳኔ ይመልሳሉ። አረጋጋጭ ቀዶ ጥገናን ሊፈቅድ፣ በምክንያት ሊክደው ወይም ክዋኔው ከአረጋጋጩ ወሰን ውጭ ከሆነ ሊዘለለው ይችላል። የተመረጠው ዳኛ መመሪያው፣ ጥያቄው ወይም አገላለጹ መቀጠል ይችል እንደሆነ ለመወሰን እነዚያን ፍርዶች ያጣምራል።
+አስፈጻሚው ክዋኔን ይፈቅዳል ወይም በ`ValidationFail` ምክንያት ውድቅ ያደርገዋል። ውድቅ የተደረገ መመሪያ ግብይቱን ውድቅ ያደርጋል፣ ውድቅ የተደረገ መጠይቅ ደግሞ ስህተቱን ለጠሪው ይመልሳል።
 
 የንብረት ትርጉሙ ባለቤት የደመወዝ ክፍሉ ለአንድ ተቀባይ ብቻ አዲስ አሃድ እንዲፈጥር ሊፈቅድ ይችላል። ለሁለተኛ ተቀባይ የቀረበ ጥያቄ ውድቅ መሆኑን ይፈትሹ። በሚናዎች አማካይነት የበለጠ ሰፊ ፈቃድ ተሰጥቶ እንደሆነም ያረጋግጡ። ባለቤቱም እንኳን ማጽደቂያ እንዲያገኝ የሚያስገድድ ደንብ ከሆነ የአስፈጻሚው ፖሊሲ አዲስ አሃድ የሚፈጠርባቸውን መንገዶች በሙሉ ማካተት አለበት።
 

@@ -1,9 +1,9 @@
 ---
 translation_locale: ur
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # Iroha کو براہ راست فزیکل سرور پر چلانا {#running-iroha-on-bare-metal}
@@ -27,10 +27,10 @@ translation_engine: nllb-200-ct2
 چار پیئر Iroha 3 لوکل نیٹ پیدا کریں:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-آؤٹ پٹ ڈائرکٹری میں پیدا کردہ `genesis.json` ، `genesis.signed.nrt`، نیٹ ورک نوڈ `config.toml` فائلیں، `client.toml`، مددگار اسکرپٹس اور ایک جنریٹڈ `README.md` شامل ہیں جس میں اس بنڈل کے لئے عین مطابق کمانڈز ہیں۔
+آؤٹ پٹ ڈائرکٹری میں تیار کردہ `genesis.json`، `genesis.signed.nrt`، `genesis.expected_hash`، ہر ویلیڈیٹر کے لیے ایک `peerN.toml`، `client.toml`، `start.sh` اور `stop.sh` اسکرپٹس، اور ایک تیار کردہ `README.md` شامل ہیں جس میں اس بنڈل کے لیے عین کمانڈز درج ہیں۔
 
 ## 3۔ نیٹ ورک نوڈز کا آغاز کریں {#_3-start-peers}
 
@@ -40,14 +40,14 @@ kagami localnet --peers 4 --out-dir ./localnet
 ./localnet/start.sh
 ```
 
-اگر آپ کو systemd جیسے عمل مینیجر میں ہر نیٹ ورک نوڈ کو وائرنگ کرنے کی ضرورت ہو تو ، ہر نیٹ ورک نوڈ کے لئے `./localnet/README.md` میں ریکارڈ کردہ لانچ کمانڈ کا استعمال کریں۔ ہر نیٹ ورک نوڈ کی `config.toml` ، نجی کلید ، اسٹوریج ڈائرکٹری اور بندرگاہوں کو علیحدہ رکھیں.
+اگر آپ کو ہر پیئر کو systemd جیسے پراسیس مینیجر سے جوڑنا ہو تو `./localnet/start.sh` میں ہر پیئر کی کمانڈ پر عمل کریں: `<bundle>/state/peerN` سے `iroha3d --config <bundle>/peerN.toml` چلائیں، اور `--sumeragi-assert-fresh-key` صرف اس پیئر کے پہلے آغاز پر دیں۔ ہر پیئر کی `peerN.toml`، نجی کلید، اسٹوریج ڈائرکٹری اور پورٹس الگ رکھیں۔
 
 ## 4۔ نیٹ ورک کو چلانے کے لیے {#_4-operate-the-network}
 
 تخلیق کردہ کلائنٹ ترتیب کا استعمال کریں:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 

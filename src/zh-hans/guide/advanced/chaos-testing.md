@@ -1,11 +1,10 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/advanced/chaos-testing.md
-translation_source_hash: 5ceee448217a42e4f8bbae9595486b79019e7a880dfd0f2c71bf580409d0e4b9
+translation_source_hash: 13362986fc09e2d94d548c7bc49cb4708590cc5e85f20dfb282b4f7f1d7e2f56
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # 混沌测试与Izanami {#chaos-testing-with-izanami}
 
 Izanami是上游 Iroha 工作空间中的混沌网管.它启动一次性本地 Iroha 集群,提交可配置的工作负载,并将故障注入选定的对等节点中,以便运营商可以检查网络是否在受控故障下继续取得进展.
@@ -17,8 +16,9 @@ Izanami是上游 Iroha 工作空间中的混沌网管.它启动一次性本地 I
 运行 Izanami 从 [Iroha 源存储库](https://github.com/hyperledger-iroha/iroha),而不是从本文档存储库:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build -p izanami
 ```
 

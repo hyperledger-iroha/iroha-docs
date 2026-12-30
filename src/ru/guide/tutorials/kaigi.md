@@ -1,11 +1,10 @@
 ---
 translation_locale: ru
 translation_source: /guide/tutorials/kaigi.md
-translation_source_hash: 7a9f03e45a17ecbc4a2d7182d4c9aff88d5f6f0b77e0ecfde86bed56d0ddebba
+translation_source_hash: e1ef2d6d48967230de48bba86470f45c3fee571c74b40f68124219563cf19d3d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # Встроить Kaigi в приложение JavaScript {#embed-kaigi-in-a-javascript-app}
 
 Kaigi записывает жизненный цикл встречи на Iroha, в то время как браузер передает аудио и видео через WebRTC. Распределенный реестр блокчейна хранит звонок, изменения в списке участников, зашифрованные сигнальные метаданные и окончательный статус; он не является медиапосредником.
@@ -35,7 +34,8 @@ Kaigi записывает жизненный цикл встречи на Iroha
 ```bash
 mkdir iroha-wallet-workspace
 cd iroha-wallet-workspace
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+git -C iroha checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 git clone https://github.com/soramitsu/iroha-demo-javascript.git
 
 cd iroha/javascript/iroha_js
@@ -48,7 +48,7 @@ npm install
 npm run dev
 ```
 
-Чистый SDK пакет не содержит рабочее пространство Cargo, требуемое для `npm run build:native`, так что перестрой это в Iroha рабочая копия исходного кода после SDK изменения. Документированные SDK источник закреплён на [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js).
+Чистый SDK пакет не содержит рабочее пространство Cargo, требуемое для `npm run build:native`, так что перестрой это в Iroha рабочая копия исходного кода после SDK изменения. Документированные SDK источник закреплён на [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc/javascript/iroha_js).
 
 ## Проверьте конечную точку API {#check-the-endpoint}
 

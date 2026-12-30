@@ -1,9 +1,9 @@
 ---
 translation_locale: zh-hant
 translation_source: /help/deployment-issues.md
-translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
+translation_source_hash: 0def28c67ddf43ccf522ad5546521a9c1d118253614d9941075f156d4ce9ee3d
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 # 解決部署問題 {#troubleshooting-deployment-issues}
 
@@ -16,7 +16,7 @@ translation_engine: nllb-200-ct2
 對於本地和測試部署,優先使用 Kagami 生成的構件而不是手寫的對等節點檔案:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 生成的目錄包含對等節點配置,創世材料,啟動指令碼以及 README 為 Iroha 3 構建線.

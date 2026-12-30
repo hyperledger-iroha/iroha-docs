@@ -5,7 +5,6 @@ translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # Metadados {#metadata}
 
 Metadados são um mapa de chave-valor verificado anexado a objetos do registro blockchain. As chaves são valores `Name` e os valores são cargas JSON (`Json`).

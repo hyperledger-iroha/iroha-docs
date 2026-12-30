@@ -5,10 +5,9 @@ translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # မီတာဒေတာ {#metadata}
 
-Metadata သည် blockchain ledger အရာဝတ္ထုများနှင့် ချိတ်ဆက်ထားသည့် စစ်ဆေးသော key-value မြေပုံတစ်ခုဖြစ်သည်။ Key များသည် `Name` တန်ဖိုးများဖြစ်ပြီးတန်ဖိုးများသည် JSON (`Json`) အသုံးဝင်ဝန်ဆောင်မှုဖြစ်သည်။
+Metadata သည် လယ်ဂျာအရာဝတ္ထုများနှင့် တွဲထားသော စစ်ဆေးပြီး ကီး-တန်ဖိုး အတွဲများ၏ မြေပုံဖြစ်သည်။ ကီးများသည် `Name` တန်ဖိုးများဖြစ်ပြီး တွဲဖက်တန်ဖိုးများသည် JSON (`Json`) payload များဖြစ်သည်။
 
 အောက်ပါ အရာဝတ္ထုတွေက metadata ကို သယ်ဆောင်နိုင်ပါတယ်
 
@@ -188,6 +187,6 @@ MetadataChanged --> DomainMetadataChanged
 
 ## Query များ {#queries}
 
-metadata ကို query object ရဲ့အစိတ်အပိုင်းအဖြစ်ပြန်ပေးပါတယ်။ ဥပမာ, use [`FindAccountById`](/my/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/my/reference/queries.md#domains-and-peers), ဒါမှမဟုတ် [`FindAssetDefinitionById`](/my/reference/queries.md#assets-nfts-and-rwas). အသုံးပြုခြင်း [`FindNfts`](/my/reference/queries.md#assets-nfts-and-rwas) ဒါမှမဟုတ် [`FindNftsByAccountId`](/my/reference/queries.md#assets-nfts-and-rwas) အတွက် NFTs, နှင့် [`FindRwas`](/my/reference/queries.md#assets-nfts-and-rwas) အတွက် RWA object ရဲ့ metadata field ကို ဖတ်ပါ။ NFT မေးမြန်းချက် တုံ့ပြန်မှုတွေက NFT `content` မြေပုံက မှတ်တမ်း metadata အဖြစ်ပါ။
+Metadata ကို query ဖြင့် ရယူသော အရာဝတ္ထု၏ အစိတ်အပိုင်းအဖြစ် ပြန်ပေးသည်။ ဥပမာ [`FindAccountById`](/my/reference/queries.md#accounts-and-permissions)၊ [`FindDomainById`](/my/reference/queries.md#domains-and-peers) သို့မဟုတ် [`FindAssetDefinitionById`](/my/reference/queries.md#assets-nfts-and-rwas) ကို သုံးပါ။ NFTs များအတွက် [`FindNfts`](/my/reference/queries.md#assets-nfts-and-rwas) သို့မဟုတ် [`FindNftsByAccountId`](/my/reference/queries.md#assets-nfts-and-rwas) ကို သုံးပြီး RWA အစုများအတွက် [`FindRwas`](/my/reference/queries.md#assets-nfts-and-rwas) ကို သုံးပါ။ ထို့နောက် အရာဝတ္ထု၏ metadata field ကို ဖတ်ပါ။ NFT query တုံ့ပြန်ချက်များတွင် NFT ၏ `content` မြေပုံကို မှတ်တမ်း metadata အဖြစ် ဖော်ပြသည်။
 
 Metadata ကီးများသည် လယ်ဂျာအခြေအနေ၏ အစိတ်အပိုင်း ဖြစ်သောကြောင့် တည်ငြိမ်အောင် ထားပါ။ JSON တန်ဖိုးတွင် ဗားရှင်းကို အတိအလင်း ထည့်နိုင်ပါက အက်ပ်အလိုက် မကြာခဏ ပြောင်းသည့် ဗားရှင်းကို ကီးအမည်ထဲ မထည့်ပါနှင့်။

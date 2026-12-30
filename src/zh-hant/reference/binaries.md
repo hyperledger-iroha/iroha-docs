@@ -1,19 +1,19 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/binaries.md
-translation_source_hash: f24ec16be0ebc2db4be864d88cafa456b00896591987aa5a0a03de501b18d07b
+translation_source_hash: c2ff6d525d800bb1629c709f2272a374e0a5fc79222479c0cf7c89c2a8fc5d72
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # 使用 Iroha 二進位程式 {#working-with-iroha-binaries}
 
 Iroha 3 操作員的工作流程圍繞四個主要二進位制:
 
-- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/irohad)用於執行一個對等節點守護程式
+- [`iroha3d`](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/irohad)用於執行一個對等節點守護程式
 - `iroha3d_taira` 對於規範 Taira 驗證器啟動器
-- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_cli)用於 CLI 和操作員指令
-- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_kagami)用於金鑰,創世,區域網和個人資料
+- [`iroha`](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli)用於 CLI 和操作員指令
+- [`kagami`](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_kagami)用於金鑰,創世,區域網和個人資料
 
 ## 建立從源頭 {#build-from-source}
 

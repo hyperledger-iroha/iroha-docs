@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /help/configuration-issues.md
-translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
+translation_source_hash: 86e8d8786a8bcbbe2031b3366e9d8750da62b4b545ce2bc590a46c28036eae6c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # የማዋቀር ችግሮችን መላ መፈለግ {#troubleshooting-configuration-issues}
@@ -40,7 +40,7 @@ status_timeout_ms = 120000
 
 ከዚህ በፊት ከብዙ ሃሽ ጋር ሰርተህ የማታውቅ ከሆነ፣ በቀኝ በኩል የቁልፍ ባይት ሄክሳዴሲማል ውክልና እንዳልሆነ መገመት ተፈጥሯዊ ነው (ሁለት ምልክቶች ይልቁንም በ ASCII (ወይም UTF-8) እና በሁለቱም `public_key` እና `private_key` ቅጽበታዊ በሆነው ሕብረቁምፊ ላይ `from_hex` ጥሪ [] በ [] እና [] ቅጽበት ውስጥ [] በ [] ውስጥ በ [] (ወይም []) የተመሰጠሩ ባይቶች (ወይም []) እና [] በሁለቱም [] እና [] ቅጽበታዊ በሆነ ሕብረቁምፊ ላይ [] ይጠሩ.
 
-እንዲሁም በሕብረቁምፊው ቃል በቃል `PrivateKey::try_from_str` መጥራት ትክክለኛውን ቁልፍ ብቻ ያስገኛል ብሎ ማሰብ ተፈጥሯዊ ነው። ስለዚህ በቁልፍ ውስጥ ያሉትን የቢቶች ብዛት ከተሳሳቱ ለምሳሌ 32 ባይት vs 64 የስህተት መልእክት ያስነሳል።
+እንዲሁም የሕብረቁምፊውን ቃል በቃል እሴት በ`str::parse::<PrivateKey>()` መተንተን ትክክለኛውን ቁልፍ ብቻ ያስገኛል ብሎ ማሰብ ተፈጥሯዊ ነው። ስለዚህ በቁልፉ ውስጥ ያሉትን የቢቶች ብዛት ከተሳሳቱ፣ ለምሳሌ ከ64 ይልቅ 32 ባይት፣ የስህተት መልእክት ያስነሳል ብሎ ማሰብም እንዲሁ ተፈጥሯዊ ነው።
 
 እነዚህ ሁለቱም ግምቶች የተሳሳቱ ናቸው. እንደ አለመታደል ሆኖ የስህተት መልእክቶች ይህን አይነት ውድቀት ለማረም አይረዱም።
 
@@ -48,7 +48,7 @@ status_timeout_ms = 120000
 
 ::: warning
 
-`try_from_str` አተገባበር እንኳን የተሰጠው ሕብረቁምፊ ትክክለኛ መሆኑን ማረጋገጥ አይችልም `PrivateKey` እና ካልሆነ ያስጠነቅቅዎታል።
+`FromStr` አተገባበር እንኳን የተሰጠው ሕብረቁምፊ ትክክለኛ መሆኑን ማረጋገጥ አይችልም `PrivateKey` እና ካልሆነ ያስጠነቅቅዎታል።
 
 አንዳንድ ግልጽ ስህተቶችን ይይዛል, ለምሳሌ, ሕብረቁምፊው ልክ ያልሆነ ምልክት ከያዘ. ነገር ግን፣ ብዙ ቁልፍ ቅርጸቶችን ለመደገፍ አላማ ስለምንሰጥ፣ ሌላ ብዙ ማድረግ አይችልም። እንዲሁም መመሪያ ካላቀረቡ በስተቀር ቁልፉ ለተሰጠው መለያ ትክክለኛው የግል ቁልፍ መሆኑን ማወቅ አይችልም።
 

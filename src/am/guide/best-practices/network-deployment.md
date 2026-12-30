@@ -5,7 +5,6 @@ translation_source_hash: 489b174b9bdd21a4c4c2c896911686a6020e2833c8808304cfd37a5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # የአውታረ መረብ ማሰማራት {#network-deployment}
 
 የ Iroha አውታረ መረብን እንደ የተቀናጀ ስርዓት ይያዙት። አውታረ መረቡ ብሎኮችን ከመጀመሩ እና ከማጠናቀቁ በፊት አረጋጋጮች በብሎክቼይን ጀነሲስ፣ ቶፖሎጂ፣ የታመኑ የአውታረ መረብ እኩዮች እና ከስምምነት ጋር ተዛማጅነት ባለው ውቅር ላይ መስማማት አለባቸው።

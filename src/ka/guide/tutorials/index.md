@@ -1,11 +1,10 @@
 ---
 translation_locale: ka
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
-
 # SDK მასწავლებლები {#sdk-tutorials}
 
 ეს გვერდები შეაჯამებს Iroha 3 კლიენტის შესასვლელ პუნქტებს, რომლებიც გზავნილია ძირითადი სამუშაო სივრცედან, მათ შორის კანონიკური პაკეტის სახელები, ინსტალაციის გზები და მინიმალური საწყისი წერტილები.
@@ -22,7 +21,7 @@ translation_engine: nllb-200-ct2
    - [Swift და iOS](/ka/guide/tutorials/swift.md)
 4. შეამოწმეთ [აპლიკაციების მაგალითი](/ka/guide/tutorials/sample-apps.md), როდესაც გსურთ სრულყოფილი კლიენტის განაცხადის რეფერენცია.
 5. გამოიყენეთ [ჩასმული Kaigi](/ka/guide/tutorials/kaigi.md) როდესაც გსურთ დაამატოთ საფულის მხარდაჭერილი აუდიო/ვიდეო შეხვედრები თქვენს აპლიკაციაში.
-6. გამოიყენეთ [Musubi შეფუთვები](/ka/guide/tutorials/musubi.md), როდესაც თქვენ გჭირდებათ განმეორებითი გამოყენების საწყისი ბიბლიოთეკები Kotodama ჩაკეტილი ქსელზე რეესტრის დამოკიდებულებით.
+6. ხელშეკრულებების დასაწერად დაიწყეთ [Kotodama-ს ენის ტური](/ka/guide/tutorials/kotodama.md), შემდეგ კი ხელახლა გამოსაყენებელი Kotodama-ს წყარო კოდის ბიბლიოთეკებისთვის, რომლებსაც ჯაჭვზე არსებული რეესტრის დამაგრებული დამოკიდებულებები აქვს, გამოიყენეთ [Musubi-ის პაკეტები](/ka/guide/tutorials/musubi.md).
 
 ## ნიმუშები {#samples}
 

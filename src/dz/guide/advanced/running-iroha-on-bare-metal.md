@@ -1,9 +1,9 @@
 ---
 translation_locale: dz
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
-translation_engine: human-reviewed
+translation_engine: human-reviewed+reviewed-delta
 ---
 # སྒྲིག་ཆས་རྐྱང་པ་གུ་ Iroha ལག་ལེན་འཐབ་ནི་ {#running-iroha-on-bare-metal}
 
@@ -26,10 +26,10 @@ translation_engine: human-reviewed
 ཌའི་ལོག་གི་ས་སྒོ་ནང་ Iroha 3 བཞི་ལྡེ་མིག་ཅིག་བཟོ་ནི།
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-ཐོན་འབྲས་སྣོད་ཐོ་ནང་ བཟོ་བཏོན་འབད་ཡོད་པའི་ `genesis.json`, `genesis.signed.nrt`, མཉམ་རོགས་ `config.toml` ཡིག་སྣོད་ `client.toml`, གྲོགས་རམ་ཡིག་ཆ་ཚུ་ དེ་ལས་ བཱན་ཌལ་བརྡ་བཀོད་དེ་གི་དོན་ལུ་ བཟོ་བཏོན་འབད་ཡོད་པའི་ `README.md` ཚུ་ཡོདཔ་ཨིན།
+ཐོན་འབྲས་སྣོད་ཐོ་ནང་ བཟོ་བཏོན་འབད་ཡོད་པའི་ `genesis.json`, `genesis.signed.nrt`, `genesis.expected_hash`, བདེན་དཔྱད་འབད་མི་རེ་རེའི་དོན་ལུ་ `peerN.toml` གཅིག་, `client.toml`, `start.sh` དང་ `stop.sh` ཡིག་ཆ་ཚུ་ དེ་ལས་ བཱན་ཌལ་དེ་གི་དོན་ལུ་ བརྡ་བཀོད་ཏག་ཏག་ཡོད་པའི་ བཟོ་བཏོན་འབད་ཡོད་པའི་ `README.md` ཚུ་ཡོདཔ་ཨིན།
 
 ## ༣. དོ་འགྲན་འབད་མི་འགོ་ཚུགས། {#_3-start-peers}
 
@@ -39,14 +39,14 @@ kagami localnet --peers 4 --out-dir ./localnet
 ./localnet/start.sh
 ```
 
-ཁྱོད་ཀྱིས་ མཉམ་རོགས་རེ་རེ་བཞིན་དུ་ systemd བཟུམ་གྱི་བྱ་རིམ་འཛིན་སྐྱོང་པ་ཅིག་ནང་ ཝའིར་འབད་དགོ་པ་ཅིན་ མཉམ་རོགས་རེ་རེ་གི་དོན་ལུ་ `./localnet/README.md` ནང་ཐོ་བཀོད་འབད་ཡོད་པའི་ འགོ་བཙུགས་བརྡ་བཀོད་འདི་ལག་ལེན་འཐབ། མཉམ་རོགས་རེ་རེ་གི་ `config.toml` དང་ སྒེར་གྱི་ལྡེ་མིག་ གསོག་འཇོག་སྣོད་ཐོ་ དེ་ལས་ འདྲེན་ལམ་ཚུ་སོ་སོ་སྦེ་བཞག།
+ཁྱོད་ཀྱིས་ མཉམ་རོགས་རེ་རེ་ systemd བཟུམ་གྱི་བྱ་རིམ་འཛིན་སྐྱོང་པ་ཅིག་ནང་ མཐུད་དགོ་པ་ཅིན་ `./localnet/start.sh` ནང་གི་ མཉམ་རོགས་རེ་རེའི་བརྡ་བཀོད་འདི་ རྗེས་སུ་འབྲང་: `<bundle>/state/peerN` ལས་ `iroha3d --config <bundle>/peerN.toml` གཡོག་བཀོལ་ཞིནམ་ལས་ `--sumeragi-assert-fresh-key` འདི་ མཉམ་རོགས་དེ་གི་ འགོ་བཙུགས་ཐེངས་དང་པ་ལུ་རྐྱངམ་ཅིག་ སྤྲོད། མཉམ་རོགས་རེ་རེ་གི་ `peerN.toml` དང་ སྒེར་གྱི་ལྡེ་མིག་ གསོག་འཇོག་སྣོད་ཐོ་ དེ་ལས་ འདྲེན་ལམ་ཚུ་སོ་སོ་སྦེ་བཞག།
 
 ## 4.དྲ་རྒྱ་འདི་ལག་ལེན་འཐབ་དགོ། {#_4-operate-the-network}
 
 བཟོ་བཏོན་འབད་ཡོད་པའི་ མཁོ་སྤྲོད་རིམ་སྒྲིག་ལག་ལེན་འཐབ།
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 

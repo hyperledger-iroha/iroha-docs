@@ -1,9 +1,9 @@
 ---
 translation_locale: ba
 translation_source: /help/integration-issues.md
-translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # Интеграцияға бәйле проблемаларҙы хәл итеү {#troubleshooting-integration-issues}
@@ -23,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 CLI тикшереүҙәр өсөн, шул уҡ файлды асыҡтан-асыҡ тапшырығыҙ:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 Әгәр пирҙар килеп инһә Docker йәки Kubernetes, клиент процесы менән барып етә торған хост йәки сервис адресын ҡулланырға. `127.0.0.1` контейнер эсендә - хост машина түгел.
@@ -47,12 +47,12 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - клиент конфигурацияһындағы иҫәп-хисап асыҡ асҡысы ҡулланма өсөн ҡулланылған шәхси асҡыс менән тап килмәй.
 - иҫәп яҙмаһы генезиста йәки элекке транзакция менән теркәлмәгән
 - аккаунтҡа идара итеү ваҡытын раҫлаусы талап ителгән рөхсәт билдәһе йәки роле юҡ
-- ID домен үҙенең мәғлүмәт киңлеге квалификацияһын юғалтҡан, мәҫәлән, `domain.dataspace`
+- домен идентификаторында, мәҫәлән, `domain.dataspace` формаһындағы мәғлүмәт киңлеге аныҡлауы етмәй
 
 `--output-format text` ҡағиҙәләрен дебэглағанда CLI ҡушымтаһын ҡулланығыҙ, шуға күрә хаталарҙы уҡыу еңелерәк:
 
 ```bash
-iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## Һорауҙар буш һөҙөмтәләр бирә {#queries-return-empty-results}
@@ -67,12 +67,12 @@ iroha --config ./localnet/client.toml --output-format text ledger transaction pi
 Домен тикшереүҙәр өсөн иң киң һорау менән башларға кәрәк:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## Ваҡиғалар йәки блоктар ағымдары иртәрәк туҡтай {#event-or-block-streams-stop-early}
 
-Блок һәм ваҡиға ағымдары миҫалдар Torii ағыу йомғаҡ пункттарына таяна. Peer һаман да эшләй икәнен тикшерегеҙ, һуңынан ваҡыт үтеү менән һынағыҙ:
+Блок һәм ваҡиға ағымдары миҫалдары Torii-ның ағым нөктәләренә таяна. Тиңдәштең әле лә эшләүен тикшерегеҙ, һуңынан ваҡыт сиге ҡуйып һынағыҙ:
 
 ```bash
 iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s

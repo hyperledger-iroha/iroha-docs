@@ -1,11 +1,10 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/filters.md
-translation_source_hash: 36c99c1db78e357ea9fe0ca8ab9b79c9e2b20da08d329c563f1f33ff2bf8c288
+translation_source_hash: c1976c280050a610146ee981c07a582015d4d8643ec3f6f635ee5a7f3918d4b3
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # Filtros {#filters}
 
 Filtros restringem fluxos de eventos e acionam condições. O filtro de eventos de nível superior atual é `EventFilterBox`, que pode corresponder a estas famílias de eventos:
@@ -37,18 +36,21 @@ Use o filtro mais estreito que corresponda ao fluxo de trabalho. Filtros amplos 
 | `Configuration` |Eventos de configuração na blockchain|
 | `Executor` |eventos do executor de tempo de execução de software|
 | `Proof` |Eventos do ciclo de vida de verificação de prova|
-| `Confidential` |Eventos de ativos confidenciais|
 | `VerifyingKey` |Eventos do registro da chave de verificação|
 | `RuntimeUpgrade` |eventos de atualização de tempo de execução de software|
 | `Soradns` |Resolver eventos de governança de diretório|
 | `Sorafs` |SoraFS eventos de conformidade do gateway|
+| `Musubi` | Eventos do ciclo de vida do registro de pacotes e dos arquivos do Musubi |
 | `SpaceDirectory` |Eventos do ciclo de vida do manifesto técnico do Diretório Espacial|
 | `Escrow` |Eventos do ciclo de vida de custódia de ativos nativos transparentes|
-| `Offline` |Eventos de liquidação offline|
 | `Oracle` |Eventos de feed do Oracle|
 | `Social` |Eventos de incentivo viral|
 | `Bridge` |Eventos de bridge|
-| `Governance` |Eventos de governança quando o recurso de governança está ativado|
+| `Governance` | Eventos do ciclo de vida da governança |
+| `GameSession` | Eventos nativos de corridas, opcionalmente de uma única corrida |
+| `Sccp` | Eventos entre cadeias do SCCP |
+| `KagemushaLoadCommitted` | Eventos de execução do KAGEMUSHA Load, opcionalmente para um único resumo criptográfico de recibo |
+| `Bond` | Eventos nativos de serviço de títulos, opcionalmente de um único título |
 
 A maioria dos filtros concretos também permite um correspondedor de ID opcional e uma máscara de conjunto de eventos. Por exemplo, um filtro de ativo pode corresponder a um ativo ou a uma classe de eventos de ativos, enquanto um filtro de gatilho pode corresponder a um ID de gatilho e a um conjunto de eventos de gatilho.
 

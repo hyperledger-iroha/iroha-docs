@@ -1,16 +1,17 @@
 ---
 translation_locale: ja
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: 984957526424a4e0ec9f29a6da1bb64699245bb135e8157bbe684bc3d87de4cc
+translation_source_hash: fb3f80c6b9e1cbc036cfa5b8603e697f9af2c911a98b46583e163de7a7640c91
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-source-title-amendment+reviewed-delta
 ---
-
 # リリース準備 {#release-readiness}
 
-昇進させる前に Iroha アプリケーションまたはネットワークの変更に関して、関連するリスクを明らかにできる最小の環境でその挙動を証明してください。 それから、意図的に共有テストネットおよび本番ゲートを通過する。
+Iroha アプリケーションやネットワークの変更を昇格させる前に、関連するリスクを明らかにできる最小の環境でそれを検証してください。Taira と本番環境では、四つのバリデータを使ったリハーサルや、24 時間テストのように時間を決めて行う障害テストは任意です。固定版の[ネットワークのデプロイ仕様](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/network_deployment.md)を参照してください。
 
-## ローカルネットゲート {#localnet-gate}
+Taira や本番環境へのデプロイに回帰テストは不要です。Taira では署名済みのソースとビルド成果物の保管管理が必要です。デプロイワークフローは引き続き、事前チェック、認証付きブートストラップ、ファイナリティと準備状況のチェックを実行します。固定された [Taira リリース準備契約](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md)を参照してください。
+
+## 任意のローカルネット診断 {#optional-localnet-diagnostics}
 
 - 同じ Iroha トラックと、実用上最も近いバリデータ数で使い捨てのローカルネットワークを起動します。
 - トランザクションビルダー、クエリ解析、拒否処理、および設定の読み込みのユニットテストを実行します。
@@ -19,19 +20,19 @@ translation_engine: bing-translator-llm
 
 [Iroha 3 を起動](/ja/get-started/launch-iroha.md) と [SDK チュートリアル](/ja/guide/tutorials/) を参照してください。
 
-## 共有テストネットゲート {#shared-testnet-gate}
+## 任意の共有テストネット診断 {#optional-shared-testnet-diagnostics}
 
-- API エンドポイントの動作、手数料、アカウントへの資金供給、レイテンシ、および運用リハーサルのために、Taira またはその他の共有テストネットを使用してください。
+- エンドポイントの動作、手数料、アカウントへの資金供給、レイテンシ、および運用リハーサルのために、Taira またはその他の共有テストネットを使用してください。
 - 通常のテスト実行がネットワークの可用性に依存したり、テストネットの資金を消費したりしないように、ライブテストネットの書き込みはオプトインにしておく。
 - 各ライブテスト取引を送信する前に、暗号署名者の資金、手数料資産のメタデータ、認可プリンシパルの権限、および予想される状態を確認してください。
 - 終了状態を待ってから、読み取り専用クエリで結果の状態を確認してください。
 
-[SORA 3 を基に構築する: Taira と Minamoto](/ja/get-started/sora-nexus-dataspaces.md) を参照してください。
+[SORA Nexus 上で開発する：Taira と Minamoto](/ja/get-started/sora-nexus-dataspaces.md)を参照してください。
 
-## メインネットまたは本番ゲート {#mainnet-or-production-gate}
+## メインネットまたは本番環境へのデプロイ {#mainnet-or-production-deployment}
 
 - 別々の本番用暗号署名者、資金、ドメイン、および設定パスを使用してください。テストネットのキーやテストネット資金サービスの仮定を推奨しないでください。
-- [互換性マトリックス](/ja/reference/compatibility-matrix.md)と必要なクロス-SDK シナリオを確認します。展開で使用される正確な CLI、ネットワークピアバイナリ、構成、およびネットワークリリースを個別に固定してテストします。
+- デプロイで使用する正確な CLI、ピアバイナリ、設定、署名済みソースを固定してください。SDK 間の任意の診断には[互換性マトリックス](/ja/reference/compatibility-matrix.md)を使用します。
 - リリースウィンドウの前に、権限、料金スポンサーシップ、レート制限、監視、バックアップ状況、およびロールバック基準を確認してください。
 - 高影響のある書き込みには、書面による取引または移行計画を要求する。
 
@@ -46,7 +47,7 @@ translation_engine: bing-translator-llm
 
 - 設定は環境ごとに異なり、テスト専用の秘密情報は含まれていません。
 - トランザクションの再試行動作は冪等性があるか、明示的に制限されています。
-- このアプリケーションは、拒否、期限切れ、タイムアウト、そして API エンドポイントの可用性の失敗を識別できます。
+- アプリケーションは、拒否、有効期限切れ、タイムアウト、エンドポイントの利用不能による障害を区別できます。
 - モニタリングは、スループット、レイテンシ、キューの深さ、拒否、ビューの変更、および関連するビジネスイベントをカバーします。
 - オペレーターは、予想される故障モードのための運用手順書を持っています。
 - セキュリティレビューは、鍵の管理、権限、ネットワークの露出、および自動化の認可プリンシパルを対象としました。

@@ -1,9 +1,9 @@
 ---
 translation_locale: az
 translation_source: /blockchain/nfts.md
-translation_source_hash: 86854326dfc7d0e0a1f7cef926ae5717b0dfa7ce6a7add0d3aeb3a9cb9370a0c
+translation_source_hash: 7b0977124f04d8fa594cf3359506c8fd87afa0ac3d91a0839ef62b151632e85b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # NFTs {#nfts}
@@ -29,7 +29,7 @@ Qeydiyyatdan keçmiş `Nft` aşağıdakıları ehtiva edir:
 İctimai Taira test şəbəkəsində hazırda NFT qeydlərin olub-olmadığını yoxlayın:
 
 ```bash
-curl -fsS 'https://taira.sora.org/v1/nfts?limit=5' \
+curl -fsS 'https://taira.sora.org/v1/nfts?limit=5&include_total=true' \
   | jq '{total, nft_ids: [.items[].id]}'
 ```
 
@@ -51,7 +51,7 @@ name$domain
 name$domain.dataspace
 ```
 
-Məsələn, `badge$docs.universal` `docs.universal` sahəsindəki `badge` NFT-ı müəyyən edir. Əgər məlumat sahəsi göstərilməzsə, mövcud analizator `universal` məlumat sahəsindən istifadə edir, buna görə `badge$docs` `badge$docs.universal`-ə çevrilir.
+Məsələn, `badge$docs.universal` identifikatoru `docs.universal` domenindəki `badge` NFT-sini bildirir. Məlumat məkanı göstərilməyibsə, hazırkı təhlilçi `universal` məlumat məkanından istifadə edir; buna görə `badge$docs` identifikatoru `badge$docs.universal` kimi həll olunur.
 
 NFT İD-lər üçün sabit adlardan istifadə edin. İD, təlimatlar, sorğular, icazələr, hadisə filtrləri və tətbiq istinadları tərəfindən istifadə olunan obyekt kimliyidir.
 
@@ -70,17 +70,17 @@ Bu nümunələr yerli şəbəkəni işə saldığınızı və [CLI bələdçi](/
 
 ```bash
 export IROHA_CONFIG=./localnet/client.toml
-export NFT_DOMAIN=wonderland.universal
-export NFT_ID='badge_intro$wonderland.universal'
+export NFT_DOMAIN='<OWNED_DOMAIN>.universal'
+export NFT_ID="badge_intro\$$NFT_DOMAIN"
 ```
 
-Yaradılan localnet artıq `wonderland.universal` və onun SNS ipotekasını qurur. Fərqli bir domen istifadə etmək üçün, əvvəlcə [Domenlər](/az/blockchain/domains.md#registration)-də təsvir edilmiş deklarativ `app alias setup plan` və `app alias setup apply` iş axını ilə onu yaradın.
+Yaradılan yerli şəbəkə öz müştərisi üçün heç bir tətbiq domeni qeydiyyatdan keçirmir. `NFT_DOMAIN` qiymətini imzalayan hesabın sahib olduğu və ya həmin hesabın `CanRegisterNft` icazəsinə malik olduğu domenə təyin edin. Domen yaratmaq üçün [Domenlər](/az/blockchain/domains.md#registration) bölməsindəki deklarativ `app alias setup plan` və `app alias setup apply` iş axınından istifadə edin.
 
 Bir NFT qeydiyyatdan keçirin. Qeydiyyat standart girişdən ilkin məzmunu JSON oxuyur:
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  iroha --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
@@ -91,14 +91,14 @@ iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
 iroha --config "$IROHA_CONFIG" \
-  ledger nft list all --verbose
+  ledger nft list --all
 ```
 
 Bir metadata açarı əlavə edin və NFT-i yenidən oxuyun:
 
 ```bash
 printf '{"color":"blue","rarity":"tutorial"}\n' |
-  iroha --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
 iroha --config "$IROHA_CONFIG" \
@@ -108,27 +108,27 @@ iroha --config "$IROHA_CONFIG" \
 Metadatanın açarını silin:
 
 ```bash
-iroha --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
-İstəyə bağlı olaraq NFT-ü köçürdürün. Cari sahibi `owned_by`-dən oxumaq üçün `ledger nft get`-dən istifadə edin və təyinat hesabı ID-sini tapmaq üçün `ledger account list all`-dən istifadə edin.
+İstəyə görə NFT-ni köçürün. Cari sahibi `owned_by` sahəsindən oxumaq üçün `ledger nft get`, təyinat hesabının ID-sini tapmaq üçün isə `account list --all` istifadə edin.
 
 ```bash
 iroha --config "$IROHA_CONFIG" \
-  ledger account list all
+  account list --all
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-iroha --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
 Məşqdən sonra NFT nümunəsini silin. Əgər onu köçürtmüsünüzsə, ya geri köçürün, ya da cari sahibin hesab konfiqurasiyası ilə qeydiyyatsız komandanı təqdim edin.
 
 ```bash
-iroha --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 

@@ -1,9 +1,9 @@
 ---
 translation_locale: dz
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: human-reviewed
+translation_engine: human-reviewed+reviewed-delta
 ---
 # SDK སློབ་སྟོན་ཚུ་ {#sdk-tutorials}
 
@@ -21,7 +21,7 @@ translation_engine: human-reviewed
    - [Swift དང་ iOS](/dz/guide/tutorials/swift.md)
 4. ཁྱོད་ལུ་ མཁོ་སྤྲོད་འབད་མི་གློག་རིམ་གཞི་བསྟུན་ཆ་ཚང་དགོཔ་ད་ [དཔེ་ཚད་གློག་རིམ་](/dz/guide/tutorials/sample-apps.md) བསྐྱར་ཞིབ་འབད།
 5. ཁྱོད་ཀྱིས་ [Kaigi ནང་འཛུལ་འབད་ནི།](/dz/guide/tutorials/kaigi.md) ལག་ལེན་འཐབ་ད་ ཁྱོད་རའི་ལག་ལེན་ནང་ལུ་ བརྒྱུད་འཕྲིན་རྒྱབ་སྐྱོར་འབད་མི་ སྒྲ་དང་གློག་བརྙན་ཞལ་འཛོམས་ཚུ་བཙུགས་དགོ་པའི་སྐབས་།
-6. [Musubi ཆ་ཚན་](/dz/guide/tutorials/musubi.md) ལག་ལེན་འཐབ་ད་ ཁྱོད་ཀྱིས་ ལོག་སྤྱོད་འབད་ཚུགས་པའི་ Kotodama གཞི་རྟེན་དཔེ་མཛོད་ཚུ་ ལྕགས་ཐག་གི་གུ་ ཐོ་བཀོད་འབད་མི་ ཐོ་བཀོད་ཀྱི་གཞི་བསྟུན་ཚུ་དང་གཅིག་ཁར་ལག་ལེན་འཐབ་དགོ།
+6. གན་རྒྱ་འབྲི་ནིའི་དོན་ལུ་ [Kotodama སྐད་ཡིག་གི་སྐོར་བསྐྱོད་](/dz/guide/tutorials/kotodama.md) འགོ་བཙུགས། དེ་ལས་ སྡེབ་ཐག་ཐོ་མཛོད་ནང་གཏན་སྦྱར་འབད་ཡོད་པའི་རྟེན་ཆ་ཚུ་ལག་ལེན་འཐབ་མི་ ལོག་སྤྱོད་བཏུབ་པའི་ Kotodama འབྱུང་ཁུངས་དཔེ་མཛོད་ཚུ་གི་དོན་ལུ་ [Musubi ཐུམ་སྒྲིལ་ཚུ་](/dz/guide/tutorials/musubi.md) ལག་ལེན་འཐབ།
 
 ## དཔྱད་བརྗོད་ཚུ་ {#samples}
 

@@ -314,10 +314,10 @@ describe('Markdown translation protection', () => {
 
   test('counts API in reviewed prose before masking it for translation', async () => {
     const reviewed =
-      'Each request is labelled with the API version to which it belongs. It allows a combination of different binary versions of Iroha client/peer software to interoperate, which in turn allows software upgrades in the Iroha network.'
+      'Configure the URL as a user-local MCP server in the agent runtime. Do not commit agent MCP config, API tokens, forwarded auth headers, `authority`, or `private_key` values into this docs repo or an application repo.'
     const translated = await translateDocument(
       `${reviewed}\n\nInspect the endpoint.\n`,
-      'reference/glossary.md',
+      'get-started/sora-nexus-dataspaces.md',
       kazakh,
       new InlineContextProvider(),
     )
@@ -856,30 +856,10 @@ describe('Markdown translation protection', () => {
     }
   })
 
-  test('uses reviewed Hebrew wording where Bing mixes Arabic into a table row', () => {
-    expect(curatedExactTranslation('| `Offline` | Offline settlement events |', hebrew)).toBe(
-      '| `Offline` | אירועי סליקה לא מקוונת |',
-    )
-  })
-
-  test('uses reviewed Hebrew wording for the FastPQ limb packing rule', () => {
-    expect(
-      curatedExactTranslation(
-        'Byte strings are packed into 7-byte little-endian limbs so every limb is strictly below `p`:',
-        hebrew,
-      ),
-    ).toBe('מחרוזות בתים נארזות ליחידות של 7 בתים בסדר little-endian, כך שכל יחידה קטנה ממש מ־`p`:')
-  })
-
-  test('uses reviewed Myanmar wording where NLLB mixes Devanagari into a replay lead-in', () => {
-    expect(
-      curatedExactTranslation(
-        'Challenge calls append the full digest to the transcript state. The replay order is:',
-        myanmar,
-      ),
-    ).toBe(
-      'စိန်ခေါ်တန်ဖိုးကို တွက်ချက်သည့် ခေါ်ဆိုမှုများက ဟက်ရှ်အနှစ်ချုပ်တန်ဖိုး အပြည့်အစုံကို မှတ်တမ်းအခြေအနေထဲသို့ နောက်ဆက်တွဲ ပေါင်းထည့်သည်။ ပြန်လည်လုပ်ဆောင်သည့် အစီအစဉ်မှာ အောက်ပါအတိုင်းဖြစ်သည်-',
-    )
+  test('retires the reviewed Hebrew Offline row together with its English source row', () => {
+    // The pinned DataEventFilter has no Offline selector, so the English filter table dropped this row and the
+    // reviewed Hebrew wording for it must not linger as an unreachable curated unit.
+    expect(curatedExactTranslation('| `Offline` | Offline settlement events |', hebrew)).toBeUndefined()
   })
 
   test('uses reviewed Myanmar wording where NLLB inserts an Oriya mark into the domain row', () => {
@@ -905,7 +885,7 @@ describe('Markdown translation protection', () => {
   })
 
   test('uses reviewed exact units for newly observed cross-script provider output', () => {
-    expect(curatedExactTranslation('Run Atomic Private Cross-Dataspace Settlement', hebrew)).toBe(
+    expect(curatedExactTranslation('Run Atomic Private Cross-Data Space Settlement', hebrew)).toBe(
       'הפעלת סליקה פרטית אטומית בין מרחבי נתונים',
     )
     expect(curatedExactTranslation('- the transaction entrypoint hash used as the batch hash', armenian)).toBe(
@@ -913,10 +893,10 @@ describe('Markdown translation protection', () => {
     )
     expect(
       curatedExactTranslation(
-        'Pipeline events are emitted when transactions are submitted, executed, or committed to a block. A pipeline event contains the following information: the kind of entity that caused an event (transaction or block), its hash and status. The status can be either `Validating` (validation in progress), `Rejected`, or `Committed`. If an entity was rejected, the reason for the rejection is provided.',
+        'Pipeline events are emitted as transactions and blocks move through the pipeline. A transaction event carries the transaction hash, block height, lane and data space IDs, and a status: `Queued`, `Expired`, `Approved`, or `Rejected` with the rejection reason. A block event carries the block header and a status: `Created`, `Approved`, `Rejected` with the reason, `Committed`, or `Applied`.',
         urdu,
       ),
-    ).toContain('اس کا کرپٹوگرافک ہیش، اور اس کی حالت')
+    ).toContain('بلاک کا واقعہ بلاک ہیڈر اور ایک حالت رکھتا ہے')
     expect(
       curatedExactTranslation('| `Account` | Account lifecycle, metadata, alias, and identity events |', bashkir),
     ).toBe('| `Account` | Иҫәп яҙмаһының тормош циклы, метадатаһы, ҡушаматы һәм идентификация ваҡиғалары |')
@@ -949,12 +929,6 @@ describe('Markdown translation protection', () => {
         expected: 'хәҙерге биттә NFTs юҡлығын аңлата',
       },
       {
-        locale: armenian,
-        source:
-          'Lane relay envelopes also carry compact FastPQ proof material. The material is a digest over the lane id, dataspace id, block height, verification height, block header hash, settlement hash, and manifest root. A relay is merge admissible only when it has both a QC and valid FastPQ proof material.',
-        expected: 'Վերահաղորդումը միավորման համար ընդունելի է միայն այն դեպքում',
-      },
-      {
         locale: hebrew,
         source: 'Use a language-specific guide to register blockchain objects:',
         expected: 'השתמשו במדריך הייעודי לכל שפה כדי לרשום אובייקטים בבלוקצ׳יין:',
@@ -968,8 +942,8 @@ describe('Markdown translation protection', () => {
       {
         locale: georgian,
         source:
-          'In an Iroha network, a peer is selected randomly and granted the special privilege of forming the next block. This privilege can be revoked in networks that achieve [Byzantine fault tolerance](#byzantine-fault-tolerance-bft) via [view change](#view-change).',
-        expected: '[ბიზანტიური ხარვეზებისადმი მედეგობას](#byzantine-fault-tolerance-bft)',
+          'For each height and view, Sumeragi derives the proposer deterministically from the committee, authenticated leader seed, and committed skipped-leader history. A [view change](#view-change) rotates to the next eligible committee member under the same [Byzantine fault tolerance](#byzantine-fault-tolerance-bft) rules.',
+        expected: '[ბიზანტიური შეცდომებისადმი მდგრადობის](#byzantine-fault-tolerance-bft)',
       },
       {
         locale: japanese,
@@ -992,8 +966,8 @@ describe('Markdown translation protection', () => {
       {
         locale: japanese,
         source:
-          '4. After every leg has a Prepare certificate, build the immutable complete Prepare barrier. Request and persist canonical 3-of-4 Commit certificates. If the coordinator restarts, query participant nodes for their locally durable Prepare and Commit certificates, select a canonical quorum-equivalent certificate, and re-fan it out before continuing; never reconstruct a certificate from an unauthenticated local cache.',
-        expected: 'すべての決済区間について Prepare 証明書',
+          '4. After every leg has a Prepare certificate, build the immutable complete Prepare barrier. Have the manifest sponsor submit it in one `RegisterAtomicPrivateSettlementPrepareV1` control carrier and wait for finality; Commit voters consult that replicated lock. Then request and persist canonical 3-of-4 Commit certificates. If the coordinator restarts, query participant nodes for their locally durable Prepare and Commit certificates, select a canonical quorum-equivalent certificate, and re-fan it out before continuing; never reconstruct a certificate from an unauthenticated local cache.',
+        expected: '4. すべての決済区間について Prepare 証明書がそろ',
       },
       {
         locale: japanese,
@@ -1088,18 +1062,20 @@ describe('Markdown translation protection', () => {
       },
       {
         locale: simplifiedChinese,
-        source: 'The runtime configuration builds three pieces of lane state:',
-        expected: '软件执行环境配置构建三部分执行通道状态：',
+        source:
+          'For public global execution, lane `0` is sequenced by the global Sumeragi instance. Each other active lane incarnation runs a separate instance of the same Sumeragi core with its pinned committee and consensus parameters. Its certified block contains an ordered transaction batch checked for admission against a committed global anchor. Lane certification does not mutate the global State.',
+        expected: '同一 Sumeragi 核心的独立实例',
       },
       {
         locale: traditionalChinese,
-        source: 'The runtime configuration builds three pieces of lane state:',
-        expected: '軟體執行環境設定會建構三部分的執行通道狀態：',
+        source:
+          'For public global execution, lane `0` is sequenced by the global Sumeragi instance. Each other active lane incarnation runs a separate instance of the same Sumeragi core with its pinned committee and consensus parameters. Its certified block contains an ordered transaction batch checked for admission against a committed global anchor. Lane certification does not mutate the global State.',
+        expected: '同一 Sumeragi 核心的獨立實例',
       },
       {
         locale: kazakh,
         source:
-          'The option summary above is verified against the current `iroha3d` argument definitions. The checked-in generated help snapshot is intentionally not rendered while its provenance status is pending. To inspect the exact help for your checkout, run:',
+          'The option summary above follows the `iroha3d` argument definitions at the pinned Iroha commit. To inspect the exact help for your checkout, run:',
         expected: 'Жұмыс көшірмеңіздегі дәл анықтаманы көру үшін',
       },
       {
@@ -1469,8 +1445,30 @@ describe('Markdown translation protection', () => {
     expect(curatedExactTranslation('Supported', simplifiedChinese)).toBeUndefined()
   })
 
-  test('counts Nexus identifiers consistently across soft wrapping', () => {
-    expect(technicalIdentifiers('SORA\nNexus, SORA Nexus, and Nexus.').get('Nexus')).toBe(3)
+  test('counts SORA Nexus identifiers consistently across soft wrapping', () => {
+    const identifiers = technicalIdentifiers('SORA\nNexus, SORA Nexus, and Nexus.')
+    expect(identifiers.get('Nexus')).toBe(3)
+    expect(identifiers.get('SORA Nexus')).toBe(2)
+  })
+
+  test('counts emphasized technical names without changing literal identifiers', () => {
+    expect(technicalIdentifiers('_Kura_ and __AccountId__ with _NFTs_.')).toEqual(
+      technicalIdentifiers('Kura and AccountId with NFTs.'),
+    )
+    expect(technicalIdentifiers('`_Kura_` and `some_Kura_name`')).toEqual(new Map())
+    expect(() => assertGeneratedMarkdownStructure('_Kura_', 'Autre', french)).toThrow('technical identifier Kura drift')
+  })
+
+  test('clarifies service prose without introducing technical identifiers or changing protected link labels', () => {
+    const source =
+      'Use the API endpoint and another endpoint for read-only calls and service calls. See [Norito crate README](/reference/norito.md) and [Norito crate README][norito].'
+    const clarified = clarifyTechnicalTranslationSource(source)
+
+    expect(clarified).toBe(
+      'Use the API endpoint and another network endpoint for read-only service requests and service requests. See [Norito crate README](/reference/norito.md) and [Norito crate README][norito].',
+    )
+    expect(technicalIdentifiers(clarified)).toEqual(technicalIdentifiers(source))
+    expect(clarifyTechnicalTranslationSource(clarified)).toBe(clarified)
   })
 
   test('counts identifiers consistently when translation strips emphasis and joins soft wraps', () => {
@@ -1491,8 +1489,8 @@ describe('Markdown translation protection', () => {
   })
 
   test('applies reviewed heading translations after stable anchors are added', () => {
-    expect(curatedExactTranslation('## Anonymous Asset Escrow {#anonymous-asset-escrow}', myanmar)).toBe(
-      '## အမည်မဖော် ပိုင်ဆိုင်မှု အာမခံအပ်နှံမှု {#anonymous-asset-escrow}',
+    expect(curatedExactTranslation('### Carbon Credit Retirement {#carbon-credit-retirement}', georgian)).toBe(
+      '### ნახშირბადის კრედიტის გამოყენებიდან ამოღება {#carbon-credit-retirement}',
     )
   })
 
@@ -1510,6 +1508,16 @@ describe('Markdown translation protection', () => {
       }
     }
     expect(failures).toEqual([])
+  })
+
+  test('reviewed endpoint translations preserve the source API acronym count', () => {
+    for (const locale of TRANSLATED_LOCALES) {
+      for (const [source, translated] of curatedExactTranslationEntries(locale)) {
+        expect(technicalIdentifiers(translated).get('API') ?? 0, `${locale.key}: ${source}`).toBe(
+          technicalIdentifiers(source).get('API') ?? 0,
+        )
+      }
+    }
   })
 
   test('preserves protocol-family link labels while keeping localized destinations', () => {

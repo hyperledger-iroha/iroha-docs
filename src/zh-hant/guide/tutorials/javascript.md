@@ -1,21 +1,21 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: d12c715de68623a7dd671e4f2f91b93dbe9fdee42ed51e3a25fbad2a9b69ca8e
+translation_source_hash: ac1db72b157d620c339badd0b7e39f64995622b5e5c24ec86404fbaae838500e
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
-
 # JavaScript 和 TypeScript {#javascript-and-typescript}
 
-目前 JavaScript SDK 是`@iroha/iroha-js`源樹中的 Iroha 包.它是 Node.js-第一個 SDK 的 Torii,Norito 構建者,簽字,頁面化,連線預覽和Kagemusha命令運輸.
+目前的 JavaScript SDK 是 Iroha 原始碼樹中的 `@iroha/iroha-js` 套件。它是以 Node.js 為優先的 SDK，支援 Torii、Norito 建構器、簽署、分頁以及 Connect 預覽。
 
 ## 建立從源頭 {#build-from-source}
 
 該包目前不在公開 npm 登錄檔中可用.從您的目標節點相同的固定 Iroha 源修改中構建它:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+git -C iroha checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cd iroha/javascript/iroha_js
 npm install
 npm run build:native
@@ -32,6 +32,7 @@ import { generateKeyPair } from "@iroha/iroha-js/crypto";
 
 const torii = new ToriiClient("http://127.0.0.1:8080", {
   authToken: "dev-token",
+  allowInsecure: true, // local development only
 });
 
 const keys = generateKeyPair();
@@ -99,7 +100,6 @@ SDK 專注於:
 - Ed25519 簽字和關鍵生成
 - 頁面化和重試輔助器
 - 連線瀏覽器啟動輔助器
-- 卡蓋穆沙備用,補充,贖回和運營狀態的交通輔助人員
 
 ## 上游引用 {#upstream-references}
 

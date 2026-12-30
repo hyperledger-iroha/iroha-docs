@@ -5,7 +5,6 @@ translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # Մետադատա {#metadata}
 
 Մետադատները հիմնաբառի օբյեկտներին միացված ստուգված առանցքային արժեքի քարտեզն են: Քայլերը `Name` արժեքներն են, իսկ արժեքները JSON (`Json`) օգտակար բեռներ:

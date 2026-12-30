@@ -1,9 +1,9 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/permissions.md
-translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
 
 # Ruxsatlar {#permissions}
@@ -73,14 +73,20 @@ Rol ro‘yxatdan o‘tkazilgach, Mouse uni Alice’ga berishi mumkin:
 
 ```rust
 let grant_role = Grant::account_role(role_id, alice_id);
-let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
-    .with_instructions([grant_role])
-    .sign(mouse_private_key);
+// `network_id` is the target network's `NetworkId`; the fee intent is bound
+// into the signature (use the intent returned by a fee quote).
+let grant_role_tx = TransactionBuilder::new(
+    network_id,
+    mouse_id,
+    FeePaymentIntent::authority(Vec::new(), None),
+)
+.with_instructions([grant_role])
+.sign(&mouse_private_key);
 ```
 
 ## Ruxsat tekshiruvchilari {#permission-validators}
 
-Ruxsatlar himoyalangan amalni faqat kerakli ruxsat tokeniga ega hisob bajarishini ta’minlaydi. Standart ijrochi ko‘rsatma, so‘rov va ifodalarni bajarishda ruxsatlarni tekshiradi.
+Ruxsatlar himoyalangan amalni faqat kerakli ruxsat tokeniga ega hisob bajarishini ta’minlaydi. Standart ijrochi ruxsatlarni tranzaksiya va ko‘rsatmalarni bajarishda hamda so‘rovlarni tekshirishda tekshiradi.
 
 Standart tekshiruvchilar reyestr sohasi bo‘yicha guruhlanadi:
 
@@ -89,7 +95,7 @@ Standart tekshiruvchilar reyestr sohasi bo‘yicha guruhlanadi:
 - aktivlar, NFTs va eskroular
 - qo‘zg‘atuvchilar
 - rollar va ruxsatlar
-- ijrochi/bajarish muhiti, isbotlar, ko‘priklar va SORA/Nexus modullari
+- ijrochi/bajarish muhiti, isbotlar, ko‘priklar va SORA Nexus modullari
 
 Tokenlarning aniq, manba bilan tasdiqlangan ro‘yxati [Ruxsat tokenlari ma’lumotnomasida](/uz/reference/permissions.md) berilgan.
 
@@ -97,7 +103,7 @@ Tokenlarning aniq, manba bilan tasdiqlangan ro‘yxati [Ruxsat tokenlari ma’lu
 
 Ruxsat tekshiruvlarini faol ijrochi majburiy qo‘llaydi. Standart ijrochi ichki ruxsat tekshiruvchilari va token ta’riflarini taqdim etadi; tarmoq foydalanayotgan ijrochini yangilash orqali siyosatini o‘zgartirishi mumkin.
 
-Tekshiruvchilar **tekshiruv hukmini** qaytaradi. Tekshiruvchi amalga ruxsat berishi, uni sabab bilan rad etishi yoki amal o‘z doirasidan tashqarida bo‘lsa o‘tkazib yuborishi mumkin. Tanlangan hakam shu hukmlarni birlashtirib, ko‘rsatma, so‘rov yoki ifoda davom etishiga ruxsat berish-bermaslikni hal qiladi.
+Ijrochi amalga yo ruxsat beradi, yoki uni `ValidationFail` sababi bilan rad etadi. Rad etilgan ko‘rsatma butun tranzaksiyaning rad etilishiga olib keladi, rad etilgan so‘rov esa xatoni chaqiruvchiga qaytaradi.
 
 Aktiv ta’rifi egasi ish haqi hisoblash bo‘limiga faqat bitta oluvchi uchun aktiv chiqarishga ruxsat berishi mumkin. Boshqa oluvchi uchun yuborilgan so‘rov rad etilishini sinab ko‘ring. Rollar orqali kengroq vakolatlar berilgan-berilmaganini tekshiring. Hatto mulkdorning o‘zi ham rozilik olishi shart bo‘lsa, ijrochi siyosati aktiv chiqarishning barcha usullarini qamrab olishi kerak.
 

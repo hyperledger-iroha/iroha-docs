@@ -1,9 +1,9 @@
 ---
 translation_locale: az
 translation_source: /get-started/install-iroha.md
-translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
+translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Iroha 3 quraşdır {#install-iroha-3}
@@ -18,15 +18,16 @@ Birbaşa hostda quraşdırmaq üçün aşağıdakı Rust təlimatlarına əməl 
 
 İlk olaraq bunları quraşdırın:
 
-- [rustup](https://www.rust-lang.org/tools/install), buna görə də bərkidilmiş `rust-toolchain.toml` alət zənciri (`1.93.1`) avtomatik olaraq quraşdırılır
+- [rustup](https://www.rust-lang.org/tools/install), buna görə də bərkidilmiş `rust-toolchain.toml` alət zənciri (`1.99.1`) avtomatik olaraq quraşdırılır
 - `git`
 - istəyə görə, yerli çoxnövlü sürətli başlatma üçün Docker və Docker Compose
 
 ## 2. İş sahəsini klonlayın {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
 ### Nix ilə əlavə tərtibat mühiti {#optional-nix-development-shell}
@@ -76,7 +77,8 @@ Siz adətən istifadə edəcəyiniz dörd ikilik bunlardır:
 
 Cari mənbə dəstəklənən lokalnet axını Kagami tərəfindən yaradılır. Bu, şəbəkə həmkarı konfiqurasiyalarını, blockchain genesis sənədlərini, müştəri konfiqurasiyasını, köməkçi skriptləri və çıxarılan kodla uyğunlaşan istəyə bağlı Compose faylını yazır:
 
-- `kagami localnet` yerli yerli şəbəkə həmkarı skriptləri üçün
+- Kagami tərəfindən başladılan və nəzarət olunan yerli şəbəkə üçün `kagami localnet up`
+- yerli həmyaşıd qovşaqların birbaşa işləyən skriptləri üçün `kagami localnet generate`
 - `kagami docker` üçün Docker Compose localnet qovluğundan yaradıldı
 
 [Başlat Iroha 3](/az/get-started/launch-iroha.md) ilə davam et.

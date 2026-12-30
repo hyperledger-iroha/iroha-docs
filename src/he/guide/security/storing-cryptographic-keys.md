@@ -1,9 +1,9 @@
 ---
 translation_locale: he
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
+translation_source_hash: e750e7ec2bd7837564280e667c738e07ee71efcb968e12c23fb373fefb0b0695
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+codex-semantic-review
+translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
 
 # אחסון מפתחות קריפטוגרפיים {#storing-cryptographic-keys}
@@ -30,7 +30,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review
 kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-ספריית האב חייבת להיות קיימת. ספריית היעד חייבת להיות חדשה או כבר בבעלות המשתמש הנוכחי, במצב `0700`, ללא קישורים סמליים וריקה. Kagami כותב את `public.key` ואת `private.key` במצב `0600`; האפשרות `--pop` כותבת גם את `pop.hex`. הפקודה נכשלת בפלטפורמות שבהן Kagami אינו יכול לאכוף את כללי מערכת הקבצים המגבילים גישה לבעלים בלבד.
+תיקיית האב חייבת להיות קיימת. היעד חייב לא להיות קיים, גם לא כתיקייה ריקה. Kagami יוצר אותו במצב הרשאות `0700`, אוכף בדיקות מערכת קבצים המגבילות גישה לבעלים, דוחה קישורים סמליים וכותב את `public.key` ואת `private.key` במצב הרשאות `0600`; ‏`--pop` כותב גם את `pop.hex`. הפקודה נכשלת בפלטפורמות שבהן Kagami אינו יכול לאכוף את כללי מערכת הקבצים המגבילים גישה לבעלים.
 
 קובץ המפתח הפרטי הוא ייצוא לא מוצפן. יש להשאירו מחוץ לבקרת גרסאות, תיקיות משותפות, יומנים, כרטיסי מעקב, צ'אטים ותוצרי בנייה. יש לייבא מפתח ייצור אל גבול המשמורת המאושר שלו, ואז להסיר את הייצוא בהתאם לנוהל הפריסה. אין לעשות שימוש חוזר במפתח פיתוח בייצור.
 

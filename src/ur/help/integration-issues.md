@@ -1,9 +1,9 @@
 ---
 translation_locale: ur
 translation_source: /help/integration-issues.md
-translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # انضمام کے مسائل کو حل کرنا {#troubleshooting-integration-issues}
@@ -23,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 CLI چیک کے لئے، واضح طور پر ایک ہی فائل کو منتقل کریں:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 اگر نیٹ ورک نوڈ Docker یا Kubernetes میں چلتا ہے، تو میزبان یا سروس ایڈریس کا استعمال کریں جو کلائنٹ کے عمل سے قابل رسائی ہے۔ ایک کنٹینر کے اندر `127.0.0.1` میزبان مشین نہیں ہے.
@@ -47,12 +47,12 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - کلائنٹ ترتیب میں اکاؤنٹ کی عوامی کلید دستخط کے لئے استعمال ہونے والی نجی کلید سے مطابقت نہیں رکھتی
 - اکاؤنٹ پیدائش میں یا کسی سابقہ ٹرانزیکشن کے ذریعہ رجسٹرڈ نہیں ہے
 - اکاؤنٹ میں اجازت ٹوکن یا رول نہیں ہے جو رن ٹائم کی توثیق کرنے والے کی ضرورت ہے۔
-- ایک ڈومین ID کو اپنی ڈیٹا اسپیس کی اہلیت سے محروم ہے، جیسے `domain.dataspace`
+- ڈومین ID میں اس کی ڈیٹا اسپیس کی تعیین، جیسے `domain.dataspace`، موجود نہیں
 
 `--output-format text` کا استعمال کریں جبکہ ڈیبگنگ CLI کمانڈ تاکہ غلطیوں کو پڑھنے میں آسان ہو:
 
 ```bash
-iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## استفسارات خالی نتائج لوٹاتے ہیں {#queries-return-empty-results}
@@ -67,7 +67,7 @@ iroha --config ./localnet/client.toml --output-format text ledger transaction pi
 ڈومین چیک کے لئے، سب سے زیادہ وسیع استفسار سے شروع کریں:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## ایونٹ یا بلاک سٹریم ابتدائی طور پر رک جاتے ہیں {#event-or-block-streams-stop-early}

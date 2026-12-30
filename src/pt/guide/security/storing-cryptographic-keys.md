@@ -1,9 +1,9 @@
 ---
 translation_locale: pt
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
+translation_source_hash: e750e7ec2bd7837564280e667c738e07ee71efcb968e12c23fb373fefb0b0695
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Armazenando Chaves Criptográficas {#storing-cryptographic-keys}
@@ -30,7 +30,7 @@ Para desenvolvimento local, testes controlados ou uma transferência segura de c
 kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-O diretório pai deve existir. O destino deve ser novo ou já ser de propriedade do usuário atual, modo `0700`, livre de links simbólicos e vazio. Kagami grava `public.key` e `private.key` com o modo `0600`; `--pop` também escreve `pop.hex`. O comando falha em plataformas onde Kagami não pode impor as regras do sistema de arquivos apenas para o proprietário.
+O diretório pai deve existir. O destino não deve existir, nem mesmo como um diretório vazio. Kagami o cria com modo `0700`, aplica verificações de sistema de arquivos que restringem o acesso ao proprietário, rejeita links simbólicos e grava `public.key` e `private.key` com modo `0600`; `--pop` também grava `pop.hex`. O comando falha nas plataformas em que Kagami não consegue impor essas regras de acesso exclusivo do proprietário.
 
 O arquivo de chave privada é uma exportação não criptografada. Mantenha-o fora do controle de versão, pastas compartilhadas, logs, tickets, chats e artefatos de compilação. Importe uma chave de produção em seu limite de custódia aprovado e, em seguida, remova a exportação de acordo com o procedimento de implantação. Não reutilize uma chave de desenvolvimento em produção.
 

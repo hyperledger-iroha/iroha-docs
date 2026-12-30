@@ -1,9 +1,9 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
+translation_source_hash: e750e7ec2bd7837564280e667c738e07ee71efcb968e12c23fb373fefb0b0695
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+codex-semantic-review
+translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
 
 # 儲存密碼金鑰 {#storing-cryptographic-keys}
@@ -30,7 +30,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review
 kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-父目錄必須存在。目標目錄必須是新目錄，或已由目前使用者擁有、模式為 `0700`、不含符號連結且內容為空。Kagami 會以模式 `0600` 寫入 `public.key` 與 `private.key`；`--pop` 也會寫入 `pop.hex`。若 Kagami 無法強制執行僅限擁有者的檔案系統規則，此命令會失敗。
+父目錄必須存在，目標目錄則不得存在，即使是空目錄也不行。Kagami 以 `0700` 模式建立目標，強制執行僅限擁有者存取的檔案系統檢查，拒絕符號連結，並以 `0600` 模式寫入 `public.key` 和 `private.key`；`--pop` 也會寫入 `pop.hex`。若所在平台無法讓 Kagami 強制執行這些僅限擁有者存取的規則，命令就會失敗。
 
 私鑰檔是未加密的匯出物。不得將它放入原始碼控制、共用資料夾、日誌、工單、聊天或建置成品。請將生產金鑰匯入經核准的保管邊界，再依部署程式移除匯出物。切勿在生產環境重複使用開發金鑰。
 

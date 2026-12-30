@@ -5,7 +5,6 @@ translation_source_hash: 1a2519123edc5224e720e23ef3e2bc2a7b4dba38ef87af49216c31c
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # 解決安裝問題 {#troubleshooting-installation-issues}
 
 本節提供 Iroha 3 安裝的故障解決技巧. 如果您遇到的問題沒有在這裡描述,請透過 [電報](https://t.me/hyperledgeriroha)聯絡我們.

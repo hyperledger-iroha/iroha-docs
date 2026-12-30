@@ -1,9 +1,9 @@
 ---
 translation_locale: ru
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 7b6766959fe3a1882fd6b20188a6ceb1d3ac25a976d17b14230cdb686f16a675
+translation_source_hash: 2b95dab852401e7e466fe3e0a9785b035a42d35a3f61ccb937a61b4a47db1e39
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Конфигурация клиента {#client-configuration}
@@ -20,22 +20,24 @@ Iroha, CLI и SDK клиенты используют конфигурацию T
 
 ## Основные поля {#core-fields}
 
-Как минимум, конфигурация клиента определяет цепочку, конечную точку Torii API и учетную запись для подписи:
+Конфигурация клиента должна как минимум задавать цепочку, её сетевой идентификатор, конечную точку Torii, сетевой контекст учётной записи и ключ подписи:
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
-torii_url = "http://127.0.0.1:8080"
+network_id = "hash:32C903E5B3497E34C2B844EBFE8A39C19E6CF8F95D44C1FFB8BA9DCB42F91149#A2F0"
+torii_url = "http://127.0.0.1:8080/"
 
 [account]
-domain = "wonderland.universal"
+chain_discriminant = 753
 public_key = "ed0120..."
 private_key = "802620..."
 ```
 
 - `chain` выбирает цепочку, к которой относятся отправленные транзакции.
+- `network_id` — это полученный из генезиса идентификатор сети, к которому привязан каждый подписанный запрос. Настройте ровно одно из полей `network_id` или `network_id_file`. Узел публикует значение через `GET /v1/accounts/capabilities`.
 - `torii_url` указывает на сетевого узла Torii HTTP API.
-- `[account].domain` используется ярлыками и кодированием селектора адресов CLI; канонический `AccountId` сам по себе не имеет домена.
-- `[account].public_key` и `[account].private_key` подписывают транзакции.
+- `[account].chain_discriminant` выбирает префикс аккаунта I105 для сети. Публичные сети могут вместо этого использовать `[account].profile = "taira"` или `"minamoto"`. Требуется одно из двух, а если заданы оба, они должны совпадать. Сам канонический `AccountId` не содержит домена.
+- `[account].public_key` и `[account].private_key` задают пару ключей для подписи транзакций; вместо `private_key` можно указать `private_key_file`.
 
 Учётная запись уже должна существовать в цепочке. Для сети по умолчанию это обеспечивается с помощью встроенного технического манифеста генезиса блокчейна.
 
@@ -72,25 +74,25 @@ nonce = false
 
 ## Настройки очереди подключения {#connect-queue-settings}
 
-Текущие клиенты Iroha также могут использовать дополнительный раздел `[connect]` для состояния локальной очереди:
+CLI `iroha` также читает необязательный раздел `[connect]` для локального состояния очереди. Общая конфигурация SDK этот раздел не принимает:
 
 ```toml
 [connect]
 queue_root = "./queue"
 ```
 
-Используйте это, когда рабочему процессу необходимо надежное клиентское хранилище очереди.
+Используйте этот раздел, если процессу требуется долговременное хранение клиентской очереди. Значение `connect.queue_root` по умолчанию — `~/.iroha/connect`. Относительный путь отсчитывается от каталога, содержащего клиентский файл TOML.
 
 ## Генерация конфигураций {#generating-configurations}
 
 Для одноразовых локальных сетей предпочтительнее использовать Kagami, потому что он записывает соответствующие конфигурации Iroha 3, генезис блокчейна, скрипты и README:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Используйте сгенерированный `./localnet/client.toml` с CLI:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```

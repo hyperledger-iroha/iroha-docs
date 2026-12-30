@@ -1,9 +1,9 @@
 ---
 translation_locale: fr
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
+translation_source_hash: e750e7ec2bd7837564280e667c738e07ee71efcb968e12c23fb373fefb0b0695
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Stockage des clés cryptographiques {#storing-cryptographic-keys}
@@ -30,7 +30,7 @@ Pour le développement local, les tests contrôlés ou un transfert sécurisé d
 kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-Le répertoire parent doit exister. La cible doit être nouvelle ou déjà possédée par l'utilisateur actuel, mode `0700`, sans liens symboliques, et vide. Kagami écrit `public.key` et `private.key` avec le mode `0600` ; `--pop` écrit également `pop.hex`. La commande échoue sur les plateformes où Kagami ne peut pas appliquer les règles du système de fichiers réservées au propriétaire.
+Le répertoire parent doit exister. La cible ne doit pas exister, même sous forme de répertoire vide. Kagami la crée avec le mode `0700`, impose les contrôles du système de fichiers réservant l’accès au propriétaire, rejette les liens symboliques et écrit `public.key` et `private.key` avec le mode `0600` ; `--pop` écrit aussi `pop.hex`. La commande échoue sur les plateformes où Kagami ne peut pas faire respecter ces règles d’accès exclusif au propriétaire.
 
 Le fichier de clé privée est une exportation non chiffrée. Tenez-le à l’écart du contrôle de source, des dossiers partagés, des journaux, des tickets, des conversations et des artefacts de compilation. Importez une clé de production dans son périmètre de garde approuvé, puis supprimez l’exportation conformément à la procédure de déploiement. Ne réutilisez pas une clé de développement en production.
 

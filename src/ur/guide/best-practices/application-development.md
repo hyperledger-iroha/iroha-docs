@@ -1,11 +1,10 @@
 ---
 translation_locale: ur
 translation_source: /guide/best-practices/application-development.md
-translation_source_hash: f95261b0416abfcd87881135ceb9b604a1cdde2dd1afc79fecf9c113a256a8c7
+translation_source_hash: 045e2819368106c5da6ee47610c59a3500db312f4901108c0d9e36a027a50a95
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-source-title-amendment
 ---
-
 # ایپلیکیشنز کی ترقی {#application-development}
 
 Iroha ایپلی کیشنز کو ٹرانزیکشن کا رویہ واضح کرنا چاہئے، دستخط کی حالت پر مشتمل رہنا چاہئے، اور ان استفسارات اور واقعات کا استعمال کرنا چاہئے جو پیداوار میں آسانی سے مشاہدہ کرنے کے لئے آسان ہیں.
@@ -45,7 +44,7 @@ Iroha ایپلی کیشنز کو ٹرانزیکشن کا رویہ واضح کر�
 - پرائیویٹ چابیاں، اکاؤنٹ کی بازیابی کا مواد، API ٹوکن، یا آگے بڑھانے والے مصنف کے سرخیوں کو پرامپٹس میں پیسٹ نہ کریں۔
 - کسی بھی ایجنٹ کو براہ راست ٹیسٹ نیٹ ٹرانزیکشن جمع کروانے سے پہلے لین دین کے منصوبے کی ضرورت ہے۔ اس منصوبے میں نیٹ ورک ، اتھارٹی ، ہدایات ، فیس اثاثہ ، پری فلائٹ ریڈس ، متوقع نتیجہ اور دوبارہ کوشش کا رویہ شامل ہونا چاہئے۔
 
-Taira MCP ورک فلو کے لئے، دیکھیں [SORA پر تعمیر کریں 3: Taira اور Minamoto](/ur/get-started/sora-nexus-dataspaces.md#taira-mcp-for-agents).
+Taira MCP کے طریقۂ کار کے لیے، [SORA Nexus پر تعمیر کریں: Taira اور Minamoto](/ur/get-started/sora-nexus-dataspaces.md#taira-mcp-for-agents) دیکھیں۔
 
 ## SDK حفظان صحت {#sdk-hygiene}
 

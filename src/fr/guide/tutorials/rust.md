@@ -1,9 +1,9 @@
 ---
 translation_locale: fr
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: a2ba157727e77df8174c02e750b8a596953190912ba7cae53d3d4f0b3a1dc9d9
+translation_source_hash: 4995a45ab8562c7edc4ae28152c5cbc44be30c66cdc7a0c122f0fcd62af80512
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Rust {#rust}
@@ -25,8 +25,9 @@ Le dépôt en amont expose actuellement :
 Pour l'état actuel du projet, commencez par la référence CLI et l'espace de travail lui-même :
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build --workspace
 export PATH="$PWD/target/debug:$PATH"
 ```
@@ -34,7 +35,7 @@ export PATH="$PWD/target/debug:$PATH"
 Exécutez le client de référence avec la configuration client par défaut enregistrée :
 
 ```bash
-iroha --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
 ## Essayer Taira Lecture seule {#try-taira-read-only}
@@ -57,7 +58,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
   | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
 ```
 
-Après avoir créé `taira.client.toml`, le même binaire peut exécuter des commandes canari signées contre Taira. Gardez-les séparés des tests unitaires ordinaires car ils nécessitent un compte financé sur le testnet et la disponibilité du testnet en direct.
+Après avoir créé `taira.client.toml`, le même binaire peut inscrire et approvisionner un compte avec `iroha taira account` et soumettre des commandes de registre signées ordinaires sur Taira. Gardez-les séparées des tests unitaires ordinaires car elles nécessitent un compte financé sur le testnet et la disponibilité du testnet en direct.
 
 ## Utilisation du logiciel Client Rust {#using-the-rust-client-crate}
 
@@ -74,7 +75,7 @@ Si vous avez besoin des exemples les plus complets sur la façon dont les surfac
 - `crates/iroha/README.md`
 - `crates/iroha_cli/README.md`
 
-Pour les flux de travail d'entiercement gérés par grand livre, voir [Compte séquestre d'actifs natifs](/fr/blockchain/escrow.md#rust-sdk). Le modèle de données Rust possède actuellement la couverture typée la plus complète pour l'entiercement de marché, les verrous d'actifs génériques, l'entiercement anonyme, les requêtes et les événements.
+Pour les flux de travail d'entiercement gérés par grand livre, voir [Compte séquestre d'actifs natifs](/fr/blockchain/escrow.md#rust-sdk). Le modèle de données Rust possède actuellement la couverture typée la plus complète pour l'entiercement de marché, les verrous d'actifs génériques, le séquestre conditionnel, les requêtes et les événements.
 
 Vous pouvez régénérer une vue de données locale CLI à un instant donné avec :
 

@@ -1,9 +1,9 @@
 ---
 translation_locale: he
 translation_source: /blockchain/assets.md
-translation_source_hash: 3f0d3821a752f8819f1fc86db8ae0711ff393f0cd517b26c3eab1846bcd26437
+translation_source_hash: c8ace70cc5807e4aa1136323dd6d07c4e4183bede0016bc664005779167c589f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # נכסים {#assets}
@@ -22,7 +22,8 @@ translation_engine: nllb-200-ct2
 - `mintable`: מדיניות מינויה
 - `logo`: בחופש `SoraFS` URI
 - `metadata`: מטא נתונים של ערך מפתח שרירותי.
-- `balance_scope_policy`: האם הסלונות הם גלובליים או מוגבלים למרחב נתונים.
+- `balance_scope_policy`: האם היתרות גלובליות או מוגבלות למרחב נתונים
+- `owning_domain`: הדומיין שבבעלותו נמצאת הגדרה בבעלות דומיין; אינו קיים עבור הגדרות שנרשמו ישירות במרחב נתונים
 - `owned_by`: החשבון שהרשם או בעל ההגדרה
 - `total_quantity`: כמות המונית הכוללת
 - `confidential_policy`: מדיניות על פעולות נכסים מוגנים
@@ -34,9 +35,9 @@ translation_engine: nllb-200-ct2
 `Asset` מכיל:
 
 - `id`: `AssetId`, אשר משלב את ההגדרה של הנכסים, חשבון הבעלים ואת טווח הסלון בחירה
-- `value`: יתרה של `Numeric`
+- `value`: יתרה של `Quantity`
 
-חשבון הבעלים הוא קנוני ובלתי דומיין. הגדרת הנכסים עשויה להיות מתוכננת תחת דומיין מוסמך למרחב נתונים, למשל `payments.universal`.
+חשבון המחזיק הוא קנוני ונטול דומיין. ניתן להציג את הגדרת הנכס תחת דומיין שמצוין בו מרחב הנתונים, למשל `payments.universal`.
 
 החשבון שרושם את הגדרת הנכס הוא הבעלים הראשון שלה. בבלוק הבראשית הקצו את הבעלות על ההגדרה לחשבון האוצר ואת הבעלות על התחום למשמורן. סמכות ההנפקה נשארת בידי האוצר גם לאחר יצירת בלוק הבראשית. העברת הבעלות על התחום אינה מקנה זכויות הטבעה ואינה מעבירה את יתרות הלקוחות.
 
@@ -65,9 +66,9 @@ let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
 `balance_scope_policy` פיקוח איך משווקים מופעלים:
 
 - `Global`: קופסת סולן אחת לכל חשבון והגדרה של נכס
-- `DataspaceRestricted`: היתרות מחולקות לפי קונקסט של חלל נתונים
+- `DataspaceRestricted`: היתרות מופרדות לפי ההקשר של מרחב הנתונים
 
-סכומים מוגבלים למרחב נתונים הם שימושיים כאשר את אותה ההגדרה של נכסים משמשת במספר מערכות נתונים Nexus, אך סכומים חייבים להישאר מבודדים.
+יתרות המוגבלות למרחב נתונים מועילות כאשר אותה הגדרת נכס משמשת בכמה מרחבי נתונים של SORA Nexus, אך יש לשמור על הפרדה בין היתרות.
 
 ## נסה את זה על Taira {#try-it-on-taira}
 
@@ -98,19 +99,18 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
     | {id, name, metadata}'
 ```
 
-כל שלוש הדוגמאות הן פעולות קריאה. כדי להנפיק, לשרוף או להעביר נכסים ב-Taira, השתמשו בחשבון שמומן מה-faucet ובתהליך הארנק המאובטח שב-[התחברות למרחבי הנתונים של SORA Nexus](/he/get-started/sora-nexus-dataspaces.md).
+כל שלוש הדוגמאות הן פעולות קריאה. כדי להנפיק, לשרוף או להעביר נכסים ב־Taira, השתמשו בחשבון שמומן משירות חלוקת כספי הניסוי ובתהליך הכולל בדיקות הגנה המתואר ב־[פיתוח על SORA Nexus באמצעות Taira ו־Minamoto](/he/get-started/sora-nexus-dataspaces.md).
 
-לדוגמה של נכס Taira ששילם תשלום, שמור את עוזר ה-faucet מ [Get Testnet XOR ב Taira](/he/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) כ- `taira_faucet_claim.py`, ואז תדרוש קודם את נכס ה-faucet ותשתמש בו כמכשיר הגז העסקי:
+בדוגמת נכסים של Taira שמשלמת עמלה, תחילה מַמנו את החותם באמצעות התהליך המוכן של שירות חלוקת כספי הניסוי שב־[קבלת XOR לניסוי ב־Taira](/he/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira). לאחר מכן הוסיפו `--fee-payer authority` לפקודות `ledger asset mint`, ‏`ledger asset burn` ו־`ledger asset transfer`; ה־CLI מציג את העמלה המדויקת, בנכס העמלות של Taira, לפני החתימה:
 
 ```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
+iroha --config ./taira.client.toml --fee-payer authority \
+  ledger asset transfer \
+  --definition "<ASSET_DEFINITION_BASE58>" \
+  --account "<TAIRA_I105_ACCOUNT_ID>" \
+  --to "<RECIPIENT_I105_ACCOUNT_ID>" \
+  --quantity 1
 ```
-
-לאחר מכן רשום `--metadata ./taira.tx-metadata.json` ב`ledger asset mint`, `ledger asset burn` ו `ledger asset transfer` פקודות.
 
 ## הוראות {#instructions}
 

@@ -1,9 +1,9 @@
 ---
 translation_locale: he
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # פועלים Iroha על מתכת עירומה {#running-iroha-on-bare-metal}
@@ -27,10 +27,10 @@ translation_engine: nllb-200-ct2
 ליצור רשת מקומית של ארבעה צמתים Iroha 3:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-קובץ ההוצא מכיל את הקבצים המופעלים `genesis.json`, `genesis.signed.nrt`, קבצים צמתים `config.toml`, `client.toml`, תסריטים עוזרים, ו- `README.md` עם פקודות מדויקות עבור חבורת זו.
+ספריית הפלט מכילה את הקבצים שנוצרו `genesis.json`, ‏`genesis.signed.nrt`, ‏`genesis.expected_hash`, קובץ `peerN.toml` אחד לכל מאמת, `client.toml`, את התסריטים `start.sh` ו־`stop.sh`, וכן `README.md` שנוצר ובו פקודות מדויקות עבור חבילה זו.
 
 ## 3. התחילו לצוותים {#_3-start-peers}
 
@@ -40,14 +40,14 @@ kagami localnet --peers 4 --out-dir ./localnet
 ./localnet/start.sh
 ```
 
-אם צריך לחבר כל צומת למנהל תהליכים כגון systemd, השתמשו עבור כל צומת בפקודת ההפעלה המתועדת ב-`./localnet/README.md`. שמרו בנפרד את `config.toml`, המפתח הפרטי, ספריית האחסון והיציאות של כל צומת.
+אם צריך לחבר כל צומת למנהל תהליכים כגון systemd, פעלו לפי הפקודה לכל צומת שב־`./localnet/start.sh`: הריצו את `iroha3d --config <bundle>/peerN.toml` מתוך `<bundle>/state/peerN`, והעבירו את `--sumeragi-assert-fresh-key` רק בהפעלה הראשונה של אותו צומת. שמרו בנפרד את `peerN.toml`, המפתח הפרטי, ספריית האחסון והיציאות של כל צומת.
 
 ## 4. לנהל את הרשת {#_4-operate-the-network}
 
 השתמשו בהגדרת הלקוח המוצא:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 

@@ -1,9 +1,9 @@
 ---
 translation_locale: es
 translation_source: /blockchain/permissions.md
-translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
 
 # Permisos {#permissions}
@@ -73,14 +73,20 @@ Después de que se registre el rol, Mouse puede otorgárselo a Alice:
 
 ```rust
 let grant_role = Grant::account_role(role_id, alice_id);
-let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
-    .with_instructions([grant_role])
-    .sign(mouse_private_key);
+// `network_id` is the target network's `NetworkId`; the fee intent is bound
+// into the signature (use the intent returned by a fee quote).
+let grant_role_tx = TransactionBuilder::new(
+    network_id,
+    mouse_id,
+    FeePaymentIntent::authority(Vec::new(), None),
+)
+.with_instructions([grant_role])
+.sign(&mouse_private_key);
 ```
 
 ## Validadores de permisos {#permission-validators}
 
-Los permisos existen para que solo las cuentas con el token de permiso requerido puedan realizar una acción protegida. El ejecutor predeterminado verifica los permisos durante la ejecución de instrucciones, consultas y expresiones.
+Los permisos existen para que solo las cuentas con el token de permiso requerido puedan realizar una acción protegida. El ejecutor predeterminado verifica los permisos durante la ejecución de transacciones e instrucciones y durante la validación de consultas.
 
 La superficie de validación predeterminada está agrupada por área del libro mayor de la blockchain:
 
@@ -89,7 +95,7 @@ La superficie de validación predeterminada está agrupada por área del libro m
 - activos, NFTs, y cuentas de depósito en garantía
 - desencadenantes
 - roles y permisos
-- ejecutor/tiempo de ejecución, pruebas, puentes y módulos SORA/Nexus
+- ejecutor/tiempo de ejecución, pruebas, puentes y módulos SORA Nexus
 
 La lista exacta de tokens está respaldada por la fuente en el [Referencia de Tokens de Permiso](/es/reference/permissions.md).
 
@@ -97,7 +103,7 @@ La lista exacta de tokens está respaldada por la fuente en el [Referencia de To
 
 Las comprobaciones de permisos son aplicadas por el ejecutor activo. El ejecutor predeterminado proporciona los validadores de permisos integrados y las definiciones de tokens, y una red puede cambiar la política al actualizar el ejecutor que utiliza.
 
-Los validadores devuelven un veredicto de validación. Un validador puede permitir una operación, denegarla con una razón, o saltarla si la operación está fuera del ámbito de ese validador. El juez seleccionado combina esos veredictos para decidir si la instrucción, consulta o expresión puede continuar.
+El ejecutor permite una operación o la rechaza con un motivo `ValidationFail`. Una instrucción rechazada provoca el rechazo de su transacción, y una consulta rechazada devuelve el error al llamante.
 
 El propietario de la definición puede autorizar al responsable de nóminas a emitir para un solo destinatario. Compruebe que se rechaza a un segundo destinatario y revise si los roles otorgan permisos más amplios. Si hasta el propietario necesita aprobación, la política del ejecutor debe cubrir todas las vías de emisión.
 

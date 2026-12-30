@@ -5,7 +5,6 @@ translation_source_hash: 489b174b9bdd21a4c4c2c896911686a6020e2833c8808304cfd37a5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # Tarmoq joylashtirish {#network-deployment}
 
 Iroha tarmog‘ini muvofiqlashtirilgan tizim sifatida qabul qiling. Validatorlar tarmoq boshlanishi va bloklarni yakuniylashtirishni davom ettirishdan oldin blokcheyn genesisini, topologiyasini, ishonchli tarmoq hamkasblarini va konsensusga oid konfiguratsiyani ma’qullashlari kerak.

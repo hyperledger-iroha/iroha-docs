@@ -1,9 +1,9 @@
 ---
 translation_locale: ru
 translation_source: /help/integration-issues.md
-translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Устранение проблем с интеграцией {#troubleshooting-integration-issues}
@@ -23,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 Для проверок CLI передайте тот же файл явно:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 Если сетевой узел работает в Docker или Kubernetes, используйте адрес хоста или службы, доступный из клиентского процесса. `127.0.0.1` внутри контейнера не является хост-машиной.
@@ -47,12 +47,12 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - публичный ключ аккаунта в конфигурации клиента не совпадает с приватным ключом, используемым для подписи
 - учетная запись не зарегистрирована в генезисе блокчейна или в результате предыдущей транзакции
 - учетной записи не хватает токена разрешения или роли, требуемой проверяющим среду выполнения программного обеспечения
-- у идентификатора домена отсутствует квалификация пространства данных, например `domain.dataspace`
+- в идентификаторе домена не указано пространство данных, как в форме `domain.dataspace`
 
 Используйте `--output-format text` при отладке команд CLI, чтобы ошибки было легче читать:
 
 ```bash
-iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## Запросы возвращают пустые результаты {#queries-return-empty-results}
@@ -67,7 +67,7 @@ iroha --config ./localnet/client.toml --output-format text ledger transaction pi
 Для проверки доменов начните с самого широкого запроса:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## Потоки событий или блоков останавливаются преждевременно {#event-or-block-streams-stop-early}

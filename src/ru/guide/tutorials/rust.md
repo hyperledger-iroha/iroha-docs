@@ -1,9 +1,9 @@
 ---
 translation_locale: ru
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: a2ba157727e77df8174c02e750b8a596953190912ba7cae53d3d4f0b3a1dc9d9
+translation_source_hash: 4995a45ab8562c7edc4ae28152c5cbc44be30c66cdc7a0c122f0fcd62af80512
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Rust {#rust}
@@ -25,8 +25,9 @@ translation_engine: bing-translator-llm
 Для текущего состояния проекта начните с ссылки CLI и самого рабочего пространства:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build --workspace
 export PATH="$PWD/target/debug:$PATH"
 ```
@@ -34,7 +35,7 @@ export PATH="$PWD/target/debug:$PATH"
 Запустите эталонный клиент с проверенной конфигурацией клиента по умолчанию:
 
 ```bash
-iroha --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
 ## Попробуйте Taira Только для чтения {#try-taira-read-only}
@@ -57,7 +58,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
   | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
 ```
 
-После того как вы создадите `taira.client.toml`, тот же бинарный файл может выполнять подписанные команды «канареек» против Taira. Держите их отдельно от обычных модульных тестов, так как они требуют аккаунта с финансированием в тестовой сети и наличия рабочей тестовой сети.
+После того как вы создадите `taira.client.toml`, тот же бинарный файл может подключить и пополнить аккаунт с помощью `iroha taira account` и отправлять обычные подписанные команды реестра в Taira. Держите их отдельно от обычных модульных тестов, так как они требуют аккаунта с финансированием в тестовой сети и наличия рабочей тестовой сети.
 
 ## Использование программного пакета клиента Rust {#using-the-rust-client-crate}
 
@@ -74,7 +75,7 @@ iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_
 - `crates/iroha/README.md`
 - `crates/iroha_cli/README.md`
 
-Для управления рабочими процессами эскроу с помощью распределённого реестра блокчейн см. [Эскроу для родных активов](/ru/blockchain/escrow.md#rust-sdk). Модель данных Rust в настоящее время имеет самое полное типизированное покрытие для эскроу на рынке, блокировок универсальных активов, анонимного эскроу, запросов и событий.
+Для управления рабочими процессами эскроу с помощью распределённого реестра блокчейн см. [Эскроу для родных активов](/ru/blockchain/escrow.md#rust-sdk). Модель данных Rust в настоящее время имеет самое полное типизированное покрытие для эскроу на рынке, блокировок универсальных активов, условного эскроу, запросов и событий.
 
 Вы можете повторно создать локальный снимок справочных данных CLI с помощью:
 

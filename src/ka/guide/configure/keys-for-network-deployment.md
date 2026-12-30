@@ -1,29 +1,29 @@
 ---
 translation_locale: ka
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # ქსელის განთავსების გასაღები {#keys-for-network-deployment}
 
 [`iroha` · `iroha3d` · `kagami`](/ka/reference/binaries.md)
 
-თითოეულ ქსელს სჭირდება განსხვავებული საკვანძო მასალა კლიენტებისთვის, ქსელის კვანძებისთვის, ბლოკჩეინის გენეზისზე ხელმოწერისთვის და NPoS ან Nexus პროფილისთვის BLS ვალიდატორების იდენტობისთვის.
+ყოველ ქსელს ცალკე გასაღების მასალა სჭირდება კლიენტებისთვის, გენეზისის ხელმოწერისთვის და BLS-normal ვალიდატორების იდენტობებისთვის ფლობის მტკიცებულებებით.
 
 ## სადაც გამოიყენება გასაღები {#where-keys-are-used}
 
 - მომხმარებლის ხელმოწერის გასაღები ინახება `client.toml` ქვეშ `[account]`.
 - ქსელის კვანძების იდენტობის საკვანძოები ინახება თითოეულ ქსელის კვანძებში `config.toml` როგორც `public_key` და `private_key`.
 - ქსელის პარების აღმოჩენა თითოეული ქსელის პარის საჯარო გასაღები იყენებს `trusted_peers`.
-- BLS ვალიდატორი NPoS-ის პროფილებისათვის საფლავის მტკიცებულებები შენახულია `trusted_peers_pop` -ში.
+- BLS ვალიდატორების ფლობის მტკიცებულებები თითოეული ვალიდატორისთვის ინახება `trusted_peers_pop`-ში, კონსენსუსის რეჟიმის მიუხედავად.
 - ბლოკჩეინის გენეზისი-ის ხელმოწერა იყენებს `[genesis].public_key` ქსელის კვანძების კონფიგურაციაში და შესაბამისი კერძო გასაღები ტექნიკური მანიფესტის ხელმოწერას.
 
 ადგილობრივი ან ტესტის განთავსებისათვის, Kagami უნდა შექმნას ყველა ეს ფაილი ერთად:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 არსებული ქსელის ან პროფილისთვის, გამოიყენეთ გაიდებული ნაკადი:

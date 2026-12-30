@@ -1,29 +1,29 @@
 ---
 translation_locale: ba
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+codex-semantic-review
+translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
 
 # Сетьте урынлаштырыу өсөн асҡыстар {#keys-for-network-deployment}
 
 [`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
-Һәр селтәр өсөн клиенттар, пирҙары, генез ҡултамғаһы һәм, NPoS йәки Nexus профилдәре өсөн, BLS раҫлаусы идентификаторҙар өсөн айырым төп материалдар кәрәк.
+Һәр селтәргә клиенттар, генезисҡа ҡул ҡуйыу һәм эйә булыу иҫбаттары менән BLS-normal валидатор идентификаторҙары өсөн айырым асҡыс материалдары кәрәк.
 
 ## Ҡайҙа асҡыстар ҡулланыла {#where-keys-are-used}
 
 - Клиенттың ҡултамғалау асҡыстары `client.toml` аҫтында `[account]` һаҡлана.
 - Пирҙар менән танышыу өсөн асҡыстар һәр пирҙа һаҡлана `config.toml` тип `public_key` һәм `private_key`.
 - Селтәр төйөндәрен табыу өсөн `trusted_peers` исемлегендәге һәр төйөндөң асыҡ асҡысы ҡулланыла.
-- BLS раҫлаусы НПОС профилдәре өсөн милек иҫәбе `trusted_peers_pop` ҡатында һаҡланған.
+- BLS валидаторҙарының эйә булыу иҫбаттары консенсус режимына ҡарамаҫтан һәр валидатор өсөн `trusted_peers_pop` эсендә һаҡлана.
 - Яратылыш ҡултамғаһы манифестҡа ҡул ҡуйғанда `[genesis].public_key` тигеҙ конфигурацияһында һәм тейешле шәхси асҡыс менән ҡулланыла.
 
 Урындағы йәки һынау урынлаштырыу өсөн, Kagami был файлдарҙың бөтәһен дә бергә барлыҡҡа килтерергә тейеш:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Булған селтәр йәки профиль өсөн, етәкселек итеүсе ағымды ҡулланығыҙ:

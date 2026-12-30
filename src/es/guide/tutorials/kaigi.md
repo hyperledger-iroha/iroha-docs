@@ -1,11 +1,10 @@
 ---
 translation_locale: es
 translation_source: /guide/tutorials/kaigi.md
-translation_source_hash: 7a9f03e45a17ecbc4a2d7182d4c9aff88d5f6f0b77e0ecfde86bed56d0ddebba
+translation_source_hash: e1ef2d6d48967230de48bba86470f45c3fee571c74b40f68124219563cf19d3d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # Incrustar Kaigi en una aplicación JavaScript {#embed-kaigi-in-a-javascript-app}
 
 Kaigi registra el ciclo de vida de una reunión en Iroha mientras el navegador transmite audio y video a través de WebRTC. El libro mayor de la cadena de bloques almacena la llamada, las mutaciones de la lista de participantes, los metadatos de señalización encriptados y el estado final; no es un relé de medios.
@@ -35,7 +34,8 @@ La demostración consume `@iroha/iroha-js` a través de la dependencia hermana `
 ```bash
 mkdir iroha-wallet-workspace
 cd iroha-wallet-workspace
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+git -C iroha checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 git clone https://github.com/soramitsu/iroha-demo-javascript.git
 
 cd iroha/javascript/iroha_js
@@ -48,7 +48,7 @@ npm install
 npm run dev
 ```
 
-El limpio SDK el paquete no contiene el espacio de trabajo Cargo requerido por `npm run build:native`, así que reconstruyelo en el Iroha copia de trabajo del código fuente después SDK cambios. Lo documentado SDK la fuente está fijada en [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js).
+El limpio SDK el paquete no contiene el espacio de trabajo Cargo requerido por `npm run build:native`, así que reconstruyelo en el Iroha copia de trabajo del código fuente después SDK cambios. Lo documentado SDK la fuente está fijada en [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc/javascript/iroha_js).
 
 ## Verifica el endpoint API {#check-the-endpoint}
 

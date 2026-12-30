@@ -1,9 +1,9 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/assets.md
-translation_source_hash: 3f0d3821a752f8819f1fc86db8ae0711ff393f0cd517b26c3eab1846bcd26437
+translation_source_hash: c8ace70cc5807e4aa1136323dd6d07c4e4183bede0016bc664005779167c589f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # 資產 {#assets}
@@ -22,7 +22,8 @@ translation_engine: nllb-200-ct2
 - `mintable`:可接受性政策
 - `logo`:可選的 `SoraFS` URI
 - `metadata`:任意的關鍵值後設資料
-- `balance_scope_policy`:資產負債是否是全球性或資料空間有限的
+- `balance_scope_policy`：餘額屬於全域，或受資料空間範圍限制
+- `owning_domain`：由網域擁有的定義所屬的網域；直接在資料空間中註冊的定義不含此欄位
 - `owned_by`:已註冊或擁有定義的帳戶
 - `total_quantity`:發行總量
 - `confidential_policy`:保護資產運營的政策
@@ -34,9 +35,9 @@ translation_engine: nllb-200-ct2
 一個 `Asset` 包含:
 
 - `id`:結合資產定義,持有者帳戶和可選餘額範圍的`AssetId`
-- `value`:一個 `Numeric`的餘額
+- `value`:一個 `Quantity`的餘額
 
-持有者帳戶是規範性的,無域名的.資產定義可以在一個資料空間合格的域名下進行預測,例如 `payments.universal`.
+持有者帳戶採用不含網域的標準身分。資產定義可呈現在附有資料空間限定名稱的網域下，例如 `payments.universal`。
 
 註冊資產定義的帳戶是該定義的初始擁有者。在創世區塊中，將資產定義轉讓給資金管理帳戶，將網域轉讓給保管人。創世後，發行權仍由資金管理帳戶持有。轉讓網域不會授予發行權，也不會移轉客戶餘額。
 
@@ -65,9 +66,9 @@ let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
 `balance_scope_policy` 控制了餘額的執行方式:
 
 - `Global`:每個帳戶和資產定義的1個餘額桶
-- `DataspaceRestricted`:按資料空間背景劃分了餘額
+- `DataspaceRestricted`：餘額依資料空間脈絡分區
 
-在多個 Nexus 資料空間中使用相同資產定義時,資料空間限制的餘額是有用的,但必須保持孤立的餘額.
+當多個 SORA Nexus 資料空間使用同一資產定義，但餘額必須彼此隔離時，可使用受資料空間限制的餘額。
 
 ## 在 Taira 試看. {#try-it-on-taira}
 
@@ -98,19 +99,18 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
     | {id, name, metadata}'
 ```
 
-所有三種例子都是可以讀的. Taira, 使用水龍頭資助的帳戶和保證流量 [連線到 SORA Nexus 資料空間](/zh-hant/get-started/sora-nexus-dataspaces.md).
+這三個範例都是讀取操作。若要在 Taira 上鑄造、銷毀或轉移資產，請使用已由測試網資金服務注資的帳戶，並遵循[使用 Taira 和 Minamoto 在 SORA Nexus 上開發](/zh-hant/get-started/sora-nexus-dataspaces.md)中設有檢查保護的流程。
 
-在付費資產 Taira 示例中,儲存從 [獲取 Taira](/zh-hant/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)上測試網 XOR 為 `taira_faucet_claim.py`,然後首先索賠水龍頭資產並將其作為交易gas資產:
+執行需要支付費用的 Taira 資產範例前，請先透過[在 Taira 取得測試網 XOR](/zh-hant/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)所列的資金申領流程，為簽署帳戶注資。接著在 `ledger asset mint`、`ledger asset burn` 和 `ledger asset transfer` 命令中傳入 `--fee-payer authority`；CLI 會在簽署前，以 Taira 的費用資產計算確切費用：
 
 ```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
+iroha --config ./taira.client.toml --fee-payer authority \
+  ledger asset transfer \
+  --definition "<ASSET_DEFINITION_BASE58>" \
+  --account "<TAIRA_I105_ACCOUNT_ID>" \
+  --to "<RECIPIENT_I105_ACCOUNT_ID>" \
+  --quantity 1
 ```
-
-然後在 `ledger asset mint`,`ledger asset burn`和 `ledger asset transfer`命令中輸入 `--metadata ./taira.tx-metadata.json`.
 
 ## 指示 {#instructions}
 

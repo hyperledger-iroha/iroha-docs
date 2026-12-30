@@ -1,16 +1,16 @@
 ---
 translation_locale: uz
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Bare Metal-da Iroha ni ishga tushirish {#running-iroha-on-bare-metal}
 
 [`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
 
-Ushbu ish jarayonini tarmoq hamkorlarini to'g'ridan-to'g'ri mezonlarda ishlatmoqchi bo'lganingizda ishlating, Docker Compose orqali emas. Joriy manba daraxti mos keladigan blokcheyn boshlang‘ich fayli, tarmoq hamkorlari konfiguratsiyasi, mijoz konfiguratsiyasi va ishga tushirish/to‘xtatish skriptlarini yozadigan Kagami generatorlarini taqdim etadi.
+Tugunlarni Docker Compose orqali emas, bevosita mezbon kompyuterlarda ishga tushirmoqchi bo‘lsangiz, ushbu ish jarayonidan foydalaning. Joriy manba daraxti bir-biriga mos boshlang‘ich holat, tugun sozlamalari, mijoz sozlamasi va ishga tushirish/to‘xtatish skriptlarini yozadigan Kagami generatorlarini taqdim etadi.
 
 ## 1. Binarlarni yaratish {#_1-build-the-binaries}
 
@@ -27,10 +27,10 @@ Bu quyidagilarni hosil qiladi:
 To‘rtta tugundan iborat Iroha 3 mahalliy tarmog‘ini yarating:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-Chiqish katalogida yaratilgan `genesis.json`, `genesis.signed.nrt`, tarmoq ho‘kizi `config.toml` fayllari, `client.toml`, yordamchi skriptlar va o‘sha paket uchun aniq buyruqlar bilan yaratilgan `README.md` mavjud.
+Chiqish katalogida yaratilgan `genesis.json`, `genesis.signed.nrt`, `genesis.expected_hash`, har bir validator uchun bitta `peerN.toml`, `client.toml`, `start.sh` va `stop.sh` skriptlari hamda o‘sha paket uchun aniq buyruqlar yozilgan, yaratilgan `README.md` mavjud.
 
 ## 3. Tarmoq tengdoshlari ishga tushiriladi {#_3-start-peers}
 
@@ -40,14 +40,14 @@ Yaratilgan disposable localnet uchun, yaratilgan skriptdan foydalaning:
 ./localnet/start.sh
 ```
 
-Agar siz har bir tarmoq ishtirokchisini systemd kabi jarayon boshqaruvchisiga ulashingiz kerak bo'lsa, har bir tarmoq ishtirokchisi uchun `./localnet/README.md` da yozilgan ishga tushirish buyrug'idan foydalaning. Har bir tarmoq ishtirokchisining `config.toml`, shaxsiy kaliti, saqlash katalogi va portlarini alohida saqlang.
+Agar har bir tugunni systemd kabi jarayon boshqaruvchisiga ulash kerak bo‘lsa, `./localnet/start.sh` dagi har bir tugun uchun buyruqqa amal qiling: `<bundle>/state/peerN` katalogidan `iroha3d --config <bundle>/peerN.toml` ni ishga tushiring va `--sumeragi-assert-fresh-key` ni faqat shu tugunning birinchi ishga tushirilishida bering. Har bir tugunning `peerN.toml` fayli, shaxsiy kaliti, saqlash katalogi va portlarini alohida saqlang.
 
 ## 4. Tarmoqni boshqarish {#_4-operate-the-network}
 
 Yaratilgan mijoz konfiguratsiyasidan foydalaning:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 

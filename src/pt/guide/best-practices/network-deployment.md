@@ -5,7 +5,6 @@ translation_source_hash: 489b174b9bdd21a4c4c2c896911686a6020e2833c8808304cfd37a5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # Implantação de Rede {#network-deployment}
 
 Trate uma rede Iroha como um sistema coordenado. Os validadores devem concordar com o gênesis da blockchain, topologia, pares de rede confiáveis e configuração relevante para o consenso antes que a rede possa iniciar e continuar finalizando blocos.

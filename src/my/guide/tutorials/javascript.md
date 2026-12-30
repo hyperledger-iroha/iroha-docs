@@ -1,21 +1,21 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: d12c715de68623a7dd671e4f2f91b93dbe9fdee42ed51e3a25fbad2a9b69ca8e
+translation_source_hash: ac1db72b157d620c339badd0b7e39f64995622b5e5c24ec86404fbaae838500e
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
-
 # JavaScript နှင့် TypeScript {#javascript-and-typescript}
 
-လက်ရှိ JavaScript SDK အဲဒါက `@iroha/iroha-js` အိတ်ထဲတွင် Iroha အရင်းအမြစ် သစ်ပင်ပါ။ Node.js- ပထမ SDK အတွက် Torii, Norito ဆောက်လုပ်သူတွေ၊ လက်မှတ်ရေးထိုးခြင်း၊ စာမျက်နှာပြုစုခြင်း၊ ချိတ်ဆက်မှု ကြိုတင်ကြည့်ရှုချက်များနှင့် Kagemusha command transport များ။
+လက်ရှိ JavaScript SDK သည် Iroha ရင်းမြစ်ကုဒ် ဖိုင်ဖွဲ့စည်းပုံရှိ `@iroha/iroha-js` package ဖြစ်သည်။ ၎င်းသည် Torii၊ Norito builder များ၊ လက်မှတ်ထိုးခြင်း၊ စာမျက်နှာခွဲခြင်းနှင့် Connect preview များအတွက် Node.js ကို ဦးစားပေးသော SDK ဖြစ်သည်။
 
 ## အရင်းအမြစ်မှ တည်ဆောက်ခြင်း {#build-from-source}
 
 အဆိုပါ package ကို အများပြည်သူ npm မှတ်ပုံတင်မှမရရှိပါ။ သင်ရည်ရွယ်သည့် node နှင့်အတူတူ pinned Iroha အရင်းအမြစ်ပြုပြင်မှုမှ တည်ဆောက်ပါ။
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+git -C iroha checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cd iroha/javascript/iroha_js
 npm install
 npm run build:native
@@ -32,6 +32,7 @@ import { generateKeyPair } from "@iroha/iroha-js/crypto";
 
 const torii = new ToriiClient("http://127.0.0.1:8080", {
   authToken: "dev-token",
+  allowInsecure: true, // local development only
 });
 
 const keys = generateKeyPair();
@@ -67,7 +68,7 @@ for (const asset of assets.items) {
 }
 ```
 
-`taira-readonly.mjs` အဖြစ် သိမ်းထားပြီးရင် Run လုပ်ပါ။
+`taira-readonly.mjs` အဖြစ် သိမ်းဆည်းပြီးနောက် ၎င်းကို လုပ်ဆောင်ပါ။
 
 ```bash
 node taira-readonly.mjs
@@ -87,7 +88,7 @@ import { generateKeyPair } from "@iroha/iroha-js/crypto";
 
 ## စံညွှန်ကြားချက်ဖြင့် ကြားခံထိန်းသိမ်းခြင်း {#native-escrow}
 
-JavaScript နှင့် TypeScript Applications များသည် native escrow ကိုအသုံးပြုနိုင်သည်။ Kotodama စာချုပ်များ - အီလက်ထရောနစ် `@iroha/iroha-js/kotodama-compiler`; Direct native escrow transaction builders တွေကို လက်ရှိမှာ JavaScript SDK. ကြည့်ပါ။ [ပိုင်ဆိုင်မှုများကို စံညွှန်ကြားချက်ဖြင့် ကြားခံထိန်းသိမ်းခြင်း](/my/blockchain/escrow.md#javascript-and-typescript-kotodama) အငှားလက်ခံနည်းပညာခေါ်ဆိုမှုဥပမာအတွက်။
+JavaScript နှင့် TypeScript အက်ပ်များသည် Kotodama စာချုပ်များမှတစ်ဆင့် native escrow ကို အသုံးပြုနိုင်သည်။ escrow ဆိုင်ရာ host ခေါ်ဆိုချက်များကို `@iroha/iroha-js/kotodama-compiler` ဖြင့် ကွန်ပိုင်လုပ်ပါ။ JavaScript SDK တွင် native escrow transaction များကို တိုက်ရိုက်တည်ဆောက်ရန် ကိရိယာများကို လက်ရှိ မပံ့ပိုးသေးပါ။ escrow ဆိုင်ရာ host ခေါ်ဆိုချက် နမူနာအတွက် [ပိုင်ဆိုင်မှုများကို စံညွှန်ကြားချက်ဖြင့် ကြားခံထိန်းသိမ်းခြင်း](/my/blockchain/escrow.md#javascript-and-typescript-kotodama) ကို ကြည့်ပါ။
 
 ## လက်ရှိအကာအကွယ် {#current-coverage}
 
@@ -99,7 +100,6 @@ SDK သည် အောက်ပါအချက်များအပေါ် �
 - Ed25519 လက်မှတ်ထိုးခြင်းနှင့် ကီးဖန်တီးခြင်း
 - စာမျက်နှာပြုပြင်ခြင်းနှင့် ပြန်လည်စမ်းသပ်မှု အကူအညီများ
 - Browser bootstrap အကူများကို ချိတ်ဆက်ပါ
-- Kagemusha အသင့်ရှိမှု၊ ထပ်မံဖြည့်စွက်ခြင်း၊ ပြန်လည်ပေးသွင်းခြင်းနှင့် လုပ်ငန်းဆောင်ရွက်မှုအခြေအနေဆိုင်ရာ သယ်ယူပို့ဆောင်ရေးကူညီသူများ
 
 ## အထက်ပိုင်းဆိုင်ရာ ရည်ညွှန်းချက်များ {#upstream-references}
 

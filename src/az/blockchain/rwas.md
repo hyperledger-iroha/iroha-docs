@@ -5,7 +5,6 @@ translation_source_hash: aa044ac8e3c64e75473d598bd6d66adae864344a76dd9f3d0563c1e
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # Həqiqi Dünyada Aktivlər {#real-world-assets}
 
 Həqiqi dünya aktivləri (RWAs) mülkiyyəti və ya nəzarəti zəncirdə izlənilən off-chain aktivləri modelləşdirir. Iroha-də, bir RWA yaradılmış identifikator, sahiblərin hesabı, miqdar, biznes metadatasi, mənşəyi və istəyə bağlı həyat dövrü nəzarətləri olan qeydiyyatdan keçmiş bir blokçeyn dəftər lotudur.

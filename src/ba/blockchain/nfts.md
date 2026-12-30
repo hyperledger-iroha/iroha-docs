@@ -1,9 +1,9 @@
 ---
 translation_locale: ba
 translation_source: /blockchain/nfts.md
-translation_source_hash: 86854326dfc7d0e0a1f7cef926ae5717b0dfa7ce6a7add0d3aeb3a9cb9370a0c
+translation_source_hash: 7b0977124f04d8fa594cf3359506c8fd87afa0ac3d91a0839ef62b151632e85b
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # NFTs {#nfts}
@@ -22,14 +22,14 @@ Iroha NFT - бер хужаһы булған уникаль иҫәп-хисап 
 - `content`: NFT миҡдары тураһында метамәғлүмәттәр.
 - `owned_by`: NFT иҫәбенә эйә булған иҫәп
 
-`content` яланы — `Metadata` асҡыс-ҡиммәт картаһы. Унда ҡыҫҡа тасуирламаларҙы, тотороҡло һылтанмаларҙы, хештарҙы, URIs йәки SoraFS юлдарын һаҡлағыҙ. Ҙур документтарҙы, медиафайлдарҙы һәм ҡушымтаның йыш үҙгәргән хәлен сылбырҙан тыш һаҡлағыҙ; NFT эсендә тикшереп булған һылтанма ғына ҡалһын.
+`content` яланы — `Metadata` асҡыс-ҡиммәт картаһы. Картаны бәләкәй тотоғоҙ: унда тасуирлау яландарын, тотороҡло һылтанмаларҙы, хештарҙы, URIs йәки SoraFS юлдарын һаҡлағыҙ. Ҙур документтарҙы, медиафайлдарҙы һәм ҡушымтаның йыш үҙгәргән хәлен сылбырҙан тыш һаҡлағыҙ; NFT эсендә тикшереп булған һылтанма ғына ҡалһын.
 
 ## Taira менән һынап ҡарағыҙ. {#try-it-on-taira}
 
 Йәмәғәт Taira тест селтәрендә әлеге ваҡытта NFT яҙмалары бармы-юҡмы икәнен тикшерегеҙ:
 
 ```bash
-curl -fsS 'https://taira.sora.org/v1/nfts?limit=5' \
+curl -fsS 'https://taira.sora.org/v1/nfts?limit=5&include_total=true' \
   | jq '{total, nft_ids: [.items[].id]}'
 ```
 
@@ -51,7 +51,7 @@ name$domain
 name$domain.dataspace
 ```
 
-Мәҫәлән, `badge$docs.universal` билдәләй `badge` NFT ҡаҙнаһында `docs.universal` Әгәр мәғлүмәттәр арауығы ситтә ҡалһа, ағымдағы анализлаусы `universal` мәғлүмәт киңлеге, шуға күрә `badge$docs` хәл итә `badge$docs.universal`.
+Мәҫәлән, `badge$docs.universal` — `docs.universal` доменындағы `badge` NFT-һының идентификаторы. Мәғлүмәт киңлеге күрһәтелмәһә, ағымдағы анализатор `universal` мәғлүмәт киңлеген ҡуллана, шуға күрә `badge$docs` ҡиммәте `badge$docs.universal` итеп асыҡлана.
 
 NFT IDs өсөн даими исемдәр ҡулланығыҙ. ID - инструкциялар, һорауҙар, рөхсәттәр, ваҡиға фильтрҙары һәм ҡушымта һылтанмалары менән ҡулланылған объект идентификацияһы.
 
@@ -70,17 +70,17 @@ NFT ғүмере циклы операциялары ҡулланыу Iroha Ма
 
 ```bash
 export IROHA_CONFIG=./localnet/client.toml
-export NFT_DOMAIN=wonderland.universal
-export NFT_ID='badge_intro$wonderland.universal'
+export NFT_DOMAIN='<OWNED_DOMAIN>.universal'
+export NFT_ID="badge_intro\$$NFT_DOMAIN"
 ```
 
-Булдырылған локаль селтәр инде ҡуйыла `wonderland.universal` һәм уның SNS аренда. башҡа доменды ҡулланыу өсөн, тәүҙә уны декларатив менән `app alias setup plan` һәм `app alias setup apply` эш процесы [Домендар](/ba/blockchain/domains.md#registration).
+Булдырылған урындағы селтәр үҙ клиенты өсөн ҡушымта доменын теркәмәй. `NFT_DOMAIN` ҡиммәтен ҡул ҡуйыусы иҫәпкә ҡараған йәки шул иҫәп `CanRegisterNft` рөхсәтенә эйә булған доменға ҡуйығыҙ. Домен булдырыу өсөн [Домендар](/ba/blockchain/domains.md#registration) бүлегендә тасуирланған декларатив `app alias setup plan` һәм `app alias setup apply` эш ағымын ҡулланығыҙ.
 
 NFT теркәлеү стандарт кертеүҙән башланғыс йөкмәтке JSON уҡый:
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  iroha --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
@@ -91,14 +91,14 @@ iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
 iroha --config "$IROHA_CONFIG" \
-  ledger nft list all --verbose
+  ledger nft list --all
 ```
 
 Метамәғлүмәт асҡысын өҫтәп, NFT ҡабаттан уҡығыҙ:
 
 ```bash
 printf '{"color":"blue","rarity":"tutorial"}\n' |
-  iroha --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
 iroha --config "$IROHA_CONFIG" \
@@ -108,27 +108,27 @@ iroha --config "$IROHA_CONFIG" \
 Метамәғлүмәттәр асҡысын алып ташлау:
 
 ```bash
-iroha --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
-NFT вариантын күсереү. `ledger nft get` ҡулланып, ағымдағы хужаны `owned_by`нан уҡырға һәм `ledger account list all` менән тәғәйенләнештәге иҫәпте ID табырға.
+Теләк буйынса NFT-ны күсерегеҙ. Ағымдағы хужаны `owned_by` яланынан уҡыу өсөн `ledger nft get`, ә алыусы иҫәп идентификаторын табыу өсөн `account list --all` ҡулланығыҙ.
 
 ```bash
 iroha --config "$IROHA_CONFIG" \
-  ledger account list all
+  account list --all
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-iroha --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
 NFT өлгөһөн күсереүҙән һуң алып ҡалдырығыҙ. Әгәр күсергән булһағыҙ, уны кире күсерегеҙ йәки әлеге хужаның иҫәп яҙмаһы конфигурацияһы менән теркәүҙән баш тартыу командаһын тапшырығыҙ.
 
 ```bash
-iroha --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 
@@ -154,7 +154,7 @@ NFT-ҡа хас билдәләр булған рөхсәт өҫкө йөҙө:
 Үҙенсәлек һәм милек әһәмиәтенә эйә булған яҙмалар өсөн NFT ҡулланығыҙ:
 
 - сертификаттар, билдәләр, лицензиялар һәм танытмалар
-- ағзалыҡ йәки инеү яҙмалары
+- ағзалыҡ йәки инеү хоҡуғы яҙмалары
 - Идентификация менән бәйләнгән йәки иҫәпкә алынған ғаризалар тураһында яҙмалар
 - Сылтанмалар, документтар йәки манифестар
 

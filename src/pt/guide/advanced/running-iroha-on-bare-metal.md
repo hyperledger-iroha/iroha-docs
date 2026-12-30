@@ -1,9 +1,9 @@
 ---
 translation_locale: pt
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Executando Iroha em Hardware Nativo {#running-iroha-on-bare-metal}
@@ -27,10 +27,10 @@ Isso produz:
 Gerar uma localnet de quatro pares Iroha 3:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-O diretório de saída contém os arquivos gerados `genesis.json`, `genesis.signed.nrt`, `config.toml` de pares de rede, `client.toml`, scripts auxiliares e um `README.md` gerado com comandos exatos para esse pacote.
+O diretório de saída contém os arquivos gerados `genesis.json`, `genesis.signed.nrt` e `genesis.expected_hash`, um `peerN.toml` por validador, `client.toml`, os scripts `start.sh` e `stop.sh` e um `README.md` gerado com comandos exatos para esse pacote.
 
 ## 3. Iniciar pares de rede {#_3-start-peers}
 
@@ -40,14 +40,14 @@ Para uma localnet descartável gerada, use o script gerado:
 ./localnet/start.sh
 ```
 
-Se você precisar conectar cada par de rede a um gerenciador de processos como systemd, use o comando de inicialização registrado em `./localnet/README.md` para cada par de rede. Mantenha o `config.toml`, a chave privada, o diretório de armazenamento e as portas de cada par de rede separados.
+Se você precisar conectar cada par de rede a um gerenciador de processos como systemd, siga o comando por par em `./localnet/start.sh`: execute `iroha3d --config <bundle>/peerN.toml` a partir de `<bundle>/state/peerN` e passe `--sumeragi-assert-fresh-key` somente na primeira inicialização desse par. Mantenha o `peerN.toml`, a chave privada, o diretório de armazenamento e as portas de cada par de rede separados.
 
 ## 4. Operar a Rede {#_4-operate-the-network}
 
 Use a configuração de cliente gerada:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 

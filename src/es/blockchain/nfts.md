@@ -1,9 +1,9 @@
 ---
 translation_locale: es
 translation_source: /blockchain/nfts.md
-translation_source_hash: 86854326dfc7d0e0a1f7cef926ae5717b0dfa7ce6a7add0d3aeb3a9cb9370a0c
+translation_source_hash: 7b0977124f04d8fa594cf3359506c8fd87afa0ac3d91a0839ef62b151632e85b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # NFTs {#nfts}
@@ -29,7 +29,7 @@ El campo `content` es un mapa `Metadata`. Manténgalo compacto: almacene allí c
 Verifique si la testnet pública Taira actualmente tiene NFT registros:
 
 ```bash
-curl -fsS 'https://taira.sora.org/v1/nfts?limit=5' \
+curl -fsS 'https://taira.sora.org/v1/nfts?limit=5&include_total=true' \
   | jq '{total, nft_ids: [.items[].id]}'
 ```
 
@@ -51,7 +51,7 @@ name$domain
 name$domain.dataspace
 ```
 
-Por ejemplo, `badge$docs.universal` identifica el `badge` NFT en el dominio `docs.universal`. Si se omite el espacio de datos, el analizador actual utiliza el espacio de datos `universal`, por lo que `badge$docs` se resuelve como `badge$docs.universal`.
+Por ejemplo, `badge$docs.universal` identifica el NFT `badge` en el dominio `docs.universal`. Si se omite el espacio de datos, el analizador actual utiliza el espacio de datos `universal`, por lo que `badge$docs` se resuelve como `badge$docs.universal`.
 
 Use nombres estables para los IDs NFT. El ID es la identidad del objeto utilizada por instrucciones, consultas, permisos, filtros de eventos y referencias de aplicaciones.
 
@@ -70,17 +70,17 @@ Estos ejemplos asumen que has lanzado una red local y tienes la configuración d
 
 ```bash
 export IROHA_CONFIG=./localnet/client.toml
-export NFT_DOMAIN=wonderland.universal
-export NFT_ID='badge_intro$wonderland.universal'
+export NFT_DOMAIN='<OWNED_DOMAIN>.universal'
+export NFT_ID="badge_intro\$$NFT_DOMAIN"
 ```
 
-La red local generada ya configura `wonderland.universal` y su arrendamiento SNS. Para usar un dominio diferente, créelo primero con el flujo de trabajo declarativo `app alias setup plan` y `app alias setup apply` descrito en [Dominios](/es/blockchain/domains.md#registration).
+Una red local generada no registra ningún dominio de aplicación para su cliente. Establezca `NFT_DOMAIN` en un dominio que pertenezca a la cuenta firmante o para el que esta tenga `CanRegisterNft`. Para crear uno, utilice el flujo declarativo de `app alias setup plan` y `app alias setup apply` descrito en [Dominios](/es/blockchain/domains.md#registration).
 
 Registre un NFT. El registro lee el contenido inicial JSON desde la entrada estándar:
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  iroha --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
@@ -91,14 +91,14 @@ iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
 iroha --config "$IROHA_CONFIG" \
-  ledger nft list all --verbose
+  ledger nft list --all
 ```
 
 Agrega una clave de metadatos y lee nuevamente el NFT:
 
 ```bash
 printf '{"color":"blue","rarity":"tutorial"}\n' |
-  iroha --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
 iroha --config "$IROHA_CONFIG" \
@@ -108,27 +108,27 @@ iroha --config "$IROHA_CONFIG" \
 Eliminar la clave de metadatos:
 
 ```bash
-iroha --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
-Opcionalmente transfiera el NFT. Use `ledger nft get` para leer el propietario actual de `owned_by`, y use `ledger account list all` para encontrar un ID de cuenta de destino.
+Si lo desea, transfiera el NFT. Utilice `ledger nft get` para consultar el propietario actual en `owned_by` y `account list --all` para buscar el identificador de una cuenta de destino.
 
 ```bash
 iroha --config "$IROHA_CONFIG" \
-  ledger account list all
+  account list --all
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-iroha --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
 Elimine el ejemplo NFT después de la guía paso a paso. Si lo transfirió, ya sea transfiéralo de nuevo o envíe el comando de baja con la configuración de la cuenta del propietario actual.
 
 ```bash
-iroha --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 

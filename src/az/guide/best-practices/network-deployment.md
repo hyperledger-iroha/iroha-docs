@@ -5,7 +5,6 @@ translation_source_hash: 489b174b9bdd21a4c4c2c896911686a6020e2833c8808304cfd37a5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # Şəbəkə İstismarı {#network-deployment}
 
 Iroha şəbəkəsini əlaqələndirilmiş sistem kimi qəbul edin. Şəbəkə başlaya bilmədən və blokları yekunlaşdırmağa davam edə bilmədən əvvəl təsdiqləyicilər blockchain başlanğıcını, topologiyanı, etibarlı şəbəkə iştirakçılarını və konsensusa aid konfiqurasiyanı razılaşdırmalıdırlar.

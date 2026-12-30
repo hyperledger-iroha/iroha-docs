@@ -1,9 +1,9 @@
 ---
 translation_locale: ar
 translation_source: /reference/genesis.md
-translation_source_hash: 487e4a71f1000483fef1419470a6b6b417a195db8b78866cbc8d3409309e5068
+translation_source_hash: e9ef7f70425b3fa7bf62b1d4a15d9f9583177d7b1aa6cca967bddc7e0431c4e0
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # مرجع بدء سلسلة الكتل {#genesis-reference}
@@ -19,11 +19,15 @@ translation_engine: bing-translator-llm
 يمكن لوثيقة البداية التقنية للبلوكشين أن تحدد:
 
 - `chain` لمعرف السلسلة
+- `chain_discriminant` لبادئة شبكة I105 المستخدمة في ترميز القيم الحرفية للحسابات داخل البيان
 - `executor` لمسار بايت كود ترقية منفذ اختياري
 - `ivm_dir` للمكتبات IVM المستخدمة بواسطة المشغلات والترقيات
 - `consensus_mode` للوضع الأولي المعلن عنه بواسطة البيان الفني
+- `wire_protocol_version` لإصدار بروتوكول نقل الإجماع في الإصدار الأول
+- `consensus_fingerprint` للبصمة الاختيارية محددة النوع لمعلمات الإجماع، والتي تنص عليها بيانات JSON صراحةً
 - `transactions` لتحديثات المعلمات المطلوبة، التعليمات، المشغلات، والطوبولوجيا
-- `crypto` لعرض بيانات التشفير الأولية في نقطة زمنية محددة
+- `sumeragi_context` لمعاملات سياق ارتفاع Sumeragi الموقّعة
+- `crypto_admission_policy` لخوارزميات التوقيع والتحكم المحددة التي تقبلها السلسلة والمذكورة في `allowed_algorithms`
 
 داخل `transactions`، تربط مدخلات الطوبولوجيا معرفات أقران الشبكة و PoPs معًا:
 
@@ -36,16 +40,19 @@ translation_engine: bing-translator-llm
 
 ## إنشاء بيان تقني {#generate-a-manifest}
 
-استخدم Kagami لإنشاء قالب:
+استخدم Kagami لتوليد قالب. كرر `--allowed-signing` لكل خوارزمية مقبولة بالترتيب المعياري التصاعدي؛ ولا يضيف Kagami الخوارزميات التي لم تذكرها:
 
 ```bash
 kagami genesis generate \
+  --chain-id <CHAIN_ID> \
   --consensus-mode npos \
   --ivm-dir defaults \
-  --genesis-public-key <PUBLIC_KEY> > genesis.json
+  --genesis-public-key <PUBLIC_KEY> \
+  --allowed-signing ed25519 \
+  --allowed-signing bls_normal > genesis.json
 ```
 
-بالنسبة لمساحة البيانات العامة SORA Nexus، `npos` هو وضع الإجماع المتوقع. قد تستخدم منشآت Iroha 3 الأخرى وضع الإذن أو NPoS اعتمادًا على الملف الشخصي المستهدف.
+لمساحة بيانات SORA Nexus العامة، يكون `npos` نمط الإجماع المتوقع. قد تستخدم عمليات نشر Iroha 3 الأخرى النمط المقيّد بالصلاحيات أو NPoS وفقًا لملف الإعداد المستهدف.
 
 ## وقع البيان الفني {#sign-the-manifest}
 
@@ -54,19 +61,21 @@ kagami genesis generate \
 ```bash
 kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
-  --out-file genesis.signed.nrt
+  --out-file genesis.signed.nrt \
+  --expected-hash-out genesis.expected_hash
 ```
 
-`kagami genesis sign` يقرأ مفتاح البداية العام للبلوكشين من البيان الفني ويستخدم المفتاح الخاص من ملف عادي ذو ارتباط واحد مملوك للمالك لإنتاج الكتلة الموقعة القابلة للنشر. يجب أن يحتوي الملف على مفتاح خاص واحد بصيغة multihash الكانونية متبوعًا بسطر جديد؛ Kagami يرفض الروابط الرمزية والأنماط غير `0600`. لا يتم قبول المفاتيح الخاصة الخام في سطر الأوامر. النتيجة هي الملف الذي يجب أن يشير إليه أقران الشبكة من خلال إعداداتهم.
+يشتق `kagami genesis sign` زوج مفاتيح التكوين الأولي من المفتاح الخاص الموجود في ملف عادي ذي ارتباط واحد يحتفظ به المالك، لإنتاج الكتلة الموقعة القابلة للنشر. مرّر `--expected-public-key` لاشتراط مطابقته للمفتاح العام المنشور للتكوين الأولي. يجب أن يحتوي الملف على مفتاح خاص واحد بصيغة multihash القياسية متبوعًا بسطر جديد؛ ويرفض Kagami الروابط الرمزية والأنماط غير `0600`. لا يتم قبول المفاتيح الخاصة الخام في سطر الأوامر. النتيجة هي الملف الذي يجب أن يشير إليه أقران الشبكة من خلال إعداداتهم.
 
 ## تكوين `iroha3d` {#configure-iroha3d}
 
-وجّه الخدمة الخفية إلى كتلة الجينيسيس الموقعة في البلوكشين:
+وجّه خدمة الخلفية إلى كتلة التكوين الأولي الموقّعة وإلى الملف الذي يثبّت تجزئتها المتوقعة. يكتب `kagami genesis sign --expected-hash-out` هذا الملف، وتطلبه العقدة عند البدء من جديد وعند إعادة التشغيل:
 
 ```toml
 [genesis]
 file = "genesis.signed.nrt"
 public_key = "<PUBLIC_KEY>"
+expected_hash_file = "genesis.expected_hash"
 ```
 
 ## أدوات ذات صلة {#related-tools}
@@ -74,7 +83,7 @@ public_key = "<PUBLIC_KEY>"
 - `kagami genesis validate`
 - `kagami genesis normalize`
 - `kagami genesis embed-pop`
-- `kagami localnet`
+- `kagami localnet generate`
 - `cargo xtask kagami-profiles`
 
-للتنفيذ الخاص بالمولّد وتفاصيل الأوامر، انظر [Kagami README](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/crates/iroha_kagami/README.md).
+للتنفيذ الخاص بالمولّد وتفاصيل الأوامر، انظر [Kagami README](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_kagami/README.md).

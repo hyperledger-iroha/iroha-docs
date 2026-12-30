@@ -5,7 +5,6 @@ translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # Métadonnées {#metadata}
 
 Les métadonnées sont une carte clé-valeur vérifiée attachée aux objets du grand livre blockchain. Les clés sont des valeurs `Name` et les valeurs sont des charges utiles JSON (`Json`).

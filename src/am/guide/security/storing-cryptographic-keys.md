@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
+translation_source_hash: e750e7ec2bd7837564280e667c738e07ee71efcb968e12c23fb373fefb0b0695
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # ምስጠራ ቁልፎችን ማከማቸት {#storing-cryptographic-keys}
@@ -30,7 +30,7 @@ translation_engine: bing-translator-llm
 kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-የወላጅ ማውጫው መኖር አለበት። ዒላማው አዲስ ወይም ቀድሞውኑ አሁን ባለው ተጠቃሚ፣ ሁነታ `0700`፣ ከምሳሌያዊ ማገናኛዎች የጸዳ እና ባዶ መሆን አለበት። Kagami ይጽፋል `public.key` እና `private.key` በሞድ `0600`; `--pop` እንዲሁም `pop.hex` ይጽፋል። ትዕዛዙ Kagami የባለቤት-ብቻ የፋይል ስርዓት ህጎችን ማስፈጸም በማይችልባቸው መድረኮች ላይ አይሳካም።
+ወላጅ ማውጫው መኖር አለበት። ዒላማው ባዶ ማውጫ ሆኖም እንኳ መኖር የለበትም። Kagami በ`0700` ሁነታ ይፈጥረዋል፣ ለባለቤቱ ብቻ መዳረሻ የሚሰጡ የፋይል ስርዓት ፍተሻዎችን ያስገድዳል፣ ተምሳሌታዊ አገናኞችን ይከለክላል፣ `public.key` እና `private.key`ንም በ`0600` ሁነታ ይጽፋል፤ `--pop` ደግሞ `pop.hex`ን ይጽፋል። Kagami ለባለቤቱ ብቻ የመዳረሻ ደንቦችን ማስፈጸም በማይችልባቸው መድረኮች ትዕዛዙ ይከሽፋል።
 
 የግል-ቁልፍ ፋይል ያልተመሰጠረ ወደ ውጭ መላክ ነው። ከምንጩ ቁጥጥር፣ ከተጋሩ ማህደሮች፣ ምዝግብ ማስታወሻዎች፣ ቲኬቶች፣ ከተወያዩ እና አርቲፋክቶችን ይገንቡ። የምርት ቁልፍን ወደ ተፈቀደው የጥበቃ ወሰን ያስገቡ፣ ከዚያ ወደ ውጭ መላክ እንደ ማሰማራቱ አሰራር ያስወግዱት። በምርት ውስጥ የልማት ቁልፍን እንደገና አይጠቀሙ.
 

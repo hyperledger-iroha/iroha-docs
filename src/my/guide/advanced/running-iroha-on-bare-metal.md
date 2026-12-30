@@ -1,9 +1,9 @@
 ---
 translation_locale: my
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # Iroha Bare Metal ပေါ်တွင် ပြေးဆွဲနေသည် {#running-iroha-on-bare-metal}
@@ -20,17 +20,17 @@ Docker Compose မှတစ်ဆင့် မဟုတ်ဘဲ host မျာ�
 
 - peer ၏ နောက်ခံဝန်ဆောင်မှုအတွက် `target/release/iroha3d`
 - `target/release/iroha` အတွက် CLI
-- `target/release/kagami` key, blockchain genesis နဲ့ localnet မျိုးဆက်အတွက်
+- ကီး၊ genesis နှင့် localnet ထုတ်လုပ်ခြင်းအတွက် `target/release/kagami`
 
 ## (၂) ဒေသတွင်းကွန်ရက်တစ်ခု ဖန်တီးခြင်း {#_2-generate-a-local-network}
 
 peer လေးခုပါသော Iroha 3 စက်တွင်းကွန်ရက်ကို ထုတ်လုပ်ပါ။
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-ရလဒ်ဖိုင်တွဲတွင် ထုတ်လုပ်ထားသော `genesis.json`၊ `genesis.signed.nrt`၊ peer များ၏ `config.toml` ဖိုင်များ၊ `client.toml`၊ အကူ script များနှင့် ထိုအစုအတွက် တိကျသော command များပါသည့် ထုတ်လုပ်ထားသော `README.md` ပါဝင်သည်။
+ရလဒ်ဖိုင်တွဲတွင် ထုတ်လုပ်ထားသော `genesis.json`၊ `genesis.signed.nrt`၊ `genesis.expected_hash`၊ validator တစ်ခုစီအတွက် `peerN.toml` တစ်ခု၊ `client.toml`၊ `start.sh` နှင့် `stop.sh` script များနှင့် ထိုအစုအတွက် တိကျသော command များပါသည့် ထုတ်လုပ်ထားသော `README.md` ပါဝင်သည်။
 
 ## (၃) ကွန်ရက်တူညီသူများကို စတင်ပါ။ {#_3-start-peers}
 
@@ -40,14 +40,14 @@ kagami localnet --peers 4 --out-dir ./localnet
 ./localnet/start.sh
 ```
 
-peer တစ်ခုချင်းကို systemd ကဲ့သို့ လုပ်ငန်းစဉ်စီမံခန့်ခွဲကိရိယာနှင့် ချိတ်ဆက်ရန် လိုအပ်ပါက peer တစ်ခုစီအတွက် `./localnet/README.md` တွင် မှတ်တမ်းတင်ထားသော စတင် command ကို သုံးပါ။ peer တစ်ခုစီ၏ `config.toml`၊ ကိုယ်ပိုင်ကီး၊ သိုလှောင်ဖိုင်တွဲနှင့် port များကို သီးခြားထားပါ။
+peer တစ်ခုချင်းကို systemd ကဲ့သို့ လုပ်ငန်းစဉ်စီမံခန့်ခွဲကိရိယာနှင့် ချိတ်ဆက်ရန် လိုအပ်ပါက `./localnet/start.sh` ရှိ peer တစ်ခုချင်းအလိုက် command ကို လိုက်နာပါ- `<bundle>/state/peerN` မှ `iroha3d --config <bundle>/peerN.toml` ကို လုပ်ဆောင်ပြီး `--sumeragi-assert-fresh-key` ကို ထို peer ၏ ပထမဆုံး စတင်ချိန်တွင်သာ ပေးပါ။ peer တစ်ခုစီ၏ `peerN.toml`၊ ကိုယ်ပိုင်ကီး၊ သိုလှောင်ဖိုင်တွဲနှင့် port များကို သီးခြားထားပါ။
 
 ## (၄) ကွန်ရက်ကို စီမံခန့်ခွဲခြင်း {#_4-operate-the-network}
 
 ထုတ်လုပ်ထားသော client ပြင်ဆင်သတ်မှတ်ချက်ကို သုံးပါ။
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
@@ -59,7 +59,7 @@ iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 
 ## (၅) ထုတ်ကုန် မှတ်စုများ {#_5-production-notes}
 
-- ထုတ်လုပ်မှုအတွက် ကိုယ်ပိုင် သော့သစ်တွေ ထုတ်ပြီး သိုလှောင်ရုံအပြင်မှာ သိမ်းပါ။
+- Production အသုံးပြုရန် ကိုယ်ပိုင်ကီးအသစ်များကို ထုတ်လုပ်ပြီး repository အပြင်တွင် သိမ်းပါ။
 - peer အားလုံးတွင် တူညီသော လက်မှတ်ထိုးထားသည့် genesis transaction၊ ချိတ်ဆက်ဖွဲ့စည်းပုံ၊ ယုံကြည်ရသော peer များနှင့် validator များ၏ PoPs ရှိစေပါ။
 - peer ကို အခြားစက်များမှ မဆက်သွယ်သင့်သည့်အခါမှသာ နားထောင်လိပ်စာများကို host စက်တွင်း အင်တာဖေ့စ်များနှင့် ချိတ်ပါ။
 - Torii exposure, basic auth, TLS နဲ့ rate limiting အတွက် reverse proxy (သို့) firewall ကိုသုံးပါ။

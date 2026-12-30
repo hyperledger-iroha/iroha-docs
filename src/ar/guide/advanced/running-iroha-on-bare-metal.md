@@ -1,9 +1,9 @@
 ---
 translation_locale: ar
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # تشغيل Iroha على العتاد الصافي {#running-iroha-on-bare-metal}
@@ -27,10 +27,10 @@ translation_engine: bing-translator-llm
 إنشاء شبكة محلية من أربعة أقران Iroha 3:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-يحتوي دليل الإخراج على الملفات المولدة `genesis.json`، `genesis.signed.nrt`، نظير الشبكة `config.toml`، `client.toml`، البرامج النصية المساعدة، و`README.md` المولدة مع الأوامر الدقيقة لذلك الحزمة.
+يحتوي دليل الإخراج على الملفات المولدة `genesis.json` و`genesis.signed.nrt` و`genesis.expected_hash`، وملف `peerN.toml` واحد لكل مدقق، و`client.toml`، والبرنامجين النصيين `start.sh` و`stop.sh`، وملف `README.md` مولَّد يتضمن الأوامر الدقيقة لتلك الحزمة.
 
 ## 3. بدء أقران الشبكة {#_3-start-peers}
 
@@ -40,14 +40,14 @@ kagami localnet --peers 4 --out-dir ./localnet
 ./localnet/start.sh
 ```
 
-إذا كنت بحاجة إلى توصيل كل نظير شبكة بمدير العمليات مثل systemd، استخدم أمر الإطلاق المسجل في `./localnet/README.md` لكل نظير شبكة. حافظ على فصل `config.toml` لكل نظير شبكة والمفتاح الخاص ودليل التخزين والمنافذ.
+إذا كنت بحاجة إلى توصيل كل نظير شبكة بمدير عمليات مثل systemd، فاتبع الأمر الخاص بكل نظير في `./localnet/start.sh`: شغّل `iroha3d --config <bundle>/peerN.toml` من `<bundle>/state/peerN`، ومرّر `--sumeragi-assert-fresh-key` فقط عند أول تشغيل لذلك النظير. حافظ على فصل `peerN.toml` لكل نظير شبكة والمفتاح الخاص ودليل التخزين والمنافذ.
 
 ## 4. تشغيل الشبكة {#_4-operate-the-network}
 
 استخدم إعدادات العميل المولدة:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 

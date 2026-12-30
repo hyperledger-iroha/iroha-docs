@@ -1,9 +1,9 @@
 ---
 translation_locale: hy
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # Iroha-ի գործարկում ֆիզիկական սերվերի վրա {#running-iroha-on-bare-metal}
@@ -27,10 +27,10 @@ translation_engine: nllb-200-ct2
 Ստեղծեք չորս հանգույցային Iroha 3 տեղական ցանց.
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-Արտադրանքի ցուցակը պարունակում է առաջադրված `genesis.json`, `genesis.signed.nrt`, հանգույցային `config.toml` ֆայլեր, `client.toml`, օգնական սցենարներ եւ առաջադրվող `README.md` ՝ այդ փաթեթի համար ճշգրիտ հրամաններով:
+Ելքային գրացուցակը պարունակում է ստեղծված `genesis.json`, `genesis.signed.nrt`, `genesis.expected_hash` ֆայլերը, յուրաքանչյուր վավերացնողի համար մեկ `peerN.toml`, `client.toml`, `start.sh` և `stop.sh` սկրիպտները և ստեղծված `README.md`՝ այդ հավաքածուի համար ճշգրիտ հրամաններով։
 
 ## 3. Սկսեք հանգույցներ ունենալ {#_3-start-peers}
 
@@ -40,14 +40,14 @@ kagami localnet --peers 4 --out-dir ./localnet
 ./localnet/start.sh
 ```
 
-Եթե պետք է յուրաքանչյուր հանգույց միացնեք գործընթացների կառավարչի, օրինակ՝ systemd-ի, օգտագործեք յուրաքանչյուր հանգույցի համար `./localnet/README.md`-ում գրանցված գործարկման հրամանը։ Յուրաքանչյուր հանգույցի `config.toml`-ը, մասնավոր բանալին, պահեստավորման գրացուցակը և նավահանգիստները պահեք առանձին։
+Եթե պետք է յուրաքանչյուր հանգույց միացնեք գործընթացների կառավարչի, օրինակ՝ systemd-ի, հետևեք `./localnet/start.sh`-ում տրված յուրաքանչյուր հանգույցի հրամանին. գործարկեք `iroha3d --config <bundle>/peerN.toml`-ը `<bundle>/state/peerN`-ից և `--sumeragi-assert-fresh-key`-ը փոխանցեք միայն այդ հանգույցի առաջին գործարկման ժամանակ։ Յուրաքանչյուր հանգույցի `peerN.toml`-ը, մասնավոր բանալին, պահեստավորման գրացուցակը և պորտերը պահեք առանձին։
 
 ## 4. Կառավարել ցանցը {#_4-operate-the-network}
 
 Օգտագործեք ստեղծված հաճախորդի կարգավորումը.
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 

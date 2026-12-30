@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: 90dfd9c9b379c2801aa40a76363137aaf69cfb94797a9fe7e8276b2cd3382383
+translation_source_hash: 9c4a537c5b81d8ae1056c978bf92e047ce7955b3d977cd479b79299d8c51811f
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # `iroha3d` CLI {#iroha3d-cli}
@@ -24,7 +24,7 @@ iroha3d_taira --sora \
   --check-config
 ```
 
-ነጠላ ፕሮቶኮል-ስታንዳርድ Taira መገለጫ በኦፕሬተር የተሰራውን ቅጽ ይጠቀሙ; ተመዝግቦ የገባው አብነት አሁንም የማሰማራት ቦታ ያዢዎችን ይዟል። በ Taira ላይ ሲሞክሩ አጠቃላይ Nexus ወይም የምርት SoraFS ቅንብሮችን አይተኩ።
+ኦፕሬተሩ እሴቶቹን የሞላበትን ቀኖናዊ የTaira መገለጫ ይጠቀሙ፤ በማከማቻው ያለው አብነት አሁንም የስምሪት ጊዜያዊ እሴቶችን ይዟል። በTaira ላይ ሲሞክሩ በአጠቃላይ የSORA Nexus ወይም በእውነተኛ ሥራ አካባቢ የSoraFS ቅንብሮች አይተኩት።
 
 ## `--config` {#arg-config}
 
@@ -43,14 +43,39 @@ iroha3d_taira --sora \
 
 የተፈታውን ውቅር እና የሚገኘውን የብሎክቼይን ጀነሲስ ቁሳቁስ ያረጋግጡ፣ ከዚያ ያለ አስገዳጅ የአውታረ መረብ ሶኬቶች ይውጡ።
 
-## የካጌሙሻ ብቃት ማኅተሞች {#kagemusha-qualification-seals}
+## `--json` {#arg-json}
 
-እነዚህ የፋይል-መንገድ አማራጮች `--check-config` ያስፈልጋቸዋል እና አንድ ፕሮቶኮል-መደበኛ ማህተም ከመጻፍዎ በፊት ሙሉ የ Kagemusha መመዘኛን ያከናውናሉ -
+- **አይነት፦** ባንዲራ
+- **የሚፈልገው፦** `--check-config`
 
-- `--write-kagemusha-catalog-qualification-seal <PATH>` ካታሎጉን ብቁ ያደርገዋል።
-- `--write-kagemusha-validator-qualification-seal <PATH>` ከተዋቀረው የተፈረመ የማስተዋወቂያ ቦታ ማስያዝ ላይ የአካባቢውን አረጋጋጭ ብቁ ያደርገዋል።
+ከ`Ready` ወይም `Pending` መስመር ይልቅ የዚህን ግንባታና ውቅር ተኳኋኝነት እሴቶች እንደ አንድ Norito JSON ነገር ያትሙ።
 
-ሁለቱ የማኅተም አማራጮች እርስ በርስ ይጋጫሉ.
+## `--check-storage` {#arg-check-storage}
+
+- **አይነት፦** ባንዲራ
+- **የሚጋጨው ከ፦** `--check-config`
+
+በዚህ ግንባታ ዲኮደሮች የቆመውን ኖድ የKura ማከማቻና አዲሱን ቅጽበታዊ ቅጂ በንባብ ብቻ ይመርምሩ፣ ውጤቱን እንደ አንድ Norito JSON ነገር ያትሙ፣ ሲከሽፍም ዜሮ ባልሆነ የመውጫ ኮድ ይውጡ። ምርመራው የKura ማከማቻ-ሥር መቆለፊያን ይይዛል፣ ስለዚህ እየሠራ ያለ ኖድ የያዘውን ማከማቻ አይቀበልም። ማከማቻውን ፈጽሞ አይለውጥም፣ በሥራ ጊዜ ብቻ ያሉ ሚስጥሮችንም አይከፍትም።
+
+## `--check-replay` {#arg-check-replay}
+
+- **አይነት፦** ባንዲራ
+- **የሚጋጨው ከ፦** `--check-config`፣ `--check-storage`
+
+በዚህ ግንባታ የቆመውን ኖድ የማከማቻ ቅጂ እንደገና ያስፈጽሙ፣ ውጤቱንም እንደ አንድ Norito JSON ነገር ያትሙ። ትዕዛዙ ብሎኮቹን ወደ ጊዜያዊ ማውጫ ይቀዳል፣ በዚያ አዲሱን ቅጽበታዊ ቅጂ ይመልሳል ወይም የተፈረመውን genesis እንደገና ያስፈጽማል፣ ከዚያ በኋላ ያለውን እያንዳንዱን ብሎክ እንደገና ያስፈጽማል። ብሎክ የተረጋገጠውን ውጤት ካልደገመ ወይም የሚያስፈልግ የብሎክ ይዘት ከጠፋ ዜሮ ባልሆነ ኮድ ይወጣል፤ በማከማቻው ላይ ፈጽሞ አይጽፍም፣ በሥራ ጊዜ ብቻ ያሉ ሚስጥሮችንም አይከፍትም።
+
+## `--require-genesis-inrou-deployment-authority` {#arg-require-genesis-inrou-deployment-authority}
+
+- **አይነት፦** የመለያ ID
+- **የሚፈልገው፦** `--check-config`
+
+ከመስመር ውጭ በሚደረግ ማረጋገጥ ወቅት ትክክለኛው የተፈረመ genesis ከተፈጸመ በኋላ ይህ የተመዘገበ መለያ የSoraCloud ስምሪት ሥልጣንን እንዲያቆይ ይጠይቁ።
+
+## `--sumeragi-assert-fresh-key` {#arg-sumeragi-assert-fresh-key}
+
+- **አይነት፦** ባንዲራ
+
+በዚህ ጅምር ብቻ የኖዱ የመግባባት ቁልፎች ለዚህ ሰንሰለት ፈጽሞ እንዳልፈረሙ ያረጋግጡ። Sumeragi ለእያንዳንዱ ቁልፍ የደህንነት መዝገብ ያቆያል፤ መዝገቡ እንዳልጠፋ ማስረጃ እስኪያገኝ ድረስ ያለመዝገብ ምንም አይፈርምም። ይህን ባንዲራ አዲስ ቁልፍ ለመጀመሪያ ጊዜ ሲነሳ አንድ ጊዜ ብቻ ይስጡ፤ ውሂብ ከጠፋ በኋላ ፈጽሞ አይስጡት።
 
 ## `--trace-config` {#arg-trace-config}
 
@@ -85,7 +110,7 @@ ANSI ቀለም ያለው ውፅዓት ይቆጣጠሩ።
 - ዓይነት ባንዲራ
 - አካባቢ `IROHA_SORA_PROFILE`
 
-በ SoraFS፣ በ SoraNet የእጅ መጨባበጥ እና ባለብዙ መስመር መግባባት ጥቅም ላይ የዋለውን የሶራ Nexus መገለጫ አንቃ። የ Taira አስጀማሪው ሁል ጊዜ በዚህ ባንዲራ ይጠራል።
+ለSoraFS፣ ለSoraNet የግንኙነት መመሥረት ሂደት እና ለብዙ መስመር መግባባት የሚያገለግለውን የSORA Nexus መገለጫ ያንቁ። የTaira አስጀማሪ ሁልጊዜ በዚህ ባንዲራ ይጠራል።
 
 ## FastPQ ይሽራል {#fastpq-overrides}
 
@@ -107,7 +132,7 @@ iroha3d --fastpq-execution-mode gpu \
 
 ## የተፈጠረ እገዛ {#generated-help}
 
-ከላይ ያለው የአማራጭ ማጠቃለያ አሁን ካለው `iroha3d` የክርክር ትርጓሜዎች አንጻር ተረጋግጧል። ተመዝግቦ የገባው የእገዛ ነጥብ-በጊዜ ውሂብ እይታ የመነሻ ሁኔታው በመጠባበቅ ላይ እያለ ሆን ተብሎ አልተሰራም። ለቼክ መውጫዎ ትክክለኛውን እገዛ ለመፈተሽ ያሂዱ -
+ከላይ ያለው የአማራጮች ማጠቃለያ በተወሰነው Iroha commit ያሉ የ`iroha3d` አርግመንት ትርጉሞችን ይከተላል። ለቼክአውትዎ ትክክለኛውን እርዳታ ለማየት ይህን ያስኪዱ:
 
 ```shell
 iroha3d --help

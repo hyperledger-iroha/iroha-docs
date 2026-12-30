@@ -30,8 +30,10 @@ launch, or a major client release.
   rejection, expiry, retries, and delayed status.
 - Prefer narrow permissions, dedicated technical accounts, and explicit
   operational runbooks over broad administrator access.
-- Prove behavior on a disposable local network first, then rehearse on
-  Taira or another shared testnet before any mainnet operation.
+- Use disposable local networks and shared testnets for optional
+  diagnostics. Full regression runs, rehearsals, and soak durations are not
+  deployment prerequisites; signed-source custody and the deployment
+  workflow's own checks still apply.
 
 ## Related References
 

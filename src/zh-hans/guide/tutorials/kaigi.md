@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/tutorials/kaigi.md
-translation_source_hash: 7a9f03e45a17ecbc4a2d7182d4c9aff88d5f6f0b77e0ecfde86bed56d0ddebba
+translation_source_hash: e1ef2d6d48967230de48bba86470f45c3fee571c74b40f68124219563cf19d3d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -34,7 +34,8 @@ Kaigi 协议还定义`zk-roster-v1`,但当前的演示程序不会生成或提�
 ```bash
 mkdir iroha-wallet-workspace
 cd iroha-wallet-workspace
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+git -C iroha checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 git clone https://github.com/soramitsu/iroha-demo-javascript.git
 
 cd iroha/javascript/iroha_js
@@ -47,7 +48,7 @@ npm install
 npm run dev
 ```
 
-清洁的 SDK 包中没有由 `npm run build:native` 所需的 Cargo 工作区,因此在 SDK 的变更后,重新构建它在 Iroha 来源检查中.已记录的 SDK 来源是贴在 [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js)上.
+清洁的 SDK 包中没有由 `npm run build:native` 所需的 Cargo 工作区,因此在 SDK 的变更后,重新构建它在 Iroha 来源检查中.已记录的 SDK 来源是贴在 [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc/javascript/iroha_js)上.
 
 ## 检查端点 {#check-the-endpoint}
 

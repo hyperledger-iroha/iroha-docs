@@ -1,9 +1,9 @@
 ---
 translation_locale: mn
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
+translation_source_hash: e750e7ec2bd7837564280e667c738e07ee71efcb968e12c23fb373fefb0b0695
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+codex-semantic-review
+translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
 
 # Криптограф түлхүүр хадгалах {#storing-cryptographic-keys}
@@ -30,7 +30,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review
 kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-Эцэг сан байх ёстой. Зорилтот сан нь шинэ эсвэл одоогийн хэрэглэгчийн эзэмшилд, `0700` горимтой, симбол холбоосгүй, хоосон байх ёстой. Kagami `public.key` болон `private.key` файлыг `0600` горимоор бичнэ; `--pop` нь `pop.hex` файлыг мөн бичнэ. Kagami зөвхөн эзэмшигчид зориулсан файлын системийн дүрмийг хэрэгжүүлж чадахгүй платформ дээр команд алдаа гарган зогсоно.
+Эцэг хавтас байх ёстой. Зорилтот хавтас хоосон байсан ч урьдчилан байх ёсгүй. Kagami үүнийг `0700` горимоор үүсгэж, зөвхөн эзэмшигч нэвтрэх файлын системийн шалгалтыг мөрдүүлэн, симбол холбоосыг няцааж, `public.key` болон `private.key`-г `0600` горимоор бичнэ; `--pop` мөн `pop.hex` бичнэ. Kagami зөвхөн эзэмшигч нэвтрэх дүрмийг мөрдүүлж чадахгүй платформ дээр команд алдаа гаргана.
 
 Хувийн түлхүүрийн файл нь шифрлээгүй экспорт. Үүнийг эх кодын хяналт, хуваалцсан хавтас, лог, хүсэлт, чат болон бүтээлийн артефактад бүү оруул. Үйлдвэрлэлийн түлхүүрийг зөвшөөрөгдсөн хамгаалалттай хадгалалтад импортлоод, экспорт файлыг нэвтрүүлэлтийн журмын дагуу устга. Хөгжүүлэлтийн түлхүүрийг үйлдвэрлэлд дахин бүү ашигла.
 

@@ -5,7 +5,6 @@ translation_source_hash: 489b174b9bdd21a4c4c2c896911686a6020e2833c8808304cfd37a5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # ネットワーク展開 {#network-deployment}
 
 Iroha ネットワークを調整されたシステムとして扱います。バリデーターは、ネットワークが開始されブロックを最終確定し続ける前に、ブロックチェーンのジェネシス、トポロジー、信頼できるネットワークピア、コンセンサス関連の設定について合意する必要があります。

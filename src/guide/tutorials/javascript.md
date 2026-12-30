@@ -2,7 +2,7 @@
 
 The current JavaScript SDK is the `@iroha/iroha-js` package in the Iroha
 source tree. It is the Node.js-first SDK for Torii, Norito builders, signing,
-pagination, Connect previews, and Kagemusha command transport.
+pagination, and Connect previews.
 
 ## Build From Source
 
@@ -10,7 +10,8 @@ The package is not currently available from the public npm registry. Build it
 from the same pinned Iroha source revision as the node you target:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+git -C iroha checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cd iroha/javascript/iroha_js
 npm install
 npm run build:native
@@ -31,6 +32,7 @@ import { generateKeyPair } from "@iroha/iroha-js/crypto";
 
 const torii = new ToriiClient("http://127.0.0.1:8080", {
   authToken: "dev-token",
+  allowInsecure: true, // local development only
 });
 
 const keys = generateKeyPair();
@@ -107,8 +109,6 @@ The SDK focuses on:
 - Ed25519 signing and key generation
 - pagination and retry helpers
 - Connect browser bootstrap helpers
-- Kagemusha readiness, top-up, redemption, and operation-status transport
-  helpers
 
 ## Upstream References
 

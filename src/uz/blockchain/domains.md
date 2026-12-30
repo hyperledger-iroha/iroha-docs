@@ -1,16 +1,16 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/domains.md
-translation_source_hash: 8605a98701c7741baca2853dcf8c60075fa66e8d97cbd3c9a3e49bfc055f169f
+translation_source_hash: 1ede52109fce7c1ad94cd0a17e37a42e6cc75b139173c30626c7039563380aed
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # Domenlar {#domains}
 
 [`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
 
-Domenlar — `World` da ro‘yxatdan o‘tgan nomlar makonlari. Joriy Iroha 3 ma’lumotlar modelida domen ota ma’lumotlar makoni bilan aniqlashtiriladi, shu sabab kanonik identifikator quyidagicha:
+Domenlar — `World`da ro‘yxatdan o‘tgan nomlangan nom makonlari. Joriy Iroha 3 ma’lumotlar modelida domen ota ma’lumotlar makoni bilan aniqlashtiriladi, shuning uchun kanonik identifikator quyidagicha:
 
 ```text
 domain.dataspace
@@ -35,7 +35,7 @@ sam@rewards.paynet  → AccountId A
 
 Ro‘yxatdan o‘tkazilgan `Domain` quyidagilarni o‘z ichiga oladi:
 
-- `id`: ma’lumotlar makoni bilan aniqlashtirilgan `DomainId`;
+- `id`: ma’lumotlar makoni bilan aniqlashtirilgan `DomainId`
 - `logo`: domen logotipi uchun ixtiyoriy `SoraFS` URI;
 - `metadata`: ixtiyoriy kalit-qiymat metama’lumotlari;
 - `owned_by`: domenga egalik qiladigan hisob, odatda uni ro‘yxatdan o‘tkazgan hisob.
@@ -54,13 +54,13 @@ iroha --config ./defaults/client.toml \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-iroha --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
-Niyat `payments.universal`, uning raqamli ma’lumotlar makoni, kanonik I105 egasi, ijara muddati va joriy siyosat/haq narxi himoyasini belgilaydi. Rejalashtiruvchi yo‘nalishi — `POST /v1/aliases/setup/plan`; u qaytargan reja zanjir, vakolat, holat va oxirgi muddatga bog‘langan. Domenni olib tashlash uchun hamon [`Unregister`](/uz/blockchain/instructions.md#un-register) ishlatiladi.
+Niyat `payments.universal`, uning raqamli ma’lumotlar makoni, kanonik I105 egasi, ijara olish muddati va joriy siyosat/to‘lov hisobining himoya shartini belgilaydi. Rejalashtiruvchi endpoint `POST /v1/aliases/setup/plan`; u qaytargan reja zanjir, vakolat, holat va muddatga bog‘langan. Domenni olib tashlash hali ham [`Unregister`](/uz/blockchain/instructions.md#un-register)dan foydalanadi.
 
 Domen yaratish yoki olib tashlash uchun faol bajarish muhiti tekshiruvchisi belgilagan tegishli domen boshqaruv ruxsati kerak. Vakolat shu domenni o‘zgartirish ruxsatiga ega bo‘lsa, domen metama’lumotini [`SetKeyValue` va `RemoveKeyValue`](/uz/blockchain/instructions.md#setkeyvalue-removekeyvalue) bilan yangilash mumkin.
 
@@ -73,7 +73,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
   | jq -r '.items[].id'
 ```
 
-Ochiq yo‘lak katalogini ma’lumotlar makoni taxalluslari bilan birga oling:
+Ochiq yo‘lak katalogini ma’lumotlar makonlari taxalluslari bilan moslang:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -82,24 +82,17 @@ curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
     | @tsv'
 ```
 
-Domen mavjudligini tekshirish uchun birinchi buyruqdan foydalaning. Ma’lumotlar makoni ochiq, cheklangan yoki asosiy yo‘lakdan ortda qolganini tekshirish uchun yo‘lak katalogidan foydalaning.
+Ilova domen borligini tekshirishi kerak bo‘lsa, birinchi buyruqdan foydalaning. Ma’lumotlar makoniga bog‘langan yo‘laklar, har bir yo‘lakning ochiq yoki cheklangan ko‘rinishi hamda asosiy yo‘lakka nisbatan sinxronizatsiya holatini ko‘rish uchun yo‘lak katalogidan foydalaning.
 
-Domenni sozlash haq talab qiladigan yozish amalidir. Uni Taira-da sinashdan oldin [Taira-da sinov tarmog‘i XOR aktivini olish](/uz/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) bo‘limidagi yordamchini `taira_faucet_claim.py` sifatida saqlang, imzolovchini ochiq sinov mablag‘i xizmati orqali moliyalashtiring va haq metama’lumotini biriktiring:
+Domenni sozlash komissiyali yozish amalidir. Uni Taira tarmog‘ida sinashdan oldin [Taira tarmog‘ida testnet XOR oling](/uz/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)dagi oldindan tayyorlashga asoslangan faucet jarayoni bilan imzolovchini moliyalashtiring, so‘ng aniq komissiya to‘lovchisi bilan rejani qo‘llang. CLI imzolashdan oldin aniq komissiyani hisoblatadi:
 
 ```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET=6TEAJqbb8oEPmLncoNiMRbLEK6tw
-
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
 iroha --config ./taira.client.toml \
   app alias setup plan \
   --intent-file ./taira-domain.intent.json \
   --plan-file ./taira-domain.plan.json
 
-iroha --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
+iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-domain.plan.json
 ```
 

@@ -1,9 +1,9 @@
 ---
 translation_locale: dz
 translation_source: /get-started/install-iroha.md
-translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
+translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
 translation_status: machine-validated
-translation_engine: human-reviewed
+translation_engine: human-reviewed+reviewed-delta
 ---
 # གཞི་བཙུགས་འབད་ Iroha 3 {#install-iroha-3}
 
@@ -17,15 +17,16 @@ translation_engine: human-reviewed
 
 དང་པོ་འདི་དག་བཙུགས།
 
-- [rustup](https://www.rust-lang.org/tools/install) འདི་འབདཝ་ལས་ མཐུད་སྦྲེལ་འབད་ཡོད་པའི་ `rust-toolchain.toml` ལག་ཆས་སྤོག་ (`1.93.1`) འདི་ རང་བཞིན་གྱིས་བཙུགས་འབདཝ་ཨིན།
+- [rustup](https://www.rust-lang.org/tools/install) འདི་འབདཝ་ལས་ མཐུད་སྦྲེལ་འབད་ཡོད་པའི་ `rust-toolchain.toml` ལག་ཆས་སྤོག་ (`1.99.1`) འདི་ རང་བཞིན་གྱིས་བཙུགས་འབདཝ་ཨིན།
 - `git`
 - གདམ་ཁ་རྐྱབ་པ་ཅིན་ Docker དང་ Docker Compose གི་དོན་ལུ་ ས་གནས་ཀྱི་ སྣ་མང་ཆ་མཉམ་པ མགྱོགས་འགོ
 
 ## 2. ལས་ཁང་གི་བར་སྟོང་ངོ་བཤུས་རྐྱབས་ {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
 ### གདམ་ཁ་ཅན་གྱི་ Nix གོང་འཕེལ་མཐའ་འཁོར། {#optional-nix-development-shell}
@@ -75,7 +76,8 @@ kagami --help
 
 ད་ལྟོའི་འབྱུང་ཁུངས་རྒྱབ་སྐྱོར་འབད་མི་ ལོ་ཀཱལ་ནེཊི་རྒྱུན་རིམ་འདི་ Kagami གིས་བཟོ་བཏོན་འབད་ཡོདཔ་ཨིན། འདི་གིས་ ཡོངས་འབྲེལ་གྱི་མཉམ་རོགས་རིམ་སྒྲིག་དང་ བཀག་ཆ་རིགས་མཚན་གྱི་ཅ་ཆས་ མཁོ་སྤྲོད་འབད་མི་རིམ་སྒྲིག་ གྲོགས་རམ་ཡིག་ཚུགས་ཚུ་ དེ་ལས་ བརྟག་ཞིབ་འབད་ཡོད་པའི་ཨང་རྟགས་དང་མཐུན་སྒྲིག་འབད་མི་ གདམ་ཁ་ཅན་གྱི་རྩོམ་སྒྲིག་ཡིག་སྣོད་ཚུ་བྲིསཝ་ཨིན།
 
-- `kagami localnet` ས་གནས་ཀྱི་ཉེ་གནས་མཉམ་རོགས་ཡིག་གཟུགས་ཚུ་གི་དོན་ལུ་
+- Kagami གིས་འགོ་བཙུགས་ཏེ་ལྟ་རྟོག་འབད་པའི་ འཛིན་སྐྱོང་ཅན་གྱི་ཉེ་གནས་དྲ་ལམ་དོན་ལུ་ `kagami localnet up`།
+- རང་བྱུང་ཉེ་གནས་མཐུད་གྲོགས་ཀྱི་བཀོད་ཡིག་ཚུའི་དོན་ལུ་ `kagami localnet generate`།
 - `kagami docker` གི་དོན་ལུ་ Docker Compose འདི་ ས་གནས་བརྟག་དཔྱད་དྲ་རྒྱ ཐོ་བཀོད་ནང་ལས་ ཐོན་ཡོདཔ་ཨིན།
 
 [འགོ་བཙུགསཔ་ད་ Iroha 3](/dz/get-started/launch-iroha.md).

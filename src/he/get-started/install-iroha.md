@@ -1,9 +1,9 @@
 ---
 translation_locale: he
 translation_source: /get-started/install-iroha.md
-translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
+translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # להתקין Iroha 3 {#install-iroha-3}
@@ -18,15 +18,16 @@ translation_engine: nllb-200-ct2
 
 תקין את זה קודם:
 
-- [rustup](https://www.rust-lang.org/tools/install), כך שרשרת הכלים `rust-toolchain.toml` המחוברת (`1.93.1`) מותקנת באופן אוטומטי
+- [rustup](https://www.rust-lang.org/tools/install), כך שרשרת הכלים `rust-toolchain.toml` המחוברת (`1.99.1`) מותקנת באופן אוטומטי
 - `git`
 - באופן אופציונלי, Docker ו Docker Compose עבור ההתחלה המהירה המקומית של מספר צמתים
 
 ## 2. מקלון את החלל העבודה {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
 ### סביבת פיתוח אופציונלית עם Nix {#optional-nix-development-shell}
@@ -76,7 +77,8 @@ kagami --help
 
 זרימת ה-localnet הנוכחית בתמיכה במקור נוצרת על ידי Kagami. היא כותבת קונפיג'ים של צמתים, ארטיפקטים של גנזיס, קונפיגור לקלינט, תסריטים של עוזר, וקובץ Compose אופציונלי שמתאים לקוד המוצא:
 
-- `kagami localnet` עבור כתבי צומתי מקומיים native
+- `kagami localnet up` לרשת מקומית מנוהלת ש־Kagami מפעיל ומפקח עליה
+- `kagami localnet generate` לסקריפטים מקומיים להפעלת עמיתים ישירות במערכת
 - `kagami docker` עבור Docker Compose שנוצר מפריט רשת מקומית.
 
 המשך עם [שיגור Iroha 3](/he/get-started/launch-iroha.md).

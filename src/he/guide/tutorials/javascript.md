@@ -1,21 +1,21 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/javascript.md
-translation_source_hash: d12c715de68623a7dd671e4f2f91b93dbe9fdee42ed51e3a25fbad2a9b69ca8e
+translation_source_hash: ac1db72b157d620c339badd0b7e39f64995622b5e5c24ec86404fbaae838500e
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
-
 # JavaScript ו TypeScript {#javascript-and-typescript}
 
-ערכת JavaScript SDK הנוכחית היא החבילה `@iroha/iroha-js` בעץ המקור של Iroha. זוהי ערכת SDK המיועדת בראש ובראשונה ל־Node.js, עם תמיכה ב־Torii, בוני Norito, חתימה, חלוקה לעמודים, תצפיות Connect והעברת פקודות Kagemusha.
+ערכת JavaScript SDK הנוכחית היא החבילה `@iroha/iroha-js` בעץ המקור של Iroha. זוהי ערכת SDK המיועדת בראש ובראשונה ל־Node.js, עם תמיכה ב־Torii, בבוני Norito, בחתימה, בחלוקה לעמודים ובתצוגות מקדימות של Connect.
 
 ## בנייה ממקור {#build-from-source}
 
 החבילה אינה זמינה כעת במאגר npm הציבורי. בנו אותה מאותה גרסת מקור מקובעת של Iroha שבה נבנה הצומת שאליו אתם פונים:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+git -C iroha checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cd iroha/javascript/iroha_js
 npm install
 npm run build:native
@@ -32,6 +32,7 @@ import { generateKeyPair } from "@iroha/iroha-js/crypto";
 
 const torii = new ToriiClient("http://127.0.0.1:8080", {
   authToken: "dev-token",
+  allowInsecure: true, // local development only
 });
 
 const keys = generateKeyPair();
@@ -99,7 +100,6 @@ SDK מתמקד ב:
 - Ed25519 חתימה ודור מפתח
 - סיועי דף וניסיון מחדש
 - קישור עוזרים לחיזוק הדפדפן
-- סיועי תחבורה של Kagemusha מוכנים, מחומקים, משוחררים ומבצעים
 
 ## ראשי תיקון מקדימה {#upstream-references}
 

@@ -1,11 +1,10 @@
 ---
 translation_locale: hy
 translation_source: /blockchain/ram-lfe.md
-translation_source_hash: 66436bfdcdfea9bcd52834436dc8b6abe9812549583e6bfca06cbe73d5f75d35
+translation_source_hash: c08b67e5a58fea2012fdba7bbfcb88dd9bc329b7a549e7d40011a5f4fb0ef68c
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
-
 # RAM-LFE {#ram-lfe}
 
 RAM-LFE նշանակում է Random-Access Machine Laconic Function Evaluation։ Iroha-ում այն ընդհանուր թաքնված ֆունկցիայի շերտ է այն ծրագրերի համար, որոնց հանրային քաղաքականությունը շղթայում է, բայց գնահատիչի տրամաբանությունը, գաղտնիքը կամ հում մուտքը չպետք է գրվեն համաշխարհային վիճակում։ Այն օգտագործվում է SORA Nexus-ի նույնացուցիչների հոսքերում, օրինակ՝ մասնավոր հեռախոսի կամ էլփոստի որոնման համար, և կարող է նաև ներկայացվել որպես Torii-ի ընդհանուր ծրագրի կատարման օգնական, երբ հանգույցի պրոֆիլը միացնում է հավելվածներին ուղղված երթուղիները։
@@ -680,7 +679,7 @@ $$
 2. Գնորդը ակտիվացնում է քաղաքականությունը:
 3. Հաճախորդը կարդում է Torii հանրային քաղաքականության մետադատա:
 4. Հաճախորդը լուծիչին ներկայացնում է ճշգրիտ մեկ մուտքագրման ձեւ. պարզ տեքստ `input_hex` կամ կոդավորված BFV մուտքագրական փաթեթ:
-5. Runtime- ը գնահատում է թաքնված ծրագիրը եւ վերադարձնում է `output_hex`, `output_hash`, `opaque_hash`, `receipt_hash` եւ `RamLfeExecutionReceipt`
+5. Կատարման միջավայրը գնահատում է թաքնված ծրագիրը և վերադարձնում `output_hex`, `output_hash`, `opaque_hash`, `receipt_hash` և `RamLfeExecutionReceipt`։
 6. Հաճախորդը կամ հետագա վերջն ստուգում է ստուգումը հրապարակված քաղաքականության համեմատ, ընտրական կերպով ստուգելով, որ վերադարձված `output_hex` հաշինգը համապատասխանում է ստուգման `output_hash`-ին:
 7. Ավելի բարձր մակարդակի հրահանգները, ինչպիսիք են `ClaimIdentifier`, կարող են ներմուծել վկայակոչված ստուգումը' նախնական մուտքի փոխարեն:
 
@@ -764,6 +763,5 @@ Torii Դեպքի մեջ է: RAM-LFE վազման ժամանակը կոմպուլ
 
 ## Կապակցված թեմաներ {#related-topics}
 
-- [Հատուկ տվյալների տարածքի համար հովանավորների վճարներ](/hy/get-started/private-dataspace-fee-sponsor.md#_4-register-phone-and-email-privately-with-fhe)
 - [Torii Վերջնական կետեր](/hy/reference/torii-endpoints.md#app-and-sora-route-families)
 - [Անանուն գործարքներ](/hy/blockchain/anonymous-transactions.md)

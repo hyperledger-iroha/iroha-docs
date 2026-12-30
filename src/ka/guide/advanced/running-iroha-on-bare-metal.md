@@ -1,9 +1,9 @@
 ---
 translation_locale: ka
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # გაშვება Iroha ფიზიკურ სერვერზე- ზე {#running-iroha-on-bare-metal}
@@ -27,10 +27,10 @@ translation_engine: nllb-200-ct2
 შექმენით Iroha 3-ის ოთხკვანძიანი ლოკალური ქსელი:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-გამოსასვლელი დირექტორი შეიცავს გენერირებულ `genesis.json`, `genesis.signed.nrt`, ქსელის კვანძური ფაილები `config.toml`, `client.toml`, დამხმარე სკრიპტები და გენერაციული `README.md` ზუსტი ბრძანებების ამ ბუნდისთვის.
+გამოსავალი დირექტორია შეიცავს გენერირებულ `genesis.json`-ს, `genesis.signed.nrt`-ს, `genesis.expected_hash`-ს, თითოეული ვალიდატორისთვის ერთ `peerN.toml`-ს, `client.toml`-ს, `start.sh` და `stop.sh` სკრიპტებს და გენერირებულ `README.md`-ს ამ ნაკრების ზუსტი ბრძანებებით.
 
 ## 3. დაიწყეთ ქსელის კვანძები {#_3-start-peers}
 
@@ -40,14 +40,14 @@ kagami localnet --peers 4 --out-dir ./localnet
 ./localnet/start.sh
 ```
 
-თუ თქვენ გჭირდებათ თითოეული ქსელის პარის გადამყვანა პროცესების მენეჯერში, როგორიცაა systemd , გამოიყენეთ საწყისი ბრძანება, რომელიც დაფიქსირებულია `./localnet/README.md` თითოეული ქსელური პარისთვის. შეინახეთ თითოეული ქსელი პარის `config.toml`, პირადი გასაღები, შენახვის დირექტორი და პორტები ცალკე.
+თუ თითოეული კვანძის პროცესების მენეჯერში ჩართვა გჭირდებათ, მაგალითად systemd-ში, მიჰყევით `./localnet/start.sh`-ში მოცემულ თითოეული კვანძის ბრძანებას: გაუშვით `iroha3d --config <bundle>/peerN.toml` დირექტორიიდან `<bundle>/state/peerN` და `--sumeragi-assert-fresh-key` გადაეცით მხოლოდ ამ კვანძის პირველი გაშვებისას. თითოეული კვანძის `peerN.toml`, პირადი გასაღები, საცავის დირექტორია და პორტები ცალკე შეინახეთ.
 
 ## 4. ქსელის მართვა {#_4-operate-the-network}
 
 გამოიყენეთ შექმნილი კლიენტის კონფიგურაცია:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 

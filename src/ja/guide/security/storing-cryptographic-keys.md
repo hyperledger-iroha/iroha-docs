@@ -1,9 +1,9 @@
 ---
 translation_locale: ja
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
+translation_source_hash: e750e7ec2bd7837564280e667c738e07ee71efcb968e12c23fb373fefb0b0695
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # 暗号鍵の保存 {#storing-cryptographic-keys}
@@ -30,7 +30,7 @@ translation_engine: bing-translator-llm
 kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-親ディレクトリは存在している必要があります。ターゲットは新規であるか、現在のユーザーが既に所有している必要があり、モード `0700` で、シンボリックリンクがなく、空である必要があります。Kagami 書き込み`public.key` および `private.key` をモード `0600` で設定します；`--pop` は `pop.hex` も書き込みます。コマンドは、Kagami が所有者専用のファイルシステム規則を強制できないプラットフォームでは失敗します。
+親ディレクトリは存在している必要があります。出力先は、空のディレクトリとしても存在してはなりません。Kagami は出力先をモード `0700` で作成し、所有者だけがアクセスできることをファイルシステム上で検査して、シンボリックリンクを拒否します。`public.key` と `private.key` はモード `0600` で書き込み、`--pop` を指定すると `pop.hex` も書き込みます。Kagami が、所有者だけにアクセスを制限するファイルシステムの規則を適用できないプラットフォームでは、このコマンドは失敗します。
 
 秘密鍵ファイルは暗号化されていないエクスポートです。ソース管理、共有フォルダ、ログ、チケット、チャット、ビルド成果物には保存しないでください。運用用の鍵を承認された管理境界にインポートし、その後デプロイ手順に従ってエクスポートを削除してください。開発用キーを本番環境で再利用しないでください。
 

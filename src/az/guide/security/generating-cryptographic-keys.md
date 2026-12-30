@@ -1,9 +1,9 @@
 ---
 translation_locale: az
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: 1470fad884ad91c0adbd721bc6d21eb86bd18ee4c975f6083a6c4862721ff049
+translation_source_hash: 8bc330c5893aafe96fb6196792ebc1b1a9e79ae77e5b7090f8148a158fcb2a5a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Kriptoqrafik Açarların Yaradılması {#generating-cryptographic-keys}
@@ -20,7 +20,7 @@ translation_engine: bing-translator-llm
 kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-Üst kataloq artıq mövcud olmalıdır. Hədəf yeni olmalı və ya artıq mövcud istifadəçi tərəfindən sahib olunmalı, `0700` rejimində, simvolik bağlantılardan azad və boş olmalıdır. `kagami`, `0600` rejimində `public.key` və `private.key`-ü yazır və açar materialını çap etmir. `--pop` ilə, o, həmçinin `pop.hex`-ı yazır.
+Üst qovluq əvvəlcədən mövcud olmalıdır. Hədəf mövcud olmamalıdır: Kagami hətta mövcud boş qovluğu da rədd edir. O, yalnız sahibin girişini təmin edən fayl sistemi yoxlamaları ilə hədəfi `0700` rejimində yaradır və simvolik keçidləri rədd edir. `kagami` `public.key` və `private.key` fayllarını `0600` rejimində yazır və açar materialını ekrana çıxarmır. `--pop` ilə əlavə olaraq `pop.hex` yazır.
 
 `--out-dir` platformalarda bağlı olur Kagami bu yalnız sahibi üçün olan fayl sistemi qaydalarını tətbiq edə bilmir. Şəxsi açar faylı şifrlənməmiş ixracdır, hardware və ya ixrac edilməyən istehsal kriptoqrafik imzalayıcı deyil. Təsdiqlənmiş qoruma sərhədinə idxal edin və ixracı yerləşdirmə proseduruna uyğun olaraq silin.
 
@@ -59,7 +59,7 @@ kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
-`--pop` yalnız `bls_normal` ilə etibarlıdır; o, mühafizə kataloquna `pop.hex` əlavə edir. İmzalanmış blockchain genesis hər bir səs verən təsdiqləyici üçün uyğun PoP tələb edir. Şəbəkə şəbəkə həmkarı konfiqurasiyasında, boş olmayan `trusted_peers_pop` xəritə təsdiqləyici alt dəstini seçir; həmin boş olmayan xəritədən çıxarılan etibarlı şəbəkə həmkarları müşahidəçilərdir. Əgər xəritə boşdursa, bütün BLS-normal etibarlı şəbəkə həmkarları başlanğıc namizəd dəstinə daxil olur, seçici PoPs isə hələ də imzalanmış blokçeyn başlanğıcı tərəfindən təmin edilir.
+`--pop` yalnız `bls_normal` ilə etibarlıdır; o, mühafizə kataloquna `pop.hex` əlavə edir. İmzalanmış genezis hər bir səs verən təsdiqləyici üçün uyğun PoP tələb edir. Şəbəkə həmkarı konfiqurasiyasında hər təsdiqləyicinin PoP dəyərini `trusted_peers_pop` daxilində göstərin: etibarlı PoP dəyəri olmayan etibarlı şəbəkə həmkarları konsensus siyahısından çıxarılır, boş xəritə isə heç bir təsdiqləyici vermir, buna görə də xəritəsində genezis təsdiqləyiciləri olmayan qovşaq işə düşməkdən imtina edir. Yalnız sinxronizasiya edən qovşağı `[sumeragi] role = "observer"` ilə işə salın.
 
 ## Mühafizə çıxışı {#custody-output}
 

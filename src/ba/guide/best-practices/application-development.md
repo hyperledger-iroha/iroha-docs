@@ -1,11 +1,10 @@
 ---
 translation_locale: ba
 translation_source: /guide/best-practices/application-development.md
-translation_source_hash: f95261b0416abfcd87881135ceb9b604a1cdde2dd1afc79fecf9c113a256a8c7
+translation_source_hash: 045e2819368106c5da6ee47610c59a3500db312f4901108c0d9e36a027a50a95
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-source-title-amendment
 ---
-
 # Ҡулланыусыларҙы үҫтереү {#application-development}
 
 Iroha ҡушымталары транзакция тәртибен асыҡландырырға, ҡултамға торошон һаҡларға һәм һорауҙарҙы һәм ваҡиғаларҙы етештереүҙә күҙәтеүе еңел булғанса ҡулланырға тейеш.
@@ -45,7 +44,7 @@ Iroha ҡушымталары транзакция тәртибен асыҡла�
 - Шәхси асҡыстарҙы, иҫәпте тергеҙеү материалын, API токендәрҙе йәки авторҙың башлыҡтарын саҡырыуҙарға алмаштырмағыҙ.
 - Берәй агент тере testnet транзакцияһын ебәрер алдынан транзакция планы талап итегеҙ. Планда селтәр, authority, күрһәтмәләр, комиссия активы, алдан тикшереү уҡыуҙары, көтөлгән һөҙөмтә һәм ҡабаттан һынау тәртибе күрһәтелергә тейеш.
 
-Taira MCP эш ағымы өсөн ҡарағыҙ [Үҙгәртергә SORA 3: Taira һәм Minamoto](/ba/get-started/sora-nexus-dataspaces.md#taira-mcp-for-agents).
+Taira MCP эш тәртибе өсөн [SORA Nexus өҫтөндә төҙөү: Taira һәм Minamoto](/ba/get-started/sora-nexus-dataspaces.md#taira-mcp-for-agents) бүлеген ҡарағыҙ.
 
 ## SDK Гигиена {#sdk-hygiene}
 

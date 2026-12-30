@@ -1,9 +1,9 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/permissions.md
-translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
 
 # 許可證 {#permissions}
@@ -73,14 +73,20 @@ let register_role = Register::role(role);
 
 ```rust
 let grant_role = Grant::account_role(role_id, alice_id);
-let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
-    .with_instructions([grant_role])
-    .sign(mouse_private_key);
+// `network_id` is the target network's `NetworkId`; the fee intent is bound
+// into the signature (use the intent returned by a fee quote).
+let grant_role_tx = TransactionBuilder::new(
+    network_id,
+    mouse_id,
+    FeePaymentIntent::authority(Vec::new(), None),
+)
+.with_instructions([grant_role])
+.sign(&mouse_private_key);
 ```
 
 ## 許可證驗證器 {#permission-validators}
 
-允許存在,因此只有需要的許可權符號的帳戶才能執行受保護的操作.預設執行器在命令,查詢和表示式執行過程中檢查許可權.
+權限的存在是為了確保只有持有所需權限權杖的帳戶才能執行受保護的操作。預設執行器會在交易與指令執行以及查詢驗證期間檢查權限。
 
 預設驗證器表面按賬本區分組合:
 
@@ -89,7 +95,7 @@ let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
 - 資產, NFTs,以及託管
 - 觸發器
 - 角色和許可權
-- 執行器/執行階段,證明,橋樑和 SORA/Nexus 模組
+- 執行器/執行階段,證明,橋樑和 SORA Nexus 模組
 
 準確的代幣列表在 [Permission Tokens引用](/zh-hant/reference/permissions.md)中得到源支援.
 
@@ -97,7 +103,7 @@ let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
 
 允許檢查由主動執行器執行.預設執行器提供內建的許可權驗證器和代幣定義,網路可以透過升級使用的執行器來改變政策.
 
-驗證者返回驗證判決.驗證人可以允許操作,理由地拒絕它,或者如果該操作不在驗證者的範圍之外,跳過它.所選的法官將這些裁決結合在一起來決定指示,查詢或表達是否可以繼續進行.
+執行器要麼允許某項操作，要麼以 `ValidationFail` 原因拒絕它。遭拒絕的指令會使其所屬交易遭到拒絕，遭拒絕的查詢則會將錯誤傳回給呼叫方。
 
 資產定義的擁有者可以授權薪資帳戶僅向一位收款人發行資產。請測試向另一位收款人發行時是否會遭拒，並檢查角色是否授予更廣泛的權限。若連擁有者也必須取得核准，執行器的政策就必須涵蓋所有發行途徑。
 

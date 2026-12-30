@@ -1,9 +1,9 @@
 ---
 translation_locale: ja
 translation_source: /help/configuration-issues.md
-translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
+translation_source_hash: 86e8d8786a8bcbbe2031b3366e9d8750da62b4b545ce2bc590a46c28036eae6c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # 設定問題のトラブルシューティング {#troubleshooting-configuration-issues}
@@ -40,7 +40,7 @@ Iroha の Docker Compose バージョンを使用しているときに、ネッ�
 
 もしこれまでマルチハッシュを扱ったことがなければ、右辺がキーのバイトの16進表現（二つの記号ごとに）ではないと考えるのは自然なことですバイトではなく、ASCII（または UTF-8）としてエンコードされたバイトであり、`public_key`と`private_key`の両方のインスタンス化において文字列リテラルに対して`from_hex`を呼び出します。
 
-文字列リテラルに対して `PrivateKey::try_from_str` を呼び出すと、正しいキーだけが得られると考えるのも自然です。したがって、例えばキーのビット数を間違えて取得した場合、例えば32バイトと64バイトでは、エラーメッセージが表示されることになります。
+文字列リテラルを `str::parse::<PrivateKey>()` で解析すると、正しいキーだけが得られると考えるのも自然です。したがって、例えばキーのビット数を間違えた場合（32バイトと64バイトなど）には、エラーメッセージが表示されると考えるでしょう。
 
 これらの両方の前提は間違っています。残念ながら、エラーメッセージはこの特定の種類の失敗のデバッグには役に立ちません。
 
@@ -48,7 +48,7 @@ Iroha の Docker Compose バージョンを使用しているときに、ネッ�
 
 ::: warning
 
-たとえ`try_from_str`の実装であっても、与えられた文字列が有効な`PrivateKey`であるかどうかを検証し、無効であれば警告することはできません。
+たとえ`FromStr`の実装であっても、与えられた文字列が有効な`PrivateKey`であるかどうかを検証し、無効であれば警告することはできません。
 
 それはいくつかの明らかなエラー、例えば文字列に無効な記号が含まれている場合を検出します。しかし、私たちは多くのキー形式をサポートすることを目指しているため、それ以上のことはあまりできません。また、指示を送信しない限り、そのキーが指定されたアカウントの正しい秘密鍵であるかどうかも判断できません。
 

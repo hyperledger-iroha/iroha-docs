@@ -1,9 +1,9 @@
 ---
 translation_locale: my
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: d1f715a4c69098e6139d36f641057cf5e8bce59a98091afcca276613048e040a
+translation_source_hash: 9734f6fdf3c9e1925e64f0a77357f9053efadfbce7be4926f258fc417244ff4a
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # စွမ်းဆောင်ရည်နှင့် မက်ထရစ်များ {#performance-and-metrics}
@@ -24,8 +24,8 @@ Iroha ၏ စွမ်းဆောင်ရည်သည် အလုပ်ဝန
 အများမြင်နိုင်သော နိုဒ် snapshot နှင့် Prometheus ဒေတာစုဆောင်းမှုဖြင့် စတင်ပြီး အော်ပရေတာ၏ အထောက်အထားစစ်ဆေးမှုလိုသော သဘောတူညီမှုအခြေအနေအတွက် CLI ကို သုံးပါ။ အော်ပရေတာကီးကို ရည်မှန်းနိုဒ်က ခွင့်ပြုထားရမည်ဖြစ်ပြီး runtime တွင်သာ ဖတ်ယူသည်။
 
 ```bash
-export TORII=http://127.0.0.1:8180
-export OPERATOR_KEY_FILE=./secrets/operator.key
+export TORII=http://127.0.0.1:8080
+export OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
 
 curl -s -H 'Accept: application/json' "$TORII/status" | jq .
 curl -s "$TORII/metrics" > metrics.prom
@@ -38,7 +38,7 @@ iroha --config ./localnet/client.toml \
   --output-format json ops sumeragi diagnostics
 iroha --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format json ops sumeragi qc
+  --output-format json ops sumeragi lanes
 iroha --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format json ops sumeragi params
@@ -53,7 +53,7 @@ curl -fsS -H 'Accept: application/json' "$TAIRA/status" \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
 
 curl -fsS "$TAIRA/v1/time/now" \
-  | jq '{now_ms, offset_ms}'
+  | jq '{now, offset_ms}'
 ```
 
 သင့်ကိုယ်ပိုင် တပ်ဆင်မှုအတွက် ထုတ်လုပ်နိုင်စွမ်း ကိန်းဂဏန်းအဖြစ် အများပြည်သူ စမ်းသပ်ရေးကွန်ရက် လေ့လာချက်တွေကို မသုံးပါနဲ့။
@@ -66,7 +66,7 @@ telemetry_profile = "full"
 
 ## စွမ်းဆောင်မှု ကြိုးများ {#performance-bands}
 
-အဆိုပါ bands များကို target throughput `Y` TPS နှင့် latency budget `L` မီလီစက္ကန့်များတွင် စောင့်ကြည့်ရန်အသုံးပြုပါ။ အပူချိန်၊ တည်ငြိမ်မှုအခြေအနေနှင့်မျှော်လင့်ထားသော အမြင့်ဆုံးအဝန်ဆောင်မှုကာလတစ်ခုထက်နည်း၍ပါဝင်နိုင်လောက်အောင် အလုပ်အလျှပ်အစီးကို run လုပ်ပါ။
+ရည်မှန်း throughput `Y` TPS နှင့် ကြာချိန်ဘတ်ဂျက် `L` မီလီစက္ကန့်ရှိသော စောင့်ကြည့်စမ်းသပ်မှုအတွက် ဤအပိုင်းအခြားများကို သုံးပါ။ အစပိုင်းအပူပေးချိန်၊ တည်ငြိမ်လည်ပတ်အခြေအနေနှင့် မျှော်မှန်းထားသော ဝန်အမြင့်ဆုံးကာလ အနည်းဆုံး တစ်ကြိမ် ပါဝင်နိုင်လောက်အောင် အလုပ်ဝန်ကို ကြာရှည်စွာ လုပ်ဆောင်ပါ။
 
 |တီးဝိုင်း|အခြေအနေများ |အဓိပ္ပါယ်|
 | --- | --- | --- |
@@ -74,7 +74,7 @@ telemetry_profile = "full"
 |ပျမ်းမျှ |လက်ခံထားရသောအထွက်နှုန်းသည် `Y` နီးပါးရှိသည်၊ p95 ပရိုတိုကောလ်အဆုံးသတ်ခြင်း latency သည် `L` အောက်တွင်ရှိသည်၊ တန်းတန်းများသည်စွမ်းအား၏ ၅၀% အောက်မှာ တည်ငြိမ်ပြီး ရှုမြင်မှုပြောင်းလဲမှုများသည်ရှားပါးသည်။ |တပ်ဆင်မှုက အလုပ်ဖြစ်ပေမဲ့ ပေါက်ကွဲမှု သည်းခံမှု ကန့်သတ်ချက်ရှိတယ်။|
 |အနိမ့်ဆုံး|လက်ခံထားရသောအထွက်နှုန်းသည် `Y` အောက်မှာရှိသည်၊ p95 ပရိုတိုကော၏ နောက်ဆုံးသတ်မှတ်မှု နှောင့်နှေးမှုက `L` ထက်ပို၍ရှိသည်၊ ပြေးဆွဲနေစဉ်တွင် တန်းတန်းများ တိုးလာသည် သို့မဟုတ် အမြင်ပြောင်းလဲ/နောက်ပြန်ဖိအား ကိရိယာများသည် ဆက်လက်တိုးတက်သည်။ |တောင်းဆိုထားတဲ့ အလုပ်အကိုင် ဝန်ဆောင်မှုဟာ အနည်းဆုံး bottleneck တစ်ခုထက်ပိုပါတယ်။ |
 
-အဓိက စည်းကမ်းကတော့ queue direction ပါ။ တင်သွင်းထားတဲ့ TPS ဟာ နောက်ဆုံးတင်ထားတဲ့ TPS ထက် ပိုများပြီး queue ကြီးထွားနေတုန်းဆိုရင်၊ အသေးစား နမူနာတွေ ကျန်းမာတယ်လို့ ထင်ရတောင်မှ deployment ကို overload လုပ်ပေးပါတယ်။
+အဓိကစည်းမျဉ်းမှာ တန်းစီစာရင်း တိုးလာသလား လျော့လာသလားဖြစ်သည်။ တင်သွင်းသော TPS သည် commit လုပ်သော TPS ထက် များပြီး တန်းစီစာရင်း ဆက်ကြီးလာလျှင် အချိန်တိုနမူနာများ၌ ကျန်းမာပုံပေါ်သော်လည်း ထို deployment သည် ဝန်ပိုနေသည်။
 
 ## Node Count နှင့် Quorum {#node-count-and-quorum}
 
@@ -83,7 +83,7 @@ validator များပြားလာလျှင် ချို့ယွင
 - အတိအကျ `n = 3f + 1` မဲပေးရေး ကော်မတီ
 - `4 <= n <= 31` ဆိုတော့ valid size တွေက 4, 7, 10, စသဖြင့်ပါ။
 - `2f + 1` ၏ သဘောတူညီချက် အပြီးသတ်မှု ကော်မတီ
-- observer network peers တွေက sync blocks တွေကို မဲမပေးကြဘူး၊ အဆိုမတင်ကြဘူး ဒါမှမဟုတ် ကောက်ယူကြတာမဟုတ်ဘူး။
+- လေ့လာသူ peer များသည် ဘလော့ခ်များကို ထပ်တူပြုသော်လည်း မဲမပေး၊ အဆိုမပြု၊ မစုဆောင်းပါ။
 
 |အတည်ပြုကိရိယာများ|မလုံလောက်တဲ့ ဘတ်ဂျက်|သဘောတူညီချက် အပြီးသတ်ရေး ကော်မတီ |အရည်အချင်း မှတ်ချက် |
 | --- | --- | --- | --- |
@@ -100,7 +100,7 @@ blockchain genesis generation နဲ့ startup validation တွေက ကေ�
 
 ### Workload ပုံစံ {#workload-shape}
 
-TPS တစ်ခုချင်းစီရဲ့ လုပ်ဆောင်ချက်အပေါ် မူတည်ပြီး စျေးပေါ (သို့) စျေးကြီးနိုင်ပါတယ်။ မှတ်တမ်း:
+Transaction တစ်ခုစီက လုပ်ဆောင်သည့်အရာပေါ် မူတည်၍ တူညီသော TPS သည် ကုန်ကျစရိတ် နည်းနိုင်သလို များနိုင်သည်။ အောက်ပါတို့ကို မှတ်တမ်းတင်ပါ။
 
 - ငွေပေးချေမှုအတွက် ညွှန်ကြားချက်အရေအတွက်
 - လက်မှတ်တွက်ချက်ခြင်းနှင့် လက်မှတ်ရေးထိုးခြင်း အယ်လ်ဂိုရစ်သမ်များ
@@ -108,7 +108,7 @@ TPS တစ်ခုချင်းစီရဲ့ လုပ်ဆောင်ခ
 - စာဖတ်/ရေးခြင်း အချိုးအစား
 - metadata အရွယ်အစားနှင့် အရင်းအမြစ်လုပ်ငန်းများ
 - စမတ်ကုထုံး၊ trigger နဲ့ IVM အကောင်အထည်ဖော်မှု ကုန်ကျစရိတ်
-- တူညီတဲ့ network peers တွေကို run လုပ်နေတဲ့ query load
+- တူညီသော peer များထံ တောင်းဆိုနေသည့် query အလုပ်ဝန်
 
 သေးငယ်တဲ့ ငွေလွှဲပြောင်းမှုတွေဟာ စာချုပ်ကြီးမားတဲ့ (သို့) metadata လေးလံတဲ့ အလုပ်ဝန်ဆောင်မှုအတွက် ကိုယ်စားလှယ်မဟုတ်ဘူး။
 
@@ -131,16 +131,9 @@ iroha --config ./localnet/client.toml \
 
 ### ကိုယ်စားလှယ်လောင်းနှင့် ဝင်ရောက်ခွင့် ကန့်သတ်ချက်များ {#candidate-and-ingress-bounds}
 
-နိုဒ်တွင်း Sumeragi ကန့်သတ်ချက်များသည် validator တစ်ခုက မည်မျှသော အဆိုပြုချက်နှင့် ပြန်လည်ရယူရေးဆိုင်ရာ အလုပ်ကို ထိန်းသိမ်းထားနိုင်သည်ကို ဆုံးဖြတ်သည်။
+ဘလော့ခ်အရွယ်အစားနှင့် transaction ကန့်သတ်ချက်များသည် လက်မှတ်ထိုးထားသော genesis နှင့် commit လုပ်ပြီးသော ချိန်း parameter များမှ လာသည်။ နိုဒ်ဒေသတွင်း `[sumeragi]` သတ်မှတ်ချက်များတွင် ပါဝင်ဆောင်ရွက်မှု role၊ လက်မှတ်ထိုးပစ္စည်း ထိန်းသိမ်းမှု၊ ဘေးကင်းရေးမှတ်တမ်း လမ်းကြောင်းများနှင့် မှတ်တမ်းတင်ထားသော ဒေသတွင်း အချိန်ကုန်ဆုံးမှု၊ ထပ်တူပြုမှု အစားထိုးတန်ဖိုးများ ပါဝင်သည်။
 
-- `sumeragi.block.max_transactions`
-- `sumeragi.block.max_payload_bytes`
-- `sumeragi.block.proposal_queue_scan_multiplier`
-- `sumeragi.queues.commands`
-- `sumeragi.queues.bodies` နှင့် `sumeragi.queues.body_bytes`
-- `sumeragi.queues.body_source_bytes`, `sumeragi.queues.chunks`, နှင့် `sumeragi.queues.ready_bodies`
-
-အလွန်သေးငယ်တဲ့ ကန့်သတ်ချက်တွေက တန်းစီ (သို့) အသုံးဝင် ဝန်ဆောင်မှု ပြန်လည်ထူထောင်ရေး ဖိအားကို ဖန်တီးပေးတယ်။ ကြီးမားတဲ့ ကန့်ကွက်ချက်တွေဟာ ထိန်းသိမ်းထားတဲ့ မှတ်ဉာဏ်နဲ့ မကောင်းမွန်တဲ့ ကွန်ရက်အတွက် ရနိုင်တဲ့ အလုပ်ပမာဏကို မြှင့်တင်ပါတယ်။ peer. တစ်ချိန်တည်းမှာ တစ်ခုချင်းစီကို ပြောင်းလဲမည့် Diagnostics point-in-time data view ကို process memory, message handling နဲ့ missing-body metrics တွေနဲ့ နှိုင်းယှဉ်ကြည့်ပါ။
+ကွန်ရက်ဝင်ရောက်မှုနှင့် transaction တန်းစီစာရင်း ကန့်သတ်ချက်များသည် ဒေသတွင်း ထိန်းသိမ်းထားသော အလုပ်ပမာဏကို ထိန်းချုပ်သည်။ လည်ပတ်ရေးကန့်သတ်ချက်တစ်ခု မပြောင်းမီ စစ်ဆေးရေး snapshot ကို process မှတ်ဉာဏ်၊ မက်ဆေ့ချ်ကိုင်တွယ်မှုနှင့် body ပျောက်ဆုံးမှု တိုင်းတာချက်များနှင့် နှိုင်းယှဉ်ပါ။ တူညီသော ကွန်ရက်၏ လည်ပတ်မှုများကို နှိုင်းယှဉ်ရာတွင် လက်မှတ်ထိုးထားသော ချိန်း parameter များကို မပြောင်းဘဲ ထားပါ:
 
 ```bash
 iroha --config ./localnet/client.toml \
@@ -162,7 +155,7 @@ iroha --config ./localnet/client.toml \
 
 ### အတန်းများနှင့် ဝင်ခွင့် ကန့်သတ်ချက်များ {#queues-and-admission-limits}
 
-Admission နဲ့ queue setting တွေက network peer တစ်ခုရဲ့ burst ဖိအား ဘယ်လောက် စုပ်ယူနိုင်တယ်ဆိုတာကို သတ်မှတ်ပေးပါတယ်-
+ဝင်ခွင့်နှင့် တန်းစီစာရင်း ဆက်တင်များသည် peer တစ်ခုက ရုတ်တရက် တိုးလာသော အလုပ်ဝန်ဖိအား မည်မျှကို လက်ခံထိန်းထားနိုင်ကြောင်း သတ်မှတ်သည်။
 
 - `queue.capacity`
 - `queue.capacity_per_user`
@@ -173,7 +166,7 @@ Admission နဲ့ queue setting တွေက network peer တစ်ခုရ�
 
 မြင့်မားသော queue capacity က overload ကို ခဏလောက် လျှို့ဝှက်နိုင်ပေမဲ့ ရေရှည်တည်တံ့တဲ့ throughput ကို မတိုးစေပါဘူး။ တည်ငြိမ်တဲ့ queue ဟာ ကျန်းမာတယ်။ တိုးပွားနေတဲ့ queue က နောက်ကျနေတာပါ။
 
-### Hardware နှင့် Storage {#hardware-and-storage}
+### ဟာ့ဒ်ဝဲနှင့် သိုလှောင်မှု {#hardware-and-storage}
 
 အတည်ပြုသူတိုင်းကို တိုင်းတာပါ၊ ခေါင်းဆောင်တင်မဟုတ်ဘူး။
 
@@ -183,7 +176,7 @@ Admission နဲ့ queue setting တွေက network peer တစ်ခုရ�
 - Network transmit/receive saturation ကို ပေးပို့ခြင်း
 - အလုပ်ဝန်ဆောင်မှုအတွက် အသုံးပြုတဲ့အခါ ရွေးချယ်စရာ Hardware အရှိန်မြှင့်ချက် setting များ
 
-အနှေးဆုံး မဲပေးတဲ့ validator က ကွန်ရက်ရဲ့ Tail latency ကို သတ်မှတ်နိုင်တယ်။
+အနှေးဆုံး မဲပေး validator သည် ကွန်ရက်၏ အရှည်ကြာဆုံးဘက်ရှိ ကြာချိန်များကို သတ်မှတ်နိုင်သည်။
 
 ## Prometheus လက္ခဏာများ {#prometheus-signals}
 
@@ -195,13 +188,13 @@ Admission နဲ့ queue setting တွေက network peer တစ်ခုရ�
 | --- | --- | --- |
 |လက်ခံသော ထုတ်ကုန်များ |`sum(rate(txs{type="accepted"}[5m]))` |တည်ငြိမ်တဲ့ အခြေအနေမှာ ရည်မှန်းချက် TPS ကို ဖြည့်ဆည်းသင့်တယ် (သို့) ကျော်သင့်တယ် |
 |ငြင်းပယ်ခြင်း |`sum(rate(txs{type="rejected"}[5m]))` |စမ်းသပ်မှု အစီအစဉ်နဲ့ ရှင်းပြရမယ်။|
-|ပရိုတိုကောလ အပြီးသတ်ခြင်း နှောင့်နှေးမှု |`histogram_quantile(0.95, sum(rate(commit_time_ms_bucket[5m])) by (le))` |P95/p99 ကို latency ဘတ်ဂျက်နဲ့ နှိုင်းယှဉ်ကြည့်ပါ။|
+| Commit နှောင့်နှေးချိန် | `histogram_quantile(0.95, sum by (le) (rate(sumeragi_commit_latency_ms_bucket{lane="global"}[5m])))`, `last_commit_time_ms` | p95/p99 ကို နှောင့်နှေးချိန် ဘတ်ဂျက်နှင့် နှိုင်းယှဉ်ပါ |
 |အတန်းအနက်|`queue_size`, `sumeragi_tx_queue_depth` |ဝန်ဆောင်မှု အမြင့်ဆုံးကာလအတွင်းမှာ ကန့်သတ်ထားသင့်ပါတယ်။|
 |queue saturation ကို |`sumeragi_tx_queue_saturated` |တည်ငြိမ်သော သုညမဟုတ်တဲ့ တန်ဖိုးများဆိုသည်မှာ ဝန်ထုပ်လျှော့ချမှုပါ။ |
-|အပြောင်းအလဲများကို ကြည့်ရှု |`view_changes`, `sumeragi_view_change_suggest_total`, `sumeragi_view_change_install_total`|မြင့်တက်နေတဲ့ တန်ဖိုးတွေက အချိန်ကာလ၊ ထိပ်ပိုင်းဆိုင်ရာ၊ အသုံးဝင်တဲ့ ဝန်ဆောင်မှု (သို့) ကွန်ရက် ပြဿနာကို ညွှန်ပြတယ်။ |
-|ပိတ်ထားသော စာတိုများ |`dropped_messages`, `sumeragi_consensus_message_handling_total` |ဝန်ဆောင်မှုအတွင်း ကျဆင်းမှုဟာ မကြာခဏဆိုသလို နှောင့်နှေးမှု မြင့်တက်မှုကို ရှင်းပြပါတယ်။|
-|အသုံးဝင် ဝန်ဆောင်မှုနှင့် DA ပြန်လည်ထူထောင်ခြင်း |`sumeragi_missing_block_requests`, `sumeragi_missing_block_oldest_ms`, `sumeragi_missing_block_fetch_total`, `sumeragi_da_gate_block_total`, `sumeragi_da_gate_satisfied_total` |အမြဲတမ်းတောင်းဆိုချက်တွေ၊ အသက်ကြီးလာတာ၊ (သို့) ထပ်ခါထပ်ခါ DA ဂိတ်တွေက ခန္ဓာကိုယ် (သို့) အစိတ်အပိုင်းဝယ်ယူမှု ပြဿနာကို ညွှန်ပြတယ်။|
-|သဘောတူညီချက် အပြီးသတ်ရေး ကော်မတီ |`sumeragi_commit_signatures_counted`, `sumeragi_commit_signatures_required` |လက်မှတ်တွေ ရေတွက်ခံရရင် လိုအပ်တဲ့ ကွမ်အိုရမ်ကို အမြန်ဆုံး ရောက်ရှိသင့်ပါတယ်။|
+|အပြောင်းအလဲများကို ကြည့်ရှု |`view_changes`, `sumeragi_view_changes_total`, `sumeragi_timeout_votes_total`|မြင့်တက်နေတဲ့ တန်ဖိုးတွေက အချိန်ကာလ၊ ထိပ်ပိုင်းဆိုင်ရာ၊ အသုံးဝင်တဲ့ ဝန်ဆောင်မှု (သို့) ကွန်ရက် ပြဿနာကို ညွှန်ပြတယ်။ |
+|ပိတ်ထားသော စာတိုများ |`sumeragi_dropped_total`, `p2p_queue_dropped_total` |ဝန်ဆောင်မှုအတွင်း ကျဆင်းမှုဟာ မကြာခဏဆိုသလို နှောင့်နှေးမှု မြင့်တက်မှုကို ရှင်းပြပါတယ်။|
+| Payload နှင့် နောက်ကျမှုလိုက်မီရေး ရယူမှုများ | `sumeragi_fetch_requests_total{kind="body"}`, `sumeragi_fetch_requests_total{kind="sync"}` | ဆက်တိုက်ဖြစ်နေသော body သို့မဟုတ် sync ရယူမှုများသည် payload ရယူခြင်း သို့မဟုတ် နောက်ကျမှုလိုက်မီခြင်း ပြဿနာကို ညွှန်ပြသည် |
+| Commit တိုးတက်မှု | `sumeragi_committed_height`, `sumeragi_applied_height` | အတည်ပြုလက်မှတ်ရ အမြင့်နှင့် အသုံးချပြီး အမြင့်တို့သည် အတူတကွ တိုးတက်သင့်သည် |
 
 မူကွဲ [`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372) မှ တည်ဆောက်ထားသော နုဒ်များတွင် `torii_websocket_connections_active` သည် ပရိုတိုကော ပြောင်းလဲမှု အောင်မြင်ချိန်မှ ချိတ်ဆက်မှု ပြတ်တောက်ချိန်အထိ WebSocket ချိတ်ဆက်မှုများကို ရေတွက်သည်။ `/v1/blocks/stream` အတွက် `stream="blocks"` နှင့် `/v1/events/ws` အတွက် `stream="events"` ကို ရွေးပါ။ ဤလမ်းညွှန်တွင် အခြေခံထားသော မူကွဲ `0010c5a700` တွင် ဤတိုင်းတာချက်ကို မရရှိနိုင်ပါ။
 
@@ -246,7 +239,7 @@ Admission နဲ့ queue setting တွေက network peer တစ်ခုရ�
 - အတည်ပြုသူနဲ့ လေ့လာသူတွက်ချက်
 - သဘောတူညီမှုပုံစံ၊ လက်မှတ်ထိုးထားတဲ့ ဘလော့ကက်ဒင်နဲ့ DA စီစဉ်ချက်
 - တိကျသော `3f + 1` ကော်မတီ၊ အစုလိုက်အပြုံလိုက်အဖွဲ့နှင့် လေ့လာသူစာရင်း
-- `sumeragi.block`, `sumeragi.queues`, `sumeragi.limits`၊ ကွန်ရက်ဝင်ရောက်ခြင်းနှင့် ငွေပေးချေမှုတန်းသတ်မှတ်ချက်များ။
+- လက်မှတ်ထိုးထားသော ချိန်း parameter များ၊ ဒေသတွင်း Sumeragi အစားထိုးသတ်မှတ်ချက်များ၊ ကွန်ရက်ဝင်ရောက်မှုနှင့် transaction တန်းစီစာရင်း ကန့်သတ်ချက်များ
 - တယ်လီမီတာ ပရိုဖိုင်
 - ကုန်ကြမ်း၊ သိုလှောင်ခြင်းနှင့် OS အသေးစိတ်အချက်အလက်များ
 - network RTT, jitter, loss နှင့် bandwidth အယူအဆများ
@@ -255,7 +248,7 @@ Admission နဲ့ queue setting တွေက network peer တစ်ခုရ�
 - လက်ခံရရှိ/ပယ်ချ TPS
 - p50/p95/p99 ပရိုတိုကောလ် အပြီးသတ်ခြင်း နှောင့်နှေးမှု
 - queue depth နဲ့ saturation တွေ
-- view ပြောင်းလဲမှုများ၊ ပျောက်ဆုံးသောသတင်းစကားများ၊ ပျောက်နေသောဘလော့ခ်များ ရယူမှုနှင့် DA ဝင်ခွင့်စစ်ဆေးမှု ကောင်တာများ
+- view ပြောင်းလဲမှုများ၊ timeout မဲများ၊ Sumeragi ဖယ်ချမှုများနှင့် body နှင့် sync ရယူမှုများ
 - CPU, မှတ်ဉာဏ်၊ disk နှင့် validator တစ်ခုစီအတွက် network အသုံးပြုမှု
 
 ဒီ အသေးစိတ်အချက်အလက်တွေမရှိရင် TPS ကိန်းဂဏန်းကို သရုပ်ဖော်ချက်တစ်ခုအဖြစ် ယူဆသင့်ပါတယ်။

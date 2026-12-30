@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # በባዶ ብረት ላይ Iroha መሮጥ {#running-iroha-on-bare-metal}
@@ -27,10 +27,10 @@ translation_engine: bing-translator-llm
 ባለአራት አቻ Iroha 3 localnet ይፍጠሩ
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-የውጤት ማውጫው የመነጨውን `genesis.json`፣ `genesis.signed.nrt`፣ የአውታረ መረብ አቻ `config.toml` ፋይሎች፣ `client.toml`፣ አጋዥ ስክሪፕቶች እና የመነጨ `README.md` ለዚያ ጥቅል ትክክለኛ ትዕዛዞችን ይዟል።
+የውጤት ማውጫው የመነጨውን `genesis.json`፣ `genesis.signed.nrt`፣ `genesis.expected_hash`፣ ለእያንዳንዱ አረጋጋጭ አንድ `peerN.toml`፣ `client.toml`፣ የ`start.sh` እና `stop.sh` ስክሪፕቶች እና ለዚያ ጥቅል ትክክለኛ ትዕዛዞችን የያዘ የመነጨ `README.md` ይዟል።
 
 ## 3. የአውታረ መረብ እኩዮችን ይጀምሩ {#_3-start-peers}
 
@@ -40,14 +40,14 @@ kagami localnet --peers 4 --out-dir ./localnet
 ./localnet/start.sh
 ```
 
-እያንዳንዱን የአውታረ መረብ አቻ እንደ systemd ወዳለው የሂደት አስተዳዳሪ ማገናኘት ከፈለጉ ለእያንዳንዱ የአውታረ መረብ አቻ በ`./localnet/README.md` የተመዘገበውን የማስጀመሪያ ትዕዛዝ ይጠቀሙ። የእያንዳንዱን የአውታረ መረብ አቻ `config.toml`፣ የግል ቁልፍ፣ የማከማቻ ማውጫ እና ወደቦች ይለያዩ።
+እያንዳንዱን የአውታረ መረብ አቻ እንደ systemd ወዳለው የሂደት አስተዳዳሪ ማገናኘት ከፈለጉ በ`./localnet/start.sh` ውስጥ ያለውን የእያንዳንዱን አቻ ትዕዛዝ ይከተሉ፦ `iroha3d --config <bundle>/peerN.toml`ን ከ`<bundle>/state/peerN` ያሂዱ፣ `--sumeragi-assert-fresh-key`ን ደግሞ በዚያ አቻ የመጀመሪያ ጅምር ላይ ብቻ ያስተላልፉ። የእያንዳንዱን የአውታረ መረብ አቻ `peerN.toml`፣ የግል ቁልፍ፣ የማከማቻ ማውጫ እና ወደቦች ይለያዩ።
 
 ## 4. አውታረ መረቡን ያሂዱ {#_4-operate-the-network}
 
 የተፈጠረውን የደንበኛ ውቅር ይጠቀሙ -
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 

@@ -1,16 +1,15 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/kaigi.md
-translation_source_hash: 7a9f03e45a17ecbc4a2d7182d4c9aff88d5f6f0b77e0ecfde86bed56d0ddebba
+translation_source_hash: e1ef2d6d48967230de48bba86470f45c3fee571c74b40f68124219563cf19d3d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # ထည့်သွင်းထားသည် Kaigi a တွင် JavaScript App ကို {#embed-kaigi-in-a-javascript-app}
 
 Kaigi သည် Iroha တွင် အစည်းအဝေးတစ်ခု၏သက်တမ်းလည်ပတ်မှုကို မှတ်တမ်းတင်ထားပြီး ရှာဖွေရေးကိရိယာသည် audio နှင့် video ကို WebRTC ပေါ်တွင် သိမ်းဆည်းထားသည်။ blockchain ledger သည်ခေါ်ဆိုမှု, roster အပြောင်းအလဲများ, encrypted signaling metadata များနှင့် နောက်ဆုံးအခြေအနေကိုသိမ်းဆည်းထားသည်; ၎င်းသည်မီဒီယာဆက်သွယ်ခြင်းမဟုတ်ပါ။
 
-ဤသင်ခန်းစာသည် လက်ရှိ [Iroha JavaScript သရုပ်ပြစနစ်](https://github.com/soramitsu/iroha-demo-javascript) ကိုလိုက်နာသည်။ demo သည်ပထမဦးဆုံးထုတ်ဝေမှုလျှောက်လွှာ profile တစ်ခုကို အကောင်အထည်ဖော်ထားပါသည်။
+ဤသင်ခန်းစာသည် လက်ရှိ [Iroha JavaScript သရုပ်ပြစနစ်](https://github.com/soramitsu/iroha-demo-javascript) ကိုလိုက်နာသည်။ demo သည် ပထမထုတ်ဝေမှုအတွက် အက်ပ်ပရိုဖိုင်တစ်ခုကို အကောင်အထည်ဖော်ထားပါသည်။
 
 - အိမ်ရှင်တစ်ယောက်နဲ့ ဧည့်သည်တစ်ဦး
 - `transparent` Kaigi လျှို့ဝှက်ချက်စနစ်
@@ -35,7 +34,8 @@ Kaigi ပရိုတိုကောမှာလည်း `zk-roster-v1` ကိ�
 ```bash
 mkdir iroha-wallet-workspace
 cd iroha-wallet-workspace
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
+git -C iroha checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 git clone https://github.com/soramitsu/iroha-demo-javascript.git
 
 cd iroha/javascript/iroha_js
@@ -48,7 +48,7 @@ npm install
 npm run dev
 ```
 
-သန့်ရှင်းတဲ့ SDK Package မှာ Cargo အလုပ်ခွင်ကို မပါပါဘူး။ `npm run build:native`, ဒီတော့ ဒါကို ပြန်တည်ဆောက်ပါ။ Iroha အရင်းအမြစ်ကုဒ်အလုပ်လုပ်မှုအတု SDK အပြောင်းအလဲများ။ SDK အရင်းအမြစ်ကို [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c/javascript/iroha_js).
+သန့်ရှင်းတဲ့ SDK Package မှာ Cargo အလုပ်ခွင်ကို မပါပါဘူး။ `npm run build:native`, ဒီတော့ ဒါကို ပြန်တည်ဆောက်ပါ။ Iroha အရင်းအမြစ်ကုဒ်အလုပ်လုပ်မှုအတု SDK အပြောင်းအလဲများ။ SDK အရင်းအမြစ်ကို [`javascript/iroha_js`](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc/javascript/iroha_js).
 
 ## API အဆုံးမှတ်ကို စစ်ဆေးပါ။ {#check-the-endpoint}
 
@@ -236,11 +236,11 @@ host သာ `EndKaigi` ကို တင်သွင်းနိုင်သည�
 
 ဒီမိုသည်ဒေသတွင်းဖွံ့ဖြိုးတိုးတက်မှုအတွက် Advanced Signaling Path ကို ထိန်းသိမ်းထားသည်။ ၎င်းသည် blockchain ledger ၏ အလိုအလျောက်ထောက်ပံ့သော အချက်ပြမှုမရှိတဲ့အခါ host နှင့် ဧည့်သည်များအား raw WebRTC ကမ်းလှမ်းချက်များကို ကူးယူပြီးဖြေကြားနိုင်စေသည်။
 
-Kaigi မှတ်တမ်းကို မဖန်တီး၊ ပူးပေါင်းခြင်း သို့မဟုတ် အဆုံးသတ်ခြင်းမရှိ၊ ငွေပေးချေမှု အပြီးသတ်မှုကို မပေးနိုင်၊ ချိတ်ဆက်မှုအစီးဆင်းမှုနှင့် ညီမျှသည့် ပုံစံတစ်ခုအဖြစ် တင်ပြမထားပါ။
+ဤအရာကို မတူညီသော လုပ်ဆောင်မှုပုံစံတစ်ခုအဖြစ် သတ်မှတ်ပါ။ ၎င်းသည် Kaigi မှတ်တမ်းကို ဖန်တီးခြင်း၊ ပါဝင်ခြင်း သို့မဟုတ် အဆုံးသတ်ခြင်း မပြုလုပ်သကဲ့သို့ ထရန်ဇက်ရှင်၏ အပြီးသတ်အတည်ဖြစ်မှုကိုလည်း မပံ့ပိုးပါ။ ဘလော့ခ်ချိန်းပေါ် လုပ်ငန်းစဉ်နှင့် တူညီသည်ဟု မတင်ပြရပါ။
 
 ## ပေါင်းစည်းမှုကို စမ်းသပ်ခြင်း {#test-the-integration}
 
-လက်ရှိ ဗဟိုပြုထားတဲ့ demo suite တွေကို run လုပ်ပါ။
+လက်ရှိ သီးသန့်ရည်ရွယ်ထားသော သရုပ်ပြစမ်းသပ်မှုအစုများကို လုပ်ဆောင်ပါ။
 
 ```bash
 npm test -- \

@@ -1,9 +1,9 @@
 ---
 translation_locale: zh-hant
 translation_source: /get-started/install-iroha.md
-translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
+translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # 安裝 Iroha 3 {#install-iroha-3}
@@ -18,15 +18,16 @@ translation_engine: nllb-200-ct2
 
 首先安裝這些:
 
-- [rustup](https://www.rust-lang.org/tools/install),因此固定的 `rust-toolchain.toml`工具鏈 (`1.93.1`) 已自動安裝
+- [rustup](https://www.rust-lang.org/tools/install),因此固定的 `rust-toolchain.toml`工具鏈 (`1.99.1`) 已自動安裝
 - `git`
 - 選項: Docker 和 Docker Compose 用於當地的多個對等節點快速啟動
 
 ## 2. 克隆工作場所 {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
 ### 選用的 Nix 開發環境 {#optional-nix-development-shell}
@@ -76,7 +77,8 @@ kagami --help
 
 目前源支援的本地網路流是由 Kagami 生成的.它編寫了對等節點配置,創世構件,客戶端配置,輔助指令碼以及與檢查出來的程式碼匹配的可選組合檔案:
 
-- `kagami localnet` 用於原生本機對等節點指令碼
+- `kagami localnet up`：建立由 Kagami 啟動並監督的受管理本機網路
+- `kagami localnet generate`：產生原生的本機對等節點指令碼
 - `kagami docker`為 Docker Compose 從區域網目錄中生成
 
 繼續使用 [啟動 Iroha 3](/zh-hant/get-started/launch-iroha.md).

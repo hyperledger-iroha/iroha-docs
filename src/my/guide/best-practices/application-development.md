@@ -1,11 +1,10 @@
 ---
 translation_locale: my
 translation_source: /guide/best-practices/application-development.md
-translation_source_hash: f95261b0416abfcd87881135ceb9b604a1cdde2dd1afc79fecf9c113a256a8c7
+translation_source_hash: 045e2819368106c5da6ee47610c59a3500db312f4901108c0d9e36a027a50a95
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-source-title-amendment
 ---
-
 # အသုံးချမှု ဖွံ့ဖြိုးတိုးတက်ရေး {#application-development}
 
 Iroha Applications တွေက transaction behaviour ကို ရှင်းလင်းအောင် လုပ်သင့်ပြီး Signature State ကို ထည့်သွင်းထားသင့်ပြီး Queries နဲ့ Event တွေကို ထုတ်လုပ်မှုမှာ အလွယ်တကူ လေ့လာနိုင်တဲ့ နည်းလမ်းတွေနဲ့ အသုံးပြုသင့်ပါတယ်။
@@ -45,7 +44,7 @@ Iroha Applications တွေက transaction behaviour ကို ရှင်း�
 - ပုဂ္ဂလိက သော့တွေ၊ အကောင့် ပြန်လည်ထူထောင်ရေး ပစ္စည်းတွေ၊ API tokens တွေ၊ ဒါမှမဟုတ် forwarded author headers တွေကို prompt ထဲမှာ မထည့်ပါနဲ့။
 - ဘယ်လက်နက်ကိုင်မှ တိုက်ရိုက် testnet ငွေပေးချေမှု မတင်ခင် ငွေလဲလှယ်ရေး အစီအစဉ်ကို တောင်းဆိုပါ။ အစီအစဉ်မှာ ကွန်ရက်၊ ခွင့်ပြုချက် အရင်းအမြစ်၊ ညွှန်ကြားချက်တွေ၊ အခွန်အရင်းအမြစ်များ၊ လေယာဉ်မတိုင်မီ ဖတ်ရှုမှုများ၊ မျှော်မှန်းရသည့် ရလဒ်များနှင့် ထပ်မံစမ်းသပ်မှု အပြုအမူများကို သတ်မှတ်ထားသင့်တယ်။
 
-Taira MCP အလုပ်ဖြစ်စဉ်အတွက် [SORA ၃: Taira နှင့် Minamoto ကို တည်ဆောက်ပါ။](/my/get-started/sora-nexus-dataspaces.md#taira-mcp-for-agents) ကိုကြည့်ပါ။
+Taira MCP လုပ်ငန်းစဉ်အတွက် [SORA Nexus ပေါ်တွင် တည်ဆောက်ခြင်း: Taira နှင့် Minamoto](/my/get-started/sora-nexus-dataspaces.md#taira-mcp-for-agents) ကို ကြည့်ပါ။
 
 ## SDK သန့်ရှင်းရေး {#sdk-hygiene}
 

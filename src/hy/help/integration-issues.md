@@ -1,9 +1,9 @@
 ---
 translation_locale: hy
 translation_source: /help/integration-issues.md
-translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # Ինտեգրացիայի խնդիրների լուծումը {#troubleshooting-integration-issues}
@@ -23,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 CLI ստուգումների համար նույն ֆայլը բացարձակ փոխանցեք.
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 Եթե հանգույցն անցնի Docker կամ Kubernetes, օգտագործեք հյուրընկալող կամ ծառայության հասցեն, որը հասանելի է հաճախորդի գործընթացի. `127.0.0.1` բեռի ներսում գտնվող սարքը հյուրընկալող չէ:
@@ -47,12 +47,12 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - Հաճախորդի կարգավորման հաշիվի հանրային բանալին չի համապատասխանում ստորագրության համար օգտագործվող մասնավոր բանալի:
 - հաշիվը գրանցված չէ գեներիզմում կամ նախորդ գործարքի միջոցով
 - հաշիվը բացակայում է վազման ժամանակի հավաստիացնողի կողմից պահանջվող թույլտվության նշան կամ դեր:
-- ID տիրույթը բացակայում է տվյալների տարածքի որակավորման, օրինակ՝ `domain.dataspace`:
+- տիրույթի ID-ում բացակայում է տվյալների տարածքով ամբողջական որոշումը, օրինակ՝ `domain.dataspace`
 
 Օգտագործեք `--output-format text` ՝ շտկելով CLI հրամանները, որպեսզի սխալներն ավելի հեշտ ընթերցվեն.
 
 ```bash
-iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## Հարցումները վերադարձնում են դատարկ արդյունքներ {#queries-return-empty-results}
@@ -67,7 +67,7 @@ iroha --config ./localnet/client.toml --output-format text ledger transaction pi
 Դոմեյնների ստուգման համար սկսեք ամենամեծ հարցումից.
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## Հանդիպման կամ բլոկի հոսքերը վաղ դադարեցնում են {#event-or-block-streams-stop-early}

@@ -1,9 +1,9 @@
 ---
 translation_locale: pt
 translation_source: /help/integration-issues.md
-translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Solução de Problemas de Integração {#troubleshooting-integration-issues}
@@ -23,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 Para verificações CLI, passe o mesmo arquivo explicitamente:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 Se o par de rede estiver executando em Docker ou Kubernetes, use o endereço do host ou do serviço que seja acessível a partir do processo cliente. `127.0.0.1` dentro de um contêiner não é a máquina host.
@@ -52,7 +52,7 @@ A maioria das falhas de transação é causada por incompatibilidade de identida
 Use `--output-format text` ao depurar comandos CLI para que os erros sejam mais fáceis de ler:
 
 ```bash
-iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## Consultas retornam resultados vazios {#queries-return-empty-results}
@@ -67,7 +67,7 @@ Resultados de consulta vazios nem sempre significam que a consulta falhou. Verif
 Para verificações de domínio, comece com a consulta mais ampla:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## Fluxos de eventos ou blocos param cedo {#event-or-block-streams-stop-early}

@@ -1,9 +1,9 @@
 ---
 translation_locale: my
 translation_source: /blockchain/nfts.md
-translation_source_hash: 86854326dfc7d0e0a1f7cef926ae5717b0dfa7ce6a7add0d3aeb3a9cb9370a0c
+translation_source_hash: 7b0977124f04d8fa594cf3359506c8fd87afa0ac3d91a0839ef62b151632e85b
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # NFTs {#nfts}
@@ -29,7 +29,7 @@ NFT သည် ကိန်းဂဏန်း [အရင်းအမြစ်](/m
 အများပြည်သူ Taira testnet မှာ လက်ရှိမှာ NFT မှတ်တမ်းတွေ ရှိမရှိကို စစ်ဆေးပါ။
 
 ```bash
-curl -fsS 'https://taira.sora.org/v1/nfts?limit=5' \
+curl -fsS 'https://taira.sora.org/v1/nfts?limit=5&include_total=true' \
   | jq '{total, nft_ids: [.items[].id]}'
 ```
 
@@ -51,7 +51,7 @@ name$domain
 name$domain.dataspace
 ```
 
-ဥပမာ၊ `badge$docs.universal` သည် `badge` NFT ကို `docs.universal` ဒိုမင်ထဲတွင် ဖော်ထုတ်သည်။ အချက်အလက်နေရာကို ချန်ထားပါက လက်ရှိစစ်ဆေးသူသည် `universal` အချက်အလက်နေရာအား အသုံးပြု၍ `badge$docs` ကို `badge$docs.universal` သို့ ဖြေရှင်းပေးပါသည်။
+ဥပမာ `badge$docs.universal` သည် `docs.universal` domain အတွင်းရှိ `badge` NFT ကို သတ်မှတ်သည်။ Data space ကို ချန်ထားပါက လက်ရှိ parser သည် `universal` data space ကို သုံးသဖြင့် `badge$docs` ကို `badge$docs.universal` အဖြစ် ဖြေရှင်းသည်။
 
 NFT ID များအတွက် တည်ငြိမ်သောနာမည်များကို အသုံးပြုပါ။ ID သည် ညွှန်ကြားချက်များ၊ မေးမြန်းမှုများ၊ ခွင့်ပြုချက်များ၊ ဖြစ်ရပ်စစ် filter များနှင့် application references များတွင်အသုံးပြုသည့် အရာဝတ္ထုသမိုင်းဖြစ်သည်။
 
@@ -70,17 +70,17 @@ NFT သက်တမ်း စက်ဝန်း လုပ်ငန်းမျ�
 
 ```bash
 export IROHA_CONFIG=./localnet/client.toml
-export NFT_DOMAIN=wonderland.universal
-export NFT_ID='badge_intro$wonderland.universal'
+export NFT_DOMAIN='<OWNED_DOMAIN>.universal'
+export NFT_ID="badge_intro\$$NFT_DOMAIN"
 ```
 
-ထုတ်လုပ်ထားသော localnet တွင် `wonderland.universal` နှင့် ၎င်း၏ SNS အငှားခွင့်ကို တည်ဆောက်ထားပြီး ဖြစ်သည်။ အခြား domain ကို သုံးလိုပါက [Domain များ](/my/blockchain/domains.md#registration) တွင် ဖော်ပြထားသော ကြေညာသတ်မှတ်သည့် `app alias setup plan` နှင့် `app alias setup apply` လုပ်ငန်းစဉ်ဖြင့် ဦးစွာ ဖန်တီးပါ။
+ထုတ်လုပ်ထားသော localnet သည် ၎င်း၏ client အတွက် အက်ပ်သုံး domain ကို မှတ်ပုံမတင်ပေးပါ။ `NFT_DOMAIN` ကို လက်မှတ်ထိုးသည့် အကောင့်က ပိုင်ဆိုင်သော သို့မဟုတ် `CanRegisterNft` ခွင့်ပြုချက် ရှိသော domain အဖြစ် သတ်မှတ်ပါ။ အသစ်ဖန်တီးရန် [Domains](/my/blockchain/domains.md#registration) တွင် ဖော်ပြထားသည့် လိုချင်သောအခြေအနေကို ကြေညာသတ်မှတ်သည့် `app alias setup plan` နှင့် `app alias setup apply` လုပ်ငန်းစဉ်ကို သုံးပါ။
 
 NFT ကို မှတ်ပုံတင်ပါ။ မှတ်ပုံတင်သည် စံဝင်မှတ်သွင်းချက်မှ အစောပိုင်းစာရင်း JSON ကိုဖတ်သည်။
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  iroha --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
@@ -91,14 +91,14 @@ iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
 iroha --config "$IROHA_CONFIG" \
-  ledger nft list all --verbose
+  ledger nft list --all
 ```
 
 Metadata ကီးတစ်ခု ထည့်ပြီး NFT ကို ပြန်ဖတ်ပါ။
 
 ```bash
 printf '{"color":"blue","rarity":"tutorial"}\n' |
-  iroha --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
 iroha --config "$IROHA_CONFIG" \
@@ -108,27 +108,27 @@ iroha --config "$IROHA_CONFIG" \
 Metadata ကီးကို ဖယ်ရှားပါ။
 
 ```bash
-iroha --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
-NFT ကို ရွေးချယ်ပြီး လွှဲပြောင်းပါ။ လက်ရှိပိုင်ရှင်ကို `owned_by` မှဖတ်ဖို့ `ledger nft get` ကိုသုံးပြီး ရည်ရွယ်ချက် အကောင့် ID ကိုရှာဖို့ `ledger account list all` ကိုသုံးပါ။
+လိုအပ်ပါက NFT ကို လွှဲပြောင်းပါ။ လက်ရှိပိုင်ရှင်ကို `owned_by` မှ ဖတ်ရှုရန် `ledger nft get` ကို သုံးပြီး လက်ခံမည့် အကောင့် ID ကို ရှာရန် `account list --all` ကို သုံးပါ။
 
 ```bash
 iroha --config "$IROHA_CONFIG" \
-  ledger account list all
+  account list --all
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-iroha --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
-NFT နမူနာကို walkthrough လုပ်ပြီးနောက် ဖယ်ရှားပါ။ သင်က လွှဲပြောင်းခဲ့ရင် ပြန်လွှဲပြောင်းပေးပါ (သို့) လက်ရှိပိုင်ရှင်ရဲ့ အကောင့် ညွှန်ကြားချက်နဲ့ မှတ်ပုံတင်ခြင်းမပြုရန် အမိန့်ကိုပို့ပါ။
+လမ်းညွှန်အဆင့်များ ပြီးဆုံးလျှင် ဥပမာ NFT ကို ဖယ်ရှားပါ။ လွှဲပြောင်းထားခဲ့လျှင် ပြန်လွှဲပြောင်းပါ သို့မဟုတ် လက်ရှိပိုင်ရှင်၏ အကောင့်ပြင်ဆင်သတ်မှတ်မှုဖြင့် မှတ်ပုံတင်ပယ်ဖျက်သည့် command ကို တင်သွင်းပါ။
 
 ```bash
-iroha --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 

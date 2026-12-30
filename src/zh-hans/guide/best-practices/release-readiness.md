@@ -1,16 +1,17 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/best-practices/release-readiness.md
-translation_source_hash: 984957526424a4e0ec9f29a6da1bb64699245bb135e8157bbe684bc3d87de4cc
+translation_source_hash: fb3f80c6b9e1cbc036cfa5b8603e697f9af2c911a98b46583e163de7a7640c91
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+codex-semantic-review
+translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-source-title-amendment+reviewed-delta
 ---
-
 # 发布就绪 {#release-readiness}
 
-在推进 Iroha 应用或网络变更之前，先在能够暴露相关风险的最小环境中验证其行为，再有计划地通过共享测试网和生产环境的各道关卡。
+在推进 Iroha 应用或网络变更之前，先在能够暴露相关风险的最小环境中演练该变更。在 Taira 和生产环境中，使用四个验证者进行演练以及执行固定时长的故障测试（例如 24 小时测试）都是可选的。请参阅固定版本的[网络部署规范](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/network_deployment.md)。
 
-## 本地网络关卡 {#localnet-gate}
+部署到 Taira 或生产环境无需执行任何回归检查。Taira 要求使用已签名的源码，并妥善保管构建产物。部署流程仍会执行预检、经过认证的引导，以及最终性和就绪检查。请参阅固定版本的 [Taira 发布准备契约](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md)。
+
+## 可选的本地网络诊断 {#optional-localnet-diagnostics}
 
 - 使用相同的 Iroha 版本轨道和实际条件下最接近的验证者数量，启动一个可随时销毁的本地网络。
 - 为交易构建器、查询解析、拒绝处理和配置加载运行单元测试。
@@ -19,19 +20,19 @@ translation_engine: nllb-200-ct2+codex-semantic-review
 
 请参阅[启动 Iroha 3](/zh-hans/get-started/launch-iroha.md)和 [SDK 教程](/zh-hans/guide/tutorials/)。
 
-## 共享测试网关卡 {#shared-testnet-gate}
+## 可选的共享测试网诊断 {#optional-shared-testnet-diagnostics}
 
 - 使用 Taira 或其他共享测试网验证端点行为、费用、账户资金、延迟并进行运维演练。
 - 让实时测试网写入保持为显式选择加入，避免普通测试运行依赖网络可用性或消耗测试网资金。
 - 提交每笔实时测试交易之前，验证签名者资金、费用资产元数据、授权主体的权限和预期状态。
 - 等待交易进入终态，再使用只读查询验证产生的状态。
 
-请参阅[在 SORA 3 上构建：Taira 与 Minamoto](/zh-hans/get-started/sora-nexus-dataspaces.md)。
+请参阅[在 SORA Nexus 上构建：Taira 与 Minamoto](/zh-hans/get-started/sora-nexus-dataspaces.md)。
 
-## 主网或生产环境关卡 {#mainnet-or-production-gate}
+## 主网或生产环境部署 {#mainnet-or-production-deployment}
 
 - 为生产环境使用独立的签名者、资金、域和配置路径。不要沿用测试网密钥或水龙头假设。
-- 使用[兼容性矩阵](/zh-hans/reference/compatibility-matrix.md)确认所需的跨 SDK 场景。还要分别固定并测试部署所使用的确切 CLI、节点二进制文件、配置和网络版本。
+- 固定部署使用的确切 CLI、节点二进制文件、配置和已签名源码。使用[兼容性矩阵](/zh-hans/reference/compatibility-matrix.md)进行可选的跨 SDK 诊断。
 - 在发布窗口开始前，审查权限、费用赞助、速率限制、监控、备份状态和回滚条件。
 - 对影响重大的写入操作，必须制定书面的交易或迁移计划。
 

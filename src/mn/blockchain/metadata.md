@@ -5,7 +5,6 @@ translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # Метадата {#metadata}
 
 Метадата бол блокчейн хослол бичгийн объектуудад холбоотой шалгагдсан түлхүүр-үнэлгээний газрын зураг юм. Түлхүүрүүд нь `Name` утгууд бөгөөд утгууд нь JSON (`Json`) агуулга юм.

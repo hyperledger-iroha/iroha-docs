@@ -5,7 +5,6 @@ translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # メタデータ {#metadata}
 
 メタデータは、ブロックチェーン台帳オブジェクトに添付されたチェック済みのキーと値のマップです。キーは`Name`の値で、値は JSON（`Json`）のペイロードです。

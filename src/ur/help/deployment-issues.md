@@ -1,9 +1,9 @@
 ---
 translation_locale: ur
 translation_source: /help/deployment-issues.md
-translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
+translation_source_hash: 0def28c67ddf43ccf522ad5546521a9c1d118253614d9941075f156d4ce9ee3d
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 # تعیناتی کے مسائل کا حل {#troubleshooting-deployment-issues}
 
@@ -16,7 +16,7 @@ translation_engine: nllb-200-ct2
 مقامی اور ٹیسٹ کی تعیناتی کے لئے، ہاتھ سے تحریری نیٹ ورک نوڈ فائلوں کے بجائے Kagami کی طرف سے پیدا کردہ آثار کو ترجیح دیں:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 جنریٹڈ ڈائرکٹری میں نیٹ ورک نوڈ تشکیلات، ابتداء مواد، شروع اسکرپٹس، اور README کی تعمیر لائن کے لئے ایک Iroha 3 شامل ہے.

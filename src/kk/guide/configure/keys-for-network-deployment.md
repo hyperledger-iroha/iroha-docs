@@ -1,29 +1,29 @@
 ---
 translation_locale: kk
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Желіні енгізу кілттері {#keys-for-network-deployment}
 
 [`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
 
-Әрбір желіде клиенттер, желі әріптестері, блокчейннің бастау жазбасын қол қою және NPoS немесе Nexus профильдері үшін BLS валидатор сәйкестендірулері сияқты әртүрлі кілт материалдары қажет.
+Әр желіге клиенттер, генезиске қол қою және иелік дәлелдері бар BLS-normal валидатор сәйкестіктері үшін бөлек кілт материалы қажет.
 
 ## Пернетақтаны қашан қолданады {#where-keys-are-used}
 
 - Клиенттің қолтаңба кілттері `[account]` астында `client.toml` ішінде сақталады.
 - Желі әріптесі идентификатор кілттері әрбір желі әріптесінде `config.toml` ретінде `public_key` және `private_key` сақталады.
 - желілік тең құрылымдарды анықтау әр желілік тең құрылымның `trusted_peers` ішіндегі ашық кілтін пайдаланады.
-- BLS тексерушінің Possession-дәлелдері NPoS профильдері үшін `trusted_peers_pop` сақталады.
+- BLS валидаторының иелік дәлелдері консенсус режиміне қарамастан әр валидатор үшін `trusted_peers_pop` ішінде сақталады.
 - Генезиске қол қою кезінде желі түйінінің конфигурациясындағы `[genesis].public_key` және манифестке қол қоятын сәйкес жеке кілт пайдаланылады.
 
 Жергілікті немесе тестілік орналастырулар үшін Kagami барлық осы файлдарды бірге жасауы керек:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Бар желі немесе профиль үшін нұсқаулық ағынын пайдаланыңыз:

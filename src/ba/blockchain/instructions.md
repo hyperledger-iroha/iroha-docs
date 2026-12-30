@@ -1,9 +1,9 @@
 ---
 translation_locale: ba
 translation_source: /blockchain/instructions.md
-translation_source_hash: 4298629ae4dec6d4c87480cdd2c7e5d9820fd3d9d6ecffaa1579cb28be43ae8c
+translation_source_hash: cfc19f5434e41e5270458092b0851b214d365be70aa95f42c40f58f0cd71df7e
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+codex-semantic-review
+translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
 
 # Iroha Махсус күрһәтмәләр {#iroha-special-instructions}
@@ -25,7 +25,7 @@ Iroha Махсус күрһәтмәләрҙең тулы исемлеге:
 | [Һаҡлыҡ менән тәьмин итеү һәм активтарҙы һаҡлау](#native-escrow-and-asset-locks) |Протокол һаҡ аҫтында һанлы активтарҙы бикләгеҙ. |
 | [Атом шәхси иҫәпләшеүе](#atomic-private-settlement) | Йәшерен пулдарҙы һәм атом пакеттарын идара итә. |
 | [ExecuteTrigger](#executetrigger) |Тэггерҙарҙы үтәгеҙ. |
-| [Log/Custom/Upgrade](#other-instructions) |Эш ваҡыты тәртибен теркәү, киңәйтеү йәки яңыртыу. |
+| [Log/Custom/Upgrade](#other-instructions) | Башҡарыу мөхитенең эшен журналға яҙыу, киңәйтеү йәки яңыртыу. |
 
 Әйҙәгеҙ, Iroha Махсус күрһәтмәләрҙе йомғаҡлау менән башлайыҡ; ниндәй объекттар өсөн һәр инструкция саҡырыла ала һәм ниндәй күрһәтмәләр һәр объектҡа бирелә.
 
@@ -37,17 +37,17 @@ Iroha Махсус күрһәтмәләрҙең тулы исемлеге:
 
 |Уҡытыу |Объекттар |Маҡсаты |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------- |
-| [EnsureAlias](#ensurealias) |ябай домен, мәғлүмәттәр киңлеге-алянсы һәм иҫәп-хисап исемдәре ҡушымтаһы |                      |
+| [EnsureAlias](#ensurealias)                               | ғәҙәти домен, мәғлүмәт киңлеге псевдонимы һәм иҫәп псевдонимын көйләү                                                 |                      |
 | [Регистр/Осрегистрация](#un-register) |иҫәптәр, активтар билдәләмәләре, NFTs, ролдәр, ҡуҙғатҡыстар, пирҙар; доменды алып ташлау |                      |
 | [Mint/Burn](#mint-burn) |цифрлы активтар, ҡабатлауҙар ҡуҙғатыу |иҫәптәр йәки ҡуҙғатыу |
 | [SetKeyValue/RemoveKeyValue](#setkeyvalue-removekeyvalue) |[метамәғлүмәттәре булған объекттар](./metadata.md): домендар, иҫәптәр, актив билдәләмәләре, NFTs, RWAs, ҡуҙғатыусы |                      |
 | [SetParameter](#setparameter) |сылбыр параметрҙары |                      |
 | [Grant/Revoke](#grant-revoke) | [ролдәр, рөхсәт билдәләре](/ba/blockchain/permissions.md) |иҫәптәр йәки ролдәр |
 | [Трансфер](#transfer) |домендар, активтар билдәләмәләре, һанлы активтар, NFTs |иҫәптәр |
-| [Һаҡлыҡ менән тәьмин итеү һәм активтарҙы һаҡлау](#native-escrow-and-asset-locks) |һанлы активтар депозиты, активтарҙы ябыу, аноним конфиденциаль бурыстар |һатып алыусылар, йүнәлештәр йәки бәхәстәр бүленә |
+| [Һаҡлыҡ менән тәьмин итеү һәм активтарҙы һаҡлау](#native-escrow-and-asset-locks) |һанлы актив эскроуҙары, актив бикләүҙәре, шартлы эскроуҙар |һатып алыусылар, йүнәлештәр йәки бәхәстәр бүленә |
 | [Атом шәхси иҫәпләшеүе](#atomic-private-settlement) | аныҡ маршрутҡа бәйләнгән йәшерен пулдар, сәйәсәт ротациялары, тамамланған пакеттар һәм туҡтатыу билдәләре | |
 | [ExecuteTrigger](#executetrigger) |триггерҙар |                      |
-| [Log/Custom/Upgrade](#other-instructions) |журналдар, башҡарыусыға ҡағылышлы файҙалы йөкләмәләр, башҡарыусыларҙы яңыртыу |                      |
+| [Log/Custom/Upgrade](#other-instructions) | журнал яҙмалары, башҡарыусыға хас файҙалы йөктәр, башҡарыусы яңыртыуҙары | |
 
 Шулай уҡ ISI ҡарауҙың башҡа ысулы ла бар, улар ҡағылған иҫәп-хисап объекты күҙлегенән:
 
@@ -71,7 +71,7 @@ Iroha Махсус күрһәтмәләрҙең тулы исемлеге:
 iroha --config ./defaults/client.toml <command>
 ```
 
-Әгәр һеҙ `iroha` бинар ҡуйылған булһа, уның урынына `iroha --config ./defaults/client.toml` ҡулланығыҙ. Түбәндәге урындарҙы үҙ селтәрендәге ҡиммәттәр менән алмаштырығыҙ:
+`iroha` башҡарылма файлын ҡуйған булһағыҙ, уның урынына `iroha --config ./defaults/client.toml` ҡулланығыҙ. Транзакция ебәргән командаларға шулай уҡ `--fee-payer authority` бирелә: был ҡул ҡуйыусы иҫәптән комиссия ала; CLI ҡул ҡуйыр алдынан теүәл комиссияны күрһәтә. Түбәндәге урын тотҡостарҙы үҙ селтәрегеҙҙең ҡиммәттәре менән алмаштырығыҙ:
 
 ```bash
 export ALICE="<ALICE_ACCOUNT_I105>"
@@ -81,34 +81,32 @@ export PEER_KEY="<BLS_PUBLIC_KEY_MULTIHASH>"
 export PEER_POP="<PROOF_OF_POSSESSION_HEX>"
 ```
 
-Йәмәғәтселекте йәлеп иткәндә Taira тест селтәре, ҡулланыу a Taira клиенттың конфигурацияһы. түләүле миҫалдар эшләткәнсе, faucet ярҙамсыһын һаҡларға [Testnet-ты алығыҙ XOR тураһында Taira](/ba/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) тип `taira_faucet_claim.py`, һуңынан тест селтәрен талап итә XOR faucetнан:
+Асыҡ Taira һынау селтәре менән эшләгәндә Taira клиент конфигурацияһын ҡулланығыҙ һәм уның иҫәбен [Taira-ла һынау селтәре өсөн XOR алыу](/ba/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) бүлегендәге әҙер һынау аҡсаһы биреү хеҙмәте ағымы аша аҡсаландырығыҙ. Комиссия түләнә торған миҫалдарҙы эшләтер алдынан комиссия активының балансы күренеүен тикшерегеҙ:
 
 ```bash
 export TAIRA_ACCOUNT_ID="<TAIRA_I105_ACCOUNT_ID>"
-export TAIRA_FEE_ASSET="6TEAJqbb8oEPmLncoNiMRbLEK6tw"
-
-curl -fsS https://taira.sora.org/v1/accounts/faucet/puzzle | jq .
-python3 taira_faucet_claim.py "$TAIRA_ACCOUNT_ID"
+export TAIRA_FEE_ASSET="$(
+  curl -fsS https://taira.sora.org/v1/accounts/faucet/policy \
+    | jq -er '.asset_definition_id'
+)"
 
 iroha --config ./taira.client.toml ledger asset get \
   --definition "$TAIRA_FEE_ASSET" \
   --account "$TAIRA_ACCOUNT_ID"
 ```
 
-faucet финанслаған актив күренгәндән һуң, транзакцияларҙы яҙыу өсөн кәрәкле gas asset метамәғлүмәттәрен ҡушығыҙ:
+Taira яҙыу ғәмәлдәре шул уҡ `--fee-payer authority` һайлауын ҡуллана, ә CLI комиссияны Taira комиссия активында күрһәтә. `gas_asset_id` кеүек комиссия асҡыстарын транзакция метамәғлүмәттәре итеп беркетмәгеҙ; клиент уларҙы кире ҡаға:
 
 ```bash
-printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
-
 iroha \
   --config ./taira.client.toml \
-  --metadata ./taira.tx-metadata.json \
+  --fee-payer authority \
   <command>
 ```
 
 ## EnsureAlias {#ensurealias}
 
-Беренсе сығарылышта доменды һәм уның SNS ҡуртымын булдырыу өсөн ғәҙәттә `EnsureAlias` ҡулланыла. Ул мәғлүмәт киңлеген, хужаны, ҡуртым ваҡытын һәм хаҡты тикшереү шартын аныҡ билдәләй, шунан кәрәкле реестр яҙмаларын бер бүленмәҫ операцияла булдыра йә төҙәтә. Танылыу талап иткән `POST /v1/aliases/setup/plan` нөктәһен йәки уға тап килгән CLI процедураһын ҡулланығыҙ:
+`EnsureAlias` — беренсе сығарылышта домендарҙы һәм уларҙың SNS ҡуртымдарын булдырыуҙың ғәҙәти юлы. Ул теүәл мәғлүмәт киңлеген, хужаны, ҡуртым ваҡытын һәм хаҡ тәҡдимен тикшереү шартын декларатив рәүештә бәйләй, һуңынан бөтә кәрәкле торошто атомар рәүештә булдыра йә төҙәтә. Аутентификацияланған `POST /v1/aliases/setup/plan` нөктәһен йәки уға тап килгән CLI эш ағымын ҡулланығыҙ:
 
 ```bash
 iroha --config ./defaults/client.toml \
@@ -116,7 +114,7 @@ iroha --config ./defaults/client.toml \
   --intent-file ./domain.intent.json \
   --plan-file ./domain.plan.json
 
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./domain.plan.json
 ```
 
@@ -167,34 +165,35 @@ iroha --config ./defaults/client.toml \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger domain unregister --id docs.universal
 ```
 
 Теркәлгән һәм теркәлмәгән иҫәптәр:
 
 ```bash
-iroha --config ./defaults/client.toml \
-  ledger account register --id "$BOB"
+iroha --config ./defaults/client.toml --fee-payer authority \
+  account register --id "$BOB"
 
-iroha --config ./defaults/client.toml \
-  ledger account unregister --id "$BOB"
+iroha --config ./defaults/client.toml --fee-payer authority \
+  account unregister --id "$BOB"
 ```
 
 Теркәлгән һәм теркәлмәгән активтарҙың билдәләмәләре:
 
 ```bash
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset definition register \
+  --domain docs.universal \
   --id "$ASSET_DEF" \
   --name docs_token \
   --alias docs_token#docs.universal \
   --scale 0
 
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset definition unregister --id "$ASSET_DEF"
 ```
 
@@ -202,37 +201,37 @@ iroha --config ./defaults/client.toml \
 
 ```bash
 printf '{"kind":"badge","level":"intro"}\n' |
-  iroha --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger nft register --id 'badge$docs.universal'
 
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger nft unregister --id 'badge$docs.universal'
 ```
 
 Теркәлгән һәм теркәлмәгән вазифалар:
 
 ```bash
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger role register --id operators
 
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger role unregister --id operators
 ```
 
 Теркәлгән һәм теркәлмәгән ҡуҙғатҡыстар. Трижерҙы теркәү өсөн йә IVM байт-коды йәки сериялы инструкция исемлеге кәрәк. Был миҫал `Log` инструкцияһын CLI менән төҙөй һәм уны ҡуҙғатыусыны теркәүгә үткәрә.
 
 ```bash
-iroha --config ./defaults/client.toml -o \
-  ledger transaction ping --log-level INFO --msg "hourly cleanup" |
-iroha --config ./defaults/client.toml \
-  ledger trigger register --id hourly_cleanup \
+iroha --config ./defaults/client.toml --emit-instructions \
+  tx ping --log-level INFO --msg "hourly cleanup" |
+iroha --config ./defaults/client.toml --fee-payer authority \
+  trigger register --id hourly_cleanup \
   --instructions-stdin \
   --filter time \
   --time-start 5m \
   --time-period-ms 3600000
 
-iroha --config ./defaults/client.toml \
-  ledger trigger unregister --id hourly_cleanup
+iroha --config ./defaults/client.toml --fee-payer authority \
+  trigger unregister --id hourly_cleanup
 ```
 
 Селтәр төйөндәрен теркәгеҙ йәки теркәүҙән алығыҙ. BLS асҡысы менән PoP булмаһа, уларҙы `kagami` ярҙамында булдырығыҙ:
@@ -243,10 +242,10 @@ kagami keys --algorithm bls_normal --pop \
 PEER_KEY=$(tr -d '\n' < ./peer-key/public.key)
 PEER_POP=$(tr -d '\n' < ./peer-key/pop.hex)
 
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger peer register --key "$PEER_KEY" --pop "$PEER_POP"
 
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger peer unregister --key "$PEER_KEY"
 ```
 
@@ -272,13 +271,13 @@ Assets билдәле account-ҡа mint ителә, ғәҙәттә asset-ты т
 Минтлау һәм яндырыу һанлы активтар:
 
 ```bash
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset mint \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 100
 
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset burn \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -288,11 +287,11 @@ iroha --config ./defaults/client.toml \
 Минтлау һәм яндырыу trigger ҡабатлауҙары:
 
 ```bash
-iroha --config ./defaults/client.toml \
-  ledger trigger mint --id hourly_cleanup --repetitions 5
+iroha --config ./defaults/client.toml --fee-payer authority \
+  trigger mint --id hourly_cleanup --repetitions 5
 
-iroha --config ./defaults/client.toml \
-  ledger trigger burn --id hourly_cleanup --repetitions 1
+iroha --config ./defaults/client.toml --fee-payer authority \
+  trigger burn --id hourly_cleanup --repetitions 1
 ```
 
 ## Трансфер {#transfer}
@@ -304,7 +303,7 @@ iroha --config ./defaults/client.toml \
 Санлы активтарҙы күсереү:
 
 ```bash
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset transfer \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -315,69 +314,69 @@ iroha --config ./defaults/client.toml \
 Трансфер домены, активтар билдәләмәһе һәм NFT хужалыҡ:
 
 ```bash
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger domain transfer --id docs.universal --from "$ALICE" --to "$BOB"
 
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset definition transfer --id "$ASSET_DEF" --from "$ALICE" --to "$BOB"
 
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger nft transfer --id 'badge$docs.universal' --from "$ALICE" --to "$BOB"
 ```
 
 ## Хаҡтарҙы һаҡлап ҡалыу һәм мөлкәт менән тәьмин итеү {#native-escrow-and-asset-locks}
 
-Протоколға индерелгән эскроу күрһәтмәләре һанлы активтарҙы реестр идара иткән протокол һаҡлау иҫәбендә бикләй. Улар баҙар рәүешендәге иҫәп-хисаплашыу, дөйөм активтарҙы бикләү һәм аноним һаҡланған эскроу ағымдары өсөн ҡулланыла.
+Протоколға индерелгән эскроу күрһәтмәләре һанлы активтарҙы реестр идара иткән протокол һаҡлау иҫәбендә бикләй. Улар баҙар рәүешендәге иҫәп-хисаплашыу, дөйөм активтарҙы бикләү һәм раҫлаусыға бәйле шартлы эскроуҙар өсөн ҡулланыла.
 
-Баҙарҙа депозит ҡулланыу `OpenAssetEscrow`, `AcceptAssetEscrow`, `MarkEscrowPaymentSent`, `ReleaseAssetEscrow`, `CancelAssetEscrow`, `OpenEscrowDispute`, һәм `ResolveEscrowDispute`. Ғәҙәттәгесә активты ябыу ҡулланыу `OpenAssetLock`, `DrawdownAssetLock`, `CancelAssetLock`, һәм `ExpireAssetLock`. Anonymous escrow баҙарҙа йәшәү циклын сағылдыра `OpenAnonymousAssetEscrow`, `AcceptAnonymousAssetEscrow`, `MarkAnonymousEscrowPaymentSent`, `ReleaseAnonymousAssetEscrow`, `CancelAnonymousAssetEscrow`, `OpenAnonymousEscrowDispute`, һәм `ResolveAnonymousEscrowDispute`.
+Баҙар эскроуы `OpenAssetEscrow`, `AcceptAssetEscrow`, `MarkEscrowPaymentSent`, `ReleaseAssetEscrow`, `CancelAssetEscrow`, `OpenEscrowDispute` һәм `ResolveEscrowDispute` ҡуллана. Дөйөм актив бикләүҙәре `OpenAssetLock`, `DrawdownAssetLock`, `CancelAssetLock` һәм `ExpireAssetLock` ҡуллана. Шартлы эскроу `OpenConditionalEscrow`, `AttestEscrowCondition` һәм `ExpireConditionalEscrow` ҡуллана.
 
 Был ISIs өсөн әлегә беренсе класлы CLI командалары юҡ. Типланған SDK төҙөүселәрен йәки сериаллаштырылған инструкция payload-тарын ҡулланығыҙ; тормош циклы, рөхсәттәр, һорауҙар, ваҡиғалар һәм Rust миҫалдары өсөн [протоколға индерелгән актив эскроуын](/ba/blockchain/escrow.md) ҡарағыҙ.
 
 ## Атом шәхси иҫәпләшеүе {#atomic-private-settlement}
 
-Идара ителгән атом шәхси иҫәпләшеү күрһәтмәләре асыҡ Native AMX-тан айырым. `ActivatePrivateSettlementPoolV1` ҡыҫҡартылған идара итеү проекцияһынан һәм канонлы башланғыс йөкләмәләрҙән аныҡ маршрут өсөн бер йәшерен `pool` булдыра. `FinalizeAtomicPrivateSettlementV1` бөтә ҡатнашыусы комитеттар раҫлаған тулы пакетты атом рәүешендә ҡуллана. `AbortAtomicPrivateSettlementV1` бағыусы рөхсәт иткән асыҡ һуңғы билдәне генә баҫтыра.
+Идара итеүгә буйһонған атомар шәхси иҫәпләшеү инструкциялар ғаиләһе асыҡ Native AMX-тан айырым. `ActivatePrivateSettlementPoolV1` йәшерен өлөштәре алып ташланған идара итеү проекцияһынан һәм каноник сығыш йөкләмәләренән бер маршрут менән сикләнгән йәшерен пул булдыра. `FinalizeAtomicPrivateSettlementV1` комитет сертификатлаған бер тулы пакетты атомар рәүештә ҡуллана, ә `AbortAtomicPrivateSettlementV1` бағыусы рөхсәт иткән асыҡ һуңғы билдәне генә баҫтыра.
 
-`RotatePrivateSettlementPoolPolicyV1`-ҙе тик хосусилыҡ идаралығы үтәй ала. Күрһәткән ғәмәлдәге идара итеү дайджесты менән теүәл тап килеүҙе талап итә; маршрутты, `pool`-ды, активты бәйләү йөкләмәһен, хәл сиген, ҡабатлауҙан һаҡлау йыйылмаларын һәм тамамланған квитанцияларҙы һаҡлай, асыҡ ревизияны бергә арттыра һәм аудитор асҡысының яңыраҡ дәүерен ҡуллана. Ротация индереү бейеклегендә көсөнә инә һәм шул бейеклектә шул уҡ маршрут менән `pool` өсөн квитанция тамамлана алмай. Асыҡ ревизиялар шәжәрәһе ротацияға тиклем тамамланған квитанцияларҙы яңынан эшләтеп ебәргәндән һуң да яраҡлы, ә уларҙы теүәл ҡабатлауҙы идемпотентлы итеп һаҡлай. Иҫке сәйәсәт менән эшкәртелгән пакеттар хәл үҙгәргәнгә тиклем fail closed рәүешендә уңышһыҙ була. Операторҙар иҫке дешифрлау асҡыстарын һаҡларға йәки асҡыстарҙы юҡ итер алдынан капсулаларҙы идара ителгән тәртиптә яңынан төрөп һынарға тейеш.
+`RotatePrivateSettlementPoolPolicyV1` хосусилыҡ идаралығы өсөн генә рөхсәт ителә. Ул теүәл ағымдағы идара итеү дайджесын талап итә, маршрутты, пулды, активты бәйләү йөкләмәһен, торош сиген, ҡабатлау йыйылмаларын һәм һуңғылыҡ алған квитанцияларҙы һаҡлай, асыҡ ревизияны бергә арттыра һәм аудитор асҡысының яңыраҡ эпохаһын ҡуллана. Алмаштырыу үҙе индерелгән бейеклектә әүҙемләшә һәм шул уҡ маршрут/пул парының квитанцияһы менән бер бейеклектә була алмай. Асыҡ ревизиялар сылбыры алмаштырыуға тиклем һуңғылыҡ алған квитанцияларҙың яңынан эшләтеп ебәргәндән һуң да яраҡлы булыуын һәм уларҙы теүәл ҡабатлауҙың идемпотентлығын һаҡлай; иҫке сәйәсәт буйынса эшкәртелеүсе пакеттар хәүефһеҙ рәүештә кире ҡағыла. Операторҙар һаҡланған капсулалар өсөн иҫке шифр сисеү асҡыстарын һаҡларға йәки уларҙы юҡ итер алдынан капсулаларҙы яңынан төрөүҙе идара итеү аша раҫлап, һынап ҡарарға тейеш.
 
-Был юл ғәҙәттә һүндерелгән һәм етештереүҙә ҡулланыу өсөн квалификация үтмәгән. Конфигурация, вәкәләт, аудит, тергеҙеү һәм сығарыу талаптары өсөн [мәғлүмәт киңлектәре араһында атом шәхси иҫәпләшеүен эшләтеү](/get-started/atomic-private-settlement) бүлеген ҡарағыҙ.
+Был юл ғәҙәттә һүндерелгән һәм етештереү мөхите өсөн квалификацияланмаған. Конфигурация, вәкәләт, аудит, тергеҙеү һәм сығарылыш талаптары өсөн [Мәғлүмәт киңлектәре араһында атомар шәхси иҫәпләшеүҙе эшләтеү](/ba/get-started/atomic-private-settlement) бүлеген ҡарағыҙ.
 
 ## Рөхсәт биреү/кире алыу {#grant-revoke}
 
-Рөхсәт биреү һәм кире алыу күрһәтмәләре иҫәптең [рөхсәттәре һәм ролдәре](permissions.md) өсөн ҡулланыла.
+Рөхсәт биреү һәм кире алыу күрһәтмәләре иҫәп яҙмаһының [рөхсәттәре һәм ролдәре](permissions.md) өсөн ҡулланыла.
 
 `Grant` ҡулланыусыға даими рәүештә бер генә рөхсәт биреү өсөн ҡулланыла, йәки хоҡуҡтар төркөмө ("роль"). бирелгән ролдәр һәм хоҡуҡтарҙы бары тик `Revoke` инструкцияһы аша алып ташларға була. Шуға күрә был instructions-ты һаҡ ҡулланығыҙ.
 
 Иҫәпкә роль биреү һәм уны кире алыу:
 
 ```bash
-iroha --config ./defaults/client.toml \
-  ledger account role grant --id "$BOB" --role operators
+iroha --config ./defaults/client.toml --fee-payer authority \
+  account role grant --id "$BOB" --role operators
 
-iroha --config ./defaults/client.toml \
-  ledger account role revoke --id "$BOB" --role operators
+iroha --config ./defaults/client.toml --fee-payer authority \
+  account role revoke --id "$BOB" --role operators
 ```
 
 Рөхсәт билдәләрен биреү һәм кире ҡағыу. Рөхсәт командалары рөхсәт объектын стандарт инеүҙән уҡый:
 
 ```bash
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  iroha --config ./defaults/client.toml \
-  ledger account permission grant --id "$BOB"
+  iroha --config ./defaults/client.toml --fee-payer authority \
+  account permission grant --id "$BOB"
 
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  iroha --config ./defaults/client.toml \
-  ledger account permission revoke --id "$BOB"
+  iroha --config ./defaults/client.toml --fee-payer authority \
+  account permission revoke --id "$BOB"
 ```
 
 Рольгә рөхсәт биреү һәм уны кире ҡағыу:
 
 ```bash
 printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  iroha --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger role permission grant --id operators
 
 printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  iroha --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger role permission revoke --id operators
 ```
 
@@ -389,10 +388,10 @@ Metadata `set` командаһы стандарт инеүҙән JSON ҡимм�
 
 ```bash
 printf '"production"\n' |
-  iroha --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger domain meta set --id docs.universal --key environment
 
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger domain meta remove --id docs.universal --key environment
 ```
 
@@ -400,20 +399,20 @@ iroha --config ./defaults/client.toml \
 
 ```bash
 printf '{"display_name":"Alice"}\n' |
-  iroha --config ./defaults/client.toml \
-  ledger account meta set --id "$ALICE" --key profile
+  iroha --config ./defaults/client.toml --fee-payer authority \
+  account meta set --id "$ALICE" --key profile
 
 printf '{"issuer":"docs"}\n' |
-  iroha --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset definition meta set --id "$ASSET_DEF" --key issuer
 
 printf '{"color":"blue"}\n' |
-  iroha --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger nft meta set --id 'badge$docs.universal' --key traits
 
 printf '{"owner":"ops"}\n' |
-  iroha --config ./defaults/client.toml \
-  ledger trigger meta set --id hourly_cleanup --key owner
+  iroha --config ./defaults/client.toml --fee-payer authority \
+  trigger meta set --id hourly_cleanup --key owner
 ```
 
 ## `SetParameter` {#setparameter}
@@ -423,8 +422,8 @@ printf '{"owner":"ops"}\n' |
 Стандарт инеү менән бер параметрлы JSON объектты үткәреп, параметрҙы билдәлә:
 
 ```bash
-printf '{"Sumeragi":{"BlockTimeMs":1000}}\n' |
-  iroha --config ./defaults/client.toml \
+printf '{"Sumeragi":{"MaxClockDriftMs":1000}}\n' |
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger parameter set
 ```
 
@@ -432,15 +431,14 @@ printf '{"Sumeragi":{"BlockTimeMs":1000}}\n' |
 
 Был инструкция менән [ триггерҙар](./triggers.md) үтәлә.
 
-CLI триггерҙарҙы теркәй ала һәм туранан-тура trigger башҡарыу ваҡиғаларына яҙыла ала. Ул `execute trigger` командаһын тип итмәй, шуға күрә ҡулланма `ExecuteTrigger` инструкцияһын тапшырырға, SDK йәки башҡарыусы ҡоралы менән сериялы `InstructionBox` генерацияһын яһау һәм һөҙөмтәле JSON массивын `ledger transaction stdin` аша үткәреү:
+CLI ғәҙәттәге `execute` фильтры менән теркәлгән триггер өсөн ҡулдан `ExecuteTrigger` инструкцияһын, кәрәк булһа JSON аргументтары менән, ебәрә һәм триггер башҡарылыуы ваҡиғаларына яҙыла ала:
 
 ```bash
-printf '["<BASE64_EXECUTE_TRIGGER_INSTRUCTION_BOX>"]\n' |
-  iroha --config ./defaults/client.toml \
-  ledger transaction stdin
+iroha --config ./defaults/client.toml --fee-payer authority \
+  trigger execute docs_on_call --args-json '{"reason":"manual run"}'
 
 iroha --config ./defaults/client.toml \
-  ledger events trigger-execute --timeout 30s
+  ledger events --timeout 30s trigger-execute
 ```
 
 ## Башҡа күрһәтмәләр {#other-instructions}
@@ -454,21 +452,21 @@ Iroha шулай уҡ түбәнге кимәлдәге инструкцияла
 `Log` инструкцияһын пинг ярҙамсыһы менән тапшырыу:
 
 ```bash
-iroha --config ./defaults/client.toml \
-  ledger transaction ping --log-level INFO --msg "hello from docs"
+iroha --config ./defaults/client.toml --fee-payer authority \
+  tx ping --log-level INFO --msg "hello from docs"
 ```
 
 Үҙенсәлекле башҡарыусы инструкцияһын сериаллаштырылған `InstructionBox` рәүешендә тапшырыу. Файҙалы йөкләмә формаһы башҡарыусыға ҡарата үҙенсәлекле, шуға күрә инструкцияны тап килеүсе SDK йәки башҡарыусы инструменты менән булдырыу:
 
 ```bash
 printf '["<BASE64_CUSTOM_INSTRUCTION_BOX>"]\n' |
-  iroha --config ./defaults/client.toml \
-  ledger transaction stdin
+  iroha --config ./defaults/client.toml --fee-payer authority \
+  tx stdin
 ```
 
 IVM байткод файлынан башҡарғанды яңыртыу:
 
 ```bash
-iroha --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ops executor upgrade --path ./target/ivm/executor.ivm
 ```

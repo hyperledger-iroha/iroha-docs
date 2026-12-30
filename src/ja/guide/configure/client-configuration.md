@@ -1,9 +1,9 @@
 ---
 translation_locale: ja
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 7b6766959fe3a1882fd6b20188a6ceb1d3ac25a976d17b14230cdb686f16a675
+translation_source_hash: 2b95dab852401e7e466fe3e0a9785b035a42d35a3f61ccb937a61b4a47db1e39
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # クライアント設定 {#client-configuration}
@@ -20,22 +20,24 @@ Iroha、CLI、および SDK のクライアントは TOML 構成を使用しま�
 
 ## コアフィールド {#core-fields}
 
-最小限で、クライアント設定はチェーン、Torii API エンドポイント、および署名アカウントを識別します:
+クライアント設定では、少なくともチェーン、そのネットワーク識別子、Torii のエンドポイント、アカウントのネットワークコンテキスト、署名鍵を指定します。
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
-torii_url = "http://127.0.0.1:8080"
+network_id = "hash:32C903E5B3497E34C2B844EBFE8A39C19E6CF8F95D44C1FFB8BA9DCB42F91149#A2F0"
+torii_url = "http://127.0.0.1:8080/"
 
 [account]
-domain = "wonderland.universal"
+chain_discriminant = 753
 public_key = "ed0120..."
 private_key = "802620..."
 ```
 
 - `chain`は、送信された取引が属するチェーンを選択します。
+- `network_id` はジェネシスから導出されるネットワーク識別子であり、すべての署名付きリクエストがこの識別子に結び付けられます。`network_id` と `network_id_file` のどちらか一方だけを設定してください。ノードは `GET /v1/accounts/capabilities` でこの値を公開します。
 - `torii_url` がネットワークピア Torii HTTP API を指しています。
-- `[account].domain` は CLI のショートカットおよびアドレスセレクタのエンコーディングに使用されます。標準的な `AccountId` 自体にはドメインはありません。
-- `[account].public_key` と `[account].private_key` が取引に署名します。
+- `[account].chain_discriminant` はネットワークの I105 アカウントプレフィックスを選択します。公開ネットワークでは、代わりに `[account].profile = "taira"` または `"minamoto"` を使用できます。どちらか一方が必須で、両方を設定する場合は一致している必要があります。正規の `AccountId` 自体はドメインを持ちません。
+- `[account].public_key` と `[account].private_key` は、トランザクション署名に使う鍵ペアを指定します。`private_key` の代わりに `private_key_file` を使用できます。
 
 アカウントはすでにオンチェーン上に存在している必要があります。デフォルトのローカルネットワークでは、これはバンドルされたブロックチェーンジェネシス技術マニフェストによって処理されます。
 
@@ -72,25 +74,25 @@ nonce = false
 
 ## キュー設定を接続 {#connect-queue-settings}
 
-現在の Iroha クライアントは、ローカルキューの状態のためにオプションの `[connect]` セクションも使用できます:
+`iroha` CLI は、ローカルのキュー状態を設定する任意の `[connect]` セクションも読み取ります。再利用可能な SDK の設定は、このセクションを受け付けません。
 
 ```toml
 [connect]
 queue_root = "./queue"
 ```
 
-ワークフローに耐久性のあるクライアント側キューのストレージが必要なときにこれを使用します。
+クライアント側のキューを永続化する必要がある手順で使用します。`connect.queue_root` のデフォルトは `~/.iroha/connect` です。相対パスは、クライアントの TOML ファイルがあるディレクトリを基準に解決されます。
 
 ## 構成の生成 {#generating-configurations}
 
 使い捨てのローカルネットワークには、Kagami を使用することを推奨します。なぜなら、それは一致する Iroha 3 の設定、ブロックチェーンジェネシス、スクリプト、そして README を書き込むからです。
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 CLI と一緒に生成された`./localnet/client.toml`を使用してください：
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```

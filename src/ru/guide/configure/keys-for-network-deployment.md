@@ -1,29 +1,29 @@
 ---
 translation_locale: ru
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Ключи для развертывания сети {#keys-for-network-deployment}
 
 [`iroha` · `iroha3d` · `kagami`](/ru/reference/binaries.md)
 
-Каждая сеть требует различного ключевого материала для клиентов, сетевых узлов, подписания генезиса блокчейна и, для NPoS или профилей Nexus, идентификаторов валидаторов BLS.
+Каждой сети нужны отдельные ключи для клиентов, подписания генезиса и BLS-normal идентификаторов валидаторов с доказательствами владения ключами.
 
 ## Где используются ключи {#where-keys-are-used}
 
 - Клиентские подписи хранятся в `client.toml` под `[account]`.
 - Ключи идентификации сетевых узлов хранятся в каждом сетевом узле `config.toml` как `public_key` и `private_key`.
 - Обнаружение сетевых узлов использует открытый ключ каждого сетевого узла в `trusted_peers`.
-- BLS доказательства владения валидатора хранятся в `trusted_peers_pop` для профилей NPoS.
+- Доказательства владения ключами BLS для валидаторов хранятся в `trusted_peers_pop` для каждого валидатора независимо от режима консенсуса.
 - Подпись генезиса блокчейна использует `[genesis].public_key` в конфигурации сетевого узла и соответствующий закрытый ключ при подписании технического манифеста.
 
 Для локальных или тестовых развертываний позвольте Kagami сгенерировать все эти файлы вместе:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Для существующей сети или профиля используйте пошаговую инструкцию:

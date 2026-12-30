@@ -1,29 +1,29 @@
 ---
 translation_locale: ar
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # مفاتيح نشر الشبكة {#keys-for-network-deployment}
 
 [`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
 
-كل شبكة تحتاج إلى مواد مفتاح مميزة للعملاء، نظراء الشبكة، توقيع التأسيس للبلوكتشين، ولكل من ملفات تعريف NPoS أو Nexus، هويات المدققين BLS.
+تحتاج كل شبكة إلى مواد مفاتيح منفصلة للعملاء وتوقيع التكوين الأولي، وإلى هويات مدققين بمفاتيح BLS العادية مع إثباتات الحيازة.
 
 ## أين تُستخدم المفاتيح {#where-keys-are-used}
 
 - تُخزن مفاتيح توقيع العميل في `client.toml` تحت `[account]`.
 - يتم تخزين مفاتيح هوية نظير الشبكة في كل نظير شبكة `config.toml` كـ `public_key` و `private_key`.
 - يستخدم اكتشاف نظراء الشبكة المفتاح العام لكل نظير في الشبكة في `trusted_peers`.
-- BLS تُخزَّن إثباتات الحيازة الخاصة بالمدقق في `trusted_peers_pop` لملفات NPoS.
+- تُخزَّن إثباتات حيازة مفاتيح BLS الخاصة بالمدققين في `trusted_peers_pop` لكل مدقق، أيًا كان وضع الإجماع.
 - تستخدم توقيع بداية البلوكتشين `[genesis].public_key` في تكوين نظير الشبكة والمفتاح الخاص المطابق عند توقيع البيان الفني.
 
 للنشر المحلي أو التجريبي، دع Kagami يولد كل هذه الملفات معًا:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 بالنسبة لشبكة أو ملف شخصي موجود، استخدم التدفق الإرشادي:

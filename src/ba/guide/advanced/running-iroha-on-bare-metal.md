@@ -1,9 +1,9 @@
 ---
 translation_locale: ba
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # Iroha Яланғас металл менән эшләй {#running-iroha-on-bare-metal}
@@ -27,10 +27,10 @@ translation_engine: nllb-200-ct2
 Дүрт парлы Iroha 3 локаль селтәр булдырыу:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-Сығарылыш каталогында `genesis.json`, `genesis.signed.nrt`, peer `config.toml` файлдары, `client.toml`, ярҙамсы скрипттар һәм был пакет өсөн теүәл командалар менән генерированный `README.md` тупланған.
+Сығыш каталогында булдырылған `genesis.json`, `genesis.signed.nrt`, `genesis.expected_hash`, һәр валидатор өсөн бер `peerN.toml`, `client.toml`, `start.sh` һәм `stop.sh` скрипттары һәм ошо тупланма өсөн теүәл командалар яҙылған, булдырылған `README.md` бар.
 
 ## 3. Пирҙарҙы эшләтеп ебәрегеҙ {#_3-start-peers}
 
@@ -40,14 +40,14 @@ kagami localnet --peers 4 --out-dir ./localnet
 ./localnet/start.sh
 ```
 
-Әгәр һеҙ һәр Peer-ты systemd кеүек процестар менеджерына тоташтырырға кәрәк икән, һәр Peer өсөн `./localnet/README.md` -та теркәлгән старт командаһын ҡулланығыҙ. Һәр Peer-тың `config.toml`, шәхси асҡысын, һаҡлау каталогын һәм порттарын айырым һаҡлағыҙ.
+Һәр тиңдәште systemd кеүек процестар идара итеүсеһенә тоташтырырға кәрәк булһа, `./localnet/start.sh` эсендәге һәр тиңдәш өсөн командаға эйәрегеҙ: `<bundle>/state/peerN` каталогынан `iroha3d --config <bundle>/peerN.toml` эшләтегеҙ һәм `--sumeragi-assert-fresh-key` параметрын шул тиңдәштең тәүге эшләтелешендә генә бирегеҙ. Һәр тиңдәштең `peerN.toml` файлын, шәхси асҡысын, һаҡлау каталогын һәм порттарын айырым тотоғоҙ.
 
 ## 4. Сеть менән идара итеү {#_4-operate-the-network}
 
 Булдырылған клиент конфигурацияһын ҡулланығыҙ:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 

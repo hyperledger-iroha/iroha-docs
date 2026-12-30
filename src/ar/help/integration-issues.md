@@ -1,9 +1,9 @@
 ---
 translation_locale: ar
 translation_source: /help/integration-issues.md
-translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # استكشاف مشكلات التكامل {#troubleshooting-integration-issues}
@@ -23,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 بالنسبة لشيكات CLI، مرر نفس الملف بشكل صريح:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 إذا كان نظير الشبكة يعمل في Docker أو Kubernetes، استخدم عنوان المضيف أو الخدمة الذي يمكن الوصول إليه من عملية العميل. `127.0.0.1` داخل الحاوية ليس جهاز المضيف.
@@ -47,12 +47,12 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - مفتاح الحساب العام في تكوين العميل لا يتطابق مع المفتاح الخاص المستخدم للتوقيع
 - الحساب غير مسجل في جينيسيس البلوكشين أو بواسطة معاملة سابقة
 - الحساب يفتقر إلى رمز الإذن أو الدور المطلوب من قبل مدقق وقت تشغيل البرنامج
-- معرّف المجال يفتقد إلى تأهيل مساحة البيانات الخاصة به، مثل `domain.dataspace`
+- افتقار معرّف النطاق إلى تأهيله بمساحة البيانات، مثل `domain.dataspace`
 
 استخدم `--output-format text` أثناء تصحيح أوامر CLI حتى تكون الأخطاء أسهل في القراءة:
 
 ```bash
-iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## الاستعلامات تُعيد نتائج فارغة {#queries-return-empty-results}
@@ -67,7 +67,7 @@ iroha --config ./localnet/client.toml --output-format text ledger transaction pi
 لتحقق من النطاقات، ابدأ بأوسع استعلام:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## تتوقف تدفقات الأحداث أو الكتل مبكرًا {#event-or-block-streams-stop-early}

@@ -1,11 +1,10 @@
 ---
 translation_locale: az
 translation_source: /guide/best-practices/index.md
-translation_source_hash: c463a3ca8fdef5c852746a7fdcfd6a1f7be5f95f88a5cf443c989ec0a458cd7d
+translation_source_hash: b668a6053f9c34cc6c801d29cb627fcd4d5bdd81a99f2374df2f8192f21edf4b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # Ən Yaxşı Təcrübələr {#best-practices}
 
 Bu bölmə Iroha tətbiqləri və şəbəkələri üçün istehsal yönümlü təlimatları toplayır. O, funksiyanı tətbiq edən xüsusiyyətə görə deyil, verməli olduğunuz qərara görə təşkil olunub.
@@ -30,7 +29,7 @@ Paylaşılan testnet təlimindən, istehsal buraxılışından və ya böyük m�
 - Modeli davamlı blockchain dəftər vəziyyətini qəsdən yaradın. Böyük, şəxsi və ya yüksək dəyişkən məlumatlar üçün metadata-dan tullantı yeri kimi istifadə etməyin.
 - Qəbul etmə, müddətinin bitməsi, təkrar cəhdlər və gecikmiş vəziyyəti idarə edə bilən idempotent iş axınları vasitəsilə əməliyyatları göndərin.
 - Geniş administrator girişinə üstünlük vermək əvəzinə, dar icazələri, xüsusi texniki hesabları və açıq əməliyyat təlimatlarını üstün tutun.
-- Davranışı əvvəlcə birdəfəlik yerli şəbəkədə sübut edin, sonra hər hansı bir mainnet əməliyyatından əvvəl Taira və ya başqa bir paylaşılan testnetdə məşq edin.
+- Könüllü diaqnostika üçün birdəfəlik lokal şəbəkələrdən və ortaq test şəbəkələrindən istifadə edin. Tam reqressiya işləri, məşqlər və uzunmüddətli dözümlülük testləri yerləşdirmə üçün ilkin şərt deyil; imzalanmış mənbənin saxlanması və yerləşdirmə iş axınının öz yoxlamaları yenə də tətbiq olunur.
 
 ## Əlaqəli İstinadlar {#related-references}
 

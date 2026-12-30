@@ -1,9 +1,9 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: a2ba157727e77df8174c02e750b8a596953190912ba7cae53d3d4f0b3a1dc9d9
+translation_source_hash: 4995a45ab8562c7edc4ae28152c5cbc44be30c66cdc7a0c122f0fcd62af80512
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Rust {#rust}
@@ -25,8 +25,9 @@ Hozirgi vaqtda yuqori darajadagi repozitoriy quyidagilarni ko'rsatmoqda:
 Loyihaning joriy holati uchun, CLI havolasidan va ish maydonchasidan boshlang:
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build --workspace
 export PATH="$PWD/target/debug:$PATH"
 ```
@@ -34,7 +35,7 @@ export PATH="$PWD/target/debug:$PATH"
 Nazoratga olingan standart mijoz konfiguratsiyasi bilan referens mijozini ishga tushiring:
 
 ```bash
-iroha --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
 ## Urining Taira Faqat O'qish Uchun {#try-taira-read-only}
@@ -57,7 +58,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
   | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
 ```
 
-`taira.client.toml` yaratganingizdan so‘ng, xuddi shu ikkilik fayl imzolangan kanari buyruqlarini Taira ga qarshi ishga tushirishi mumkin. Ularni odatiy birlik testlaridan alohida saqlang, chunki ular testnet bilan moliyalashtirilgan hisob va jonli testnet mavjudligini talab qiladi.
+`taira.client.toml` yaratganingizdan so‘ng, xuddi shu ikkilik fayl `iroha taira account` yordamida hisobni ro‘yxatdan o‘tkazib, unga mablag‘ o‘tkazishi va Taira ga qarshi oddiy imzolangan reyestr buyruqlarini yuborishi mumkin. Ularni odatiy birlik testlaridan alohida saqlang, chunki ular faucet orqali mablag‘ bilan ta’minlangan hisob va jonli sinov tarmog‘i mavjudligini talab qiladi.
 
 ## Rust Mijoz dasturiy ta'minot paketidan foydalanish {#using-the-rust-client-crate}
 
@@ -74,7 +75,7 @@ Agar siz Rust sirtlarining amaliyotda qanday ishlatilishining eng to‘liq misol
 - `crates/iroha/README.md`
 - `crates/iroha_cli/README.md`
 
-Blokcheyn ledger eskrou ish oqimlari tomonidan boshqariladiganlar uchun, [Mahalliy Aktiv Depoziti](/uz/blockchain/escrow.md#rust-sdk) ga qarang. Hozirda Rust maʼlumot modeli bozor eskroulari, umumiy aktivlar qulflari, anonim eskrou, so‘rovlar va voqealar uchun eng to‘liq tiplangan qamrovga ega.
+Reyestr boshqaradigan eskrou jarayonlari uchun [Mahalliy aktiv eskrousi](/uz/blockchain/escrow.md#rust-sdk) bo‘limiga qarang. Hozirda Rust ma’lumotlar modeli bozor eskrousi, umumiy aktiv qulflari, shartli eskrou, so‘rovlar va hodisalar uchun eng to‘liq tiplashtirilgan qamrovga ega.
 
 Siz lokal CLI yordam nuqtasi-vaqt maʼlumotlar ko‘rinishini quyidagicha qayta yaratishingiz mumkin:
 

@@ -1,9 +1,9 @@
 ---
 translation_locale: fr
 translation_source: /get-started/install-iroha.md
-translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
+translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Installer Iroha 3 {#install-iroha-3}
@@ -18,15 +18,16 @@ Pour une installation native, suivez les instructions ci-dessous concernant Rust
 
 Installez ceux-ci en premier :
 
-- [rustup](https://www.rust-lang.org/tools/install), donc la chaîne d'outils `rust-toolchain.toml` épinglée (`1.93.1`) est installée automatiquement
+- [rustup](https://www.rust-lang.org/tools/install), donc la chaîne d'outils `rust-toolchain.toml` épinglée (`1.99.1`) est installée automatiquement
 - `git`
 - éventuellement, Docker et Docker Compose pour le démarrage rapide d’un réseau local à plusieurs pairs
 
 ## 2. Cloner l’espace de travail {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
 ### Environnement de développement facultatif avec Nix {#optional-nix-development-shell}
@@ -76,7 +77,8 @@ Les quatre fichiers binaires que vous utiliserez habituellement sont :
 
 Le flux localnet actuel basé sur une source est généré par Kagami. Il écrit les configurations des pairs du réseau, les artefacts de genèse de la blockchain, la configuration du client, les scripts d'aide et un fichier Compose optionnel qui correspond au code extrait :
 
-- `kagami localnet` pour les scripts des pairs locaux natifs du réseau
+- `kagami localnet up` pour un réseau local géré que Kagami démarre et supervise
+- `kagami localnet generate` pour des scripts natifs de pairs locaux
 - `kagami docker` pour Docker Compose généré à partir d'un répertoire localnet
 
 Continuez avec [Lancer Iroha 3](/fr/get-started/launch-iroha.md).

@@ -1,9 +1,9 @@
 ---
 translation_locale: my
 translation_source: /help/integration-issues.md
-translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # ပေါင်းစပ်မှု ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting-integration-issues}
@@ -23,10 +23,10 @@ torii_url = "http://127.0.0.1:8080/"
 CLI စစ်ဆေးမှုအတွက် ထပ်တူသော ဖိုင်ကို ရှင်းလင်းစွာ ပေးပို့ပါ။
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
-ကွန်ရက် peer ကို Docker သို့မဟုတ် Kubernetes တွင် run လုပ်ပါက client process မှရောက်ရှိနိုင်သော host (သို့) service address ကိုအသုံးပြုပါ။ container တစ်ခုအတွင်းတွင် `127.0.0.1` သည် host machine မဟုတ်ပါ။
+အဆင့်တူနိုဒ်သည် Docker သို့မဟုတ် Kubernetes တွင် လည်ပတ်နေပါက ကလိုင်းယင့်ပရိုဆက်စ်မှ ရောက်ရှိနိုင်သော လက်ခံကွန်ပျူတာ သို့မဟုတ် ဝန်ဆောင်မှုလိပ်စာကို အသုံးပြုပါ။ ကွန်တိန်နာအတွင်းရှိ `127.0.0.1` သည် လက်ခံကွန်ပျူတာ မဟုတ်ပါ။
 
 အများပြည်သူ Taira စမ်းသပ်မှုအတွက် လက်မှတ်မထိုးသေးတဲ့ API အဆုံးအဖြတ်စက်နဲ့ စတင်ပါ။
 
@@ -46,13 +46,13 @@ transaction ချို့ယွင်းမှုအများစုသည�
 
 - client ပြင်ဆင်သတ်မှတ်မှုရှိ အကောင့်အများသုံးကီးသည် လက်မှတ်ထိုးရာတွင် အသုံးပြုသော ကိုယ်ပိုင်ကီးနှင့် မကိုက်ညီခြင်း
 - အကောင့်ကို blockchain genesis မှာ မှတ်ပုံတင်ထားတာမဟုတ်ဘူး၊ အရင်က ငွေပေးချေမှုတစ်ခုမှာလည်း မှတ်ပုံတင်ထားတာမဟုတ်ဘူး။
-- account မှာ software execution environment validator က တောင်းဆိုတဲ့ permission token (သို့) role မရှိပါဘူး။
-- Domain ID တစ်ခုမှာ `domain.dataspace` လို ဒေတာနေရာ အရည်အသွေးမရှိပါ။
+- အကောင့်တွင် လည်ပတ်မှုပတ်ဝန်းကျင်၏ စစ်ဆေးအတည်ပြုသူက လိုအပ်သော ခွင့်ပြုချက်တိုကင် သို့မဟုတ် အခန်းကဏ္ဍ မရှိခြင်း
+- domain ID တွင် `domain.dataspace` ကဲ့သို့ data space ဖြင့် အမည်အပြည့်အစုံ သတ်မှတ်မှု မပါဝင်ခြင်း
 
 `--output-format text` ကို အသုံးပြုပြီး CLI command များကို Debug လုပ်နေစဉ် အမှားများကို ဖတ်ရန် ပိုလွယ်ကူစေရန်:
 
 ```bash
-iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## မေးမြန်းချက်များတွင် ပလပ်သော ရလဒ်များ ပြန်လာသည် {#queries-return-empty-results}
@@ -67,12 +67,12 @@ iroha --config ./localnet/client.toml --output-format text ledger transaction pi
 ဒိုမင် စစ်ဆေးမှုအတွက် အကြီးမားဆုံး မေးမြန်းချက်နဲ့စပါ။
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## Event (သို့) Block stream တွေကို အစောပိုင်းမှာ ရပ်တန့်ပေးတယ်။ {#event-or-block-streams-stop-early}
 
-Block နှင့် Event Stream နမူနာများမှာ Torii streaming API အဆုံးသတ်မှတ်ချက်များကို အားကိုးသည်။ ကွန်ရက် peer ကိုအလုပ်လုပ်နေဆဲကိုစစ်ဆေးပြီးနောက် timeout ဖြင့်စမ်းသပ်ပါ။
+ဘလောက်နှင့် ဖြစ်ရပ်စီးကြောင်း နမူနာများသည် Torii စီးကြောင်းဝင်ပေါက်များကို အသုံးပြုသည်။ အဆင့်တူနိုဒ် လည်ပတ်နေဆဲဖြစ်ကြောင်း စစ်ဆေးပြီးနောက် အချိန်ကန့်သတ်ချက်ဖြင့် စမ်းသပ်ပါ။
 
 ```bash
 iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s

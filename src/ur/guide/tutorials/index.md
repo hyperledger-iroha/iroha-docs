@@ -1,11 +1,10 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/index.md
-translation_source_hash: 4fee7425a237d2781745025c9cd240fbc9df84f07f7427ff19c4bd8212d628e3
+translation_source_hash: c7bedbbdc2eea4c957ca345a09b53bb2b7fcdc80f116edc441223d195e5f0bad
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
-
 # SDK سبق {#sdk-tutorials}
 
 ان صفحات میں مرکزی کام کی جگہ سے بھیجے گئے Iroha 3 کلائنٹ داخلہ پوائنٹس کا خلاصہ کیا گیا ہے، بشمول کینیکل پیکجوں کے نام، تنصیب کے راستے، اور کم از کم شروعاتی مقامات شامل ہیں.
@@ -22,7 +21,7 @@ translation_engine: nllb-200-ct2
    - [Swift اور iOS](/ur/guide/tutorials/swift.md)
 4. مکمل کلائنٹ ایپلی کیشن ریفرنس چاہتے ہیں تو [ نمونہ ایپس](/ur/guide/tutorials/sample-apps.md) کا جائزہ لیں.
 5. [Kaigi کو ضم کریں](/ur/guide/tutorials/kaigi.md) کا استعمال کریں جب آپ اپنے ایپ میں بٹوے کے ساتھ آڈیو / ویڈیو میٹنگز شامل کرنا چاہتے ہیں۔
-6. [Musubi پیکجوں](/ur/guide/tutorials/musubi.md) کا استعمال کریں جب آپ کو دوبارہ قابل استعمال Kotodama سورس لائبریریوں کی ضرورت ہو جس میں منسلک آن چین رجسٹری انحصار ہوتا ہے۔
+6. معاہدے لکھنے کے لیے [Kotodama زبان کا تعارفی دورہ](/ur/guide/tutorials/kotodama.md) شروع کریں، پھر مقررہ آن چین رجسٹری انحصارات والی، دوبارہ قابل استعمال Kotodama سورس لائبریریوں کے لیے [Musubi پیکیجز](/ur/guide/tutorials/musubi.md) استعمال کریں۔
 
 ## نمونے {#samples}
 

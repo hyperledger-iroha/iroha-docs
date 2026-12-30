@@ -1,9 +1,9 @@
 ---
 translation_locale: kk
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Таза темірде Iroha іске қосу {#running-iroha-on-bare-metal}
@@ -27,10 +27,10 @@ translation_engine: bing-translator-llm
 Төрт түйінді Iroha 3 localnet жасаңыз:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-Шығыс каталогында жасалған `genesis.json`, `genesis.signed.nrt`, желілік әріптес `config.toml` файлдары, `client.toml`, көмекші скрипттер және сол топтамаға арналған нақты командалары бар жасалған `README.md` бар.
+Шығыс каталогында жасалған `genesis.json`, `genesis.signed.nrt`, `genesis.expected_hash`, әр валидатор үшін бір `peerN.toml`, `client.toml`, `start.sh` және `stop.sh` скрипттері және сол топтамаға арналған нақты командалары бар жасалған `README.md` бар.
 
 ## 3. Желідегі әріптестерді бастау {#_3-start-peers}
 
@@ -40,14 +40,14 @@ kagami localnet --peers 4 --out-dir ./localnet
 ./localnet/start.sh
 ```
 
-Егер сізге әр желі әріптесін systemd сияқты процесс менеджеріне байлау қажет болса, әр желі әріпшісі үшін `./localnet/README.md`-де жазылған іске қосу командаларын пайдаланыңыз. Әр желі әріпшісінің `config.toml`-ін, жеке кілтін, сақтау каталогын және порттарын бөлек ұстаңыз.
+Егер сізге әр желі әріптесін systemd сияқты процесс менеджеріне байлау қажет болса, `./localnet/start.sh` ішіндегі әр желі әріптесіне арналған командаға сүйеніңіз: `<bundle>/state/peerN` каталогынан `iroha3d --config <bundle>/peerN.toml` іске қосыңыз және `--sumeragi-assert-fresh-key` параметрін тек сол желі әріптесінің алғашқы іске қосылуында беріңіз. Әр желі әріптесінің `peerN.toml` файлын, жеке кілтін, сақтау каталогын және порттарын бөлек ұстаңыз.
 
 ## 4. Желіні басқару {#_4-operate-the-network}
 
 Жасалған клиент конфигурациясын пайдаланыңыз:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 

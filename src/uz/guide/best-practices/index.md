@@ -1,11 +1,10 @@
 ---
 translation_locale: uz
 translation_source: /guide/best-practices/index.md
-translation_source_hash: c463a3ca8fdef5c852746a7fdcfd6a1f7be5f95f88a5cf443c989ec0a458cd7d
+translation_source_hash: b668a6053f9c34cc6c801d29cb627fcd4d5bdd81a99f2374df2f8192f21edf4b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
-
 # Eng yaxshi amaliyotlar {#best-practices}
 
 Ushbu bo‘lim Iroha ilovalari va tarmoqlari uchun ishlab chiqarishga yo‘naltirilgan ko‘rsatmalarni to‘playdi. U amalga oshiradigan xususiyatga qarab emas, balki qilishingiz kerak bo‘lgan qarorga ko‘ra tashkil etilgan.
@@ -30,7 +29,7 @@ Uni umumiy testnet mashqi, ishlab chiqarishga chiqarish yoki yirik mijoz uchun r
 - Model bardoshli blockchain daftar holatini bilib qo'ying. Katta, shaxsiy yoki tez-tez o'zgaradigan ma'lumotlarni saqlash uchun metadata maydonidan foydalanmang.
 - Rad etish, muddati o'tishi, qayta urinish va kechiktirilgan holatni boshqarishi mumkin bo'lgan idempotent ish jarayonlari orqali tranzaksiyalarni yuboring.
 - Keng administrator kirish huquqidan ko'ra tor ruxsatlarni, bag'ishlangan texnik hisoblarni va aniq operatsion qo'llanmalarni afzal ko'ring.
-- Avval xulq-atvorni birdan ishlatiladigan lokal tarmoqda sinab ko‘ring, keyin har qanday mainnet operatsiyasidan oldin Taira yoki boshqa ulashilgan testnetda mashq qiling.
+- Ixtiyoriy diagnostika uchun bir martalik mahalliy tarmoqlar va umumiy sinov tarmoqlaridan foydalaning. To‘liq regressiya sinovlari, mashqlar va uzoq sinov muddatlari joylashtirish uchun majburiy shart emas; imzolangan manbani saqlash va joylashtirish ish jarayonining o‘z tekshiruvlari baribir qo‘llanadi.
 
 ## Tegishli manbalar {#related-references}
 

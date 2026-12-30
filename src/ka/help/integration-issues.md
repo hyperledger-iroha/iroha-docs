@@ -1,9 +1,9 @@
 ---
 translation_locale: ka
 translation_source: /help/integration-issues.md
-translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # ინტეგრაციის პრობლემების გადაჭრა {#troubleshooting-integration-issues}
@@ -23,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 CLI შემოწმების შემთხვევაში, გადასცეს იგივე ფაილი მკაფიოდ:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 თუ ქსელის კვანძი Docker-ში ან Kubernetes-ში მუშაობს, გამოიყენეთ კლიენტის პროცესიდან მისაწვდომი ჰოსტის ან სერვისის მისამართი. კონტეინერში `127.0.0.1` ჰოსტის მანქანას არ აღნიშნავს.
@@ -47,12 +47,12 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - მომხმარებლის კონფიგურაციაში არსებული ანგარიშის საჯარო გასაღები არ შეესაბამება ხელმოწერისთვის გამოყენებულ პირად გასაღებს
 - ანგარიში არ არის რეგისტრირებული ბლოკჩეინ გენეზში ან წინა ტრანზაქციით.
 - ანგარიშს არ აქვს ნებართვის ტოკი ან როლი, რომელიც შესრულების გარემოს ვალიდატორისთვის არის საჭირო
-- დომენის ID-ს არ აქვს მონაცემთა სივრცის კვალიფიკაცია, როგორიცაა `domain.dataspace`
+- დომენის ID-ს აკლია მონაცემთა სივრცით დაზუსტება, მაგალითად `domain.dataspace`
 
 გამოიყენეთ `--output-format text` დაშვების დროს CLI ბრძანებები, რათა შეცდომები უფრო ადვილად წაიკითხოს:
 
 ```bash
-iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## შეკითხვები უბრუნებს ცარიელ შედეგებს {#queries-return-empty-results}
@@ -67,7 +67,7 @@ iroha --config ./localnet/client.toml --output-format text ledger transaction pi
 დომენის შემოწმებისათვის, დაიწყეთ ყველაზე ფართო მოთხოვნით:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## მოვლენების ან ბლოკების ნაკადები ადრე შეწყდება {#event-or-block-streams-stop-early}

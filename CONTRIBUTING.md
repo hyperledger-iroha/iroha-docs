@@ -71,21 +71,35 @@ before use.
 
 ## Generated References
 
-Only maintainers should refresh generated material. Use a clean Iroha checkout
-at the exact commit recorded in `provenance/iroha.json`:
+A scheduled workflow opens a pull request whenever a newer verified Iroha
+commit is available. Review those pull requests like source changes and update
+any prose that the regenerated references contradict. Commits you push to that
+pull request keep it in place; later refreshes comment instead of replacing it.
+
+Pages also cite Iroha source at the pinned commit, and every cookbook recipe
+must cite it. Once the cookbook and the other citing pages are correct at the
+new pin, in English and every translation, move their citations:
 
 ```bash
-pnpm refresh:iroha --source /path/to/iroha
+pnpm move:iroha-citations --source /path/to/iroha
+```
+
+It refuses while any cited path is missing at the pin. A translation's source
+hash follows its English page only if the translation was current before.
+
+Maintainers can also refresh locally from a clean Iroha checkout of the
+selected commit:
+
+```bash
+pnpm select:iroha
+pnpm refresh:iroha --source /path/to/iroha --pin <commit> --ref <ref>
 pnpm validate:provenance
 ```
 
-The command writes checked-in snippets and public OpenAPI data, then updates
-their SHA-256 provenance. It never selects or fetches a branch. Do not mark
-artifacts current until a compliant signed commit representing the final source
-truth is publicly available and the references have been refreshed from it.
-The currently pinned candidate is public and its copy-artifact hashes match,
-but it is unsigned, so the manifest uses the explicit
-`awaiting-signed-source-commit` state.
+The refresh writes checked-in snippets and public OpenAPI data, updates their
+SHA-256 provenance, and records the pin. It refuses a commit whose signature
+GitHub does not verify, or one that is not reachable from the tracked branch or
+a tracked release tag. See [`provenance/README.md`](provenance/README.md).
 
 ## Quality Checks
 
@@ -100,6 +114,29 @@ pnpm validate
 pnpm build
 pnpm cli validate-links .vitepress/dist
 ```
+
+For Kotodama documentation, also compile every `kotodama`, `ko`, and `koto`
+fence and every static contract source embedded in JavaScript or TypeScript:
+
+```bash
+pnpm validate:kotodama --koto /absolute/path/to/koto
+```
+
+This optional qualification uses the explicitly supplied compiler and checks
+formatting with the same executable. It does not fetch or build Iroha, and the
+normal site checks remain independent of an Iroha checkout. A fence can declare
+`zk` or `chain=369` when it needs that compilation context; otherwise it uses
+the ordinary compiler surface and chain discriminant `753`. Identical programs
+across translations are compiled once. Use complete compilable examples in
+language fences and `text` for intentionally partial syntax explanations.
+
+For examples spanning files, add `file=counter.ko` to the contract fence and
+`file=counter.test.ko test` to its test fence. Named files on one page form an
+isolated source directory; paths must be canonical relative `.ko` paths without
+traversal or duplicate names. The checker runs `koto test --format json` for
+`test` fences and checks formatting for every example. Translations share a
+validation run only when the entire named-file context and compiler capabilities
+match. Unnamed fences remain standalone examples.
 
 For pull requests, explain what changed and why, link related issues, and list
 the commands run. Use DCO sign-off for commits. Maintainers are listed in

@@ -1,9 +1,9 @@
 ---
 translation_locale: az
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
+translation_source_hash: e750e7ec2bd7837564280e667c738e07ee71efcb968e12c23fb373fefb0b0695
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Kriptoqrafik Açarların Saxlanması {#storing-cryptographic-keys}
@@ -30,7 +30,7 @@ Yerli inkişaf, nəzarətli testlər və ya təhlükəsiz saxlanma təhvilvermə
 kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-Üst direktoriyanın mövcud olması vacibdir. Hədəf yeni olmalı və ya artıq cari istifadəçinin sahibi olmalıdır, rejim `0700`, simvolik keçidlərdən azad olmalı və boş olmalıdır. Kagami yazır `public.key` və `private.key` rejim `0600` ilə; `--pop` həmçinin `pop.hex` yazır. Əmr, Kagami yalnız sahiblər üçün fayl sistemi qaydalarını tətbiq edə bilmədiyi platformalarda uğursuz olur.
+Üst qovluq mövcud olmalıdır. Hədəf hətta boş qovluq kimi də mövcud olmamalıdır. Kagami onu `0700` rejimində yaradır, yalnız sahibə giriş verən fayl sistemi yoxlamalarını tətbiq edir, simvolik keçidləri rədd edir və `public.key` ilə `private.key` fayllarını `0600` rejimində yazır; `--pop` əlavə olaraq `pop.hex` yazır. Kagami-nin yalnız sahibə giriş qaydalarını təmin edə bilmədiyi platformalarda əmr uğursuz olur.
 
 Şəxsi açar faylı şifrələnməmiş ixracdır. Onu mənbə nəzarətində, paylaşılan qovluqlarda, qeydlərdə, biletlərdə, çatlarda və yığım artefaktlarında saxlamayın. İstehsal açarını təsdiqlənmiş mühafizə sərhədinə idxal edin, sonra isə ixracı yerləşdirmə proseduruna uyğun olaraq silin. İstehsalda inkişaf açarını yenidən istifadə etməyin.
 

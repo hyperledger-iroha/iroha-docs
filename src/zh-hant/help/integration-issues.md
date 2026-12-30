@@ -1,9 +1,9 @@
 ---
 translation_locale: zh-hant
 translation_source: /help/integration-issues.md
-translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # 解決整合問題 {#troubleshooting-integration-issues}
@@ -23,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 對於 CLI 檢查,明確傳遞相同的檔案:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 如果對等節點走進 Docker 或Kubernetes,使用客戶端程序可訪問的主機或服務地址. `127.0.0.1` 在容器內,不是主機.
@@ -47,12 +47,12 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 - 客戶端配置中的帳戶公鑰不匹配簽名所使用的私鑰
 - 帳戶沒有在創世或之前的交易中註冊
 - 帳戶缺乏執行階段驗證器所要求的許可令牌或角色
-- 一個域名 ID 缺乏其資料空間資格,例如 `domain.dataspace`
+- 網域 ID 缺少資料空間限定名稱，例如 `domain.dataspace`
 
 使用 `--output-format text` 在除錯 CLI 命令時,以便更容易讀取錯誤:
 
 ```bash
-iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## 查詢返回空結果 {#queries-return-empty-results}
@@ -67,7 +67,7 @@ iroha --config ./localnet/client.toml --output-format text ledger transaction pi
 對於域名檢查,請從最廣泛的查詢開始:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## 事件或區塊流早點停止 {#event-or-block-streams-stop-early}

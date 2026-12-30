@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /get-started/install-iroha.md
-translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
+translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Iroha 3 ን ጫን {#install-iroha-3}
@@ -18,15 +18,16 @@ translation_engine: bing-translator-llm
 
 መጀመሪያ እነዚህን ይጫኑ
 
-- [rustup](https://www.rust-lang.org/tools/install)፣ ስለዚህ የተሰካው `rust-toolchain.toml` የመሳሪያ ሰንሰለት (`1.93.1`) በራስ-ሰር ይጫናል
+- [rustup](https://www.rust-lang.org/tools/install)፣ ስለዚህ የተሰካው `rust-toolchain.toml` የመሳሪያ ሰንሰለት (`1.99.1`) በራስ-ሰር ይጫናል
 - `git`
 - እንደ አማራጭ፣ Docker እና Docker Compose ለአካባቢያዊ ባለብዙ አቻ ፈጣን ጅምር
 
 ## 2. የስራ ቦታውን መዝጋት {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
 ### አማራጭ የNix ልማት አካባቢ {#optional-nix-development-shell}
@@ -69,14 +70,15 @@ kagami --help
 
 - `iroha3d` ለመደበኛ አውታረ መረብ አቻ ዴሞን
 - `iroha3d_taira` ለነጠላ ፕሮቶኮል-ስታንዳርድ Taira አረጋጋጭ አስጀማሪ
-- `iroha` ለ CLI መዳረሻ ወደ Torii እና ኦፕሬተር API የመጨረሻ ነጥቦች
+- `iroha` ለ CLI መዳረሻ ወደ Torii እና ኦፕሬተር የመጨረሻ ነጥቦች
 - `kagami` ለቁልፎች፣ የብሎክቼይን ጀነሲስ ቴክኒካል ማኒፌስት እና የሎካልኔት መገለጫዎች
 
 ## 5. አማራጭ Localnet እና Docker መንገድ {#_5-optional-localnet-and-docker-path}
 
 የአሁኑ ምንጭ የተደገፈ የሎካልኔት ፍሰት የሚመነጨው በ Kagami ነው። የአውታረ መረብ አቻ ውቅሮችን፣ የብሎክቼይን ጀነሲስ አርቲፋክቶችን፣ የደንበኛ ውቅረትን፣ አጋዥ ስክሪፕቶችን እና ከተፈተሸው ኮድ ጋር የሚዛመድ አማራጭ የጽሁፍ ፋይል ይጽፋል -
 
-- `kagami localnet` ለቤተኛ የአካባቢ አውታረ መረብ አቻ ስክሪፕቶች
+- Kagami የሚያስነሳውና የሚቆጣጠረው የሚተዳደር አካባቢያዊ አውታረ መረብ ለማግኘት `kagami localnet up`
+- ለናቲቭ አካባቢያዊ አቻ ስክሪፕቶች `kagami localnet generate`
 - `kagami docker` Docker Compose ከ Localnet ማውጫ የመነጨ
 
 በ [አስጀምር Iroha 3](/am/get-started/launch-iroha.md) ይቀጥሉ።

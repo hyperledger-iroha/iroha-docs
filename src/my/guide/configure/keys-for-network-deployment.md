@@ -1,32 +1,32 @@
 ---
 translation_locale: my
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 
 # ကွန်ရက် ဖြန့်ချိခြင်းအတွက် သော့ချက်များ {#keys-for-network-deployment}
 
 [`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
-ကွန်ရက်တိုင်းမှာ ဖောက်သည်များ၊ ကွန်ယက်တူညီသူများအတွက် သီးခြားသော အဓိကပစ္စည်းတွေ လိုအပ်တယ်၊ blockchain genesis လက်မှတ်ထိုးခြင်း၊ NPoS သို့မဟုတ် Nexus ပရိုဖိုင်တွေအတွက်တော့ BLS အတည်ပြုသူ လက္ခဏာတွေပါ။
+ကွန်ရက်တိုင်းတွင် client များ၊ genesis လက်မှတ်ထိုးမှုနှင့် ပိုင်ဆိုင်ကြောင်း သက်သေ (Proofs-of-Possession) ပါသော BLS-normal အမျိုးအစား validator အထောက်အထားများအတွက် သီးခြားကီးပစ္စည်းများ လိုအပ်သည်။
 
 ## သော့များ အသုံးပြုရာ {#where-keys-are-used}
 
 - ဖောက်သည် လက်မှတ်ရေးထိုးသော သော့များကို `client.toml` တွင် `[account]` အောက်တွင် သိမ်းထားပါသည်။
 - peer တစ်ခုချင်းစီ၏ အထောက်အထားကီးများကို ၎င်း၏ `config.toml` တွင် `public_key` နှင့် `private_key` အဖြစ် သိမ်းထားသည်။
 - peer ရှာဖွေမှုသည် `trusted_peers` ထဲရှိ peer တစ်ခုချင်းစီ၏ အများသုံးကီးကို အသုံးပြုသည်။
-- NPoS ပရိုဖိုင်များအတွက် BLS သုံး validator များ၏ ကီးပိုင်ဆိုင်ကြောင်းအထောက်အထားများကို `trusted_peers_pop` တွင် သိမ်းထားသည်။
+- Validator များ၏ BLS ပိုင်ဆိုင်ကြောင်း သက်သေများ (Proofs-of-Possession) ကို consensus မုဒ် မည်သို့ပင်ဖြစ်စေ validator တိုင်းအတွက် `trusted_peers_pop` တွင် သိမ်းဆည်းထားသည်။
 - genesis ကို လက်မှတ်ထိုးရာတွင် peer ပြင်ဆင်သတ်မှတ်မှုရှိ `[genesis].public_key` နှင့် manifest ကို လက်မှတ်ထိုးချိန်၌ ၎င်းနှင့်ကိုက်ညီသော ကိုယ်ပိုင်ကီးကို အသုံးပြုသည်။
 
 ဒေသတွင်း (သို့) စမ်းသပ်မှု ဖြန့်ချိချက်များအတွက် Kagami သည် ဤဖိုင်အားလုံးကို စုပေါင်းထုတ်လုပ်ပါ:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-ရှိနေတဲ့ ကွန်ရက် (သို့) ပရိုဖိုင်အတွက် guide flow ကိုသုံးပါ။
+ရှိပြီးသား ကွန်ရက် သို့မဟုတ် ပရိုဖိုင်အတွက် အဆင့်ဆင့်လမ်းညွှန်သော လုပ်ငန်းစဉ်ကို သုံးပါ။
 
 ```bash
 kagami wizard
@@ -50,7 +50,7 @@ kagami keys --algorithm bls_normal --pop \
 
 ပြန်လည်ထုတ်လုပ်နိုင်သော ဖွံ့ဖြိုးရေးစမ်းသပ်ဒေတာအတွက် `--seed-hex` ကို ၃၂ ဘိုက်တိတိရှိသော ဆယ့်ခြောက်လီကိန်းပုံစံ လျှို့ဝှက်တန်ဖိုးနှင့်သာ အသုံးပြုပါ။ တကယ့်လုပ်ငန်းသုံး deployment တွင် ၎င်းကို ချန်ထား၍ Kagami က လည်ပတ်စနစ်၏ ကျပန်းတန်ဖိုးများကို အသုံးပြုစေပါ။ ထို့နောက် စာဝှက်မထားသော ကိုယ်ပိုင်ကီးထုတ်ယူဖိုင်ကို အတည်ပြုထားသော ကီးထိန်းသိမ်းရေးနယ်ပယ်သို့ ရွှေ့ပါ။ ဤ command သည် ကိုယ်ပိုင်ကီးများကို မည်သည့်အခါမျှ မဖော်ပြပါ။
 
-## Network peer ကိုညီညွတ်မှု {#peer-consistency}
+## Peer များအကြား ကိုက်ညီမှု {#peer-consistency}
 
 validator အားလုံးသည် တူညီသော genesis transaction၊ ချိတ်ဆက်ဖွဲ့စည်းပုံ၊ ယုံကြည်ထားသော peer များ၏ အများသုံးကီးများနှင့် validator များ၏ PoPs တို့ကို သဘောတူထားရမည်။ peer ကီးတစ်ခုတည်း ပျောက်နေခြင်း သို့မဟုတ် မကိုက်ညီခြင်းကြောင့် ကွန်ရက် စတင်မရခြင်း သို့မဟုတ် သဘောတူညီချက် မရနိုင်ခြင်း ဖြစ်နိုင်သည်။
 

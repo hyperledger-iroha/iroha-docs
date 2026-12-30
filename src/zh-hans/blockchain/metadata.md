@@ -5,7 +5,6 @@ translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # 元数据 {#metadata}
 
 元数据是附加到账本对象上的、经过检查的键值映射。键是 `Name` 值，值是 JSON（`Json`）载荷。

@@ -1,9 +1,9 @@
 ---
 translation_locale: uz
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: 1470fad884ad91c0adbd721bc6d21eb86bd18ee4c975f6083a6c4862721ff049
+translation_source_hash: 8bc330c5893aafe96fb6196792ebc1b1a9e79ae77e5b7090f8148a158fcb2a5a
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Kriptografik Kalitlarni Yaratish {#generating-cryptographic-keys}
@@ -20,7 +20,7 @@ Iroha manba-kodi ishlaydigan nusxasidan:
 kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-Ota katalogi allaqachon mavjud bo‘lishi kerak. Maqsad yangi bo‘lishi yoki joriy foydalanuvchi tomonidan allaqachon egalik qilinishi, rejim `0700`ga ega bo‘lishi, simbollik bog‘lanmalardan xoli bo‘lishi va bo‘sh bo‘lishi kerak. `kagami` `public.key` va `private.key` ni rejim `0600` bilan yozadi va kalit materialini chop etmaydi. `--pop` bilan u shuningdek `pop.hex` ni ham yozadi.
+Ota katalog oldindan mavjud bo‘lishi kerak. Maqsad mavjud bo‘lmasligi kerak: Kagami hatto mavjud bo‘sh katalogni ham rad etadi. U faqat egaga ruxsat beruvchi fayl tizimi tekshiruvlari ostida maqsadni `0700` rejimida yaratadi va ramziy havolalarni rad etadi. `kagami` `public.key` va `private.key`ni `0600` rejimida yozadi, kalit materialini chop etmaydi. `--pop` bilan u `pop.hex`ni ham yozadi.
 
 `--out-dir` egalar uchun mo‘ljallangan fayl tizimi qoidalarini Kagami amalga oshira olmagan platformalarda yopiq holatda ishlaydi. Maxfiy kalit fayli shifrlanmagan eksport faylidir, emas apparatli yoki eksport qilinmaydigan ishlab chiqarish kriptografik imzolagichi. Uni tasdiqlangan saqlash chegarasiga import qiling va tarqatish protsedurasiga muvofiq eksportni o‘chiring.
 
@@ -59,7 +59,7 @@ kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
-`--pop` faqat `bls_normal` bilan amal qiladi; u saqlov katalogiga `pop.hex` ni qo‘shadi. Imzolangan boshlang‘ich holat har bir ovoz beruvchi tasdiqlovchi uchun mos PoP talab qiladi. Tugun konfiguratsiyasida bo‘sh bo‘lmagan `trusted_peers_pop` xaritasi tasdiqlovchilar to‘plamini tanlaydi; undan chiqarib tashlangan ishonchli tugunlar kuzatuvchidir. Xarita bo‘sh bo‘lsa, barcha BLS-normal ishonchli tugunlar dastlabki nomzodlar to‘plamiga kiradi, ammo ovoz beruvchilarning PoPs qiymatlarini baribir imzolangan boshlang‘ich holat belgilaydi.
+`--pop` faqat `bls_normal` bilan amal qiladi; u saqlov katalogiga `pop.hex` ni qo‘shadi. Imzolangan boshlang‘ich holat har bir ovoz beruvchi tasdiqlovchi uchun mos PoP talab qiladi. Tugun konfiguratsiyasida har bir tasdiqlovchining PoP qiymatini `trusted_peers_pop` da ko‘rsating: haqiqiy PoP qiymatiga ega bo‘lmagan ishonchli tugunlar konsensus ro‘yxatidan chiqariladi, bo‘sh xarita esa birorta ham tasdiqlovchi bermaydi, shuning uchun xaritasida boshlang‘ich holat tasdiqlovchilari bo‘lmagan tugun ishga tushishni rad etadi. Faqat sinxronlash bilan shug‘ullanadigan tugunni `[sumeragi] role = "observer"` bilan ishga tushiring.
 
 ## Hibs chiqarish {#custody-output}
 

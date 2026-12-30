@@ -1,9 +1,9 @@
 ---
 translation_locale: ur
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
+translation_source_hash: e750e7ec2bd7837564280e667c738e07ee71efcb968e12c23fb373fefb0b0695
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+codex-semantic-review
+translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
 
 # کرپٹوگرافک چابیاں ذخیرہ کرنا {#storing-cryptographic-keys}
@@ -30,7 +30,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review
 kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-اصل ڈائرکٹری موجود ہونی چاہیے۔ ہدف نئی ڈائرکٹری ہو یا پہلے سے موجودہ صارف کی ملکیت ہو، اس کا موڈ `0700` ہو، اس میں علامتی روابط نہ ہوں اور وہ خالی ہو۔ Kagami، `public.key` اور `private.key` کو موڈ `0600` کے ساتھ لکھتا ہے؛ `--pop`، `pop.hex` بھی لکھتا ہے۔ جہاں Kagami صرف مالک تک محدود فائل سسٹم کے قواعد نافذ نہ کر سکے وہاں کمانڈ ناکام ہو جاتی ہے۔
+بنیادی ڈائریکٹری موجود ہونی چاہیے۔ ہدف خالی ڈائریکٹری کی صورت میں بھی موجود نہیں ہونا چاہیے۔ Kagami اسے `0700` موڈ میں بناتا ہے، مالک تک محدود فائل سسٹم کی جانچ لازم کرتا ہے، علامتی لنکس مسترد کرتا ہے، اور `public.key` و `private.key` کو `0600` موڈ میں لکھتا ہے؛ `--pop`، `pop.hex` بھی لکھتا ہے۔ جن پلیٹ فارمز پر Kagami مالک تک محدود فائل سسٹم کے قواعد نافذ نہیں کر سکتا، وہاں کمانڈ ناکام ہوتی ہے۔
 
 نجی کلید کی فائل ایک غیر خفیہ شدہ برآمد ہے۔ اسے سورس کنٹرول، مشترکہ فولڈروں، لاگز، ٹکٹوں، چیٹ اور بلڈ آرٹیفیکٹس سے باہر رکھیں۔ پروڈکشن کلید کو اس کی منظور شدہ تحویلی حد میں درآمد کریں، پھر تعیناتی کے طریقۂ کار کے مطابق برآمد شدہ فائل ہٹا دیں۔ پروڈکشن میں ترقیاتی کلید دوبارہ استعمال نہ کریں۔
 

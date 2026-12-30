@@ -1,9 +1,9 @@
 ---
 translation_locale: he
 translation_source: /help/deployment-issues.md
-translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
+translation_source_hash: 0def28c67ddf43ccf522ad5546521a9c1d118253614d9941075f156d4ce9ee3d
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-delta
 ---
 # פתרון בעיות בהפעלה {#troubleshooting-deployment-issues}
 
@@ -16,7 +16,7 @@ translation_engine: nllb-200-ct2
 עבור יישומים מקומיים וניסויים, מעדיפים ארטפקטים שנוצרו על ידי Kagami במקום קובצי צמתים כתובים ידנית:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 תיק המוצר מכיל קונפיגציות הצומת שלות, חומר גנזה, תסריטים התחלה, ו README לקו הבנייה של Iroha 3 .
@@ -55,7 +55,7 @@ iroha3d --config ./config.toml --trace-config
 
 ## קובורנטיס {#kubernetes}
 
-עבור Kubernetes, התייחסו לכל validator כתשתית בעלת מצב:
+עבור Kubernetes, התייחסו לכל מאמת כתשתית בעלת מצב:
 
 - לתת לכל צומת מפתח זהות יציב ואמצעי אחסון מתמשך יציב.
 - לחשוף כתובות P2P שאחרים יכולים לפתור מבפנים של הקלאסטר

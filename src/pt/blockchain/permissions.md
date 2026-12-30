@@ -1,9 +1,9 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/permissions.md
-translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
 
 # Permissões {#permissions}
@@ -73,14 +73,20 @@ Após a função ser registrada, Mouse pode concedê-la a Alice:
 
 ```rust
 let grant_role = Grant::account_role(role_id, alice_id);
-let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
-    .with_instructions([grant_role])
-    .sign(mouse_private_key);
+// `network_id` is the target network's `NetworkId`; the fee intent is bound
+// into the signature (use the intent returned by a fee quote).
+let grant_role_tx = TransactionBuilder::new(
+    network_id,
+    mouse_id,
+    FeePaymentIntent::authority(Vec::new(), None),
+)
+.with_instructions([grant_role])
+.sign(&mouse_private_key);
 ```
 
 ## Validadores de Permissão {#permission-validators}
 
-As permissões existem para que apenas contas com o token de permissão necessário possam executar uma ação protegida. O executor padrão verifica as permissões durante a execução de instruções, consultas e expressões.
+As permissões existem para que apenas contas com o token de permissão necessário possam executar uma ação protegida. O executor padrão verifica as permissões durante a execução de transações e instruções e durante a validação de consultas.
 
 A superfície padrão do validador está agrupada por área do livro-razão da blockchain:
 
@@ -89,7 +95,7 @@ A superfície padrão do validador está agrupada por área do livro-razão da b
 - ativos, NFTs, e cauções
 - gatilhos
 - funções e permissões
-- executor e ambiente de execução, provas, pontes e módulos SORA/Nexus
+- executor e ambiente de execução, provas, pontes e módulos SORA Nexus
 
 A lista exata de tokens é suportada pela fonte no [Referência de Tokens de Permissão](/pt/reference/permissions.md).
 
@@ -97,7 +103,7 @@ A lista exata de tokens é suportada pela fonte no [Referência de Tokens de Per
 
 As verificações de permissão são impostas pelo executor ativo. O executor padrão fornece os validadores de permissão integrados e definições de token, e uma rede pode mudar a política atualizando o executor que utiliza.
 
-Os validadores retornam um veredicto de validação. Um validador pode permitir uma operação, negá-la com um motivo ou pulá-la se a operação estiver fora do escopo desse validador. O juiz selecionado combina esses veredictos para decidir se a instrução, consulta ou expressão pode prosseguir.
+O executor permite uma operação ou a rejeita com um motivo `ValidationFail`. Uma instrução rejeitada faz com que sua transação seja rejeitada, e uma consulta rejeitada retorna o erro ao chamador.
 
 O proprietário da definição pode autorizar o setor de folha de pagamento a emitir para um único destinatário. Teste a rejeição de um segundo destinatário e confira se há permissões mais amplas concedidas por funções. Se até o proprietário precisar de aprovação, a política do executor deve cobrir todos os caminhos de emissão.
 

@@ -1,9 +1,9 @@
 ---
 translation_locale: ru
 translation_source: /help/deployment-issues.md
-translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
+translation_source_hash: 0def28c67ddf43ccf522ad5546521a9c1d118253614d9941075f156d4ce9ee3d
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Устранение неполадок развертывания {#troubleshooting-deployment-issues}
@@ -17,7 +17,7 @@ translation_engine: bing-translator-llm
 Для локальных и тестовых развертываний предпочтительно использовать артефакты, сгенерированные Kagami, вместо вручную написанных файлов узлов сети:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Созданный каталог содержит конфигурации сетевых узлов, материалы генезиса блокчейна, стартовые скрипты и README для сборочной линии Iroha 3.

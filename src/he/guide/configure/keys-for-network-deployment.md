@@ -1,29 +1,29 @@
 ---
 translation_locale: he
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+codex-semantic-review
+translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
 
 # מפתחות לשימוש ברשתים {#keys-for-network-deployment}
 
 [`iroha` · `iroha3d` · `kagami`](/he/reference/binaries.md)
 
-כל רשת צריכה חומר מפתח נפרד עבור לקוחות, צמתים, חתימת גנזה, ו, עבור פרופילים של NPoS או Nexus, זהויות אישור BLS.
+כל רשת זקוקה לחומר מפתחות נפרד ללקוחות, לחתימת genesis ולזהויות מאמתים מסוג BLS-normal עם הוכחות החזקה.
 
 ## היכן משתמשים במפתחות {#where-keys-are-used}
 
 - מפתחות החתימה של הלקוח מאוחסרות ב `client.toml` תחת `[account]`.
 - מפתחות הזהות של הצומת מאוחסנים בכל `config.toml` של צומת בתור `public_key` ו-`private_key`.
 - גילוי צמתים משתמש במפתח הציבורי של כל צומת ב-`trusted_peers`.
-- בדיקת BLS הוכחות רכוש מאוחסן ב- `trusted_peers_pop` לפרופילים של NPoS.
+- הוכחות ההחזקה של מאמתי BLS נשמרות ב־`trusted_peers_pop` עבור כל מאמת, יהא מצב הקונצנזוס אשר יהא.
 - חתימת בראשית משתמשת ב `[genesis].public_key` בהשוואה לצמתים ובפתח פרטי תואם בעת חתימה על המניפסט.
 
 עבור השימוש המקומי או במבחן, תן Kagami ליצור את כל הקבצים האלה יחד:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 עבור רשת או פרופיל קיים, השתמשו בזרם המובנה:

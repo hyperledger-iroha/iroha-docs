@@ -1,9 +1,9 @@
 ---
 translation_locale: kk
 translation_source: /get-started/install-iroha.md
-translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
+translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Iroha 3 орнатыңыз {#install-iroha-3}
@@ -18,15 +18,16 @@ translation_engine: bing-translator-llm
 
 Бұларды бірінші орнатыңыз:
 
-- [rustup](https://www.rust-lang.org/tools/install), сондықтан бекітілген `rust-toolchain.toml` құралдар жиынтығы (`1.93.1`) автоматты түрде орнатылды
+- [rustup](https://www.rust-lang.org/tools/install), сондықтан бекітілген `rust-toolchain.toml` құралдар жиынтығы (`1.99.1`) автоматты түрде орнатылды
 - `git`
 - қалауы бойынша, жергілікті көпсерверлі жылдам бастау үшін Docker және Docker Compose
 
 ## 2. Жұмыс алаңын көшіру {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
 ### Nix арқылы қосымша әзірлеу ортасын ашу {#optional-nix-development-shell}
@@ -76,7 +77,8 @@ kagami --help
 
 Ағымдағы бастапқы кодқа негізделген жергілікті желі ағынын Kagami жасайды. Ол желі түйіндерінің конфигурацияларын, genesis артефактілерін, клиент конфигурациясын, көмекші сценарийлерді және жұмыс көшірмесіндегі кодқа сәйкес келетін міндетті емес Compose файлын жазады:
 
-- `kagami localnet` жергілікті желідегі түпнұсқа процесс әріптестерінің скрипттері үшін
+- `kagami localnet up` — Kagami іске қосып, қадағалайтын басқарылатын жергілікті желі үшін
+- `kagami localnet generate` — нативті жергілікті торап скрипттері үшін
 - `kagami docker` үшін Docker Compose локальді желі каталогынан жасалған
 
 [Жіберу Iroha 3](/kk/get-started/launch-iroha.md) арқылы жалғастырыңыз.

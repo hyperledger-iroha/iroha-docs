@@ -5,7 +5,6 @@ translation_source_hash: aa044ac8e3c64e75473d598bd6d66adae864344a76dd9f3d0563c1e
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # Actifs du monde réel {#real-world-assets}
 
 Les actifs du monde réel (RWAs) modélisent des actifs hors chaîne dont la propriété ou le contrôle est suivi sur chaîne. Dans Iroha, un RWA est un lot de registre blockchain enregistré avec un identifiant généré, un compte propriétaire, une quantité, des métadonnées commerciales, la provenance et des contrôles de cycle de vie optionnels.

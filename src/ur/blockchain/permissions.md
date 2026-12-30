@@ -1,9 +1,9 @@
 ---
 translation_locale: ur
 translation_source: /blockchain/permissions.md
-translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
 
 # اجازت نامے {#permissions}
@@ -73,14 +73,20 @@ let register_role = Register::role(role);
 
 ```rust
 let grant_role = Grant::account_role(role_id, alice_id);
-let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
-    .with_instructions([grant_role])
-    .sign(mouse_private_key);
+// `network_id` is the target network's `NetworkId`; the fee intent is bound
+// into the signature (use the intent returned by a fee quote).
+let grant_role_tx = TransactionBuilder::new(
+    network_id,
+    mouse_id,
+    FeePaymentIntent::authority(Vec::new(), None),
+)
+.with_instructions([grant_role])
+.sign(&mouse_private_key);
 ```
 
 ## اجازت کے تصدیق کنندہ {#permission-validators}
 
-اجازتیں موجود ہیں تاکہ صرف مطلوبہ اجازت ٹوکن والے اکاؤنٹس محفوظ کارروائی انجام دے سکیں۔ ڈیفالٹ ایگزیکٹر ہدایات ، استفسار اور اظہار کے عمل کے دوران اجازتوں کی جانچ پڑتال کرتا ہے۔
+اجازتیں اس لیے موجود ہیں تاکہ صرف مطلوبہ اجازت ٹوکن والے اکاؤنٹس محفوظ کارروائی انجام دے سکیں۔ ڈیفالٹ ایگزیکیوٹر لین دین اور ہدایات کے نفاذ اور استفسار کی توثیق کے دوران اجازتوں کی جانچ کرتا ہے۔
 
 ڈیفالٹ توثیق کنندہ سطح کو لیجر کے علاقے کی طرف سے گروپ کیا جاتا ہے:
 
@@ -89,7 +95,7 @@ let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
 - اثاثہ جات، NFTs، اور ایسکرور
 - ٹرگرز
 - کردار اور اجازت نامے
-- عملدرآمد / رن ٹائم ، ثبوت ، پل اور SORA/Nexus ماڈیولز
+- عملدرآمد / رن ٹائم ، ثبوت ، پل اور SORA Nexus ماڈیولز
 
 ٹوکن کی عین مطابق فہرست [Permission Tokens ریفرنس ](/ur/reference/permissions.md) میں ماخذ کے ذریعہ تائید ہے.
 
@@ -97,7 +103,7 @@ let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
 
 اجازت کی جانچ پڑتال کو فعال عملدرآمد کے ذریعہ نافذ کیا جاتا ہے۔ ڈیفالٹ عملدرآمد بلٹ میں اجازت کی توثیق کرنے والے اور ٹوکن تعریفیں فراہم کرتا ہے ، اور نیٹ ورک اس عملدرآمد کو اپ گریڈ کرکے پالیسی تبدیل کرسکتا ہے جس کا استعمال کرتا ہے۔
 
-توثیق کرنے والے ایک تصدیق کا فیصلہ واپس کرتے ہیں۔ توثیق کنندہ کسی آپریشن کی اجازت دے سکتا ہے ، اسے کسی وجہ سے مسترد کرسکتا ہے ، یا اگر آپریشن اس تصدیق کنندہ کے دائرہ کار سے باہر ہے تو اسے چھوڑ سکتا ہے۔ منتخب کردہ جج ان فیصلوں کو جوڑتا ہے تاکہ یہ فیصلہ کیا جاسکے کہ آیا ہدایات ، استفسار ، یا اظہار جاری ہوسکتا ہے۔
+ایگزیکیوٹر یا تو کسی آپریشن کی اجازت دیتا ہے یا اسے `ValidationFail` وجہ کے ساتھ مسترد کر دیتا ہے۔ مسترد شدہ ہدایت اپنے لین دین کو مسترد کر دیتی ہے، اور مسترد شدہ استفسار کال کرنے والے کو غلطی واپس کرتا ہے۔
 
 اثاثے کی تعریف کا مالک تنخواہوں کے شعبے کو صرف ایک وصول کنندہ کے لیے نئے یونٹ بنانے کی اجازت دے سکتا ہے۔ جانچیں کہ دوسرے وصول کنندہ کے لیے ایسی درخواست مسترد ہوتی ہے اور یہ بھی دیکھیں کہ کسی کردار کے ذریعے زیادہ وسیع اختیارات تو نہیں ملے۔ اگر مالک کے لیے بھی منظوری لینا لازم ہو تو ایگزیکیوٹر کی پالیسی کا اطلاق نئے یونٹ بنانے کے ہر طریقے پر ہونا چاہیے۔
 

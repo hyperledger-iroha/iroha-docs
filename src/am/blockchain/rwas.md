@@ -5,7 +5,6 @@ translation_source_hash: aa044ac8e3c64e75473d598bd6d66adae864344a76dd9f3d0563c1e
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # የገሃዱ ዓለም ንብረቶች {#real-world-assets}
 
 የገሃዱ ዓለም ንብረቶች (RWAs) ባለቤትነታቸው ወይም ቁጥጥራቸው በሰንሰለት ላይ ክትትል የሚደረግባቸው ከሰንሰለት ውጪ ያሉ ንብረቶችን ሞዴል። በ Iroha፣ RWA የተፈጠረ መለያ፣ የባለቤት መለያ፣ ብዛት፣ የንግድ ሜታዳታ፣ አመጣጥ እና አማራጭ የህይወት ዑደት መቆጣጠሪያዎች ያለው የተመዘገበ የብሎክቼይን መዝገብ ዕጣ ነው።

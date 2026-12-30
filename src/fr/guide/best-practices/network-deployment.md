@@ -5,7 +5,6 @@ translation_source_hash: 489b174b9bdd21a4c4c2c896911686a6020e2833c8808304cfd37a5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
-
 # Déploiement du réseau {#network-deployment}
 
 Traitez un réseau Iroha comme un système coordonné. Les validateurs doivent s'accorder sur la genèse de la blockchain, la topologie, les pairs de réseau de confiance et la configuration pertinente pour le consensus avant que le réseau puisse démarrer et continuer à finaliser les blocs.

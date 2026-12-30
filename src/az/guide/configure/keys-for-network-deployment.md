@@ -1,29 +1,29 @@
 ---
 translation_locale: az
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Şəbəkə Yerləşdirilməsi üçün Açarlar {#keys-for-network-deployment}
 
 [`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
-Hər bir şəbəkə müştərilər, şəbəkə həmkarları, blokçeyn başlanğıc imzası və NPoS və ya Nexus profilləri üçün BLS təsdiqləyici kimlikləri üçün ayrı açar materialına ehtiyac duyur.
+Hər şəbəkəyə müştərilər, genezisin imzalanması və sahiblik sübutları olan BLS-normal təsdiqləyici kimlikləri üçün ayrı açar materialları lazımdır.
 
 ## Açarların istifadə olunduğu yerlər {#where-keys-are-used}
 
 - Müştəri imza açarları `[account]` altında `client.toml` yerləşdirilir.
 - şəbəkə həmrəylik kimlik açarları hər bir şəbəkə həmrəyində `config.toml` olaraq `public_key` və `private_key` şəklində saxlanılır.
 - şəbəkə həmkarının aşkarlanması hər bir şəbəkə həmkarının açıq açarından `trusted_peers` istifadə edir.
-- BLS təsdiqedici Mülkiyyətin Sübutları NPoS profilləri üçün `trusted_peers_pop` daxilində saxlanılır.
+- BLS təsdiqləyici sahiblik sübutları konsensus rejimindən asılı olmayaraq hər təsdiqləyici üçün `trusted_peers_pop` daxilində saxlanılır.
 - Blockchain başlanğıc imzalama texniki manifest imzalanarkən şəbəkə həmkarı konfiqurasiyasında `[genesis].public_key` və uyğun şəxsi açardan istifadə edir.
 
 Yerli və ya test yerləşdirmələri üçün, bütün bu faylları birlikdə yaratmaq üçün Kagami-ə icazə verin:
 
 ```bash
-kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Mövcud şəbəkə və ya profil üçün istiqamətləndirilmiş prosesi istifadə edin:

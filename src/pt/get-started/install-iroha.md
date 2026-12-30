@@ -1,9 +1,9 @@
 ---
 translation_locale: pt
 translation_source: /get-started/install-iroha.md
-translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
+translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+reviewed-delta
 ---
 
 # Instalar Iroha 3 {#install-iroha-3}
@@ -18,15 +18,16 @@ Para uma instalação nativa, siga as instruções de Rust abaixo. Para executar
 
 Instale estes primeiro:
 
-- [rustup](https://www.rust-lang.org/tools/install), então o toolchain fixo `rust-toolchain.toml` (`1.93.1`) é instalado automaticamente
+- [rustup](https://www.rust-lang.org/tools/install), então o toolchain fixo `rust-toolchain.toml` (`1.99.1`) é instalado automaticamente
 - `git`
 - opcionalmente, Docker e Docker Compose para o início rápido local com vários pares
 
 ## 2. Clonar o Espaço de Trabalho {#_2-clone-the-workspace}
 
 ```bash
-git clone https://github.com/hyperledger-iroha/iroha.git
+git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
+git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
 ### Ambiente de desenvolvimento opcional com Nix {#optional-nix-development-shell}
@@ -76,7 +77,8 @@ Os quatro binários que você normalmente usará são:
 
 O fluxo localnet atual com suporte a fonte é gerado por Kagami. Ele escreve as configurações de pares da rede, artefatos de gênese do blockchain, configuração do cliente, scripts auxiliares e um arquivo Compose opcional que corresponde ao código verificado:
 
-- `kagami localnet` para scripts de pares nativos de rede local
+- `kagami localnet up` para uma rede local gerenciada que Kagami inicia e supervisiona
+- `kagami localnet generate` para scripts de pares nativos de rede local
 - `kagami docker` para Docker Compose gerado a partir de um diretório localnet
 
 Continue com [Iniciar Iroha 3](/pt/get-started/launch-iroha.md).
