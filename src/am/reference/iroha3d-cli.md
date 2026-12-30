@@ -1,16 +1,19 @@
 ---
 translation_locale: am
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: 846370e45fe0e0d605016d6722b1d50c39981f954c7d9040b87fc385eb12ac68
+translation_source_hash: 9c4a537c5b81d8ae1056c978bf92e047ce7955b3d977cd479b79299d8c51811f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # `iroha3d` CLI {#iroha3d-cli}
+
+[`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
 
 `iroha3d` መደበኛው Iroha 3 የአውታረ መረብ አቻ ዴሞን ነው። የጭነት ፓኬጁ `irohad` የሚል ስያሜ ተሰጥቶታል፣ ስለዚህ ሁለትዮሽውን ከምንጭ-ኮድ የሚሰራ ቅጂ ከሚከተለው ጋር ይጥራሉ -
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 ለህዝብ Taira የሙከራ መረብ፣ የተለቀቀው ምስል `iroha3d_taira` ይጠቀማል። ተመሳሳዩን ይቀበላል CLI ነገር ግን በተጨማሪ ነጠላ ፕሮቶኮል-ደረጃውን ያስፈጽማል Taira ሰንሰለት፣ አረጋጋጭ፣ ማከማቻ እና የአሂድ ጊዜ ፈራሚ መገለጫ። እንደዚህ አይነት የሶፍትዌር ማስፈጸሚያ አካባቢ ምስክርነቶችን ሳይከፍቱ የ Taira ውቅረትን ያረጋግጡ
@@ -132,5 +135,5 @@ iroha3d --fastpq-execution-mode gpu \
 ከላይ ያለው የአማራጮች ማጠቃለያ በተወሰነው Iroha commit ያሉ የ`iroha3d` አርግመንት ትርጉሞችን ይከተላል። ለቼክአውትዎ ትክክለኛውን እርዳታ ለማየት ይህን ያስኪዱ:
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

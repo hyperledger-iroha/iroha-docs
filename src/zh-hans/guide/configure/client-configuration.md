@@ -1,11 +1,14 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
+translation_source_hash: 2b95dab852401e7e466fe3e0a9785b035a42d35a3f61ccb937a61b4a47db1e39
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # 客户端配置 {#client-configuration}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hans/reference/binaries.md)
 
 Iroha CLI 和 SDK 客户使用 TOML 存储库将当前的默认设置发送到 `defaults/client.toml`; 创建的本地网络也会写出匹配 `client.toml` 在它们的输出目录中.
 
@@ -85,11 +88,11 @@ queue_root = "./queue"
 对于一次性本地网络,更喜欢 Kagami 因为它写出匹配的 Iroha 3 配置,创世,脚本和 README:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 使用生成的 `./localnet/client.toml`与 CLI:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```

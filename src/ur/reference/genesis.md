@@ -1,11 +1,14 @@
 ---
 translation_locale: ur
 translation_source: /reference/genesis.md
-translation_source_hash: dda17468f39573a1fcf43474351bd01c4fea38e8b603fd4d8b21780b273c8649
+translation_source_hash: e9ef7f70425b3fa7bf62b1d4a15d9f9583177d7b1aa6cca967bddc7e0431c4e0
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # پیدائش کا حوالہ {#genesis-reference}
+
+[`iroha` · `iroha3d` · `kagami`](/ur/reference/binaries.md)
 
 موجودہ میں Iroha 3 ورک فلو، a `genesis.json` مینی فیسٹ پہلے کی وضاحت کرتا ہے۔ لین دین اور پیرامیٹرز جو نیٹ ورک شروع ہونے پر لاگو ہوں گے۔
 
@@ -40,7 +43,7 @@ translation_engine: nllb-200-ct2+reviewed-delta
 ٹیمپلیٹ بنانے کے لیے Kagami استعمال کریں۔ ہر منظور شدہ الگورتھم کے لیے بڑھتی ہوئی کینونیکل ترتیب میں `--allowed-signing` دہرائیں؛ Kagami چھوڑے گئے الگورتھمز خود شامل نہیں کرتا:
 
 ```bash
-cargo run -p iroha_kagami -- genesis generate \
+kagami genesis generate \
   --chain-id <CHAIN_ID> \
   --consensus-mode npos \
   --ivm-dir defaults \
@@ -56,7 +59,7 @@ cargo run -p iroha_kagami -- genesis generate \
 ترمیم اور توثیق کے بعد JSON, اسے قابل تعیناتی میں سائن کریں۔ `.nrt` بلاک:
 
 ```bash
-cargo run -p iroha_kagami -- genesis sign genesis.json \
+kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
   --out-file genesis.signed.nrt \
   --expected-hash-out genesis.expected_hash

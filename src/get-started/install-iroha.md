@@ -1,5 +1,7 @@
 # Install Iroha 3
 
+[`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
+
 This page covers the current installation workflow for the Iroha 3 toolchain
 and binaries using the upstream `hyperledger-iroha/iroha` workspace.
 
@@ -22,32 +24,40 @@ cd iroha
 git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
+### Optional Nix development shell
+
+If you use Nix, open the shell from the repository root. Fenix supplies stable Rust, which can differ from the version in `rust-toolchain.toml`. This command leaves `flake.lock` untouched, so unlocked inputs can change between runs.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+To add a tool, find `devShells.default` in [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269). Under `nativeBuildInputs`, put `jq` on its own line after `pkg-config`. Run `exit`, reopen the shell and check `jq --version`.
+
 ## 3. Build the Workspace
 
 Build everything:
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 For a smaller operator-focused build, compile just the main binaries:
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Build from Source](/reference/binaries.md#build-from-source)
 
 The resulting binaries are written to `target/debug/` or `target/release/`.
 
 ## 4. Verify the Installed Tools
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 The four binaries you will usually use are:

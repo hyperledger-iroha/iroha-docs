@@ -1,11 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: bb1044edb9d34264e36848ee773d4d313bfbfd91b45da2eeb831f7ef8920e9b4
+translation_source_hash: 8bc330c5893aafe96fb6196792ebc1b1a9e79ae77e5b7090f8148a158fcb2a5a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # კრიპტოგრაფიული გასაღების გენერაცია {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/ka/reference/binaries.md)
 
 გამოიყენეთ `kagami keys` კლიენტის, ქსელის კვანძის და ვალიდატორის საკვანძო მასალის შესაქმნელად Iroha 3.
 
@@ -14,7 +17,7 @@ translation_engine: nllb-200-ct2+reviewed-delta
 Iroha წყარო კოდის სამუშაო ასულიდან:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 მშობელი დირექტორია უკვე უნდა არსებობდეს. სამიზნე არ უნდა არსებობდეს: Kagami არსებულ ცარიელ დირექტორიასაც უარყოფს. ის ფაილური სისტემის მხოლოდ მფლობელისთვის დაშვების შემოწმებებით ქმნის სამიზნეს `0700` რეჟიმში და უარყოფს სიმბოლურ ბმულებს. `kagami` წერს `public.key`-სა და `private.key`-ს `0600` რეჟიმში და გასაღების მასალას არ ბეჭდავს. `--pop`-ით ის `pop.hex`-საც წერს.
@@ -32,7 +35,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
 შეამოწმეთ ზუსტი ალგორითმები, რომლებიც მხარდაჭერილნი არიან თქვენი მშენებლობით:
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## დეტერმინისტური განვითარების გასაღები {#deterministic-development-keys}
@@ -40,7 +43,7 @@ cargo run --bin kagami -- keys --help
 რეპროდუქციული საცდელი არტეფაქტებისათვის, გადასცეს 32-ბაიტიანი მარცვალი კოდირებული 64 ჰექსადეციმალური ხასიათით. ნებაყოფლობითი `0x` პრეფიქსი მიიღება:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -52,7 +55,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 \
 Iroha 3 კვანძისა და ქსელის კვანძთა კონსენსუსის იდენტობები იყენებენ BLS- ნორმალურ საკიდებს. გამოიმუშავეთ BLS- ნორმალური საკიდები და მფლობელობის დამტკიცება (PoP) შემდეგნაირი:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -69,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 სრულად წარმოქმნილი Kagami დახმარებისათვის:
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

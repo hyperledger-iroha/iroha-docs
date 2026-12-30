@@ -1,5 +1,7 @@
 # Client Configuration
 
+[`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
+
 Iroha CLI and SDK clients use TOML configuration. The repository ships the
 current default at `defaults/client.toml`; generated local networks also write a
 matching `client.toml` into their output directory.
@@ -100,11 +102,11 @@ For disposable local networks, prefer Kagami because it writes matching Iroha
 3 configs, genesis, scripts, and a README:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Use the generated `./localnet/client.toml` with the CLI:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```

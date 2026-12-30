@@ -1,11 +1,14 @@
 ---
 translation_locale: az
 translation_source: /reference/genesis.md
-translation_source_hash: dda17468f39573a1fcf43474351bd01c4fea38e8b603fd4d8b21780b273c8649
+translation_source_hash: e9ef7f70425b3fa7bf62b1d4a15d9f9583177d7b1aa6cca967bddc7e0431c4e0
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # blokçeyn başlanğıc istinadı {#genesis-reference}
+
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
 Mövcud Iroha 3 iş axınında, `genesis.json` texniki manifesto şəbəkə başladıqda tətbiq olunacaq ilk əməliyyatları və parametrləri təsvir edir.
 
@@ -40,7 +43,7 @@ Bir blokçeyn genesis texniki manifesti aşağıdakıları təyin edə bilər:
 Şablon yaratmaq üçün Kagami istifadə edin. Qəbul edilən hər alqoritm üçün `--allowed-signing` seçimini artan kanonik ardıcıllıqla təkrarlayın; Kagami buraxılmış alqoritmləri özü əlavə etmir:
 
 ```bash
-cargo run -p iroha_kagami -- genesis generate \
+kagami genesis generate \
   --chain-id <CHAIN_ID> \
   --consensus-mode npos \
   --ivm-dir defaults \
@@ -56,7 +59,7 @@ Açıq SORA Nexus məlumat məkanı üçün gözlənilən konsensus rejimi `npos
 JSON redaktə edib təsdiqlədikdən sonra, onu yerləşdirilə bilən `.nrt` blokuna daxil edin:
 
 ```bash
-cargo run -p iroha_kagami -- genesis sign genesis.json \
+kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
   --out-file genesis.signed.nrt \
   --expected-hash-out genesis.expected_hash

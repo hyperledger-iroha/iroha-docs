@@ -1,11 +1,14 @@
 ---
 translation_locale: es
 translation_source: /help/deployment-issues.md
-translation_source_hash: 44460ce5888ad3939f2b7d5dbec01d9d5b1ecf22c502dadb6c6f2b9da280e747
+translation_source_hash: 0def28c67ddf43ccf522ad5546521a9c1d118253614d9941075f156d4ce9ee3d
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Solución de problemas de implementación {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/es/reference/binaries.md)
 
 Esta sección ofrece consejos para la solución de problemas de las implementaciones de Iroha 3. Si el problema que está experimentando no se describe aquí, contáctenos a través de [Telegram](https://t.me/hyperledgeriroha).
 
@@ -14,7 +17,7 @@ Esta sección ofrece consejos para la solución de problemas de las implementaci
 Para implementaciones locales y de prueba, prefiera artefactos generados por Kagami en lugar de archivos de pares de red escritos a mano:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 El directorio generado contiene configuraciones de pares de red, material de génesis de la blockchain, scripts de inicio y un README para la línea de construcción Iroha 3.
@@ -33,7 +36,7 @@ Verifica estos artículos primero:
 Use el seguimiento de configuración cuando el demonio lea más de una capa TOML:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker y Docker Compose {#docker-and-compose}
@@ -67,7 +70,7 @@ Si un pod se reinicia repetidamente, compare la configuración generada en el po
 Para un despliegue privado o local de Iroha 3 que utilice SORA Nexus, SoraFS o varios carriles, inicie el servicio estándar con este perfil habilitado.
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 Usa el mismo perfil de forma constante en los validadores de la misma red.

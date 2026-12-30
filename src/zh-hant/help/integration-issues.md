@@ -1,11 +1,14 @@
 ---
 translation_locale: zh-hant
 translation_source: /help/integration-issues.md
-translation_source_hash: 2146a236adb3a3b3b896a1992daeecf6713988183ca53e4412f9b616ed2e9085
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # 解決整合問題 {#troubleshooting-integration-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hant/reference/binaries.md)
 
 這個節目提供瞭解決問題的建議 Iroha 3 如果您所遇到的問題不詳細介紹,請透過 [電報](https://t.me/hyperledgeriroha).
 
@@ -20,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 對於 CLI 檢查,明確傳遞相同的檔案:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 如果對等節點走進 Docker 或Kubernetes,使用客戶端程序可訪問的主機或服務地址. `127.0.0.1` 在容器內,不是主機.
@@ -49,7 +52,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 使用 `--output-format text` 在除錯 CLI 命令時,以便更容易讀取錯誤:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## 查詢返回空結果 {#queries-return-empty-results}
@@ -64,7 +67,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority -
 對於域名檢查,請從最廣泛的查詢開始:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## 事件或區塊流早點停止 {#event-or-block-streams-stop-early}
@@ -72,8 +75,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --al
 區塊和事件流的示例依賴於 Torii 流媒體端點. 檢查對等節點仍然執行,然後使用時間限測試:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 對於 HTTP 整合,將端點路徑與當前的 [Torii 端點引用](/zh-hant/reference/torii-endpoints.md)進行比較.

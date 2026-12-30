@@ -1,10 +1,11 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/assets.md
-translation_source_hash: f5f0eb99e76287db695cc21b8580fd2a9b4dc2a989237c1a1d3d7333c14561ce
+translation_source_hash: c8ace70cc5807e4aa1136323dd6d07c4e4183bede0016bc664005779167c589f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # 资产 {#assets}
 
 一个 Iroha 资产是一个账户持有的数值余额.每个具体的余额指向一个 `AssetDefinition`,定义描述了该资产可以如何命名、铸造、显示和分区.
@@ -37,6 +38,15 @@ translation_engine: nllb-200-ct2+reviewed-delta
 - `value`:一个 `Quantity`的余额
 
 持有者账户采用规范标识且不包含域。资产定义可以投影到由数据空间限定的域下，例如 `payments.universal`。
+
+注册资产定义的账户是该定义的初始所有者。在创世区块中，将资产定义转让给资金管理账户，将域转让给托管人。创世后，发行权仍由资金管理账户持有。转让域不会授予发行权，也不会转移客户余额。
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## 料可使用 {#mintability}
 

@@ -1,15 +1,24 @@
 ---
 translation_locale: ka
 translation_source: /help/configuration-issues.md
-translation_source_hash: cfd86e847651e71d40e8857c0531f9721ef94ea3c65bd80b6f6951081488f39d
+translation_source_hash: 86e8d8786a8bcbbe2031b3366e9d8750da62b4b545ce2bc590a46c28036eae6c
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # პრობლემების აღმოფხვრა კონფიგურაციის საკითხებში {#troubleshooting-configuration-issues}
 
 აღნიშნული განყოფილება გთავაზობთ Iroha 3 კონფიგურაციის პრობლემების მოგვარების რჩევებს. დარწმუნდით, რომ თქვენ [შეამოწმე გასაღები.](./overview.md#check-the-keys) პირველ რიგში, რადგან ეს არის ყველაზე გავრცელებული პრობლემების წყარო Iroha.
 
 თუ თქვენთან არსებული პრობლემა აქ არ არის აღწერილი, დაგვიკავშირდით [ტელეგრამი](https://t.me/hyperledgeriroha).
+
+უმოქმედო ჯაჭვი ცარიელ ბლოკებს არ ქმნის. თუ რიგში სამუშაოა, შეამოწმეთ ვალიდატორების დატვირთვა, საათების სიზუსტე და ქსელთან კავშირი. მოქმედების ვადას განსაზღვრავს ხელმოწერით დამოწმებულ ვადასა და რიგის დროით შეზღუდვას შორის უმოკლესი. კლიენტის ლოდინის დრო შეიძლება უფრო ადრე ამოიწუროს. ხელახლა ცდამდე თავდაპირველი ჰეშით შეამოწმეთ ტრანზაქცია.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## მოძველებული ბლოკჩეინის გენეზისი Docker Compose დანერგვაზე {#outdated-genesis-on-a-docker-compose-setup}
 

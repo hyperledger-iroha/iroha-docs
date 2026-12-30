@@ -1,24 +1,20 @@
 ---
 translation_locale: az
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 886da937d92563cea49355fdccd411fc74d397fea28b521711e9089c8b047280
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Bare Metal-də Iroha işlətmək {#running-iroha-on-bare-metal}
+
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
 Bu iş axınından istifadə edin, əgər şəbəkə yoldaşlarını Docker Compose vasitəsilə deyil, birbaşa hostlarda işlətmək istəyirsinizsə. Mövcud mənbə ağacı Kagami generatorları təqdim edir ki, bunlar uyğun blockchain genesis, şəbəkə yoldaşı konfiqurasiyaları, müştəri konfiqurasiyası və başlatmaq/dayandırmaq skriptlərini yaradır.
 
 ## 1. İkilik faylları qurun {#_1-build-the-binaries}
 
-Yuxarı axın Iroha iş sahəsindən:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Mənbədən qur](/az/reference/binaries.md#build-from-source)
 
 Bu nəticə verir:
 
@@ -31,7 +27,7 @@ Bu nəticə verir:
 Dörd iştirakçıdan ibarət Iroha 3 yerli şəbəkəsi yaradın:
 
 ```bash
-target/release/kagami localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Çıxış qovluğu yaradılmış `genesis.json`, `genesis.signed.nrt`, `genesis.expected_hash` fayllarını, hər təsdiqləyici üçün bir `peerN.toml`, `client.toml`, `start.sh` və `stop.sh` skriptlərini və həmin paket üçün dəqiq əmrləri olan yaradılmış `README.md` faylını ehtiva edir.
@@ -51,8 +47,8 @@ Yaradılmış birdəfəlik yerli şəbəkə üçün, yaradılmış skriptdən is
 Yaradılmış müştəri konfiqurasiyasından istifadə edin:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list --all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 Yerinə yetirilmiş localnet-i dayandırmaq üçün:

@@ -1,10 +1,11 @@
 ---
 translation_locale: he
 translation_source: /blockchain/assets.md
-translation_source_hash: f5f0eb99e76287db695cc21b8580fd2a9b4dc2a989237c1a1d3d7333c14561ce
+translation_source_hash: c8ace70cc5807e4aa1136323dd6d07c4e4183bede0016bc664005779167c589f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # נכסים {#assets}
 
 נכס Iroha הוא ברירה מספרית שנחזקת על ידי חשבון. כל ברירה ספציפית מצביעה ל- `AssetDefinition`, וההגדרה מתארת כיצד ניתן להעלות את השם של נכס זה, לצייר אותו, להציג אותו ולחלוק אותו.
@@ -37,6 +38,15 @@ translation_engine: nllb-200-ct2+reviewed-delta
 - `value`: יתרה של `Quantity`
 
 חשבון המחזיק הוא קנוני ונטול דומיין. ניתן להציג את הגדרת הנכס תחת דומיין שמצוין בו מרחב הנתונים, למשל `payments.universal`.
+
+החשבון שרושם את הגדרת הנכס הוא הבעלים הראשון שלה. בבלוק הבראשית הקצו את הבעלות על ההגדרה לחשבון האוצר ואת הבעלות על התחום למשמורן. סמכות ההנפקה נשארת בידי האוצר גם לאחר יצירת בלוק הבראשית. העברת הבעלות על התחום אינה מקנה זכויות הטבעה ואינה מעבירה את יתרות הלקוחות.
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## יכולת סיבוב {#mintability}
 

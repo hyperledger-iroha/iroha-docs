@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /blockchain/consensus.md
-translation_source_hash: ebdf564d607b96f7f186637044d80b2f1bb7c9fbe6080a061d27d02ec6f8cf62
+translation_source_hash: 7f285ca9cc10af379224b8fd634397a9a22d4d4638dd635cf17e5a8130434066
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -35,6 +35,38 @@ Sumeragi реестрҙы бер юлы бер блок бейеклегенә �
 Беренсе сығарылыш протоколы 4-тән 31-гә тиклем валидаторҙан торған, теүәл `3f + 1` үлсәмендәге тауыш биреү комитетын ғына ҡабул итә. Тимәк, рөхсәт ителгән үлсәмдәр — 4, 7, 10 һәм артабан 31-гә тиклем. `n = 3f + 1` булғанда, Византия хаталары лимиты — `f`, ә раҫлау кворумы — `2f + 1`. Genesis булдырыу һәм эшкә ҡушҡанда тикшереү комитеттың башҡа төҙөлөштәрен кире ҡаға. Һәр PrepareQC, CommitQC һәм TimeoutCert теүәл `q = n - f` тигеҙ валидатор тауышын йөрөтә; артыҡ ҡул ҡуйыусылар булған йыйылмалар кире ҡағыла.
 
 Күҙәтеүсе тиңдәштәр раҫлап беркетелгән блоктарҙы синхронлаштыра ала, ләкин улар тәҡдим яһамай, тауыш бирмәй һәм раҫлап беркетеү кворумына иҫәпләнмәй. Тауыш биреүсе валидаторҙар һанын арттырмайынса урындағы һорауҙарҙы эшкәртеү ҡеүәте, индексация, мониторинг йәки төбәк буйынса блок күсермәләре кәрәк булғанда күҙәтеүселәрҙе ҡулланығыҙ.
+
+Үҙ асҡысы һәм һаҡлағысы булған күҙәтеүсе төйөндө өҫтәгеҙ. Тәүге ҡул ҡуйылған башланғыс блокты һәм селтәрҙең ышаныслы төйөндәрен күрһәтегеҙ. Эшләтеп ебәреүҙең бер ысулын һайлағыҙ. Дүрт валидатор булғанда элеккесә өс тауыш кәрәк. Уҡыу һорауҙарын ҡабул итер алдынан һуңғы ҡулланылған блоктың бейеклеген һәм хешын валидаторҙағы мәғлүмәттәр менән сағыштырығыҙ.
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+Теркәлеү өсөн рөхсәт кәрәк. Теркәлеү үҙе тауыш биреү хоҡуғын бирмәй. Күҙәтеүсене алып ташлар алдынан яңы уҡыу һорауҙарын ҡабул итеүҙе туҡтатығыҙ һәм башланған һорауҙарҙың үтәлеп бөткәнен көтөгөҙ. Комитеттың ғәмәлдәге һәм көсөнә инеүен көткән составтарын тикшерегеҙ, шунан күҙәтеүсене туҡтатығыҙ. Һуңынан тергеҙеү өсөн уның һаҡлағысын һаҡлап ҡалығыҙ. Әүҙем валидаторҙы алып ташлау өсөн тәүҙә комитет составын тейешле рөхсәт менән үҙгәртергә кәрәк.
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### Раунд алмашыныуы һәм тергеҙеү {#view-changes-and-recovery}
 

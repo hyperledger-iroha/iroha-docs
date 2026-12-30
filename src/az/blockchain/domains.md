@@ -1,11 +1,14 @@
 ---
 translation_locale: az
 translation_source: /blockchain/domains.md
-translation_source_hash: 26e8efe6c728d0f819b12e7d8257777d3d4ea272f42fabf8aec727467146500f
+translation_source_hash: 1ede52109fce7c1ad94cd0a17e37a42e6cc75b139173c30626c7039563380aed
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Domenlər {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
 Domenlər `World` daxilində qeydiyyatdan keçmiş adlandırılmış ad məkanlarıdır. Hazırkı Iroha 3 məlumat modelində domen öz ana məlumat məkanı ilə tam müəyyənləşdirilir, buna görə kanonik identifikator belədir:
 
@@ -14,6 +17,19 @@ domain.dataspace
 ```
 
 Məsələn, `payments.universal` adı `universal` məlumat məkanındakı `payments` domenini bildirir.
+
+Bir məlumat məkanında iki bank ayrı-ayrı domenlərə sahib ola bilər. Filialların da öz domenləri ola bilər. Ortaq mükafat proqramının domenini idarə etməyi bir hesaba həvalə etmək olar. Hər bir təxəllüsün hansı hesabı göstərdiyini ayrıca müəyyənləşdirin. Yerli adların üst-üstə düşməsi hesabların eyni olduğunu sübut etmir.
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## Struktur {#structure}
 
@@ -33,15 +49,15 @@ Adi domen yaradılması deklarativ ləqəb quruluşu axınından istifadə edir.
 Gizli olmayan `AliasSetupPlanRequestV1` niyyəti SDK və ya onboarding xidməti ilə yaradın, sonra CLI-nin onu canlı vəziyyətə qarşı planlaşdırmasını və həmin planı təqdim etməsini təmin edin:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
 Niyyət `payments.universal` domenini, onun ədədi məlumat məkanı identifikatorunu, kanonik I105 sahibini, icarənin əldə olunma müddətini və cari siyasət/ödəniş təklifinin yoxlama şərtini müəyyən edir. Planlayıcının son nöqtəsi `POST /v1/aliases/setup/plan`-dır; qaytardığı plan zəncirə, səlahiyyət sahibinə, vəziyyətə və son tarixə bağlıdır. Domeni silmək üçün hələ də [`Unregister`](/az/blockchain/instructions.md#un-register) istifadə olunur.

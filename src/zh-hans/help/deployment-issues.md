@@ -1,11 +1,13 @@
 ---
 translation_locale: zh-hans
 translation_source: /help/deployment-issues.md
-translation_source_hash: 44460ce5888ad3939f2b7d5dbec01d9d5b1ecf22c502dadb6c6f2b9da280e747
+translation_source_hash: 0def28c67ddf43ccf522ad5546521a9c1d118253614d9941075f156d4ce9ee3d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
 # 解决部署问题 {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hans/reference/binaries.md)
 
 本节为 Iroha 3 部署提供了故障解决技巧.如果您遇到的问题没有描述在这里,请通过 [电报](https://t.me/hyperledgeriroha)联系我们
 
@@ -14,7 +16,7 @@ translation_engine: nllb-200-ct2+reviewed-delta
 对于本地和测试部署,优先使用 Kagami 生成的构件而不是手写的对等节点文件:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 生成的目录包含对等节点配置,创世材料,启动脚本以及 README 为 Iroha 3 构建线.
@@ -33,7 +35,7 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 如果 daemon 阅读超过一个 TOML 层时,请使用配置追踪:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker 和复合 {#docker-and-compose}
@@ -67,7 +69,7 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 如果私有或本地 Iroha 3 部署使用 SORA Nexus、SoraFS 或多个通道，请启用此配置模式并启动标准守护进程。
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 在同一网络中的验证器中,使用相同的配置文件.

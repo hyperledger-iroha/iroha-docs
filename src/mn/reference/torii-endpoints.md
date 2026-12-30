@@ -5,6 +5,7 @@ translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05b
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Torii төгсгөлийн цэгүүд {#torii-endpoints}
 
 Torii нь Iroha 3-ын HTTP, SSE болон WebSocket гарц юм. Энэ нь бүртгэлд хандах APIs болон операторын төгсгөлийн цэгүүдийг хоёуланг үйлчилнэ.

@@ -1,16 +1,19 @@
 ---
 translation_locale: my
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: 846370e45fe0e0d605016d6722b1d50c39981f954c7d9040b87fc385eb12ac68
+translation_source_hash: 9c4a537c5b81d8ae1056c978bf92e047ce7955b3d977cd479b79299d8c51811f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # `iroha3d` CLI {#iroha3d-cli}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 `iroha3d` သည် စံ Iroha 3 peer အတွက် daemon ဖြစ်သည်။ Cargo ပက်ကေ့ချ်အမည်မှာ `irohad` ဖြစ်သောကြောင့် checkout လုပ်ထားသော ရင်းမြစ်မှ binary ကို အောက်ပါအတိုင်း ခေါ်ယူပါ။
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 အများသုံး Taira testnet အတွက် ထုတ်ဝေမှု image သည် `iroha3d_taira` ကို အသုံးပြုသည်။ တူညီသော CLI ကို လက်ခံသော်လည်း စံသတ်မှတ် Taira chain၊ validator၊ သိုလှောင်မှုနှင့် လည်ပတ်ချိန်လက်မှတ်ထိုးသူပရိုဖိုင်တို့ကို ထပ်မံလိုက်နာစေသည်။ လည်ပတ်ချိန်အထောက်အထားများကို မဖွင့်ဘဲ Taira ပြင်ဆင်သတ်မှတ်မှုကို အောက်ပါအတိုင်း စစ်ဆေးပါ။
@@ -132,5 +135,5 @@ iroha3d --fastpq-execution-mode gpu \
 အထက်ပါ ရွေးချယ်စရာအကျဉ်းချုပ်သည် သတ်မှတ်ထားသော Iroha commit ရှိ `iroha3d` argument သတ်မှတ်ချက်များကို လိုက်နာသည်။ သင့် checkout ၏ အကူအညီအတိအကျကို စစ်ဆေးရန်:
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

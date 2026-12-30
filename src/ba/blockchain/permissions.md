@@ -1,10 +1,11 @@
 ---
 translation_locale: ba
 translation_source: /blockchain/permissions.md
-translation_source_hash: 7993d14839218fd3394d52dbcce264bffea32394f54e25dd261cd060c54f1fe1
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
+
 # Разрешениелар {#permissions}
 
 Хисапҡа блокчейн буйынса төрлө эштәр өсөн рөхсәт билдәләре кәрәк, мәҫәлән, активтарҙы йәшереү йәки яндырыу өсөн.
@@ -103,6 +104,21 @@ let grant_role_tx = TransactionBuilder::new(
 Рөхсәтте тикшереүҙе актив башҡарыусы үтәй. Башланғыс башҡарыусы индерелгән рөхсәт раҫлаусыларҙы һәм токен билдәләрен бирә, ә селтәр ҡулланылған башҡарыусыны яңыртып, сәйәсәтте үҙгәртә ала.
 
 Башҡарыусы операцияны йә рөхсәт итә, йә уны `ValidationFail` сәбәбе менән кире ҡаға. Кире ҡағылған инструкция бөтә транзакцияның кире ҡағылыуына килтерә, ә кире ҡағылған һорау хатаны саҡырыусыға ҡайтара.
+
+Актив билдәләмәһенең хужаһы эш хаҡын иҫәпләү бүлегенә бер генә алыусы өсөн актив сығарырға рөхсәт итә ала. Икенсе алыусы өсөн актив сығарыу һорауының кире ҡағылыуын тикшерегеҙ. Ролдәр аша киңерәк хоҡуҡтар бирелмәгәненә инанығыҙ. Хатта хужаның үҙенә лә ризалыҡ алырға кәрәк булһа, башҡарыусының сәйәсәте актив сығарыуҙың бөтә ысулдарын да үҙ эсенә алырға тейеш.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## Яҡшы һорауҙар {#supported-queries}
 

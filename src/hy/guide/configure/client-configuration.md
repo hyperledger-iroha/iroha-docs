@@ -1,11 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
+translation_source_hash: 2b95dab852401e7e466fe3e0a9785b035a42d35a3f61ccb937a61b4a47db1e39
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Հաճախորդի կարգավորումը {#client-configuration}
+
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
 Iroha CLI եւ SDK հաճախորդները օգտագործում են TOML կոֆիգուրացիան: Թղթադրամը ուղարկում է ընթացիկ կանխորոշումը `defaults/client.toml`; ստեղծված տեղական ցանցերը նույնպես գրում են համապատասխանող `client.toml` իրենց արտադրանքի ցուցահանդեսին:
 
@@ -85,11 +88,11 @@ queue_root = "./queue"
 Տեղական ցանցերի համար նախընտրեք Kagami, քանի որ այն գրում է համընկնում Iroha 3 կոնֆիգներ, գենեզիս, սքրիպտներ եւ README:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Օգտագործեք արտադրված `./localnet/client.toml` ՝ CLI հետ:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```

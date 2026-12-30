@@ -1,16 +1,19 @@
 ---
 translation_locale: he
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: 846370e45fe0e0d605016d6722b1d50c39981f954c7d9040b87fc385eb12ac68
+translation_source_hash: 9c4a537c5b81d8ae1056c978bf92e047ce7955b3d977cd479b79299d8c51811f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # `iroha3d` CLI {#iroha3d-cli}
+
+[`iroha` · `iroha3d` · `kagami`](/he/reference/binaries.md)
 
 `iroha3d` הוא הדיימון הסטנדרטי Iroha 3 של הצמתים. חבילת המטען נקראת `irohad`, אז הזמינו את הבינרי ממבחר מקור עם:
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 עבור רשת הבדיקה הציבורית Taira, תמונת הגרסה משתמשת ב־`iroha3d_taira`. היא מקבלת את אותו CLI ומכילה גם את השרשרת הקנונית של Taira, את קבוצת המאמתים, את הגדרות האחסון ואת מפתחות החתימה בזמן ריצה. אמתו את תצורת Taira בלי לחשוף את פרטי ההזדהות של זמן הריצה באופן הבא:
@@ -132,5 +135,5 @@ iroha3d --fastpq-execution-mode gpu \
 סיכום האפשרויות לעיל תואם להגדרות הארגומנטים של `iroha3d` ב־commit המקובע של Iroha. כדי לבדוק את העזרה המדויקת של העותק המקומי שלכם, הריצו:
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

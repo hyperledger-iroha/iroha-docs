@@ -1,24 +1,20 @@
 ---
 translation_locale: ru
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 886da937d92563cea49355fdccd411fc74d397fea28b521711e9089c8b047280
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Запуск Iroha на «голом железе» {#running-iroha-on-bare-metal}
+
+[`iroha` · `iroha3d` · `kagami`](/ru/reference/binaries.md)
 
 Используйте этот рабочий процесс, когда вы хотите запускать сетевых узлов прямо на хостах, а не через Docker Compose. Текущая исходная ветка предоставляет генераторы Kagami, которые создают соответствующие файлы genesis блокчейна, конфигурации сетевых узлов, конфигурацию клиента, а также скрипты запуска и остановки.
 
 ## 1. Сборка бинарных файлов {#_1-build-the-binaries}
 
-Из вышеуровневого рабочего пространства Iroha:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Собрать из исходников](/ru/reference/binaries.md#build-from-source)
 
 Это даёт:
 
@@ -31,7 +27,7 @@ cargo build --release \
 Создайте четырёхпировую Iroha 3 локальную сеть:
 
 ```bash
-target/release/kagami localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Каталог вывода содержит сгенерированные файлы `genesis.json`, `genesis.signed.nrt`, `genesis.expected_hash`, по одному `peerN.toml` на каждый валидатор, `client.toml`, скрипты `start.sh` и `stop.sh` и сгенерированный `README.md` с точными командами для этого пакета.
@@ -51,8 +47,8 @@ target/release/kagami localnet generate --peers 4 --out-dir ./localnet
 Используйте сгенерированную конфигурацию клиента:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list --all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 Остановите сгенерированную локальную сеть с помощью:

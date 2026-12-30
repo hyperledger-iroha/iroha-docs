@@ -1,11 +1,14 @@
 ---
 translation_locale: kk
 translation_source: /blockchain/instructions.md
-translation_source_hash: 86d253317376ad8d7a8c0e30689c7e0c0cd786af83299dd5ac1a904c653192f5
+translation_source_hash: cfc19f5434e41e5270458092b0851b214d365be70aa95f42c40f58f0cd71df7e
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Iroha Нұсқаулық операциялары {#iroha-special-instructions}
+
+[`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
 
 Біз [Iroha қалай жұмыс істейді](/kk/blockchain/iroha-explained) туралы сөйлескенде, Iroha Нұсқаулық операциялары әлем күйін өзгертуге мүмкіндік беретін жалғыз әдіс екенін айттық. Сонымен, қандай нұсқаулық бізде қандай операциялар бар? Егер сіз осы оқулықтағы тілге арналған нұсқаулықтарды оқыған болсаңыз, сіз бірнеше нұсқауларды уже көріп қойдыңыз: `Register<Account>` және `Mint<Numeric>`.
 
@@ -65,7 +68,7 @@ ISI мәселесіне қараудың тағы бір жолы бар, ол�
 Бұл беттегі мысалдар сіздің жоғарыдан Iroha жұмыс кеңістігінен командаларды әдепкі жергілікті клиент конфигурациясына қарсы іске қосатыныңызды болжайды:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml <command>
+iroha --config ./defaults/client.toml <command>
 ```
 
 Егер `iroha` бинарлық файлын орнатсаңыз, оның орнына `iroha --config ./defaults/client.toml` пайдаланыңыз. Транзакция жіберетін пәрмендерге `--fee-payer authority` да беріледі: бұл қол қоюшы есептік жазбадан комиссия алады; CLI қол қою алдында нақты комиссия бағасын береді. Төмендегі толтырғыштарды өз желіңіздің мәндерімен ауыстырыңыз:
@@ -95,7 +98,7 @@ iroha --config ./taira.client.toml ledger asset get \
 Taira жазу операциялары да `--fee-payer authority` таңдауын қолданады; CLI комиссияны Taira комиссия активімен бағалайды. `gas_asset_id` сияқты комиссия кілттерін транзакция метадеректеріне қоспаңыз: клиент оларды қабылдамайды.
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./taira.client.toml \
   --fee-payer authority \
   <command>
@@ -106,12 +109,12 @@ cargo run --bin iroha -- \
 `EnsureAlias` — бірінші шығарылымда домендер мен олардың SNS жалдау құқықтарын жасаудың қалыпты жолы. Ол нақты деректер кеңістігін, иесін, жалдау мерзімін және баға тексеру шартын декларативті түрде байланыстырып, барлық қажетті күйді атомдық түрде жасайды не жөндейді. Аутентификацияланған `POST /v1/aliases/setup/plan` соңғы нүктесін немесе сәйкес CLI үдерісін пайдаланыңыз:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./domain.intent.json \
   --plan-file ./domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./domain.plan.json
 ```
 
@@ -157,32 +160,32 @@ RWA партиялар арнайы `RegisterRwa` нұсқаулығы арқы�
 Қалыпты доменді орнатуды жоспарлап, қолданғаннан кейін доменді қажет болмай қалған жағдайда тіркелімнен шығарыңыз:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger domain unregister --id docs.universal
 ```
 
 Есептік жазбаларды тіркеу және тіркеуден шығару:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   account register --id "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   account unregister --id "$BOB"
 ```
 
 Актив анықтамаларын тіркеу және тіркеуден шығару:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset definition register \
   --domain docs.universal \
   --id "$ASSET_DEF" \
@@ -190,7 +193,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
   --alias docs_token#docs.universal \
   --scale 0
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset definition unregister --id "$ASSET_DEF"
 ```
 
@@ -198,51 +201,51 @@ NFTs тіркеу және тіркеуден шығару. NFT тіркеу о�
 
 ```bash
 printf '{"kind":"badge","level":"intro"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger nft register --id 'badge$docs.universal'
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger nft unregister --id 'badge$docs.universal'
 ```
 
 Рөлдерді тіркеу және тіркеуден шығару:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger role register --id operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger role unregister --id operators
 ```
 
 Триггерлерді тіркеу және тіркеуден шығару. Триггерді тіркеу үшін компиляцияланған IVM байт-коды немесе сериализацияланған нұсқаулар тізімі қажет. Бұл мысалда CLI көмегімен `Log` нұсқасы жасалып, оны триггерді тіркеуге бағыттайды:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --emit-instructions \
+iroha --config ./defaults/client.toml --emit-instructions \
   tx ping --log-level INFO --msg "hourly cleanup" |
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   trigger register --id hourly_cleanup \
   --instructions-stdin \
   --filter time \
   --time-start 5m \
   --time-period-ms 3600000
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   trigger unregister --id hourly_cleanup
 ```
 
 Желілік әріптестерді тіркеу және тіркеуден шығару. Егер сізде олар болмаса, BLS кілтін және PoP `kagami` арқылы жасап шығыңыз:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./peer-key
 PEER_KEY=$(tr -d '\n' < ./peer-key/public.key)
 PEER_POP=$(tr -d '\n' < ./peer-key/pop.hex)
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger peer register --key "$PEER_KEY" --pop "$PEER_POP"
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger peer unregister --key "$PEER_KEY"
 ```
 
@@ -268,13 +271,13 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 сандық активтерді шығару және жою:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset mint \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 100
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset burn \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -284,10 +287,10 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 мәселені шығару және триггер қайталануларын жою:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   trigger mint --id hourly_cleanup --repetitions 5
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   trigger burn --id hourly_cleanup --repetitions 1
 ```
 
@@ -300,7 +303,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 Сандық активтерді аудару:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset transfer \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -311,13 +314,13 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 Доменді, мүліктің анықтамасын және NFT меншік құқықтарын беру:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger domain transfer --id docs.universal --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset definition transfer --id "$ASSET_DEF" --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger nft transfer --id 'badge$docs.universal' --from "$ALICE" --to "$BOB"
 ```
 
@@ -346,10 +349,10 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 Есептік жазбада рөлді беру және қайтару:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   account role grant --id "$BOB" --role operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   account role revoke --id "$BOB" --role operators
 ```
 
@@ -357,11 +360,11 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 
 ```bash
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   account permission grant --id "$BOB"
 
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   account permission revoke --id "$BOB"
 ```
 
@@ -369,11 +372,11 @@ printf '{"name":"CanSetParameters","payload":null}\n' |
 
 ```bash
 printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger role permission grant --id operators
 
 printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger role permission revoke --id operators
 ```
 
@@ -385,10 +388,10 @@ printf '{"name":"CanRegisterDomain","payload":null}\n' |
 
 ```bash
 printf '"production"\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger domain meta set --id docs.universal --key environment
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger domain meta remove --id docs.universal --key environment
 ```
 
@@ -396,19 +399,19 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 
 ```bash
 printf '{"display_name":"Alice"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   account meta set --id "$ALICE" --key profile
 
 printf '{"issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset definition meta set --id "$ASSET_DEF" --key issuer
 
 printf '{"color":"blue"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger nft meta set --id 'badge$docs.universal' --key traits
 
 printf '{"owner":"ops"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   trigger meta set --id hourly_cleanup --key owner
 ```
 
@@ -420,7 +423,7 @@ printf '{"owner":"ops"}\n' |
 
 ```bash
 printf '{"Sumeragi":{"MaxClockDriftMs":1000}}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger parameter set
 ```
 
@@ -431,10 +434,10 @@ printf '{"Sumeragi":{"MaxClockDriftMs":1000}}\n' |
 CLI әдепкі `execute` сүзгісімен тіркелген триггерге қолмен `ExecuteTrigger` нұсқауын жібереді; қажет болса JSON аргументтерін қосады және триггердің орындалу оқиғаларына жазыла алады:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   trigger execute docs_on_call --args-json '{"reason":"manual run"}'
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger events --timeout 30s trigger-execute
 ```
 
@@ -449,7 +452,7 @@ Iroha сонымен қатар бағдарламалық қамтамасыз 
 Пинг көмекшісімен `Log` нұсқауын жіберіңіз:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   tx ping --log-level INFO --msg "hello from docs"
 ```
 
@@ -457,13 +460,13 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 
 ```bash
 printf '["<BASE64_CUSTOM_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   tx stdin
 ```
 
 Атқарушыны жинақталған IVM байткод файлынан жаңартыңыз:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ops executor upgrade --path ./target/ivm/executor.ivm
 ```

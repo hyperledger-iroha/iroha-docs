@@ -1,10 +1,11 @@
 ---
 translation_locale: ka
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: ad2bc9f8c53169d8161f7a2f23b1e660ebd24cf03cf8e05f4b00bbd27b7b11fe
+translation_source_hash: 9734f6fdf3c9e1925e64f0a77357f9053efadfbce7be4926f258fc417244ff4a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # შესრულება და მაჩვენებლები {#performance-and-metrics}
 
 Iroha შესრულება დამოკიდებულია სამუშაო დატვირთვაზე, ვალიდატორების ტოპოლოგიაზე, ქსელის პირობებსა და კონსენსუსის პარამეტრებზე. ამდენად ერთიანი TPS ნომერი სასარგებლოა მხოლოდ მაშინ, როდესაც ის არის დაკავშირებული სტანდარტული რეგულირების ჩატარებასთან მუდმივ კონფიგურაციით.
@@ -194,6 +195,8 @@ iroha --config ./localnet/client.toml \
 |წაშლილი შეტყობინებები |`sumeragi_dropped_total`, `p2p_queue_dropped_total` |ტვირთის დროს შემცირება, როგორც წესი, ხსნის ლატენციის მაქსიმუმებს.|
 |დატვირთვისა და ჩამორჩენის აღმოფხვრის მოთხოვნები | `sumeragi_fetch_requests_total{kind="body"}`, `sumeragi_fetch_requests_total{kind="sync"}` |სხეულის ან სინქრონიზაციის მუდმივი მოთხოვნები მიუთითებს დატვირთვის მიღების ან ჩამორჩენის აღმოფხვრის პრობლემებზე |
 |დადასტურების პროგრესი |`sumeragi_committed_height`, `sumeragi_applied_height` |სერტიფიცირებული და გამოყენებული სიმაღლეები ერთად უნდა იზრდებოდეს |
+
+[`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372) რევიზიიდან აგებულ კვანძებზე `torii_websocket_connections_active` ითვლის WebSocket კავშირებს პროტოკოლის წარმატებით შეცვლიდან კავშირის გაწყვეტამდე. `/v1/blocks/stream` მისამართისთვის აირჩიეთ `stream="blocks"`, ხოლო `/v1/events/ws` მისამართისთვის — `stream="events"`. `0010c5a700` რევიზიაში, რომელსაც ეს სახელმძღვანელო ეყრდნობა, ეს მაჩვენებელი ხელმისაწვდომი არ არის.
 
 როდესაც მეტრიკა არსებობს მხოლოდ `/v1/sumeragi/status`, დაიჭირეთ JSON წერტილის დროში მონაცემების ნახვა იმავე გაშვებით არტეფაქტებში, როგორც Prometheus-ის scrape.
 

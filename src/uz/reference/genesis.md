@@ -1,11 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /reference/genesis.md
-translation_source_hash: dda17468f39573a1fcf43474351bd01c4fea38e8b603fd4d8b21780b273c8649
+translation_source_hash: e9ef7f70425b3fa7bf62b1d4a15d9f9583177d7b1aa6cca967bddc7e0431c4e0
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # blokcheyn genesis manbasi {#genesis-reference}
+
+[`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
 
 Joriy Iroha 3 ish jarayonida, `genesis.json` manifest tarmoq ishga tushganda qo'llaniladigan birinchi tranzaksiyalar va parametrlarni tavsiflaydi.
 
@@ -40,7 +43,7 @@ Blokcheyn genesis manifesti quyidagilarni belgilashi mumkin:
 Shablonni Kagami bilan yarating. Qabul qilinadigan har bir algoritm uchun kanonik o‘sish tartibida `--allowed-signing`ni takrorlang; Kagami tushirib qoldirilgan algoritmlarni to‘ldirmaydi:
 
 ```bash
-cargo run -p iroha_kagami -- genesis generate \
+kagami genesis generate \
   --chain-id <CHAIN_ID> \
   --consensus-mode npos \
   --ivm-dir defaults \
@@ -56,7 +59,7 @@ Ochiq SORA Nexus ma’lumotlar makoni uchun kutilgan konsensus rejimi `npos`. Bo
 JSON ni tahrirlash va tekshirishdan so‘ng, uni joylashtiriladigan `.nrt` blokiga imzolang:
 
 ```bash
-cargo run -p iroha_kagami -- genesis sign genesis.json \
+kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
   --out-file genesis.signed.nrt \
   --expected-hash-out genesis.expected_hash

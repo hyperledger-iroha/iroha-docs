@@ -1,5 +1,7 @@
 # Storing Cryptographic Keys
 
+[`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
+
 A private key can authorize every action permitted to its authority. Never
 share a private key. Protect seed material, recovery secrets, bearer tokens,
 and exported key files with the same care.
@@ -27,7 +29,7 @@ be exported to a permission-restricted file. On a supported Unix platform,
 generate a new key directory with `kagami`:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 The parent directory must exist. The target must not exist, even as an empty

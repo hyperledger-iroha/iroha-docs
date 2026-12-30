@@ -1,11 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /guide/configure/genesis.md
-translation_source_hash: 2a4a43b6ac873cc0c860631e307e52b047ba6a08691bf3e4c5872cc22c81a0bd
+translation_source_hash: 38857a8b1b1e130f014892d4198546efe95e0f206469927c67bf2efc54b129de
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
 ---
+
 # ブロックチェーンのジェネシス {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
 ブロックチェーンのジェネシスは初期のチェーン状態を定義します。編集可能なソースは JSON 技術マニフェストであり、Iroha 3 ノードは署名済みの Norito トランザクションファイルを消費します。
 
@@ -20,7 +23,7 @@ translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-so
 上流リポジトリには、デフォルトのソーステンプレート `defaults/genesis.template.json` が含まれます。テンプレートは不完全であり、`kagami genesis materialize` でマニフェストに変換するまで、検証、署名、ノードでの使用はできません。Kagami が生成するネットワークでは、固有のマニフェストと署名済みトランザクションを出力ディレクトリに書き込みます。
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 そのディレクトリに生成された`README.md`は、選択されたプロファイルの正確なファイルと起動コマンドを記録します。
@@ -43,8 +46,8 @@ expected_hash_file = "./genesis.expected_hash"
 技術的なマニフェストを手動で編集する場合は、ネットワークピアを起動する前に、検証して署名してください:
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt \
   --expected-hash-out ./genesis.expected_hash

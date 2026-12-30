@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/metadata.md
-translation_source_hash: 20e78492bf757147f2c9afed2d3b51639bc79913d3d8e4351193b6011f5469c2
+translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a3b3d0b08b
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -55,6 +55,109 @@ curl -fsS 'https://taira.sora.org/v1/accounts?limit=20' \
 - [`RemoveKeyValue`](/ar/blockchain/instructions.md#setkeyvalue-removekeyvalue) يزيل مفتاحًا
 
 يجب أن يكون للجهة المخوَّلة التي تقدم المعاملة الإذن المطلوب من قِبل مدقق وقت تشغيل البرنامج النشط. بالنسبة لسطح الإذن الافتراضي، انظر [رموز الإذن](/ar/reference/permissions.md).
+
+استخدم حساب اختبار فيه رصيد كافٍ ومفتاحًا جديدًا للبيانات الوصفية. تحلّ القيمة المكتوبة محلّ القيمة السابقة. تحقّق من حقوق القراءة بمعزل عن إذن تعديل البيانات الوصفية. شغّل كل مثال على حدة ولا تمرّر مفاتيح التوقيع إلا وقت التشغيل.
+
+```bash
+printf '%s\n' '{"tier":2}' |
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
+    account meta set --id "$ACCOUNT_ID" --key demoProfile
+iroha --config "$IROHA_CONFIG" account meta get --id "$ACCOUNT_ID" --key demoProfile
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
+  account meta remove --id "$ACCOUNT_ID" --key demoProfile
+```
+
+```js
+import {
+  buildSetAccountKeyValueInstruction, field, quoteAndSignTransaction,
+} from "@iroha/iroha-js"
+
+async function demoMetadata(torii, networkId, authority, privateKey) {
+  const key = "demoProfile"
+  const canonicalAuth = { accountId: authority, privateKey }
+
+  async function submit(instruction) {
+    const signed = await quoteAndSignTransaction(torii, {
+      networkId, authority, privateKey, instructions: [instruction],
+      feePayment: { payer: "authority", chargeLimits: [] },
+    }, { canonicalAuth })
+    await torii.submitTransactionAndWait(signed.signedTransaction)
+  }
+
+  await submit(buildSetAccountKeyValueInstruction({
+    accountId: authority, key, value: { tier: 2 },
+  }))
+  const page = await torii.accounts.list(
+    { filter: field("id").eq(authority), limit: 1 }, { canonicalAuth },
+  )
+  const row = page.items.find(item => item.id === authority)
+  const value = row?.metadata?.[key]
+  if (!value || typeof value !== "object" || Array.isArray(value) || value.tier !== 2) {
+    throw new Error("Check the metadata read")
+  }
+  await submit({ RemoveKeyValue: { Account: { object: authority, key } } })
+}
+```
+
+```python
+from iroha_python import TransactionDraft
+
+def demo_metadata(client, config, private_key):
+    key = "demoProfile"
+
+    def submit(draft):
+        envelope, _ = draft.quote_and_sign(client, private_key)
+        client.submit_transaction_envelope_and_wait(envelope)
+
+    submit(TransactionDraft(config).set_account_key_value(key, {"tier": 2}))
+    row = client.find_account(config.authority)
+    if row is None or (row.get("metadata") or {}).get(key) != {"tier": 2}:
+        raise ValueError("Check the metadata read")
+    submit(TransactionDraft(config).remove_account_key_value(key))
+```
+
+يمكن للموقّعين المسجّلين قراءة بياناتهم الوصفية باستخدام `FindAccountById`. يتيح الإذن `CanReadAccountData` قراءة جميع مفاتيح البيانات الوصفية وقيمها لحساب محدّد. ويشمل `CanReadAllLedgerData` جميع الحسابات. يمكن لمنفّذ مخصّص فرض قيود إضافية على القراءة. عند استخدام المنفّذ الافتراضي، يتطلّب نقل الحقول من حسابك إلى حساب آخر الإذن `CanModifyAccountMetadata` للحساب الوجهة.
+
+ينقل مثال Rust هذا حقلين بين حسابين مختلفين في معاملة واحدة. تتم القراءة السابقة في عملية منفصلة وقد تحلّ القيم المنقولة محلّ قيم موجودة في الحساب الوجهة. إذا كان من الممكن أن تجري عمليات كتابة متزامنة، فتحقّق من القيم المتوقعة أثناء التنفيذ. يستخدم هذا المثال [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/b1742e86fd3885b0ffb8ce2b81ca0839e51e88c7/crates/iroha/src/blocking.rs#L436-L453).
+
+```rust
+use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
+use iroha_model_base::name::Name;
+
+fn move_demo_metadata(
+    client: &iroha::blocking::Client,
+    source: AccountId,
+    destination: AccountId,
+) -> eyre::Result<()> {
+    eyre::ensure!(source != destination, "choose two different accounts");
+    let fee = || FeePaymentIntent::authority(Vec::new(), None);
+    let label: Name = "demoLabel".parse()?;
+    let active: Name = "demoActive".parse()?;
+    client.submit_all(
+        [
+            SetKeyValue::account(source.clone(), label.clone(), Json::new("east")),
+            SetKeyValue::account(source.clone(), active.clone(), Json::new(true)),
+        ],
+        fee(),
+    )?;
+
+    let account = client
+        .client()
+        .query_single(FindAccountById::new(source.clone()))?;
+    let mut changes = Vec::<InstructionBox>::new();
+    for key in [label, active] {
+        let value = account
+            .metadata()
+            .get(&key)
+            .cloned()
+            .ok_or_else(|| eyre::eyre!("missing source key"))?;
+        changes.push(SetKeyValue::account(destination.clone(), key.clone(), value).into());
+        changes.push(RemoveKeyValue::account(source.clone(), key).into());
+    }
+    client.submit_all(changes, fee())?;
+    Ok(())
+}
+```
 
 ## الأحداث {#events}
 

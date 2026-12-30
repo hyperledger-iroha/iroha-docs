@@ -1,10 +1,11 @@
 ---
 translation_locale: my
 translation_source: /blockchain/permissions.md
-translation_source_hash: 7993d14839218fd3394d52dbcce264bffea32394f54e25dd261cd060c54f1fe1
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
+
 # ခွင့်ပြုချက်များ {#permissions}
 
 အကောင့်တွေဟာ blockchain ပေါ်မှာ လုပ်ဆောင်ချက် အမျိုးမျိုးအတွက် ခွင့်ပြုချက် လက်မှတ်တွေ လိုအပ်ပါတယ်၊ ဥပမာ အရင်းအမြစ်တွေကို ထုတ်ပေးရန် (သို့) ဖျက်ဆီးဖို့ပါ။
@@ -103,6 +104,21 @@ let grant_role_tx = TransactionBuilder::new(
 ခွင့်ပြုချက် စစ်ဆေးမှုများကို တက်ကြွတဲ့ အကောင်အထည်ဖော်သူက လုပ်ဆောင်ပေးသည်။ အလိုလျောက် အကောင်အ ထည်လုပ်သူသည် ထည့်သွင်းထားသော ခွင့်ပြုမှု အတည်ပြုသူများနှင့် အမှတ်တံဆိပ် အဓိပ္ပါယ်ဖွင့်ဆိုချက်များကို ပေးပြီး ကွန်ရက်တစ်ခုသည် ၎င်းအသုံးပြုသည့် အကောင်အတန့်ကို အဆင့်မြှင့်တင်ခြင်းဖြင့် မူဝါဒကိုပြောင်းလဲနိုင်ပါသည်။
 
 Executor သည် လုပ်ဆောင်ချက်တစ်ခုကို ခွင့်ပြုသည် သို့မဟုတ် `ValidationFail` အကြောင်းရင်းဖြင့် ငြင်းပယ်သည်။ ငြင်းပယ်ခံရသော ညွှန်ကြားချက်သည် ၎င်း၏ transaction ကို ငြင်းပယ်စေပြီး ငြင်းပယ်ခံရသော မေးမြန်းချက်သည် ခေါ်ဆိုသူထံ အမှားကို ပြန်ပေးသည်။
+
+သတ်မှတ်ချက်ပိုင်ရှင်က လစာဌာနအား လက်ခံသူတစ်ဦးအတွက်သာ အသစ်ဖန်တီးထုတ်ဝေခွင့် ပေးနိုင်သည်။ ဒုတိယလက်ခံသူအတွက် တောင်းဆိုမှုကို ပယ်ချကြောင်း စမ်းသပ်ပြီး အခန်းကဏ္ဍများမှတစ်ဆင့် ပိုကျယ်ပြန့်သော ခွင့်ပြုချက်များ ရထားခြင်း ရှိမရှိ စစ်ဆေးပါ။ ပိုင်ရှင်ကိုယ်တိုင်ပင် ခွင့်ပြုချက်ယူရန် သတ်မှတ်ထားလျှင် အကောင်အထည်ဖော်စနစ်၏ မူဝါဒသည် ထုတ်ဝေနိုင်သည့် နည်းလမ်းအားလုံးကို အကျုံးဝင်ရမည်။
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## ပံ့ပိုးထားသော Query များ {#supported-queries}
 

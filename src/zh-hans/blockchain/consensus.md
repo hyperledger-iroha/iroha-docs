@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/consensus.md
-translation_source_hash: ebdf564d607b96f7f186637044d80b2f1bb7c9fbe6080a061d27d02ec6f8cf62
+translation_source_hash: 7f285ca9cc10af379224b8fd634397a9a22d4d4638dd635cf17e5a8130434066
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -35,6 +35,38 @@ Sumeragi 每次将区块链账本向前推进一个区块高度。在每个高�
 首个版本的协议只接受恰好由 `3f + 1` 个投票验证者组成的委员会，总人数为 4 至 31。因此有效人数为 4、7、10，依此类推，直到 31。对于 `n = 3f + 1`，可容忍的拜占庭故障数为 `f`，提交法定票数为 `2f + 1`。创世生成和启动校验会拒绝其他委员会规模。每份 PrepareQC、CommitQC 和 TimeoutCert 都必须恰好携带 `q = n - f` 张等权验证者选票；超过该人数的签名者集合也会被拒绝。
 
 观察节点可以同步已提交的区块，但不会提出提案、投票，也不计入提交法定人数。当部署需要本地查询容量、索引、监控或区域性区块副本，但不希望增加投票验证节点数量时，可使用观察节点。
+
+为观察节点配置独立的密钥和存储空间，使用原来签名的创世区块和可信的网络对等节点。选择一种启动方式。四个验证节点仍需三票才能提交区块。提供读取服务前，请与验证节点核对已应用的区块高度和区块哈希值。
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+注册需要权限，注册后不会自动获得投票权。移除前，先等待读取请求完成，检查当前和待生效的委员会成员名单，再停止观察节点。保留存储数据以便恢复。移除活跃的验证节点前，必须先完成经授权的委员会变更。
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### 视图变更和恢复 {#view-changes-and-recovery}
 

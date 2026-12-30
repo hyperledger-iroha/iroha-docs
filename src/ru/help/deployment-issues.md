@@ -1,11 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /help/deployment-issues.md
-translation_source_hash: 44460ce5888ad3939f2b7d5dbec01d9d5b1ecf22c502dadb6c6f2b9da280e747
+translation_source_hash: 0def28c67ddf43ccf522ad5546521a9c1d118253614d9941075f156d4ce9ee3d
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Устранение неполадок развертывания {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/ru/reference/binaries.md)
 
 Этот раздел предлагает советы по устранению неполадок для развертываний Iroha 3. Если описанная проблема не соответствует вашей, свяжитесь с нами через [Телеграм](https://t.me/hyperledgeriroha).
 
@@ -14,7 +17,7 @@ translation_engine: bing-translator-llm+reviewed-delta
 Для локальных и тестовых развертываний предпочтительно использовать артефакты, сгенерированные Kagami, вместо вручную написанных файлов узлов сети:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Созданный каталог содержит конфигурации сетевых узлов, материалы генезиса блокчейна, стартовые скрипты и README для сборочной линии Iroha 3.
@@ -33,7 +36,7 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 Используйте трассировку конфигурации, когда демон читает более одного слоя TOML:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker и Compose {#docker-and-compose}
@@ -67,7 +70,7 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 При частном или локальном развёртывании Iroha 3 с использованием SORA Nexus, SoraFS или нескольких полос запускайте стандартный демон с включённым профилем.
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 Используйте один и тот же профиль последовательно на всех валидаторах в одной сети.

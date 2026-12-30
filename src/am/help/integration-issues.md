@@ -1,11 +1,14 @@
 ---
 translation_locale: am
 translation_source: /help/integration-issues.md
-translation_source_hash: 2146a236adb3a3b3b896a1992daeecf6713988183ca53e4412f9b616ed2e9085
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # የውህደት ጉዳዮችን መላ መፈለግ {#troubleshooting-integration-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
 
 ይህ ክፍል ለ Iroha 3 ውህደት የመላ መፈለጊያ ምክሮችን ይሰጣል። እያጋጠመዎት ያለው ችግር እዚህ ካልተገለጸ፣ በ[ቴሌግራም](https://t.me/hyperledgeriroha) በኩል ያግኙን።
 
@@ -20,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 ለ CLI ቼኮች፣ ተመሳሳዩን ፋይል በግልፅ ያስተላልፉ -
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 የአውታረ መረብ አቻው በ Docker ወይም Kubernetes ውስጥ የሚሰራ ከሆነ ከደንበኛው ሂደት ሊደረስበት የሚችለውን አስተናጋጅ ወይም የአገልግሎት አድራሻ ይጠቀሙ። `127.0.0.1` በኮንቴይነር ውስጥ የአስተናጋጅ ማሽን አይደለም።.
@@ -49,7 +52,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 ስህተቶች ለማንበብ ቀላል እንዲሆኑ CLI ትዕዛዞችን በሚያርሙበት ጊዜ `--output-format text`ን ይጠቀሙ -
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## መጠይቆች ባዶ ውጤቶችን ይመልሳሉ {#queries-return-empty-results}
@@ -64,7 +67,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority -
 ለጎራ ፍተሻዎች፣ በሰፊው መጠይቅ ይጀምሩ -
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## የክስተት ወይም የብሎክ ዥረቶች ቀደም ብለው ይቆማሉ {#event-or-block-streams-stop-early}
@@ -72,8 +75,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --al
 ብሎክ እና የክስተት ዥረት ምሳሌዎች በ Torii ዥረት የመጨረሻ ነጥቦች ላይ ይተማመናሉ። የአውታረ መረብ አቻው አሁንም እየሰራ መሆኑን ያረጋግጡ፣ ከዚያ በጊዜ ማብቂያ ይሞክሩ -
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 ለ HTTP ውህደቶች፣ የእርስዎን የመጨረሻ ነጥብ መንገዶች አሁን ካለው [Torii የመጨረሻ ነጥብ ማጣቀሻ](/am/reference/torii-endpoints.md) ጋር ያወዳድሩ።

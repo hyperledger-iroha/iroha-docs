@@ -1,11 +1,13 @@
 ---
 translation_locale: ur
 translation_source: /help/deployment-issues.md
-translation_source_hash: 44460ce5888ad3939f2b7d5dbec01d9d5b1ecf22c502dadb6c6f2b9da280e747
+translation_source_hash: 0def28c67ddf43ccf522ad5546521a9c1d118253614d9941075f156d4ce9ee3d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
 # تعیناتی کے مسائل کا حل {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/ur/reference/binaries.md)
 
 اس سیکشن میں Iroha 3 تعیناتی کے لئے خرابیوں کا سراغ لگانے کے نکات پیش کیے گئے ہیں۔ اگر آپ کو جو مسئلہ درپیش ہے وہ یہاں بیان نہیں کیا گیا ہے تو ، ہم سے رابطہ کریں [ٹیلیگرام](https://t.me/hyperledgeriroha).
 
@@ -14,7 +16,7 @@ translation_engine: nllb-200-ct2+reviewed-delta
 مقامی اور ٹیسٹ کی تعیناتی کے لئے، ہاتھ سے تحریری نیٹ ورک نوڈ فائلوں کے بجائے Kagami کی طرف سے پیدا کردہ آثار کو ترجیح دیں:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 جنریٹڈ ڈائرکٹری میں نیٹ ورک نوڈ تشکیلات، ابتداء مواد، شروع اسکرپٹس، اور README کی تعمیر لائن کے لئے ایک Iroha 3 شامل ہے.
@@ -33,7 +35,7 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 جب ڈییمون ایک سے زیادہ TOML پرت کو پڑھتا ہے تو ترتیب کی نشاندہی کا استعمال کریں:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker اور کمپوز {#docker-and-compose}
@@ -67,7 +69,7 @@ Kubernetes کے لیے، ہر توثیق کنندہ کو حالت برقرار �
 اگر Iroha 3 کی نجی یا مقامی تنصیب میں SORA Nexus، SoraFS یا متعدد لین استعمال ہوتی ہیں تو معیاری پس منظر سروس کو اس پروفائل کے ساتھ چلائیں۔
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 ایک ہی نیٹ ورک میں تصدیق کاروں کے درمیان مسلسل ایک ہی پروفائل کا استعمال کریں۔

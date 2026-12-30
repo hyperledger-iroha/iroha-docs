@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 59147443b612bef0cdd1b7cf2124d168c692a9488d8c38f723187e5ae8d3ba65
+translation_source_hash: 4d4060102710c3796a551af7b29fd87535029b08910439b49df1cb61ba616108
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 
@@ -20,9 +20,9 @@ import ParamTable from './ParamTable.vue';
 
 ### `chain` <Badge text="required" /> {#param-chain-id}
 
-ID de chaîne qui doit être inclus dans chaque transaction. Utilisé pour prévenir les attaques par rejeu.
+Attribuez à `chain` le `ChainId` choisi par l’opérateur. Utilisez de 1 à 128 caractères ASCII en respectant la casse. Commencez et terminez par une lettre ou un chiffre. Entre les deux, vous pouvez aussi utiliser `.`, `_`, `:`, `-`.
 
-Une attaque par rejeu est une tentative de soumettre une transaction valide à un réseau différent de celui pour lequel elle était destinée. Comme le `chain` fait partie de la charge utile signée de la transaction, une transaction signée pour une chaîne est rejetée par les nœuds du réseau qui utilisent un autre identifiant de chaîne.
+Pour empêcher les attaques par rejeu, chaque transaction hors du bloc de genèse inclut le `NetworkId` dans les données signées. Les pairs déduisent cet identifiant du hachage de l’en-tête du bloc de genèse. Ils rejettent les transactions signées pour un autre `NetworkId` même si les libellés `chain` sont identiques.
 
 <param-table type=string env=CHAIN />
 

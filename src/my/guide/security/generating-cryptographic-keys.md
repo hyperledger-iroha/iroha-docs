@@ -1,11 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: bb1044edb9d34264e36848ee773d4d313bfbfd91b45da2eeb831f7ef8920e9b4
+translation_source_hash: 8bc330c5893aafe96fb6196792ebc1b1a9e79ae77e5b7090f8148a158fcb2a5a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Cryptographic Key များကို ထုတ်လုပ်ခြင်း {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 Iroha 3 အတွက် client၊ peer နှင့် validator ကီးများ ဖန်တီးရန် `kagami keys` ကို အသုံးပြုပါ။
 
@@ -14,7 +17,7 @@ Iroha 3 အတွက် client၊ peer နှင့် validator ကီးမျ
 Iroha အရင်းအမြစ်ကုဒ်အတွက် အလုပ်လက်မှတ်:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 မိခင် directory သည် ရှိပြီးသားဖြစ်ရမည်။ ပစ်မှတ်သည် မရှိရပါ။ ရှိပြီးသား directory အလွတ်ကိုပင် Kagami က ငြင်းပယ်သည်။ ပိုင်ရှင်သာ ဝင်ရောက်နိုင်သည့် ဖိုင်စနစ်စစ်ဆေးမှုများဖြင့် ပစ်မှတ်ကို mode `0700` ဖြင့် ဖန်တီးပြီး သင်္ကေတလင့်ခ်များကို ငြင်းပယ်သည်။ `kagami` သည် `public.key` နှင့် `private.key` ကို mode `0600` ဖြင့် ရေးသားပြီး ကီးပစ္စည်းများကို မဖော်ပြပါ။ `--pop` ပါပါက `pop.hex` ကိုလည်း ရေးသားသည်။
@@ -32,7 +35,7 @@ Kagami က ပိုင်ရှင်သာ ဝင်ရောက်နို�
 သင့်ရဲ့ build က ထောက်ပံ့တဲ့ အယ်လ်ဂိုရစ်သမ်တွေကို တိကျစွာ စစ်ဆေးပါ
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## ဆုံးဖြတ်ချက်ချမှု ဖွံ့ဖြိုးတိုးတက်ရေး သော့ချက်များ {#deterministic-development-keys}
@@ -40,7 +43,7 @@ cargo run --bin kagami -- keys --help
 ပြန်လည်ဖန်တီးနိုင်သော စမ်းသပ်မှုလက်ရာများအတွက် ၆၄ hexadecimal စာလုံးအဖြစ် ကုဒ်သွင်းထားသော 32-byte မျိုးစေ့ကို ဖြတ်သန်းပါ။ ရွေးချယ်စရာ `0x` ကြိုတင်ကိန်းကို လက်ခံသည်:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -52,7 +55,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 \
 Iroha 3 နိုဒ်နှင့် peer သဘောတူညီမှုအထောက်အထားများသည် BLS-normal ကီးများကို အသုံးပြုသည်။ BLS-normal ကီးနှင့် ကီးပိုင်ဆိုင်ကြောင်းအထောက်အထား (PoP) ကို အောက်ပါအတိုင်း ဖန်တီးပါ။
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -69,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 အလိုအလျောက်ထုတ်ပေးထားသော Kagami အကူအညီအပြည့်အစုံအတွက် အောက်ပါတို့ကို ကြည့်ပါ။
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

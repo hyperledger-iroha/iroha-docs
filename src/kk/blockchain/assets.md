@@ -1,10 +1,11 @@
 ---
 translation_locale: kk
 translation_source: /blockchain/assets.md
-translation_source_hash: f5f0eb99e76287db695cc21b8580fd2a9b4dc2a989237c1a1d3d7333c14561ce
+translation_source_hash: c8ace70cc5807e4aa1136323dd6d07c4e4183bede0016bc664005779167c589f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Активтер {#assets}
 
 Iroha активі есепшоттағы сандық баланс болып табылады. Әр нақты баланс `AssetDefinition`-қа нұсқайды, ал анықтама ол активтің қалай аталуына, шығарылуына, көрсетілуіне және бөлінуіне сипаттайды.
@@ -37,6 +38,15 @@ Iroha активі есепшоттағы сандық баланс болып �
 - `value`: `Quantity` қалдық
 
 Иеленушінің есептік жазбасы канондық әрі доменсіз. Актив анықтамасы деректер кеңістігімен нақтыланған домен аясында көрсетілуі мүмкін, мысалы, `payments.universal`.
+
+Бастапқыда актив анықтамасына оны тіркеген есептік жазба иелік етеді. Бастапқы блокта актив анықтамасын қазынашылыққа, ал доменді сақтаушыға беріңіз. Желі іске қосылғаннан кейін актив шығару құқығы қазынашылықта қалады. Доменді беру актив шығаруға құқық бермейді әрі клиенттердің шоттарындағы қалдықтарды басқа шотқа ауыстырмайды.
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## Активтерді шығару саясаты {#mintability}
 

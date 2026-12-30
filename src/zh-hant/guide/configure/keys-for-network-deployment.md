@@ -1,11 +1,14 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: c42adbe41e322c93509279f1f558d4450431de90c596f37eb3999754d4387f78
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
+
 # 網路部署的關鍵 {#keys-for-network-deployment}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hant/reference/binaries.md)
 
 每個網路都需要為用戶端、創世簽署，以及附帶持有證明的 BLS-normal 驗證者身分分別準備不同的金鑰材料。
 
@@ -20,13 +23,13 @@ translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 在本地或測試部署中,讓 Kagami 將所有這些檔案生成在一起:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 對於現有網路或配置檔案,使用導向流程:
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## 建立單個關鍵對 {#generate-individual-key-pairs}
@@ -34,14 +37,14 @@ cargo run --bin kagami -- wizard
 使用 `kagami keys` 產生獨立的金鑰材料：
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 對於 BLS 驗證者金鑰材料，還要包含持有證明：
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 

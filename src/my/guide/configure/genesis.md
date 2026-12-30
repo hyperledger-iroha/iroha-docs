@@ -1,11 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/configure/genesis.md
-translation_source_hash: 2a4a43b6ac873cc0c860631e307e52b047ba6a08691bf3e4c5872cc22c81a0bd
+translation_source_hash: 38857a8b1b1e130f014892d4198546efe95e0f206469927c67bf2efc54b129de
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-amendment
 ---
+
 # blockchain ပေါ်ထွန်းမှု {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 genesis သည် ဘလော့ခ်ချိန်း၏ ကနဦးအခြေအနေကို သတ်မှတ်သည်။ ပြင်ဆင်နိုင်သော မူရင်းသည် JSON manifest ဖြစ်ပြီး Iroha 3 နိုဒ်သည် လက်မှတ်ထိုးထားသော Norito transaction ဖိုင်ကို ဖတ်ယူအသုံးပြုသည်။
 
@@ -20,7 +23,7 @@ genesis သည် ဘလော့ခ်ချိန်း၏ ကနဦးအခ�
 မူရင်း repository တွင် `defaults/genesis.template.json` ၌ ပုံသေမူရင်း template ပါဝင်သည်။ Template သည် မပြည့်စုံသေးသောကြောင့် `kagami genesis materialize` က manifest အဖြစ် မပြောင်းမချင်း စစ်ဆေး၊ လက်မှတ်ထိုး သို့မဟုတ် နိုဒ်က အသုံးပြု၍ မရပါ။ Kagami က ထုတ်လုပ်သော ကွန်ရက်များသည် ကိုယ်ပိုင် manifest နှင့် လက်မှတ်ထိုးထားသော transaction ကို ရလဒ်သိမ်း directory ထဲတွင် ရေးသားသည်:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 ထိုဖိုင်တွဲတွင် ထုတ်လုပ်ထားသော `README.md` သည် ရွေးချယ်ထားသော ပရိုဖိုင်အတွက် ဖိုင်အတိအကျနှင့် စတင် command များကို မှတ်တမ်းတင်ထားသည်။
@@ -43,8 +46,8 @@ expected_hash_file = "./genesis.expected_hash"
 Manifest ကို လက်ဖြင့် ပြင်ဆင်လျှင် peer များ မစတင်မီ ၎င်းကို စစ်ဆေးပြီး လက်မှတ်ထိုးပါ။
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt \
   --expected-hash-out ./genesis.expected_hash

@@ -1,11 +1,14 @@
 ---
 translation_locale: he
 translation_source: /help/integration-issues.md
-translation_source_hash: 2146a236adb3a3b3b896a1992daeecf6713988183ca53e4412f9b616ed2e9085
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # פתרון בעיות אינטגרציה {#troubleshooting-integration-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/he/reference/binaries.md)
 
 חלק זה מציע עצות פתרון בעיות לאינטגרציה של Iroha 3. אם הבעיה שאתם חווים אינה מתוארת כאן, צור איתנו קשר באמצעות [טלגרם](https://t.me/hyperledgeriroha).
 
@@ -20,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 עבור בדיקות CLI, העבירו את אותו תיק במפורש:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 אם הדוגמא פועלת ב Docker או Kubernetes, השתמשו במארח או כתובת שירות שניתן להגיע אליה מתהליך הלקוח. `127.0.0.1` בתוך מיכל אינו המכונה המארחת.
@@ -49,7 +52,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 השתמש `--output-format text` בעת תיקון הפקודות CLI כדי שגיאות יהיו קלות יותר לקרוא:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## שאילתות מחזירות תוצאות ריקות {#queries-return-empty-results}
@@ -64,7 +67,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority -
 עבור בדיקות domain, התחילו בשאילתה הרחבה ביותר:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## הזרמים של אירועים או מחסומים עוצרים מוקדם. {#event-or-block-streams-stop-early}
@@ -72,8 +75,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --al
 דוגמאות של זרם בלוקים ואירועים מבוססות על נקודות קץ של זרם Torii. בדוק אם הדוגמא עדיין פועלת, ולאחר מכן לבדוק עם זמן:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 עבור אינטגרציות HTTP, השווא את דרכי הנקודה הסופית שלך עם הדו"ח הנוכחי [Torii של נקודת הסיום ](/he/reference/torii-endpoints.md).

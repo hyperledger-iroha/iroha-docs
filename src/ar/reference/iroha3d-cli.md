@@ -1,16 +1,19 @@
 ---
 translation_locale: ar
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: 846370e45fe0e0d605016d6722b1d50c39981f954c7d9040b87fc385eb12ac68
+translation_source_hash: 9c4a537c5b81d8ae1056c978bf92e047ce7955b3d977cd479b79299d8c51811f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # `iroha3d` CLI {#iroha3d-cli}
+
+[`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
 
 `iroha3d` هو خادم النظراء القياسي لشبكة Iroha 3. حزمة Cargo تُسمى `irohad`، لذا نفّذ البرنامج الثنائي من نسخة عمل الشيفرة المصدرية باستخدام:
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 بالنسبة لشبكة الاختبار العامة Taira، تستخدم نسخة الإصدار `iroha3d_taira`. فهي تقبل نفس CLI ولكنها بالإضافة إلى ذلك تفرض سلسلة Taira الكانونية، والمصادق، والتخزين، وملف تعريف موقع التشغيل. تحقق من تكوين Taira بدون فتح بيانات اعتماد تشغيل البرنامج بهذه الطريقة:
@@ -132,5 +135,5 @@ iroha3d --fastpq-execution-mode gpu \
 يتبع ملخص الخيارات أعلاه تعريفات وسيطات `iroha3d` في commit المثبت لـIroha. لفحص المساعدة الدقيقة لنسخة العمل لديك، شغّل:
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

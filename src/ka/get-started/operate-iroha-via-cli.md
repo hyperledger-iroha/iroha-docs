@@ -1,10 +1,11 @@
 ---
 translation_locale: ka
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: b7398892f6e6bd50c1d961c31110bb41d652bb0e4c72fa4d91e47a4847485d41
+translation_source_hash: c5cf4a7e6b3300777e293d16ed765ec54876b27bbf8b03d7ba05e55cff186d33
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # ოპერირება Iroha 3-ის მეშვეობით CLI {#operate-iroha-3-via-cli}
 
 `iroha` ბინარული ფაილი Iroha 3-ის ბრძანების ხაზის კლიენტია. გამოიყენეთ რეესტრის მდგომარეობის მოსათხოვნად, ტრანზაქციების გასაგზავნად და ოპერატორის ბოლო წერტილების შესამოწმებლად.
@@ -15,6 +16,7 @@ translation_engine: nllb-200-ct2+reviewed-delta
 
 ```bash
 cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+export PATH="$PWD/target/debug:$PATH"
 cargo run --locked --bin kagami -- localnet generate --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
 bash ./localnet/start.sh
 ```
@@ -26,7 +28,7 @@ bash ./localnet/start.sh
 მაჩვენეთ უმაღლესი დონის დახმარება:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --config ./localnet/client.toml --help
 ```
 
 CLI არის ორგანიზებული შემდეგ უმაღლეს დონეზე მმართველი ჯგუფებად:
@@ -112,18 +114,18 @@ iroha --config ./taira.client.toml \
 ჩამოთვალეთ ყველა დომენი:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ჩვეულებრივი დომენის შექმნა იყენებს დეკლარაციულ ალიასი პლანერას; `ledger domain` ბრძანებას არ აქვს `register` ქვებრძანება. მომზადეთ ალიასური `AliasSetupPlanRequestV1` განზრახვა `docs.universal` თქვენი SDK ან ინბორდინგის სერვისით, შემდეგ დაგეგმეთ და გამოიყენეთ იგი:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
@@ -132,14 +134,14 @@ cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority \
 გადმოაგზავნეთ მარტივი პინგის ტრანზაქცია:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority tx ping --msg "hello from iroha"
+iroha --config ./localnet/client.toml --fee-payer authority tx ping --msg "hello from iroha"
 ```
 
 წაიკითხეთ ბლოკი ახლახანს ან გამოიწერეთ ბლოკის მოვლენები:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 ## 5. ოპერატორის ბრძანებები {#_5-operator-commands}
@@ -150,7 +152,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
 # The generated localnet writes its allow-listed operator key here.
 : "${OPERATOR_KEY_FILE:=$PWD/localnet/runtime/operator-signer.key}"
 
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
@@ -159,7 +161,7 @@ cargo run --bin iroha -- \
 არა ავტორიტეტული რიგები, დამუშავების კონვეიერები, არჩევნების და შესრულების სფეროს დიაგნოსტიკა:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
@@ -168,7 +170,7 @@ cargo run --bin iroha -- \
 დამტკიცებული კონსენსუსის არხები და ამ კვანძის ინსტანციის მდგომარეობა:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi lanes
@@ -177,7 +179,7 @@ cargo run --bin iroha -- \
 ქსელზე კონსენსუსის პარამეტრები:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi params
@@ -193,5 +195,5 @@ cargo run --bin iroha -- \
 კოდის სამუშაო ასლიდან სრული Markdown დახმარების ასლის დასაბეჭდად გაუშვით:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > iroha-cli-help.md
+iroha tools markdown-help > iroha-cli-help.md
 ```

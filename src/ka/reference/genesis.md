@@ -1,11 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /reference/genesis.md
-translation_source_hash: dda17468f39573a1fcf43474351bd01c4fea38e8b603fd4d8b21780b273c8649
+translation_source_hash: e9ef7f70425b3fa7bf62b1d4a15d9f9583177d7b1aa6cca967bddc7e0431c4e0
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # ბლოკჩეინის გენეზისი რეფერენცია {#genesis-reference}
+
+[`iroha` · `iroha3d` · `kagami`](/ka/reference/binaries.md)
 
 მიმდინარე Iroha 3 სამუშაო პროცესში `genesis.json` ტექნიკური მანიფესტი აღწერს პირველ ტრანზაქციებსა და პარამეტრებს, რომლებიც გამოიყენება ქსელის დაწყებისას.
 
@@ -40,7 +43,7 @@ translation_engine: nllb-200-ct2+reviewed-delta
 შაბლონის შესაქმნელად გამოიყენეთ Kagami. ყოველი დაშვებული ალგორითმისთვის გაიმეორეთ `--allowed-signing` კანონიკური ზრდადი მიმდევრობით; Kagami გამოტოვებულ ალგორითმებს თავად არ ამატებს:
 
 ```bash
-cargo run -p iroha_kagami -- genesis generate \
+kagami genesis generate \
   --chain-id <CHAIN_ID> \
   --consensus-mode npos \
   --ivm-dir defaults \
@@ -56,7 +59,7 @@ cargo run -p iroha_kagami -- genesis generate \
 JSON-ის რედაქტირების და მოწმობის შემდეგ, დაიწერეთ იგი განთავსებადი `.nrt` ბლოკში:
 
 ```bash
-cargo run -p iroha_kagami -- genesis sign genesis.json \
+kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
   --out-file genesis.signed.nrt \
   --expected-hash-out genesis.expected_hash

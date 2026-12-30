@@ -1,16 +1,19 @@
 ---
 translation_locale: zh-hans
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: 846370e45fe0e0d605016d6722b1d50c39981f954c7d9040b87fc385eb12ac68
+translation_source_hash: 9c4a537c5b81d8ae1056c978bf92e047ce7955b3d977cd479b79299d8c51811f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # `iroha3d` CLI {#iroha3d-cli}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hans/reference/binaries.md)
 
 `iroha3d`是标准的 Iroha 3 对等节点守护进程.Cargo 软件包名为 `irohad`,所以从源支付中调用二进制:
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 对于公众 Taira 测试网,释放图片使用`iroha3d_taira`. 它接受相同的 CLI. 此外,它还执行了规范的 Taira 链,验证器组,存储设置和运行时签名密钥. 验证一个 Taira 配置,不开启运行时凭证如下:
@@ -132,5 +135,5 @@ iroha3d --fastpq-execution-mode gpu \
 上述选项摘要依据固定 Iroha commit 中的 `iroha3d` 参数定义。要查看当前源码工作副本的准确帮助，请运行：
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

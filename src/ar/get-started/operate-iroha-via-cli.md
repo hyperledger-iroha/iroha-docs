@@ -1,10 +1,11 @@
 ---
 translation_locale: ar
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: b7398892f6e6bd50c1d961c31110bb41d652bb0e4c72fa4d91e47a4847485d41
+translation_source_hash: c5cf4a7e6b3300777e293d16ed765ec54876b27bbf8b03d7ba05e55cff186d33
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # شغّل Iroha 3 عبر CLI {#operate-iroha-3-via-cli}
 
 الملف التنفيذي `iroha` هو عميل سطر الأوامر لـIroha 3. استخدمه للاستعلام عن حالة دفتر السجل وإرسال المعاملات وفحص نقاط نهاية المشغّل.
@@ -15,6 +16,7 @@ translation_engine: bing-translator-llm+reviewed-delta
 
 ```bash
 cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+export PATH="$PWD/target/debug:$PATH"
 cargo run --locked --bin kagami -- localnet generate --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
 bash ./localnet/start.sh
 ```
@@ -26,7 +28,7 @@ bash ./localnet/start.sh
 عرض المساعدة على المستوى الأعلى:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --config ./localnet/client.toml --help
 ```
 
 يتم تنظيم CLI في مجموعات القيادة العليا التالية:
@@ -112,18 +114,18 @@ iroha --config ./taira.client.toml \
 قم بسرد جميع النطاقات:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 يستخدم إنشاء النطاق العادي مخطط الاسم المستعار الإعلاني؛ لا يحتوي الأمر `ledger domain` على الأمر الفرعي `register`. حضّر نية `AliasSetupPlanRequestV1` خالية من الأسرار لـ `docs.universal` باستخدام SDK أو خدمة الإعداد الخاصة بك، ثم خطط وطبقها:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
@@ -132,14 +134,14 @@ cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority \
 أرسل معاملة تنبيه بسيطة:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority tx ping --msg "hello from iroha"
+iroha --config ./localnet/client.toml --fee-payer authority tx ping --msg "hello from iroha"
 ```
 
 اقرأ كتلة حديثة أو اشترك في أحداث الكتل:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 ## ٥. أوامر المشغل {#_5-operator-commands}
@@ -150,7 +152,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
 # The generated localnet writes its allow-listed operator key here.
 : "${OPERATOR_KEY_FILE:=$PWD/localnet/runtime/operator-signer.key}"
 
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
@@ -159,7 +161,7 @@ cargo run --bin iroha -- \
 قائمة انتظار غير موثوقة، سير عمل معالجة البرمجيات، الانتخابات، وتشخيص مسارات التنفيذ:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
@@ -168,7 +170,7 @@ cargo run --bin iroha -- \
 مسارات الإجماع المثبتة وحالة مثيلاتها على هذه العقدة:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi lanes
@@ -177,7 +179,7 @@ cargo run --bin iroha -- \
 معلمات الإجماع على السلسلة:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi params
@@ -193,5 +195,5 @@ cargo run --bin iroha -- \
 لطباعة نسخة كاملة من المساعدة بتنسيق Markdown من نسخة العمل المصدرية، شغّل:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > iroha-cli-help.md
+iroha tools markdown-help > iroha-cli-help.md
 ```

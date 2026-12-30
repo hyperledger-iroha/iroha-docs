@@ -1,11 +1,14 @@
 ---
 translation_locale: kk
 translation_source: /blockchain/domains.md
-translation_source_hash: 26e8efe6c728d0f819b12e7d8257777d3d4ea272f42fabf8aec727467146500f
+translation_source_hash: 1ede52109fce7c1ad94cd0a17e37a42e6cc75b139173c30626c7039563380aed
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Домендер {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
 
 Домендер — `World` ішінде тіркелген атаулы кеңістіктер. Қазіргі Iroha 3 деректер моделінде домен өзінің ата-аналық деректер кеңістігімен нақтыланады, сондықтан канондық идентификаторы мынадай:
 
@@ -14,6 +17,19 @@ domain.dataspace
 ```
 
 Мысалы, `payments.universal` атауы `universal` деректер кеңістігіндегі `payments` доменін білдіреді.
+
+Бір деректер кеңістігінде екі банк бөлек домендерге иелік ете алады. Филиалдар да өз домендеріне иелік ете алады. Ортақ сыйақы бағдарламасының доменін басқаруды бір есептік жазбаға тапсыруға болады. Әр бүркеншік аттың қай есептік жазбаға тиесілі екенін жеке анықтаңыз. Жергілікті атаулардың сәйкес келуі екі есептік жазбаның бір екенін дәлелдемейді.
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## Құрылым {#structure}
 
@@ -33,15 +49,15 @@ domain.dataspace
 Құпиясыз `AliasSetupPlanRequestV1` ниетін SDK немесе тіркелу қызметімен жасаңыз, содан кейін CLI оны нақты күйге қарсы жоспарлап, сол жоспарды дәл ұсыныңыз:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
 Ниет `payments.universal` атауын, оның сандық деректер кеңістігін, канондық I105 иесін, жалға алу мерзімін және ағымдағы саясат/төлем бағасының тексеру шартын анықтайды. Жоспарлаушының соңғы нүктесі — `POST /v1/aliases/setup/plan`; қайтарылған жоспар тізбекке, өкілетті субъектіге, күйге және соңғы мерзімге байланған. Доменді жою үшін [`Unregister`](/kk/blockchain/instructions.md#un-register) қолданылады.

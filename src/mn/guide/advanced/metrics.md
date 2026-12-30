@@ -1,10 +1,11 @@
 ---
 translation_locale: mn
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: ad2bc9f8c53169d8161f7a2f23b1e660ebd24cf03cf8e05f4b00bbd27b7b11fe
+translation_source_hash: 9734f6fdf3c9e1925e64f0a77357f9053efadfbce7be4926f258fc417244ff4a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Гүйцэтгэл ба үзүүлэлтүүд {#performance-and-metrics}
 
 Iroha-ийн гүйцэтгэл нь ажлын ачаалал, баталгаажуулагчийн хэв шинж, сүлжээний нөхцөл байдал, зөвшилцөх тохиргооноос хамаарна. Тиймээс нэг TPS тоо нь зөвхөн тогтмол тохиргоотой бенчмаркийн гүйцэтгэлийн талаар холбогдсон үед ашигтай байдаг.
@@ -194,6 +195,8 @@ iroha --config ./localnet/client.toml \
 |Алдагдсан мессежүүд| `sumeragi_dropped_total`, `p2p_queue_dropped_total` |Ачааллын үед бууралт нь ихэвчлэн хойшиллын огцом өсөлтийг тайлбардаг|
 | Payload болон гүйцэх татан авалт | `sumeragi_fetch_requests_total{kind="body"}`, `sumeragi_fetch_requests_total{kind="sync"}` | Үргэлжилсэн агуулга эсвэл sync татан авалт нь payload авах эсвэл гүйцэх синхрончлолын асуудлыг илтгэнэ |
 | Commit-ийн явц | `sumeragi_committed_height`, `sumeragi_applied_height` | Гэрчилгээжсэн болон хэрэглэгдсэн өндрүүд хамт ахих ёстой |
+
+[`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372) хувилбараас бүтээсэн зангилаан дээр `torii_websocket_connections_active` хэмжүүр нь протокол амжилттай солигдсон мөчөөс эхлэн холболт тасрах хүртэл WebSocket холболтуудыг тоолно. `/v1/blocks/stream` замд `stream="blocks"`, `/v1/events/ws` замд `stream="events"` сонгоно уу. Энэ гарын авлагын үндэс болсон `0010c5a700` хувилбарт уг хэмжүүр байхгүй.
 
 Хэрэв метрк зөвхөн `/v1/sumeragi/status`-д байдаг бол, Прометеусын скраптай ижил ажиллах урсгалын артефактуудад JSON цэг-цагийн өгөгдлийн үзэлтийг барина.
 

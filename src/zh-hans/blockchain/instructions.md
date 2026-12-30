@@ -1,11 +1,14 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/instructions.md
-translation_source_hash: 86d253317376ad8d7a8c0e30689c7e0c0cd786af83299dd5ac1a904c653192f5
+translation_source_hash: cfc19f5434e41e5270458092b0851b214d365be70aa95f42c40f58f0cd71df7e
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
+
 # Iroha 特殊指令 {#iroha-special-instructions}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hans/reference/binaries.md)
 
 当我们谈到 [如何 Iroha 运营](/zh-hans/blockchain/iroha-explained), 我们说 Iroha 特殊指示是改变世界状态的唯一方法.我们有什么特殊指令呢?在本教程中,你已经看到了几条指令: `Register<Account>` 和 `Mint<Numeric>`.
 
@@ -65,7 +68,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 本页示例假设您从上游 Iroha 工作区运行命令，并以默认的本地客户端配置为目标：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml <command>
+iroha --config ./defaults/client.toml <command>
 ```
 
 如果已安装 `iroha` 二进制程序，请改用 `iroha --config ./defaults/client.toml`。提交交易的命令还需要传入 `--fee-payer authority`，由签名账户支付费用；CLI 会在签名前给出准确报价。请将以下占位符替换为所在网络的值：
@@ -95,7 +98,7 @@ iroha --config ./taira.client.toml ledger asset get \
 Taira 写入使用相同的 `--fee-payer authority` 选择，并且 CLI 以 Taira 的费用资产报价费用。不要将诸如 `gas_asset_id` 的费用键作为交易元数据附加；客户端会拒绝它们：
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./taira.client.toml \
   --fee-payer authority \
   <command>
@@ -106,12 +109,12 @@ cargo run --bin iroha -- \
 `EnsureAlias` 是首个版本中创建域及其 SNS 租约的常规路径。它以声明方式绑定准确的数据空间、所有者、租期和报价校验条件，再原子地创建或修复全部必要状态。请使用要求身份验证的 `POST /v1/aliases/setup/plan` 端点或对应的 CLI 工作流：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./domain.intent.json \
   --plan-file ./domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./domain.plan.json
 ```
 
@@ -157,32 +160,32 @@ RWA 批量是通过专门的 `RegisterRwa`指令创建的.当前代码不显示`
 规划和应用普通域设置,然后在不再需要时取消域名注册:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger domain unregister --id docs.universal
 ```
 
 登记和注销账户:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   account register --id "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   account unregister --id "$BOB"
 ```
 
 注册和退出注册资产定义:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset definition register \
   --domain docs.universal \
   --id "$ASSET_DEF" \
@@ -190,7 +193,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
   --alias docs_token#docs.universal \
   --scale 0
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset definition unregister --id "$ASSET_DEF"
 ```
 
@@ -198,51 +201,51 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 
 ```bash
 printf '{"kind":"badge","level":"intro"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger nft register --id 'badge$docs.universal'
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger nft unregister --id 'badge$docs.universal'
 ```
 
 登记和退出登记的角色:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger role register --id operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger role unregister --id operators
 ```
 
 注册和取消注册的触发器.触发器注册需要编译 IVM 字节码或串行指令列表.本示例使用 CLI 构建一个 `Log` 指令,并将其输入到触发器登记中:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --emit-instructions \
+iroha --config ./defaults/client.toml --emit-instructions \
   tx ping --log-level INFO --msg "hourly cleanup" |
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   trigger register --id hourly_cleanup \
   --instructions-stdin \
   --filter time \
   --time-start 5m \
   --time-period-ms 3600000
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   trigger unregister --id hourly_cleanup
 ```
 
 注册和退出注册的对等节点. 如果您尚未拥有 BLS 密钥,则将 PoP 和 `kagami` 发明:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./peer-key
 PEER_KEY=$(tr -d '\n' < ./peer-key/public.key)
 PEER_POP=$(tr -d '\n' < ./peer-key/pop.hex)
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger peer register --key "$PEER_KEY" --pop "$PEER_POP"
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger peer unregister --key "$PEER_KEY"
 ```
 
@@ -268,13 +271,13 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 铸铸造和销毁数值资产:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset mint \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 100
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset burn \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -284,10 +287,10 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 铸铸造和销毁触发器重复:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   trigger mint --id hourly_cleanup --repetitions 5
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   trigger burn --id hourly_cleanup --repetitions 1
 ```
 
@@ -300,7 +303,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 转移数值资产:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset transfer \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -311,13 +314,13 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 转让域名,资产定义和 NFT 所有权:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger domain transfer --id docs.universal --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset definition transfer --id "$ASSET_DEF" --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger nft transfer --id 'badge$docs.universal' --from "$ALICE" --to "$BOB"
 ```
 
@@ -346,10 +349,10 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 授予和撤销一个账户的角色:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   account role grant --id "$BOB" --role operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   account role revoke --id "$BOB" --role operators
 ```
 
@@ -357,11 +360,11 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 
 ```bash
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   account permission grant --id "$BOB"
 
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   account permission revoke --id "$BOB"
 ```
 
@@ -369,11 +372,11 @@ printf '{"name":"CanSetParameters","payload":null}\n' |
 
 ```bash
 printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger role permission grant --id operators
 
 printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger role permission revoke --id operators
 ```
 
@@ -385,10 +388,10 @@ printf '{"name":"CanRegisterDomain","payload":null}\n' |
 
 ```bash
 printf '"production"\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger domain meta set --id docs.universal --key environment
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger domain meta remove --id docs.universal --key environment
 ```
 
@@ -396,19 +399,19 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 
 ```bash
 printf '{"display_name":"Alice"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   account meta set --id "$ALICE" --key profile
 
 printf '{"issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset definition meta set --id "$ASSET_DEF" --key issuer
 
 printf '{"color":"blue"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger nft meta set --id 'badge$docs.universal' --key traits
 
 printf '{"owner":"ops"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   trigger meta set --id hourly_cleanup --key owner
 ```
 
@@ -420,7 +423,7 @@ printf '{"owner":"ops"}\n' |
 
 ```bash
 printf '{"Sumeragi":{"MaxClockDriftMs":1000}}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger parameter set
 ```
 
@@ -431,10 +434,10 @@ printf '{"Sumeragi":{"MaxClockDriftMs":1000}}\n' |
 CLI 为使用默认 `execute` 过滤器注册的触发器提交手动 `ExecuteTrigger` 指令，可选择附带 JSON 参数，并可订阅触发器执行事件：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   trigger execute docs_on_call --args-json '{"reason":"manual run"}'
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger events --timeout 30s trigger-execute
 ```
 
@@ -449,7 +452,7 @@ Iroha 还揭示了运行时和执行器集成的较低级别指示:
 提交一个 `Log` 指令与助手:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   tx ping --log-level INFO --msg "hello from docs"
 ```
 
@@ -457,13 +460,13 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 
 ```bash
 printf '["<BASE64_CUSTOM_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   tx stdin
 ```
 
 升级执行器从编译的 IVM 字节码文件中:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ops executor upgrade --path ./target/ivm/executor.ivm
 ```

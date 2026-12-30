@@ -1,11 +1,14 @@
 ---
 translation_locale: es
 translation_source: /guide/configure/genesis.md
-translation_source_hash: 2a4a43b6ac873cc0c860631e307e52b047ba6a08691bf3e4c5872cc22c81a0bd
+translation_source_hash: 38857a8b1b1e130f014892d4198546efe95e0f206469927c67bf2efc54b129de
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
 ---
+
 # génesis de la blockchain {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/es/reference/binaries.md)
 
 El génesis de la blockchain define el estado inicial de la cadena. La fuente editable es un manifiesto técnico JSON, y un nodo Iroha 3 consume un archivo de transacción firmado Norito.
 
@@ -20,7 +23,7 @@ El génesis de la blockchain define el estado inicial de la cadena. La fuente ed
 El repositorio de origen incluye una plantilla predeterminada en `defaults/genesis.template.json`. Una plantilla está incompleta y no puede validarse, firmarse ni utilizarse en un nodo hasta que `kagami genesis materialize` la convierta en un manifiesto. Las redes generadas por Kagami escriben su propio manifiesto y su transacción firmada en el directorio de salida:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 El `README.md` generado en ese directorio registra los archivos exactos y los comandos de lanzamiento para el perfil seleccionado.
@@ -43,8 +46,8 @@ Todos los pares de la red deben coincidir en la transacción de génesis firmada
 Si edita un manifiesto manualmente, valídelo y fírmelo antes de iniciar los pares:
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt \
   --expected-hash-out ./genesis.expected_hash

@@ -1,11 +1,14 @@
 ---
 translation_locale: my
 translation_source: /blockchain/nfts.md
-translation_source_hash: 76608347790f14eb5a2d58ac26f0e194ccc34b1cb5e8983e2d6ac390fcb60ec6
+translation_source_hash: 7b0977124f04d8fa594cf3359506c8fd87afa0ac3d91a0839ef62b151632e85b
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # NFTs {#nfts}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 Iroha NFT သည် ပိုင်ရှင်တစ်ဦးတည်းရှိသော ထူးခြားသော blockchain ledger ပစ္စည်းဖြစ်သည်။ မှတ်တမ်းတစ်ခုသည် ၎င်း၏ ကိုယ်ပိုင်လက္ခဏာ၊ မီတာဒေတာ၊ ဘဝပတ်ဝန်းကျင်ဖြစ်ရပ်များနှင့် ပိုင်ဆိုင်မှုလွှဲပြောင်းမှု အဓိပ္ပာယ်ကောက်ယူမှုလိုအပ်သော်လည်း ကိန်းဂဏန်းညီမျှမှုမရှိတဲ့အခါ NFTs ကိုအသုံးပြုပါ။
 
@@ -77,17 +80,17 @@ NFT ကို မှတ်ပုံတင်ပါ။ မှတ်ပုံတ�
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
 NFT ကို တိုက်ရိုက်စစ်ဆေးပြီး ပြီးရင် စာရင်းအပြည့်ပါတဲ့ NFTs အားလုံးကိုစာရင်းသွင်းပါ။
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft list --all
 ```
 
@@ -95,37 +98,37 @@ Metadata ကီးတစ်ခု ထည့်ပြီး NFT ကို ပြ�
 
 ```bash
 printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
 Metadata ကီးကို ဖယ်ရှားပါ။
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
 လိုအပ်ပါက NFT ကို လွှဲပြောင်းပါ။ လက်ရှိပိုင်ရှင်ကို `owned_by` မှ ဖတ်ရှုရန် `ledger nft get` ကို သုံးပြီး လက်ခံမည့် အကောင့် ID ကို ရှာရန် `account list --all` ကို သုံးပါ။
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   account list --all
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
 လမ်းညွှန်အဆင့်များ ပြီးဆုံးလျှင် ဥပမာ NFT ကို ဖယ်ရှားပါ။ လွှဲပြောင်းထားခဲ့လျှင် ပြန်လွှဲပြောင်းပါ သို့မဟုတ် လက်ရှိပိုင်ရှင်၏ အကောင့်ပြင်ဆင်သတ်မှတ်မှုဖြင့် မှတ်ပုံတင်ပယ်ဖျက်သည့် command ကို တင်သွင်းပါ။
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 

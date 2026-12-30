@@ -1,10 +1,11 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/assets.md
-translation_source_hash: f5f0eb99e76287db695cc21b8580fd2a9b4dc2a989237c1a1d3d7333c14561ce
+translation_source_hash: c8ace70cc5807e4aa1136323dd6d07c4e4183bede0016bc664005779167c589f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Actifs {#assets}
 
 Un actif Iroha est un solde numérique détenu par un compte. Chaque solde concret pointe vers un `AssetDefinition`, et la définition décrit comment cet actif peut être nommé, émis, affiché et réparti.
@@ -37,6 +38,15 @@ Un `Asset` contient :
 - `value` : un solde `Quantity`
 
 Le compte détenteur est canonique et sans domaine. La définition d’actif peut être projetée sous un domaine qualifié par un espace de données, par exemple `payments.universal`.
+
+Le compte qui enregistre la définition de l’actif en est le premier propriétaire. Dans le bloc de genèse, attribuez cette définition à la trésorerie et le domaine à un dépositaire. Après la genèse, la trésorerie garde le droit d’émettre. Transférer le domaine ne confère aucun droit d’émission et ne déplace pas les soldes des clients.
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## Politique d'émission d'actifs {#mintability}
 

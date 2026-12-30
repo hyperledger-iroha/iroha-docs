@@ -1,10 +1,11 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/transactions.md
-translation_source_hash: 4717c935cd7a10e0f7e539b511f24ab04b812f8f3aab25f124609360a4a902bd
+translation_source_hash: 4a8623105d3a3852421bdfeca9a8cdae90aa1b0668afc5601b63eba4dbd8947b
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Transactions {#transactions}
 
 Une transaction est une requête signée pour exécuter un travail sur la blockchain. La charge exécutable peut être une séquence ordonnée de [instructions](./instructions.md), un appel de contrat, du bytecode IVM, ou une exécution prouvée IVM. Voir [Contrats intelligents](./smart-contracts.md) pour le modèle d'exécution des contrats actuel.
@@ -16,6 +17,21 @@ Une transaction admise dans un bloc confirmé est stockée avec son résultat d'
 Pour le déplacement d'actifs préservant la confidentialité, voir [Transactions anonymes](./anonymous-transactions.md). Les transactions anonymes utilisent des notes d'actifs protégées, des engagements, des nullificateurs et des preuves à divulgation nulle de connaissance au lieu de modifications de solde de compte à compte publiques.
 
 Pour des preuves sur les effets d'exécution transparents sélectionnés, voir [FastPQ](./fastpq.md). FastPQ consomme les témoins d'exécution après l'exécution normale des transactions et construit des lots de preuves déterministes pour les transitions d'état prises en charge.
+
+Avec trois feuilles, le dernier hachage remonte sans modification. Le vérificateur a besoin d’un seul hachage frère et doit authentifier la racine et le nombre de feuilles. La mise en cache des hachages intermédiaires réduit le travail pour les preuves suivantes. Vérifiez séparément le résultat de l’exécution.
+
+En mémoire, `MerkleTree` représente les nœuds absents par `None`. Même un emplacement vide occupe de la mémoire. L’arbre ne remplace jamais un nœud absent par un hachage composé de zéros. Si les deux enfants sont absents, le hachage du nœud parent n’est pas calculé.
+
+```text
+       H(AB, C)
+        /    \
+ AB = H(A, B)  C
+      /  \     |
+     A    B    C
+
+leaf_count = 3
+proof(C) = [None, Left(AB)]
+```
 
 ## Essayez-le sur Taira {#try-it-on-taira}
 

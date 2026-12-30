@@ -1,11 +1,14 @@
 ---
 translation_locale: ar
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: bb1044edb9d34264e36848ee773d4d313bfbfd91b45da2eeb831f7ef8920e9b4
+translation_source_hash: 8bc330c5893aafe96fb6196792ebc1b1a9e79ae77e5b7090f8148a158fcb2a5a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # توليد المفاتيح التشفيرية {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
 
 استخدم `kagami keys` لإنشاء مواد مفاتيح العميل، ونظير الشبكة، والمحقق لـ Iroha 3.
 
@@ -14,7 +17,7 @@ translation_engine: bing-translator-llm+reviewed-delta
 من نسخة العمل للكود المصدري Iroha:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 يجب أن يكون الدليل الأب موجودًا بالفعل. ويجب ألا يكون الهدف موجودًا: يرفض Kagami حتى الدليل الموجود الفارغ. ينشئ الهدف بالأذونات `0700` مع فحوص نظام ملفات تقصر الوصول على المالك، ويرفض الروابط الرمزية. يكتب `kagami` الملفين `public.key` و`private.key` بالأذونات `0600` ولا يطبع مواد المفاتيح. وعند استخدام `--pop` يكتب `pop.hex` أيضًا.
@@ -32,7 +35,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
 تحقق من الخوارزميات الدقيقة المدعومة من بناء نظامك باستخدام:
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## مفاتيح التطوير الحتمية {#deterministic-development-keys}
@@ -40,7 +43,7 @@ cargo run --bin kagami -- keys --help
 للحصول على نتائج اختبار قابلة للإعادة، قم بتمرير قيمة أولية بطول 32 بايت مشفرة كـ 64 حرفًا سداسي عشريًا. يتم قبول بادئة اختيارية `0x`:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -52,7 +55,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 \
 Iroha 3 تستخدم هويات الإجماع للأقران على العقد والشبكة مفاتيح عادية من نوع BLS. قم بإنشاء مفتاح عادي من نوع BLS ودليل الملكية (PoP) باستخدام:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -69,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 للحصول على المساعدة الكاملة للـ Kagami:
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

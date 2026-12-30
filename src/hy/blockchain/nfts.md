@@ -1,11 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /blockchain/nfts.md
-translation_source_hash: 76608347790f14eb5a2d58ac26f0e194ccc34b1cb5e8983e2d6ac390fcb60ec6
+translation_source_hash: 7b0977124f04d8fa594cf3359506c8fd87afa0ac3d91a0839ef62b151632e85b
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # NFTs {#nfts}
+
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
 Iroha NFT-ը եզակի գրասենյակային օբյեկտ է, որը ունի մեկ սեփականատեր: Օգտագործեք NFTs, երբ արձանագրությունը պահանջում է իր ինքնությունը, մեթադատները, կյանքի շրջանի իրադարձությունները եւ տիրապետության փոխանցման սեմանտիկան, բայց չի պահանջում թվային մնացորդ:
 
@@ -77,17 +80,17 @@ export NFT_ID="badge_intro\$$NFT_DOMAIN"
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
 Պարզապես ստուգեք NFT եւ այնուհետեւ ամբողջական գրառումներով բոլոր NFTs ցուցակները:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft list --all
 ```
 
@@ -95,37 +98,37 @@ cargo run --bin iroha -- --config "$IROHA_CONFIG" \
 
 ```bash
 printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
 Հեռացրեք մետադատա բանալին.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
 Ըստ ցանկության փոխանցեք NFT-ն։ Ընթացիկ սեփականատիրոջը `owned_by`-ից կարդալու համար օգտագործեք `ledger nft get`, իսկ ստացող հաշվի ID-ն գտնելու համար՝ `account list --all`։
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   account list --all
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
 Հեռացրեք NFT օրինակը անցնելուց հետո: Եթե այն փոխանցել եք, կամ վերափոխեք այն կամ ներկայիս սեփականատիրոջ հաշիվի կարգավորմամբ ուղարկեք չկանխատեսելու հրամանը.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 

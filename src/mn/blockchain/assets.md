@@ -1,10 +1,11 @@
 ---
 translation_locale: mn
 translation_source: /blockchain/assets.md
-translation_source_hash: f5f0eb99e76287db695cc21b8580fd2a9b4dc2a989237c1a1d3d7333c14561ce
+translation_source_hash: c8ace70cc5807e4aa1136323dd6d07c4e4183bede0016bc664005779167c589f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Хөрөнгө {#assets}
 
 Iroha хөрөнгө нь дансанд хадгалагдсан тоон тэнцэл юм. Боломжит бүх тэнцэл нь `AssetDefinition`-ийг заадаг бөгөөд тодорхойлолт нь тухайн хөрөнгийг хэрхэн нэрлэх, гаргах, харуулах, хуваахыг тодорхойлдог.
@@ -37,6 +38,15 @@ Iroha хөрөнгө нь дансанд хадгалагдсан тоон тэ�
 - `value`: нэг `Quantity` баланс
 
 Эзэмшигч данс нь каноник бөгөөд домэйн агуулахгүй. Хөрөнгийн тодорхойлолтыг өгөгдлийн орон зайгаар бүрэн тодорхойлсон домэйн дор тусгаж болно, жишээлбэл `payments.universal`.
+
+Хөрөнгийн тодорхойлолтыг анх бүртгэсэн данс нь түүнийг эзэмшинэ. Эхний блокт уг тодорхойлолтыг сан хөмрөгийн дансанд, домэйныг хадгаламжийн үйлчилгээ үзүүлэгчид шилжүүлнэ. Сүлжээг эхлүүлсний дараа хөрөнгө гаргах эрх сан хөмрөгт хэвээр үлдэнэ. Домэйн шилжүүлэхэд хөрөнгө гаргах эрх олгогдохгүй, харилцагчдын дансны үлдэгдэл ч шилжихгүй.
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## Эд хөрөнгө гаргах бодлого {#mintability}
 

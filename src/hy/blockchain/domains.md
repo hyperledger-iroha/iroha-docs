@@ -1,11 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /blockchain/domains.md
-translation_source_hash: 26e8efe6c728d0f819b12e7d8257777d3d4ea272f42fabf8aec727467146500f
+translation_source_hash: 1ede52109fce7c1ad94cd0a17e37a42e6cc75b139173c30626c7039563380aed
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Դոմեյններ {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
 Տիրույթները `World`-ում գրանցված անվանված անվանատարածքներ են։ Iroha 3-ի ընթացիկ տվյալների մոդելում տիրույթն ամբողջությամբ որոշվում է իր ծնող տվյալների տարածքով, ուստի կանոնական նույնացուցիչն է՝
 
@@ -14,6 +17,19 @@ domain.dataspace
 ```
 
 Օրինակ՝ `payments.universal`-ը նշանակում է `universal` տվյալների տարածքում գտնվող `payments` տիրույթը։
+
+Տվյալների նույն տարածքում երկու բանկ կարող են առանձին տիրույթներ ունենալ։ Նույնը կարող են անել նաև մասնաճյուղերը։ Պարգևատրման համատեղ ծրագիրը կարող է իր տիրույթի կառավարումը վստահել մեկ հաշվի։ Յուրաքանչյուր այլանվան համար առանձին որոշեք համապատասխան հաշիվը։ Միայն տեղական անունների համընկնումը չի ապացուցում, որ հաշիվները նույնն են։
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## Կազմակերպություն {#structure}
 
@@ -33,15 +49,15 @@ domain.dataspace
 Ստեղծեք գաղտնի `AliasSetupPlanRequestV1` մտադրություն SDK կամ ինտերնետային ծառայության հետ, ապա ստիպեք CLI-ին այն պլանավորել կենդանի վիճակի դեմ եւ ներկայացրեք այդ հստակ ծրագիրը.
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
 Մտադրությունը նշում է `payments.universal`-ը, դրա թվային տվյալների տարածքը, կանոնական I105 սեփականատիրոջը, վարձակալության ձեռքբերման ժամկետը և ընթացիկ քաղաքականության/վճարի գնառաջարկի ստուգման պայմանը։ Պլանավորողի վերջնակետը `POST /v1/aliases/setup/plan` է․ վերադարձված պլանը կապված է շղթային, լիազորված սուբյեկտին, վիճակին և վերջնաժամկետին։ Տիրույթի հեռացման համար շարունակում է օգտագործվել [`Unregister`](/hy/blockchain/instructions.md#un-register)-ը։

@@ -1,10 +1,11 @@
 ---
 translation_locale: pt
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: b7398892f6e6bd50c1d961c31110bb41d652bb0e4c72fa4d91e47a4847485d41
+translation_source_hash: c5cf4a7e6b3300777e293d16ed765ec54876b27bbf8b03d7ba05e55cff186d33
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Operar Iroha 3 via CLI {#operate-iroha-3-via-cli}
 
 O binário `iroha` é o cliente de linha de comando do Iroha 3. Use-o para consultar o estado do livro-razão, enviar transações e inspecionar endpoints de operação.
@@ -15,6 +16,7 @@ A partir de uma cópia de trabalho do [Iroha](https://github.com/hyperledger-iro
 
 ```bash
 cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+export PATH="$PWD/target/debug:$PATH"
 cargo run --locked --bin kagami -- localnet generate --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
 bash ./localnet/start.sh
 ```
@@ -26,7 +28,7 @@ Os exemplos abaixo usam a configuração de cliente gerada por ela, `./localnet/
 Mostre a ajuda de nível superior:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --config ./localnet/client.toml --help
 ```
 
 O CLI está organizado nesses grupos de comando de nível superior:
@@ -112,18 +114,18 @@ iroha --config ./taira.client.toml \
 Liste todos os domínios:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 A criação de domínio comum usa o planejador de alias declarativo; o comando `ledger domain` não possui subcomando `register`. Prepare uma intenção `AliasSetupPlanRequestV1` sem segredo para `docs.universal` com seu SDK ou serviço de integração, depois planeje e aplique:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
@@ -132,14 +134,14 @@ A intenção fixa o ID do espaço de dados, a conta canônica do proprietário, 
 Envie uma transação ping simples:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority tx ping --msg "hello from iroha"
+iroha --config ./localnet/client.toml --fee-payer authority tx ping --msg "hello from iroha"
 ```
 
 Leia um bloco recente ou inscreva-se em eventos de bloco:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 ## 5. Comandos do Operador {#_5-operator-commands}
@@ -150,7 +152,7 @@ Os comandos de operação do consenso exigem uma chave de execução incluída n
 # The generated localnet writes its allow-listed operator key here.
 : "${OPERATOR_KEY_FILE:=$PWD/localnet/runtime/operator-signer.key}"
 
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
@@ -159,7 +161,7 @@ cargo run --bin iroha -- \
 Diagnósticos não vinculantes da fila, do pipeline, da eleição e das vias de execução:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
@@ -168,7 +170,7 @@ cargo run --bin iroha -- \
 Faixas de consenso confirmadas e status das instâncias deste nó:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi lanes
@@ -177,7 +179,7 @@ cargo run --bin iroha -- \
 Parâmetros de consenso on-chain:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi params
@@ -193,5 +195,5 @@ cargo run --bin iroha -- \
 Para imprimir uma cópia completa da ajuda em Markdown a partir do checkout do código-fonte, execute:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > iroha-cli-help.md
+iroha tools markdown-help > iroha-cli-help.md
 ```

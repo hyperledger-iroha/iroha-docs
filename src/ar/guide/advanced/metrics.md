@@ -1,10 +1,11 @@
 ---
 translation_locale: ar
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: ad2bc9f8c53169d8161f7a2f23b1e660ebd24cf03cf8e05f4b00bbd27b7b11fe
+translation_source_hash: 9734f6fdf3c9e1925e64f0a77357f9053efadfbce7be4926f258fc417244ff4a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # الأداء والمؤشرات {#performance-and-metrics}
 
 يعتمد أداء Iroha على حجم العمل، وتوبولوجيا المصدق، وظروف الشبكة، وإعدادات التوافق. لذلك، فإن رقم TPS الفردي يكون مفيدًا فقط عندما يكون مرتبطًا بتشغيل معيار بتهيئة ثابتة.
@@ -194,6 +195,8 @@ iroha --config ./localnet/client.toml \
 |الرسائل المفقودة| `sumeragi_dropped_total`، `p2p_queue_dropped_total` |السقوط أثناء التحميل عادة يفسر ارتفاع فترات التأخير|
 | جلب الحمولة واللحاق بالركب | `sumeragi_fetch_requests_total{kind="body"}`، `sumeragi_fetch_requests_total{kind="sync"}` | تشير عمليات جلب الأجسام أو المزامنة المستمرة إلى مشكلات في الحصول على الحمولة أو في اللحاق بالركب |
 | تقدّم الإنهاء | `sumeragi_committed_height`، `sumeragi_applied_height` | يجب أن تتقدم الارتفاعات المصدّقة والمطبّقة معًا |
+
+في العُقد المبنية من المراجعة [`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372)، يحصي المقياس `torii_websocket_connections_active` اتصالات WebSocket من لحظة نجاح تبديل البروتوكول حتى انقطاع الاتصال. اختر `stream="blocks"` للمسار `/v1/blocks/stream` و`stream="events"` للمسار `/v1/events/ws`. لا توفّر المراجعة `0010c5a700` المعتمدة في هذا الدليل هذا المقياس.
 
 عندما يكون المقياس موجودًا فقط في `/v1/sumeragi/status`، قم بالتقاط عرض بيانات JSON اللحظي في نفس ملفات التشغيل مثل إخراجات مسح Prometheus.
 

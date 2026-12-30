@@ -1,11 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /blockchain/domains.md
-translation_source_hash: 26e8efe6c728d0f819b12e7d8257777d3d4ea272f42fabf8aec727467146500f
+translation_source_hash: 1ede52109fce7c1ad94cd0a17e37a42e6cc75b139173c30626c7039563380aed
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Домены {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/ru/reference/binaries.md)
 
 Домены — это именованные пространства имён, зарегистрированные в `World`. В текущей модели данных Iroha 3 имя домена дополняется родительским пространством данных, поэтому канонический идентификатор имеет вид:
 
@@ -14,6 +17,19 @@ domain.dataspace
 ```
 
 Например, `payments.universal` обозначает домен `payments` внутри пространства данных `universal`.
+
+В одном пространстве данных два банка могут владеть отдельными доменами. То же относится к филиалам. Общей программой лояльности можно управлять через один счёт, назначив его владельцем домена программы. Для каждого псевдонима отдельно определите, на какой счёт он указывает. Совпадение локальных имён само по себе не означает, что это один и тот же счёт.
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## Структура {#structure}
 
@@ -33,15 +49,15 @@ domain.dataspace
 Создайте намерение `AliasSetupPlanRequestV1` без секретов с SDK или сервисом онбординга, затем пусть CLI запланирует это относительно текущего состояния и отправит точный план:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
 Намерение задаёт `payments.universal`, числовой идентификатор его пространства данных, канонического владельца в формате I105, приобретаемый срок аренды и защитную проверку текущей политики и расчёта платежа. Конечная точка планировщика — `POST /v1/aliases/setup/plan`. Возвращённый план привязан к цепочке, субъекту полномочий, состоянию и сроку действия. Для удаления домена по-прежнему используется [`Unregister`](/ru/blockchain/instructions.md#un-register).

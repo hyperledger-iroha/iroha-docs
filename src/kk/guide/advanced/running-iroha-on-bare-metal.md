@@ -1,24 +1,20 @@
 ---
 translation_locale: kk
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 886da937d92563cea49355fdccd411fc74d397fea28b521711e9089c8b047280
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Таза темірде Iroha іске қосу {#running-iroha-on-bare-metal}
+
+[`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
 
 Бұл жұмыс үрдісін сіз желілік түйіндерді Docker Compose арқылы емес, тікелей хосттарда іске қосқыңыз келгенде пайдаланыңыз. Ағымдағы қайнар код ағашы сәйкес блокчейн бастамасын, желілік түйін конфигурацияларын, клиент конфигурациясын және бастау/тоқтату скрипттерін жазатын Kagami генераторларын қамтамасыз етеді.
 
 ## 1. Бинарлық файлдарды құру {#_1-build-the-binaries}
 
-Жоғары ағыннан Iroha жұмыс кеңістігі:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Дереккөзден құру](/kk/reference/binaries.md#build-from-source)
 
 Бұл қамтамасыз етеді:
 
@@ -31,7 +27,7 @@ cargo build --release \
 Төрт түйінді Iroha 3 localnet жасаңыз:
 
 ```bash
-target/release/kagami localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Шығыс каталогында жасалған `genesis.json`, `genesis.signed.nrt`, `genesis.expected_hash`, әр валидатор үшін бір `peerN.toml`, `client.toml`, `start.sh` және `stop.sh` скрипттері және сол топтамаға арналған нақты командалары бар жасалған `README.md` бар.
@@ -51,8 +47,8 @@ target/release/kagami localnet generate --peers 4 --out-dir ./localnet
 Жасалған клиент конфигурациясын пайдаланыңыз:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list --all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 Жергілікті желіні тоқтату үшін:

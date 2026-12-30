@@ -1,11 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /help/deployment-issues.md
-translation_source_hash: 44460ce5888ad3939f2b7d5dbec01d9d5b1ecf22c502dadb6c6f2b9da280e747
+translation_source_hash: 0def28c67ddf43ccf522ad5546521a9c1d118253614d9941075f156d4ce9ee3d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # პრობლემების გადაჭრა განთავსების საკითხებში {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/ka/reference/binaries.md)
 
 ამ განყოფილებაში მოცემულია პრობლემების მოგვარების რჩევები Iroha 3 დანერგვისთვის. თუ პრობლემა არ არის აღწერილი აქ, დაგვიკავშირდით ტელეფონით [ტელეგრამი](https://t.me/hyperledgeriroha).
 
@@ -14,7 +17,7 @@ translation_engine: nllb-200-ct2+reviewed-delta
 ადგილობრივი და სატესტო დანერგვისთვის, სასურველია Kagami-ის მიერ შექმნილი არტეფაქტები ხელით დაწერილი ქსელური თანასწორი ფაილების ნაცვლად:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 გენერირებული დირექტორია შეიცავს ქსელის კვანძების კონფიგურაციას, ბლოკჩეინის წარმოქმნის მასალას, საწყისი სცენარებს და README Iroha 3 მშენებლობის ხაზისთვის.
@@ -33,7 +36,7 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 გამოიყენეთ კონფიგურაციის თვალსაზრისი, როდესაც დეიმონი კითხულობს ერთზე მეტ TOML ფენას:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker და კომპოზიტი {#docker-and-compose}
@@ -67,7 +70,7 @@ Kubernetes- ისთვის, თითოეული ვალიდატ�
 თუ კერძო ან ადგილობრივ Iroha 3 გარემოში იყენებთ SORA Nexus-ს, SoraFS-ს ან რამდენიმე არხს, ჩართეთ ეს პროფილი და გაუშვით სტანდარტული ფონური სერვისი.
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 გამოიყენეთ იგივე პროფილი მუდმივად ერთი და იმავე ქსელში არსებული ვალიდატორების შორის.

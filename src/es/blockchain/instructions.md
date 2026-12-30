@@ -1,11 +1,14 @@
 ---
 translation_locale: es
 translation_source: /blockchain/instructions.md
-translation_source_hash: 86d253317376ad8d7a8c0e30689c7e0c0cd786af83299dd5ac1a904c653192f5
+translation_source_hash: cfc19f5434e41e5270458092b0851b214d365be70aa95f42c40f58f0cd71df7e
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Iroha Operaciones de instrucción {#iroha-special-instructions}
+
+[`iroha` · `iroha3d` · `kagami`](/es/reference/binaries.md)
 
 Cuando hablamos sobre [cómo funciona Iroha](/es/blockchain/iroha-explained), dijimos que las operaciones de instrucción Iroha son la única manera de modificar el estado del mundo. Entonces, ¿qué tipo de instrucción ¿Qué operaciones tenemos? Si has leído las guías específicas del lenguaje en este tutorial, ya has visto un par de instrucciones: `Register<Account>` y `Mint<Numeric>`.
 
@@ -65,7 +68,7 @@ También hay otra forma de ver ISI, en términos del objeto del libro mayor de l
 Los ejemplos en esta página asumen que estás ejecutando comandos desde el espacio de trabajo ascendente Iroha contra la configuración de cliente local predeterminada:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml <command>
+iroha --config ./defaults/client.toml <command>
 ```
 
 Si instaló el binario `iroha`, utilice `iroha --config ./defaults/client.toml` en su lugar. Los comandos que envían una transacción también pasan `--fee-payer authority`, que carga las comisiones a la cuenta firmante; la CLI indica la comisión exacta antes de firmar. Sustituya los marcadores de posición siguientes por valores de su red:
@@ -95,7 +98,7 @@ iroha --config ./taira.client.toml ledger asset get \
 Las escrituras en Taira utilizan la misma selección `--fee-payer authority`, y la CLI indica la comisión en el activo de comisiones de Taira. No adjunte claves de comisiones, como `gas_asset_id`, en los metadatos de la transacción; el cliente las rechaza:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./taira.client.toml \
   --fee-payer authority \
   <command>
@@ -106,12 +109,12 @@ cargo run --bin iroha -- \
 `EnsureAlias` es la vía habitual de la primera versión para crear dominios y sus arrendamientos SNS. Vincula de forma declarativa el espacio de datos exacto, el propietario, el plazo del arrendamiento y la protección de la cotización; después crea o repara atómicamente todo el estado necesario. Utilice el punto de acceso autenticado `POST /v1/aliases/setup/plan` o el flujo correspondiente de la CLI:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./domain.intent.json \
   --plan-file ./domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./domain.plan.json
 ```
 
@@ -157,32 +160,32 @@ Utilice una guía específica del idioma para registrar objetos de blockchain:
 Planifique y aplique la configuración de dominio ordinaria, luego desregistre el dominio cuando ya no sea necesario:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger domain unregister --id docs.universal
 ```
 
 Registrar y cancelar el registro de cuentas:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   account register --id "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   account unregister --id "$BOB"
 ```
 
 Registrar y anular el registro de definiciones de activos:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset definition register \
   --domain docs.universal \
   --id "$ASSET_DEF" \
@@ -190,7 +193,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
   --alias docs_token#docs.universal \
   --scale 0
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset definition unregister --id "$ASSET_DEF"
 ```
 
@@ -198,51 +201,51 @@ Registrar y anular el registro de NFTs. La registración de NFT lee su contenido
 
 ```bash
 printf '{"kind":"badge","level":"intro"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger nft register --id 'badge$docs.universal'
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger nft unregister --id 'badge$docs.universal'
 ```
 
 Registrar y anular el registro de roles:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger role register --id operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger role unregister --id operators
 ```
 
 Registrar y anular el registro de disparadores. El registro de disparadores necesita ya sea bytecode compilado IVM o una lista de instrucciones serializada. Este ejemplo construye una instrucción `Log` con el CLI y la envía al registro del disparador:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --emit-instructions \
+iroha --config ./defaults/client.toml --emit-instructions \
   tx ping --log-level INFO --msg "hourly cleanup" |
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   trigger register --id hourly_cleanup \
   --instructions-stdin \
   --filter time \
   --time-start 5m \
   --time-period-ms 3600000
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   trigger unregister --id hourly_cleanup
 ```
 
 Registre y elimine el registro de pares de red. Genere la clave BLS y PoP con `kagami` si aún no las tiene:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./peer-key
 PEER_KEY=$(tr -d '\n' < ./peer-key/public.key)
 PEER_POP=$(tr -d '\n' < ./peer-key/pop.hex)
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger peer register --key "$PEER_KEY" --pop "$PEER_POP"
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger peer unregister --key "$PEER_KEY"
 ```
 
@@ -268,13 +271,13 @@ Aquí hay ejemplos de activos quemados:
 emitir y quemar activos numéricos:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset mint \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 100
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset burn \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -284,10 +287,10 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 emitir y quemar repeticiones de disparo:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   trigger mint --id hourly_cleanup --repetitions 5
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   trigger burn --id hourly_cleanup --repetitions 1
 ```
 
@@ -300,7 +303,7 @@ Para hacer esto, una cuenta debe recibir el [permiso para transferir activos](/e
 Transferir activos numéricos:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset transfer \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -311,13 +314,13 @@ cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
 Transferir la propiedad del dominio, la definición del activo y NFT:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger domain transfer --id docs.universal --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset definition transfer --id "$ASSET_DEF" --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger nft transfer --id 'badge$docs.universal' --from "$ALICE" --to "$BOB"
 ```
 
@@ -346,10 +349,10 @@ Las instrucciones de concesión y revocación se utilizan para la cuenta [permis
 Conceder y revocar un rol en una cuenta:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   account role grant --id "$BOB" --role operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   account role revoke --id "$BOB" --role operators
 ```
 
@@ -357,11 +360,11 @@ Conceder y revocar tokens de permiso. Los comandos de permiso leen un objeto de 
 
 ```bash
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   account permission grant --id "$BOB"
 
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   account permission revoke --id "$BOB"
 ```
 
@@ -369,11 +372,11 @@ Conceder y revocar permisos en un rol:
 
 ```bash
 printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger role permission grant --id operators
 
 printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger role permission revoke --id operators
 ```
 
@@ -385,10 +388,10 @@ Metadatos `set` comandos leen el valor JSON de la entrada estándar:
 
 ```bash
 printf '"production"\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger domain meta set --id docs.universal --key environment
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ledger domain meta remove --id docs.universal --key environment
 ```
 
@@ -396,19 +399,19 @@ El mismo patrón está disponible para cuentas, definiciones de activos, NFTs, R
 
 ```bash
 printf '{"display_name":"Alice"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   account meta set --id "$ALICE" --key profile
 
 printf '{"issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger asset definition meta set --id "$ASSET_DEF" --key issuer
 
 printf '{"color":"blue"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger nft meta set --id 'badge$docs.universal' --key traits
 
 printf '{"owner":"ops"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   trigger meta set --id hourly_cleanup --key owner
 ```
 
@@ -420,7 +423,7 @@ Establezca un parámetro pasando un objeto de parámetro único JSON en la entra
 
 ```bash
 printf '{"Sumeragi":{"MaxClockDriftMs":1000}}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   ledger parameter set
 ```
 
@@ -431,10 +434,10 @@ Esta instrucción se utiliza para ejecutar [desencadenantes](./triggers.md).
 La CLI envía una instrucción manual `ExecuteTrigger` para un disparador registrado con el filtro predeterminado `execute`, opcionalmente con argumentos JSON, y puede suscribirse a los eventos de ejecución del disparador:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   trigger execute docs_on_call --args-json '{"reason":"manual run"}'
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger events --timeout 30s trigger-execute
 ```
 
@@ -449,7 +452,7 @@ Iroha también expone instrucciones de nivel inferior para la integración del t
 Envía una instrucción `Log` con el asistente de ping:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   tx ping --log-level INFO --msg "hello from docs"
 ```
 
@@ -457,13 +460,13 @@ Envíe una instrucción de ejecutor personalizada como un `InstructionBox` seria
 
 ```bash
 printf '["<BASE64_CUSTOM_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+  iroha --config ./defaults/client.toml --fee-payer authority \
   tx stdin
 ```
 
 Actualiza el ejecutor desde un archivo de bytecode compilado IVM:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   ops executor upgrade --path ./target/ivm/executor.ivm
 ```

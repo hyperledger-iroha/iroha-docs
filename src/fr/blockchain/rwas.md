@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/rwas.md
-translation_source_hash: 8d64a9a17c93f60306c279e8656e6edde8ce5dd024e742218bfb9572b7438bb0
+translation_source_hash: aa044ac8e3c64e75473d598bd6d66adae864344a76dd9f3d0563c1ee92400a30
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -132,8 +132,8 @@ Cet exemple en lecture seule demande à un nœud Torii actif quelles routes RWA 
 ```python
 from iroha_python import create_torii_client
 
-client = create_torii_client("https://taira.sora.org")
-openapi = client.request_json("GET", "/openapi.json", expected_status=(200,))
+probe = create_torii_client("https://taira.sora.org")
+openapi = probe.request_json("GET", "/openapi.json", expected_status=(200,))
 
 rwa_paths = sorted(
     path for path in openapi.get("paths", {}) if path.startswith("/v1/rwas")
@@ -153,9 +153,10 @@ Utilisez un brouillon lorsqu'une action commerciale doit devenir une transaction
 from iroha_python import TransactionConfig, TransactionDraft
 
 config = TransactionConfig(
-    chain_id=CHAIN_ID,
+    network_id=TAIRA_NETWORK_ID,
+    fee_payment=BASE_FEE_PAYMENT,
     authority=alice,
-    metadata={**TX_METADATA, "source": "rwa-docs"},
+    metadata={**APP_METADATA, "source": "rwa-docs"},
 )
 
 draft = TransactionDraft(config)
@@ -184,7 +185,7 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
@@ -206,6 +207,40 @@ for lot in page.items:
     print(lot.id, lot.primary_reference, lot.owned_by, lot.quantity)
 ```
 
+### Vérifier une inspection et répartir les commissions {#verify-an-inspection-and-split-fees}
+
+Utilisez un nouveau reçu et un nœud avec explorateur activé. En une transaction, Alice verse deux unités de `ROSE_ASSET` au créateur et une au courtier, puis transfère les 100 unités du lot à Bob. Prévoyez les frais de réseau séparément.
+
+<<< @/example_code/certified_receipt.py
+
+Cet exemple simule l’inspecteur. Pour une livraison réelle, conservez le rapport et la déclaration signée hors chaîne et obtenez la clé publique de l’inspecteur par un canal indépendant. Le client vérifie la signature. Le registre conserve l’empreinte.
+
+```python
+from iroha_python import generate_ed25519_keypair
+
+delivery = Delivery(
+    lot_id="<generated-warehouse-lot-id>",
+    buyer=bob,
+    asset_id=ROSE_ASSET,
+    creator="<creator-account-id>",
+    broker="<broker-account-id>",
+)
+report = b"DXB-01: 100 units of copper inspected"
+inspector = generate_ed25519_keypair()
+trusted_key = inspector.public_key
+signature = inspector.sign(delivery.statement(config, report))
+draft, digest = delivery.prepare(client, config, report, trusted_key, signature)
+
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
+print(envelope.hash_hex())
+client.submit_transaction_envelope_and_wait(envelope)
+updated = client.get_explorer_rwa_detail_typed(delivery.lot_id)
+if updated.owned_by != bob or updated.metadata.get("delivery") != digest:
+    raise RuntimeError("Check the transaction and explorer height")
+```
+
+Après `Applied`, vérifiez le propriétaire, l’empreinte et les deux crédits de cette transaction. Si le délai expire, recherchez le hachage affiché avant toute nouvelle tentative.
+
 ### Transfert avec une retenue temporaire {#transfer-with-a-temporary-hold}
 
 Utilisez l'ID RWA généré renvoyé par la chaîne. Cet exemple suppose que `alice` est le propriétaire et est également configuré comme contrôleur avec `hold_enabled`.
@@ -216,26 +251,22 @@ warehouse_lot_id = (
     "0123456789abcdef0123456789abcdef$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 
 draft.transfer_rwa(warehouse_lot_id, quantity="10", destination=bob)
 draft.hold_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
 Soumettre `ReleaseRwa` après que le processus hors chaîne réussit :
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 draft.release_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
@@ -244,9 +275,7 @@ client.submit_transaction_envelope_and_wait(envelope)
 Les contrôles et les métadonnées sont séparés. Utilisez les contrôles pour la politique du contrôleur, et les métadonnées pour les faits que les applications ou les auditeurs doivent afficher :
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 
 draft.set_rwa_controls(
     warehouse_lot_id,
@@ -266,7 +295,7 @@ draft.set_rwa_key_value(
     "sha256:2b1c7a4e...",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
@@ -275,12 +304,10 @@ client.submit_transaction_envelope_and_wait(envelope)
 Soumettez `RedeemRwa` après que l'actif hors chaîne représenté est livré, consommé, mis hors service ou autrement retiré de la circulation. Cela soustrait définitivement la quantité soumise du lot. Le lot doit avoir `redeem_enabled`. Le signataire cryptographique doit être le propriétaire ou un contrôleur.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 draft.redeem_rwa(warehouse_lot_id, quantity="1")
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
@@ -289,9 +316,7 @@ client.submit_transaction_envelope_and_wait(envelope)
 Soumettez `FreezeRwa` lorsqu'une révision hors chaîne doit bloquer les opérations ordinaires du propriétaire. Le signataire cryptographique doit être un contrôleur. Le lot doit avoir `freeze_enabled`.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 draft.freeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -303,16 +328,14 @@ draft.set_rwa_key_value(
     },
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
 Soumettre `UnfreezeRwa` après que l'examen est passé :
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 draft.unfreeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -320,7 +343,7 @@ draft.set_rwa_key_value(
     {"status": "cleared", "case_id": "OPS-2026-0042"},
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
@@ -329,9 +352,7 @@ client.submit_transaction_envelope_and_wait(envelope)
 Représentez une facture comme un lot RWA en stockant le numéro de facture dans `primary_reference` et les métadonnées. Après l'enregistrement, utilisez l'ID généré pour le transfert et le remboursement.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 draft.register_rwa(
     {
         "domain": "receivables.universal",
@@ -358,7 +379,7 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
@@ -370,12 +391,10 @@ invoice_lot_id = (
     "fedcba9876543210fedcba9876543210$receivables.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 draft.transfer_rwa(invoice_lot_id, quantity="50000", destination=bob)
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
@@ -383,11 +402,13 @@ client.submit_transaction_envelope_and_wait(envelope)
 
 ```python
 draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=bob, metadata=TX_METADATA)
+    TransactionConfig(
+        network_id=TAIRA_NETWORK_ID, authority=bob, fee_payment=BASE_FEE_PAYMENT
+    )
 )
 draft.redeem_rwa(invoice_lot_id, quantity="50000")
 
-envelope = draft.sign_with_keypair(bob_pair)
+envelope, quote = draft.quote_and_sign(client, bob_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
@@ -401,9 +422,7 @@ carbon_lot_id = (
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$carbon.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 draft.redeem_rwa(carbon_lot_id, quantity="250")
 draft.set_rwa_key_value(
     carbon_lot_id,
@@ -411,7 +430,7 @@ draft.set_rwa_key_value(
     "sorafs://certificates/carbon-credit-2026-001-retired.json",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
@@ -425,9 +444,7 @@ warehouse_lot_id_2 = (
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 draft.merge_rwas(
     {
         "parents": [
@@ -445,7 +462,7 @@ draft.merge_rwas(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: ad2bc9f8c53169d8161f7a2f23b1e660ebd24cf03cf8e05f4b00bbd27b7b11fe
+translation_source_hash: 9734f6fdf3c9e1925e64f0a77357f9053efadfbce7be4926f258fc417244ff4a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -194,6 +194,8 @@ iroha --config ./localnet/client.toml \
 |הודעות שנפלו.|`sumeragi_dropped_total`, `p2p_queue_dropped_total` |ירידה בזמן עומס בדרך כלל מסבירה ענקות באיחור.|
 |שליפות מטען והשלמת פערים | `sumeragi_fetch_requests_total{kind="body"}`, `sumeragi_fetch_requests_total{kind="sync"}` |שליפות מתמשכות של גופים או של סנכרון מצביעות על בעיות ברכישת המטען או בהשלמת הפערים |
 |התקדמות ה־commit |`sumeragi_committed_height`, `sumeragi_applied_height` |הגבהים המאושרים והגבהים שהוחלו צריכים להתקדם יחד |
+
+בצמתים שנבנו מהגרסה [`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372), המדד `torii_websocket_connections_active` סופר חיבורי WebSocket מרגע המעבר המוצלח לפרוטוקול ועד לניתוק. יש לבחור את `stream="blocks"` עבור `/v1/blocks/stream` ואת `stream="events"` עבור `/v1/events/ws`. בגרסה `0010c5a700` שעליה מבוסס המדריך הזה המדד אינו זמין.
 
 כאשר מדד קיים רק ב `/v1/sumeragi/status`, לתפוס את תמונת המצב המהירה של JSON באותו זוג ארטיפקטים כמו סחיטה Prometheus.
 

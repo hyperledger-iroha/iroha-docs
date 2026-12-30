@@ -5,6 +5,7 @@ translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05b
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Puntos de acceso de Torii {#torii-endpoints}
 
 Torii es la puerta de enlace HTTP, SSE y WebSocket de Iroha 3. Ofrece tanto APIs orientadas al libro mayor como puntos de acceso del operador.

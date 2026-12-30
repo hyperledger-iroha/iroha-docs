@@ -1,11 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /blockchain/nfts.md
-translation_source_hash: 76608347790f14eb5a2d58ac26f0e194ccc34b1cb5e8983e2d6ac390fcb60ec6
+translation_source_hash: 7b0977124f04d8fa594cf3359506c8fd87afa0ac3d91a0839ef62b151632e85b
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # NFTs {#nfts}
+
+[`iroha` · `iroha3d` · `kagami`](/ka/reference/binaries.md)
 
 Iroha NFT არის უნიკალური ბლოკჩეინის რეესტრის ობიექტი, რომელსაც აქვს ერთი მფლობელი. გამოიყენეთ NFTs როდესაც ჩანაწერს სჭირდება საკუთარი იდენტობა, მეტამონაცემები, სიცოცხლის ციკლის მოვლენები და საკუთრების გადაცემის სემანიტიკა, მაგრამ არ საჭიროებს რიცხვობრივ ბალანსს.
 
@@ -77,17 +80,17 @@ export NFT_ID="badge_intro\$$NFT_DOMAIN"
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
 შეამოწმეთ NFT უშუალოდ და შემდეგ ჩამოთვალეთ ყველა NFTs სრული მითითებით:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft list --all
 ```
 
@@ -95,37 +98,37 @@ cargo run --bin iroha -- --config "$IROHA_CONFIG" \
 
 ```bash
 printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
 ამოიღეთ მეტამონაცემების გასაღები:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
 სურვილისამებრ გადარიცხეთ NFT. `ledger nft get`-ით წაიკითხეთ მიმდინარე მფლობელი `owned_by`-დან, ხოლო `account list --all`-ით იპოვეთ მიმღები ანგარიშის ID.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   account list --all
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
 ამოიღეთ მაგალითი NFT გასვლის შემდეგ. თუ გადაიტანა, ან გადაიტანეთ იგი უკან ან წარუდგინეთ არარეგისტრირების ბრძანება მიმდინარე მფლობელის ანგარიშის კონფიგურაციით.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 

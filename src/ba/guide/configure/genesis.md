@@ -1,11 +1,14 @@
 ---
 translation_locale: ba
 translation_source: /guide/configure/genesis.md
-translation_source_hash: 2a4a43b6ac873cc0c860631e307e52b047ba6a08691bf3e4c5872cc22c81a0bd
+translation_source_hash: 38857a8b1b1e130f014892d4198546efe95e0f206469927c67bf2efc54b129de
 translation_status: machine-validated
 translation_engine: google-translate+reviewed-delta+reviewed-first-release-source-amendment
 ---
+
 # Башланмыш {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
 Genesis башланғыс сылбыр хәлен билдәләй.Мөхәррирләнгән сығанаҡ — . JSON беленергә, һәм Iroha 3 төйөн ҡуллана ҡул ҡуйылған Norito транзакция файлы.
 
@@ -20,7 +23,7 @@ Genesis башланғыс сылбыр хәлен билдәләй.Мөхәрр
 Төп репозиторий `defaults/genesis.template.json` юлында ғәҙәттәге сығанаҡ шаблонын бирә. Шаблон тулы түгел: `kagami genesis materialize` уны манифестҡа әйләндергәнсе уны тикшерергә, ҡул ҡуйырға йәки төйөндә ҡулланырға ярамай. Kagami булдырған селтәрҙәр үҙ манифестын һәм ҡул ҡуйылған транзакцияһын сығыш каталогына яҙа:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Генерацияланған `README.md` был каталогта теүәл файлдарҙы яҙа һәм эшләтеп ебәрә һайланған профиль өсөн командалар.
@@ -43,8 +46,8 @@ expected_hash_file = "./genesis.expected_hash"
 Әгәр ҙә һеҙ манифестты ҡул менән мөхәррирләйһегеҙ икән, пирҙарын башлағансы уны раҫлағыҙ һәм ҡул ҡуйығыҙ:
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt \
   --expected-hash-out ./genesis.expected_hash

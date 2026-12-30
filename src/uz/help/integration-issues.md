@@ -1,11 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /help/integration-issues.md
-translation_source_hash: 2146a236adb3a3b3b896a1992daeecf6713988183ca53e4412f9b616ed2e9085
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Integratsiya muammolarini bartaraf etish {#troubleshooting-integration-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
 
 Ushbu bo‘lim Iroha 3 integratsiyasi bo‘yicha muammolarni hal qilish bo‘yicha maslahatlarni taklif qiladi. Agar siz duch kelayotgan muammo bu yerda tavsiflanmagan bo‘lsa, biz bilan [Telegram](https://t.me/hyperledgeriroha) orqali bog‘laning.
 
@@ -20,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 CLI tekshiruvlari uchun, bir xil faylni aniq ko‘rsatib o'ting:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 Agar tarmoq hamkori Docker yoki Kubernetesda ishlasa, mijoz jarayonidan yetib boriladigan host yoki xizmat manzilidan foydalaning. Konteyner ichidagi `127.0.0.1` host mashina emas.
@@ -49,7 +52,7 @@ Ko‘pgina tranzaksiya muvaffaqiyatsizliklarining sababi shaxsni tasdiqlash yoki
 `--output-format text` dan CLI buyruqlarini xatoliklarni osonroq o‘qish uchun tekshirish paytida foydalaning:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## So‘rovlar bo‘sh natijalarni qaytaradi {#queries-return-empty-results}
@@ -64,7 +67,7 @@ Bo'sh so'rov natijalari har doim so'rov muvaffaqiyatsiz bo'lganini anglatmaydi. 
 Domen tekshiruvlari uchun eng keng qamrovli so'rovdan boshlang:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## Voqea yoki blok oqimlari erta to'xtaydi {#event-or-block-streams-stop-early}
@@ -72,8 +75,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --al
 Blok va hodisa oqimi misollari Torii oqim endpointlariga tayanadi. Tengdosh hali ishlayotganini tekshiring, so‘ng vaqt cheklovi bilan sinang:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 HTTP integratsiyalari uchun endpoint yo‘llaringizni joriy [Torii endpointlari ma’lumotnomasi](/uz/reference/torii-endpoints.md) bilan solishtiring.

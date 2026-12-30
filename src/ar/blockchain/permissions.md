@@ -1,10 +1,11 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/permissions.md
-translation_source_hash: 7993d14839218fd3394d52dbcce264bffea32394f54e25dd261cd060c54f1fe1
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
+
 # الأذونات {#permissions}
 
 تحتاج الحسابات إلى رموز إذن للقيام بإجراءات مختلفة على البلوكشين، مثل إصدار أو حرق الأصول.
@@ -103,6 +104,21 @@ let grant_role_tx = TransactionBuilder::new(
 تتم فرض فحوصات الأذونات بواسطة المنفذ النشط. يوفر المنفذ الافتراضي أدوات التحقق من الأذونات المدمجة وتعريفات الرموز، ويمكن للشبكة تغيير السياسة من خلال ترقية المنفذ الذي تستخدمه.
 
 إما أن يسمح المنفذ بالعملية أو يرفضها مع سبب `ValidationFail`. تؤدي التعليمة المرفوضة إلى رفض معاملتها، ويعيد الاستعلام المرفوض الخطأ إلى المستدعي.
+
+يمكن لمالك تعريف الأصل أن يأذن لقسم الرواتب بسكّ وحدات لمستفيد واحد. اختبر رفض السكّ لمستفيد ثانٍ وتحقّق من عدم وجود صلاحيات أوسع تمنحها الأدوار. وإذا كانت القاعدة تشترط حصول المالك نفسه على موافقة، فيجب أن تشمل سياسة المنفّذ جميع مسارات السكّ.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## الاستفسارات المدعومة {#supported-queries}
 

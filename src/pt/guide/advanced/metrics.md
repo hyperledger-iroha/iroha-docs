@@ -1,10 +1,11 @@
 ---
 translation_locale: pt
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: ad2bc9f8c53169d8161f7a2f23b1e660ebd24cf03cf8e05f4b00bbd27b7b11fe
+translation_source_hash: 9734f6fdf3c9e1925e64f0a77357f9053efadfbce7be4926f258fc417244ff4a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Desempenho e Métricas {#performance-and-metrics}
 
 O desempenho do Iroha depende da carga de trabalho, da topologia do validador, das condições da rede e das configurações de consenso. Um único número TPS é, portanto, útil apenas quando está vinculado a uma execução de benchmark com uma configuração fixa.
@@ -194,6 +195,8 @@ Sinais comuns incluem:
 |Mensagens perdidas| `sumeragi_dropped_total`, `p2p_queue_dropped_total` |Quedas durante a carga geralmente explicam picos de latência|
 |Buscas de carga útil e de recuperação de atraso| `sumeragi_fetch_requests_total{kind="body"}`, `sumeragi_fetch_requests_total{kind="sync"}` |Buscas persistentes de corpo ou de sincronização indicam problemas na aquisição da carga útil ou na recuperação de atraso|
 |Progresso do commit| `sumeragi_committed_height`, `sumeragi_applied_height` |As alturas certificadas e aplicadas devem avançar juntas|
+
+Nos nós compilados a partir de [`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372), a métrica `torii_websocket_connections_active` conta as conexões WebSocket desde a conclusão da troca de protocolo até a desconexão. Selecione `stream="blocks"` para `/v1/blocks/stream` e `stream="events"` para `/v1/events/ws`. A revisão `0010c5a700` usada como base deste guia não expõe essa métrica.
 
 Quando uma métrica existir apenas em `/v1/sumeragi/status`, capture o instantâneo JSON nos mesmos artefatos de execução que a coleta do Prometheus.
 

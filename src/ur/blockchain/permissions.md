@@ -1,10 +1,11 @@
 ---
 translation_locale: ur
 translation_source: /blockchain/permissions.md
-translation_source_hash: 7993d14839218fd3394d52dbcce264bffea32394f54e25dd261cd060c54f1fe1
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
+
 # اجازت نامے {#permissions}
 
 ایک بلاکچین پر مختلف کارروائیوں کے لئے اکاؤنٹس کو اجازت ٹوکن کی ضرورت ہوتی ہے، مثال کے طور پر اثاثہ جات کو پیسنے یا جلانے کے لئے.
@@ -103,6 +104,21 @@ let grant_role_tx = TransactionBuilder::new(
 اجازت کی جانچ پڑتال کو فعال عملدرآمد کے ذریعہ نافذ کیا جاتا ہے۔ ڈیفالٹ عملدرآمد بلٹ میں اجازت کی توثیق کرنے والے اور ٹوکن تعریفیں فراہم کرتا ہے ، اور نیٹ ورک اس عملدرآمد کو اپ گریڈ کرکے پالیسی تبدیل کرسکتا ہے جس کا استعمال کرتا ہے۔
 
 ایگزیکیوٹر یا تو کسی آپریشن کی اجازت دیتا ہے یا اسے `ValidationFail` وجہ کے ساتھ مسترد کر دیتا ہے۔ مسترد شدہ ہدایت اپنے لین دین کو مسترد کر دیتی ہے، اور مسترد شدہ استفسار کال کرنے والے کو غلطی واپس کرتا ہے۔
+
+اثاثے کی تعریف کا مالک تنخواہوں کے شعبے کو صرف ایک وصول کنندہ کے لیے نئے یونٹ بنانے کی اجازت دے سکتا ہے۔ جانچیں کہ دوسرے وصول کنندہ کے لیے ایسی درخواست مسترد ہوتی ہے اور یہ بھی دیکھیں کہ کسی کردار کے ذریعے زیادہ وسیع اختیارات تو نہیں ملے۔ اگر مالک کے لیے بھی منظوری لینا لازم ہو تو ایگزیکیوٹر کی پالیسی کا اطلاق نئے یونٹ بنانے کے ہر طریقے پر ہونا چاہیے۔
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## معاون استفسارات {#supported-queries}
 

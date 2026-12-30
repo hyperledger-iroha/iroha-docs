@@ -1,11 +1,14 @@
 ---
 translation_locale: am
 translation_source: /guide/configure/genesis.md
-translation_source_hash: 2a4a43b6ac873cc0c860631e307e52b047ba6a08691bf3e4c5872cc22c81a0bd
+translation_source_hash: 38857a8b1b1e130f014892d4198546efe95e0f206469927c67bf2efc54b129de
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
 ---
+
 # blockchain ጀነሲስ {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
 
 Blockchain ጀነሲስ የመጀመሪያውን ሰንሰለት ሁኔታ ይገልጻል። ሊስተካከል የሚችል ምንጭ JSON ቴክኒካል ማኒፌስት ነው፣ እና Iroha 3 ኖድ የተፈረመ Norito የግብይት ፋይል ይጠቀማል።
 
@@ -20,7 +23,7 @@ Blockchain ጀነሲስ የመጀመሪያውን ሰንሰለት ሁኔታ ይ�
 ዋናው ማከማቻ በ`defaults/genesis.template.json` መደበኛ የምንጭ አብነት ያቀርባል። አብነት ያልተሟላ ነው፤ `kagami genesis materialize` ወደ ማኒፌስት እስኪቀይረው ድረስ ሊረጋገጥ፣ ሊፈረም ወይም በኖድ ሊጠቀም አይችልም። Kagami የፈጠራቸው አውታረ መረቦች የራሳቸውን ማኒፌስትና የተፈረመ ግብይት በውጤት ማውጫው ይጽፋሉ:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 በዚያ ማውጫ ውስጥ ያለው የመነጨው `README.md` ትክክለኛውን ፋይሎች ይመዘግባል እና ለተመረጠው መገለጫ ትዕዛዞችን ያስጀምራል።
@@ -43,8 +46,8 @@ expected_hash_file = "./genesis.expected_hash"
 የቴክኒክ ማኒፌስት እራስዎ ካስተካከሉ የአውታረ መረብ እኩዮችን ከመጀመርዎ በፊት ያረጋግጡ እና ይፈርሙ -
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt \
   --expected-hash-out ./genesis.expected_hash

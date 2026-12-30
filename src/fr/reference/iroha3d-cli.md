@@ -1,16 +1,19 @@
 ---
 translation_locale: fr
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: 846370e45fe0e0d605016d6722b1d50c39981f954c7d9040b87fc385eb12ac68
+translation_source_hash: 9c4a537c5b81d8ae1056c978bf92e047ce7955b3d977cd479b79299d8c51811f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # `iroha3d` CLI {#iroha3d-cli}
+
+[`iroha` · `iroha3d` · `kagami`](/fr/reference/binaries.md)
 
 `iroha3d` est le daemon pair réseau standard Iroha 3. Le paquet Cargo s'appelle `irohad`, donc invoquez le binaire à partir d'une copie de travail du code source avec :
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 Pour le testnet public Taira, l’image de publication utilise `iroha3d_taira`. Elle accepte la même CLI, mais impose aussi le profil canonique de Taira pour la chaîne, les validateurs, le stockage et le signataire de l’environnement d’exécution. Validez une configuration Taira sans ouvrir les identifiants de cet environnement comme ceci :
@@ -132,5 +135,5 @@ iroha3d --fastpq-execution-mode gpu \
 Le résumé des options ci-dessus suit les définitions des arguments de `iroha3d` au commit Iroha fixé. Pour consulter l'aide exacte de votre copie de travail, exécutez :
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

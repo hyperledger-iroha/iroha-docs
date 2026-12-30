@@ -1,15 +1,24 @@
 ---
 translation_locale: am
 translation_source: /help/configuration-issues.md
-translation_source_hash: cfd86e847651e71d40e8857c0531f9721ef94ea3c65bd80b6f6951081488f39d
+translation_source_hash: 86e8d8786a8bcbbe2031b3366e9d8750da62b4b545ce2bc590a46c28036eae6c
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # የማዋቀር ችግሮችን መላ መፈለግ {#troubleshooting-configuration-issues}
 
 ይህ ክፍል ለ Iroha 3 ውቅር የመላ መፈለጊያ ምክሮችን ይሰጣል። በ Iroha ውስጥ በጣም የተለመደው የጉዳዮች ምንጭ ስለሆነ መጀመሪያ [ቁልፎቹን ፈትሸዋል](./overview.md#check-the-keys)ን ያረጋግጡ።
 
 እያጋጠመዎት ያለው ችግር እዚህ ካልተገለጸ፣ በ[ቴሌግራም](https://t.me/hyperledgeriroha) በኩል ያግኙን።
+
+ሥራ የሌለው ሰንሰለት ባዶ ብሎኮችን አያመነጭም። ሥራ በወረፋ ከጠበቀ የአረጋጋጮቹን የሥራ ጫና፣ ሰዓቶችና የመረብ ግንኙነት ይፈትሹ። ግብይቱ የሚያበቃው በፊርማ ከተረጋገጠው የቆይታ ጊዜና ከወረፋው የጊዜ ገደብ ይበልጥ አጭሩ ሲያልቅ ነው። የደንበኛ ፕሮግራሙ መጠበቂያ ጊዜ ከዚያ በፊት ሊያልቅ ይችላል። እንደገና ከመሞከርዎ በፊት በመጀመሪያው ሃሽ ግብይቱን ይፈትሹ።
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## ጊዜው ያለፈበት blockchain ጀነሲስ በ Docker Compose ማዋቀር ላይ {#outdated-genesis-on-a-docker-compose-setup}
 

@@ -1,10 +1,11 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/permissions.md
-translation_source_hash: 7993d14839218fd3394d52dbcce264bffea32394f54e25dd261cd060c54f1fe1
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
+
 # Permissões {#permissions}
 
 As contas precisam de tokens de permissão para várias ações em uma blockchain, por exemplo, para emitir ou queimar ativos.
@@ -103,6 +104,21 @@ A lista exata de tokens é suportada pela fonte no [Referência de Tokens de Per
 As verificações de permissão são impostas pelo executor ativo. O executor padrão fornece os validadores de permissão integrados e definições de token, e uma rede pode mudar a política atualizando o executor que utiliza.
 
 O executor permite uma operação ou a rejeita com um motivo `ValidationFail`. Uma instrução rejeitada faz com que sua transação seja rejeitada, e uma consulta rejeitada retorna o erro ao chamador.
+
+O proprietário da definição pode autorizar o setor de folha de pagamento a emitir para um único destinatário. Teste a rejeição de um segundo destinatário e confira se há permissões mais amplas concedidas por funções. Se até o proprietário precisar de aprovação, a política do executor deve cobrir todos os caminhos de emissão.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## Consultas Suportadas {#supported-queries}
 

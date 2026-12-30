@@ -1,11 +1,14 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: cd12f15f31a0d0fa7b98d3cc20d5f62f9174b184b6ebf81452a56e7d409e8caa
+translation_source_hash: 4995a45ab8562c7edc4ae28152c5cbc44be30c66cdc7a0c122f0fcd62af80512
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Rust {#rust}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hant/reference/binaries.md)
 
 Rust 的實現存在於主要工作空間中,並且仍然是與 Iroha 3 程式碼庫合作的最直接方式.
 
@@ -26,12 +29,13 @@ git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 執行已注入的預設客戶端配置:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
 ## 試看 Taira 只閱讀 {#try-taira-read-only}
@@ -39,7 +43,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --al
 在同一工作區檢出目錄中，嘗試公用 Taira 診斷助手：
 
 ```bash
-cargo run --bin iroha -- taira doctor \
+iroha taira doctor \
   --public-root https://taira.sora.org \
   --json
 ```
@@ -76,7 +80,7 @@ iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_
 您可以使用以下方式再生本地 CLI 幫助快照:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```
 
 ## 備忘錄 {#notes}

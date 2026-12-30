@@ -1,10 +1,11 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/transactions.md
-translation_source_hash: 4717c935cd7a10e0f7e539b511f24ab04b812f8f3aab25f124609360a4a902bd
+translation_source_hash: 4a8623105d3a3852421bdfeca9a8cdae90aa1b0668afc5601b63eba4dbd8947b
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # 取引 {#transactions}
 
 トランザクションは、ブロックチェーン上で作業を実行するための署名付きリクエストです。実行可能なペイロードは、[指示](./instructions.md) の順序付けられたシーケンス、契約の技術的呼び出し、IVM バイトコード、または証明された IVM 実行である可能性があります。現在の契約実行モデルについては [スマートコントラクト](./smart-contracts.md) を参照してください。
@@ -16,6 +17,21 @@ translation_engine: bing-translator-llm+reviewed-delta
 プライバシー保護された資産移動については、[匿名取引](./anonymous-transactions.md) を参照してください。匿名取引では、公開されるアカウント間の残高変更の代わりに、シールド資産ノート、暗号的コミットメント値、ヌリファイア、およびゼロ知識証明が使用されます。
 
 選択された透明な実行効果に関する証拠については、[FastPQ](./fastpq.md) を参照してください。FastPQ は通常のトランザクション実行後に実行証人を消費し、サポートされる状態遷移のための決定論的な証明バッチを構築します。
+
+葉が3つの場合、最後の葉のハッシュはそのまま上の階層に引き継がれます。検証には兄弟ノードのハッシュが1つ必要です。ルートと葉の数の両方が正しいことも認証済みの情報に基づいて確かめます。中間ハッシュをキャッシュしておくと、以後の証明に必要な計算量を減らせます。実行結果は別途確認してください。
+
+メモリ上では、`MerkleTree` は存在しないノードを `None` で表します。空のスロットもメモリを消費します。存在しないノードの代わりに、すべてのビットがゼロのハッシュを使うことはありません。子ノードが両方とも存在しない場合、親ノードのハッシュ計算を省略します。
+
+```text
+       H(AB, C)
+        /    \
+ AB = H(A, B)  C
+      /  \     |
+     A    B    C
+
+leaf_count = 3
+proof(C) = [None, Left(AB)]
+```
 
 ## Taira でこのワークフローを実行してください {#try-it-on-taira}
 

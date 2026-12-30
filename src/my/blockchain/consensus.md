@@ -1,10 +1,11 @@
 ---
 translation_locale: my
 translation_source: /blockchain/consensus.md
-translation_source_hash: ebdf564d607b96f7f186637044d80b2f1bb7c9fbe6080a061d27d02ec6f8cf62
+translation_source_hash: 7f285ca9cc10af379224b8fd634397a9a22d4d4638dd635cf17e5a8130434066
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # သဘောတူညီချက် {#consensus}
 
 Sumeragi က transaction များကို ဘလော့ခ်တစ်ခုတွင် အဆိုမပြုမီ ၎င်းတို့သည် တန်းစီစာရင်းထဲသို့ ဝင်ရောက်သည်။ Validator များသည် အဆိုပြုချက်ကို သီးခြားစီ စစ်ဆေး၍ လုပ်ဆောင်ပြီး မိမိတို့ ပြန်လည်လုပ်ဆောင်ထုတ်ယူနိုင်သော အခြေအနေပြောင်းလဲမှုကိုသာ လက်မှတ်ထိုးသည်။ လိုအပ်သော validator များ၏ quorum က ထိုရလဒ်ကို သဘောတူပြီး ကိုက်ညီသော payload ကို ရရှိနိုင်သည့်အခါ ဘလော့ခ်ကို commit လုပ်သည်။
@@ -35,6 +36,38 @@ Validator များသည် မိမိတို့ စက်ပေါ်�
 ပထမထုတ်ဝေမှု protocol သည် validator 4 ခုမှ 31 ခုအတွင်း `3f + 1` အတိအကျရှိသော မဲပေးကော်မတီကိုသာ လက်ခံသည်။ ထို့ကြောင့် မှန်ကန်သော အရွယ်အစားများမှာ 4၊ 7၊ 10 စသည်ဖြင့် 31 အထိ ဖြစ်သည်။ `n = 3f + 1` အတွက် Byzantine ချို့ယွင်းမှု ခံနိုင်ရည်မှာ `f` ဖြစ်ပြီး commit မဲပြည့်အရေအတွက်မှာ `2f + 1` ဖြစ်သည်။ Genesis ထုတ်လုပ်ခြင်းနှင့် စတင်ချိန် စစ်ဆေးခြင်းတို့က အခြားကော်မတီအရွယ်အစားများကို ငြင်းပယ်သည်။ PrepareQC၊ CommitQC နှင့် TimeoutCert တစ်ခုစီတွင် တူညီသော အလေးချိန်ရှိသည့် validator မဲ `q = n - f` အတိအကျ ပါရမည်။ ပိုများသော လက်မှတ်ထိုးသူအစုများကို ငြင်းပယ်သည်။
 
 လေ့လာသူ peer များသည် commit လုပ်ပြီးသော ဘလော့ခ်များကို ထပ်တူပြုနိုင်သော်လည်း အဆိုမပြု၊ မဲမပေးဘဲ commit quorum တွင်လည်း မရေတွက်ပါ။ မဲပေး validator အရေအတွက်ကို မတိုးဘဲ ဒေသတွင်း query စွမ်းရည်၊ အညွှန်းပြုလုပ်မှု၊ စောင့်ကြည့်မှု သို့မဟုတ် ဒေသအလိုက် ဘလော့ခ်မိတ္တူပွားမှု လိုအပ်သော deployment တွင် လေ့လာသူများကို သုံးပါ။
+
+စောင့်ကြည့်စက်ကို ၎င်း၏ကိုယ်ပိုင်သော့၊ သိုလှောင်နေရာ၊ မူလလက်မှတ်ထိုးထားသော ကနဦးဘလောက်နှင့် ယုံကြည်ရသော ကွန်ရက်အဖော်စက်များဖြင့် ထည့်ပါ။ စတင်လည်ပတ်နည်း တစ်မျိုးကို ရွေးပါ။ အတည်ပြုစက် လေးလုံးအတွက် မဲသုံးမဲ လိုနေဆဲဖြစ်သည်။ ဖတ်ရှုရန် တောင်းဆိုမှုများကို မဆောင်ရွက်မီ နောက်ဆုံးအသုံးချထားသော ဘလောက်အမြင့်နှင့် ဟက်ရှ်တန်ဖိုးကို အတည်ပြုစက်တစ်လုံး၏ တန်ဖိုးများနှင့် တိုက်ဆိုင်စစ်ဆေးပါ။
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+မှတ်ပုံတင်ရန် ခွင့်ပြုချက်လိုပြီး မှတ်ပုံတင်ရုံဖြင့် မဲပေးခွင့် မရပါ။ စောင့်ကြည့်စက်ကို မဖယ်ရှားမီ ဖတ်ရှုရန် တောင်းဆိုမှုအသစ်များ လက်ခံခြင်းကို ရပ်ပြီး လက်ရှိတောင်းဆိုမှုများ ပြီးဆုံးသည်အထိ စောင့်ပါ။ လက်ရှိကော်မတီနှင့် အတည်ပြုရန် စောင့်ဆိုင်းနေသော ကော်မတီ နှစ်ခုလုံးကို စစ်ဆေးပြီးမှ စောင့်ကြည့်စက်ကို ရပ်ပါ။ ပြန်လည်ရယူနိုင်ရန် သိုလှောင်ထားသော ဒေတာကို ထိန်းသိမ်းပါ။ လည်ပတ်နေသော အတည်ပြုစက်ကို ဖယ်ရှားရန် ခွင့်ပြုထားသည့် ကော်မတီအပြောင်းအလဲကို ဦးစွာ ဆောင်ရွက်ရမည်။
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### အပြောင်းအလဲများနှင့် ပြန်လည်ထူထောင်ခြင်းများကို ကြည့်ရှုရန် {#view-changes-and-recovery}
 

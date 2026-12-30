@@ -229,6 +229,12 @@ Common signals include:
 | Payload and catch-up fetches | `sumeragi_fetch_requests_total{kind="body"}`, `sumeragi_fetch_requests_total{kind="sync"}` | Persistent body or sync fetches indicate payload acquisition or catch-up trouble |
 | Commit progress | `sumeragi_committed_height`, `sumeragi_applied_height` | Certified and applied heights should advance together |
 
+On nodes built from [`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372), the `torii_websocket_connections_active`
+gauge counts WebSocket connections from successful upgrade to disconnect.
+Select `stream="blocks"` for `/v1/blocks/stream` and `stream="events"` for
+`/v1/events/ws`. The revision pinned for this guide, `0010c5a700`, does
+not expose this gauge.
+
 When a metric exists only in `/v1/sumeragi/status`, capture the JSON snapshot in
 the same run artefacts as the Prometheus scrape.
 

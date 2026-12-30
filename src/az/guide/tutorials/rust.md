@@ -1,11 +1,14 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: cd12f15f31a0d0fa7b98d3cc20d5f62f9174b184b6ebf81452a56e7d409e8caa
+translation_source_hash: 4995a45ab8562c7edc4ae28152c5cbc44be30c66cdc7a0c122f0fcd62af80512
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Rust {#rust}
+
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
 Rust tətbiqi əsas iş sahəsində yerləşir və Iroha 3 kod bazası ilə işləməyin ən birbaşa yolu olaraq qalır.
 
@@ -26,12 +29,13 @@ git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 Yoxlanılmış standart müştəri konfiqurasiyası ilə referans müştərini işə salın:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
 ## Sına Taira Yalnız Oxuma {#try-taira-read-only}
@@ -39,7 +43,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --al
 Eyni iş sahəsindən çıxış edib, ictimai Taira diaqnostika köməkçisini sınayın:
 
 ```bash
-cargo run --bin iroha -- taira doctor \
+iroha taira doctor \
   --public-root https://taira.sora.org \
   --json
 ```
@@ -76,7 +80,7 @@ Reyestr tərəfindən idarə olunan eskrou iş axınları üçün [Yerli Aktiv D
 Siz lokal CLI kömək nöqtəsi-vaxt məlumat baxışını aşağıdakıla yenidən yarada bilərsiniz:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```
 
 ## Qeydlər {#notes}

@@ -1,10 +1,11 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/permissions.md
-translation_source_hash: 7993d14839218fd3394d52dbcce264bffea32394f54e25dd261cd060c54f1fe1
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
+
 # 許可證 {#permissions}
 
 對於區塊鏈上的各種操作,例如錢或燒燬資產,帳戶需要許可令牌.
@@ -103,6 +104,21 @@ let grant_role_tx = TransactionBuilder::new(
 允許檢查由主動執行器執行.預設執行器提供內建的許可權驗證器和代幣定義,網路可以透過升級使用的執行器來改變政策.
 
 執行器要麼允許某項操作，要麼以 `ValidationFail` 原因拒絕它。遭拒絕的指令會使其所屬交易遭到拒絕，遭拒絕的查詢則會將錯誤傳回給呼叫方。
+
+資產定義的擁有者可以授權薪資帳戶僅向一位收款人發行資產。請測試向另一位收款人發行時是否會遭拒，並檢查角色是否授予更廣泛的權限。若連擁有者也必須取得核准，執行器的政策就必須涵蓋所有發行途徑。
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## 支援的查詢 {#supported-queries}
 

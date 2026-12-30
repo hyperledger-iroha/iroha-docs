@@ -1,11 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /help/integration-issues.md
-translation_source_hash: 2146a236adb3a3b3b896a1992daeecf6713988183ca53e4412f9b616ed2e9085
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Ինտեգրացիայի խնդիրների լուծումը {#troubleshooting-integration-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
 Այս բաժինը առաջարկում է խնդիրների լուծման խորհուրդներ Iroha 3 ինտեգրման համար: Եթե խնդիրը, որը դուք ունեք, չի նկարագրված այստեղ, կապվեք մեզ հետ [Telegram](https://t.me/hyperledgeriroha).
 
@@ -20,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 CLI ստուգումների համար նույն ֆայլը բացարձակ փոխանցեք.
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 Եթե հանգույցն անցնի Docker կամ Kubernetes, օգտագործեք հյուրընկալող կամ ծառայության հասցեն, որը հասանելի է հաճախորդի գործընթացի. `127.0.0.1` բեռի ներսում գտնվող սարքը հյուրընկալող չէ:
@@ -49,7 +52,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 Օգտագործեք `--output-format text` ՝ շտկելով CLI հրամանները, որպեսզի սխալներն ավելի հեշտ ընթերցվեն.
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## Հարցումները վերադարձնում են դատարկ արդյունքներ {#queries-return-empty-results}
@@ -64,7 +67,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority -
 Դոմեյնների ստուգման համար սկսեք ամենամեծ հարցումից.
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## Հանդիպման կամ բլոկի հոսքերը վաղ դադարեցնում են {#event-or-block-streams-stop-early}
@@ -72,8 +75,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --al
 Բլոկի եւ իրադարձությունների հոսքի օրինակները կախված են Torii հոսող վերջային կետերից: Ստուգեք, որ հանգույցն դեռեւս վազում է, ապա փորձարկեք ժամանակով:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 HTTP ինտեգրումների համար համեմատեք ձեր վերջնական կետի ուղիները ընթացիկ [Torii վերջային կետի հղման հետ](/hy/reference/torii-endpoints.md):

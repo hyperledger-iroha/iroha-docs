@@ -1,10 +1,11 @@
 ---
 translation_locale: ja
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: b7398892f6e6bd50c1d961c31110bb41d652bb0e4c72fa4d91e47a4847485d41
+translation_source_hash: c5cf4a7e6b3300777e293d16ed765ec54876b27bbf8b03d7ba05e55cff186d33
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # CLI を介して Iroha 3 を操作する {#operate-iroha-3-via-cli}
 
 `iroha` バイナリは Iroha 3 のコマンドラインクライアントです。これを使用してブロックチェーンの台帳状態を照会し、トランザクションを送信し、オペレーターの エンドポイントを検査します。
@@ -15,6 +16,7 @@ translation_engine: bing-translator-llm+reviewed-delta
 
 ```bash
 cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+export PATH="$PWD/target/debug:$PATH"
 cargo run --locked --bin kagami -- localnet generate --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
 bash ./localnet/start.sh
 ```
@@ -26,7 +28,7 @@ bash ./localnet/start.sh
 最上位のヘルプを表示する:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --config ./localnet/client.toml --help
 ```
 
 CLI は、これらの最上位の指揮グループに編成されています:
@@ -112,18 +114,18 @@ iroha --config ./taira.client.toml \
 すべてのドメインをリストする:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 通常のドメイン作成は宣言的エイリアスプランナーを使用します。`ledger domain` コマンドには `register` サブコマンドはありません。`AliasSetupPlanRequestV1` を `docs.universal` 用に、SDK またはオンボーディングサービスでシークレットなしのインテントを準備し、それから計画して適用してください。
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
@@ -132,14 +134,14 @@ cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority \
 シンプルなピングトランザクションを送信します:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority tx ping --msg "hello from iroha"
+iroha --config ./localnet/client.toml --fee-payer authority tx ping --msg "hello from iroha"
 ```
 
 最近のブロックを読み取るか、ブロックイベントを購読してください:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 ## 5. オペレーターコマンド {#_5-operator-commands}
@@ -150,7 +152,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
 # The generated localnet writes its allow-listed operator key here.
 : "${OPERATOR_KEY_FILE:=$PWD/localnet/runtime/operator-signer.key}"
 
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
@@ -159,7 +161,7 @@ cargo run --bin iroha -- \
 非権威的なキュー、ソフトウェア処理のワークフロー、選挙、および実行レーンの診断：
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
@@ -168,7 +170,7 @@ cargo run --bin iroha -- \
 コミット済みの合意形成レーンと、このノードのインスタンスの状態を確認します。
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi lanes
@@ -177,7 +179,7 @@ cargo run --bin iroha -- \
 オンチェーンのコンセンサスパラメータ：
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi params
@@ -193,5 +195,5 @@ cargo run --bin iroha -- \
 チェックアウトしたソースから、Markdown 形式のヘルプ全体のスナップショットを出力するには、次を実行します。
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > iroha-cli-help.md
+iroha tools markdown-help > iroha-cli-help.md
 ```

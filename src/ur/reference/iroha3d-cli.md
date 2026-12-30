@@ -1,16 +1,19 @@
 ---
 translation_locale: ur
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: 846370e45fe0e0d605016d6722b1d50c39981f954c7d9040b87fc385eb12ac68
+translation_source_hash: 9c4a537c5b81d8ae1056c978bf92e047ce7955b3d977cd479b79299d8c51811f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # `iroha3d` CLI {#iroha3d-cli}
+
+[`iroha` · `iroha3d` · `kagami`](/ur/reference/binaries.md)
 
 `iroha3d` معیاری Iroha 3 پیئر ڈییمون ہے۔ کارگو پیکج کا نام ہے `irohad`، لہذا بائنری کو ماخذ چیک آؤٹ سے کال کریں جس میں:
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 عوامی Taira ٹیسٹ نیٹ کے لیے ریلیز امیج میں `iroha3d_taira` استعمال ہوتا ہے۔ یہ وہی CLI قبول کرتا ہے اور کینونیکل Taira چین، توثیق کنندہ سیٹ، اسٹوریج ترتیبات اور رن ٹائم دستخطی کلیدیں بھی نافذ کرتا ہے۔ رن ٹائم اسناد کھولے بغیر Taira ترتیب کی توثیق کریں:
@@ -132,5 +135,5 @@ iroha3d --fastpq-execution-mode gpu \
 اوپر اختیارات کا خلاصہ مقررہ Iroha کمیٹ میں `iroha3d` کے آرگومنٹ تعاریف کے مطابق ہے۔ اپنی ورکنگ کاپی کی درست مدد دیکھنے کے لیے چلائیں:
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

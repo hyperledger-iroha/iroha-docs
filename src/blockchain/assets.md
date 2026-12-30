@@ -42,6 +42,15 @@ The holder account is canonical and domainless. The asset definition may be
 projected under a data space-qualified domain, for example
 `payments.universal`.
 
+The registering account initially owns the asset definition. In genesis, assign that definition to the treasury and the domain to a custodian. After genesis the treasury retains issuance authority. Transferring the domain neither grants minting rights nor moves customer balances.
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
+
 ## Mintability
 
 Asset definitions support these mintability modes:

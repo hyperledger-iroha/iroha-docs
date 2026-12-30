@@ -1,11 +1,14 @@
 ---
 translation_locale: az
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
+translation_source_hash: 2b95dab852401e7e466fe3e0a9785b035a42d35a3f61ccb937a61b4a47db1e39
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Müştəri Konfiqurasiyası {#client-configuration}
+
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
 Iroha CLI və SDK müştəriləri TOML konfiqurasiyasından istifadə edirlər. Anbar hazırkı standartı `defaults/client.toml` ünvanında təqdim edir; yaradılmış yerli şəbəkələr də çıxış qovluqlarına uyğun `client.toml` yazırlar.
 
@@ -85,11 +88,11 @@ queue_root = "./queue"
 Bir dəfəlik yerli şəbəkələr üçün Kagami-u seçin, çünki o, uyğun gələn Iroha 3 konfiqurasiyaları, blokçeyn ilkin konfiqurasiyasını, skriptləri və bir README yazır:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Yaradılmış `./localnet/client.toml`-dən CLI ilə istifadə edin:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```

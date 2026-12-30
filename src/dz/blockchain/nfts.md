@@ -1,11 +1,13 @@
 ---
 translation_locale: dz
 translation_source: /blockchain/nfts.md
-translation_source_hash: 76608347790f14eb5a2d58ac26f0e194ccc34b1cb5e8983e2d6ac390fcb60ec6
+translation_source_hash: 7b0977124f04d8fa594cf3359506c8fd87afa0ac3d91a0839ef62b151632e85b
 translation_status: machine-validated
 translation_engine: human-reviewed+reviewed-delta
 ---
 # NFTs {#nfts}
+
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
 
 Iroha NFT འདི་ བདག་འཛིན་པ་གཅིག་ཡོད་མི་ ཁྱད་དུ་འཕགས་པའི་རྩིས་དེབ་ཀྱི་དངོས་པོ་ཨིན། ཡིག་ཆ་ཅིག་གིས་ རང་སོའི་ངོ་རྟགས་, ཟུར་གནས་གནད་སྡུད, ཚེ་འཁོར་གྱི་བྱུང་རྐྱེན་ཚུ་དང་བདག་དབང་སྤེལ་བའི་བརྡ་དོན་ཚུ་ དགོས་མཁོ་ཡོད་རུང་ གྱངས་ཁ་མཐུན་མེད་པ་ཅིན་ NFTs ལག་ལེན་འཐབ་ཨིན།
 
@@ -77,17 +79,17 @@ export NFT_ID="badge_intro\$$NFT_DOMAIN"
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
 ཁྱོད་ཀྱིས་ NFT འདི་ཐད་ཀར་དུ་བརྟག་ཞིབ་འབད་ཞིནམ་ལས་ NFTs ཚུ་ཆ་མཉམ་ནང་བཀོད་ཡོད་པའི་ཐོ་ཡིག་ཅིག་བཟོ་དགོ།
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft list --all
 ```
 
@@ -95,37 +97,37 @@ NFT ལུ་ ཟུར་གནས་གནད་སྡུད ལྡེ་མ�
 
 ```bash
 printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
 མེ་ཊ་ཌེ་ཊ་ལྡེ་མིག་འདི་བཏོན་གཏང་།
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
 དགོ་ན་ NFT སྤོ་བཤུད་འབད། ད་ལྟོའི་ཇོ་བདག་ `owned_by` ལས་ལྷག་ནི་ལུ་ `ledger nft get` དང་ དམིགས་གཏད་རྩིས་ཐོའི་ངོ་རྟགས་འཚོལ་ནི་ལུ་ `account list --all` ལག་ལེན་འཐབ།
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   account list --all
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
 དཔེ་འདི་ NFT བཏུབ་ཚར་བའི་ཤུལ་ལས་བཏོན་གཏང་། ཁྱོད་ཀྱིས་དེ་བསྐྱར་སྦེ་སྤོ་བཤུད་འབད་བ་ཅིན་ ཡང་ན་ ད་ལྟོའི་ཇོ་བདག་གི་རྩིས་ཐོ་བཟོ་ཐངས་དང་གཅིག་ཁར་ ཐོ་བཀོད་མ་རྐྱབས་པའི་བཀའ་ཡིག་འདི་བཙུགས་དགོ།
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 

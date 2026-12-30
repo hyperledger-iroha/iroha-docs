@@ -1,11 +1,14 @@
 ---
 translation_locale: kk
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: a95fe07f62d51a813a2f9fb02d67521ae421faf8467648e5f215e069c5d68572
+translation_source_hash: e750e7ec2bd7837564280e667c738e07ee71efcb968e12c23fb373fefb0b0695
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Криптографиялық кілттерді сақтау {#storing-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
 
 Жеке кілт оның өкілеттік иесіне рұқсат етілген әрбір әрекеттіauthorized ете алады. Жеке кілтті ешқашан бөліспеңіз. Тұқымдық материалды, қалпына келтіру құпияларын, тасушы токендерді және экспортталған кілт файлдарын сол деңгейде қорғаңыз.
 
@@ -24,7 +27,7 @@ translation_engine: bing-translator-llm+reviewed-delta
 Жергілікті даму, бақылаулы тесттер немесе қауіпсіз сақтау тапсыру үшін кілт рұқсаттар шектелген файлға экспортталуы мүмкін. Қолдау көрсетілген Unix платформасында жаңа кілт каталогын `kagami` көмегімен жасау:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 Ата-аналық каталог бар болуы тиіс. Нысаналы каталог тіпті бос күйінде де болмауы тиіс. Kagami оны `0700` режимімен жасайды, тек иесіне қолжетімді файлдық жүйе шарттарын міндеттейді, символдық сілтемелерді қабылдамайды және `public.key` пен `private.key` файлдарын `0600` режимімен жазады; `--pop` сонымен бірге `pop.hex` жазады. Kagami тек иесіне қолжетімділік ережелерін қамтамасыз ете алмайтын платформаларда пәрмен сәтсіз аяқталады.

@@ -1,5 +1,7 @@
 # NFTs
 
+[`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
+
 An Iroha NFT is a unique ledger object with one owner. Use NFTs when a
 record needs its own identity, metadata, lifecycle events, and ownership
 transfer semantics, but does not need a numeric balance.
@@ -92,17 +94,17 @@ input:
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
 Inspect the NFT directly and then list all NFTs with full entries:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft list --all
 ```
 
@@ -110,17 +112,17 @@ Add a metadata key and read the NFT again:
 
 ```bash
 printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
 Remove the metadata key:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
@@ -129,13 +131,13 @@ from `owned_by`, and use `account list --all` to find a destination
 account ID.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   account list --all
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
@@ -144,7 +146,7 @@ transfer it back or submit the unregister command with the current owner's
 account configuration.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: ad2bc9f8c53169d8161f7a2f23b1e660ebd24cf03cf8e05f4b00bbd27b7b11fe
+translation_source_hash: 9734f6fdf3c9e1925e64f0a77357f9053efadfbce7be4926f258fc417244ff4a
 translation_status: machine-validated
 translation_engine: human-reviewed+reviewed-delta
 ---
@@ -194,6 +194,8 @@ iroha --config ./localnet/client.toml \
 | བཀོག་བཞག་ཡོད་པའི་འཕྲིན་དོན། | `sumeragi_dropped_total`, `p2p_queue_dropped_total` | མངོན་གསལ་གྱི་སྐབས་ལུ་ བརྡབ་འགྱོ་མི་འདི་གིས་ སྤྱིར་བཏང་ལུ་ འཕྲོ་མཐུད་ཀྱི་ མཐོ་ཚད་ཚུ་ འགྲེལ་བཤད་རྐྱབ་ཨིན། |
 | ནང་དོན་གནད་སྡུད་དང་ རྗེས་འདེད་ལེན་ནི། | `sumeragi_fetch_requests_total{kind="body"}`, `sumeragi_fetch_requests_total{kind="sync"}` | རྟག་བརྟན་གྱི་ ནང་དོན་ ཡང་ན་ མཉམ་འབྱུང་ལེན་ནི་ཚུ་གིས་ ནང་དོན་གནད་སྡུད་ཐོབ་ནི་ ཡང་ན་ རྗེས་འདེད་ཀྱི་དཀའ་ངལ་སྟོནམ་ཨིན། |
 | ཁས་ལེན་གྱི་ཡར་འཕེལ་ | `sumeragi_committed_height`, `sumeragi_applied_height` | བདེན་དཔང་འབད་ཡོད་པའི་མཐོ་ཚད་དང་ འཇུག་སྤྱོད་འབད་ཡོད་པའི་མཐོ་ཚད་ཚུ་ མཉམ་སྦེ་ ཡར་འཕེལ་འགྱོ་དགོ། |
+
+[`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372) ལས་བཟོ་ཡོད་པའི་མཐུད་མཚམས་ཚུ་ནང་ `torii_websocket_connections_active` གིས་ གནས་སྤོ་ལམ་ལུགས་མཐར་འཁྱོལ་སྦེ་སོར་ཚར་བའི་སྐབས་ལས་ མཐུད་ལམ་ཆད་མ་ཚུན་ WebSocket མཐུད་ལམ་ཚུ་གྱངས་ཁ་རྐྱབ་ཨིན། `/v1/blocks/stream` གི་དོན་ལུ་ `stream="blocks"` དང་ `/v1/events/ws` གི་དོན་ལུ་ `stream="events"` གདམ་ཁ་རྐྱབ། ལམ་སྟོན་འདི་གི་གཞི་རྟེན་ཐོན་རིམ་ `0010c5a700` ནང་ འཇལ་ཆས་འདི་མེད།
 
 མེ་ཊིག་འདི་ `/v1/sumeragi/status`ནང་ལུ་རྐྱངམ་ཅིག་མཐོང་པ་ཅིན་ Prometheus བསྡུ་ལེན འདི་བཟུམ་སྦེ་ལག་ཆས་ཚུ་ནང་ JSON གི་གནས་སྟངས་འདྲ་བཤུས་དེ་བཟུང་དགོ།
 

@@ -1,11 +1,14 @@
 ---
 translation_locale: ar
 translation_source: /help/integration-issues.md
-translation_source_hash: 2146a236adb3a3b3b896a1992daeecf6713988183ca53e4412f9b616ed2e9085
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # استكشاف مشكلات التكامل {#troubleshooting-integration-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
 
 يقدم هذا القسم نصائح لحل المشكلات المتعلقة بتكامل Iroha 3. إذا كانت المشكلة التي تواجهها غير مذكورة هنا، فاتصل بنا عبر [تليغرام](https://t.me/hyperledgeriroha).
 
@@ -20,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 بالنسبة لشيكات CLI، مرر نفس الملف بشكل صريح:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 إذا كان نظير الشبكة يعمل في Docker أو Kubernetes، استخدم عنوان المضيف أو الخدمة الذي يمكن الوصول إليه من عملية العميل. `127.0.0.1` داخل الحاوية ليس جهاز المضيف.
@@ -49,7 +52,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 استخدم `--output-format text` أثناء تصحيح أوامر CLI حتى تكون الأخطاء أسهل في القراءة:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## الاستعلامات تُعيد نتائج فارغة {#queries-return-empty-results}
@@ -64,7 +67,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority -
 لتحقق من النطاقات، ابدأ بأوسع استعلام:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## تتوقف تدفقات الأحداث أو الكتل مبكرًا {#event-or-block-streams-stop-early}
@@ -72,8 +75,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --al
 تعتمد أمثلة تدفق الكتل والأحداث على نقاط نهاية البث Torii API. تحقق من أن النظير الشبكي لا يزال يعمل، ثم اختبر مع مهلة:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 بالنسبة لتكاملات HTTP، قارن مسارات نقاط النهاية الخاصة بـ API مع [Torii API مرجع نقطة النهاية](/ar/reference/torii-endpoints.md) الحالي.

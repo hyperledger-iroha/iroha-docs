@@ -1,11 +1,14 @@
 ---
 translation_locale: mn
 translation_source: /blockchain/nfts.md
-translation_source_hash: 76608347790f14eb5a2d58ac26f0e194ccc34b1cb5e8983e2d6ac390fcb60ec6
+translation_source_hash: 7b0977124f04d8fa594cf3359506c8fd87afa0ac3d91a0839ef62b151632e85b
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
+
 # NFTs {#nfts}
+
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
 
 Iroha NFT нь нэг эзэмшигчтэй, давтагдашгүй бүртгэлийн объект юм. Бичлэгт өөрийн ID, metadata, амьдралын мөчлөгийн үйл явдал болон өмчлөл шилжүүлэх семантик хэрэгтэй боловч тоон үлдэгдэл хэрэггүй үед NFTs ашиглана.
 
@@ -77,17 +80,17 @@ NFT нэвтрүүлэгт бүртгүүлэхэд стандарт өгөгд�
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft register --id "$NFT_ID"
 ```
 
 NFT -ийг шууд шалгаж, дараа нь бүх NFTs-г бүрэн бүртгэлтэй жагсаалж үзээрэй:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft list --all
 ```
 
@@ -95,37 +98,37 @@ Metadata товчийг нэмж, NFT дугаарыг дахин уншина �
 
 ```bash
 printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
 Мета өгөгдөлний түлхэгийг зайлуул:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
 Хүсвэл NFT-г шилжүүлнэ. Одоогийн эзэмшигчийг `owned_by`-оос уншихдаа `ledger nft get`, хүлээн авах дансны ID-г олохдоо `account list --all` ашиглана.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   account list --all
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
 Зааврыг туршиж дууссаны дараа жишээ NFT-г устгана уу. Хэрэв та үүнийг шилжүүлсэн бол буцааж шилжүүлэх эсвэл одоогийн эзэмшигчийн дансны тохиргоог ашиглан бүртгэлээс хасах командыг илгээнэ үү.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" --fee-payer authority \
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft unregister --id "$NFT_ID"
 ```
 

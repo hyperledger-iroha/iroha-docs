@@ -1,16 +1,19 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: 846370e45fe0e0d605016d6722b1d50c39981f954c7d9040b87fc385eb12ac68
+translation_source_hash: 9c4a537c5b81d8ae1056c978bf92e047ce7955b3d977cd479b79299d8c51811f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # `iroha3d` CLI {#iroha3d-cli}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hant/reference/binaries.md)
 
 `iroha3d`是標準的 Iroha 3 對等節點守護程式.Cargo 軟體套件名稱為 `irohad`,所以從源支付中呼叫二進位制:
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 對於公眾 Taira 測試網,釋放圖片使用`iroha3d_taira`. 它接受相同的 CLI. 此外,它還執行了規範的 Taira 鏈,驗證器組,儲存設定和執行時簽名金鑰. 驗證一個 Taira 配置,不開啟執行階段憑證如下:
@@ -132,5 +135,5 @@ iroha3d --fastpq-execution-mode gpu \
 上述選項摘要依據固定 Iroha 提交版本中的 `iroha3d` 引數定義。若要檢視您目前原始碼工作副本的確切說明，請執行：
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

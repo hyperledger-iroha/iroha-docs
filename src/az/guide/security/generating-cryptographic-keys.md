@@ -1,11 +1,14 @@
 ---
 translation_locale: az
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: bb1044edb9d34264e36848ee773d4d313bfbfd91b45da2eeb831f7ef8920e9b4
+translation_source_hash: 8bc330c5893aafe96fb6196792ebc1b1a9e79ae77e5b7090f8148a158fcb2a5a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Kriptoqrafik Açarların Yaradılması {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
 `kagami keys` istifadə edərək Iroha 3 üçün müştəri, şəbəkə həmkarı və doğrulayıcı açar materialını yaradın.
 
@@ -14,7 +17,7 @@ translation_engine: bing-translator-llm+reviewed-delta
 İş nüsxəsi Iroha mənbə kodundan:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 Üst qovluq əvvəlcədən mövcud olmalıdır. Hədəf mövcud olmamalıdır: Kagami hətta mövcud boş qovluğu da rədd edir. O, yalnız sahibin girişini təmin edən fayl sistemi yoxlamaları ilə hədəfi `0700` rejimində yaradır və simvolik keçidləri rədd edir. `kagami` `public.key` və `private.key` fayllarını `0600` rejimində yazır və açar materialını ekrana çıxarmır. `--pop` ilə əlavə olaraq `pop.hex` yazır.
@@ -32,7 +35,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
 Dəstək olunan dəqiq alqoritmləri yoxlamaq üçün bu əmrdən istifadə edin:
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## Deterministik İnkişaf Açarları {#deterministic-development-keys}
@@ -40,7 +43,7 @@ cargo run --bin kagami -- keys --help
 Təkrar istehsal edilə bilən test artefaktları üçün, 64 onaltılı simvol kimi kodlanmış 32 baytlıq toxum verin. İstəyə bağlı olaraq `0x` prefiksi qəbul edilir:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -52,7 +55,7 @@ Toxum şəxsi açar materialıdır. Yalnız yerli inkişaf və testlər üçün 
 Iroha 3 düyün və şəbəkə tərəfdaşının konsensus şəxsiyyətləri BLS-normal açarlardan istifadə edir. BLS-normal açar və mülkiyyətin təsdiqi (PoP) yaradın:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -69,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 Tam yaradılmış Kagami üçün kömək:
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

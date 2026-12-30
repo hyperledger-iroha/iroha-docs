@@ -1,11 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /blockchain/domains.md
-translation_source_hash: 26e8efe6c728d0f819b12e7d8257777d3d4ea272f42fabf8aec727467146500f
+translation_source_hash: 1ede52109fce7c1ad94cd0a17e37a42e6cc75b139173c30626c7039563380aed
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # დომენები {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/ka/reference/binaries.md)
 
 დომენები `World`-ში რეგისტრირებული სახელდებული სივრცეებია. Iroha 3-ის მიმდინარე მონაცემთა მოდელში დომენი მშობელი მონაცემთა სივრცით ზუსტდება, ამიტომ კანონიკური იდენტიფიკატორია:
 
@@ -14,6 +17,19 @@ domain.dataspace
 ```
 
 მაგალითად, `payments.universal` აღნიშნავს `payments` დომენს `universal` მონაცემთა სივრცეში.
+
+მონაცემთა ერთ სივრცეში ორ ბანკს შეუძლია ცალ-ცალკე დომენების ფლობა. ასევე შეუძლიათ ფილიალებსაც. ერთობლივი წახალისების პროგრამის დომენის მართვა შეიძლება ერთ ანგარიშს დაევალოს. თითოეული ფსევდონიმისთვის ცალ-ცალკე დაადგინეთ შესაბამისი ანგარიში. მხოლოდ ადგილობრივი სახელების დამთხვევა არ ადასტურებს, რომ ანგარიშები იდენტურია.
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## სტრუქტურა {#structure}
 
@@ -33,15 +49,15 @@ domain.dataspace
 შეიქმნას საიდუმლო თავისუფალი `AliasSetupPlanRequestV1` განზრახვა SDK ან ჩართვის სერვისით, შემდეგ ჰქონდეს CLI გეგმა იგი ცოცხალი მდგომარეობის წინააღმდეგ და წარუდგინოს ზუსტი გეგმის:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
 განზრახვა განსაზღვრავს `payments.universal`-ს, მის რიცხვით მონაცემთა სივრცეს, კანონიკურ I105 მფლობელს, იჯარის შეძენის ვადას და მიმდინარე პოლიტიკის/გადახდის ფასის შემოწმების პირობას. დამგეგმავის ბოლო წერტილია `POST /v1/aliases/setup/plan`; დაბრუნებული გეგმა მიბმულია ჯაჭვზე, უფლებამოსილ სუბიექტზე, მდგომარეობასა და ბოლო ვადაზე. დომენის წასაშლელად კვლავ გამოიყენება [`Unregister`](/ka/blockchain/instructions.md#un-register).

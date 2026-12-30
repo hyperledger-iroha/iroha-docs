@@ -1,11 +1,14 @@
 ---
 translation_locale: ba
 translation_source: /blockchain/domains.md
-translation_source_hash: 26e8efe6c728d0f819b12e7d8257777d3d4ea272f42fabf8aec727467146500f
+translation_source_hash: 1ede52109fce7c1ad94cd0a17e37a42e6cc75b139173c30626c7039563380aed
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Домендар {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
 Домендар — `World` эсендә теркәлгән исемле исемдәр киңлектәре. Хәҙерге Iroha 3 мәғлүмәт моделендә домен уны үҙ эсенә алған мәғлүмәт киңлеге менән аныҡлана, шуға күрә каноник идентификатор түбәндәгесә:
 
@@ -14,6 +17,19 @@ domain.dataspace
 ```
 
 Мәҫәлән, `payments.universal` — `universal` мәғлүмәт киңлегендәге `payments` доменының исеме.
+
+Бер мәғлүмәт киңлегендә ике банк айырым домендарға эйә була ала. Филиалдар ҙа үҙ домендарына эйә була ала. Уртаҡ бүләкләү программаһының доменын идара итеүҙе бер иҫәп яҙмаһына тапшырырға мөмкин. Һәр ҡушаматтың ҡайһы иҫәп яҙмаһына ҡарағанын айырым асыҡлағыҙ. Урындағы исемдәрҙең тап килеүе генә иҫәп яҙмаларының бер үк булыуын иҫбатламай.
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## Структураһы {#structure}
 
@@ -33,15 +49,15 @@ domain.dataspace
 SDK йәки инеү сервисы менән йәшерен булмаған `AliasSetupPlanRequestV1` ниәтен булдырығыҙ, һуңынан CLI уны тере торошҡа ҡаршы планлаштырығыҙ һәм шул уҡ планын тапшырығыҙ:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
 Ниәт `payments.universal` доменын, уның мәғлүмәт киңлегенең һанлы идентификаторын, каноник I105 хужаһын, ҡуртымға алыу ваҡытын һәм ағымдағы сәйәсәт менән түләү тәҡдимен тикшереү шартын билдәләй. Планлаштырыу нөктәһе — `POST /v1/aliases/setup/plan`; ул ҡайтарған план сылбырға, вәкәләтле иҫәпкә, торошҡа һәм һуңғы ваҡытҡа бәйләнгән. Доменды юйыу өсөн әле лә [`Unregister`](/ba/blockchain/instructions.md#un-register) ҡулланыла.

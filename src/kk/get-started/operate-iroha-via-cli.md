@@ -1,10 +1,11 @@
 ---
 translation_locale: kk
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: b7398892f6e6bd50c1d961c31110bb41d652bb0e4c72fa4d91e47a4847485d41
+translation_source_hash: c5cf4a7e6b3300777e293d16ed765ec54876b27bbf8b03d7ba05e55cff186d33
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Iroha 3 бағдарламасын CLI арқылы іске қосыңыз {#operate-iroha-3-via-cli}
 
 `iroha` бинарлық файлы — Iroha 3 пәрмен жолы клиенті. Оны тізілім күйін сұрау, транзакция жіберу және оператор соңғы нүктелерін тексеру үшін пайдаланыңыз.
@@ -15,6 +16,7 @@ translation_engine: bing-translator-llm+reviewed-delta
 
 ```bash
 cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+export PATH="$PWD/target/debug:$PATH"
 cargo run --locked --bin kagami -- localnet generate --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
 bash ./localnet/start.sh
 ```
@@ -26,7 +28,7 @@ bash ./localnet/start.sh
 Жоғарғы деңгейдегі көмек көрсетіңіз:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --config ./localnet/client.toml --help
 ```
 
 CLI келесі жоғарғы деңгейдегі командалық топтарға ұйымдастырылған:
@@ -112,18 +114,18 @@ iroha --config ./taira.client.toml \
 Барлық домендерді тізімде:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 Қарапайым доменді жасау декларативті алиас жоспарлаушысын қолданады; `ledger domain` командасының `register` ішкі командасы жоқ. SDK немесе қосылу қызметіңізбен `docs.universal` үшін құпиясыз `AliasSetupPlanRequestV1` ниетті дайындап, содан кейін оны жоспарлап қолданыңыз:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
@@ -132,14 +134,14 @@ cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority \
 Қарапайым пинг транзакциясын жіберіңіз:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority tx ping --msg "hello from iroha"
+iroha --config ./localnet/client.toml --fee-payer authority tx ping --msg "hello from iroha"
 ```
 
 Жақындағы блокты оқыңыз немесе блок оқиғаларына жазылыңыз:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 ## 5. Оператор командалары {#_5-operator-commands}
@@ -150,7 +152,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
 # The generated localnet writes its allow-listed operator key here.
 : "${OPERATOR_KEY_FILE:=$PWD/localnet/runtime/operator-signer.key}"
 
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
@@ -159,7 +161,7 @@ cargo run --bin iroha -- \
 Биліксіз кезек, бағдарламалық процесс ағыны, сайлау және орындау жолының диагностикасы:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
@@ -168,7 +170,7 @@ cargo run --bin iroha -- \
 Бекітілген консенсус арналары және осы түйін данасының күйі:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi lanes
@@ -177,7 +179,7 @@ cargo run --bin iroha -- \
 Чейн ішіндегі келісім параметрлері:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi params
@@ -193,5 +195,5 @@ cargo run --bin iroha -- \
 Бастапқы кодтың жұмыс көшірмесінен толық Markdown анықтамасын шығару үшін орындаңыз:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > iroha-cli-help.md
+iroha tools markdown-help > iroha-cli-help.md
 ```

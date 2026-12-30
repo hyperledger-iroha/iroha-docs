@@ -1,11 +1,14 @@
 ---
 translation_locale: my
 translation_source: /reference/genesis.md
-translation_source_hash: dda17468f39573a1fcf43474351bd01c4fea38e8b603fd4d8b21780b273c8649
+translation_source_hash: e9ef7f70425b3fa7bf62b1d4a15d9f9583177d7b1aa6cca967bddc7e0431c4e0
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # blockchain genesis ရည်ညွှန်းချက် {#genesis-reference}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 လက်ရှိ Iroha 3 အလုပ်ဖြစ်စဉ်တွင် `genesis.json` နည်းပညာထုတ်ပြန်ချက်သည် ကွန်ရက်စတင်ချိန်တွင် အသုံးပြုမည့် ပထမဦးဆုံး ငွေလဲလှယ်မှုများနှင့် ပမာဏများကို ဖော်ပြထားသည်။
 
@@ -40,7 +43,7 @@ blockchain genesis နည်းပညာ manifesto တစ်ခုက ဒီလ�
 Template ထုတ်လုပ်ရန် Kagami ကို သုံးပါ။ လက်ခံခွင့်ရ algorithm တစ်ခုစီအတွက် `--allowed-signing` ကို စံငယ်စဉ်ကြီးလိုက် အစဉ်အတိုင်း ထပ်မံထည့်ပါ။ Kagami သည် ချန်ထားသော algorithm များကို ဖြည့်မပေးပါ:
 
 ```bash
-cargo run -p iroha_kagami -- genesis generate \
+kagami genesis generate \
   --chain-id <CHAIN_ID> \
   --consensus-mode npos \
   --ivm-dir defaults \
@@ -56,7 +59,7 @@ cargo run -p iroha_kagami -- genesis generate \
 JSON ကို တည်းဖြတ်ပြီး အတည်ပြုပြီးနောက်၊ ဖြန့်ချိနိုင်သော `.nrt` ဘလော့တစ်ခုထဲတွင် လက်မှတ်ထိုးပါ။
 
 ```bash
-cargo run -p iroha_kagami -- genesis sign genesis.json \
+kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
   --out-file genesis.signed.nrt \
   --expected-hash-out genesis.expected_hash

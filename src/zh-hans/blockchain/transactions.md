@@ -1,10 +1,11 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/transactions.md
-translation_source_hash: 4717c935cd7a10e0f7e539b511f24ab04b812f8f3aab25f124609360a4a902bd
+translation_source_hash: 4a8623105d3a3852421bdfeca9a8cdae90aa1b0668afc5601b63eba4dbd8947b
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # 交易 {#transactions}
 
 交易是执行区块链操作的已签名请求。可执行载荷可以是有序的[指令](./instructions.md)序列、合约调用、IVM 字节码或经证明的 IVM execution。有关当前合约执行模型，请参阅[智能合约](./smart-contracts.md)。
@@ -16,6 +17,21 @@ translation_engine: nllb-200-ct2+reviewed-delta
 关于保护隐私的资产流动,请参见 [匿名交易](./anonymous-transactions.md).匿名交易使用屏蔽的资产票据,承诺,取消符号和零知识证明,而不是公开账户到账户余额变化.
 
 对于选择透明执行效果的证据,请参见 [FastPQ](./fastpq.md). FastPQ 在正常交易执行后消耗了执行见证人,并为支持状态过渡构建了确定性证明批量.
+
+有三个叶节点时，最后一个哈希值原样上移。验证者只需要一个兄弟节点的哈希值，但必须同时验证根哈希和叶节点数量的真实性。缓存中间哈希值可以减少后续生成证明的计算量。请单独检查交易的执行结果。
+
+在内存中，`MerkleTree` 用 `None` 表示缺失的节点。空槽也会占用内存。树不会用全为零的哈希值代替缺失的节点。如果两个子节点都不存在，就会跳过父节点的哈希值计算。
+
+```text
+       H(AB, C)
+        /    \
+ AB = H(A, B)  C
+      /  \     |
+     A    B    C
+
+leaf_count = 3
+proof(C) = [None, Left(AB)]
+```
 
 ## 在 Taira 试看. {#try-it-on-taira}
 

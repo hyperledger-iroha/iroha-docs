@@ -1,11 +1,14 @@
 ---
 translation_locale: az
 translation_source: /help/integration-issues.md
-translation_source_hash: 2146a236adb3a3b3b896a1992daeecf6713988183ca53e4412f9b616ed2e9085
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # İnteqrasiya Problemlərinin Həlli {#troubleshooting-integration-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
 Bu bölmə Iroha 3 inteqrasiyası üçün problem həll etmə məsləhətləri təklif edir. Əgər yaşadığınız problem burada təsvir edilməyibsə, bizə [Telegram](https://t.me/hyperledgeriroha) vasitəsilə müraciət edin.
 
@@ -20,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 CLI yoxlamaları üçün eyni faylı açıq şəkildə göndərin:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 Əgər şəbəkə tərəfdaşı Docker və ya Kubernetes-də işləyirsə, müştəri prosesindən əlçatan olan host və ya xidmət ünvanından istifadə edin. Konteyner içində `127.0.0.1` host maşın deyil.
@@ -49,7 +52,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 Xətaları oxumağı asanlaşdırmaq üçün CLI əmrlərini ayıklayarkən `--output-format text` istifadə edin:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## Sorğular boş nəticələr verir {#queries-return-empty-results}
@@ -64,7 +67,7 @@ Boş sorğu nəticələri həmişə sorğunun uğursuz olduğunu göstərmir. Yo
 Domain yoxlamaları üçün ən geniş sorğu ilə başlayın:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## Hadisə və ya blok axınları erkən dayandırılır {#event-or-block-streams-stop-early}
@@ -72,8 +75,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --al
 Blok və hadisə axını nümunələri Torii axın API son nöqtələrinə əsaslanır. Şəbəkə qohumunun hələ işlədiyini yoxlayın, sonra zaman aşımı ilə test edin:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 HTTP inteqrasiyaları üçün, API son nöqtə yollarınızı mövcud [Torii API nöqtə sonu istinadı](/az/reference/torii-endpoints.md) ilə müqayisə edin.

@@ -1,11 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: bb1044edb9d34264e36848ee773d4d313bfbfd91b45da2eeb831f7ef8920e9b4
+translation_source_hash: 8bc330c5893aafe96fb6196792ebc1b1a9e79ae77e5b7090f8148a158fcb2a5a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # 暗号鍵の生成 {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
 `kagami keys` を使用して Iroha 3 のクライアント、ネットワークピア、バリデータの鍵素材を生成します。
 
@@ -14,7 +17,7 @@ translation_engine: bing-translator-llm+reviewed-delta
 Iroha ソースコード作業用コピーから：
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 親ディレクトリはあらかじめ存在している必要があります。出力先は存在してはならず、空のディレクトリも拒否されます。Kagami は所有者だけがアクセスできることをファイルシステム上で検査し、シンボリックリンクを拒否したうえで、モード `0700` の出力先を作成します。`kagami` は `public.key` と `private.key` をモード `0600` で書き込み、鍵の内容を表示しません。`--pop` を指定すると `pop.hex` も書き込みます。
@@ -32,7 +35,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
 使用しているビルドでサポートされている正確なアルゴリズムを次のコマンドで確認してください:
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## 決定論的開発キー {#deterministic-development-keys}
@@ -40,7 +43,7 @@ cargo run --bin kagami -- keys --help
 再現可能なテスト成果物のために、64桁の16進数でエンコードされた32バイトのシードを渡してください。オプションで `0x` プレフィックスも使用可能です:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -52,7 +55,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 \
 Iroha 3 ノードおよびネットワークピアのコンセンサスIDは BLS-標準キーを使用します。次を使って BLS-標準キーおよび所有証明 (PoP) を生成してください:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -69,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 完全に生成された Kagami のヘルプについては:
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

@@ -1,10 +1,11 @@
 ---
 translation_locale: ja
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: ad2bc9f8c53169d8161f7a2f23b1e660ebd24cf03cf8e05f4b00bbd27b7b11fe
+translation_source_hash: 9734f6fdf3c9e1925e64f0a77357f9053efadfbce7be4926f258fc417244ff4a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # パフォーマンスと指標 {#performance-and-metrics}
 
 Iroha のパフォーマンスは、ワークロード、バリデータのトポロジー、ネットワーク条件、コンセンサス設定に依存します。したがって、単一の TPS の数値は、固定された構成でのベンチマーク実行に関連付けられている場合にのみ有用です。
@@ -194,6 +195,8 @@ iroha --config ./localnet/client.toml \
 |ドロップされたメッセージ| `sumeragi_dropped_total`、`p2p_queue_dropped_total` |負荷中のドロップは通常、レイテンシのスパイクを説明します|
 |ペイロードと追いつき同期の取得| `sumeragi_fetch_requests_total{kind="body"}`、`sumeragi_fetch_requests_total{kind="sync"}` |本体または同期の取得が続く場合は、ペイロードの取得または追いつき同期に問題があることを示しています|
 |コンセンサス確定の進行| `sumeragi_committed_height`、`sumeragi_applied_height` |認証済みの高さと適用済みの高さは一緒に進むはずです|
+
+リビジョン [`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372) からビルドしたノードでは、ゲージ `torii_websocket_connections_active` はプロトコルの切り替えに成功してから切断するまでの WebSocket 接続数を示します。`/v1/blocks/stream` には `stream="blocks"` を、`/v1/events/ws` には `stream="events"` を指定します。このガイドの基準となるリビジョン `0010c5a700` では、このゲージは利用できません。
 
 メトリックが `/v1/sumeragi/status` にのみ存在する場合は、Prometheus スクレイプと同じ実行成果物に JSON のデータスナップショットを取得してください。
 

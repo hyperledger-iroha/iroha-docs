@@ -1,11 +1,14 @@
 ---
 translation_locale: ba
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 0319ca32083ddaab430eae8342aa5d667ca3f78154ee0278fde54f1e71c05e9d
+translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Iroha 3 ҡуйыу {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
 Был биттәрҙә Iroha 3 инструменттар сылбыры һәм бинарҙар өсөн өҫкө ағымында `hyperledger-iroha/iroha` эш майҙанын ҡулланған ағымдағы монтаж эштәр ағымдары ҡаралған.
 
@@ -27,32 +30,40 @@ cd iroha
 git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
+### Nix ярҙамында өҫтәмә эшләү мөхите {#optional-nix-development-shell}
+
+Nix ҡулланһағыҙ, мөхитте репозиторийҙың төп папкаһынан асығыҙ. Fenix Rust-тың тотороҡло версияһын тәҡдим итә, ул `rust-toolchain.toml` файлында күрһәтелгән версиянан айырылырға мөмкин. Был бойороҡ `flake.lock` файлын үҙгәртмәй, шуға күрә версияһы нығытылмаған бәйлелектәр һәр эшләтеүҙә үҙгәрергә мөмкин.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+Ҡорал өҫтәр өсөн [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) файлында `devShells.default` бүлеген табығыҙ. `nativeBuildInputs` исемлегендә `pkg-config` юлы артынан айырым юлға `jq` яҙығыҙ. `exit` бойороғон үтәгеҙ, мөхитте яңынан асығыҙ һәм версияны `jq --version` аша тикшерегеҙ.
+
 ## 3. Эш урынын төҙөгөҙ {#_3-build-the-workspace}
 
 Барыһын да төҙөй:
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 Бәләкәй генә операторға йүнәлтелгән төҙөлөш өсөн, төп бинарҙарҙы ғына тупларға кәрәк:
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Сығанаҡтан төҙөгөҙ](/ba/reference/binaries.md#build-from-source)
 
 Һөҙөмтәле бинарҙар `target/debug/` йәки `target/release/` адресы буйынса яҙыла.
 
 ## 4. Ҡулланған ҡоралдарҙы тикшерегеҙ. {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 Дүрт бинар һеҙ ғәҙәттә ҡулланырға:

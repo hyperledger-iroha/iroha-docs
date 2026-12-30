@@ -1,11 +1,14 @@
 ---
 translation_locale: mn
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: bb1044edb9d34264e36848ee773d4d313bfbfd91b45da2eeb831f7ef8920e9b4
+translation_source_hash: 8bc330c5893aafe96fb6196792ebc1b1a9e79ae77e5b7090f8148a158fcb2a5a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
+
 # Криптограф түлхүүр үүсгэх {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
 
 `kagami keys`-ийг ашиглан Iroha 3-ын клиент, зангилаа болон баталгаажуулагчийн түлхүүрийн материалыг үүсгэнэ.
 
@@ -14,7 +17,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 Iroha-гийн эх кодын checkout-оос:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 Эцэг хавтас урьдчилан байх ёстой. Зорилтот хавтас байх ёсгүй: Kagami өмнө нь үүссэн хоосон хавтсыг ч няцаана. Энэ нь зөвхөн эзэмшигч нэвтрэх файлын системийн шалгалтаар зорилтот хавтсыг `0700` горимтой үүсгэж, симбол холбоосыг няцаана. `kagami` нь `public.key` болон `private.key`-г `0600` горимоор бичиж, түлхүүрийн материалыг хэвлэхгүй. `--pop` үед мөн `pop.hex` бичнэ.
@@ -32,7 +35,7 @@ Kagami зөвхөн эзэмшигчид хандах эрх олгодог эд
 Тухайн бүтээл яг ямар алгоритм дэмждэгийг дараах командаар шалгана:
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## Детерминистик хөгжүүлэлтийн түлхүүрүүд {#deterministic-development-keys}
@@ -40,7 +43,7 @@ cargo run --bin kagami -- keys --help
 Давтан үүсгэж болох туршилтын өгөгдөл-д зориулж 64 hexadecimal character-аар кодолсон 32-byte seed дамжуулна. Сонголттой `0x` prefix-ийг хүлээн авна:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -52,7 +55,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 \
 Iroha 3-ын зангилааны зөвшилцлийн таних мэдээлэл нь BLS-normal түлхүүр ашиглана. BLS-normal түлхүүр болон эзэмшлийн нотолгоог (PoP) дараах командаар үүсгэнэ:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -69,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 Kagami-гийн үүсгэсэн бүрэн help-ийг авахын тулд:
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

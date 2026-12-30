@@ -1,11 +1,14 @@
 ---
 translation_locale: mn
 translation_source: /help/deployment-issues.md
-translation_source_hash: 44460ce5888ad3939f2b7d5dbec01d9d5b1ecf22c502dadb6c6f2b9da280e747
+translation_source_hash: 0def28c67ddf43ccf522ad5546521a9c1d118253614d9941075f156d4ce9ee3d
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Тархалтын асуудлыг шийдвэрлэх {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
 
 Энэ хэсэг нь Iroha 3 шийдлүүдийг суурилуулах үед гарч болох асуудлыг шийдэх зөвлөмжийг санал болгодог. Хэрэв таны тулгарч буй асуудал энд дурдсанаас өөр бол, [Телеграм](https://t.me/hyperledgeriroha)-ээр бидэнтэй холбоо барина уу.
 
@@ -14,7 +17,7 @@ translation_engine: bing-translator-llm+reviewed-delta
 Орон нутгийн болон туршилтын байршуулалтын хувьд гараар бичсэн сүлжээний хөрш файлуудын оронд Kagami-аас үүсгэсэн бүтээлүүдийг ашиглахыг илүүд үзнэ:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Үүсгэсэн директор нь сүлжээний хөршийн тохиргоо, блокчэйн үүсэх материал, эхлүүлэх скриптүүд, мөн Iroha 3 барилгын шугамын README-ийг агуулна.
@@ -33,7 +36,7 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 Даемон нэгээс олон TOML давхаргыг уншиж байгаа үед тохиргооны мөрдлөгийг ашиглана уу:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker ба Бүрдүүлэх {#docker-and-compose}
@@ -67,7 +70,7 @@ Kubernetes-ийн хувьд, бүх нэгж баталгаажуулагчий
 SORA Nexus, SoraFS эсвэл олон зурвас ашигладаг хувийн болон дотоод Iroha 3 орчинд энэ профайлыг идэвхжүүлж стандарт суурь үйлчилгээг эхлүүлнэ.
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 Нэг сүлжээнд байгаа баталгаажуулагчдаар ижил профайлыг тогтмол ашиглаарай.

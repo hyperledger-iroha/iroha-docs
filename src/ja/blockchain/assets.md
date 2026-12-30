@@ -1,10 +1,11 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/assets.md
-translation_source_hash: f5f0eb99e76287db695cc21b8580fd2a9b4dc2a989237c1a1d3d7333c14561ce
+translation_source_hash: c8ace70cc5807e4aa1136323dd6d07c4e4183bede0016bc664005779167c589f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # 資産 {#assets}
 
 Iroha 資産とは、アカウントが保持する数値の残高です。すべての具体的な残高は`AssetDefinition`を指しており、その定義はその資産がどのように命名、発行、表示、そして分割されるかを説明します。
@@ -37,6 +38,15 @@ Iroha 資産とは、アカウントが保持する数値の残高です。す�
 - `value`：`Quantity`のバランス
 
 保有者のアカウントは、ドメインを含まない正規の識別子を持ちます。資産定義は、`payments.universal` など、データスペース名で修飾されたドメインの下に対応付けることができます。
+
+資産定義の最初の所有者は、その定義を登録したアカウントです。ジェネシスでは資産定義の所有権を財務部門に、ドメインの所有権をカストディアンに割り当てます。ジェネシス後も財務部門が発行権限を保持します。ドメインを譲渡しても、譲渡先にミント権限が与えられたり、顧客の残高が移動したりすることはありません。
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## 資産発行方針 {#mintability}
 

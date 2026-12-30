@@ -1,10 +1,11 @@
 ---
 translation_locale: az
 translation_source: /blockchain/assets.md
-translation_source_hash: f5f0eb99e76287db695cc21b8580fd2a9b4dc2a989237c1a1d3d7333c14561ce
+translation_source_hash: c8ace70cc5807e4aa1136323dd6d07c4e4183bede0016bc664005779167c589f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Aktivlər {#assets}
 
 Bir Iroha aktiv hesab tərəfindən saxlanılan rəqəmsal balansdır. Hər bir konkret balans `AssetDefinition`-a işarə edir və tərif bu aktivin necə adlana, buraxıla, göstərilə və bölünə biləcəyini izah edir.
@@ -37,6 +38,15 @@ Bir `Asset` aşağıdakılardan ibarətdir:
 - `value`: bir `Quantity` balans
 
 Sahib hesabı kanonikdir və domen daşımır. Aktiv tərifi məlumat məkanı ilə tam müəyyənləşdirilmiş domen altında göstərilə bilər, məsələn, `payments.universal`.
+
+Aktivin tərifi əvvəlcə onu qeydiyyatdan keçirmiş hesaba məxsus olur. İlkin blokda tərifi xəzinədarlığa, domeni isə saxlayıcıya verin. Şəbəkə işə düşdükdən sonra aktiv buraxmaq səlahiyyəti xəzinədarlıqda qalır. Domenin ötürülməsi aktiv buraxmaq hüququ vermir və müştəri hesablarındakı qalıqları başqa hesaba köçürmür.
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## Aktivlərin buraxılması siyasəti {#mintability}
 

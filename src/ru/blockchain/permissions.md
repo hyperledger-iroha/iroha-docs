@@ -1,10 +1,11 @@
 ---
 translation_locale: ru
 translation_source: /blockchain/permissions.md
-translation_source_hash: 7993d14839218fd3394d52dbcce264bffea32394f54e25dd261cd060c54f1fe1
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
+
 # Разрешения {#permissions}
 
 Аккаунтам необходимы токены разрешений для различных действий в блокчейне, например, для выпуска или уничтожения активов.
@@ -103,6 +104,21 @@ let grant_role_tx = TransactionBuilder::new(
 Проверки разрешений выполняются активным исполнителем. Исполнитель по умолчанию предоставляет встроенные валидаторы разрешений и определения токенов, и сеть может изменить политику, обновив используемого исполнителя.
 
 Исполнитель либо разрешает операцию, либо отклоняет её с причиной `ValidationFail`. Отклонённая инструкция приводит к отклонению её транзакции, а отклонённый запрос возвращает ошибку вызывающей стороне.
+
+Владелец определения может разрешить расчётному отделу выпускать активы для одного получателя. Убедитесь, что выпуск для другого получателя отклоняется, и проверьте, не дают ли роли более широких прав. Если согласование требуется даже владельцу, политика исполнителя должна охватывать все способы выпуска.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## Поддерживаемые запросы {#supported-queries}
 

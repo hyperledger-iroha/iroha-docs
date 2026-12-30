@@ -1,11 +1,14 @@
 ---
 translation_locale: my
 translation_source: /help/integration-issues.md
-translation_source_hash: 2146a236adb3a3b3b896a1992daeecf6713988183ca53e4412f9b616ed2e9085
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # ပေါင်းစပ်မှု ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting-integration-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 ဤအခန်းတွင် Iroha 3 ပေါင်းစပ်မှုအတွက် ပြဿနာဖြေရှင်းရေး အကြံပေးချက်များကို ဖော်ပြထားပါသည်။ သင်တွေ့နေသည့်ပြဿနာကို ဒီမှာဖော်ပြခြင်းမရှိပါက [အွန်လိုင်း](https://t.me/hyperledgeriroha) မှတစ်ဆင့် ဆက်သွယ်ပါ။
 
@@ -20,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 CLI စစ်ဆေးမှုအတွက် ထပ်တူသော ဖိုင်ကို ရှင်းလင်းစွာ ပေးပို့ပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 အဆင့်တူနိုဒ်သည် Docker သို့မဟုတ် Kubernetes တွင် လည်ပတ်နေပါက ကလိုင်းယင့်ပရိုဆက်စ်မှ ရောက်ရှိနိုင်သော လက်ခံကွန်ပျူတာ သို့မဟုတ် ဝန်ဆောင်မှုလိပ်စာကို အသုံးပြုပါ။ ကွန်တိန်နာအတွင်းရှိ `127.0.0.1` သည် လက်ခံကွန်ပျူတာ မဟုတ်ပါ။
@@ -49,7 +52,7 @@ transaction ချို့ယွင်းမှုအများစုသည�
 `--output-format text` ကို အသုံးပြုပြီး CLI command များကို Debug လုပ်နေစဉ် အမှားများကို ဖတ်ရန် ပိုလွယ်ကူစေရန်:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## မေးမြန်းချက်များတွင် ပလပ်သော ရလဒ်များ ပြန်လာသည် {#queries-return-empty-results}
@@ -64,7 +67,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority -
 ဒိုမင် စစ်ဆေးမှုအတွက် အကြီးမားဆုံး မေးမြန်းချက်နဲ့စပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## Event (သို့) Block stream တွေကို အစောပိုင်းမှာ ရပ်တန့်ပေးတယ်။ {#event-or-block-streams-stop-early}
@@ -72,8 +75,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --al
 ဘလောက်နှင့် ဖြစ်ရပ်စီးကြောင်း နမူနာများသည် Torii စီးကြောင်းဝင်ပေါက်များကို အသုံးပြုသည်။ အဆင့်တူနိုဒ် လည်ပတ်နေဆဲဖြစ်ကြောင်း စစ်ဆေးပြီးနောက် အချိန်ကန့်သတ်ချက်ဖြင့် စမ်းသပ်ပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 HTTP ပေါင်းစပ်မှုအတွက် သင့်ရဲ့ API အဆုံးသတ်မှတ်တိုင်လမ်းကြောင်းတွေကို current [Torii API အဆုံးသတ်မှတ်ချက် မှတ်တမ်း](/my/reference/torii-endpoints.md) နဲ့ နှိုင်းယှဉ်ပါ။

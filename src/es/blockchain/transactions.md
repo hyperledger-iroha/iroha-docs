@@ -1,10 +1,11 @@
 ---
 translation_locale: es
 translation_source: /blockchain/transactions.md
-translation_source_hash: 4717c935cd7a10e0f7e539b511f24ab04b812f8f3aab25f124609360a4a902bd
+translation_source_hash: 4a8623105d3a3852421bdfeca9a8cdae90aa1b0668afc5601b63eba4dbd8947b
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Transacciones {#transactions}
 
 Una transacción es una solicitud firmada para ejecutar trabajo en la blockchain. La carga ejecutable puede ser una secuencia ordenada de [instrucciones](./instructions.md), una llamada a contrato, IVM bytecode, o una ejecución IVM comprobada. Véase [Contratos Inteligentes](./smart-contracts.md) para el modelo actual de ejecución de contratos.
@@ -16,6 +17,21 @@ Una transacción admitida en un bloque comprometido se almacena con su resultado
 Para el movimiento de activos que preserva la privacidad, vea [Transacciones anónimas](./anonymous-transactions.md). Las transacciones anónimas utilizan notas de activos protegidas, compromisos, anuladores y pruebas de conocimiento cero en lugar de cambios públicos de saldo de cuenta a cuenta.
 
 Para pruebas de evidencia sobre efectos de ejecución transparentes seleccionados, consulte [FastPQ](./fastpq.md). FastPQ consume testigos de ejecución después de la ejecución normal de la transacción y construye lotes de prueba deterministas para transiciones de estado compatibles.
+
+Con tres hojas, el último hash sube sin cambios. El verificador necesita un solo hash hermano y debe autenticar tanto la raíz como el número de hojas. Guardar los hashes intermedios en caché reduce el trabajo en pruebas posteriores. Compruebe por separado el resultado de la ejecución.
+
+En memoria, `MerkleTree` marca los nodos ausentes con `None`. Incluso una posición vacía ocupa memoria. El árbol nunca sustituye un nodo ausente por un hash de ceros. Si faltan ambos hijos, omite el cálculo del hash del nodo padre.
+
+```text
+       H(AB, C)
+        /    \
+ AB = H(A, B)  C
+      /  \     |
+     A    B    C
+
+leaf_count = 3
+proof(C) = [None, Left(AB)]
+```
 
 ## Pruébalo en Taira {#try-it-on-taira}
 

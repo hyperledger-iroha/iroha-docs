@@ -1,10 +1,11 @@
 ---
 translation_locale: es
 translation_source: /blockchain/consensus.md
-translation_source_hash: ebdf564d607b96f7f186637044d80b2f1bb7c9fbe6080a061d27d02ec6f8cf62
+translation_source_hash: 7f285ca9cc10af379224b8fd634397a9a22d4d4638dd635cf17e5a8130434066
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Consenso {#consensus}
 
 Las transacciones entran en una cola antes de que Sumeragi las proponga en un bloque. Los validadores verifican y ejecutan independientemente la propuesta, luego firman solo la transición de estado que pueden reproducir. Un bloque se confirma después de que el quórum de validadores requerido esté de acuerdo con ese resultado y esté disponible la carga útil correspondiente.
@@ -35,6 +36,38 @@ Los votos son pequeños mensajes de consenso firmados. Se refieren al bloque pro
 El protocolo de la primera versión solo admite un comité de votación de exactamente `3f + 1` miembros, con entre 4 y 31 validadores. Por tanto, los tamaños válidos son 4, 7, 10, y así sucesivamente, hasta 31. Para `n = 3f + 1`, el número tolerado de fallos bizantinos es `f` y el quórum de confirmación es `2f + 1`. La generación del génesis y la validación al arrancar rechazan cualquier otra composición del comité. Cada PrepareQC, CommitQC y TimeoutCert contiene exactamente `q = n - f` votos de validadores con el mismo peso; se rechazan los superconjuntos de firmantes.
 
 Los nodos observadores de la red pueden sincronizar bloques comprometidos, pero no proponen, no votan ni cuentan para el quórum de compromiso. Use observadores cuando una implementación necesite capacidad de consulta local, indexación, monitoreo o replicación de bloques regional sin aumentar el número de validadores votantes.
+
+Añada un observador con su propia clave y almacenamiento, el génesis firmado original y pares de red de confianza. Elija un método de inicio. Cuatro validadores siguen necesitando tres votos. Antes de atender lecturas, contraste la altura aplicada y el hash del bloque con los de un validador.
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+El registro requiere permiso y no da derecho a voto. Antes de retirar el observador, deje que terminen las lecturas, compruebe los comités actual y pendiente y detenga el proceso. Conserve los datos para la recuperación. Para retirar un validador activo primero se necesita una transición de comité autorizada.
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### Ver cambios y recuperación {#view-changes-and-recovery}
 

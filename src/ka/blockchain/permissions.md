@@ -1,10 +1,11 @@
 ---
 translation_locale: ka
 translation_source: /blockchain/permissions.md
-translation_source_hash: 7993d14839218fd3394d52dbcce264bffea32394f54e25dd261cd060c54f1fe1
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
+
 # ნებართვები {#permissions}
 
 ანგარიშებს სჭირდებათ ნებართვის ნიშნები სხვადასხვა ქმედებებისთვის ბლოკჩეინზე, მაგალითად, აქტივების გამოცემის ან განადგურებისათვის.
@@ -103,6 +104,21 @@ let grant_role_tx = TransactionBuilder::new(
 ნებართვის შემოწმებას ახორციელებს აქტიური აღმასრულებელი. დეფოლტურად აღმასრულებელმა უზრუნველყოფს ჩაშენებული ნებართვების ვალიდატორები და ტოქნის განსაზღვრები, ხოლო ქსელს შეუძლია შეცვალოს პოლიტიკა გამოყენებული აღმასრულებლის გაუმჯობესებით.
 
 შემსრულებელი ან უშვებს ოპერაციას, ან უარყოფს მას `ValidationFail` მიზეზით. უარყოფილი ინსტრუქცია მთელ ტრანზაქციას უარყოფს, ხოლო უარყოფილი მოთხოვნა შეცდომას გამომძახებელს უბრუნებს.
+
+აქტივის განსაზღვრების მფლობელს შეუძლია სახელფასო სამსახურს აქტივის გამოშვების უფლება მხოლოდ ერთი მიმღებისთვის მისცეს. შეამოწმეთ, რომ მეორე მიმღებისთვის ოპერაცია უარყოფილია და გაარკვიეთ, როლებით უფრო ფართო უფლებები ხომ არ გაიცა. თუ წესით თვით მფლობელსაც სჭირდება თანხმობა, შემსრულებლის პოლიტიკა აქტივის გამოშვების ყველა გზას უნდა მოიცავდეს.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## მხარდაჭერილი კითხვები {#supported-queries}
 

@@ -1,11 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 0319ca32083ddaab430eae8342aa5d667ca3f78154ee0278fde54f1e71c05e9d
+translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Iroha 3 をインストールする {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
 このページでは、上流の`hyperledger-iroha/iroha`ワークスペースを使用した Iroha 3 ツールチェーンとバイナリの現在のインストールワークフローについて説明します。
 
@@ -27,32 +30,40 @@ cd iroha
 git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
+### 任意の Nix 開発シェル {#optional-nix-development-shell}
+
+Nix を使う場合は、リポジトリのルートでシェルを開きます。Fenix が提供する Rust の安定版は、`rust-toolchain.toml` に指定されたバージョンと異なる場合があります。このコマンドは `flake.lock` を変更しないため、固定されていない依存関係は実行ごとに変わる可能性があります。
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+ツールを追加するには、[`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) で `devShells.default` を探します。`nativeBuildInputs` の `pkg-config` の次の行に `jq` を追加します。`exit` を実行してシェルを開き直し、`jq --version` でバージョンを確認します。
+
 ## 3. 作業スペースを作る {#_3-build-the-workspace}
 
 すべてを構築する:
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 より小規模でオペレーター向けのビルドの場合、メインのバイナリだけをコンパイルします:
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[ソースからビルド](/ja/reference/binaries.md#build-from-source)
 
 生成されたバイナリは `target/debug/` または `target/release/` に書き込まれます。
 
 ## 4. インストールされたツールを確認する {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 通常使用する4つのバイナリは次の通りです:

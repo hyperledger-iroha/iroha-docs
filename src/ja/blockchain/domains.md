@@ -1,11 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/domains.md
-translation_source_hash: 26e8efe6c728d0f819b12e7d8257777d3d4ea272f42fabf8aec727467146500f
+translation_source_hash: 1ede52109fce7c1ad94cd0a17e37a42e6cc75b139173c30626c7039563380aed
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # ドメイン {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
 ドメインは `World` に登録される名前付きの名前空間です。現在の Iroha 3 のデータモデルでは、ドメイン名を親データスペース名で修飾するため、正規の識別子は次の形になります。
 
@@ -14,6 +17,19 @@ domain.dataspace
 ```
 
 例えば、`payments.universal` は `universal` データスペース内の `payments` ドメインを表します。
+
+同じデータスペース内で、2つの銀行がそれぞれ別のドメインを所有できます。支店ごとにドメインを持つこともできます。共同のポイントプログラムでは、1つのアカウントにドメインの管理を任せられます。エイリアスは個別に解決してください。ローカル名が一致するだけでは、同じアカウントを指すとは限りません。
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## 構造 {#structure}
 
@@ -33,15 +49,15 @@ domain.dataspace
 シークレットなしの `AliasSetupPlanRequestV1` インテントを SDK またはオンボーディングサービスで作成し、その後 CLI に実際の状態に対してそれを計画させ、正確な計画を提出させます:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
 このインテントは、`payments.universal`、そのデータスペースの数値識別子、正規の I105 形式の所有者、リース取得期間、現在のポリシーと支払い見積もりを検証するガードを指定します。プランナーのエンドポイントは `POST /v1/aliases/setup/plan` です。返されるプランは、チェーン、権限主体、状態、有効期限に結び付けられます。ドメインの削除には引き続き[`Unregister`](/ja/blockchain/instructions.md#un-register)を使います。

@@ -1,11 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: a95fe07f62d51a813a2f9fb02d67521ae421faf8467648e5f215e069c5d68572
+translation_source_hash: e750e7ec2bd7837564280e667c738e07ee71efcb968e12c23fb373fefb0b0695
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Хранение криптографических ключей {#storing-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/ru/reference/binaries.md)
 
 Закрытый ключ может авторизовать любое действие, разрешенное его авторизационным субъектом. Никогда не делитесь закрытым ключом. Защищайте исходный материал, секреты восстановления, токены носителя и экспортированные ключевые файлы с той же осторожностью.
 
@@ -24,7 +27,7 @@ translation_engine: bing-translator-llm+reviewed-delta
 Для локальной разработки, контролируемых тестов или безопасной передачи под хранение, ключ можно экспортировать в файл с ограниченными разрешениями. На поддерживаемой платформе Unix создайте новый каталог ключей с помощью `kagami`:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 Родительский каталог должен существовать. Целевой каталог не должен существовать даже пустым. Kagami создаёт его с правами `0700`, проверяет исключительный доступ владельца, отклоняет символические ссылки и записывает `public.key` и `private.key` с правами `0600`; флаг `--pop` также создаёт `pop.hex`. Команда завершается ошибкой на платформах, где Kagami не может обеспечить правила доступа к файловой системе только для владельца.

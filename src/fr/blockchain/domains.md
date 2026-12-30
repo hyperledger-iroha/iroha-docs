@@ -1,11 +1,14 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/domains.md
-translation_source_hash: 26e8efe6c728d0f819b12e7d8257777d3d4ea272f42fabf8aec727467146500f
+translation_source_hash: 1ede52109fce7c1ad94cd0a17e37a42e6cc75b139173c30626c7039563380aed
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Domaines {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/fr/reference/binaries.md)
 
 Les domaines sont des espaces de noms nommés enregistrés dans le `World`. Dans le modèle de données actuel Iroha 3, un domaine est qualifié par son espace de données parent, donc l'identifiant canonique est :
 
@@ -14,6 +17,19 @@ domain.dataspace
 ```
 
 Par exemple, `payments.universal` nomme le domaine `payments` à l'intérieur de l'espace de données `universal`.
+
+Dans un même espace de données, deux banques peuvent posséder des domaines distincts, tout comme leurs agences. Un programme de fidélité commun peut confier son domaine à un seul compte. Résolvez chaque alias séparément. Des noms locaux identiques ne prouvent pas qu’il s’agit du même compte.
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## Structure {#structure}
 
@@ -33,15 +49,15 @@ La création de domaine ordinaire utilise le flux de configuration d'alias décl
 Créez une intention `AliasSetupPlanRequestV1` sans secret avec un SDK ou un service d'intégration, puis faites planifier cela par le CLI par rapport à l'état en direct et soumettez ce plan exact :
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
 L’intention identifie `payments.universal`, son espace de données numérique, son propriétaire au format canonique I105, la durée d’acquisition du bail et les contrôles du devis courant de politique et de paiement. Le point de terminaison du planificateur est `POST /v1/aliases/setup/plan` ; le plan renvoyé est lié à la chaîne, à l’autorité, à l’état et à l’échéance. La suppression du domaine utilise toujours [`Unregister`](/fr/blockchain/instructions.md#un-register).

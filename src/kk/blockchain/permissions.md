@@ -1,10 +1,11 @@
 ---
 translation_locale: kk
 translation_source: /blockchain/permissions.md
-translation_source_hash: 7993d14839218fd3394d52dbcce264bffea32394f54e25dd261cd060c54f1fe1
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
+
 # Рұқсаттар {#permissions}
 
 Есептік жазбаларға блокчейнде әртүрлі әрекеттерді орындау үшін рұқсат токендері қажет, мысалы, активтерді шығару немесе жою үшін.
@@ -103,6 +104,21 @@ let grant_role_tx = TransactionBuilder::new(
 Рұқсаттарды тексеру белсенді орындаушы арқылы жүзеге асырылады. Әдепкі орындаушы кіріктірілген рұқсат тексерушілерін және токен анықтамаларын ұсынады, ал желі пайдаланатын орындаушысын жаңарту арқылы саясатты өзгерте алады.
 
 Орындаушы операцияға рұқсат береді немесе оны `ValidationFail` себебімен қабылдамайды. Қабылданбаған нұсқау өз транзакциясының да қабылданбауына әкеледі, ал қабылданбаған сұрау қатені шақырушыға қайтарады.
+
+Актив анықтамасының иесі жалақы есептеу бөліміне бір ғана алушы үшін актив шығаруға рұқсат бере алады. Басқа алушы үшін актив шығару сұрауының қабылданбайтынын тексеріңіз. Рөлдер арқылы кеңірек құқықтар берілмегеніне көз жеткізіңіз. Тіпті иесінің өзі де мақұлдау алуға тиіс болса, орындаушының саясаты актив шығарудың барлық тәсілін қамтуы керек.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## Қолданылатын сұраулар {#supported-queries}
 

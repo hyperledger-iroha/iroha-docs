@@ -1,24 +1,20 @@
 ---
 translation_locale: ba
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 886da937d92563cea49355fdccd411fc74d397fea28b521711e9089c8b047280
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Iroha Яланғас металл менән эшләй {#running-iroha-on-bare-metal}
+
+[`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
 Был эш ағымды хосттар аша түгел , ә туранан-тура пирҙары менән идара итергә теләһәгеҙ ҡулланығыҙ Docker Compose. Хәҙерге сығанаҡ ағасы бирә Kagami генераторҙар тап килә торған генезистарҙы, пир конфигурацияларын, клиент конфигурацияһын һәм старт/стоп сценарийҙарын яҙа.
 
 ## 1. Бинарҙар төҙөү {#_1-build-the-binaries}
 
-Iroha өҫкө ағымындағы эш урынынан:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Сығанаҡтан төҙөгөҙ](/ba/reference/binaries.md#build-from-source)
 
 Был түбәндәгеләрҙе килтерә:
 
@@ -31,7 +27,7 @@ cargo build --release \
 Дүрт парлы Iroha 3 локаль селтәр булдырыу:
 
 ```bash
-target/release/kagami localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Сығыш каталогында булдырылған `genesis.json`, `genesis.signed.nrt`, `genesis.expected_hash`, һәр валидатор өсөн бер `peerN.toml`, `client.toml`, `start.sh` һәм `stop.sh` скрипттары һәм ошо тупланма өсөн теүәл командалар яҙылған, булдырылған `README.md` бар.
@@ -51,8 +47,8 @@ target/release/kagami localnet generate --peers 4 --out-dir ./localnet
 Булдырылған клиент конфигурацияһын ҡулланығыҙ:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list --all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 Булдырылған локаль селтәрҙе туҡтатайыҡ:

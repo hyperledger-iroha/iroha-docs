@@ -1,24 +1,20 @@
 ---
 translation_locale: ur
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 886da937d92563cea49355fdccd411fc74d397fea28b521711e9089c8b047280
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Iroha کو براہ راست فزیکل سرور پر چلانا {#running-iroha-on-bare-metal}
+
+[`iroha` · `iroha3d` · `kagami`](/ur/reference/binaries.md)
 
 جب آپ Docker Compose کے بجائے میزبانوں پر براہ راست نیٹ ورک نوڈ چلانے کا ارادہ رکھتے ہیں تو اس ورک فلو کا استعمال کریں۔ موجودہ ماخذ درخت Kagami جنریٹرز فراہم کرتا ہے جو مماثلت جینیس ، نیٹ ورک نوڈ ترتیب ، کلائنٹ ترتیب اور شروع / اسٹاپ اسکرپٹ لکھتے ہیں۔
 
 ## 1۔ بائنری بنائیں {#_1-build-the-binaries}
 
-بہاؤ سے اوپر Iroha کام کی جگہ سے:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[ماخذ سے تعمیر کریں](/ur/reference/binaries.md#build-from-source)
 
 اس کے نتیجے میں:
 
@@ -31,7 +27,7 @@ cargo build --release \
 چار پیئر Iroha 3 لوکل نیٹ پیدا کریں:
 
 ```bash
-target/release/kagami localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 آؤٹ پٹ ڈائرکٹری میں تیار کردہ `genesis.json`، `genesis.signed.nrt`، `genesis.expected_hash`، ہر ویلیڈیٹر کے لیے ایک `peerN.toml`، `client.toml`، `start.sh` اور `stop.sh` اسکرپٹس، اور ایک تیار کردہ `README.md` شامل ہیں جس میں اس بنڈل کے لیے عین کمانڈز درج ہیں۔
@@ -51,8 +47,8 @@ target/release/kagami localnet generate --peers 4 --out-dir ./localnet
 تخلیق کردہ کلائنٹ ترتیب کا استعمال کریں:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list --all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 پیدا کردہ لوکل نیٹ کو بند کردیں:

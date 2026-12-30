@@ -301,6 +301,31 @@ describe('Markdown translation protection', () => {
     expect(clarifyTechnicalTranslationSource(clarifyTechnicalTranslationSource(source))).toBe(source)
   })
 
+  test('clarifies link labels once and preserves technical labels and the original API count', async () => {
+    const source =
+      'Use the _API_ for read-only calls and service calls. See [Torii endpoints](/reference/torii-endpoints.md) and [Norito crate README](/reference/norito.md).\n'
+    const translated = await translateDocument(source, 'reference/index.md', french, new InlineContextProvider())
+
+    expect(translated).toContain('the API for read-only service requests and service requests.')
+    expect(translated).toContain('[Torii network endpoints](/fr/reference/torii-endpoints.md)')
+    expect(translated).toContain('[Norito crate README](/fr/reference/norito.md)')
+    expect(clarifyTechnicalTranslationSource('[Norito crate README][norito]')).toBe('[Norito crate README][norito]')
+  })
+
+  test('counts API in reviewed prose before masking it for translation', async () => {
+    const reviewed =
+      'Configure the URL as a user-local MCP server in the agent runtime. Do not commit agent MCP config, API tokens, forwarded auth headers, `authority`, or `private_key` values into this docs repo or an application repo.'
+    const translated = await translateDocument(
+      `${reviewed}\n\nInspect the endpoint.\n`,
+      'get-started/sora-nexus-dataspaces.md',
+      kazakh,
+      new InlineContextProvider(),
+    )
+
+    expect(translated).toContain(curatedExactTranslation(reviewed, kazakh))
+    expect(technicalIdentifiers(translated).get('API')).toBe(1)
+  })
+
   test('preserves technical link labels and the number of API identifiers during clarification', () => {
     const source = '[Norito crate README](/reference/norito.md) lists an endpoint and an API endpoint.'
     const clarified = clarifyTechnicalTranslationSource(source)
@@ -1444,6 +1469,13 @@ describe('Markdown translation protection', () => {
     )
     expect(technicalIdentifiers(clarified)).toEqual(technicalIdentifiers(source))
     expect(clarifyTechnicalTranslationSource(clarified)).toBe(clarified)
+  })
+
+  test('counts identifiers consistently when translation strips emphasis and joins soft wraps', () => {
+    expect(technicalIdentifiers('_Kura_ and __AccountId__ in SORA\r\n  Nexus.')).toEqual(
+      technicalIdentifiers('Kura and AccountId in SORA Nexus.'),
+    )
+    expect(technicalIdentifiers('prefix_Kura_suffix').has('Kura')).toBe(false)
   })
 
   test('leaves generic ID prose translatable while preserving concrete identifier names', () => {

@@ -1,11 +1,14 @@
 ---
 translation_locale: ba
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: a95fe07f62d51a813a2f9fb02d67521ae421faf8467648e5f215e069c5d68572
+translation_source_hash: e750e7ec2bd7837564280e667c738e07ee71efcb968e12c23fb373fefb0b0695
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
+
 # Криптографик асҡыстарҙы һаҡлау {#storing-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
 Шәхси асҡыс үҙ вәкәләтенә рөхсәт ителгән һәр эште раҫлай ала. Шәхси асҡысты бер ҡасан да уртаҡлашмағыҙ. Seed материалын, тергеҙеү серҙәрен, bearer token-дарын һәм экспортланған асҡыс файлдарын берҙәй иғтибар менән һаҡлағыҙ.
 
@@ -24,7 +27,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 Локаль үҫеш, контроль һынауҙар йәки хәүефһеҙ һаҡсыға тапшырыу өсөн асҡыс рөхсәттәре сикләнгән файлға экспортлана ала. Ярҙам ителгән Unix платформаһында `kagami` менән яңы асҡыс каталогын булдырығыҙ:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 Ата каталог булырға тейеш. Маҡсатлы каталог, хатта буш көйө лә, булырға тейеш түгел. Kagami уны `0700` режимында булдыра, хужа ғына ҡуллана алған файл системаһы тикшереүҙәрен үтәй, символик һылтанмаларҙы кире ҡаға һәм `public.key` менән `private.key` файлдарын `0600` режимында яҙа; `--pop` шулай уҡ `pop.hex` яҙа. Kagami хужа ғына ҡуллана алған файл системаһы ҡағиҙәләрен тәьмин итә алмаған платформаларҙа команда уңышһыҙ була.

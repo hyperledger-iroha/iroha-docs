@@ -1,11 +1,14 @@
 ---
 translation_locale: az
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: c42adbe41e322c93509279f1f558d4450431de90c596f37eb3999754d4387f78
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Şəbəkə Yerləşdirilməsi üçün Açarlar {#keys-for-network-deployment}
+
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
 Hər şəbəkəyə müştərilər, genezisin imzalanması və sahiblik sübutları olan BLS-normal təsdiqləyici kimlikləri üçün ayrı açar materialları lazımdır.
 
@@ -20,13 +23,13 @@ Hər şəbəkəyə müştərilər, genezisin imzalanması və sahiblik sübutlar
 Yerli və ya test yerləşdirmələri üçün, bütün bu faylları birlikdə yaratmaq üçün Kagami-ə icazə verin:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Mövcud şəbəkə və ya profil üçün istiqamətləndirilmiş prosesi istifadə edin:
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## Fərdi Açar Cütlüklər Yarat {#generate-individual-key-pairs}
@@ -34,14 +37,14 @@ cargo run --bin kagami -- wizard
 Müstəqil açar materialı üçün `kagami keys`-dən istifadə edin:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 BLS yoxlayıcı materialı üçün Sahiblik Sübutunu daxil edin:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 

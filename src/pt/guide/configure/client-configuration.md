@@ -1,11 +1,14 @@
 ---
 translation_locale: pt
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
+translation_source_hash: 2b95dab852401e7e466fe3e0a9785b035a42d35a3f61ccb937a61b4a47db1e39
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Configuração do Cliente {#client-configuration}
+
+[`iroha` · `iroha3d` · `kagami`](/pt/reference/binaries.md)
 
 Os clientes Iroha CLI e SDK usam a configuração TOML. O repositório fornece a configuração padrão atual em `defaults/client.toml`; redes locais geradas também escrevem um `client.toml` correspondente em seu diretório de saída.
 
@@ -85,11 +88,11 @@ Use essa opção quando o fluxo de trabalho precisar de armazenamento durável d
 Para redes locais descartáveis, prefira Kagami porque ele grava as configurações correspondentes Iroha 3, o gênesis da blockchain, scripts e um README:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Use o `./localnet/client.toml` gerado com o CLI:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```

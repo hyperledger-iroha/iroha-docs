@@ -1,11 +1,14 @@
 ---
 translation_locale: fr
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 0319ca32083ddaab430eae8342aa5d667ca3f78154ee0278fde54f1e71c05e9d
+translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Installer Iroha 3 {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/fr/reference/binaries.md)
 
 Cette page couvre le flux d'installation actuel pour la chaîne d'outils et les binaires Iroha 3 en utilisant l'espace de travail en amont `hyperledger-iroha/iroha`.
 
@@ -27,32 +30,40 @@ cd iroha
 git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
+### Environnement de développement facultatif avec Nix {#optional-nix-development-shell}
+
+Si vous utilisez Nix, ouvrez l’environnement depuis la racine du dépôt. Fenix fournit la version stable de Rust, qui peut différer de celle de `rust-toolchain.toml`. Cette commande laisse `flake.lock` intact. Les dépendances dont la version reste libre peuvent donc changer entre deux exécutions.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+Pour ajouter un outil, repérez `devShells.default` dans [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269). Dans `nativeBuildInputs`, ajoutez `jq` sur une ligne distincte après `pkg-config`. Exécutez `exit`, rouvrez l’environnement et vérifiez la version avec `jq --version`.
+
 ## 3. Construire l'espace de travail {#_3-build-the-workspace}
 
 Construis tout :
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 Pour une version plus petite axée sur l'opérateur, compilez uniquement les principaux binaires :
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Construire à partir du code source](/fr/reference/binaries.md#build-from-source)
 
 Les binaires résultants sont écrits dans `target/debug/` ou `target/release/`.
 
 ## 4. Vérifier les outils installés {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 Les quatre fichiers binaires que vous utiliserez habituellement sont :

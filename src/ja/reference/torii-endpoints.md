@@ -5,6 +5,7 @@ translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05b
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Torii エンドポイント {#torii-endpoints}
 
 Torii は Iroha 3 の HTTP、SSE、WebSocket ゲートウェイです。台帳向け APIs とオペレーター向けエンドポイントの両方を提供します。

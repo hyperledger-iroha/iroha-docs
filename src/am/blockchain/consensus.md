@@ -1,10 +1,11 @@
 ---
 translation_locale: am
 translation_source: /blockchain/consensus.md
-translation_source_hash: ebdf564d607b96f7f186637044d80b2f1bb7c9fbe6080a061d27d02ec6f8cf62
+translation_source_hash: 7f285ca9cc10af379224b8fd634397a9a22d4d4638dd635cf17e5a8130434066
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # ስምምነት {#consensus}
 
 ግብይቶች Sumeragi በብሎክ ውስጥ ከማቅረቡ በፊት ወረፋ ውስጥ ይገባሉ። አረጋጋጮች በተናጥል ፕሮፖዛሉን ያረጋግጣሉ እና ያስፈጽማሉ፣ ከዚያም ሊባዙ የሚችሉትን የስቴት ሽግግር ብቻ ይፈርማሉ። የሚፈለገው የአረጋጋጭ ምልአተ ጉባኤ በዚያ ውጤት ላይ ከተስማማ እና ተዛማጅ ጭነት ከተገኘ በኋላ ብሎክ ይጠናቀቃል።
@@ -35,6 +36,38 @@ Sumeragi መዝገቡን በአንድ ጊዜ አንድ የብሎክ ከፍታ �
 የመጀመሪያው ልቀት ፕሮቶኮል ከ4 እስከ31 አረጋጋጮች ያሉትን፣ በትክክል `3f + 1` የሆነ የድምጽ ሰጪ ኮሚቴ ብቻ ይቀበላል። ስለዚህ ትክክለኛ ብዛቶች 4፣ 7፣ 10 እና በዚሁ ቅደም ተከተል እስከ31 ናቸው። ለ`n = 3f + 1`፣ የባይዛንታይን ጥፋት መቻቻል ገደብ `f` እና የcommit ምልዓተ ጉባኤ `2f + 1` ነው። የgenesis ማመንጨት እና የጅምር ማረጋገጥ ሌላ ማንኛውንም የኮሚቴ አወቃቀር ይከለክላሉ። እያንዳንዱ PrepareQC፣ CommitQC እና TimeoutCert በትክክል `q = n - f` እኩል የአረጋጋጭ ድምጾችን ይይዛል፤ ከዚህ በላይ ፈራሚዎች ያሉባቸው ስብስቦች ይከለከላሉ።
 
 የታዛቢዎች አውታረመረብ እኩዮች የተጠናቀቁ ብሎኮችን ማመሳሰል ይችላሉ፣ ነገር ግን ወደ የጋራ መግባባት ማጠናቀቂያ ምልአተ ጉባኤ ሀሳብ አያቀርቡም፣ አይመርጡም ወይም አይቆጠሩም። ማሰማራት የአካባቢ መጠይቅ አቅም፣ መረጃ ጠቋሚ ወይም ክትትል ሲፈልግ ታዛቢዎችን ይጠቀሙ። ወይም የድምጽ መስጫ አረጋጋጮችን ቁጥር ሳይጨምሩ የክልል ብሎክ ማባዛት።
+
+የራሱ ቁልፍና ማከማቻ ያለው ታዛቢ ይጨምሩ። በፊርማ የተረጋገጠውን የመጀመሪያ መነሻ ብሎክና የታመኑ የመረብ አቻዎችን ይጠቀሙ። አንድ የማስነሻ ዘዴ ይምረጡ። ለአራት አረጋጋጮች አሁንም ሦስት ድምፆች ያስፈልጋሉ። የንባብ ጥያቄዎችን ከማስተናገድዎ በፊት የመጨረሻውን ተግባራዊ የሆነ ብሎክ ከፍታና ሃሽ ከአረጋጋጭ መረጃ ጋር ያነጻጽሩ።
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+ምዝገባ ፈቃድ ይጠይቃል፣ የመምረጥ መብትም አይሰጥም። ታዛቢውን ከማስወገድዎ በፊት አዲስ የንባብ ጥያቄ መቀበል ያቁሙና የተጀመሩት እስኪያልቁ ይጠብቁ። የአሁኑንና በመጠባበቅ ላይ ያለውን ኮሚቴ አባላት ይፈትሹ፣ ከዚያም ታዛቢውን ያቁሙ። መልሶ ለማግኘት ማከማቻውን ያስቀምጡ። ንቁ አረጋጋጭ ለማስወገድ በቅድሚያ የተፈቀደ የኮሚቴ ሽግግር ያስፈልጋል።
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### ለውጦችን እና መልሶ ማግኛዎችን ይመልከቱ {#view-changes-and-recovery}
 

@@ -1,11 +1,14 @@
 ---
 translation_locale: ar
 translation_source: /guide/configure/genesis.md
-translation_source_hash: 2a4a43b6ac873cc0c860631e307e52b047ba6a08691bf3e4c5872cc22c81a0bd
+translation_source_hash: 38857a8b1b1e130f014892d4198546efe95e0f206469927c67bf2efc54b129de
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
 ---
+
 # الكتلة الأولى في سلسلة الكتل {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
 
 يحدد أصل البلوكتشين الحالة الأولية للسلسلة. المصدر القابل للتحرير هو بيان فني JSON، ويستهلك العقدة Iroha 3 ملف معاملة موقع Norito.
 
@@ -20,7 +23,7 @@ translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-so
 يوفر المستودع الأصلي قالب مصدر افتراضيًا في `defaults/genesis.template.json`. القالب غير مكتمل، ولا يمكن التحقق منه أو توقيعه أو استخدامه في عقدة حتى يحوّله `kagami genesis materialize` إلى بيان. تكتب الشبكات المولّدة بواسطة Kagami بيانها الخاص ومعاملتها الموقّعة في دليل الإخراج:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 يسجل `README.md` الذي تم إنشاؤه في ذلك الدليل الملفات الدقيقة وأوامر التشغيل للملف التعريفي المحدد.
@@ -43,8 +46,8 @@ expected_hash_file = "./genesis.expected_hash"
 إذا قمت بتحرير بيان تقني يدويًا، تحقق منه ووقعه قبل بدء أقران الشبكة:
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt \
   --expected-hash-out ./genesis.expected_hash

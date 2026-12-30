@@ -1,11 +1,14 @@
 ---
 translation_locale: kk
 translation_source: /help/deployment-issues.md
-translation_source_hash: 44460ce5888ad3939f2b7d5dbec01d9d5b1ecf22c502dadb6c6f2b9da280e747
+translation_source_hash: 0def28c67ddf43ccf522ad5546521a9c1d118253614d9941075f156d4ce9ee3d
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Орнату мәселелерін шешу {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
 
 Бұл бөлім Iroha 3 енгізулеріне арналған ақауларды жою кеңестерін ұсынады. Егер сізге туындаған мәселе мұнда сипатталмаған болса, бізбен [Телеграм](https://t.me/hyperledgeriroha) арқылы хабарласыңыз.
 
@@ -14,7 +17,7 @@ translation_engine: bing-translator-llm+reviewed-delta
 Жергілікті және тестілеу орнатылымдары үшін қолмен жазылған желілік түйін файлдарына қарағанда Kagami жасаған артефактілерді таңдаңыз:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Жасалған каталог желілік түйін конфигурацияларын, блокчейннің басын материалдарын, бастау скрипттерін және Iroha 3 жинақ желісі үшін README қамтиды.
@@ -33,7 +36,7 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 Демон бірнеше TOML қабатты оқығанда конфигурацияны бақылауды қолданыңыз:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker және Құрастыру {#docker-and-compose}
@@ -67,7 +70,7 @@ Kubernetes үшін әрбір валидациялаушыны күйге тә�
 SORA Nexus, SoraFS немесе бірнеше жолақ пайдаланылатын жеке не жергілікті Iroha 3 ортасында стандартты фондық қызметті осы профильді қосып іске қосыңыз.
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 Бірдей желідегі валидаторларда бір профильді үнемі қолданыңыз.

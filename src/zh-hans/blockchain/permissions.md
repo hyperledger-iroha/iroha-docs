@@ -1,10 +1,11 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/permissions.md
-translation_source_hash: 7993d14839218fd3394d52dbcce264bffea32394f54e25dd261cd060c54f1fe1
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
+
 # 许可证 {#permissions}
 
 对于区块链上的各种操作,例如钱或烧毁资产,账户需要许可令牌.
@@ -103,6 +104,21 @@ let grant_role_tx = TransactionBuilder::new(
 允许检查由主动执行器执行.默认执行器提供内置的权限验证器和代币定义,网络可以通过升级使用的执行器来改变政策.
 
 执行器要么允许某项操作，要么以 `ValidationFail` 原因拒绝它。被拒绝的指令会使其所在交易被拒绝，被拒绝的查询则会将错误返回给调用方。
+
+资产定义的所有者可以授权薪资账户仅向一位收款人发行资产。请测试向另一位收款人发行时是否会被拒绝，并检查角色是否授予了更广泛的权限。如果连所有者也必须获得批准，执行器策略就必须覆盖所有发行路径。
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## 支持的查询 {#supported-queries}
 

@@ -1,16 +1,19 @@
 ---
 translation_locale: ba
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: 846370e45fe0e0d605016d6722b1d50c39981f954c7d9040b87fc385eb12ac68
+translation_source_hash: 9c4a537c5b81d8ae1056c978bf92e047ce7955b3d977cd479b79299d8c51811f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # `iroha3d` CLI {#iroha3d-cli}
+
+[`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
 `iroha3d` — Iroha 3 төйөнөнөң стандарт фон хеҙмәте. Cargo пакеты `irohad` тип атала; башҡарылмалы программаны сығанаҡ код күсермәһенән түбәндәгесә эшләтегеҙ:
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 Йәмәғәт Taira тест селтәре өсөн, сығарыу һүрәте `iroha3d_taira` ҡулланыла. Ул шул уҡ CLI ҡабул итә. Ул шулай уҡ Taira кананик селтәрен, валидатор йыйылмаһын, һаҡлау көйләүҙәрен һәм ғәмәлгә ашырыу ваҡытын ҡултамғалау сымдарын үтәй. Taira конфигурацияһын асыҡламайынса раҫлағыҙ:
@@ -132,5 +135,5 @@ iroha3d --fastpq-execution-mode gpu \
 Юғарылағы параметрҙар йомғағы беркетелгән Iroha commit-ындағы `iroha3d` аргумент билдәләмәләренә ярашлы. Үҙ эш күсермәһенең теүәл ярҙамын ҡарау өсөн эшләтегеҙ:
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

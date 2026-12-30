@@ -1,11 +1,13 @@
 ---
 translation_locale: dz
 translation_source: /guide/configure/genesis.md
-translation_source_hash: 2a4a43b6ac873cc0c860631e307e52b047ba6a08691bf3e4c5872cc22c81a0bd
+translation_source_hash: 38857a8b1b1e130f014892d4198546efe95e0f206469927c67bf2efc54b129de
 translation_status: machine-validated
 translation_engine: human-reviewed+reviewed-delta+reviewed-first-release-source-amendment
 ---
 # འགོ་ཐོག ༡. {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
 
 འགོ་ཐོག གིས་ འགོ་ཐོག་རིམ་སྒྲིག་གནས་སྟངས་འདི་ ངེས་ཚིག་བརྗོད་དོ་ཡོདཔ་ཨིན།ཞུན་དག་འབད་བཏུབ་པའི་འབྱུང་ཁུངས་འདི་ ༡ ཨིན། JSON གསལ༌སྟོན༌འབད༌ནི, དང་ གཅིག། Iroha 3 མཐུད་མཚམས གིས་མིང་རྟགས་བཀོད་ཡོད་པའི་ཅིག་ཟ་སྤྱོད་འབདཝ་ཨིན། Norito ཚོང་འབྲེལ་ཡིག་སྣོད།
 
@@ -20,7 +22,7 @@ translation_engine: human-reviewed+reviewed-delta+reviewed-first-release-source-
 འབྱུང་ཁུངས་མཛོད་ནང་ `defaults/genesis.template.json` ལུ་སྔོན་སྒྲིག་འབྱུང་ཁུངས་དཔེ་གཞི་ཡོད། དཔེ་གཞི་འདི་ཆ་ཚང་མེནམ་ལས་ `kagami genesis materialize` གིས་གསལ་སྟོན་ཡིག་ཆ་ལུ་མ་བསྒྱུར་ཚུན་ བདེན་དཔྱད་ མིང་རྟགས་བཀོད་ནི་ ཡང་ན་མཐུད་གནས་ཀྱིས་ལག་ལེན་འཐབ་མི་ཚུགས། Kagami གིས་བཟོ་པའི་དྲ་ལམ་ཚུ་གིས་ རང་གི་གསལ་སྟོན་ཡིག་ཆ་དང་མིང་རྟགས་ཅན་གྱི་ཚོང་འབྲེལ་འདི་ཕྱིར་འདོན་སྣོད་ཐོ་ནང་བྲིཝ་ཨིན།
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 སྣོད་ཐོ་དེ་ནང་ བཟོ་བཏོན་འབད་ཡོད་པའི་ `README.md` གིས་ སེལ་འཐུ་འབད་ཡོད་པའི་གསལ་སྡུད་ཀྱི་དོན་ལུ་ ཡིག་སྣོད་གཏན་གཏན་ཚུ་ཐོ་བཀོད་འབདཝ་ཨིནམ་དང་ བརྡ་བཀོད་ཚུ་འགོ་བཙུགསཔ་ཨིན།
@@ -43,8 +45,8 @@ expected_hash_file = "./genesis.expected_hash"
 ཁྱོད་ཀྱིས་ལག་ཐོག་ལས་ གསལ་བསྒྲགས་ཅིག་ཞུན་དག་འབད་བ་ཅིན་ མཉམ་རོགས་འགོ་མ་བཙུགས་པའི་ཧེ་མ་ བདེན་དཔྱད་འབད་དེ་ མིང་རྟགས་བཀོད་དགོ།
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt \
   --expected-hash-out ./genesis.expected_hash

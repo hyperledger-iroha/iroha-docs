@@ -1,11 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: c42adbe41e322c93509279f1f558d4450431de90c596f37eb3999754d4387f78
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # ネットワーク展開のための鍵 {#keys-for-network-deployment}
+
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
 どのネットワークでも、クライアント、ジェネシス署名、および所有証明を伴う BLS-normal バリデーター識別子には、それぞれ別の鍵素材が必要です。
 
@@ -20,13 +23,13 @@ translation_engine: bing-translator-llm+reviewed-delta
 ローカルまたはテスト環境へのデプロイの場合、Kagami にこれらすべてのファイルを一緒に生成させてください:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 既存のネットワークまたはプロファイルの場合は、ガイド付きフローを使用してください。
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## 個別の鍵ペアを生成する {#generate-individual-key-pairs}
@@ -34,14 +37,14 @@ cargo run --bin kagami -- wizard
 独立した鍵素材には `kagami keys` を使用してください:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 BLS バリデータの資料には、所有証明を含めてください:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 

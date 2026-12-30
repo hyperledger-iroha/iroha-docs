@@ -1,11 +1,14 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/domains.md
-translation_source_hash: 26e8efe6c728d0f819b12e7d8257777d3d4ea272f42fabf8aec727467146500f
+translation_source_hash: 1ede52109fce7c1ad94cd0a17e37a42e6cc75b139173c30626c7039563380aed
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # 域名 {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hant/reference/binaries.md)
 
 網域是登記於 `World` 的具名命名空間。在目前的 Iroha 3 資料模型中，網域以其所屬資料空間限定名稱，因此標準識別碼為：
 
@@ -14,6 +17,19 @@ domain.dataspace
 ```
 
 例如，`payments.universal` 表示 `universal` 資料空間內的 `payments` 網域。
+
+在同一個資料空間內，兩家銀行可以各自擁有不同的網域，各分行也可以這麼做。聯合獎勵計畫可以指定一個帳戶管理共用網域。請分別解析每個別名。僅憑本機名稱相同，無法確認它們是否指向同一個帳戶。
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## 結構 {#structure}
 
@@ -33,15 +49,15 @@ domain.dataspace
 透過 SDK 或登入服務建立一個無秘密的 `AliasSetupPlanRequestV1` 意圖,然後讓 CLI 與現實狀態進行計劃,並提交那個準確的計劃:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
 此意圖指定 `payments.universal`、其數值資料空間識別碼、標準 I105 擁有者、租約取得期限，以及目前政策與付款報價的檢查條件。規劃端點為 `POST /v1/aliases/setup/plan`；傳回的計畫綁定特定鏈、授權主體、狀態與截止時間。移除網域仍使用 [`Unregister`](/zh-hant/blockchain/instructions.md#un-register)。

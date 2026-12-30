@@ -1,11 +1,14 @@
 ---
 translation_locale: az
 translation_source: /guide/configure/genesis.md
-translation_source_hash: 2a4a43b6ac873cc0c860631e307e52b047ba6a08691bf3e4c5872cc22c81a0bd
+translation_source_hash: 38857a8b1b1e130f014892d4198546efe95e0f206469927c67bf2efc54b129de
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
 ---
+
 # blokçeyn genesis {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
 blokçeyn genesis ilkin zəncir vəziyyətini müəyyən edir. Redaktə edilə bilən mənbə JSON texniki manifestdir və Iroha 3 node imzalanmış Norito əməliyyat faylını istifadə edir.
 
@@ -20,7 +23,7 @@ blokçeyn genesis ilkin zəncir vəziyyətini müəyyən edir. Redaktə edilə b
 Əsas mənbə deposu standart mənbə şablonunu `defaults/genesis.template.json` yolunda təqdim edir. Şablon natamamdır; `kagami genesis materialize` onu manifestə çevirənədək yoxlanıla, imzalana və ya qovşaq tərəfindən istifadə oluna bilməz. Kagami ilə yaradılan şəbəkələr öz manifestini və imzalanmış əməliyyatını çıxış qovluğuna yazır:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Həmin kataloqda yaradılan `README.md` seçilmiş profil üçün dəqiq faylları və işə salma əmrlərini qeyd edir.
@@ -43,8 +46,8 @@ expected_hash_file = "./genesis.expected_hash"
 Əgər texniki sənədi əl ilə redaktə edirsinizsə, şəbəkə tərəfdaşlarını başlatmazdan əvvəl onu yoxlayın və imzalayın:
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt \
   --expected-hash-out ./genesis.expected_hash

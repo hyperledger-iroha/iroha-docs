@@ -1,10 +1,11 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/assets.md
-translation_source_hash: f5f0eb99e76287db695cc21b8580fd2a9b4dc2a989237c1a1d3d7333c14561ce
+translation_source_hash: c8ace70cc5807e4aa1136323dd6d07c4e4183bede0016bc664005779167c589f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # الأصول {#assets}
 
 الأصل Iroha هو رصيد رقمي يحتفظ به حساب. كل رصيد ملموس يشير إلى `AssetDefinition`، وتعبر التعريفات عن كيفية تسمية هذا الأصل وإصداره وعرضه وتقسيمه.
@@ -37,6 +38,15 @@ translation_engine: bing-translator-llm+reviewed-delta
 - `value`: رصيد `Quantity`
 
 حساب المالك معياري ولا يتضمن نطاقًا. ويمكن إظهار تعريف الأصل ضمن نطاق مؤهّل باسم مساحة البيانات، مثل `payments.universal`.
+
+يمتلك الحساب الذي يسجّل تعريف الأصل هذا التعريف في البداية. عند إنشاء كتلة التأسيس، أسند ملكية التعريف إلى الخزانة وملكية النطاق إلى أمين حفظ. تحتفظ الخزانة بصلاحية الإصدار بعد التأسيس. ولا يمنح نقل ملكية النطاق حقّ سكّ وحدات من الأصل ولا ينقل أرصدة العملاء.
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## سياسة إصدار الأصول {#mintability}
 

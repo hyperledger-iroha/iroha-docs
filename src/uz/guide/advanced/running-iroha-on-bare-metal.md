@@ -1,24 +1,20 @@
 ---
 translation_locale: uz
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 886da937d92563cea49355fdccd411fc74d397fea28b521711e9089c8b047280
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Bare Metal-da Iroha ni ishga tushirish {#running-iroha-on-bare-metal}
+
+[`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
 
 Tugunlarni Docker Compose orqali emas, bevosita mezbon kompyuterlarda ishga tushirmoqchi bo‘lsangiz, ushbu ish jarayonidan foydalaning. Joriy manba daraxti bir-biriga mos boshlang‘ich holat, tugun sozlamalari, mijoz sozlamasi va ishga tushirish/to‘xtatish skriptlarini yozadigan Kagami generatorlarini taqdim etadi.
 
 ## 1. Binarlarni yaratish {#_1-build-the-binaries}
 
-Upstream Iroha ish maydonidan:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Manbadan yarating](/uz/reference/binaries.md#build-from-source)
 
 Bu quyidagilarni hosil qiladi:
 
@@ -31,7 +27,7 @@ Bu quyidagilarni hosil qiladi:
 To‘rtta tugundan iborat Iroha 3 mahalliy tarmog‘ini yarating:
 
 ```bash
-target/release/kagami localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Chiqish katalogida yaratilgan `genesis.json`, `genesis.signed.nrt`, `genesis.expected_hash`, har bir validator uchun bitta `peerN.toml`, `client.toml`, `start.sh` va `stop.sh` skriptlari hamda o‘sha paket uchun aniq buyruqlar yozilgan, yaratilgan `README.md` mavjud.
@@ -51,8 +47,8 @@ Agar har bir tugunni systemd kabi jarayon boshqaruvchisiga ulash kerak bo‘lsa,
 Yaratilgan mijoz konfiguratsiyasidan foydalaning:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list --all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 Yaratilgan localnetni to'xtatish uchun:

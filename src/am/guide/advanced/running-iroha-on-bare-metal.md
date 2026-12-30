@@ -1,24 +1,20 @@
 ---
 translation_locale: am
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 886da937d92563cea49355fdccd411fc74d397fea28b521711e9089c8b047280
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # በባዶ ብረት ላይ Iroha መሮጥ {#running-iroha-on-bare-metal}
+
+[`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
 
 በ Docker Compose ሳይሆን የአውታረ መረብ እኩዮችን በቀጥታ በአስተናጋጆች ላይ ማስኬድ ሲፈልጉ ይህንን የስራ ሂደት ይጠቀሙ። የአሁኑ የምንጭ ዛፍ ተዛማጅ የብሎክቼይን ጀነሲስ፣ የአውታረ መረብ አቻ ውቅረቶች፣ የደንበኛ ውቅር እና የጅምር/ማቆሚያ ስክሪፕቶችን የሚጽፉ Kagami ጀነሬተሮችን ያቀርባል።
 
 ## 1. ሁለትዮሽ ይገንቡ {#_1-build-the-binaries}
 
-ከላይ Iroha የስራ ቦታ -
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[ከምንጩ ይገንቡ](/am/reference/binaries.md#build-from-source)
 
 ይህ የሚያመርተው -
 
@@ -31,7 +27,7 @@ cargo build --release \
 ባለአራት አቻ Iroha 3 localnet ይፍጠሩ
 
 ```bash
-target/release/kagami localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 የውጤት ማውጫው የመነጨውን `genesis.json`፣ `genesis.signed.nrt`፣ `genesis.expected_hash`፣ ለእያንዳንዱ አረጋጋጭ አንድ `peerN.toml`፣ `client.toml`፣ የ`start.sh` እና `stop.sh` ስክሪፕቶች እና ለዚያ ጥቅል ትክክለኛ ትዕዛዞችን የያዘ የመነጨ `README.md` ይዟል።
@@ -51,8 +47,8 @@ target/release/kagami localnet generate --peers 4 --out-dir ./localnet
 የተፈጠረውን የደንበኛ ውቅር ይጠቀሙ -
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list --all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 የመነጨውን localnet በ

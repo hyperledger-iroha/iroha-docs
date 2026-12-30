@@ -1,10 +1,11 @@
 ---
 translation_locale: ba
 translation_source: /blockchain/assets.md
-translation_source_hash: f5f0eb99e76287db695cc21b8580fd2a9b4dc2a989237c1a1d3d7333c14561ce
+translation_source_hash: c8ace70cc5807e4aa1136323dd6d07c4e4183bede0016bc664005779167c589f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Активтар {#assets}
 
 Iroha актив - иҫәптә тотолған һанлы баланс. Һәр конкрет баланс `AssetDefinition` иҫәбенә йүнәлтелә, һәм билдәләмә был активтың нисек аталыуы, һуғылыуы, күрһәтелеүе һәм бүленеүе мөмкинлеген һүрәтләй.
@@ -37,6 +38,15 @@ Iroha актив - иҫәптә тотолған һанлы баланс. Һәр
 - `value`: `Quantity` балансы
 
 Эйә иҫәбе каноник һәм доменһыҙ. Актив билдәләмәһе мәғлүмәт киңлеге менән аныҡланған домен аҫтында күрһәтелә ала, мәҫәлән, `payments.universal`.
+
+Тәүҙә активтың билдәләмәһе уны теркәгән иҫәп яҙмаһына ҡарай. Башланғыс блокта билдәләмәне ҡаҙнасылыҡҡа, ә доменды һаҡлаусыға тапшырығыҙ. Селтәр эш башлағас, актив сығарыу хоҡуғы ҡаҙнасылыҡта ҡала. Доменды тапшырыу актив сығарыу хоҡуғын бирмәй һәм клиенттарҙың иҫәптәрендәге ҡалдыҡтарҙы күсермәй.
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## Ҡулланырлыҡ {#mintability}
 

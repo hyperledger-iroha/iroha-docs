@@ -1,11 +1,14 @@
 ---
 translation_locale: my
 translation_source: /blockchain/domains.md
-translation_source_hash: 26e8efe6c728d0f819b12e7d8257777d3d4ea272f42fabf8aec727467146500f
+translation_source_hash: 1ede52109fce7c1ad94cd0a17e37a42e6cc75b139173c30626c7039563380aed
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # ဒိုမင်များ {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 Domain များသည် `World` တွင် မှတ်ပုံတင်ထားသော အမည်ရှိ namespace များဖြစ်သည်။ လက်ရှိ Iroha 3 ဒေတာမော်ဒယ်တွင် domain ၏ အမည်အပြည့်အစုံကို ၎င်း၏ မိခင် data space ဖြင့် သတ်မှတ်သောကြောင့် စံ identifier သည်:
 
@@ -14,6 +17,19 @@ domain.dataspace
 ```
 
 ဥပမာ `payments.universal` သည် `universal` data space အတွင်းရှိ `payments` domain ကို အမည်ပေးထားသည်။
+
+ဒေတာနယ်ပယ်တစ်ခုအတွင်း ဘဏ်နှစ်ခုက သီးခြားဒိုမိန်းတစ်ခုစီ ပိုင်ဆိုင်နိုင်သည်။ ဘဏ်ခွဲများလည်း အလားတူ ပိုင်ဆိုင်နိုင်သည်။ ပူးတွဲဆုပေးအစီအစဉ်၏ ဒိုမိန်းကို အကောင့်တစ်ခုတည်းအား စီမံခန့်ခွဲစေနိုင်သည်။ အမည်ခွဲတစ်ခုစီက ညွှန်းသော အကောင့်ကို သီးခြားစီ ရှာဖွေပါ။ ဒေသတွင်း အမည်များ တူညီရုံဖြင့် အကောင့်တစ်ခုတည်းဖြစ်ကြောင်း သက်သေမပြနိုင်ပါ။
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## ဖွဲ့စည်းပုံ {#structure}
 
@@ -33,15 +49,15 @@ Domain တစ်ခုကို ရုပ်လုံးဖေါ်ဖို့
 SDK (သို့) Onboarding ဝန်ဆောင်မှုတစ်ခုနဲ့ လျှို့ဝှက်ချက်မဲ့ `AliasSetupPlanRequestV1` ရည်ရွယ်ချက်ကို ဖန်တီးပြီး CLI အစီအစဉ်ကို live state နဲ့ ဆန့်ကျင်ပြီး တိကျတဲ့ အစီအစဉ်ကို တင်ပြပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
 ရည်ရွယ်ချက်တွင် `payments.universal`၊ ၎င်း၏ ကိန်းဂဏန်း data space၊ စံ I105 ပိုင်ရှင်၊ ငှားရမ်းခွင့်ရယူမည့် သက်တမ်းနှင့် လက်ရှိ မူဝါဒ/ငွေပေးချေမှု quote စစ်ဆေးချက်တို့ကို သတ်မှတ်သည်။ အစီအစဉ်ရေးဆွဲသည့် endpoint သည် `POST /v1/aliases/setup/plan` ဖြစ်ပြီး ပြန်ပေးသော အစီအစဉ်ကို ချိန်း၊ authority၊ အခြေအနေနှင့် နောက်ဆုံးသတ်မှတ်အချိန်တို့နှင့် ချည်နှောင်ထားသည်။ Domain ဖယ်ရှားခြင်းတွင် [`Unregister`](/my/blockchain/instructions.md#un-register) ကို ဆက်လက်အသုံးပြုသည်။

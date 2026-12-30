@@ -1,11 +1,14 @@
 ---
 translation_locale: he
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 0319ca32083ddaab430eae8342aa5d667ca3f78154ee0278fde54f1e71c05e9d
+translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # להתקין Iroha 3 {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/he/reference/binaries.md)
 
 דף זה מכסה את זרימת העבודה הנוכחית להתקנה של שרשרת הכלים Iroha 3 והשניות המשתמשות במרחב עבודה `hyperledger-iroha/iroha` מקדימה.
 
@@ -27,32 +30,40 @@ cd iroha
 git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
+### סביבת פיתוח אופציונלית עם Nix {#optional-nix-development-shell}
+
+אם אתם משתמשים ב־Nix, פתחו את סביבת הפיתוח מתיקיית השורש של המאגר. Fenix מספק את הגרסה היציבה של Rust, שעשויה להיות שונה מהגרסה שצוינה ב־`rust-toolchain.toml`. הפקודה משאירה את `flake.lock` ללא שינוי, ולכן תלויות שגרסתן אינה מקובעת עשויות להשתנות בין הרצות.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+כדי להוסיף כלי, חפשו את `devShells.default` בקובץ [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269). ברשימה `nativeBuildInputs` הוסיפו את `jq` בשורה נפרדת אחרי `pkg-config`. הריצו `exit`, פתחו מחדש את הסביבה ובדקו את הגרסה בעזרת `jq --version`.
+
 ## 3. לבנות את מרחב העבודה {#_3-build-the-workspace}
 
 לבנות הכל:
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 עבור מבנה קטן יותר ממוקד על המפעיל, תרכיב רק את השולשאות העיקריות:
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[בנייה ממקור](/he/reference/binaries.md#build-from-source)
 
 השניים המוצאים נכתבים ל- `target/debug/` או `target/release/`.
 
 ## 4. לבדוק את הכלים המקימים {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 ארבעת השניים שתשתמשו בהם בדרך כלל הם:

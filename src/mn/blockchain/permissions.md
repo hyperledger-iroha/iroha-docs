@@ -1,10 +1,11 @@
 ---
 translation_locale: mn
 translation_source: /blockchain/permissions.md
-translation_source_hash: 7993d14839218fd3394d52dbcce264bffea32394f54e25dd261cd060c54f1fe1
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
+
 # Зөвшөөрөл {#permissions}
 
 Данснууд блокчэйн дээр янз бүрийн үйлдэл хийхэд зөвшөөрлийн токен хэрэгтэй байдаг, жишээ нь хөрөнгийг гаргах эсвэл устгах.
@@ -103,6 +104,21 @@ let grant_role_tx = TransactionBuilder::new(
 Зөвшөөрлийн шалгалтуудыг идэвхтэй гүйцэтгэгч хэрэгжүүлдэг. Урьдчилсан тохиргоотой гүйцэтгэгч нь суулгасан зөвшөөрлийн шалгагчид болон токений тодорхойлолтуудыг өгдөг бөгөөд сүлжээ нь ашиглаж буй гүйцэтгэгчээ шинэчлэх замаар бодлогыг өөрчилж болно.
 
 Гүйцэтгэгч үйлдлийг зөвшөөрөх эсвэл `ValidationFail` шалтгаанаар татгалзана. Татгалзсан заавар нь өөрийн гүйлгээг татгалзуулж, татгалзсан асуулга нь дуудагчид алдааг буцаана.
+
+Хөрөнгийн тодорхойлолтын эзэмшигч цалингийн албанд зөвхөн нэг хүлээн авагчид зориулж хөрөнгө гаргах эрх олгож болно. Өөр хүлээн авагчид зориулсан хүсэлт буцаагдаж байгаа эсэх, мөн үүргээр дамжуулан илүү өргөн эрх олгосон эсэхийг шалгаарай. Эзэмшигч хүртэл зөвшөөрөл авах ёстой бол гүйцэтгэгчийн бодлого хөрөнгө гаргах бүх аргыг хамрах шаардлагатай.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## Дэмжигдсэн асуултууд {#supported-queries}
 

@@ -1,10 +1,11 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/permissions.md
-translation_source_hash: 7993d14839218fd3394d52dbcce264bffea32394f54e25dd261cd060c54f1fe1
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
+
 # Ruxsatlar {#permissions}
 
 Hisoblar blokcheynda aktiv chiqarish yoki yoqish kabi turli amallarni bajarishi uchun ruxsat tokenlariga muhtoj.
@@ -103,6 +104,21 @@ Tokenlarning aniq, manba bilan tasdiqlangan ro‘yxati [Ruxsat tokenlari ma’lu
 Ruxsat tekshiruvlarini faol ijrochi majburiy qo‘llaydi. Standart ijrochi ichki ruxsat tekshiruvchilari va token ta’riflarini taqdim etadi; tarmoq foydalanayotgan ijrochini yangilash orqali siyosatini o‘zgartirishi mumkin.
 
 Ijrochi amalga yo ruxsat beradi, yoki uni `ValidationFail` sababi bilan rad etadi. Rad etilgan ko‘rsatma butun tranzaksiyaning rad etilishiga olib keladi, rad etilgan so‘rov esa xatoni chaqiruvchiga qaytaradi.
+
+Aktiv ta’rifi egasi ish haqi hisoblash bo‘limiga faqat bitta oluvchi uchun aktiv chiqarishga ruxsat berishi mumkin. Boshqa oluvchi uchun yuborilgan so‘rov rad etilishini sinab ko‘ring. Rollar orqali kengroq vakolatlar berilgan-berilmaganini tekshiring. Hatto mulkdorning o‘zi ham rozilik olishi shart bo‘lsa, ijrochi siyosati aktiv chiqarishning barcha usullarini qamrab olishi kerak.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## Qo‘llab-quvvatlanadigan so‘rovlar {#supported-queries}
 

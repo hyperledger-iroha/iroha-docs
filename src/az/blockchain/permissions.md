@@ -1,10 +1,11 @@
 ---
 translation_locale: az
 translation_source: /blockchain/permissions.md
-translation_source_hash: 7993d14839218fd3394d52dbcce264bffea32394f54e25dd261cd060c54f1fe1
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
+
 # İcazələr {#permissions}
 
 Hesablar blokçeyn üzərində müxtəlif əməliyyatlar üçün icazə tokenlərinə ehtiyac duyur, məsələn, aktivləri buraxmaq və ya məhv etmək üçün.
@@ -103,6 +104,21 @@ Dəqiq token siyahısı [İcazə Tokenləri istinadı](/az/reference/permissions
 İcazə yoxlamaları aktiv icraçı tərəfindən həyata keçirilir. Varsayılan icraçı daxili icazə yoxlayıcıları və token təriflərini təmin edir, və şəbəkə istifadə etdiyi icraçını yeniləməklə siyasəti dəyişə bilər.
 
 İcraçı əməliyyata ya icazə verir, ya da onu `ValidationFail` səbəbi ilə rədd edir. Rədd edilmiş təlimat öz əməliyyatının da rədd edilməsinə səbəb olur, rədd edilmiş sorğu isə xətanı çağırana qaytarır.
+
+Aktivin tərifinin sahibi əməkhaqqı şöbəsinə yalnız bir alıcı üçün aktiv buraxmağa icazə verə bilər. Başqa alıcı üçün sorğunun rədd edildiyini sınaqdan keçirin və rollar vasitəsilə daha geniş səlahiyyətlər verilib-verilmədiyini yoxlayın. Hətta sahibin özü də təsdiq almalıdırsa, icraçının siyasəti aktiv buraxılışının bütün üsullarını əhatə etməlidir.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## Dəstəklənən Sorğular {#supported-queries}
 

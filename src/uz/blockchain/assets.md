@@ -1,10 +1,11 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/assets.md
-translation_source_hash: f5f0eb99e76287db695cc21b8580fd2a9b4dc2a989237c1a1d3d7333c14561ce
+translation_source_hash: c8ace70cc5807e4aa1136323dd6d07c4e4183bede0016bc664005779167c589f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Aktivlar {#assets}
 
 Iroha aktivi hisobda saqlanadigan sonli qoldiqdir. Har bir aniq qoldiq `AssetDefinition` ga ishora qiladi; ta’rif aktiv qanday nomlanishi, zarb qilinishi, ko‘rsatilishi va bo‘linishini belgilaydi.
@@ -37,6 +38,15 @@ Aktiv ta’rifi identifikatorlari kanonik yashirin manzillardir. Ta’rif domen 
 - `value`: `Quantity` balans
 
 Aktiv egasining hisobi kanonik va domensiz. Aktiv ta’rifi ma’lumotlar makoni bilan aniqlashtirilgan domen, masalan `payments.universal`, ostida proyeksiya qilinishi mumkin.
+
+Dastlab aktiv ta’rifiga uni ro‘yxatdan o‘tkazgan hisob egalik qiladi. Boshlang‘ich blokda ta’rifni g‘aznachilikka, domenni esa saqlovchiga topshiring. Tarmoq ishga tushgach, aktiv chiqarish vakolati g‘aznachilikda qoladi. Domenni o‘tkazish aktiv chiqarish huquqini bermaydi va mijozlar hisobidagi qoldiqlarni ko‘chirmaydi.
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## Zarb qilish imkoniyati {#mintability}
 

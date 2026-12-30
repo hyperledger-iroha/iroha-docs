@@ -1,15 +1,24 @@
 ---
 translation_locale: he
 translation_source: /help/configuration-issues.md
-translation_source_hash: cfd86e847651e71d40e8857c0531f9721ef94ea3c65bd80b6f6951081488f39d
+translation_source_hash: 86e8d8786a8bcbbe2031b3366e9d8750da62b4b545ce2bc590a46c28036eae6c
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # פתרון בעיות בהסדרות {#troubleshooting-configuration-issues}
 
 חלק זה מציע עצות פתרון בעיות עבור הגדרת Iroha 3. ודא שאתה [ בדק את המפתחות](./overview.md#check-the-keys) קודם כל, כי זה מקור הבעיה הנפוץ ביותר ב Iroha.
 
 אם הבעיה שאתם חווים אינה מתוארת כאן, התקשרו אלינו באמצעות [טלגרם ](https://t.me/hyperledgeriroha).
+
+כאשר אין עבודה, השרשרת אינה מייצרת בלוקים ריקים. אם יש פעולות בתור, בדקו את העומס על המאמתים, את השעונים שלהם ואת החיבור שלהם לרשת. משך התוקף הוא הקצר מבין משך התוקף החתום ומגבלת הזמן בתור. זמן ההמתנה של הלקוח עשוי להסתיים לפני פקיעת התוקף. לפני ניסיון חוזר בדקו את מצב העסקה באמצעות ערך הגיבוב המקורי שלה.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## הגנזה העתיקה על מערך Docker Compose {#outdated-genesis-on-a-docker-compose-setup}
 

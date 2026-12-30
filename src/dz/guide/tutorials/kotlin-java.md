@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: 804ef15b3d5ecdfae9fd559d3f312772571938ed9872f4adbd251baa3471e4e2
+translation_source_hash: 2dc2ddf1b81937c3966a1cb97762640c60fa320d4fbfaed30682ebc485f89205
 translation_status: machine-validated
 translation_engine: human-reviewed+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -47,6 +47,112 @@ dependencies {
 མི་མང་ API འདི་ Kotlin-དང་པ་ཨིནམ་དང་ Java འབོད་མི་ཚུའི་དོན་ལུ་ ཚད་ལྡན་ལག་ལེན་ཨིན། `core-jvm` ནང་གི་ Java-འབྱུང་ཁུངས་ལག་ལེན་པའི་བརྟག་དཔྱད་ཚུ་གིས་ དེ་ཐད་ཀར་དུ་ བརྟག་དཔྱད་འབདཝ་ཨིན། `java/` ཤིང་ནང་ Kotlin ཚད་གཞི་ཆ་ཤས་ཚུ་ནང་ མཉམ་བསྡོམས་འབད་དེ་ ལག་ལེན་ལས་བཏོན་བཞིན་ཡོད་པའི་ ལག་ལེན་འདྲ་བཤུས་ཚུ་ཡོདཔ་ཨིན། Android མཉམ་བསྡོམས་གསརཔ་ཚུ་ གོང་འཁོད་ཀྱི་ Kotlin ཐོན་དངོས་ཚུ་ལས་འགོ་བཙུགས་དགོ།
 
 Kotlin ཚད་གཞི་ཆ་མཉམ་གྱིས་ བཟོ་སྐྲུན་ལག་ཆས་ཀྱིས་ JDK 21 ལག་ལེན་འཐབ་རུང་ བསྡུ་སྒྲིག་སྐབས་ `-Xjdk-release=8` གི་ཐོག་ལས་ JDK 8 API མཐུན་འབྲེལ་བཙན་ཐབས་འབདཝ་ཨིན། SDK ཀོཌ་ནང་ JDK 9+ APIs ཚུ་ལག་ལེན་མ་འཐབ།
+
+## Java ནང་རྒྱུ་དངོས་སྤོ་སོར་དང་བཀག་ཆའི་རྒྱུན་རིམ། {#transfers-and-block-streams-in-java}
+
+Java ནང་ལས་ `core-jvm` ཐད་ཀར་ལག་ལེན་འཐབ། `Ledger.transfer` གིས་ཆ་ཕྲན་ `1.25` སྤོ་སོར་འབད་ནིའི་གྲ་སྒྲིག་འབདཝ་ཨིན། འབྱུང་ཁུངས་རྒྱུ་དངོས་ཀྱི་ངོ་རྟགས་དང་ཐོབ་མིའི་ `I105` ཁ་བྱང་བྱིན། གྲུབ་འབྲས་འདི་སྤྲོད་ལེན་ནང་བཙུགས་ཞིནམ་ལས་མིང་རྟགས་བཀོད་དེ་གཏང་།
+
+`Ledger.watch` གིས་ `Applied` བྱུང་རིམ་ཚུ་འཕྲལ་འཕྲལ་རང་ JSON རྣམ་གཞག་ནང་གཏངམ་ཨིན། `StreamingTransportExecutor` ཡོད་པའི་ཞབས་ལེན་གྱི་མཉེན་ཆས་ལག་ལེན་འཐབ་སྟེ་ཚརཝ་ད་རྒྱུན་རིམ་ཁ་བསྡམས།
+
+```java
+import java.util.Collections;
+import java.util.function.Consumer;
+import org.hyperledger.iroha.sdk.client.stream.*;
+import org.hyperledger.iroha.sdk.core.model.Executable;
+import org.hyperledger.iroha.sdk.core.model.InstructionBox;
+import org.hyperledger.iroha.sdk.core.model.instructions.TransferWirePayloadEncoder;
+
+final class Ledger {
+    static Executable transfer(String sourceAssetId, String recipientI105) {
+        InstructionBox transfer = TransferWirePayloadEncoder.encodeAssetTransfer(
+            sourceAssetId, "1.25", recipientI105);
+        return Executable.instructions(Collections.singletonList(transfer));
+    }
+
+    static ToriiEventStream watch(ToriiEventStreamClient client,
+                                  Consumer<String> onBlock, Consumer<Throwable> onFailure) {
+        String filter = "{\"op\":\"eq\",\"args\":[\"block_status\",\"Applied\"]}";
+        ToriiEventStreamOptions options = ToriiEventStreamOptions.builder()
+            .putQueryParameter("filter", filter).build();
+        return client.openSseStream("/v1/events/sse", options, new ToriiEventStreamListener() {
+            @Override public void onEvent(ServerSentEvent frame) {
+                ToriiStreamException error = frame.terminalStreamError();
+                if (error != null) throw error;
+                onBlock.accept(frame.data);
+            }
+
+            @Override public void onError(Throwable error) {
+                onFailure.accept(error);
+            }
+        });
+    }
+}
+```
+
+བཀག་ཆ་ཆ་ཚང་ཐོབ་ནི་ལུ་ `setWebSocketConnector` འདི་བདེན་དཔྱད་འབད་ཡོད་མི་མཐུད་ཆས་དང་ `CanReadAllLedgerData` གནང་བ་དང་གཅིག་ཁར་ལག་ལེན་འཐབ། འགོ་བཙུགས་མཐོ་ཚད་ཀླད་ཀོར་ལས་སྦོམ་མི་ `BlockSubscriptionRequest` འདི་གནས་ཚད་ལྡན་པའི་ Norito རྣམ་གཞག་ནང་བསྡུ་བསྒྲིག་མ་འབད་བར་བྱིན། `last` བདེན་པ་མ་འགྱོ་ཚུན་ཆ་ཤས་ཚུ་འདྲ་བཤུས་བརྐྱབས་ཞིནམ་ལས་རང་གི་ཀོ་ཌེཀ་གིས་ `BlockMessage` ཨང་རྟགས་བཤུབ། ཚརཝ་ད་མཐུད་ལམ་ཁ་བསྡམས།
+
+```java
+import java.nio.ByteBuffer;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import org.hyperledger.iroha.sdk.client.websocket.*;
+
+final class Blocks {
+    static ToriiWebSocketSession open(ToriiWebSocketClient client, byte[] request,
+            BiConsumer<ByteBuffer, Boolean> onChunk, Consumer<Throwable> onFailure) {
+        return client.connect("/v1/blocks/stream", null, new ToriiWebSocketListener() {
+            @Override public void onOpen(ToriiWebSocketSession session) {
+                session.sendBinary(ByteBuffer.wrap(request), true).whenComplete((unused, error) -> {
+                    if (error != null) {
+                        session.close();
+                        onFailure.accept(error);
+                    }
+                });
+            }
+
+            @Override public void onBinary(ToriiWebSocketSession session, ByteBuffer data, boolean last) {
+                onChunk.accept(data, last);
+            }
+
+            @Override public void onError(ToriiWebSocketSession session, Throwable error) {
+                onFailure.accept(error);
+            }
+        });
+    }
+}
+```
+
+Android (API 26 ཡན་ཆད་) ནང་ `android.permission.INTERNET` གནང་བ་གསལ་བསྒྲགས་འབད་དེ་ཐབས་ལམ་གསུམ་གྱི་ལག་ལེན་འབྲི། རིམ་པ་གྱངས་མི་གིས་ཧེ་མའི་མཐུད་ལམ་ལས་ལོག་འབོ་མི་ཚུ་གིས་གསལ་གཞི་བསྒྱུར་ནི་བཀགཔ་ཨིན།
+
+```java
+import android.app.Activity;
+import org.hyperledger.iroha.sdk.client.stream.ToriiEventStream;
+import org.hyperledger.iroha.sdk.client.stream.ToriiEventStreamClient;
+
+abstract class BlockActivity extends Activity {
+    private ToriiEventStream stream;
+    private int generation;
+
+    protected abstract ToriiEventStreamClient client();
+    protected abstract void showBlock(String json);
+    protected abstract void showError(Throwable error);
+
+    @Override protected void onStart() {
+        super.onStart();
+        int active = ++generation;
+        stream = Ledger.watch(client(),
+            json -> runOnUiThread(() -> { if (generation == active) showBlock(json); }),
+            error -> runOnUiThread(() -> { if (generation == active) showError(error); }));
+    }
+
+    @Override protected void onStop() {
+        ++generation;
+        if (stream != null) stream.close();
+        stream = null;
+        super.onStop();
+    }
+}
+```
 
 ## བཟོ་སྐྲུན་དང་ བརྟག་དཔྱད་ {#build-and-test}
 

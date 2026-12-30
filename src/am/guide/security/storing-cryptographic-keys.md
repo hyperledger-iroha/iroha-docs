@@ -1,11 +1,14 @@
 ---
 translation_locale: am
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: a95fe07f62d51a813a2f9fb02d67521ae421faf8467648e5f215e069c5d68572
+translation_source_hash: e750e7ec2bd7837564280e667c738e07ee71efcb968e12c23fb373fefb0b0695
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # ምስጠራ ቁልፎችን ማከማቸት {#storing-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
 
 የግል ቁልፍ ለፈቃዱ የተፈቀደውን እያንዳንዱን ድርጊት መፍቀድ ይችላል። የግል ቁልፍን በጭራሽ አያጋሩ። የዘር ቁሳቁሶችን፣ የመልሶ ማግኛ ሚስጥሮችን፣ ተሸካሚ ቶከኖችን እና ወደ ውጭ የተላኩ ቁልፍ ፋይሎችን በተመሳሳይ የእንክብካቤ ደረጃ ይጠብቁ።
 
@@ -24,7 +27,7 @@ translation_engine: bing-translator-llm+reviewed-delta
 ለአካባቢያዊ ልማት፣ ቁጥጥር የሚደረግባቸው ሙከራዎች ወይም ደህንነቱ የተጠበቀ የጥበቃ ርክክብ፣ ቁልፉ በፍቃድ የተገደበ ፋይል ሊላክ ይችላል። በሚደገፍ የዩኒክስ መድረክ ላይ በ`kagami` አዲስ የቁልፍ ማውጫ ይፍጠሩ -
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 ወላጅ ማውጫው መኖር አለበት። ዒላማው ባዶ ማውጫ ሆኖም እንኳ መኖር የለበትም። Kagami በ`0700` ሁነታ ይፈጥረዋል፣ ለባለቤቱ ብቻ መዳረሻ የሚሰጡ የፋይል ስርዓት ፍተሻዎችን ያስገድዳል፣ ተምሳሌታዊ አገናኞችን ይከለክላል፣ `public.key` እና `private.key`ንም በ`0600` ሁነታ ይጽፋል፤ `--pop` ደግሞ `pop.hex`ን ይጽፋል። Kagami ለባለቤቱ ብቻ የመዳረሻ ደንቦችን ማስፈጸም በማይችልባቸው መድረኮች ትዕዛዙ ይከሽፋል።

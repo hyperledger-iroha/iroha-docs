@@ -1,16 +1,19 @@
 ---
 translation_locale: mn
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: 846370e45fe0e0d605016d6722b1d50c39981f954c7d9040b87fc385eb12ac68
+translation_source_hash: 9c4a537c5b81d8ae1056c978bf92e047ce7955b3d977cd479b79299d8c51811f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # `iroha3d` CLI {#iroha3d-cli}
+
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
 
 `iroha3d` нь стандарт Iroha 3 сүлжээний хөрийн daemon юм. Cargo багцыг `irohad` гэж нэрлэсэн тул эх кодын ажлын хуулбараас бинар файлыг дараах байдлаар дуудах хэрэгтэй:
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 Олон нийтийн Taira тест сүлжээний хувьд, гаргасан дүрс нь `iroha3d_taira`-ийг ашиглаж байна. Энэ нь адилхан CLI-ийг хүлээн авдаг боловч нэмэлтээр нэг протоколын стандарт хэрэгжүүлдэг Taira гинж, баталгаажуулагч, хадгалах хэсэг, ба гүйцэтгэлийн гарын үсэг профайл. Програмын гүйцэтгэлийн орчны нууц үгийг нээхгүйгээр Taira тохиргоог баталгаажуулна:
@@ -132,5 +135,5 @@ iroha3d --fastpq-execution-mode gpu \
 Дээрх сонголтын хураангуй нь тогтоосон Iroha commit дахь `iroha3d` аргументын тодорхойлолтыг дагана. Өөрийн эх кодын хувилбарын яг тусламжийг харахын тулд:
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

@@ -1,11 +1,14 @@
 ---
 translation_locale: fr
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: c42adbe41e322c93509279f1f558d4450431de90c596f37eb3999754d4387f78
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Clés pour le déploiement du réseau {#keys-for-network-deployment}
+
+[`iroha` · `iroha3d` · `kagami`](/fr/reference/binaries.md)
 
 Chaque réseau nécessite des clés distinctes pour les clients, la signature de la genèse et les identités BLS-normal des validateurs accompagnées de leurs preuves de possession.
 
@@ -20,13 +23,13 @@ Chaque réseau nécessite des clés distinctes pour les clients, la signature de
 Pour les déploiements locaux ou de test, laissez Kagami générer tous ces fichiers ensemble :
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Pour un réseau ou un profil existant, utilisez le flux guidé :
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## Générer des paires de clés individuelles {#generate-individual-key-pairs}
@@ -34,14 +37,14 @@ cargo run --bin kagami -- wizard
 Utilisez `kagami keys` pour le matériel clé autonome :
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 Pour le matériel de validateur BLS, incluez une preuve de possession :
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 

@@ -1,15 +1,24 @@
 ---
 translation_locale: zh-hans
 translation_source: /help/configuration-issues.md
-translation_source_hash: cfd86e847651e71d40e8857c0531f9721ef94ea3c65bd80b6f6951081488f39d
+translation_source_hash: 86e8d8786a8bcbbe2031b3366e9d8750da62b4b545ce2bc590a46c28036eae6c
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # 解决配置问题 {#troubleshooting-configuration-issues}
 
 本节提供 Iroha 3 配置的故障解决技巧.请先检查 [键](./overview.md#check-the-keys),因为这是 Iroha 中最常见的问题.
 
 如果您所遇到的问题未被描述在这里,请通过 [电报](https://t.me/hyperledgeriroha)联系我们.
+
+空闲的链不会产生空区块。如果有任务排队，请检查验证节点的负载、时钟和网络连接。交易的实际有效期取签名指定的有效期与队列上限中较短的一个。客户端可能在交易过期前就已超时。重试前请先查询原交易的哈希值。
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## 在 Docker Compose 设置上过时的创世 {#outdated-genesis-on-a-docker-compose-setup}
 

@@ -1,11 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /reference/genesis.md
-translation_source_hash: dda17468f39573a1fcf43474351bd01c4fea38e8b603fd4d8b21780b273c8649
+translation_source_hash: e9ef7f70425b3fa7bf62b1d4a15d9f9583177d7b1aa6cca967bddc7e0431c4e0
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # ブロックチェーン ジェネシス リファレンス {#genesis-reference}
+
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
 現在の Iroha 3 ワークフローでは、`genesis.json`技術マニフェストが、ネットワーク開始時に適用される最初のトランザクションとパラメータを記述します。
 
@@ -40,7 +43,7 @@ translation_engine: bing-translator-llm+reviewed-delta
 Kagami を使ってテンプレートを生成します。許可するすべてのアルゴリズムについて、正規の昇順で `--allowed-signing` を繰り返し指定してください。Kagami は省略されたアルゴリズムを補いません。
 
 ```bash
-cargo run -p iroha_kagami -- genesis generate \
+kagami genesis generate \
   --chain-id <CHAIN_ID> \
   --consensus-mode npos \
   --ivm-dir defaults \
@@ -56,7 +59,7 @@ cargo run -p iroha_kagami -- genesis generate \
 編集して検証した後 JSON, それをデプロイ可能なものに署名する `.nrt` ブロック：
 
 ```bash
-cargo run -p iroha_kagami -- genesis sign genesis.json \
+kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
   --out-file genesis.signed.nrt \
   --expected-hash-out genesis.expected_hash

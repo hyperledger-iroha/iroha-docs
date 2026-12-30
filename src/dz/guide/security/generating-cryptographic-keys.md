@@ -1,11 +1,13 @@
 ---
 translation_locale: dz
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: bb1044edb9d34264e36848ee773d4d313bfbfd91b45da2eeb831f7ef8920e9b4
+translation_source_hash: 8bc330c5893aafe96fb6196792ebc1b1a9e79ae77e5b7090f8148a158fcb2a5a
 translation_status: machine-validated
 translation_engine: human-reviewed+reviewed-delta
 ---
 # ཨེབ་ལྡེ་མིག་ཚུ་ བཟོ་སྐྲུན་འབདཝ་ཨིན། {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
 
 Iroha 3 གི་དོན་ལུ་ མཁོ་སྤྲོད་འབད་མི་དང་ མཉམ་རོགས་ དེ་ལས་ བདེན་དཔྱད་འབད་མི་ལྡེ་མིག་རྒྱུ་ཆ་ཚུ་ བཟོ་བཏོན་འབད་ནི་ལུ་ `kagami keys` ལག་ལེན་འཐབ།
 
@@ -14,7 +16,7 @@ Iroha 3 གི་དོན་ལུ་ མཁོ་སྤྲོད་འབད�
 Iroha འབྱུང་ཁུངས་ འབྱུང་ཁུངས་ཕབ་ལེན ནང་ལས།
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 མ་སྣོད་ཐོ་འདི་ཧེ་མ་ལས་ཡོད་དགོ། དམིགས་གཏད་འདི་ཡོད་མི་ཆོག། Kagami གིས་ ཧེ་མ་ལས་ཡོད་པའི་སྣོད་ཐོ་སྟོངམ་ཡང་ངོས་ལེན་མི་འབད། ཇོ་བདག་རྐྱངམ་ཅིག་གི་ཡིག་སྣོད་མ་ལག་ཞིབ་དཔྱད་འོག་ལུ་ དམིགས་གཏད་འདི་ཐབས་ལམ་ `0700` དང་མཉམ་དུ་བཟོཝ་ཨིནམ་དང་ བརྡ་མཚོན་འབྲེལ་ལམ་ངོས་ལེན་མི་འབད། `kagami` གིས་ `public.key` དང་ `private.key` འདི་ཐབས་ལམ་ `0600` དང་མཉམ་དུ་བྲིཝ་ཨིནམ་དང་ ལྡེ་མིག་རྒྱུ་ཆ་པར་སྟོན་མི་འབད། `--pop` བཙུགས་ན་ `pop.hex` ཡང་བྲིཝ་ཨིན།
@@ -32,7 +34,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
 ཁྱོད་རའི་བཟོ་བསྐྲུན་གྱིས་རྒྱབ་སྐྱོར་འབད་མི་ཨཱལ་གོ་རི་དམ་ངེས་བདེན་འདི་ འདི་དང་གཅིག་ཁར་ཞིབ་དཔྱད་འབད།
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## དངོས་གྲུབ་ཅན་གྱི་གོང་འཕེལ་གྱི་ལྡེ་མིག་ཚུ་ {#deterministic-development-keys}
@@ -40,7 +42,7 @@ cargo run --bin kagami -- keys --help
 བསྐྱར་བཟོ་འབད་བཏུབ་པའི་སྒྲིག་བཀོད་ཚུ་གི་དོན་ལུ་ ༦༤ ཧེག་ས་ཌི་སི་མཱལ་ཡིག་འབྲུ་སྦེ་ ཨེན་ཀོ་ཌི་འབད་ཡོད་པའི་ ༣༢ བཱའིཊི་སོན་ཅིག་སྤྲོད། གདམ་ཁ་ཅན་གྱི་ `0x` སྔོན་སྒྲིག་འདི་ངོས་ལེན་འབད་ཡོདཔ་ཨིན།
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -52,7 +54,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 \
 Iroha 3 མཐུད་མཚམས དང་ མཉམ་རོགས གྲོས་མཐུན ངོ་རྟགས ཚུ་གིས་ BLS-སྤྱིར་བཏང ལྡེ་མིག་ཚུ ལག་ལེན་ འཐབ་ཨིན། BLS-སྤྱིར་བཏང ལྡེ་མིག དང་ བདག་དབང་བདེན་ཁུངས (PoP) འདི་གིས་བཟོ།
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -69,5 +71,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 Kagami གིས་བཟོ་བའི་ གྲོགས་རམ ཆ་ཚང་གི་དོན་ལུ།
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

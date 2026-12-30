@@ -1,10 +1,11 @@
 ---
 translation_locale: hy
 translation_source: /blockchain/permissions.md
-translation_source_hash: 7993d14839218fd3394d52dbcce264bffea32394f54e25dd261cd060c54f1fe1
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
+
 # թույլտվություններ {#permissions}
 
 Հաշվետիկները պահանջում են թույլտվության տոմսեր բլոկչեյնի վրա տարբեր գործողությունների համար, օրինակ՝ ակտիվների մինթման կամ այրելու համար।
@@ -103,6 +104,21 @@ let grant_role_tx = TransactionBuilder::new(
 Թույլտվությունների ստուգումները իրականացվում են ակտիվ կատարողի կողմից: Նախնական կատարողը տրամադրում է ներկառուցված թույլտվության հավաստագրիչները եւ տոկենների սահմանումները, եւ ցանցը կարող է քաղաքականությունը փոխել այն գործադրողին թարմացնելով, որը օգտագործում է.
 
 Կատարողը կամ թույլատրում է գործողությունը, կամ մերժում է այն `ValidationFail` պատճառով։ Մերժված հրահանգը մերժում է իր գործարքը, իսկ մերժված հարցումը սխալը վերադարձնում է կանչողին։
+
+Սահմանման սեփականատերը կարող է աշխատավարձի հաշվարկման բաժնին թույլ տալ ակտիվ թողարկել միայն մեկ ստացողի համար։ Փորձարկեք, որ երկրորդ ստացողի համար թողարկումը մերժվի, և ստուգեք՝ արդյոք դերերի միջոցով ավելի լայն իրավունքներ են տրվել։ Եթե կանոնը նույնիսկ սեփականատիրոջից է պահանջում հաստատում ստանալ, կատարողի քաղաքականությունը պետք է ընդգրկի թողարկման բոլոր ուղիները։
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## Աջակցված հարցումներ {#supported-queries}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /blockchain/permissions.md
-translation_source_hash: 7993d14839218fd3394d52dbcce264bffea32394f54e25dd261cd060c54f1fe1
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
 translation_engine: human-reviewed+reviewed-supplemental-naming-link+reviewed-delta
 ---
@@ -103,6 +103,21 @@ let grant_role_tx = TransactionBuilder::new(
 གནང་བ་ཞིབ་དཔྱད་ཚུ་ ཤུགས་ལྡན་ལག་ལེན་འཐབ་མི་གིས་ བསྟར་སྤྱོད་འབདཝ་ཨིན། སྔོན་སྒྲིག་བཀོལ་སྤྱོད་པ་གིས་ ནང་འཁོད་གནང་བ་བདེན་དཔྱད་འབད་མི་དང་ ཊོ་ཀེན་ངེས་ཚིག་ཚུ་བྱིནམ་ཨིནམ་དང་ ཡོངས་འབྲེལ་ཅིག་གིས་ ལག་ལེན་འཐབ་མི་ བཀོལ་སྤྱོད་པ་འདི་ཡར་འཕར་འབད་ཐོག་ལས་ སྲིད་བྱུས་བསྒྱུར་བཅོས་འབད་ཚུགས།
 
 ལག་ལེན་འཐབ་མི་གིས་ བཀོལ་སྤྱོད་ཅིག་ལུ་ གནང་བ་བྱིནམ་ཨིན་ ཡང་ན་ `ValidationFail` རྒྱུ་མཚན་ཅིག་དང་གཅིག་ཁར་ ཕྱིར་འབུད་འབདཝ་ཨིན། ཕྱིར་འབུད་འབད་བའི་བཀོད་རྒྱ་ཅིག་གིས་ དེའི་ཚོང་འབྲེལ་ཡང་ ཕྱིར་འབུད་འབདཝ་ཨིན། ཕྱིར་འབུད་འབད་བའི་དྲི་བ་ཅིག་གིས་ འཛོལ་བ་འདི་ འབོད་མི་ལུ་ སླར་ལོག་འབདཝ་ཨིན།
+
+ངེས་ཚིག་གི་བདག་པོ་གིས་དངུལ་ཕོགས་སྡེ་ཚན་ལུ་ ཐོབ་མི་གཅིག་རྐྱངམ་ཅིག་གི་དོན་ལས་རྒྱུ་དངོས་གསརཔ་བཟོ་ནིའི་གནང་བ་བྱིན་ཚུགས། ཐོབ་མི་གཉིས་པའི་དོན་ལས་ཞུ་བ་ངོས་ལེན་མ་འབདཝ་བརྟག་དཔྱད་འབད། ལས་འགན་ཚུ་བརྒྱུད་དེ་དབང་ཚད་རྒྱ་ཆེ་སུ་བྱིན་ཡོད་ག་ཡང་བལྟ། བདག་པོ་རང་གིས་ཡང་གནང་བ་ལེན་དགོ་པའི་བཅའ་ཡིག་ཡོད་པ་ཅིན་ ལག་ལེན་འཐབ་མིའི་སྲིད་བྱུས་ཀྱིས་གསརཔ་བཟོ་ཐབས་ག་ར་ཁྱབ་དགོ།
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## རྒྱབ་སྐྱོར་ཅན་གྱི་དྲི་ཚུ་ {#supported-queries}
 

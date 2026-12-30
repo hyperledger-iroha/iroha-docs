@@ -1,11 +1,14 @@
 ---
 translation_locale: ur
 translation_source: /guide/configure/genesis.md
-translation_source_hash: 2a4a43b6ac873cc0c860631e307e52b047ba6a08691bf3e4c5872cc22c81a0bd
+translation_source_hash: 38857a8b1b1e130f014892d4198546efe95e0f206469927c67bf2efc54b129de
 translation_status: machine-validated
 translation_engine: google-translate+reviewed-delta+reviewed-first-release-source-amendment
 ---
+
 # پیدائش {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/ur/reference/binaries.md)
 
 پیدائش ابتدائی سلسلہ حالت کی وضاحت کرتی ہے۔قابل تدوین ذریعہ ہے a JSON ظاہر، اور ایک Iroha 3 نوڈ ایک دستخط شدہ استعمال کرتا ہے۔ Norito ٹرانزیکشن فائل.
 
@@ -20,7 +23,7 @@ translation_engine: google-translate+reviewed-delta+reviewed-first-release-sourc
 اصل ریپوزٹری `defaults/genesis.template.json` پر بنیادی ماخذ ٹیمپلیٹ فراہم کرتی ہے۔ ٹیمپلیٹ نامکمل ہوتا ہے اور جب تک `kagami genesis materialize` اسے مانیفیسٹ میں نہ بدلے، اسے جانچا، دستخط کیا یا نوڈ میں استعمال نہیں کیا جا سکتا۔ Kagami کے تیار کردہ نیٹ ورکس اپنا مانیفیسٹ اور دستخط شدہ لین دین آؤٹ پٹ ڈائریکٹری میں لکھتے ہیں:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 پیدا کردہ `README.md` اس ڈائرکٹری میں درست فائلوں اور لانچ کو ریکارڈ کیا جاتا ہے۔ منتخب پروفائل کے لیے کمانڈز۔
@@ -43,8 +46,8 @@ expected_hash_file = "./genesis.expected_hash"
 اگر آپ کسی مینی فیسٹ میں دستی طور پر ترمیم کرتے ہیں تو نیٹ ورک نوڈ شروع کرنے سے پہلے اس کی توثیق کریں اور اس پر دستخط کریں:
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt \
   --expected-hash-out ./genesis.expected_hash

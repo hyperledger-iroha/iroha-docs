@@ -5,6 +5,7 @@ translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05b
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Конечные точки Torii {#torii-endpoints}
 
 Torii — шлюз HTTP, SSE и WebSocket для Iroha 3. Он предоставляет как APIs для работы с реестром, так и конечные точки для операторов.

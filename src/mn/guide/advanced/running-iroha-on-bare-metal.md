@@ -1,24 +1,20 @@
 ---
 translation_locale: mn
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 886da937d92563cea49355fdccd411fc74d397fea28b521711e9089c8b047280
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Босоо металл дээр Iroha ажиллах {#running-iroha-on-bare-metal}
+
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
 
 Сүлжээний хамтрагчдыг Docker Compose-ын дамжуулалгүйгээр шууд хост дээр ажиллуулахыг хүсэж байвал энэ ажлын урсгалыг ашиглана уу. Одоогийн эх сурвалжийн мод нь тохирох блокчэйн genesis, сүлжээний хамтрагчдын тохиргоо, клиент тохиргоо, эхлэх/зогсоох скриптийг бичдэг Kagami генераторуудыг өгдөг.
 
 ## 1. Бинар файлуудыг бүтээх {#_1-build-the-binaries}
 
-Эх үүсвэр Iroha ажлын талбараас:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Эх сурвалжаас барих](/mn/reference/binaries.md#build-from-source)
 
 Үүний үр дүнд:
 
@@ -31,7 +27,7 @@ cargo build --release \
 Дөрвөн хөрштэй Iroha 3 localnet үүсгээрэй:
 
 ```bash
-target/release/kagami localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Гаралтын хавтас нь үүсгэсэн `genesis.json`, `genesis.signed.nrt`, `genesis.expected_hash`, баталгаажуулагч бүрт нэг `peerN.toml`, `client.toml`, `start.sh` болон `stop.sh` скриптүүд, мөн тухайн багцад зориулсан яг командуудтай үүсгэсэн `README.md`-г агуулна.
@@ -51,8 +47,8 @@ target/release/kagami localnet generate --peers 4 --out-dir ./localnet
 Үүсгэсэн клиент тохиргоог ашигла:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list --all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 Дараах командыг ашиглан үүсгэсэн локалнетийг зогсооно:

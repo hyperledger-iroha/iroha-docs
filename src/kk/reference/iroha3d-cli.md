@@ -1,16 +1,19 @@
 ---
 translation_locale: kk
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: 846370e45fe0e0d605016d6722b1d50c39981f954c7d9040b87fc385eb12ac68
+translation_source_hash: 9c4a537c5b81d8ae1056c978bf92e047ce7955b3d977cd479b79299d8c51811f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # `iroha3d` CLI {#iroha3d-cli}
+
+[`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
 
 `iroha3d` стандартты Iroha 3 желілік түйін демоны болып табылады. Cargo пакеті `irohad` деп аталады, сондықтан орындалатын файлды дереккөз кодынан жұмыс көшірмесінен келесі түрде іске қосыңыз:
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 Жалпыға ашық Taira сынақ желісінде шығарылым кескіні `iroha3d_taira` пайдаланады. Ол сол CLI пәрмендерін қабылдайды, сонымен бірге канондық Taira тізбегі, валидатор, сақтау және орындау ортасының қол қою профилін міндетті етеді. Орындау ортасының тіркелгі деректерін ашпай, Taira конфигурациясын былай тексеріңіз:
@@ -132,5 +135,5 @@ iroha3d --fastpq-execution-mode gpu \
 Жоғарыдағы параметрлер жинағы бекітілген Iroha commit-індегі `iroha3d` аргумент анықтамаларына сәйкес келеді. Жұмыс көшірмеңіздің дәл анықтамасын көру үшін орындаңыз:
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

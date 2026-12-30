@@ -1,11 +1,14 @@
 ---
 translation_locale: kk
 translation_source: /reference/genesis.md
-translation_source_hash: dda17468f39573a1fcf43474351bd01c4fea38e8b603fd4d8b21780b273c8649
+translation_source_hash: e9ef7f70425b3fa7bf62b1d4a15d9f9583177d7b1aa6cca967bddc7e0431c4e0
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # блокчейн генезис сілтемесі {#genesis-reference}
+
+[`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
 
 Қазіргі Iroha 3 жұмыс ағынында `genesis.json` техникалық манифест желі іске қосылған кезде қолданылатын алғашқы транзакциялар мен параметрлерді сипаттайды.
 
@@ -40,7 +43,7 @@ translation_engine: bing-translator-llm+reviewed-delta
 Үлгі жасау үшін Kagami пайдаланыңыз. Әр қабылданған алгоритмге `--allowed-signing` параметрін канондық өсу ретімен қайталаңыз; Kagami көрсетілмеген алгоритмдерді өзі қоспайды:
 
 ```bash
-cargo run -p iroha_kagami -- genesis generate \
+kagami genesis generate \
   --chain-id <CHAIN_ID> \
   --consensus-mode npos \
   --ivm-dir defaults \
@@ -56,7 +59,7 @@ cargo run -p iroha_kagami -- genesis generate \
 JSON өңделіп, тексерілгеннен кейін, оны орналастырылатын `.nrt` блогына қол қойыңыз:
 
 ```bash
-cargo run -p iroha_kagami -- genesis sign genesis.json \
+kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
   --out-file genesis.signed.nrt \
   --expected-hash-out genesis.expected_hash

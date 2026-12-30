@@ -1,11 +1,14 @@
 ---
 translation_locale: fr
 translation_source: /help/deployment-issues.md
-translation_source_hash: 44460ce5888ad3939f2b7d5dbec01d9d5b1ecf22c502dadb6c6f2b9da280e747
+translation_source_hash: 0def28c67ddf43ccf522ad5546521a9c1d118253614d9941075f156d4ce9ee3d
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+reviewed-source-amendment
 ---
+
 # Résolution des problèmes de déploiement {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/fr/reference/binaries.md)
 
 Cette section offre des conseils de dépannage pour les déploiements Iroha 3. Si le problème que vous rencontrez n'est pas décrit ici, contactez-nous via [Télégramme](https://t.me/hyperledgeriroha).
 
@@ -14,7 +17,7 @@ Cette section offre des conseils de dépannage pour les déploiements Iroha 3. S
 Pour les déploiements locaux et de test, privilégiez les artefacts générés par Kagami plutôt que les fichiers de pairs réseau écrits à la main :
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Le répertoire généré contient des configurations de pairs réseau, du matériel de genèse de blockchain, des scripts de démarrage et un README pour la ligne de construction Iroha 3.
@@ -33,7 +36,7 @@ Vérifiez d'abord ces articles :
 Utilisez le traçage de configuration lorsque le démon lit plus d'une couche TOML :
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker et Docker Compose {#docker-and-compose}
@@ -67,7 +70,7 @@ Si un pod redémarre sans cesse, comparez sa configuration générée avec celle
 Pour un déploiement Iroha 3 privé ou local utilisant SORA Nexus, SoraFS ou plusieurs voies, démarrez le service standard en activant ce profil.
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 Utilisez le même profil de manière constante sur les validateurs du même réseau.

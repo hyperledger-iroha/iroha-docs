@@ -1,5 +1,7 @@
 # Genesis Reference
 
+[`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
+
 In the current Iroha 3 workflow, a `genesis.json` manifest describes the first
 transactions and parameters that will be applied when the network starts.
 
@@ -40,7 +42,7 @@ admitted algorithm, in ascending canonical order; Kagami does not fill in
 omitted algorithms:
 
 ```bash
-cargo run -p iroha_kagami -- genesis generate \
+kagami genesis generate \
   --chain-id <CHAIN_ID> \
   --consensus-mode npos \
   --ivm-dir defaults \
@@ -58,7 +60,7 @@ profile.
 After editing and validating the JSON, sign it into a deployable `.nrt` block:
 
 ```bash
-cargo run -p iroha_kagami -- genesis sign genesis.json \
+kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
   --out-file genesis.signed.nrt \
   --expected-hash-out genesis.expected_hash

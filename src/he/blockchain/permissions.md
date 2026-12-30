@@ -1,10 +1,11 @@
 ---
 translation_locale: he
 translation_source: /blockchain/permissions.md
-translation_source_hash: 7993d14839218fd3394d52dbcce264bffea32394f54e25dd261cd060c54f1fe1
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-supplemental-naming-link+reviewed-delta
 ---
+
 # רשיונות {#permissions}
 
 החשבונות זקוקים לטוגנים של רשות עבור פעולות שונות ב-blockchain, לדוגמה, כדי להנפיק או לשרוף נכסים .
@@ -103,6 +104,21 @@ let grant_role_tx = TransactionBuilder::new(
 בדיקות רשיונות מבוקשות על ידי המבצע הפעיל. המבצע המקובל מספק את אישורני הרשיונות המובנים והגדרות של הסימן, ורשת יכולה לשנות מדיניות על-ידי עדכון למבצע שהיא משתמשת בו.
 
 המבצע מתיר פעולה או דוחה אותה עם סיבת `ValidationFail`. הוראה שנדחתה גורמת לדחיית העסקה שלה, ושאילתה שנדחתה מחזירה את השגיאה למתקשר.
+
+הבעלים של הגדרת הנכס יכול להסמיך את מחלקת השכר להטביע יחידות עבור נמען אחד. ודאו שבקשה להטבעה עבור נמען אחר נדחית ובדקו אם ניתנו הרשאות רחבות יותר דרך תפקידים. אם הכלל מחייב גם את הבעלים לקבל אישור, יש להחיל את המדיניות של מנגנון הביצוע על כל מסלולי ההטבעה.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## שאילתות תומכות {#supported-queries}
 

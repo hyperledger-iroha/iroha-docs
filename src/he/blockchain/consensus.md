@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /blockchain/consensus.md
-translation_source_hash: ebdf564d607b96f7f186637044d80b2f1bb7c9fbe6080a061d27d02ec6f8cf62
+translation_source_hash: 7f285ca9cc10af379224b8fd634397a9a22d4d4638dd635cf17e5a8130434066
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -35,6 +35,38 @@ Sumeragi מקדם את ספר החשבונות בגובה בלוק אחד בכל
 פרוטוקול המהדורה הראשונה מתיר רק ועדת הצבעה בגודל מדויק של `3f + 1`, ובה בין 4 ל־31 מאמתים. הגדלים התקפים הם אפוא 4, 7, 10 וכן הלאה, עד 31. כאשר `n = 3f + 1`, תקציב התקלות הביזנטיות הוא `f` ומניין הקולות הנדרש לאישור סופי הוא `2f + 1`. יצירת הגנזיס והאימות בעת האתחול דוחים כל מבנה ועדה אחר. כל PrepareQC, ‏CommitQC ו־TimeoutCert נושאים בדיוק `q = n - f` קולות מאמתים שווי משקל; קבוצות חותמים גדולות יותר נדחות.
 
 עמיתים משקיפים יכולים להסתנכרן עם בלוקים שקובעו, אך אינם מציעים, מצביעים או נספרים במניין הדרוש לקיבוע. השתמשו במשקיפים כאשר פריסה זקוקה לקיבולת שאילתות מקומית, לאינדוקס, לניטור או לשכפול אזורי של בלוקים בלי להגדיל את מספר המאמתים המצביעים.
+
+הוסיפו צומת משקיף עם מפתח ואחסון משלו, בלוק הבראשית החתום המקורי ועמיתים מהימנים ברשת. בחרו שיטת הפעלה אחת. כאשר יש ארבעה מאמתים עדיין נדרשים שלושה קולות. לפני שתתחילו לשרת בקשות קריאה, השוו את הגובה ואת ערך הגיבוב של הבלוק האחרון שהוחל לנתונים אצל אחד המאמתים.
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+הרישום דורש הרשאה ואינו מקנה זכות הצבעה. לפני הסרת המשקיף הפסיקו לקבל בקשות קריאה חדשות, המתינו לסיום הקריאות הפעילות ובדקו את הרכב הוועדה הנוכחית ואת הרכב הוועדה הממתינה לכניסה לתפקיד. לאחר מכן כבו את המשקיף. שמרו את האחסון שלו לצורכי שחזור. כדי להסיר מאמת פעיל יש להשלים תחילה מעבר מאושר להרכב ועדה חדש.
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### צפו בשינויים והתאוששות {#view-changes-and-recovery}
 

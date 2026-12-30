@@ -1,11 +1,14 @@
 ---
 translation_locale: pt
 translation_source: /reference/genesis.md
-translation_source_hash: dda17468f39573a1fcf43474351bd01c4fea38e8b603fd4d8b21780b273c8649
+translation_source_hash: e9ef7f70425b3fa7bf62b1d4a15d9f9583177d7b1aa6cca967bddc7e0431c4e0
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Referência do gênesis da blockchain {#genesis-reference}
+
+[`iroha` · `iroha3d` · `kagami`](/pt/reference/binaries.md)
 
 No fluxo de trabalho atual Iroha 3, um manifesto técnico `genesis.json` descreve as primeiras transações e parâmetros que serão aplicados quando a rede iniciar.
 
@@ -40,7 +43,7 @@ Dentro de `transactions`, as entradas de topologia emparelham os IDs de pares de
 Use Kagami para gerar um modelo. Repita `--allowed-signing` para cada algoritmo admitido, em ordem canônica crescente; Kagami não preenche os algoritmos omitidos:
 
 ```bash
-cargo run -p iroha_kagami -- genesis generate \
+kagami genesis generate \
   --chain-id <CHAIN_ID> \
   --consensus-mode npos \
   --ivm-dir defaults \
@@ -56,7 +59,7 @@ Para o espaço de dados público do SORA Nexus, `npos` é o modo de consenso esp
 Após editar e validar o JSON, assine-o em um bloco `.nrt` implantável:
 
 ```bash
-cargo run -p iroha_kagami -- genesis sign genesis.json \
+kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
   --out-file genesis.signed.nrt \
   --expected-hash-out genesis.expected_hash

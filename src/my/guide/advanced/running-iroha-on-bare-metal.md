@@ -1,24 +1,20 @@
 ---
 translation_locale: my
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 886da937d92563cea49355fdccd411fc74d397fea28b521711e9089c8b047280
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Iroha Bare Metal ပေါ်တွင် ပြေးဆွဲနေသည် {#running-iroha-on-bare-metal}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 Docker Compose မှတစ်ဆင့် မဟုတ်ဘဲ host များပေါ်တွင် peer များကို တိုက်ရိုက်လုပ်ဆောင်လိုသည့်အခါ ဤလုပ်ငန်းစဉ်ကို သုံးပါ။ လက်ရှိကုဒ်အစုတွင် ကိုက်ညီသော genesis၊ peer ပြင်ဆင်သတ်မှတ်ချက်များ၊ client ပြင်ဆင်သတ်မှတ်ချက်နှင့် စတင်/ရပ်တန့် script များကို ရေးထုတ်ပေးသော Kagami ထုတ်လုပ်ကိရိယာများ ပါဝင်သည်။
 
 ## (၁) ဘိုင်နရီများ တည်ဆောက်ခြင်း {#_1-build-the-binaries}
 
-Iroha လုပ်ငန်းခွင်ထက်:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[အရင်းအမြစ်မှ တည်ဆောက်ခြင်း](/my/reference/binaries.md#build-from-source)
 
 ဒါကတော့:
 
@@ -31,7 +27,7 @@ cargo build --release \
 peer လေးခုပါသော Iroha 3 စက်တွင်းကွန်ရက်ကို ထုတ်လုပ်ပါ။
 
 ```bash
-target/release/kagami localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 ရလဒ်ဖိုင်တွဲတွင် ထုတ်လုပ်ထားသော `genesis.json`၊ `genesis.signed.nrt`၊ `genesis.expected_hash`၊ validator တစ်ခုစီအတွက် `peerN.toml` တစ်ခု၊ `client.toml`၊ `start.sh` နှင့် `stop.sh` script များနှင့် ထိုအစုအတွက် တိကျသော command များပါသည့် ထုတ်လုပ်ထားသော `README.md` ပါဝင်သည်။
@@ -51,8 +47,8 @@ peer တစ်ခုချင်းကို systemd ကဲ့သို့ လ�
 ထုတ်လုပ်ထားသော client ပြင်ဆင်သတ်မှတ်ချက်ကို သုံးပါ။
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list --all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 ထုတ်လုပ်ထားသော စက်တွင်းကွန်ရက်ကို အောက်ပါအတိုင်း ရပ်တန့်ပါ။

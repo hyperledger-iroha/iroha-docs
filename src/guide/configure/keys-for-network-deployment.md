@@ -1,5 +1,7 @@
 # Keys for Network Deployment
 
+[`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
+
 Every network needs distinct key material for clients, genesis signing, and
 BLS-normal validator identities with Proofs-of-Possession.
 
@@ -17,13 +19,13 @@ BLS-normal validator identities with Proofs-of-Possession.
 For local or test deployments, let Kagami generate all of these files together:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 For an existing network or profile, use the guided flow:
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## Generate Individual Key Pairs
@@ -31,14 +33,14 @@ cargo run --bin kagami -- wizard
 Use `kagami keys` for standalone key material:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 For BLS validator material, include a Proof-of-Possession:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 

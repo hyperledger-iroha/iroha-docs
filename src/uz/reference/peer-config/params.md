@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 59147443b612bef0cdd1b7cf2124d168c692a9488d8c38f723187e5ae8d3ba65
+translation_source_hash: 4d4060102710c3796a551af7b29fd87535029b08910439b49df1cb61ba616108
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 
@@ -20,9 +20,9 @@ import ParamTable from './ParamTable.vue';
 
 ### `chain` <Badge text="required" /> {#param-chain-id}
 
-ID zanjiri har bir muomalaga kiritilishi kerak. Takrorlash hujumlarini oldini olish uchun ishlatiladi.
+`chain` maydoniga operator tanlagan `ChainId` qiymatini kiriting. Katta va kichik harflarni farqlagan holda 1–128 ta ASCII belgisidan foydalaning. Birinchi va oxirgi belgi harf yoki raqam boʻlishi kerak. Ular orasida `.`, `_`, `:`, `-` belgilarini ham ishlatish mumkin.
 
-Takrorlash hujumlari - bu haqiqiy operatsiyani o'ziga mo'ljallanganidan boshqacha tarmoqga taqdim etish urinishidir. `chain` imzolangan operatsiya payloadining bir qismi bo'lgani uchun, bitta zanjir uchun imzolangan tranzaksiya boshqa zanjirdan foydalanuvchi tugunlar tomonidan rad etiladi ID
+Takroriy yuborishdan himoyalanish uchun dastlabki blokdan tashqaridagi har bir tranzaksiyaning imzolangan maʼlumotlariga `NetworkId` kiradi. Tugunlar bu identifikatorni dastlabki blok sarlavhasining xeshidan oladi. `chain` yorliqlari bir xil boʻlsa ham, ular boshqa `NetworkId` uchun imzolangan tranzaksiyalarni rad etadi.
 
 <param-table type=string env=CHAIN />
 

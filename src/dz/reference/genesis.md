@@ -1,11 +1,13 @@
 ---
 translation_locale: dz
 translation_source: /reference/genesis.md
-translation_source_hash: dda17468f39573a1fcf43474351bd01c4fea38e8b603fd4d8b21780b273c8649
+translation_source_hash: e9ef7f70425b3fa7bf62b1d4a15d9f9583177d7b1aa6cca967bddc7e0431c4e0
 translation_status: machine-validated
 translation_engine: human-reviewed+reviewed-delta
 ---
 # འགོ་ཐོག་བཀག་རྡོག་གི་གཞི་བསྟུན་ {#genesis-reference}
+
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
 
 ད་ལྟོའི་ Iroha 3 ལཱ་རིམ་ནང་ `genesis.json` གསལ་སྟོན་ཡིག་ཆ གིས་ དྲ་རྒྱ འགོ་བཙུགསཔ་ད་འཇུག་སྤྱོད་འབད་ནིའི་འགོ་ཐོག་ཚོང་འབྲེལ་དང་ཚད་བཟུང་ཚུ་བཤདཔ་ཨིན།
 
@@ -40,7 +42,7 @@ translation_engine: human-reviewed+reviewed-delta
 དཔེ་གཞི་བཟོ་ནི་ལུ་ Kagami ལག་ལེན་འཐབ། ཞུགས་ཆོག་པའི་རྩིས་ཐབས་རེ་རེའི་དོན་ལུ་ ཡར་འཛེགས་ཚད་ལྡན་གོ་རིམ་ནང་ `--allowed-signing` བསྐྱར་བཀོད་འབད། Kagami གིས་མ་བཀོད་པའི་རྩིས་ཐབས་ཚུ་ཁ་སྐོང་མི་འབད།
 
 ```bash
-cargo run -p iroha_kagami -- genesis generate \
+kagami genesis generate \
   --chain-id <CHAIN_ID> \
   --consensus-mode npos \
   --ivm-dir defaults \
@@ -56,7 +58,7 @@ cargo run -p iroha_kagami -- genesis generate \
 JSON ཞུན་དག་དང་བདེན་དཔྱད་འབད་བའི་ཤུལ་ལས་ བཀྲམ་སྤེལ་འབད་བཏུབ་པའི་ `.nrt` སྡེབ་ཚན་ནང་ལུ་ མིང་རྟགས་བཀོད།
 
 ```bash
-cargo run -p iroha_kagami -- genesis sign genesis.json \
+kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
   --out-file genesis.signed.nrt \
   --expected-hash-out genesis.expected_hash

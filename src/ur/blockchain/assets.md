@@ -1,10 +1,11 @@
 ---
 translation_locale: ur
 translation_source: /blockchain/assets.md
-translation_source_hash: f5f0eb99e76287db695cc21b8580fd2a9b4dc2a989237c1a1d3d7333c14561ce
+translation_source_hash: c8ace70cc5807e4aa1136323dd6d07c4e4183bede0016bc664005779167c589f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # اثاثہ جات {#assets}
 
 Iroha اثاثہ ایک اکاؤنٹ کے زیر انتظام عددی بیلنس ہے۔ ہر ٹھوس بیلنس `AssetDefinition` کی طرف اشارہ کرتا ہے ، اور تعریف بیان کرتی ہے کہ اس اثاثے کا نام کس طرح رکھا جاسکتا ہے ، پیسایا جاسکتا ہے، ظاہر کیا جاسکتا ہے اور تقسیم کیا جا سکتا ہے۔
@@ -37,6 +38,15 @@ Iroha اثاثہ ایک اکاؤنٹ کے زیر انتظام عددی بیلن�
 - `value`: ایک `Quantity` بیلنس
 
 اثاثہ رکھنے والے کا اکاؤنٹ کینونیکل اور ڈومین سے آزاد ہے۔ اثاثے کی تعریف کو ڈیٹا اسپیس سے مکمل طور پر متعین ڈومین، مثلاً `payments.universal`، کے تحت پیش کیا جا سکتا ہے۔
+
+اثاثے کی تعریف کا ابتدائی مالک وہ اکاؤنٹ ہوتا ہے جو اسے رجسٹر کرتا ہے۔ جینیسس بلاک بناتے وقت تعریف کی ملکیت خزانے کو اور ڈومین کی ملکیت ایک امین کو دیں۔ جینیسس کے بعد بھی اجرا کا اختیار خزانے کے پاس رہتا ہے۔ ڈومین کی ملکیت منتقل کرنے سے نہ تو نئے یونٹ بنانے کا حق ملتا ہے اور نہ ہی صارفین کے اکاؤنٹس میں موجود رقوم منتقل ہوتی ہیں۔
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## مائنٹیبلٹی {#mintability}
 

@@ -1,10 +1,11 @@
 ---
 translation_locale: my
 translation_source: /blockchain/assets.md
-translation_source_hash: f5f0eb99e76287db695cc21b8580fd2a9b4dc2a989237c1a1d3d7333c14561ce
+translation_source_hash: c8ace70cc5807e4aa1136323dd6d07c4e4183bede0016bc664005779167c589f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # ပိုက်ဆံများ {#assets}
 
 Iroha အရင်းအမြစ်သည် အကောင့်တစ်ခုတွင် ထိန်းသိမ်းထားသော ကိန်းဂဏန်းစာရင်းဖြစ်သည်။ ကွန်ကရစ်စာရင်းတိုင်းမှာ `AssetDefinition` ကို ညွှန်ပြပြီး အဓိပ္ပါယ်ဖွင့်ဆိုချက်သည် ထိုအရင်းအမြစ်ကို မည်သို့အမည်ပေးခြင်း၊ ထုတ်လွှင့်ခြင်း၊ ပြသခြင်းနှင့် ခွဲခြားနိုင်သည်ကို ဖော်ပြသည်။
@@ -37,6 +38,15 @@ Asset Definition IDs သည် single protocol-standard ပွင့်လင်
 - `value`: `Quantity` ငွေကြေးပမာဏ
 
 ကိုင်ဆောင်သူ၏ အကောင့်သည် စံသတ်မှတ်ထားသော တစ်သမတ်တည်းပုံစံဖြစ်ပြီး domain မပါဝင်ပါ။ ပိုင်ဆိုင်မှု သတ်မှတ်ချက်ကို data space ဖြင့် အမည်အပြည့်အစုံ သတ်မှတ်ထားသော domain အောက်တွင် ဖော်ပြနိုင်သည်၊ ဥပမာ `payments.universal` ဖြစ်သည်။
+
+ပိုင်ဆိုင်မှု အဓိပ္ပာယ်သတ်မှတ်ချက်ကို မှတ်ပုံတင်သည့် အကောင့်က အစဦးတွင် ပိုင်ဆိုင်သည်။ ကနဦးဘလောက်တွင် ထိုသတ်မှတ်ချက်ကို ဘဏ္ဍာတိုက်သို့ ပေးအပ်ပြီး ဒိုမိန်းကို ထိန်းသိမ်းစောင့်ရှောက်သူထံ ပေးအပ်ပါ။ ကနဦးဘလောက်အပြီးတွင်လည်း ဘဏ္ဍာတိုက်က ထုတ်ဝေခွင့်ကို ဆက်လက်ပိုင်ဆိုင်သည်။ ဒိုမိန်းလွှဲပြောင်းခြင်းကြောင့် ပိုင်ဆိုင်မှုအသစ် ဖန်တီးထုတ်ဝေခွင့် မရရှိသလို ဖောက်သည်တို့၏ လက်ကျန်ငွေများလည်း ရွှေ့ပြောင်းမသွားပါ။
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## အရင်းအမြစ် ထုတ်လွှင့်မှု မူဝါဒ {#mintability}
 

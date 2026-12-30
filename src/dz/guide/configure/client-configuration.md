@@ -1,11 +1,13 @@
 ---
 translation_locale: dz
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
+translation_source_hash: 2b95dab852401e7e466fe3e0a9785b035a42d35a3f61ccb937a61b4a47db1e39
 translation_status: machine-validated
 translation_engine: human-reviewed+reviewed-delta
 ---
 # ཞི་གཡོགཔ་ཚུ་ གཞི་སྒྲིག་འབདཝ་ཨིན། {#client-configuration}
+
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
 
 Iroha CLI དང་ SDK མཁོ་སྤྲོད་འབད་མི་ཚུ་གིས་ TOML རིམ་སྒྲིག་ལག་ལེན་འཐབ་ཨིན། མཛོད་ཁང་གིས་ ད་ལྟོའི་སྔོན་སྒྲིག་འདི་ `defaults/client.toml` ལུ་གཏངམ་ཨིན། བཟོ་བཏོན་འབད་ཡོད་པའི་ཉེ་གནས་ཡོངས་འབྲེལ་ཚུ་གིས་ཡང་ ཁོང་རའི་ཐོན་འབྲས་སྣོད་ཐོ་ནང་ལུ་ མཐུན་སྒྲིག་འབད་མི་ `client.toml` ཅིག་བྲིས།
 
@@ -85,11 +87,11 @@ queue_root = "./queue"
 ཐོ་བཀོད་འབད་བཏུབ་པའི་ ས་གནས་ཁ་ཐུག་གི་དྲ་རྒྱ་ཚུ་གི་དོན་ལུ་ Kagami གདམ་ཁ་རྐྱབས། ག་ཅི་སྨོ་ཟེར་བ་ཅིན་ འདི་གིས་ Iroha 3 སྒྲིག་གཞི་ཚུ་དང་ འགོ་ཐོག, ཡིག་ཚུགས་ལས་རིམ་ཚུ དེ་ལས་ README འདི་མཉམ་བསྡུར་རྐྱབ་དོ་ཡོདཔ་:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 བཟོ་སྐྲུན་འབད་མི་ `./localnet/client.toml` འདི་ CLI དང་གཅིག་ཁར་ལག་ལེན་འཐབ་དགོ།
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```

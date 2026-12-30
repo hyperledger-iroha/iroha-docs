@@ -1,11 +1,14 @@
 ---
 translation_locale: es
 translation_source: /help/integration-issues.md
-translation_source_hash: 2146a236adb3a3b3b896a1992daeecf6713988183ca53e4412f9b616ed2e9085
+translation_source_hash: 060f8f4acd1e786ec32dd7373a7577cac11abf72da66103b1ab941e983bae489
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Solución de problemas de integración {#troubleshooting-integration-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/es/reference/binaries.md)
 
 Esta sección ofrece consejos para la solución de problemas de la integración de Iroha 3. Si el problema que está experimentando no se describe aquí, contáctenos a través de [Telegram](https://t.me/hyperledgeriroha).
 
@@ -20,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 Para los cheques CLI, pase el mismo archivo explícitamente:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 Si el par de red se ejecuta en Docker o Kubernetes, use la dirección del host o del servicio que sea accesible desde el proceso cliente. `127.0.0.1` dentro de un contenedor no es la máquina host.
@@ -49,7 +52,7 @@ La mayoría de los fallos en las transacciones son causados por una discrepancia
 Usa `--output-format text` mientras depuras los comandos CLI para que los errores sean más fáciles de leer:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## Las consultas devuelven resultados vacíos {#queries-return-empty-results}
@@ -64,7 +67,7 @@ Los resultados vacíos de la consulta no siempre significan que la consulta fall
 Para las comprobaciones de dominio, comienza con la consulta más amplia:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## Los flujos de eventos o bloques se detienen temprano {#event-or-block-streams-stop-early}
@@ -72,8 +75,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --al
 Los ejemplos de flujos de bloques y eventos utilizan los puntos de acceso de transmisión de Torii. Verifique que el par siga en ejecución y, después, pruebe con un tiempo de espera:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 Para las integraciones HTTP, compare las rutas de sus puntos de acceso con la [referencia actual de puntos de acceso de Torii](/es/reference/torii-endpoints.md).

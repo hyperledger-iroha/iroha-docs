@@ -1,11 +1,14 @@
 ---
 translation_locale: es
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: bb1044edb9d34264e36848ee773d4d313bfbfd91b45da2eeb831f7ef8920e9b4
+translation_source_hash: 8bc330c5893aafe96fb6196792ebc1b1a9e79ae77e5b7090f8148a158fcb2a5a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Generando Claves Criptográficas {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/es/reference/binaries.md)
 
 Utilice `kagami keys` para generar material clave de cliente, par de red y validador para Iroha 3.
 
@@ -14,7 +17,7 @@ Utilice `kagami keys` para generar material clave de cliente, par de red y valid
 Desde la copia de trabajo del código fuente Iroha:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 El directorio padre ya debe existir. El destino no debe existir: Kagami rechaza incluso un directorio vacío existente. Crea el destino con modo `0700`, verifica que el acceso al sistema de archivos sea exclusivo del propietario y rechaza los enlaces simbólicos. `kagami` escribe `public.key` y `private.key` con modo `0600` y no imprime las claves. Con `--pop`, también escribe `pop.hex`.
@@ -32,7 +35,7 @@ Los algoritmos comunes son:
 Comprueba los algoritmos exactos compatibles con tu compilación con:
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## Claves de Desarrollo Determinísticas {#deterministic-development-keys}
@@ -40,7 +43,7 @@ cargo run --bin kagami -- keys --help
 Para artefactos de prueba reproducibles, pase una semilla de 32 bytes codificada como 64 caracteres hexadecimales. Se acepta un prefijo opcional `0x`:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -52,7 +55,7 @@ La semilla es material de clave privada. Use semillas deterministas únicamente 
 Iroha 3 las identidades de consenso de nodos y pares de red usan claves normales BLS. Genere una clave normal BLS y una prueba de posesión (PoP) con:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -69,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 Para obtener ayuda completa de Kagami:
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

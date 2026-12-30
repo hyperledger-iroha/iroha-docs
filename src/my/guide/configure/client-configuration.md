@@ -1,11 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
+translation_source_hash: 2b95dab852401e7e466fe3e0a9785b035a42d35a3f61ccb937a61b4a47db1e39
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # client ပြင်ဆင်သတ်မှတ်မှု {#client-configuration}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 Iroha CLI နှင့် SDK client များသည် TOML ပြင်ဆင်သတ်မှတ်ချက်ကို အသုံးပြုသည်။ repository တွင် လက်ရှိမူလသတ်မှတ်ချက်ကို `defaults/client.toml` ၌ ထည့်ပေးထားသည်။ ထုတ်လုပ်ထားသော စက်တွင်းကွန်ရက်များကလည်း ကိုက်ညီသော `client.toml` ကို ၎င်းတို့၏ ရလဒ်ဖိုင်တွဲထဲသို့ ရေးထုတ်သည်။
 
@@ -85,11 +88,11 @@ queue_root = "./queue"
 တစ်ခါသုံး ဒေသတွင်းကွန်ရက်များအတွက် Kagami ကိုရွေးချယ်ပါ၊ အကြောင်းက Iroha 3 ဖွဲ့စည်းပုံ၊ blockchain မျိုးဆက်၊ စာသားများနှင့် README ကို လိုက်ဖက်စွာရေးသားလို့ပါ။
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 ထုတ်လုပ်ထားသော `./localnet/client.toml` ကို CLI နှင့်အတူ အသုံးပြုပါ-
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```

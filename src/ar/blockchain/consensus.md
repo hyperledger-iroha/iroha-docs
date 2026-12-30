@@ -1,10 +1,11 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/consensus.md
-translation_source_hash: ebdf564d607b96f7f186637044d80b2f1bb7c9fbe6080a061d27d02ec6f8cf62
+translation_source_hash: 7f285ca9cc10af379224b8fd634397a9a22d4d4638dd635cf17e5a8130434066
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # إجماع {#consensus}
 
 تدخل المعاملات في قائمة انتظار قبل أن يقترحها Sumeragi في كتلة. يقوم المدققون بالتحقق من صحة الاقتراح وتنفيذه بشكل مستقل، ثم يوقعون فقط على تحول الحالة الذي يمكنهم إعادة إنتاجه. يتم الانتهاء من الكتلة بعد أن يتفق النصاب المطلوب من المدققين على تلك النتيجة وتكون الحمولة المطابقة متاحة.
@@ -35,6 +36,38 @@ Sumeragi هو محرك الإجماع المزود بتحمل أخطاء بيز�
 لا يقبل بروتوكول الإصدار الأول إلا لجنة تصويت بحجم `3f + 1` بالضبط، تضم من 4 إلى 31 مدققًا. لذلك تكون الأحجام الصالحة 4 و7 و10 وهكذا حتى 31. عند `n = 3f + 1`، يكون حد الأخطاء البيزنطية `f` ونصاب التثبيت `2f + 1`. يرفض توليد كتلة التكوين الأولية والتحقق عند بدء التشغيل أي بنية أخرى للجنة. تحمل كل PrepareQC وCommitQC وTimeoutCert بالضبط `q = n - f` أصوات مدققين متساوية الوزن؛ وتُرفض مجموعات الموقّعين التي تتجاوز هذا العدد.
 
 يمكن لأقران شبكة المراقبين مزامنة الكتل النهائية، لكنهم لا يقترحون أو يصوتون أو يُحتسبون ضمن نصاب إقرار التوافق النهائي. استخدم المراقبين عندما يحتاج النشر إلى قدرة استعلام محلية أو الفهرسة أو المراقبة. أو تكرار الكتل على المستوى الإقليمي دون زيادة عدد المدققين المصوتين.
+
+أضف عقدة مراقبة لها مفتاحها ومساحة تخزينها الخاصان، وزوّدها بكتلة التأسيس الأصلية الموقّعة وعناوين نظراء موثوقين في الشبكة. اختر طريقة تشغيل واحدة. عند وجود أربع عقد تحقق، تظل هناك حاجة إلى ثلاثة أصوات. قبل تلبية طلبات القراءة، قارن ارتفاع آخر كتلة طُبّقت وقيمة تجزئتها بما لدى إحدى عقد التحقق.
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+يتطلب التسجيل إذنًا ولا يمنح حق التصويت. قبل إزالة عقدة المراقبة، أوقف استقبال طلبات القراءة وانتظر اكتمال الطلبات الجارية، ثم راجع عضوية اللجنتين الحالية والمرتقبة وأوقف العقدة. احتفظ ببياناتها المخزّنة لأغراض الاسترداد. أما إزالة عقدة تحقق نشطة فتتطلب أولًا تغييرًا معتمدًا في تشكيل اللجنة.
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### عرض التغييرات والاستعادة {#view-changes-and-recovery}
 

@@ -1,11 +1,14 @@
 ---
 translation_locale: he
 translation_source: /blockchain/domains.md
-translation_source_hash: 26e8efe6c728d0f819b12e7d8257777d3d4ea272f42fabf8aec727467146500f
+translation_source_hash: 1ede52109fce7c1ad94cd0a17e37a42e6cc75b139173c30626c7039563380aed
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # תחומים {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/he/reference/binaries.md)
 
 דומיינים הם מרחבי שמות בעלי שם הרשומים ב־`World`. במודל הנתונים הנוכחי של Iroha 3, דומיין מזוהה יחד עם מרחב הנתונים האב שלו, ולכן המזהה הקנוני הוא:
 
@@ -14,6 +17,19 @@ domain.dataspace
 ```
 
 לדוגמה, `payments.universal` מציין את הדומיין `payments` בתוך מרחב הנתונים `universal`.
+
+במרחב נתונים אחד יכולים שני בנקים להחזיק כל אחד בתחום משלו. כך גם סניפים של אותו בנק. תוכנית הטבות משותפת יכולה להפקיד את ניהול התחום שלה בידי חשבון יחיד. בדקו בנפרד לאיזה חשבון מפנה כל כינוי. התאמה בין השמות המקומיים לבדה אינה מוכיחה שמדובר באותו חשבון.
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## מבנה {#structure}
 
@@ -33,15 +49,15 @@ domain.dataspace
 ליצור כוונה `AliasSetupPlanRequestV1` ללא סוד עם שירות SDK או חיבור, ואז לגרום ל- CLI לתכנן את זה נגד מצב חיה ולגיש את התוכנית המדויקת:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
 הכוונה מזהה את `payments.universal`, את המזהה המספרי של מרחב הנתונים שלו, את הבעלים הקנוני ב־I105, את תקופת רכישת החכירה ואת תנאי ההגנה של הצעת המדיניות והתשלום הנוכחית. נקודת הקצה של המתכנן היא `POST /v1/aliases/setup/plan`; התוכנית המוחזרת קשורה לשרשרת, לסמכות, למצב ולמועד האחרון. להסרת דומיין עדיין משתמשים ב־[`Unregister`](/he/blockchain/instructions.md#un-register).

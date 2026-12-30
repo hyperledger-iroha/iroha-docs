@@ -1,16 +1,19 @@
 ---
 translation_locale: ja
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: 846370e45fe0e0d605016d6722b1d50c39981f954c7d9040b87fc385eb12ac68
+translation_source_hash: 9c4a537c5b81d8ae1056c978bf92e047ce7955b3d977cd479b79299d8c51811f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # `iroha3d` CLI {#iroha3d-cli}
+
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
 `iroha3d` は標準の Iroha 3 ネットワークピアデーモンです。Cargo パッケージは `irohad` と名前が付けられているので、ソースコードの作業コピーからバイナリを呼び出してください:
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 パブリック Taira テストネットでは、リリースイメージは`iroha3d_taira`を使用します。同じ CLI を受け入れますが、さらに標準の Taira チェーン、バリデータ、ストレージ、およびランタイム署名者プロファイルを強制します。ソフトウェアランタイム資格情報を開かずに Taira 構成を検証するには、次のようにします:
@@ -132,5 +135,5 @@ iroha3d --fastpq-execution-mode gpu \
 上記のオプション一覧は、固定した Iroha コミットの `iroha3d` 引数定義に基づきます。チェックアウトしたコードの正確なヘルプを確認するには、次を実行してください。
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

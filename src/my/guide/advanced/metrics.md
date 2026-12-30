@@ -1,10 +1,11 @@
 ---
 translation_locale: my
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: ad2bc9f8c53169d8161f7a2f23b1e660ebd24cf03cf8e05f4b00bbd27b7b11fe
+translation_source_hash: 9734f6fdf3c9e1925e64f0a77357f9053efadfbce7be4926f258fc417244ff4a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # စွမ်းဆောင်ရည်နှင့် မက်ထရစ်များ {#performance-and-metrics}
 
 Iroha ၏ စွမ်းဆောင်ရည်သည် အလုပ်ဝန်၊ validator ချိတ်ဆက်ဖွဲ့စည်းပုံ၊ ကွန်ရက်အခြေအနေများနှင့် သဘောတူညီမှုဆက်တင်များအပေါ် မူတည်သည်။ ထို့ကြောင့် TPS တန်ဖိုးတစ်ခုတည်းသည် ပုံသေပြင်ဆင်သတ်မှတ်ချက်ဖြင့် လုပ်ဆောင်ခဲ့သော စွမ်းဆောင်ရည်စမ်းသပ်မှုနှင့် ချိတ်ဆက်ထားမှသာ အသုံးဝင်သည်။
@@ -194,6 +195,8 @@ iroha --config ./localnet/client.toml \
 |ပိတ်ထားသော စာတိုများ |`sumeragi_dropped_total`, `p2p_queue_dropped_total` |ဝန်ဆောင်မှုအတွင်း ကျဆင်းမှုဟာ မကြာခဏဆိုသလို နှောင့်နှေးမှု မြင့်တက်မှုကို ရှင်းပြပါတယ်။|
 | Payload နှင့် နောက်ကျမှုလိုက်မီရေး ရယူမှုများ | `sumeragi_fetch_requests_total{kind="body"}`, `sumeragi_fetch_requests_total{kind="sync"}` | ဆက်တိုက်ဖြစ်နေသော body သို့မဟုတ် sync ရယူမှုများသည် payload ရယူခြင်း သို့မဟုတ် နောက်ကျမှုလိုက်မီခြင်း ပြဿနာကို ညွှန်ပြသည် |
 | Commit တိုးတက်မှု | `sumeragi_committed_height`, `sumeragi_applied_height` | အတည်ပြုလက်မှတ်ရ အမြင့်နှင့် အသုံးချပြီး အမြင့်တို့သည် အတူတကွ တိုးတက်သင့်သည် |
+
+မူကွဲ [`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372) မှ တည်ဆောက်ထားသော နုဒ်များတွင် `torii_websocket_connections_active` သည် ပရိုတိုကော ပြောင်းလဲမှု အောင်မြင်ချိန်မှ ချိတ်ဆက်မှု ပြတ်တောက်ချိန်အထိ WebSocket ချိတ်ဆက်မှုများကို ရေတွက်သည်။ `/v1/blocks/stream` အတွက် `stream="blocks"` နှင့် `/v1/events/ws` အတွက် `stream="events"` ကို ရွေးပါ။ ဤလမ်းညွှန်တွင် အခြေခံထားသော မူကွဲ `0010c5a700` တွင် ဤတိုင်းတာချက်ကို မရရှိနိုင်ပါ။
 
 တိုင်းတာချက်တစ်ခုသည် `/v1/sumeragi/status` တွင်သာ ရှိပါက JSON snapshot ကို Prometheus ဒေတာစုဆောင်းမှုနှင့် တူညီသော စမ်းသပ်လုပ်ဆောင်မှု၏ ရလဒ်ဖိုင်များထဲတွင် သိမ်းပါ။
 

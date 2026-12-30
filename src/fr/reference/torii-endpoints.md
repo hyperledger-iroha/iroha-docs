@@ -5,6 +5,7 @@ translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05b
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+reviewed-source-amendment
 ---
+
 # Points d’accès Torii {#torii-endpoints}
 
 Torii est la passerelle HTTP, SSE et WebSocket d'Iroha 3. Elle fournit à la fois les APIs du registre et les points d'accès destinés aux opérateurs.

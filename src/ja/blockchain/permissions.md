@@ -1,10 +1,11 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/permissions.md
-translation_source_hash: 7993d14839218fd3394d52dbcce264bffea32394f54e25dd261cd060c54f1fe1
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
+
 # 権限 {#permissions}
 
 アカウントは、ブロックチェーン上でさまざまなアクションを行うための許可トークンを必要とします。例えば、資産を発行したり破壊したりする場合です。
@@ -103,6 +104,21 @@ let grant_role_tx = TransactionBuilder::new(
 権限チェックはアクティブな実行者によって施行されます。デフォルトの実行者は組み込みの権限バリデータとトークン定義を提供し、ネットワークは使用する実行者をアップグレードすることでポリシーを変更できます。
 
 実行者は操作を許可するか、`ValidationFail` の理由を付けて拒否します。拒否された命令はそのトランザクションを拒否させ、拒否されたクエリは呼び出し元にエラーを返します。
+
+資産定義の所有者は、給与担当者に特定の受取人1人に限ってミントを許可できます。別の受取人へのミントが拒否されることをテストし、ロールを通じてより広い権限が付与されていないか確認してください。所有者自身にも承認を義務付けるには、すべてのミント経路に適用されるエグゼキュータのポリシーが必要です。
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## サポートされているクエリ {#supported-queries}
 

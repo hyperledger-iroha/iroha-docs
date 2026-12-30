@@ -1,10 +1,11 @@
 ---
 translation_locale: ru
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: ad2bc9f8c53169d8161f7a2f23b1e660ebd24cf03cf8e05f4b00bbd27b7b11fe
+translation_source_hash: 9734f6fdf3c9e1925e64f0a77357f9053efadfbce7be4926f258fc417244ff4a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Производительность и метрики {#performance-and-metrics}
 
 Производительность Iroha зависит от рабочей нагрузки, топологии валидатора, состояния сети и настроек консенсуса. Поэтому один показатель TPS полезен только в том случае, если он привязан к тестированию с фиксированной конфигурацией.
@@ -194,6 +195,8 @@ iroha --config ./localnet/client.toml \
 |Потерянные сообщения| `sumeragi_dropped_total`, `p2p_queue_dropped_total` |Падения во время загрузки обычно объясняют всплески задержки|
 |Получение полезной нагрузки и догоняющая синхронизация| `sumeragi_fetch_requests_total{kind="body"}`, `sumeragi_fetch_requests_total{kind="sync"}` |Постоянные запросы тел или синхронизации указывают на проблемы с получением полезной нагрузки или догоняющей синхронизацией|
 |прогресс финализации консенсуса| `sumeragi_committed_height`, `sumeragi_applied_height` |Сертифицированная и применённая высоты должны расти вместе|
+
+На узлах, собранных из ревизии [`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372), метрика `torii_websocket_connections_active` учитывает каждое соединение WebSocket с момента успешной смены протокола до отключения. Выберите `stream="blocks"` для `/v1/blocks/stream` и `stream="events"` для `/v1/events/ws`. В ревизии `0010c5a700`, на которой основано это руководство, эта метрика недоступна.
 
 Когда метрика существует только в `/v1/sumeragi/status`, снимите снимок данных JSON в тех же артефактах запуска, что и сбор данных Prometheus.
 

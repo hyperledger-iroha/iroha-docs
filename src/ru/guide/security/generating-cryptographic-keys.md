@@ -1,11 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: bb1044edb9d34264e36848ee773d4d313bfbfd91b45da2eeb831f7ef8920e9b4
+translation_source_hash: 8bc330c5893aafe96fb6196792ebc1b1a9e79ae77e5b7090f8148a158fcb2a5a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Генерация криптографических ключей {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/ru/reference/binaries.md)
 
 Используйте `kagami keys` для генерации ключевого материала клиента, сетевого узла и валидатора для Iroha 3.
 
@@ -14,7 +17,7 @@ translation_engine: bing-translator-llm+reviewed-delta
 Из рабочей копии исходного кода Iroha:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 Родительский каталог должен уже существовать. Целевой каталог не должен существовать: Kagami отклоняет даже существующий пустой каталог. Он создаёт целевой каталог с правами `0700`, проверяет, что доступ к нему имеет только владелец, и отклоняет символические ссылки. `kagami` записывает `public.key` и `private.key` с правами `0600`, не выводя ключевой материал. С флагом `--pop` также записывается `pop.hex`.
@@ -32,7 +35,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
 Проверьте точные алгоритмы, поддерживаемые вашей сборкой, с помощью:
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## Детерминированные ключи разработки {#deterministic-development-keys}
@@ -40,7 +43,7 @@ cargo run --bin kagami -- keys --help
 Для воспроизводимых артефактов теста передайте 32-байтовый сид, закодированный в виде 64 шестнадцатеричных символов. Допускается необязательный префикс `0x`:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -52,7 +55,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 \
 Iroha 3 идентификаторы согласия узлов и сетевых участников используют BLS-нормальные ключи. Сгенерируйте BLS-нормальный ключ и доказательство владения (PoP) с помощью:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -69,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 Для полной сгенерированной помощи Kagami:
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

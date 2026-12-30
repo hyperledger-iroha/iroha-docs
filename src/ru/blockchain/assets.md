@@ -1,10 +1,11 @@
 ---
 translation_locale: ru
 translation_source: /blockchain/assets.md
-translation_source_hash: f5f0eb99e76287db695cc21b8580fd2a9b4dc2a989237c1a1d3d7333c14561ce
+translation_source_hash: c8ace70cc5807e4aa1136323dd6d07c4e4183bede0016bc664005779167c589f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Активы {#assets}
 
 Актив Iroha — это числовой баланс, хранящийся на счете. Каждый конкретный баланс указывает на `AssetDefinition`, а определение описывает, как этот актив может быть назван, выпущен, отображен и разделен.
@@ -37,6 +38,15 @@ translation_engine: bing-translator-llm+reviewed-delta
 - `value`: `Quantity` баланс
 
 Учётная запись держателя канонична и не содержит домен. Определение актива может быть представлено в домене, имя которого дополнено пространством данных, например `payments.universal`.
+
+Изначально определением актива владеет счёт, с которого его зарегистрировали. В генезис-блоке передайте определение казначейству, а домен — хранителю. После запуска сети право выпуска остаётся у казначейства. Передача домена не даёт права выпускать активы и не затрагивает остатки на счетах клиентов.
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## Политика выпуска активов {#mintability}
 

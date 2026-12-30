@@ -1,15 +1,24 @@
 ---
 translation_locale: ba
 translation_source: /help/configuration-issues.md
-translation_source_hash: cfd86e847651e71d40e8857c0531f9721ef94ea3c65bd80b6f6951081488f39d
+translation_source_hash: 86e8d8786a8bcbbe2031b3366e9d8750da62b4b545ce2bc590a46c28036eae6c
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Конфигурация мәсьәләләрен хәл итеү {#troubleshooting-configuration-issues}
 
 Был бүлектә Iroha 3 конфигурацияһы өсөн проблемаларҙы хәл итеү буйынса кәңәштәр бирелә. Тәүҙә [ төймәләрен](./overview.md#check-the-keys) тикшерегеҙ, сөнки был Iroha-та иң йыш килеп сыҡҡан мәсьәләләр сығанағы.
 
 Әгәр һеҙ кисергән проблема бында һүрәтләнмәгән икән, [Telegram](https://t.me/hyperledgeriroha) аша беҙҙең менән бәйләнешкә инегеҙ.
+
+Эш булмағанда сылбыр буш блоктар булдырмай. Сиратта транзакциялар булһа, валидаторҙарҙың йөкләнешен, сәғәттәрҙең бер үк ваҡытты күрһәтеүен һәм селтәр бәйләнешен тикшерегеҙ. Ҡул ҡуйылған транзакцияның ғәмәлдә булыу ваҡыты менән сиратта көтөү ваҡытының ҡыҫҡарағы ҡулланыла. Клиенттың көтөү ваҡыты иртәрәк бөтөүе мөмкин. Ҡабат ебәрер алдынан тәүге транзакцияның хешы буйынса уның торошон тикшерегеҙ.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Docker Compose ҡоролмаһы буйынса иҫкергән генез {#outdated-genesis-on-a-docker-compose-setup}
 

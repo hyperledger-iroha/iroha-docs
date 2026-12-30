@@ -1,11 +1,14 @@
 ---
 translation_locale: mn
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: c42adbe41e322c93509279f1f558d4450431de90c596f37eb3999754d4387f78
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
+
 # Сүлжээ байршуулалтын түлхүүрүүд {#keys-for-network-deployment}
+
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
 
 Сүлжээ бүрд клиент, genesis-ийн гарын үсэг болон эзэмшлийн нотолгоотой (Proofs-of-Possession) BLS-normal баталгаажуулагчийн таних тэмдгүүдэд зориулсан тусдаа түлхүүрийн материал хэрэгтэй.
 
@@ -20,13 +23,13 @@ translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 Орон нутгийн болон туршилтын хэрэглээний хувьд Kagami нь эдгээр файлуудыг нэгтгэн бүтээх болно:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Орчин үеийн сүлжээ эсвэл хувилбарын хувьд заасан урсгалыг ашиглах:
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## Тусдаа түлхүүрийн хос үүсгэх {#generate-individual-key-pairs}
@@ -34,14 +37,14 @@ cargo run --bin kagami -- wizard
 Бие даасан түлхүүрийн материалд `kagami keys` ашиглана:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 BLS баталгаажуулагчийн материалд Proof-of-Possession оруулна:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 

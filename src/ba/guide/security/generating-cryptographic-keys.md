@@ -1,11 +1,14 @@
 ---
 translation_locale: ba
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: bb1044edb9d34264e36848ee773d4d313bfbfd91b45da2eeb831f7ef8920e9b4
+translation_source_hash: 8bc330c5893aafe96fb6196792ebc1b1a9e79ae77e5b7090f8148a158fcb2a5a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
+
 # Криптографик асҡыстар яһау {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
 Iroha 3 өсөн клиент, тиңдәш һәм валидатор асҡыстарын булдырыуҙа `kagami keys` ҡулланығыҙ.
 
@@ -14,7 +17,7 @@ Iroha 3 өсөн клиент, тиңдәш һәм валидатор асҡыс
 Iroha сығанаҡ checkout-ынан:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 Ата каталог алдан уҡ булырға тейеш. Маҡсатлы каталог булырға тейеш түгел: Kagami хатта булған буш каталогты ла кире ҡаға. Ул маҡсатлы каталогты хужа ғына ҡуллана алған файл системаһы тикшереүҙәре аҫтында `0700` режимында булдыра һәм символик һылтанмаларҙы кире ҡаға. `kagami` `public.key` һәм `private.key` файлдарын `0600` режимында яҙа һәм асҡыс материалын баҫтырмай. `--pop` менән ул шулай уҡ `pop.hex` яҙа.
@@ -32,7 +35,7 @@ Kagami файл системаһының тик хужаға ғына рөхсә
 Һеҙҙең ҡоролма теүәл ниндәй алгоритмдарҙы хуплауын былай тикшерегеҙ:
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## Детерминистик үҫеш асҡыстары {#deterministic-development-keys}
@@ -40,7 +43,7 @@ cargo run --bin kagami -- keys --help
 Ҡабатлап булған һынау өлгөләре өсөн 64 ун алтылы символ менән кодланған 32-байтлыҡ seed бирегеҙ. Өҫтәмә `0x` префиксы ҡабул ителә:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -52,7 +55,7 @@ Seed — шәхси асҡыс материалы. Детерминистик se
 Iroha 3 төйөнө һәм пир консенсус идентификаторҙары BLS-normal асҡыстарын ҡуллана. BLS-normal асҡысын һәм эйә булыу дәлилен (PoP) былай булдырығыҙ:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -69,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 Тулы булдырылған Kagami белешмәһе өсөн:
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

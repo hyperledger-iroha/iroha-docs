@@ -1,11 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: c42adbe41e322c93509279f1f558d4450431de90c596f37eb3999754d4387f78
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Ключи для развертывания сети {#keys-for-network-deployment}
+
+[`iroha` · `iroha3d` · `kagami`](/ru/reference/binaries.md)
 
 Каждой сети нужны отдельные ключи для клиентов, подписания генезиса и BLS-normal идентификаторов валидаторов с доказательствами владения ключами.
 
@@ -20,13 +23,13 @@ translation_engine: bing-translator-llm+reviewed-delta
 Для локальных или тестовых развертываний позвольте Kagami сгенерировать все эти файлы вместе:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Для существующей сети или профиля используйте пошаговую инструкцию:
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## Создать индивидуальные пары ключей {#generate-individual-key-pairs}
@@ -34,14 +37,14 @@ cargo run --bin kagami -- wizard
 Используйте `kagami keys` для отдельного ключевого материала:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 Для материала валидатора BLS включите доказательство владения:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 

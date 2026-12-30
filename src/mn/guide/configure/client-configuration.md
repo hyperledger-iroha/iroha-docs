@@ -1,11 +1,14 @@
 ---
 translation_locale: mn
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
+translation_source_hash: 2b95dab852401e7e466fe3e0a9785b035a42d35a3f61ccb937a61b4a47db1e39
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Клиент тохиргоо {#client-configuration}
+
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
 
 Iroha CLI ба SDK хэрэглэгчид TOML тохиргоог ашигладаг. Сан нь одоогийн анхдагчыг `defaults/client.toml` дээр нийлүүлдэг; үүсгэсэн локал сүлжээнүүд мөн өөрсдийн гаралтын хавтсан руу тохирох `client.toml`-г бичдэг.
 
@@ -85,11 +88,11 @@ queue_root = "./queue"
 Түр хэрэглээний орон нутгийн сүлжээнүүдэд та Kagami-ийг илүүд үзээрэй, учир нь энэ нь тохирох Iroha 3 тохиргоонууд, блокчэйнын үүсгэл, скриптүүд, болон README-г бичдэг:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Үүсгэсэн `./localnet/client.toml`-ийг CLI–тэй ашиглана уу:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```

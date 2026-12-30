@@ -1,11 +1,14 @@
 ---
 translation_locale: my
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 0319ca32083ddaab430eae8342aa5d667ca3f78154ee0278fde54f1e71c05e9d
+translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Iroha 3 ကို တပ်ဆင်ပါ။ {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 ဤစာမျက်နှာသည် Iroha 3 toolchain နှင့် upstream `hyperledger-iroha/iroha` workspace ကိုအသုံးပြုသော binaries များအတွက်လက်ရှိ install workflow ကိုဖော်ပြသည်။
 
@@ -27,32 +30,40 @@ cd iroha
 git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
 ```
 
+### စိတ်ကြိုက်သုံးနိုင်သော Nix ဖွံ့ဖြိုးရေးပတ်ဝန်းကျင် {#optional-nix-development-shell}
+
+Nix သုံးလျှင် ကုဒ်သိုလှောင်ရာ၏ အခြေခံဖိုင်တွဲမှ ဖွံ့ဖြိုးရေးပတ်ဝန်းကျင်ကို ဖွင့်ပါ။ Fenix က ပံ့ပိုးသည့် Rust တည်ငြိမ်ဗားရှင်းသည် `rust-toolchain.toml` ရှိ ဗားရှင်းနှင့် ကွဲနိုင်သည်။ ဤအမိန့်က `flake.lock` ကို မပြင်သဖြင့် ဗားရှင်းပုံသေ မသတ်မှတ်ထားသည့် မှီခိုဆော့ဖ်ဝဲများသည် လုပ်ဆောင်မှုတစ်ကြိမ်နှင့် တစ်ကြိမ် ကွဲနိုင်သည်။
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+လုပ်ဆောင်ချက်တစ်ခု ထည့်ရန် [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) တွင် `devShells.default` ကို ရှာပါ။ `nativeBuildInputs` အောက်ရှိ `pkg-config` နောက်တစ်ကြောင်းတွင် `jq` ကို သီးခြားထည့်ပါ။ `exit` ကို လုပ်ဆောင်ပြီး ပတ်ဝန်းကျင်ကို ပြန်ဖွင့်၍ `jq --version` ဖြင့် ဗားရှင်းကို စစ်ပါ။
+
 ## (၃) အလုပ်ခွင်ကို ဆောက်လုပ်ပါ။ {#_3-build-the-workspace}
 
 အရာရာကို ဆောက်လုပ်ပါ။
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 စနစ်စီမံသူများအတွက် လိုအပ်သည့် အဓိကပရိုဂရမ်များကိုသာ စက်ကုဒ်အဖြစ် ပြောင်းလိုပါက အောက်ပါအတိုင်း လုပ်ဆောင်ပါ။
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[အရင်းအမြစ်မှ တည်ဆောက်ခြင်း](/my/reference/binaries.md#build-from-source)
 
 ရလာသော ဘိုင်နရီများကို `target/debug/` သို့မဟုတ် `target/release/` သို့ ရေးသားထားပါသည်။
 
 ## 4. တပ်ဆင်ထားသော ကိရိယာများကို စစ်ဆေးပါ။ {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 ပုံမှန်သုံးတဲ့ ဘိုင်နရီ လေးခုက-

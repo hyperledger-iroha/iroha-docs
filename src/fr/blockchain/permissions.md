@@ -1,10 +1,11 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/permissions.md
-translation_source_hash: 7993d14839218fd3394d52dbcce264bffea32394f54e25dd261cd060c54f1fe1
+translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
+
 # Autorisations {#permissions}
 
 Les comptes ont besoin de jetons d'autorisation pour diverses actions sur une blockchain, par exemple pour émettre ou brûler des actifs.
@@ -103,6 +104,21 @@ La liste exacte des jetons est soutenue par la source dans le [Référence des j
 Les contrôles d'autorisation sont appliqués par l'exécuteur actif. L'exécuteur par défaut fournit les validateurs de permission intégrés et les définitions de jetons, et un réseau peut modifier la politique en mettant à jour l'exécuteur qu'il utilise.
 
 L'exécuteur autorise une opération ou la rejette avec un motif `ValidationFail`. Une instruction rejetée entraîne le rejet de sa transaction, et une requête rejetée renvoie l'erreur à l'appelant.
+
+Le propriétaire de la définition peut autoriser le service de paie à émettre pour un seul destinataire. Vérifiez le rejet d’un deuxième destinataire et recherchez les droits plus étendus accordés par les rôles. Si même le propriétaire doit obtenir une approbation, la politique de l’exécuteur doit couvrir toutes les voies d’émission.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## Requêtes prises en charge {#supported-queries}
 

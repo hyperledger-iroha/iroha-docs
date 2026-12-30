@@ -1,10 +1,11 @@
 ---
 translation_locale: kk
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: ad2bc9f8c53169d8161f7a2f23b1e660ebd24cf03cf8e05f4b00bbd27b7b11fe
+translation_source_hash: 9734f6fdf3c9e1925e64f0a77357f9053efadfbce7be4926f258fc417244ff4a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Өнімділік және көрсеткіштер {#performance-and-metrics}
 
 Iroha өнімділігі жұмыс жүктемесіне, валидатор топологиясына, желі жағдайларына және консенсус параметрлеріне байланысты. Сондықтан бір ғана TPS саны тек тұрақты конфигурациямен жүргізілген бенчмаркпен байланысты болған жағдайда ғана пайдалы.
@@ -194,6 +195,8 @@ iroha --config ./localnet/client.toml \
 |Түсіп кеткен хабарламалар| `sumeragi_dropped_total`, `p2p_queue_dropped_total` |Жүктеме кезінде тұйықталу көбінесе кешігу шарықтауын түсіндіреді|
 |Пайдалы жүктеме мен қуып жету сұраулары| `sumeragi_fetch_requests_total{kind="body"}`, `sumeragi_fetch_requests_total{kind="sync"}` |Ұзаққа созылған дене немесе синхрондау сұраулары пайдалы жүктемені алуда немесе артта қалуды қуып жетуде ақаулық бар екенін білдіреді|
 |Аяқтау барысы| `sumeragi_committed_height`, `sumeragi_applied_height` |Сертификатталған және қолданылған биіктіктер бірге алға жылжуы керек|
+
+[`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372) нұсқасынан құрастырылған түйіндерде `torii_websocket_connections_active` көрсеткіші протокол сәтті ауысқан сәттен бастап байланыс үзілгенге дейін WebSocket қосылымдарын санайды. `/v1/blocks/stream` үшін `stream="blocks"`, ал `/v1/events/ws` үшін `stream="events"` таңдаңыз. Осы нұсқаулыққа негіз болған `0010c5a700` нұсқасында бұл көрсеткіш қолжетімді емес.
 
 Метрика тек `/v1/sumeragi/status` жерде болғанда, Prometheus жинауымен бірдей орында алынған артефактілерде JSON уақыт нүктесінің деректер көрінісін тіркеңіз.
 

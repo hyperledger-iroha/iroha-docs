@@ -1,24 +1,20 @@
 ---
 translation_locale: es
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 886da937d92563cea49355fdccd411fc74d397fea28b521711e9089c8b047280
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Ejecutando Iroha en hardware físico {#running-iroha-on-bare-metal}
+
+[`iroha` · `iroha3d` · `kagami`](/es/reference/binaries.md)
 
 Utilice este flujo de trabajo cuando desee ejecutar pares de red directamente en los hosts en lugar de a través de Docker Compose. El árbol de código fuente actual proporciona generadores Kagami que escriben la génesis de blockchain correspondiente, configuraciones de pares de red, configuración del cliente y scripts de inicio/detención.
 
 ## 1. Construir los binarios {#_1-build-the-binaries}
 
-Desde el espacio de trabajo Iroha aguas arriba:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Construir desde la fuente](/es/reference/binaries.md#build-from-source)
 
 Esto produce:
 
@@ -31,7 +27,7 @@ Esto produce:
 Generar una red local Iroha 3 de cuatro pares:
 
 ```bash
-target/release/kagami localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 El directorio de salida contiene los archivos generados `genesis.json`, `genesis.signed.nrt` y `genesis.expected_hash`, un `peerN.toml` por validador, `client.toml`, los scripts `start.sh` y `stop.sh`, y un `README.md` generado con comandos exactos para ese paquete.
@@ -51,8 +47,8 @@ Si necesitas conectar cada par de red a un administrador de procesos como system
 Usa la configuración del cliente generada:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list --all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 Detén la red local generada con:

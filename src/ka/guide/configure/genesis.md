@@ -1,11 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /guide/configure/genesis.md
-translation_source_hash: 2a4a43b6ac873cc0c860631e307e52b047ba6a08691bf3e4c5872cc22c81a0bd
+translation_source_hash: 38857a8b1b1e130f014892d4198546efe95e0f206469927c67bf2efc54b129de
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-amendment
 ---
+
 # ბლოკჩეინის წარმოშობა {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/ka/reference/binaries.md)
 
 ბლოკჩეინის გენეზისი განსაზღვრავს საწყის ჯაჭვის მდგომარეობას. რედაქტირებადი წყარო არის JSON ტექნიკური მანიფესტი, ხოლო Iroha 3 კვანძი მოიხმარს ხელმოწერილი Norito ტრანზაქციის ფაილის.
 
@@ -20,7 +23,7 @@ translation_engine: nllb-200-ct2+reviewed-delta+reviewed-first-release-source-am
 ძირითადი რეპოზიტორია ნაგულისხმევ საწყის შაბლონს `defaults/genesis.template.json`-ში შეიცავს. შაბლონი არასრულია და მისი შემოწმება, ხელმოწერა ან კვანძში გამოყენება შეუძლებელია, სანამ `kagami genesis materialize` მას მანიფესტად არ აქცევს. Kagami-ის გენერირებული ქსელები საკუთარ მანიფესტსა და ხელმოწერილ ტრანზაქციას გამომავალ დირექტორიაში წერს:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 ამ დირექტორში გენერირებული `README.md` აღნიშნავს კონკრეტულ ფაილებს და ამოქმედების ბრძანებებს შერჩეული პროფილისთვის.
@@ -43,8 +46,8 @@ expected_hash_file = "./genesis.expected_hash"
 თუ ტექნიკური მანიფესტის ხელით რედაქტირებას აკეთებთ, შეამოწმეთ იგი და გააფორმეთ მას ქსელის კვანძების დაწყებამდე:
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt \
   --expected-hash-out ./genesis.expected_hash

@@ -1,10 +1,11 @@
 ---
 translation_locale: az
 translation_source: /blockchain/consensus.md
-translation_source_hash: ebdf564d607b96f7f186637044d80b2f1bb7c9fbe6080a061d27d02ec6f8cf62
+translation_source_hash: 7f285ca9cc10af379224b8fd634397a9a22d4d4638dd635cf17e5a8130434066
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Razılaşma {#consensus}
 
 Əməliyyatlar Sumeragi onları blokda təklif etməzdən əvvəl növbəyə daxil edilir. Təsdiqləyicilər təklifi müstəqil şəkildə yoxlayır və icra edir, sonra yalnız təkrar edə biləcəkləri vəziyyət dəyişikliklərini imzalayırlar. Bir blok, tələb olunan təsdiqçi kvorumu həmin nəticədə razılaşdıqdan və uyğun yük mövcud olduqdan sonra yekunlaşdırılır.
@@ -35,6 +36,38 @@ Səsvermələr kiçik imzalı konsensus mesajlarıdır. Onlar təklif olunan blo
 İlk buraxılış protokolu yalnız dəqiq `3f + 1` üzvdən ibarət, 4-dən 31-ə qədər təsdiqləyiciu olan səsvermə komitəsinə icazə verir. Buna görə etibarlı ölçülər 4, 7, 10 və bu qayda ilə 31-ə qədərdir. `n = 3f + 1` üçün Bizans nasazlığı həddi `f`, təsdiqləmə kvorumu isə `2f + 1` olur. Genezisin yaradılması və başlanğıc yoxlaması komitənin başqa ölçü quruluşlarını rədd edir. Hər PrepareQC, CommitQC və TimeoutCert dəqiq `q = n - f` bərabər çəkili təsdiqləyici səsi daşıyır; artıq imzalayanları olan dəstlər rədd edilir.
 
 Müşahidəçi şəbəkə üzvləri yekunlaşdırılmış blokları sinxronizasiya edə bilər, lakin onlar təklif vermir, səs vermir və konsensusun yekunlaşdırma kvorumuna daxil edilmir. Yerli sorğu qabiliyyəti, indeksləşdirmə, monitorinq tələb edən yerləşdirmələrdə müşahidəçilərdən istifadə edin, və ya səsvermə səlahiyyətinə malik təsdiqləyicilərin sayını artırmadan regional blok təkrarlanması.
+
+Öz açarı və yaddaş sahəsi olan müşahidəçi düyünü əlavə edin. İmzalanmış ilkin blokun əslini və şəbəkənin etibarlı düyünlərini göstərin. Bir işəsalma üsulu seçin. Dörd təsdiqləyici düyün olduqda əvvəlki kimi üç səs tələb olunur. Oxuma sorğularına xidmət göstərməzdən əvvəl son tətbiq edilmiş blokun hündürlüyünü və heşini validatordakı dəyərlərlə tutuşdurun.
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+Qeydiyyat üçün icazə tələb olunur. Qeydiyyat özü səsvermə hüququ vermir. Müşahidəçini silməzdən əvvəl yeni oxuma sorğularını qəbul etməyi dayandırın və cari sorğuların tamamlanmasını gözləyin. Komitənin həm hazırkı, həm də qüvvəyə minməsi gözlənilən tərkibini yoxlayın, sonra müşahidəçini dayandırın. Bərpa üçün onun yaddaşındakı məlumatları saxlayın. Aktiv validatoru silməzdən əvvəl komitənin tərkibini müvafiq icazə ilə dəyişmək lazımdır.
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### Dəyişiklikləri və bərpanı gör {#view-changes-and-recovery}
 

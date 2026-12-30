@@ -1,11 +1,14 @@
 ---
 translation_locale: mn
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: a95fe07f62d51a813a2f9fb02d67521ae421faf8467648e5f215e069c5d68572
+translation_source_hash: e750e7ec2bd7837564280e667c738e07ee71efcb968e12c23fb373fefb0b0695
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
+
 # Криптограф түлхүүр хадгалах {#storing-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
 
 Хувийн түлхүүр нь өөрийн эрхэд зөвшөөрөгдсөн бүх үйлдлийг баталгаажуулж чадна. Хувийн түлхүүрийг хэзээ ч бүү хуваалц. Seed материал, сэргээх нууц, bearer token болон экспортолсон түлхүүрийн файлыг адил түвшинд хамгаал.
 
@@ -24,7 +27,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 Локал хөгжүүлэлт, хяналттай тест эсвэл аюулгүй хамгаалалттай хадгалалтад шилжүүлэхдээ түлхүүрийг эрх нь хязгаарлагдсан файл руу экспортолж болно. Дэмжигдсэн Unix платформ дээр `kagami`-гаар шинэ түлхүүрийн сан үүсгэ:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 Эцэг хавтас байх ёстой. Зорилтот хавтас хоосон байсан ч урьдчилан байх ёсгүй. Kagami үүнийг `0700` горимоор үүсгэж, зөвхөн эзэмшигч нэвтрэх файлын системийн шалгалтыг мөрдүүлэн, симбол холбоосыг няцааж, `public.key` болон `private.key`-г `0600` горимоор бичнэ; `--pop` мөн `pop.hex` бичнэ. Kagami зөвхөн эзэмшигч нэвтрэх дүрмийг мөрдүүлж чадахгүй платформ дээр команд алдаа гаргана.

@@ -1,10 +1,11 @@
 ---
 translation_locale: am
 translation_source: /blockchain/transactions.md
-translation_source_hash: 4717c935cd7a10e0f7e539b511f24ab04b812f8f3aab25f124609360a4a902bd
+translation_source_hash: 4a8623105d3a3852421bdfeca9a8cdae90aa1b0668afc5601b63eba4dbd8947b
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # ግብይቶች {#transactions}
 
 ግብይት በብሎክቼይን ላይ ስራን ለማስፈጸም የተፈረመ ጥያቄ ነው። ሊተገበር የሚችል ጭነት የታዘዘ ቅደም ተከተል [መመሪያዎች](./instructions.md)፣ የኮንትራት ቴክኒካል ጥሪ፣ IVM ባይት ኮድ ወይም የተረጋገጠ IVM አፈፃፀም ሊሆን ይችላል። ለአሁኑ የኮንትራት ማስፈጸሚያ ሞዴል [ስማርት ኮንትራቶች](./smart-contracts.md) ይመልከቱ።
@@ -16,6 +17,21 @@ translation_engine: bing-translator-llm+reviewed-delta
 ግላዊነትን ለመጠበቅ የንብረት እንቅስቃሴ፣ [ስም-አልባ ግብይቶች](./anonymous-transactions.md) የሚለውን ይመልከቱ። ማንነታቸው ያልታወቁ ግብይቶች ከህዝብ መለያ-ወደ-መለያ ቀሪ ሂሳብ ለውጦች ይልቅ የተከለሉ የንብረት ማስታወሻዎችን፣ ክሪፕቶግራፊያዊ ኮሚትመንቶችን፣ ከዝርዝሮችን እና ዜሮ-እውቀት ማረጋገጫዎችን ይጠቀማሉ።
 
 በተመረጡ ግልጽ የማስፈጸሚያ ውጤቶች ላይ ማረጋገጫ ለማግኘት [FastPQ](./fastpq.md) ይመልከቱ። FastPQ ከመደበኛ የግብይት አፈፃፀም በኋላ የማስፈጸሚያ ምስክሮችን ይጠቀማል እና ለሚደገፉ የስቴት ሽግግሮች ዲተርሚኒስቲክ የማረጋገጫ ስብስቦችን ይገነባል።
+
+ዛፉ ሦስት ቅጠሎች ሲኖሩት የመጨረሻው ሃሽ ሳይቀየር ወደ ላይኛው ደረጃ ያልፋል። አረጋጋጩ የአንድ ወንድም አንጓ ሃሽ ያስፈልገዋል። የሥሩንም ሆነ የቅጠሎቹን ብዛት ትክክለኛነት ማረጋገጥ አለበት። መካከለኛ ሃሾችን በጊዜያዊ ማኅደር ማስቀመጥ ለቀጣይ ማስረጃዎች የሚያስፈልገውን ስሌት ይቀንሳል። የአፈጻጸሙን ውጤት ለብቻው ያረጋግጡ።
+
+በማህደረ ትውስታ ውስጥ `MerkleTree` የሌሉትን አንጓዎች በ`None` ይወክላል። ባዶ ቦታም ቢሆን የማህደረ ትውስታ ቦታ ይይዛል። ዛፉ በሌለ አንጓ ፈንታ ዜሮዎችን ብቻ የያዘ ሃሽ ፈጽሞ አይጠቀምም። ሁለቱም ልጅ አንጓዎች ከሌሉ የወላጅ አንጓው ሃሽ አይሰላም።
+
+```text
+       H(AB, C)
+        /    \
+ AB = H(A, B)  C
+      /  \     |
+     A    B    C
+
+leaf_count = 3
+proof(C) = [None, Left(AB)]
+```
 
 ## ይህንን የስራ ፍሰት በ Taira ላይ ያሂዱ {#try-it-on-taira}
 

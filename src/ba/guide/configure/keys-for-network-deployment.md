@@ -1,11 +1,14 @@
 ---
 translation_locale: ba
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: c42adbe41e322c93509279f1f558d4450431de90c596f37eb3999754d4387f78
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
+
 # Сетьте урынлаштырыу өсөн асҡыстар {#keys-for-network-deployment}
+
+[`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
 Һәр селтәргә клиенттар, генезисҡа ҡул ҡуйыу һәм эйә булыу иҫбаттары менән BLS-normal валидатор идентификаторҙары өсөн айырым асҡыс материалдары кәрәк.
 
@@ -20,13 +23,13 @@ translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 Урындағы йәки һынау урынлаштырыу өсөн, Kagami был файлдарҙың бөтәһен дә бергә барлыҡҡа килтерергә тейеш:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Булған селтәр йәки профиль өсөн, етәкселек итеүсе ағымды ҡулланығыҙ:
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## Бәхетле асҡыс парҙарын булдырыу {#generate-individual-key-pairs}
@@ -34,14 +37,14 @@ cargo run --bin kagami -- wizard
 Айырым асҡыс материалы өсөн `kagami keys` ҡулланығыҙ:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 Валидаторҙың BLS асҡыстары өсөн асҡысҡа эйә булыу иҫбатын да өҫтәгеҙ:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 

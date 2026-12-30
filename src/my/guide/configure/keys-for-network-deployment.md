@@ -1,11 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: c42adbe41e322c93509279f1f558d4450431de90c596f37eb3999754d4387f78
+translation_source_hash: 1612e7b0cb3673fc09e7a2d097a303b47613e78118f540df97849cf904a4552f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # ကွန်ရက် ဖြန့်ချိခြင်းအတွက် သော့ချက်များ {#keys-for-network-deployment}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 ကွန်ရက်တိုင်းတွင် client များ၊ genesis လက်မှတ်ထိုးမှုနှင့် ပိုင်ဆိုင်ကြောင်း သက်သေ (Proofs-of-Possession) ပါသော BLS-normal အမျိုးအစား validator အထောက်အထားများအတွက် သီးခြားကီးပစ္စည်းများ လိုအပ်သည်။
 
@@ -20,13 +23,13 @@ translation_engine: nllb-200-ct2+reviewed-delta
 ဒေသတွင်း (သို့) စမ်းသပ်မှု ဖြန့်ချိချက်များအတွက် Kagami သည် ဤဖိုင်အားလုံးကို စုပေါင်းထုတ်လုပ်ပါ:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 ရှိပြီးသား ကွန်ရက် သို့မဟုတ် ပရိုဖိုင်အတွက် အဆင့်ဆင့်လမ်းညွှန်သော လုပ်ငန်းစဉ်ကို သုံးပါ။
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## ပုဂ္ဂိုလ်ရေး သော့စုံများ ဖန်တီးခြင်း {#generate-individual-key-pairs}
@@ -34,14 +37,14 @@ cargo run --bin kagami -- wizard
 သီးခြားကီးများ ဖန်တီးရန် `kagami keys` ကို အသုံးပြုပါ။
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 BLS အတည်ပြုပစ္စည်းအတွက် ပိုင်ဆိုင်မှု သက်သေခံစာကို ထည့်သွင်းပါ။
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 

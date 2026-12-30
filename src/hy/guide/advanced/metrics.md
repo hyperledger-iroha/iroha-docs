@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: ad2bc9f8c53169d8161f7a2f23b1e660ebd24cf03cf8e05f4b00bbd27b7b11fe
+translation_source_hash: 9734f6fdf3c9e1925e64f0a77357f9053efadfbce7be4926f258fc417244ff4a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
@@ -194,6 +194,8 @@ iroha --config ./localnet/client.toml \
 |Թողված հաղորդագրություններ |`sumeragi_dropped_total`, `p2p_queue_dropped_total` |Լիցքավորման ընթացքում նվազումները սովորաբար բացատրում են լատենցիայի բարձրացումը |
 |Օգտակար բեռի և հետ մնացածի լրացման բեռնումներ |`sumeragi_fetch_requests_total{kind="body"}`, `sumeragi_fetch_requests_total{kind="sync"}` |Բովանդակության կամ համաժամացման մշտական բեռնումները ցույց են տալիս օգտակար բեռի ստացման կամ հետ մնացածի լրացման խնդիրներ |
 |Հաստատման առաջընթաց |`sumeragi_committed_height`, `sumeragi_applied_height` |Հավաստագրված և կիրառված բարձրությունները պետք է միասին աճեն |
+
+[`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372) տարբերակից կառուցված հանգույցներում `torii_websocket_connections_active` ցուցիչը հաշվում է WebSocket միացումները արձանագրության հաջող փոփոխությունից մինչև կապի խզումը։ `/v1/blocks/stream` հասցեի համար ընտրեք `stream="blocks"`, իսկ `/v1/events/ws` հասցեի համար՝ `stream="events"`։ Այս ուղեցույցի հիմքում ընկած `0010c5a700` տարբերակում այս ցուցիչը հասանելի չէ։
 
 Երբ մետրիկան գոյություն ունի միայն `/v1/sumeragi/status`, նկարագրեք JSON ակնթարթային ակնթարթային պատճենը Prometheus- ի խեղդման նույն ընթացքի արվեստի գործիքների մեջ:
 

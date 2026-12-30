@@ -1,11 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: bb1044edb9d34264e36848ee773d4d313bfbfd91b45da2eeb831f7ef8920e9b4
+translation_source_hash: 8bc330c5893aafe96fb6196792ebc1b1a9e79ae77e5b7090f8148a158fcb2a5a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
+
 # Քրիպտոգրաֆիկ բանալիներ ստեղծելը {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
 Օգտագործեք `kagami keys`՝ Iroha 3-ի հաճախորդի, ցանցային հանգույցի և վավերացնողի բանալիների նյութ ստեղծելու համար։
 
@@ -14,7 +17,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 Iroha-ի սկզբնաղբյուրի checkout-ից.
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 Ծնող պանակն արդեն պետք է գոյություն ունենա։ Թիրախը չպետք է գոյություն ունենա․ Kagami-ն մերժում է նույնիսկ գոյություն ունեցող դատարկ պանակը։ Այն ստեղծում է թիրախը `0700` ռեժիմով՝ ֆայլային համակարգում միայն սեփականատիրոջ մուտքն ապահովող ստուգումներով, և մերժում է սիմվոլային հղումները։ `kagami`-ն `public.key` և `private.key` ֆայլերը գրում է `0600` ռեժիմով և չի արտածում բանալիային նյութը։ `--pop`-ի դեպքում այն նաև գրում է `pop.hex`։
@@ -32,7 +35,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
 Ձեր ծրագրի կառուցված տարբերակի աջակցած ճշգրիտ ալգորիթմները ստուգեք հետևյալ հրամանով․
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## Դետերմինիստական զարգացման բանալիները {#deterministic-development-keys}
@@ -40,7 +43,7 @@ cargo run --bin kagami -- keys --help
 Վերարտադրելի թեստային տվյալներ-ների համար փոխանցեք 32-բայթանոց seed՝ կոդավորված 64 տասնվեցական նիշերով։ Ընդունվում է ոչ պարտադիր `0x` նախածանցը.
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -52,7 +55,7 @@ Seed-ը մասնավոր բանալու նյութ է։ Դետերմինիստա
 Iroha 3-ի հանգույցների կոնսենսուսի նույնություններն օգտագործում են BLS-normal բանալիներ։ BLS-normal բանալի և տիրապետման ապացույց (PoP) ստեղծեք հետևյալ հրամանով.
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -69,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 Kagami-ի ամբողջական ստեղծված օգնության համար.
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

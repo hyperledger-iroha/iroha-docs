@@ -1,10 +1,11 @@
 ---
 translation_locale: az
 translation_source: /reference/binaries.md
-translation_source_hash: 887291d6ef0d9a919b076e4b632ee1cec7a2c289b284b40346ed4b2a0f4a41b3
+translation_source_hash: c2ff6d525d800bb1629c709f2272a374e0a5fc79222479c0cf7c89c2a8fc5d72
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Iroha İkilik Fayllarla İş {#working-with-iroha-binaries}
 
 Iroha 3 operator iş axını dörd əsas binar ətrafında fırlanır:
@@ -19,10 +20,11 @@ Iroha 3 operator iş axını dörd əsas binar ətrafında fırlanır:
 Yuxarı axın iş sahəsinin kökündən:
 
 ```bash
-cargo build --release \
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 Buraxılış binarları sonra `target/release/` ünvanında mövcuddur.
@@ -30,10 +32,10 @@ Buraxılış binarları sonra `target/release/` ünvanında mövcuddur.
 Əmr səthini yoxlamaq üçün:
 
 ```bash
-./target/release/iroha3d --help
-./target/release/iroha3d_taira --help
-./target/release/iroha --help
-./target/release/kagami --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 ## Yalnız Repozitoriyadan İcra Et {#run-directly-from-the-repository}
@@ -41,10 +43,10 @@ Buraxılış binarları sonra `target/release/` ünvanında mövcuddur.
 Əgər heç nəyi qlobal şəkildə qurmaq istəmirsinizsə, `cargo run` istifadə edin:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run --locked --release -p irohad --bin iroha3d -- --help
+cargo run --locked --release -p irohad --bin iroha3d_taira -- --help
+cargo run --locked --release -p iroha_cli --bin iroha -- --help
+cargo run --locked --release -p iroha_kagami --bin kagami -- --help
 ```
 
 ## Docker Şəkil {#docker-image}

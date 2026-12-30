@@ -1,11 +1,14 @@
 ---
 translation_locale: he
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: bb1044edb9d34264e36848ee773d4d313bfbfd91b45da2eeb831f7ef8920e9b4
+translation_source_hash: 8bc330c5893aafe96fb6196792ebc1b1a9e79ae77e5b7090f8148a158fcb2a5a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 ---
+
 # יצירת מפתחות קריפטוגרפיים {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/he/reference/binaries.md)
 
 יש להשתמש ב-`kagami keys` כדי ליצור חומר מפתחות ללקוחות, לצמתים ולמאמתים של Iroha 3.
 
@@ -14,7 +17,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review+reviewed-delta
 מתוך עותק העבודה של קוד המקור של Iroha:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 תיקיית האב חייבת להיות קיימת. היעד חייב לא להיות קיים: Kagami מסרב גם לתיקייה ריקה קיימת. הוא יוצר את היעד במצב הרשאות `0700`, בכפוף לבדיקות מערכת קבצים המגבילות גישה לבעלים, ודוחה קישורים סמליים. `kagami` כותב את `public.key` ואת `private.key` במצב הרשאות `0600` ואינו מדפיס חומר מפתחות. עם `--pop`, הוא כותב גם את `pop.hex`.
@@ -32,7 +35,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
 בדקו אילו אלגוריתמים בדיוק נתמכים בגרסה שבניתם באמצעות:
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## מפתחות פיתוח דטרמיניסטיים {#deterministic-development-keys}
@@ -40,7 +43,7 @@ cargo run --bin kagami -- keys --help
 ליצירת נתוני בדיקה הניתנים לשחזור, העבירו seed בן 32 בתים המקודד כ־64 תווים הקסדצימליים. הקידומת האופציונלית `0x` מתקבלת:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -52,7 +55,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 \
 זהויות הקונצנזוס של צמתים וצמתים ב־Iroha 3 משתמשות במפתחות BLS-normal. צרו מפתח BLS-normal והוכחת החזקה (PoP) באמצעות:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -69,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 לעזרה המלאה שנוצרה עבור Kagami:
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

@@ -1,11 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /reference/genesis.md
-translation_source_hash: dda17468f39573a1fcf43474351bd01c4fea38e8b603fd4d8b21780b273c8649
+translation_source_hash: e9ef7f70425b3fa7bf62b1d4a15d9f9583177d7b1aa6cca967bddc7e0431c4e0
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Գենեզիսի հղում {#genesis-reference}
+
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
 Ընթացքում Iroha 3 աշխատանքի ընթացք, ա `genesis.json` մանիֆեստը նկարագրում է առաջինը գործարքներ և պարամետրեր, որոնք կկիրառվեն ցանցի գործարկման ժամանակ:
 
@@ -40,7 +43,7 @@ translation_engine: nllb-200-ct2+reviewed-delta
 Ձևանմուշ ստեղծելու համար օգտագործեք Kagami։ Յուրաքանչյուր թույլատրված ալգորիթմի համար կրկնեք `--allowed-signing`-ը՝ աճող կանոնական հերթականությամբ․ Kagami-ն բաց թողնված ալգորիթմները չի լրացնում․
 
 ```bash
-cargo run -p iroha_kagami -- genesis generate \
+kagami genesis generate \
   --chain-id <CHAIN_ID> \
   --consensus-mode npos \
   --ivm-dir defaults \
@@ -56,7 +59,7 @@ cargo run -p iroha_kagami -- genesis generate \
 Խմբագրելուց և վավերացնելուց հետո JSON, ստորագրեք այն deployable-ում `.nrt` բլոկ:
 
 ```bash
-cargo run -p iroha_kagami -- genesis sign genesis.json \
+kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
   --out-file genesis.signed.nrt \
   --expected-hash-out genesis.expected_hash

@@ -1,11 +1,14 @@
 ---
 translation_locale: az
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: a95fe07f62d51a813a2f9fb02d67521ae421faf8467648e5f215e069c5d68572
+translation_source_hash: e750e7ec2bd7837564280e667c738e07ee71efcb968e12c23fb373fefb0b0695
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Kriptoqrafik Açarların Saxlanması {#storing-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
 Şəxsi açar, onun səlahiyyət verdiyi əsas tərəfindən icazə verilən hər bir əməliyyatı təsdiqləyə bilər. Heç vaxt şəxsi açarı paylaşmayın. Toxum materialını, bərpa sirlərini, daşıyıcı tokenləri və ixrac edilmiş açar fayllarını eyni diqqətlə qoruyun.
 
@@ -24,7 +27,7 @@ translation_engine: bing-translator-llm+reviewed-delta
 Yerli inkişaf, nəzarətli testlər və ya təhlükəsiz saxlanma təhvilvermə üçün açar icazəsi məhdudlaşdırılmış fayla ixrac edilə bilər. Dəstəklənən Unix platformasında yeni bir açar qovluğu yaratmaq üçün `kagami` istifadə edin:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 Üst qovluq mövcud olmalıdır. Hədəf hətta boş qovluq kimi də mövcud olmamalıdır. Kagami onu `0700` rejimində yaradır, yalnız sahibə giriş verən fayl sistemi yoxlamalarını tətbiq edir, simvolik keçidləri rədd edir və `public.key` ilə `private.key` fayllarını `0600` rejimində yazır; `--pop` əlavə olaraq `pop.hex` yazır. Kagami-nin yalnız sahibə giriş qaydalarını təmin edə bilmədiyi platformalarda əmr uğursuz olur.

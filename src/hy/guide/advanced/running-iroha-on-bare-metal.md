@@ -1,24 +1,20 @@
 ---
 translation_locale: hy
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 886da937d92563cea49355fdccd411fc74d397fea28b521711e9089c8b047280
+translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Iroha-ի գործարկում ֆիզիկական սերվերի վրա {#running-iroha-on-bare-metal}
+
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
 Այս ընթացակարգով կարելի է հանգույցները գործարկել անմիջապես սերվերների վրա՝ առանց Docker Compose-ի։ Աղբյուրային ծառում առկա Kagami գեներատորները ստեղծում են միմյանց համապատասխան սկզբնական բլոկ, հանգույցների և հաճախորդի կարգավորումներ, ինչպես նաև գործարկման ու դադարեցման սցենարներ։
 
 ## 1. Բինարների կառուցում {#_1-build-the-binaries}
 
-Iroha վերածառային աշխատանքային տարածքից՝
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Կառուցեք աղբյուրից](/hy/reference/binaries.md#build-from-source)
 
 Սա բերում է հետեւյալը.
 
@@ -31,7 +27,7 @@ cargo build --release \
 Ստեղծեք չորս հանգույցային Iroha 3 տեղական ցանց.
 
 ```bash
-target/release/kagami localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 Ելքային գրացուցակը պարունակում է ստեղծված `genesis.json`, `genesis.signed.nrt`, `genesis.expected_hash` ֆայլերը, յուրաքանչյուր վավերացնողի համար մեկ `peerN.toml`, `client.toml`, `start.sh` և `stop.sh` սկրիպտները և ստեղծված `README.md`՝ այդ հավաքածուի համար ճշգրիտ հրամաններով։
@@ -51,8 +47,8 @@ target/release/kagami localnet generate --peers 4 --out-dir ./localnet
 Օգտագործեք ստեղծված հաճախորդի կարգավորումը.
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list --all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 Սեղմեք ստեղծված տեղական ցանցը հետեւյալով.

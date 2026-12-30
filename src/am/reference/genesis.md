@@ -1,11 +1,14 @@
 ---
 translation_locale: am
 translation_source: /reference/genesis.md
-translation_source_hash: dda17468f39573a1fcf43474351bd01c4fea38e8b603fd4d8b21780b273c8649
+translation_source_hash: e9ef7f70425b3fa7bf62b1d4a15d9f9583177d7b1aa6cca967bddc7e0431c4e0
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # blockchain ጀነሲስ ማጣቀሻ {#genesis-reference}
+
+[`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
 
 አሁን ባለው Iroha 3 የስራ ሂደት፣ `genesis.json` ቴክኒካል ማኒፌስት አውታረ መረቡ ሲጀምር የሚተገበሩትን የመጀመሪያዎቹን ግብይቶች እና መለኪያዎች ይገልጻል።
 
@@ -40,7 +43,7 @@ translation_engine: bing-translator-llm+reviewed-delta
 አብነት ለማመንጨት Kagami ይጠቀሙ። ለእያንዳንዱ የተፈቀደ አልጎሪዝም `--allowed-signing`ን በእየጨመረ ቀኖናዊ ቅደም ተከተል ይድገሙ፤ Kagami የተተዉ አልጎሪዝሞችን በራሱ አይሞላም:
 
 ```bash
-cargo run -p iroha_kagami -- genesis generate \
+kagami genesis generate \
   --chain-id <CHAIN_ID> \
   --consensus-mode npos \
   --ivm-dir defaults \
@@ -56,7 +59,7 @@ cargo run -p iroha_kagami -- genesis generate \
 JSON ን ካረትዑ እና ካረጋገጡ በኋላ ሊሰማራ በሚችል `.nrt` ብሎክ ውስጥ ይግቡ -
 
 ```bash
-cargo run -p iroha_kagami -- genesis sign genesis.json \
+kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
   --out-file genesis.signed.nrt \
   --expected-hash-out genesis.expected_hash

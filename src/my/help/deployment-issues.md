@@ -1,11 +1,14 @@
 ---
 translation_locale: my
 translation_source: /help/deployment-issues.md
-translation_source_hash: 44460ce5888ad3939f2b7d5dbec01d9d5b1ecf22c502dadb6c6f2b9da280e747
+translation_source_hash: 0def28c67ddf43ccf522ad5546521a9c1d118253614d9941075f156d4ce9ee3d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # ဖြန့်ချိမှု ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 Iroha 3 deployments များအတွက်ပြဿနာဖြေရှင်းရေး အကြံပေးချက်များကို ဤအခန်းတွင်ဖော်ပြထားပါသည်။ သင်တွေ့နေရတဲ့ ပြဿနာကို ဒီမှာ ဖော်ပြခြင်းမရှိပါက [အွန်လိုင်း](https://t.me/hyperledgeriroha) မှတစ်ဆင့် ကျွန်ုပ်တို့နှင့် ဆက်သွယ်ပါ။
 
@@ -14,7 +17,7 @@ Iroha 3 deployments များအတွက်ပြဿနာဖြေရှင
 စက်တွင်းနှင့် စမ်းသပ်ဖြန့်ချိတပ်ဆင်မှုများအတွက် ကိုယ်တိုင်ရေးသားထားသော အဆင့်တူနိုဒ်ဖိုင်များအစား Kagami က ဖန်တီးပေးသော ထုတ်ကုန်ဖိုင်များကို ဦးစားပေးပါ။
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 ဖန်တီးထားသောဖိုင်တွဲတွင် peer ပြင်ဆင်သတ်မှတ်မှုများ၊ genesis ဒေတာ၊ စတင်ရေး script များနှင့် Iroha 3 build လမ်းကြောင်းအတွက် README ပါဝင်သည်။
@@ -33,7 +36,7 @@ cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
 daemon က TOML အလွှာတစ်ခုထက်ပို ဖတ်လျှင် ပြင်ဆင်သတ်မှတ်မှုခြေရာခံခြင်းကို အသုံးပြုပါ။
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker နှင့် Composite {#docker-and-compose}
@@ -67,7 +70,7 @@ pod သည် ထပ်ခါတလဲလဲ ပြန်စနေလျှင�
 သီးသန့်ပတ်ဝန်းကျင် သို့မဟုတ် စက်တွင်းရှိ Iroha 3 က SORA Nexus၊ SoraFS သို့မဟုတ် lane များစွာကို အသုံးပြုပါက ဤပရိုဖိုင်ကို ဖွင့်ပြီး ပုံမှန်နောက်ခံဝန်ဆောင်မှုကို စတင်ပါ။
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 ကွန်ရက်တစ်ခုတည်းရှိ အတည်ပြုသူများအားလုံးတွင် တူညီသော ပရိုဖိုင်ကို တစ်သမတ်တည်း အသုံးပြုပါ။

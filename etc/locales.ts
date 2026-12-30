@@ -67,6 +67,7 @@ export interface ThemeLabels {
   permalinkTo: string
   copyCode: string
   copied: string
+  copyFailed: string
 }
 
 export interface FeedbackLabels {
@@ -161,6 +162,7 @@ const englishTheme: ThemeLabels = {
   permalinkTo: 'Permalink to',
   copyCode: 'Copy code',
   copied: 'Copied',
+  copyFailed: 'Could not copy the code.',
 }
 
 const englishFeedback: FeedbackLabels = {
@@ -939,6 +941,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Enlace permanente a',
       copyCode: 'Copiar código',
       copied: 'Copiado',
+      copyFailed: 'No se pudo copiar el código.',
     },
   },
   {
@@ -992,6 +995,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Link permanente para',
       copyCode: 'Copiar código',
       copied: 'Copiado',
+      copyFailed: 'Não foi possível copiar o código.',
     },
   },
   {
@@ -1045,6 +1049,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Lien permanent vers',
       copyCode: 'Copier le code',
       copied: 'Copié',
+      copyFailed: 'Impossible de copier le code.',
     },
   },
   {
@@ -1098,6 +1103,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Постоянная ссылка на',
       copyCode: 'Копировать код',
       copied: 'Скопировано',
+      copyFailed: 'Не удалось скопировать код.',
     },
   },
   {
@@ -1151,6 +1157,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'رابط دائم إلى',
       copyCode: 'نسخ الشفرة البرمجية',
       copied: 'تم النسخ',
+      copyFailed: 'تعذّر نسخ الرمز البرمجي.',
     },
   },
   {
@@ -1204,6 +1211,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'مستقل ربط برائے',
       copyCode: 'کوڈ نقل کریں',
       copied: 'نقل ہو گیا',
+      copyFailed: 'کوڈ نقل نہیں ہو سکا۔',
     },
   },
   {
@@ -1257,6 +1265,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: '固定リンク：',
       copyCode: 'コードをコピー',
       copied: 'コピーしました',
+      copyFailed: 'コードをコピーできませんでした。',
     },
   },
   {
@@ -1310,6 +1319,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'קישור קבוע אל',
       copyCode: 'העתקת קוד',
       copied: 'הועתק',
+      copyFailed: 'לא ניתן היה להעתיק את הקוד.',
     },
   },
   {
@@ -1363,6 +1373,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'အမြဲတမ်းလင့်ခ် —',
       copyCode: 'ကုဒ်ကို ကူးယူရန်',
       copied: 'ကူးယူပြီးပါပြီ',
+      copyFailed: 'ကုဒ်ကို ကူးယူ၍ မရပါ။',
     },
   },
   {
@@ -1416,6 +1427,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'მუდმივი ბმული:',
       copyCode: 'კოდის კოპირება',
       copied: 'დაკოპირდა',
+      copyFailed: 'კოდის კოპირება ვერ მოხერხდა.',
     },
   },
   {
@@ -1469,6 +1481,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Մշտական հղում՝',
       copyCode: 'Պատճենել կոդը',
       copied: 'Պատճենված է',
+      copyFailed: 'Չհաջողվեց պատճենել կոդը։',
     },
   },
   {
@@ -1522,6 +1535,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Daimi keçid:',
       copyCode: 'Kodu kopyala',
       copied: 'Kopyalandı',
+      copyFailed: 'Kodu kopyalamaq mümkün olmadı.',
     },
   },
   {
@@ -1575,6 +1589,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Тұрақты сілтеме:',
       copyCode: 'Кодты көшіру',
       copied: 'Көшірілді',
+      copyFailed: 'Кодты көшіру мүмкін болмады.',
     },
   },
   {
@@ -1628,6 +1643,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Даими һылтанма:',
       copyCode: 'Кодты күсереп алыу',
       copied: 'Күсерелде',
+      copyFailed: 'Кодты күсереп булманы.',
     },
   },
   {
@@ -1681,6 +1697,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'ቋሚ አገናኝ ወደ',
       copyCode: 'ኮዱን ቅዳ',
       copied: 'ተቀድቷል',
+      copyFailed: 'ኮዱን መቅዳት አልተቻለም።',
     },
   },
   {
@@ -1734,6 +1751,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'རྟག་བརྟན་འབྲེལ་ཐག',
       copyCode: 'ཨང་རྟགས་འདྲ་བཤུས།',
       copied: 'འདྲ་བཤུས་འབད་ཚར།',
+      copyFailed: 'ཨང་རྟགས་འདྲ་བཤུས་འབད་མ་ཚུགས།',
     },
   },
   {
@@ -1787,6 +1805,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Doimiy havola:',
       copyCode: 'Kodni nusxalash',
       copied: 'Nusxalandi',
+      copyFailed: 'Kodni nusxalab bo‘lmadi.',
     },
   },
   {
@@ -1840,6 +1859,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Байнгын холбоос:',
       copyCode: 'Код хуулах',
       copied: 'Хуулсан',
+      copyFailed: 'Кодыг хуулж чадсангүй.',
     },
   },
   {
@@ -1893,6 +1913,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: '永久連結：',
       copyCode: '複製程式碼',
       copied: '已複製',
+      copyFailed: '無法複製程式碼。',
     },
   },
   {
@@ -1946,6 +1967,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: '永久链接：',
       copyCode: '复制代码',
       copied: '已复制',
+      copyFailed: '无法复制代码。',
     },
   },
 ] as const

@@ -1,5 +1,7 @@
 # Troubleshooting Integration Issues
 
+[`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
+
 This section offers troubleshooting tips for Iroha 3 integration. If the issue
 you are experiencing is not described here,
 contact us via [Telegram](https://t.me/hyperledgeriroha).
@@ -15,7 +17,7 @@ torii_url = "http://127.0.0.1:8080/"
 For CLI checks, pass the same file explicitly:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 If the peer runs in Docker or Kubernetes, use the host or service address that
@@ -52,7 +54,7 @@ Use `--output-format text` while debugging CLI commands so errors are easier
 to read:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
+iroha --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
 ```
 
 ## Queries return empty results
@@ -67,7 +69,7 @@ Empty query results do not always mean the query failed. Check:
 For domain checks, start with the broadest query:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
 ## Event or block streams stop early
@@ -76,8 +78,8 @@ Block and event stream examples rely on Torii streaming endpoints. Verify the
 peer is still running, then test with a timeout:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 For HTTP integrations, compare your endpoint paths with the current

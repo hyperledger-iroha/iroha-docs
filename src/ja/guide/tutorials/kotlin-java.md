@@ -1,10 +1,11 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: 804ef15b3d5ecdfae9fd559d3f312772571938ed9872f4adbd251baa3471e4e2
+translation_source_hash: 2dc2ddf1b81937c3966a1cb97762640c60fa320d4fbfaed30682ebc485f89205
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
 ---
+
 # Kotlin、Android、そしてJava {#kotlin-android-and-java}
 
 Kotlin SDK は、JVM および Android アプリケーションのデフォルトのクライアントスタックです。これは Iroha リポジトリの`kotlin/`の下にあり、プラットフォームごとに分割されているため、ポータブルコードは Android 依存関係を取得しません。
@@ -47,6 +48,112 @@ dependencies {
 公開 API は Kotlin を第一とし、Java の呼び出し元に対する正規の実装です。`core-jvm` 内の Java ソースのコンシューマーテストがこれを直接検証します。`java/` ツリーには、Kotlin モジュールへの統合によって廃止が進められている重複実装が含まれています。新しい Android の統合は、上記の Kotlin アーティファクトから始めるべきです。
 
 すべての Kotlin モジュールは、ビルドツールチェーン自体が JDK 21 を使用しているにもかかわらず、コンパイル時に `-Xjdk-release=8` との JDK 8 API 互換性を強制します。SDK コードでは JDK 9+ APIs を使用しないでください。
+
+## Java での送金とブロックのストリーミング {#transfers-and-block-streams-in-java}
+
+Java から `core-jvm` を直接利用できます。`Ledger.transfer` は `1.25` 単位の資産の送金を準備します。送金元の資産 ID と受取人の `I105` アドレスを渡します。結果をトランザクションに組み込んでから、署名して送信します。
+
+`Ledger.watch` は `Applied` イベントをリアルタイムで JSON 形式で届けます。`StreamingTransportExecutor` を備えたクライアントを使用し、処理後にストリームを閉じます。
+
+```java
+import java.util.Collections;
+import java.util.function.Consumer;
+import org.hyperledger.iroha.sdk.client.stream.*;
+import org.hyperledger.iroha.sdk.core.model.Executable;
+import org.hyperledger.iroha.sdk.core.model.InstructionBox;
+import org.hyperledger.iroha.sdk.core.model.instructions.TransferWirePayloadEncoder;
+
+final class Ledger {
+    static Executable transfer(String sourceAssetId, String recipientI105) {
+        InstructionBox transfer = TransferWirePayloadEncoder.encodeAssetTransfer(
+            sourceAssetId, "1.25", recipientI105);
+        return Executable.instructions(Collections.singletonList(transfer));
+    }
+
+    static ToriiEventStream watch(ToriiEventStreamClient client,
+                                  Consumer<String> onBlock, Consumer<Throwable> onFailure) {
+        String filter = "{\"op\":\"eq\",\"args\":[\"block_status\",\"Applied\"]}";
+        ToriiEventStreamOptions options = ToriiEventStreamOptions.builder()
+            .putQueryParameter("filter", filter).build();
+        return client.openSseStream("/v1/events/sse", options, new ToriiEventStreamListener() {
+            @Override public void onEvent(ServerSentEvent frame) {
+                ToriiStreamException error = frame.terminalStreamError();
+                if (error != null) throw error;
+                onBlock.accept(frame.data);
+            }
+
+            @Override public void onError(Throwable error) {
+                onFailure.accept(error);
+            }
+        });
+    }
+}
+```
+
+ブロック全体を受信するには、認証済みのコネクタと `CanReadAllLedgerData` 権限を用意し、`setWebSocketConnector` を使います。開始高を正の値に設定し、非圧縮の正規 Norito 形式で `BlockSubscriptionRequest` を渡します。`last` が真になるまで断片をコピーし、独自のコーデックで `BlockMessage` をデコードします。処理後にセッションを閉じます。
+
+```java
+import java.nio.ByteBuffer;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import org.hyperledger.iroha.sdk.client.websocket.*;
+
+final class Blocks {
+    static ToriiWebSocketSession open(ToriiWebSocketClient client, byte[] request,
+            BiConsumer<ByteBuffer, Boolean> onChunk, Consumer<Throwable> onFailure) {
+        return client.connect("/v1/blocks/stream", null, new ToriiWebSocketListener() {
+            @Override public void onOpen(ToriiWebSocketSession session) {
+                session.sendBinary(ByteBuffer.wrap(request), true).whenComplete((unused, error) -> {
+                    if (error != null) {
+                        session.close();
+                        onFailure.accept(error);
+                    }
+                });
+            }
+
+            @Override public void onBinary(ToriiWebSocketSession session, ByteBuffer data, boolean last) {
+                onChunk.accept(data, last);
+            }
+
+            @Override public void onError(ToriiWebSocketSession session, Throwable error) {
+                onFailure.accept(error);
+            }
+        });
+    }
+}
+```
+
+Android（API 26 以上）では `android.permission.INTERNET` を宣言して、3 つの抽象メソッドを実装します。世代カウンターにより、前のセッションのコールバックによる画面の更新を防ぎます。
+
+```java
+import android.app.Activity;
+import org.hyperledger.iroha.sdk.client.stream.ToriiEventStream;
+import org.hyperledger.iroha.sdk.client.stream.ToriiEventStreamClient;
+
+abstract class BlockActivity extends Activity {
+    private ToriiEventStream stream;
+    private int generation;
+
+    protected abstract ToriiEventStreamClient client();
+    protected abstract void showBlock(String json);
+    protected abstract void showError(Throwable error);
+
+    @Override protected void onStart() {
+        super.onStart();
+        int active = ++generation;
+        stream = Ledger.watch(client(),
+            json -> runOnUiThread(() -> { if (generation == active) showBlock(json); }),
+            error -> runOnUiThread(() -> { if (generation == active) showError(error); }));
+    }
+
+    @Override protected void onStop() {
+        ++generation;
+        if (stream != null) stream.close();
+        stream = null;
+        super.onStop();
+    }
+}
+```
 
 ## 構築とテスト {#build-and-test}
 

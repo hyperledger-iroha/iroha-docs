@@ -1,11 +1,13 @@
 ---
 translation_locale: dz
 translation_source: /blockchain/domains.md
-translation_source_hash: 26e8efe6c728d0f819b12e7d8257777d3d4ea272f42fabf8aec727467146500f
+translation_source_hash: 1ede52109fce7c1ad94cd0a17e37a42e6cc75b139173c30626c7039563380aed
 translation_status: machine-validated
 translation_engine: human-reviewed+reviewed-delta
 ---
 # ས་ཁོངས་ཚུ་ {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
 
 མངའ་ཁོངས་ཚུ་ `World` ནང་ཐོ་བཀོད་འབད་པའི་མིང་ཅན་གྱི་མིང་ས་སྟོང་ཨིན། ད་ལྟོའི་ Iroha 3 གནད་སྡུད་དཔེ་ཚད་ནང་ མངའ་ཁོངས་ཅིག་འདི་དེའི་མ་རྩའི་གནད་སྡུད་ས་སྟོང་གིས་ཁྱད་པར་བཀོདཔ་ལས་ ཚད་ལྡན་ངོ་རྟགས་འདི།
 
@@ -14,6 +16,19 @@ domain.dataspace
 ```
 
 དཔེར་ན་ `payments.universal` གིས་ `universal` གནད་སྡུད་ས་སྟོང་ནང་གི་ `payments` མངའ་ཁོངས་ལུ་མིང་བཏགསཔ་ཨིན།
+
+གནས་སྡུད་ས་སྒོ་གཅིག་ནང་ དངུལ་ཁང་གཉིས་ཀྱིས་ཌོ་མེན་སོ་སོ་རེ་བདག་བཟུང་འབད་ཚུགས། ཡན་ལག་དངུལ་ཁང་ཚུ་གིས་ཡང་དེ་སྦེ་འབད་ཚུགས། མཉམ་རུབ་ཀྱི་གསོལ་རས་ལས་རིམ་ཅིག་གིས་རང་གི་ཌོ་མེན་གྱི་འགན་འཁྲི་རྩིས་ཁྲ་གཅིག་ལུ་སྤྲོད་ཚུགས། མིང་གཞན་རེ་རེ་གིས་རྩིས་ཁྲ་ག་འདི་སྟོནམ་ཨིན་ན་སོ་སོར་འཚོལ། ས་གནས་ཀྱི་མིང་ཅོག་འཐདཔ་ཙམ་གྱིས་རྩིས་ཁྲ་གཅིག་ར་ཨིནམ་སྒྲུབ་མི་ཚུགས།
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## བཟོ་བཀོད་ {#structure}
 
@@ -33,15 +48,15 @@ domain.dataspace
 SDK ཡང་ན་ འཛུལ་ཞུགས་ཞབས་ཏོག་དང་གཅིག་ཁར་ གསང་བ་མེད་པའི་ དགོངས་དོན `AliasSetupPlanRequestV1` བཟོ་ཞིནམ་ལས་ CLI གི་འཆར་གཞི་འདི་ ཐད་ཀར གནས་སྟངས དང་ཕྱདཔ་ད་བཙུགས་ཏེ་ འཆར་གཞི་ངོ་མ་དེ་ ཕུལ་:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./defaults/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./defaults/client.toml ledger domain list --all
 ```
 
 དམིགས་དོན་གྱིས་ `payments.universal`, དེའི་ཨང་གྲངས་ཅན་གྱི་གནད་སྡུད་ས་སྟོང་ ཚད་ལྡན་ I105 ཇོ་བདག་ གླ་སྤྱོད་ཐོབ་ནིའི་དུས་ཡུན་ དང་ད་ལྟོའི་སྲིད་བྱུས/དངུལ་སྤྲོད་གོང་ཚད་སྲུང་སྐྱོབ་ཚུ་ངོས་འཛིན་འབདཝ་ཨིན། འཆར་གཞི་བཟོ་མིའི་མཐའ་མཚམས་འདི་ `POST /v1/aliases/setup/plan` ཨིན། དེ་ལས་ལོག་ཐོབ་པའི་འཆར་གཞི་འདི་ སྡེབ་ཐག་ དབང་ཚད་ གནས་སྟངས་དང་དུས་ཚད་ལུ་བཅིངས་ཡོད། མངའ་ཁོངས་བཏོན་གཏང་ནི་ལུ་ད་རུང་ [`Unregister`](/dz/blockchain/instructions.md#un-register) ལག་ལེན་འཐབཔ་ཨིན།

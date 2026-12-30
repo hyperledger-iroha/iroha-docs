@@ -5,6 +5,7 @@ translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05b
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Torii ბოლო წერტილები {#torii-endpoints}
 
 Torii არის Iroha 3-ის HTTP, SSE და WebSocket კარიბჭე. ის ემსახურება როგორც რეესტრის APIs-ს, ისე ოპერატორის ბოლო წერტილებს.

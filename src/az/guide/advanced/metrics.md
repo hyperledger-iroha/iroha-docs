@@ -1,10 +1,11 @@
 ---
 translation_locale: az
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: ad2bc9f8c53169d8161f7a2f23b1e660ebd24cf03cf8e05f4b00bbd27b7b11fe
+translation_source_hash: 9734f6fdf3c9e1925e64f0a77357f9053efadfbce7be4926f258fc417244ff4a
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Performans və Ölçülər {#performance-and-metrics}
 
 Iroha performans iş yükündən, təsdiqləyici topologiyasından, şəbəkə şərtlərindən və konsensus parametrlərindən asılıdır. Buna görə də, tək bir TPS nömrəsi yalnız sabit konfiqurasiyaya malik benchmark icrası ilə əlaqələndirildiyi zaman faydalıdır.
@@ -194,6 +195,8 @@ Metrlərin adları yoxlanılmış telemetriya kataloqundan gəlir. Seriyaların 
 |Atılmış mesajlar| `sumeragi_dropped_total`, `p2p_queue_dropped_total` |Yük zamanı düşmələr adətən gecikmə artımlarını izah edir|
 |Yük və geriləməni aradan qaldırma sorğuları| `sumeragi_fetch_requests_total{kind="body"}`, `sumeragi_fetch_requests_total{kind="sync"}` |Davamlı gövdə və ya sinxronizasiya sorğuları yükün əldə edilməsində və ya geriləmənin aradan qaldırılmasında problem olduğunu göstərir|
 |Yekunlaşdırma irəliləyişi| `sumeragi_committed_height`, `sumeragi_applied_height` |Sertifikatlaşdırılmış və tətbiq edilmiş hündürlüklər birlikdə irəliləməlidir|
+
+[`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372) versiyasından yığılmış qovşaqlarda `torii_websocket_connections_active` göstəricisi protokolun uğurla dəyişdirildiyi andan bağlantı kəsilənədək WebSocket bağlantılarını sayır. `/v1/blocks/stream` üçün `stream="blocks"`, `/v1/events/ws` üçün isə `stream="events"` seçin. Bu təlimatın əsaslandığı `0010c5a700` versiyasında bu göstərici mövcud deyil.
 
 Bir metrik yalnız `/v1/sumeragi/status` mövcud olduqda, JSON nöqtəsində vaxt məlumatlarının görünüşünü Prometheus skreypi ilə eyni işləmə artefaktlarında tutun.
 

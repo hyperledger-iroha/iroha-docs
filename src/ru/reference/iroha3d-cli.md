@@ -1,16 +1,19 @@
 ---
 translation_locale: ru
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: 846370e45fe0e0d605016d6722b1d50c39981f954c7d9040b87fc385eb12ac68
+translation_source_hash: 9c4a537c5b81d8ae1056c978bf92e047ce7955b3d977cd479b79299d8c51811f
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # `iroha3d` CLI {#iroha3d-cli}
+
+[`iroha` · `iroha3d` · `kagami`](/ru/reference/binaries.md)
 
 `iroha3d` является стандартным демоном сети Iroha 3. Пакет Cargo называется `irohad`, поэтому запускайте бинарный файл из рабочей копии исходного кода с помощью:
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 Для публичного тестнета Taira образ релиза использует `iroha3d_taira`. Он принимает тот же CLI, но дополнительно обеспечивает канонический профиль цепочки Taira, валидатора, хранилища и подписи времени выполнения. Проверьте конфигурацию Taira без раскрытия учетных данных времени выполнения программного обеспечения следующим образом:
@@ -132,5 +135,5 @@ iroha3d --fastpq-execution-mode gpu \
 Сводка параметров выше соответствует определениям аргументов `iroha3d` в закреплённом коммите Iroha. Чтобы посмотреть точную справку для вашей рабочей копии, выполните:
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

@@ -5,6 +5,7 @@ translation_source_hash: df7f684fe52e56fc145883bb687cf91cf4d654a9143eb45b57ae05b
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta
 ---
+
 # Torii соңғы нүктелері {#torii-endpoints}
 
 Torii — Iroha 3 үшін HTTP, SSE және WebSocket шлюзі. Ол тізілімге арналған APIs интерфейстерін де, оператор соңғы нүктелерін де ұсынады.
