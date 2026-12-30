@@ -1,68 +1,78 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/assets.md
-translation_source_hash: f5f0eb99e76287db695cc21b8580fd2a9b4dc2a989237c1a1d3d7333c14561ce
+translation_source_hash: 73db4701d40157a7c651713ef9989cc2085db98b3b08d832f4b87ce58482eb9d
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
+
 # 資産 {#assets}
 
-Iroha 資産とは、アカウントが保持する数値の残高です。すべての具体的な残高は`AssetDefinition`を指しており、その定義はその資産がどのように命名、発行、表示、そして分割されるかを説明します。
+Iroha の資産は、アカウントが保有する数値の残高です。個々の残高はすべて `AssetDefinition` を指し、この定義が、その資産の名前の付け方、ミント、表示、分割の方法を記述します。
 
-## 資産の定義 {#asset-definition}
+## 資産定義 {#asset-definition}
 
-`AssetDefinition` には以下が含まれています:
+`AssetDefinition` には、次のものが含まれます：
 
-- `id`：正規の資産定義アドレス
-- `name`：人間に読みやすい表示名
-- `description`：任意の人間が読める説明
-- `alias`：オプションの別名は`<name>#<domain>.<dataspace>`または`<name>#<dataspace>`の形式で
+- `id`：資産定義の正規のアドレス
+- `name`：人が読める表示名
+- `description`：人が読める説明（任意）
+- `alias`：`<name>#<domain>.<dataspace>` または `<name>#<dataspace>` 形式のエイリアス（任意）
 - `spec`：残高の数値精度と制約
-- `mintable`：資産発行方針の方針
-- `logo`：任意 `SoraFS` URI
+- `mintable`：ミントの可否に関するポリシー
+- `logo`：`SoraFS` URI（任意）
 - `metadata`：任意のキーと値のメタデータ
 - `balance_scope_policy`: 残高をグローバルに扱うか、データスペース内に制限するかを定めるポリシー
-- `owning_domain`: ドメイン所有の定義を所有するドメイン。データスペースに直接登録された定義では存在しません
-- `owned_by`: 定義を登録した、または所有しているアカウント
-- `total_quantity`：総発行数量
-- `confidential_policy`：シールド資産運用の方針
+- `owning_domain`：定義が属するドメイン（ある場合）
+- `owned_by`：定義を登録した、または所有するアカウント
+- `total_quantity`：発行済みの総数量
+- `confidential_policy`：シールドされた資産の操作に関するポリシー
 
-アセット定義IDは標準の不透明なアドレスです。定義がドメインと名前から構築されると、Iroha は UX およびクエリ用にそのドメイン/名前の射影を保持できますが、標準のテキスト形式は生成されたアドレスです。
+資産定義 ID は、正規の不透明なアドレスです。ドメインと名前から定義を構築した場合、Iroha は、UX とクエリのためにそのドメインと名前のプロジェクションを保持できますが、正規のテキスト形式は生成されたアドレスです。
 
 ## 資産残高 {#asset-balance}
 
-一つの `Asset` 含む:
+`Asset` には、次のものが含まれます：
 
-- `id`：`AssetId`で、資産の定義、保有者アカウント、およびオプションの資産残高範囲を組み合わせたもの
-- `value`：`Quantity`のバランス
+- `id`：`AssetId`。資産定義、保有者のアカウント、任意の残高スコープを組み合わせたもの
+- `value`：`Quantity` 型の残高。負の値にはできない
 
 保有者のアカウントは、ドメインを含まない正規の識別子を持ちます。資産定義は、`payments.universal` など、データスペース名で修飾されたドメインの下に対応付けることができます。
 
-## 資産発行方針 {#mintability}
+資産定義の最初の所有者は、その定義を登録したアカウントです。ジェネシスでは資産定義の所有権を財務部門に、ドメインの所有権をカストディアンに割り当てます。ジェネシス後も財務部門が発行権限を保持します。ドメインを譲渡しても、譲渡先にミント権限が与えられたり、顧客の残高が移動したりすることはありません。
 
-資産定義は、これらの資産発行ポリシーモードをサポートします:
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
-|モード|意味|
+## ミント可能性 {#mintability}
+
+資産定義は、次のミントモードに対応しています：
+
+| モード | 意味 |
 | ------------ | ----------------------------------------------------------------- |
-| `Infinitely` |弾力的な供給。資産は繰り返し発行および破棄することができます。|
-| `Once`       |固定供給のトークン。一度発行されると、その後破棄されることができます。|
-| `Not`        |再発行はできないが、破壊可能な固定供給トークン。|
-| `Limited(n)` |この方針では、限られた追加操作の中で新しい資産単位を発行することが許可されています。|
+| `Infinitely` | 供給量は変動します。資産のミントとバーンを繰り返し実行できます。 |
+| `Once` | 供給量が固定されたトークンです。1 回だけミントでき、その後はバーンできます。 |
+| `Not` | 供給量が固定されたトークンです。バーンはできますが、再びミントすることはできません。 |
+| `Limited(n)` | ポリシーにより、限られた回数の追加操作で新しい資産単位を発行できます。 |
 
-通常のエラスティック資産には `Infinitely` を使用し、固定供給または供給上限のある資産には `Once` または `Limited(n)` を使用してください。資産の供給がすでに確立されている場合を除き、初期方針として `Not` を使用しないでください。
+通常の供給量が変動する資産には `Infinitely` を、供給量が固定された資産や上限のある資産には `Once` または `Limited(n)` を使用してください。資産の供給量がすでに確立されている場合を除き、最初のポリシーとして `Not` を使用しないでください。
 
-## 資産残高の範囲 {#balance-scope}
+## 残高の範囲 {#balance-scope}
 
-`balance_scope_policy`は、残高がどのように分割されるかを制御します:
+`balance_scope_policy` は、残高の区分方法を制御します：
 
-- `Global`: アカウントおよび資産定義ごとの1つの残高パーティション
+- `Global`：アカウントと資産定義の組み合わせごとに、残高の区分は 1 つ
 - `DataspaceRestricted`: データスペースの文脈ごとに残高を分ける
 
 同じ資産定義を複数の SORA Nexus データスペースで使いながら、残高を相互に分離しておく必要がある場合は、データスペース内に制限した残高が役立ちます。
 
-## Taira でこのワークフローを実行してください {#try-it-on-taira}
+## Taira で試す {#try-it-on-taira}
 
-これらの読み取り専用の API リクエストは、パブリック Taira テストネット上の実際の資産定義を示しています:
+次の読み取り専用の呼び出しは、公開 Taira テストネット上の実際の資産定義を表示します：
 
 ```bash
 TAIRA_ROOT=https://taira.sora.org
@@ -71,7 +81,7 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=10" \
   | jq -r '.items[] | [.id, .name, .mintable, .total_quantity] | @tsv'
 ```
 
-現在の Taira XOR 手数料資産定義を見つけてください:
+現在の Taira XOR 手数料の資産定義を検索します：
 
 ```bash
 curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
@@ -80,7 +90,7 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
     | {id, name, total_quantity, mintable, confidential_policy: .confidential_policy.mode}'
 ```
 
-メタデータを持つ定義を探してください:
+メタデータを持つ定義を探します：
 
 ```bash
 curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
@@ -102,20 +112,33 @@ iroha --config ./taira.client.toml --fee-payer authority \
   --quantity 1
 ```
 
-## 指示 {#instructions}
+## 命令 {#instructions}
 
-資産は、Iroha 命令操作で登録、発行、破棄、転送することができます。
+資産は、Iroha 特殊命令で登録、ミント、バーン、移転できます：
 
-- [`Register` そして `Unregister`](/ja/blockchain/instructions.md#un-register)
-- [`Mint` そして `Burn`](/ja/blockchain/instructions.md#mint-burn)
+- [`Register` と `Unregister`](/ja/blockchain/instructions.md#un-register)
+- [`Mint` と `Burn`](/ja/blockchain/instructions.md#mint-burn)
 - [`Transfer`](/ja/blockchain/instructions.md#transfer)
-- [`SetKeyValue` そして `RemoveKeyValue`](/ja/blockchain/instructions.md#setkeyvalue-removekeyvalue)
+- [`SetKeyValue` と `RemoveKeyValue`](/ja/blockchain/instructions.md#setkeyvalue-removekeyvalue)
 
-参照：
+既定では、次のルールが適用されます。
+
+| 操作 | 実行できる主体 | 他のアカウント用のトークン |
+| --- | --- | --- |
+| ドメインに定義を登録する | ドメインの所有者 | なし |
+| ミント | 定義の所有者 | `CanMintAssetWithDefinition`、`CanMintAssetToAccount` |
+| バーン | 残高の保有者または定義の所有者 | `CanBurnAsset`、`CanBurnAssetWithDefinition` |
+| 残高を移転する | 残高の保有者 | `CanTransferAsset`、`CanTransferAssetWithDefinition` |
+
+定義の所有者は、アカウントを制限することもできます。移転をブロックする、一定期間に送り出せる額に上限を設ける、残高に上限を設ける、といった制限があります。[資産移転の制御](/ja/blockchain/financial-instruments.md#asset-transfer-controls)を参照してください。
+
+関連項目：
 
 - [CLI ガイド](/ja/get-started/operate-iroha-via-cli.md)
 - [Rust チュートリアル](/ja/guide/tutorials/rust.md)
 - [Python チュートリアル](/ja/guide/tutorials/python.md)
 - [JavaScript/TypeScript チュートリアル](/ja/guide/tutorials/javascript.md)
 - [データモデル](/ja/blockchain/data-model.md)
-- [NFTs](/ja/blockchain/nfts.md)
+- [NFT](/ja/blockchain/nfts.md)
+- [ネイティブ資産エスクロー](/ja/blockchain/escrow.md)
+- [金融商品](/ja/blockchain/financial-instruments.md)

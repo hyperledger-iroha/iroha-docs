@@ -1,25 +1,26 @@
 ---
 translation_locale: uz
 translation_source: /cookbook/fungible-assets.md
-translation_source_hash: ae0604c0e82db0a908e7ffc44c97f56b58fe2b5bb87553ded48562e8f9fcd36a
+translation_source_hash: 47472fee2a30c391514e7f0dd2018d5bc332986b809feaf637fd090b1f980eea
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
+
 # O‘zaro almashtiriladigan aktivlar {#fungible-assets}
 
 ## Natija {#outcome}
 
-Taira-dagi jonli aktiv ta’riflarini tekshiring va yaratilgan mahalliy tarmoqda chiqarish, o‘tkazish, muomaladan chiqarish hamda balansni tekshirish jarayonini to‘liq bajaring. Retsept kanonik prefikssiz Base58 aktiv ta’rifi identifikatorlari, domensiz I105 hisob identifikatorlari va to‘lovning aniq to‘lanishidan foydalanadi.
+O‘z tokeningizni yarating. Taira tarmog‘idagi jonli aktiv ta’riflarini ko‘rib chiqing, so‘ngra yaratilgan mahalliy tarmoqda aktivni ro‘yxatdan o‘tkazing, zarb qiling, o‘tkazing va yo‘q qiling hamda balanslarni tekshiring. Bu amaliy misolda prefikssiz kanonik Base58 aktiv ta’rifi identifikatorlari, domen ko‘rsatilgan taxalluslar, domensiz I105 hisob identifikatorlari va aniq ko‘rsatilgan komissiya to‘lovi ishlatiladi.
 
-## Oldindan shartlar {#prerequisites}
+## Dastlabki talablar {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 yoki undan keyingi versiya, Node.js 24 hamda joriy `iroha` va `kagami` buyruq qatori vositalari (CLIs).
-- Taira-ga faqat o‘qish huquqi bilan kirish.
-- Yozish amaliyoti uchun `kagami localnet generate --peers 4 --out-dir ./localnet` buyrug‘iga `--asset-definition-id 66owaQmAQMuHxPzxUN3bqZ6FJfDa` qo‘shib yaratilgan mahalliy tarmoq. U `./localnet/client.toml` faylini va `http://127.0.0.1:8080` manzilidagi Torii-ni beradi.
+- `curl`, `jq`, Node.js 24 hamda joriy `iroha`, `kagami` va `musubi` bajariladigan fayllari.
+- Taira tarmog‘iga faqat o‘qish uchun kirish.
+- Yozish qadamlari uchun [Iroha-ni ishga tushirish](/uz/get-started/launch-iroha.md) sahifasida yaratilgan mahalliy tarmoq; `./localnet/client.toml` fayli va Torii manzili `http://127.0.0.1:8080` bo‘lishi kerak.
 
 ## Qadamlar {#steps}
 
-### 1. Taira ta’riflarini imzolovchisiz tekshirish {#_1-inspect-taira-definitions-without-a-signer}
+### 1. Taira ta’riflarini imzolovchisiz ko‘rib chiqish {#_1-inspect-taira-definitions-without-a-signer}
 
 Aktiv ta’rifida shaffof bo‘lmagan Base58 ID, ko‘rsatiladigan nom, chiqarish siyosati, raqamli aniqlik, ixtiyoriy taxallus, egasi, unga egalik qiluvchi ixtiyoriy domen yoki ma’lumotlar makoni, balans siyosati va umumiy miqdor bo‘ladi. Muayyan qoldiqda uni saqlovchi hisob va ixtiyoriy ma’lumotlar makoni doirasi ham mavjud.
 
@@ -53,52 +54,75 @@ for (const definition of items) {
 
 :::
 
-JavaScript misolini `node taira-assets.mjs` bilan ishga tushiring. Ochiq aktiv identifikatorlari prefikssiz Base58 qiymatlaridir; `cookbook_credit#wonderland.universal` kabi o‘qiladigan qiymat shunday identifikatorlardan biriga bog‘langan taxallusdir.
+JavaScript shaklini `node taira-assets.mjs` bilan ishga tushiring. Ommaviy aktiv identifikatorlari oddiy Base58 qiymatlaridir; `cookbook_credit#docs.universal` kabi o‘qiladigan qiymat esa shu identifikatorlardan biriga olib boradigan taxallusdir.
 
-### 2. Mahalliy vakolat va qabul qiluvchini tayyorlash {#_2-prepare-the-local-authority-and-destination}
+### 2. Mahalliy vakolatli hisob va oluvchini tayyorlash {#_2-prepare-the-local-authority-and-destination}
 
-Mahalliy vakolat hisobini yaratilgan sozlamadagi ochiq kalitdan hosil qiling, so‘ng yangi qabul qiluvchi hisob uchun kalit juftini yarating va uni ro‘yxatdan o‘tkazing. Maxfiy kalit chiqarilmaydi.
+Har bir aktiv ta’rifi uni yaratgan hisobga tegishli domenda bo‘ladi. Mahalliy mijoz hisobi uchun domen oling:
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+Mijozning hisob identifikatorini uning ochiq kalitidan hosil qiling, keyin aktivni oladigan ikkinchi hisobni yarating. Hech qanday maxfiy kalit ekranga chiqarilmaydi.
 
 ```bash
 LOCAL_CONFIG='./localnet/client.toml'
 
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
+SOURCE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+SOURCE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$SOURCE_KEY")"
 
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-SOURCE_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/asset-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/asset-accounts/alice.toml)"
+DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
 
-kagami keys --out-dir ./cookbook-recipient
-DESTINATION_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert \
-    "$(cat ./cookbook-recipient/public.key)"
-)"
 iroha --config "$LOCAL_CONFIG" \
   --machine --fee-payer authority \
   account register --id "$DESTINATION_ACCOUNT"
 ```
 
-### 3. Mijozga tegishli sonli aktiv ta’rifidan foydalanish {#_3-use-a-client-owned-numeric-definition}
+Bu tarmoqda boshqa amaliy misolni allaqachon bajargan bo‘lsangiz, `musubi`, `kagami` va `account register` buyruqlarini o‘tkazib yuboring, faqat o‘zgaruvchilarni belgilang.
 
-Genezisdan tashqarida ta’rif o‘zining egasi bo‘ladigan, imzolovchiga tegishli `--domain` ostida ro‘yxatdan o‘tkaziladi, yaratilgan mahalliy tarmoq mijozi esa hech qanday domenga egalik qilmaydi. `--asset-definition-id` bilan yaratilgan mahalliy tarmoqda bu ta’rif allaqachon mavjud: genezis uni cheklanmagan aniqlik bilan ro‘yxatdan o‘tkazgan, mijozni uning egasi qilgan va mijozga 1,000,000,000 birlik chiqargan.
+### 3. Sonli aktiv ta’rifini ro‘yxatdan o‘tkazish {#_3-register-a-numeric-definition}
+
+`cookbook_credit#docs.universal` kabi taxallus odamlarga Base58 identifikatori o‘rniga o‘qiladigan nomdan foydalanish imkonini beradi. Domen egasi shu domendagi aktiv taxalluslarini boshqarish ruxsatini o‘ziga berishi mumkin:
+
+```bash
+printf '%s' '{
+  "name": "CanManageAssetDefinitionAlias",
+  "payload": {"scope":{"scope":"domain","value":"docs.universal"}}
+}' | iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account permission grant --id "$SOURCE_ACCOUNT"
+```
+
+CLI `payload` ni faqat bo‘shliqlarsiz [kanonik JSON](/uz/blockchain/metadata.md#json-input-for-the-cli) ko‘rinishida qabul qiladi.
+
+Ta’rifni ro‘yxatdan o‘tkazing. `2` aniqligi verguldan keyin ikkita kasr raqamiga ruxsat beradi; `--mint-once` ko‘rsatilmasa, standart `Infinitely` siyosati saqlanadi.
 
 ```bash
 ASSET_DEFINITION_ID='66owaQmAQMuHxPzxUN3bqZ6FJfDa'
+ASSET_ALIAS='cookbook_credit#docs.universal'
 
-iroha --config "$LOCAL_CONFIG" ledger asset definition get \
-  --id "$ASSET_DEFINITION_ID"
+iroha --config "$LOCAL_CONFIG" \
+  --machine \
+  --fee-payer authority \
+  ledger asset definition register \
+  --id "$ASSET_DEFINITION_ID" \
+  --domain docs.universal \
+  --name cookbook_credit \
+  --description 'Local cookbook credit' \
+  --alias "$ASSET_ALIAS" \
+  --scale 2
 ```
 
-Bu ID-ni Taira-da qayta ishlatmang. Ommaviy tarmoqda ro‘yxatdan o‘tkazish yangi kanonik ID, hisobingiz egalik qiladigan va ta’rifga egalik qiluvchi domen (`ledger asset definition register` buyrug‘iga `--domain` sifatida beriladi), har qanday taxallus uchun berilgan `CanManageAssetDefinitionAlias` ruxsati va to‘lov mablag‘ini talab qiladi.
+Identifikator yopiq tarmoq uchun misol sifatida berilgan. Taira tarmog‘idagi ta’rifga o‘zining identifikatori va hisobingiz u yerda ijaraga olgan domen kerak. Rust tilida `AssetDefinitionId::derive_from_components(domain, name)` domeningiz va aktiv nomidan yaroqli identifikator hosil qiladi.
 
-### 4. Chiqarish, o‘tkazish va muomaladan chiqarish {#_4-mint-transfer-and-burn}
+### 4. Zarb qilish, o‘tkazish va yo‘q qilish {#_4-mint-transfer-and-burn}
 
-Barcha yozish buyruqlari vakolat hisobini to‘lovchi sifatida aniq tanlaydi. CLI imzolashdan oldin tranzaksiyaning aniq narxini oladi va standart holatda uning yakunlanishini kutadi.
+Barcha yozish buyruqlari komissiya to‘lovchi hisob sifatida vakolatli hisobni aniq tanlaydi. CLI imzolashdan oldin aynan shu tranzaksiya uchun smeta oladi va standart holatda natijani kutadi.
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -124,9 +148,9 @@ iroha --config "$LOCAL_CONFIG" \
   --quantity 10.00
 ```
 
-Muomaladan chiqargach, manba qoldig‘i `1000000064.50`, qabul qiluvchi qoldig‘i `25.50` va umumiy miqdor `1000000090.00` bo‘lishi kerak.
+Yo‘q qilishdan keyin manba balansi `64.50`, oluvchi balansi `25.50` va umumiy miqdor `90.00` bo‘lishi kerak.
 
-::: warning Ruxsatlar chegaralari
+::: warning Ruxsat chegarasi
 
 Taira-da har bir yozish amali uchun `--fee-payer authority` dan foydalaning; CLI imzolashdan oldin Taira to‘lov aktividagi aniq to‘lov narxini oladi. Ro‘yxatdan o‘tkazish uchun ta’rifning `--domain` domeniga egalik qilish kerak, taxallus uchun esa `CanManageAssetDefinitionAlias` ham zarur. Chiqarish ta’rifga egalik qilishni yoki `CanMintAssetWithDefinition` yoxud `CanMintAssetToAccount` ruxsatiga ega bo‘lishni talab qiladi; o‘tkazish va muomaladan chiqarish esa manba qoldig‘i ustidan vakolatni talab qiladi. Kran moliyalashtirgan hisob avtomatik ravishda emitent bo‘lib qolmaydi.
 
@@ -134,7 +158,7 @@ Taira-da har bir yozish amali uchun `--fee-payer authority` dan foydalaning; CLI
 
 ## Tekshirish {#verify}
 
-Ikkala muayyan qoldiqni, so‘ng ta’rifni o‘qing. Amaldan keyingi shu so‘rovlar muvaffaqiyat mezonidir; yuborish kvitansiyasining o‘zi yetarli emas.
+Ikkala aniq balansni, so‘ngra ta’rifni o‘qing. Muvaffaqiyat mezoni — amaldan keyingi holatni o‘qiydigan shu so‘rovlar; yuborish kvitansiyasining o‘zi mezon emas. Oxirgi buyruq barcha egalarni sanab beradi:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" ledger asset get \
@@ -147,24 +171,28 @@ iroha --config "$LOCAL_CONFIG" ledger asset get \
 
 iroha --config "$LOCAL_CONFIG" ledger asset definition get \
   --id "$ASSET_DEFINITION_ID"
+
+iroha --config "$LOCAL_CONFIG" ledger asset holders \
+  --definition-alias "$ASSET_ALIAS" --select account_id,quantity
 ```
 
-Ilova tekshiruvlari sonli qiymatlarni ikkilik suzuvchi nuqtali qiymatlar emas, sobit nuqtali o‘nliklar sifatida taqqoslashi, shuningdek hisob bilan birga ta’rif ID-sini ham tekshirishi kerak.
+Ilovadagi tekshiruvlar sonli qiymatlarni ikkilik suzuvchi nuqtali sonlar sifatida emas, qat’iy nuqtali o‘nli sonlar sifatida solishtirishi va hisob bilan birga ta’rif identifikatorini ham tekshirishi kerak.
 
-## Muammolarni hal qilish {#troubleshooting}
+## Muammolarni bartaraf etish {#troubleshooting}
 
-- Tarkibida `#` bo‘lgan ID taxallus yoki muayyan qoldiq literalidir, kanonik aktiv ta’rifi ID-si emas. `--definition` bilan prefikssiz Base58 qiymatini ishlating yoki `--definition-alias` bilan bog‘langan taxallusni bering.
-- `Scale` xatosi miqdorda ta’rif ruxsat berganidan ko‘proq kasr raqami borligini anglatadi.
-- `Mintability` rad etilishi `Once`, `Not` yoki `Limited(n)` siyosati chiqarish imkonini tugatgani yoxud taqiqlaganini anglatadi. Tarixni qayta yozmang; ta’rif so‘rovi qaytargan siyosatga amal qiling.
-- 2-bosqich qabul qiluvchi hisobni aniq ro‘yxatdan o‘tkazadi, shuning uchun hisobni qabul qilish siyosati `ExplicitOnly` bo‘lganda ham o‘tkazish ishlaydi. O‘xshash nomli CLI himoyasi hisob yoki qoldiqni ro‘yxatdan o‘tkazmaydi; u boshqa ko‘rsatma qo‘shish o‘rniga amalni to‘xtatadi.
-- To‘lov rad etilishi odatiy ko‘rsatma bajarilishidan oldin yuz beradi. To‘lovchini tanlang, CLI olgan to‘lov narxidagi to‘lov aktivi va eng yuqori miqdorni tekshiring hamda shu aktivdagi qoldiqni tasdiqlang.
-- Ayni mahalliy tarmoqda qayta ishga tushirish oldingi qoldiqlardan boshlanadi, `kagami keys` esa mavjud `./cookbook-recipient` ni rad etadi. Yangi yaratilgan mahalliy tarmoqni ishga tushiring va o‘sha katalogni o‘chiring yoki mutlaq qiymatlar o‘rniga qoldiq o‘zgarishlarini taqqoslang. Base58 ID o‘rniga hech qachon noto‘g‘ri shakllangan tasodifiy satr qo‘ymang.
+- `#` belgisi bor identifikator kanonik aktiv ta’rifi identifikatori emas, balki taxallus yoki aniq balans yozuvidir. `--definition` bilan prefikssiz Base58 qiymatini ishlating yoki bog‘langan taxallusni `--definition-alias` bilan bering.
+- `Scale` xatolari miqdorda ta’rif ruxsat berganidan ko‘p kasr raqami borligini bildiradi.
+- `Mintability` sababli rad etish `Once`, `Not` yoki `Limited(n)` siyosati bo‘yicha zarb qilish imkoniyati tugaganini yoki unga ruxsat yo‘qligini bildiradi. Tarixni qayta yozmang; ta’rif so‘rovi qaytargan siyosatdan foydalaning.
+- Standart holatda ro‘yxatdan o‘tmagan hisob identifikatoriga o‘tkazma shu hisobni yaratadi. Tarmoq buni o‘chirib qo‘yishi mumkin, shuning uchun 2-qadamda avval oluvchi hisob ro‘yxatdan o‘tkaziladi.
+- `Can't register asset definition` imzolovchi `--domain` da ko‘rsatilgan domenga egalik qilmasligini bildiradi. `CanManageAssetDefinitionAlias` haqidagi xato taxallus ruxsati berilmaganini bildiradi.
+- Komissiya rad etilishi ko‘rsatma bajarilishidan oldin yuz beradi. To‘lovchini tanlang va uning XOR balansini tekshiring.
+- Mahalliy tarmoqdagi qat’iy belgilangan ta’rif oldingi ishga tushirishdan qolgan bo‘lsa, yangi mahalliy tarmoq yarating yoki uning mavjud holati bilan davom eting. Base58 identifikatori o‘rniga hech qachon noto‘g‘ri tuzilgan tasodifiy satr qo‘ymang.
 
-## Manba va u bilan bog'liq hujjatlar {#source-and-related-docs}
+## Manba va tegishli hujjatlar {#source-and-related-docs}
 
-- [Mahkamlangan commitdagi aktiv hayot sikli integratsiya sinovlari](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/asset.rs)
-- [Mahkamlangan commitdagi Rust aktiv tuzish misollari](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha/examples/tutorial.rs)
+- [Qat’iy belgilangan kommitdagi aktiv hayot sikli integratsiya testlari](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/asset.rs)
+- [Qat’iy belgilangan kommitdagi Rust tilida aktiv yaratish misollari](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/examples/tutorial.rs)
 - [Aktivlar](/uz/blockchain/assets.md)
-- [Ko'rsatmalar](/uz/blockchain/instructions.md)
+- [Ko‘rsatmalar](/uz/blockchain/instructions.md)
 - [Ruxsat tokenlari](/uz/reference/permissions.md)
 - [JavaScript va TypeScript](/uz/guide/tutorials/javascript.md)

@@ -1,0 +1,183 @@
+.VPHome {
+  .VPHero {
+    padding-bottom: 3rem;
+
+    .container {
+      align-items: center;
+      gap: 2rem;
+      max-width: 1240px;
+    }
+
+    /* The default theme aligns this block to the left on wide screens, also in right-to-left locales. */
+    &.has-image .container {
+      text-align: start;
+    }
+
+    .name,
+    .text {
+      max-width: none;
+      font-size: clamp(2.6rem, 1.4rem + 4.2vw, 4.6rem);
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -0.05em;
+      text-wrap: balance;
+    }
+
+    .tagline {
+      max-width: 34rem;
+      padding-top: 1.25rem;
+      font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem);
+      font-weight: 380;
+      line-height: 1.6;
+    }
+
+    /* The committee graphic replaces the static logo, so drop the default fixed-size image box. */
+    .image {
+      flex: 1 1 28rem;
+      order: 2;
+      min-width: 0;
+      width: 100%;
+      margin: 1.5rem 0 0;
+    }
+
+    .image-container {
+      display: block;
+      width: 100%;
+      height: auto;
+      transform: none;
+    }
+
+    .image-bg {
+      display: none;
+    }
+
+    .main {
+      order: 1;
+    }
+  }
+
+  .VPFeatures {
+    padding-top: 4rem;
+
+    .container {
+      max-width: 1240px;
+    }
+  }
+
+  .VPFeature {
+    background: transparent;
+    border: 0;
+    border-block-start: 2px solid var(--vp-c-divider);
+    border-radius: 0;
+    transition: border-color 0.3s;
+
+    .box {
+      padding: 1.5rem 0.5rem 1.5rem 0;
+    }
+
+    .title {
+      font-size: 1.15rem;
+      letter-spacing: -0.015em;
+    }
+
+    .details {
+      font-weight: 380;
+      line-height: 1.6;
+    }
+
+    &:hover {
+      border-block-start-color: var(--vp-c-brand-1);
+    }
+  }
+}
+
+.home-section {
+  max-width: 1240px;
+  margin: 5rem auto 0;
+  padding-inline: 24px;
+  scroll-margin-top: 5rem;
+
+  &__title {
+    max-width: 24ch;
+    margin: 0;
+    font-size: clamp(1.8rem, 1.3rem + 1.9vw, 2.9rem);
+    font-weight: 680;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  &__details {
+    max-width: 44rem;
+    margin: 1rem 0 0;
+    font-size: 1.05rem;
+    font-weight: 380;
+    line-height: 1.65;
+    color: var(--vp-c-text-2);
+  }
+}
+
+html[lang='ar'],
+html[lang='ur'],
+html[lang='ja'],
+html[lang^='zh'],
+html[lang='my'],
+html[lang='dz'] {
+  .VPHome .VPHero :is(.name, .text),
+  .home-section__title,
+  .vp-doc :is(h1, h2, h3) {
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+}
+
+@media (min-width: 640px) {
+  .home-section {
+    padding-inline: 48px;
+  }
+}
+
+@media (min-width: 960px) {
+  .home-section {
+    padding-inline: 64px;
+  }
+
+  .VPHome .VPHero .main {
+    flex: 1 1 30rem;
+    width: auto;
+    max-width: none !important;
+  }
+}
+
+@media (max-width: 959px) {
+  .VPHome .VPHero.has-image .container {
+    align-items: stretch;
+  }
+
+  .VPHome .VPHero.has-image :is(.name, .text, .tagline) {
+    margin-inline: 0;
+  }
+
+  .VPHome .VPHero.has-image .actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 380px) {
+  .VPHome .VPHero :is(.name, .text) {
+    max-width: 100%;
+    font-size: 10.9vw;
+    overflow-wrap: anywhere;
+  }
+
+  .VPHome .VPHero .action {
+    max-width: 100%;
+  }
+
+  .VPHome .VPHero .VPButton {
+    padding-block: 9px;
+    line-height: 20px;
+    white-space: normal;
+    text-wrap: balance;
+  }
+}

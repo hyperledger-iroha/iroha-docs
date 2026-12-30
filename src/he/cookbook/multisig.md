@@ -1,105 +1,75 @@
 ---
 translation_locale: he
 translation_source: /cookbook/multisig.md
-translation_source_hash: 7fca7feca0c27d41a14d1c38497c23aa9f1afe37c5ac19cd8e79c487dc35cc5e
+translation_source_hash: 9774e7f141e4f1fe5a7e93aee6d13d9cf3d1846ebc2e4640edcfdbf7121eec3f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5
+translation_engine: nllb-200-ct2+claude-opus-5-6+claude-opus-5-5
 ---
+
 # ריבוי חתימות משוקלל {#weighted-multisig}
 
 ## תוצאה {#outcome}
 
-רשמו ב־Taira חשבון ריבוי חתימות משוקלל בן שלושה חברים, הציעו הוראת מטא־נתונים, אשרו אותה במשקל המספיק להשגת המניין הדרוש, ואמתו את הביצוע מתוך מצב חשבון ריבוי החתימות.
+צרו חשבון שכמה אנשים שולטים בו יחד. תרשמו ברשת מקומית חשבון מרובה חתימות משוקלל עם שלושה חברים, תציעו שינוי במטא-נתונים, תאשרו אותו במשקל שמספיק לקוורום ותאמתו את התוצאה במצב של החשבון מרובה החתימות.
 
-## תנאים מוקדמים {#prerequisites}
+## דרישות מוקדמות {#prerequisites}
 
-- שלושה מזהי חותמים קנוניים מסוג I105 ב־`SIGNER_A`, ב־`SIGNER_B` וב־`SIGNER_C`.
-- תצורות Taira עם חשבונות ממומנים עבור החותמים A ו־C. המציע וכל מאשר משלמים עבור העסקה שלהם.
-- פעולות כתיבה דרך ה־CLI משתמשות ב־`--fee-payer authority`; ה־CLI מקבל הצעת עמלה מדויקת, בנכס העמלה של Taira, לפני החתימה.
-- פרויקט לקוח ב־Rust שתלוי ב־`iroha` וב־`iroha_model_base`, ומקובע לאותה גרסת קוד מקור של Iroha כמו Taira, עבור שלב הרישום. שלבי ההצעה והאישור שבהמשך משתמשים ב־CLI.
-- תכונת ריבוי החתימות של המבצע הנוכחי מופעלת. בסביבת הריצה המוגדרת כברירת מחדל ב־Iroha 3, הרישום זמין לחשבונות רגילים, אך מדיניות Taira וקבלת העמלות עדיין חלות; השתמשו ברשת מקומית אם הפריסה הציבורית דוחה אותו.
+- רשת מקומית שנוצרה לפי [הפעלת Iroha](/he/get-started/launch-iroha.md), עם `./localnet/client.toml`, והקבצים הבינאריים `iroha` ו-`kagami`.
+- `jq` ו-`openssl`.
+
+צרו לקוח אחד לכל חבר. כל חבר שמציע או מאשר משלם על העסקה שלו, ולכן הפקידו כספים בחשבונות של A ושל C. ההעברה גם רושמת כל חשבון:
 
 ```bash
-SIGNER_A_CONFIG=./taira.signer-a.toml
-SIGNER_C_CONFIG=./taira.signer-c.toml
-test -n "$SIGNER_A"
-test -n "$SIGNER_B"
-test -n "$SIGNER_C"
+CONFIG=./localnet/client.toml
+SIGNERS=./localnet/signers
+
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir "$SIGNERS" --names signer-a,signer-b,signer-c
+
+member_key() { awk -F'"' '/^public_key/ {print $2}' "$SIGNERS/$1.toml"; }
+KEY_A="$(member_key signer-a)"
+KEY_B="$(member_key signer-b)"
+KEY_C="$(member_key signer-c)"
+
+FUNDER="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")")"
+for KEY in "$KEY_A" "$KEY_C"; do
+  iroha --config "$CONFIG" --fee-payer authority \
+    ledger asset transfer --definition-alias xor#universal \
+    --account "$FUNDER" \
+    --to "$(iroha tools address convert --network-prefix 753 "$KEY")" \
+    --quantity 100
+done
 ```
 
 ## שלבים {#steps}
 
-### 1. רשמו מדיניות משוקללת {#_1-register-a-weighted-policy}
+### 1. רישום מדיניות משוקללת {#_1-register-a-weighted-policy}
 
-לחותם C יש משקל 2; ל־A ול־B יש משקל 1 כל אחד. לכן קוורום של 3 דורש את C ועוד A או B. כאן `registrar` הוא `iroha::blocking::Client`, שה־`submit` שלו ממתין לסופיות Applied. גזרו את החשבון הקנוני מהמדיניות המדויקת הזאת לפני הרישום, ולאחר מכן העבירו את אותו ערך אל `MultisigRegister::with_account`:
-
-```rust
-use std::{collections::BTreeMap, num::{NonZeroU16, NonZeroU64}};
-use iroha::{
-    data_model::{
-        account::{MultisigMember, MultisigPolicy},
-        prelude::*,
-        transaction::FeePaymentIntent,
-    },
-    executor_data_model::isi::multisig::{
-        MultisigApprove, MultisigProposalId, MultisigProposalNonce,
-        MultisigPropose, MultisigRegister, MultisigSpec,
-    },
-};
-use iroha_model_base::domain::DomainId;
-
-let spec = MultisigSpec::new(
-    BTreeMap::from([
-        (signer_a.clone(), 1),
-        (signer_b.clone(), 1),
-        (signer_c.clone(), 2),
-    ]),
-    NonZeroU16::new(3).unwrap(),
-    NonZeroU64::new(3_600_000).unwrap(),
-);
-let members = spec
-    .signatories
-    .iter()
-    .map(|(account, weight)| {
-        let key = account
-            .controller()
-            .single_signatory()
-            .expect("multisig members must be single-key accounts");
-        MultisigMember::new(key.clone(), u16::from(*weight))
-            .expect("weights are nonzero")
-    })
-    .collect();
-let policy = MultisigPolicy::new(spec.quorum.get(), members)?;
-let multisig_account = AccountId::new_multisig(policy);
-let register = MultisigRegister::with_account(
-    multisig_account.clone(),
-    None::<DomainId>,
-    spec,
-);
-
-registrar.submit::<InstructionBox>(
-    register.into(),
-    FeePaymentIntent::authority(Vec::new(), None),
-)?;
-println!("{}", multisig_account.canonical_i105()?);
-```
-
-שמרו את הערך המודפס לשלבי ה־CLI:
+מדיניות מונה את המפתחות הציבוריים של החברים, משקל לכל אחד וקוורום. לחותם C יש משקל 2; ל-A ול-B יש משקל 1 כל אחד. לכן קוורום של 3 דורש את C ועוד את A או את B.
 
 ```bash
-MULTISIG_ACCOUNT='<POLICY_DERIVED_I105_ACCOUNT_ID>'
+iroha --config "$CONFIG" --output-format text --fee-payer authority \
+  ledger multisig register \
+  --signatories "$KEY_A" "$KEY_B" "$KEY_C" \
+  --weights 1 1 2 \
+  --quorum 3 \
+  --transaction-ttl 1h |
+  tee multisig-register.txt
+
+MULTISIG_ACCOUNT="$(sed -n 's/^multisig account id: //p' multisig-register.txt)"
 test -n "$MULTISIG_ACCOUNT"
 ```
 
-ב־commit המקובע, פקודת הרישום של ה־CLI מדפיסה את הזרע הזמני שלה לפני שסביבת הריצה מחליפה את המפתח שלו. אל תשתמשו שוב בזרע הזה כבקר. אין מפתח פרטי לבקר: סמכות ה־multisig נובעת רק מהצעות שאושרו. כדי לבצע את הרישום דרך ה־CLI במקום זאת, העבירו את הערך שנגזר מהמדיניות אל `ledger multisig register --account`.
+מזהה החשבון נגזר מן המדיניות, ולכן אותם מפתחות, משקלים וקוורום נותנים תמיד אותו חשבון. אין מפתח פרטי של בקר: הסמכות של חשבון מרובה חתימות באה רק מהצעות שאושרו. חברים שאין להם חשבון מקבלים אחד. `--transaction-ttl` מגביל כמה זמן הצעה יכולה לאסוף אישורים; ברירת המחדל היא שעה אחת.
 
-### 2. בנו הוראה אחת בלי לשלוח אותה {#_2-build-one-instruction-without-submitting-it}
+### 2. בניית הוראה אחת בלי לשלוח אותה {#_2-build-one-instruction-without-submitting-it}
 
-המתג הגלובלי `--emit-instructions` מדפיס את מערך ההוראות לפלט הסטנדרטי במקום להגיש אותו, ולכן אינו מוציא שום עמלה.
+המתג הגלובלי `--emit-instructions` מדפיס מערך הוראות לפלט הסטנדרטי. הוא אינו שולח עסקה ולכן אינו מוציא עמלה. הערך חייב להיות [JSON קנוני](/he/blockchain/metadata.md#json-input-for-the-cli), ולכן הפקודה אינה שולחת אחריו מעבר שורה.
 
 ```bash
-printf '"approved"\n' |
-  iroha --config "$SIGNER_A_CONFIG" --emit-instructions \
+printf '"approved"' |
+  iroha --config "$SIGNERS/signer-a.toml" --emit-instructions \
     account meta set \
     --id "$MULTISIG_ACCOUNT" \
     --key cookbook_quorum \
@@ -108,50 +78,42 @@ printf '"approved"\n' |
 jq . multisig-instructions.json
 ```
 
-### 3. הגישו הצעה כחותם A {#_3-propose-as-signer-a}
+### 3. הצעה בתור החותם A {#_3-propose-as-signer-a}
 
-המציע תורם אוטומטית את המשקל שלו. צרו nonce חדש להצעה ושמרו אותו לכל ניסיון חוזר. שמרו את מזהה ההצעה ואת גיבוב ההוראה שה־CLI מדפיס; האישורים נקשרים לשניהם.
+המציע תורם אוטומטית את המשקל שלו. הערך החד-פעמי מזהה את ההצעה הזאת: שמרו אותו, והשתמשו באותו ערך אם אתם צריכים לנסות שוב.
 
 ```bash
-PROPOSAL_NONCE="$(openssl rand -hex 32)"
-PROPOSE_OUTPUT="$({
-  iroha --config "$SIGNER_A_CONFIG" \
-    --output-format text \
-    --fee-payer authority \
-    ledger multisig propose \
-    --proposal-nonce "$PROPOSAL_NONCE" \
-    --account "$MULTISIG_ACCOUNT" \
-    < multisig-instructions.json
-})"
-printf '%s\n' "$PROPOSE_OUTPUT"
+NONCE="$(openssl rand -hex 32)"
 
-PROPOSAL_ID="$({
-  printf '%s\n' "$PROPOSE_OUTPUT" |
-    sed -n 's/^proposal_id: //p' |
-    head -n 1
-})"
-INSTRUCTIONS_HASH="$({
-  printf '%s\n' "$PROPOSE_OUTPUT" |
-    sed -n 's/^instructions_hash: //p' |
-    head -n 1
-})"
-test -n "$PROPOSAL_ID"
-test -n "$INSTRUCTIONS_HASH"
+iroha --config "$SIGNERS/signer-a.toml" \
+  --output-format text \
+  --fee-payer authority \
+  ledger multisig propose \
+  --account "$MULTISIG_ACCOUNT" \
+  --proposal-nonce "$NONCE" \
+  < multisig-instructions.json |
+  tee multisig-propose.txt
+
+PROPOSAL_ID="$(sed -n 's/^proposal_id: //p' multisig-propose.txt)"
+INSTRUCTIONS_HASH="$(sed -n 's/^instructions_hash: //p' multisig-propose.txt)"
+test -n "$PROPOSAL_ID" && test -n "$INSTRUCTIONS_HASH"
 ```
 
-הציגו את ההצעה שעדיין ממתינה באמצעות בורר מפורש וסופי:
+אישור נוקב בשני הערכים: `proposal_id` בוחר את ההצעה, ו-`instructions_hash` מתחייב לתוכן המדויק שלה. כאן נחוץ פלט הטקסט, מפני שקבלת ה-JSON אינה כוללת אותם.
+
+הציגו את ההצעה הממתינה ובדקו את התוכן שלה לפני שאתם מאשרים אותה:
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-c.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 ```
 
-### 4. אשרו כחותם C {#_4-approve-as-signer-c}
+### 4. אישור בתור החותם C {#_4-approve-as-signer-c}
 
-משקלו של A, שהוא 1, יחד עם משקלו של C, שהוא 2, מגיעים למניין הדרוש של 3, וההוראה המוצעת מתבצעת בשם חשבון ריבוי החתימות.
+המשקל 1 של A יחד עם המשקל 2 של C מגיעים לקוורום 3 ומפעילים את ההוראה המוצעת בשם החשבון מרובה החתימות.
 
 ```bash
-iroha --config "$SIGNER_C_CONFIG" \
+iroha --config "$SIGNERS/signer-c.toml" \
   --fee-payer authority \
   ledger multisig approve \
   --account "$MULTISIG_ACCOUNT" \
@@ -159,72 +121,103 @@ iroha --config "$SIGNER_C_CONFIG" \
   --instructions-hash "$INSTRUCTIONS_HASH"
 ```
 
-לקוח ה־Rust יכול להמשיך עם אותו חשבון שנגזר מהמדיניות ועם שתי הוראות מחזור החיים ששימשו לעיל. כל לקוח חותם הוא `iroha::blocking::Client`; מזהה ההצעה נגזר מהרשת של הלקוח, מחשבון ה־multisig ומ־nonce חדש:
+### 5. ביצוע אותן פעולות מ-Rust {#_5-do-the-same-from-rust}
+
+כאן `registrar`, `signer_a_client` ו-`signer_c_client` הם ערכי `iroha::blocking::Client`, ו-`key_a`, `key_b` ו-`key_c` הם ערכי `PublicKey` של החברים:
 
 ```rust
+use std::num::NonZeroU64;
+use iroha::{
+    data_model::{
+        account::{MultisigMember, MultisigPolicy},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+    executor_data_model::isi::multisig::{
+        MultisigApprove, MultisigProposalId, MultisigProposalNonce, MultisigPropose,
+        MultisigRegister, MultisigSpec,
+    },
+};
+
+let fee = FeePaymentIntent::authority(Vec::new(), None);
+let policy = MultisigPolicy::new(
+    3,
+    vec![
+        MultisigMember::new(key_a, 1)?,
+        MultisigMember::new(key_b, 1)?,
+        MultisigMember::new(key_c, 2)?,
+    ],
+)?;
+let multisig_account = AccountId::new_multisig(policy.clone());
+let spec = MultisigSpec::new(policy, NonZeroU64::new(3_600_000).unwrap());
+registrar.submit::<InstructionBox>(
+    MultisigRegister::with_account(
+        multisig_account.clone(),
+        None,
+        spec,
+    )
+    .into(),
+    fee.clone(),
+)?;
+
 let instructions = vec![SetKeyValue::account(
     multisig_account.clone(),
     "cookbook_quorum".parse()?,
     Json::from("approved"),
-).into()];
+)
+.into()];
 let instructions_hash = HashOf::new(&instructions);
-// A fresh nonzero nonce, for example from `openssl rand -hex 32`.
-let proposal_nonce: MultisigProposalNonce = "<FRESH_64_HEX_NONCE>".parse()?;
+let nonce = MultisigProposalNonce::new(nonce_bytes)?;
 let proposal_id = MultisigProposalId::derive(
     signer_a_client.client().network_id(),
     &multisig_account,
-    &proposal_nonce,
+    &nonce,
 );
 signer_a_client.submit::<InstructionBox>(
-    MultisigPropose::new(
-        multisig_account.clone(),
-        proposal_nonce,
-        instructions,
-        None,
-    )
-    .into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+    MultisigPropose::new(multisig_account.clone(), nonce, instructions, None).into(),
+    fee.clone(),
 )?;
 signer_c_client.submit::<InstructionBox>(
-    MultisigApprove::new(multisig_account, proposal_id, instructions_hash)
-        .into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+    MultisigApprove::new(multisig_account, proposal_id, instructions_hash).into(),
+    fee,
 )?;
 ```
+
+`nonce_bytes` הוא `[u8; 32]` אקראי ושונה מאפס. הרישום דוחה מזהה חשבון שאינו תואם למדיניות.
 
 ## אימות {#verify}
 
-קראו את המצב לאחר הפעולה וודאו שההצעה כבר אינה ממתינה:
+קראו את המצב שנוצר וודאו שההצעה אינה ממתינה:
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" account meta get \
+iroha --config "$CONFIG" account meta get \
   --id "$MULTISIG_ACCOUNT" \
   --key cookbook_quorum
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-a.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig inspect \
+iroha --config "$CONFIG" ledger multisig inspect \
   --account "$MULTISIG_ACCOUNT" \
   --json |
-  jq .
+  jq '{threshold, total_weight, weights: [.members[].weight]}'
 ```
 
-ערך ה־metadata חייב להיות `"approved"`, אסור שמזהה ההצעה וגיבוב ההוראה שנשמרו יופיעו עוד כממתינים, והבקר שנבדק חייב להציג `threshold` `3`, `total_weight` `4` ומשקלות חברים 1, 1 ו־2; החברים מופיעים לפי סדר המפתחות הציבוריים.
+ערך המטא-נתונים חייב להיות `"approved"`, ההצעה חייבת להיעדר מן הרשימה, והמדיניות שנבדקה חייבת להראות סף `3` ומשקל כולל `4`.
 
 ## פתרון בעיות {#troubleshooting}
 
-- `not qualified to propose multisig` או `not qualified to approve multisig` פירושו שהלקוח המציע או המאשר אינו תואם לאף אחד ממזהי ה־I105 הרשומים במדיניות.
-- האישור האחרון עלול להידחות אם לחשבון ריבוי החתימות חסרה הרשאה לבצע את ההוראות המוצעות. העניקו סמכות לחשבון ריבוי החתימות, ולא רק לחותמים הנפרדים שלו, ואז אפשרו לחותם שטרם אישר לנסות שוב.
-- הצעה ממתינה שחסרה עשויה להעיד שהמניין הדרוש כבר הושג, שה־TTL פג, או שנעשה שימוש במזהה הצעה, בגיבוב הוראה או בבורר חשבון שגויים. בדקו את המצב לאחר הפעולה לפני הגשת הצעה נוספת עם ערך חד־פעמי חדש.
-- אישורים כפולים אינם מוסיפים משקל. כל חותם רשום תורם את המשקל שהוגדר לו לכל היותר פעם אחת.
-- אסור לחתום ישירות על עסקה רגילה בשם הבקר. השתמשו תמיד ב־`MultisigPropose` וב־`MultisigApprove`.
-- אם פקודות מאוחרות יותר אינן מוצאות את החשבון שהודפס במהלך רישום ב־CLI, שמרתם את הזרע הזמני. גזרו את החשבון הקנוני מהמדיניות המסודרת ורשמו אותו עם הערך הזה, כפי שמוצג לעיל.
+- `not qualified to propose multisig` או `not qualified to approve multisig` פירושם שהמפתח של הלקוח אינו חבר במדיניות.
+- `multisig occurrence already reserved` פירושו שהצעה עם הערך החד-פעמי הזה הגיעה לספר החשבונות. חפשו אותה לפני שאתם יוצרים הצעה נוספת עם ערך חד-פעמי חדש.
+- אישור אחרון עלול להידחות כשלחשבון מרובה החתימות אין הרשאה להפעיל את ההוראות המוצעות. העניקו את הסמכות לחשבון מרובה החתימות עצמו, ולא רק לחותמים היחידים שלו, ואז תנו לחותם שעוד לא אישר לנסות שוב.
+- אם ההצעה הממתינה חסרה, ייתכן שהקוורום כבר הושג, שה-TTL פג או שנבחר חשבון שגוי. הריצו שאילתה על המצב שנוצר לפני שאתם מציעים שוב.
+- אישורים כפולים אינם מוסיפים משקל. כל חותם רשום תורם את המשקל שהוגדר לו פעם אחת לכל היותר.
+- כדי למשוך הצעה בחזרה, הריצו `ledger multisig cancel` עם המזהה והגיבוב שלה ועם ערך חד-פעמי חדש. הביטול הוא עצמו הצעה וזקוק לאותו קוורום.
 
-## מקור ותיעוד קשור {#source-and-related-docs}
+## קוד המקור ומסמכים קשורים {#source-and-related-docs}
 
-- [בדיקות אינטגרציה של ריבוי חתימות בקומיט המקובע](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/multisig.rs)
-- [מודל הנתונים של ריבוי חתימות בקומיט המקובע](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/isi.rs)
-- [מימוש ריבוי חתימות ב־CLI בקומיט המקובע](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/main_shared.rs)
+- [בדיקות אינטגרציה של ריבוי חתימות בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/multisig.rs)
+- [מודל הנתונים של ריבוי חתימות בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/isi.rs)
+- [מימוש ריבוי חתימות ב-CLI בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/main_shared.rs)
 - [עסקאות](/he/blockchain/transactions.md)
 - [הרשאות ותפקידים](./permissions-and-roles.md)

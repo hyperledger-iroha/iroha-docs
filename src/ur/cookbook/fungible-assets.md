@@ -1,25 +1,26 @@
 ---
 translation_locale: ur
 translation_source: /cookbook/fungible-assets.md
-translation_source_hash: ae0604c0e82db0a908e7ffc44c97f56b58fe2b5bb87553ded48562e8f9fcd36a
+translation_source_hash: 47472fee2a30c391514e7f0dd2018d5bc332986b809feaf637fd090b1f980eea
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
-# فنگبل اثاثے {#fungible-assets}
+
+# فنجیبل اثاثے {#fungible-assets}
 
 ## نتیجہ {#outcome}
 
-براہ راست Taira اثاثہ تعریفوں کی جانچ پڑتال کریں اور ایک پیدا کردہ مقامی نیٹ ورک پر منٹ، منتقلی، جلانے اور بیلنس کی تصدیق کے بہاؤ کو مکمل کریں۔ نسخہ کینونیکل، بغیر سابقے والے Base58 اثاثہ تعریف IDs، بغیر ڈومین والے I105 اکاؤنٹ IDs اور صریح فیس کی ادائیگی کا استعمال کرتا ہے۔
+اپنا ٹوکن بنائیں۔ Taira پر موجود اثاثوں کی تعریفیں دیکھیں، پھر تیار کردہ مقامی نیٹ ورک پر ایک اثاثہ رجسٹر، جاری، منتقل اور تلف کریں، اور بیلنس جانچیں۔ یہ عملی مثال اثاثوں کی تعریفوں کی بغیر پریفکس کینونیکل Base58 آئی ڈیز، ڈومین سمیت عرفی نام، ڈومین کے بغیر I105 اکاؤنٹ آئی ڈیز، اور فیس کی واضح ادائیگی استعمال کرتی ہے۔
 
-## لازمی شرائط {#prerequisites}
+## پیشگی ضروریات {#prerequisites}
 
-- `curl`، `jq`، Python 3.11 یا بعد میں، Node.js 24 اور موجودہ `iroha` اور `kagami` CLIs۔
-- Taira تک رسائی صرف پڑھنے کے لئے۔
-- لکھنے کی کارروائیوں والے مرحلہ وار عمل کے لیے، `kagami localnet generate --peers 4 --out-dir ./localnet` سے بنایا گیا مقامی نیٹ ورک، جس میں `--asset-definition-id 66owaQmAQMuHxPzxUN3bqZ6FJfDa` شامل کیا گیا ہو۔ یہ `./localnet/client.toml` اور `http://127.0.0.1:8080` پر Torii فراہم کرتا ہے۔
+- `curl`، `jq`، Node.js 24، اور موجودہ `iroha`، `kagami` اور `musubi` بائنریز۔
+- Taira تک صرف پڑھنے کی رسائی۔
+- تحریری مراحل کے لیے [Iroha شروع کریں](/ur/get-started/launch-iroha.md) سے تیار کردہ مقامی نیٹ ورک، `./localnet/client.toml` سمیت، اور `http://127.0.0.1:8080` پر Torii۔
 
-## قدم {#steps}
+## مراحل {#steps}
 
-### بغیر دستخط کیے Taira کی تعریفوں کا معائنہ کریں۔ {#_1-inspect-taira-definitions-without-a-signer}
+### 1. دستخط کنندہ کے بغیر Taira کی تعریفوں کا جائزہ لیں {#_1-inspect-taira-definitions-without-a-signer}
 
 اثاثہ تعریفوں میں ایک غیر شفاف Base58 ID، ڈسپلے نام، منٹ کی اہلیت کی پالیسی، عددی پیمانہ، اختیاری عرفی نام، مالک، اختیاری مالک ڈومین یا ڈیٹا اسپیس، بیلنس پالیسی اور مجموعی مقدار شامل ہوتی ہے۔ کنکریٹ بیلنس میں اس کا ہولڈر اکاؤنٹ اور اختیاری ڈیٹا اسپیس کا دائرہ کار بھی شامل ہوتا ہے۔
 
@@ -53,52 +54,75 @@ for (const definition of items) {
 
 :::
 
-JavaScript فارم کو `node taira-assets.mjs` کے ساتھ چلائیں۔ عوامی اثاثہ IDs خالی بیس 58 اقدار ہیں؛ ایک قابل پڑھنے والی قدر جیسے `cookbook_credit#wonderland.universal` ایک عرفی ہے جو ان میں سے کسی ایک پر حل ہوتا ہے IDs.
+JavaScript والی شکل `node taira-assets.mjs` سے چلائیں۔ عوامی اثاثہ آئی ڈیز سادہ Base58 قدریں ہوتی ہیں؛ `cookbook_credit#docs.universal` جیسی پڑھنے میں آسان قدر ایک عرفی نام ہے جو ان میں سے کسی ایک آئی ڈی کی طرف اشارہ کرتا ہے۔
 
-### مقامی مجاز اکاؤنٹس اور منزل کی تیاری کریں {#_2-prepare-the-local-authority-and-destination}
+### 2. مقامی مجاز اکاؤنٹ اور منزل تیار کریں {#_2-prepare-the-local-authority-and-destination}
 
-تخلیق کردہ ترتیب میں عوامی کلید سے مقامی مجاز اکاؤنٹس کو نکالیں، پھر ایک نئے وصول کنندہ اکاؤنٹ کے لیے کلیدی جوڑا بنائیں اور اسے رجسٹر کریں۔ کوئی نجی کلید طباعت نہیں کی جاتی ہے۔
+ہر اثاثے کی تعریف ایک ایسے ڈومین سے تعلق رکھتی ہے جس کا مالک اس کا بنانے والا ہو۔ مقامی کلائنٹ اکاؤنٹ کے لیے ایک ڈومین حاصل کریں:
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+کلائنٹ کی اکاؤنٹ آئی ڈی اس کی عوامی کلید سے اخذ کریں، پھر ایک دوسرا اکاؤنٹ بنائیں جو اثاثہ وصول کرے گا۔ کوئی نجی کلید اسکرین پر نہیں دکھائی جاتی۔
 
 ```bash
 LOCAL_CONFIG='./localnet/client.toml'
 
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
+SOURCE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+SOURCE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$SOURCE_KEY")"
 
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-SOURCE_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/asset-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/asset-accounts/alice.toml)"
+DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
 
-kagami keys --out-dir ./cookbook-recipient
-DESTINATION_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert \
-    "$(cat ./cookbook-recipient/public.key)"
-)"
 iroha --config "$LOCAL_CONFIG" \
   --machine --fee-payer authority \
   account register --id "$DESTINATION_ACCOUNT"
 ```
 
-### 3۔ کلائنٹ کی ملکیت والی عددی تعریف استعمال کریں {#_3-use-a-client-owned-numeric-definition}
+اگر آپ اس نیٹ ورک پر پہلے ہی کوئی اور عملی مثال چلا چکے ہیں تو `musubi`، `kagami` اور `account register` کی کمانڈز چھوڑ دیں اور صرف متغیرات سیٹ کریں۔
 
-جینیسس کے باہر، تعریف ایسے مالک `--domain` کے تحت رجسٹر کی جاتی ہے جس کا مالک دستخط کنندہ ہو، اور پیدا کردہ لوکل نیٹ کا کلائنٹ کسی ڈومین کا مالک نہیں ہوتا۔ `--asset-definition-id` کے ساتھ پیدا کردہ لوکل نیٹ میں یہ تعریف پہلے سے موجود ہے: جینیسس نے اسے غیر محدود پیمانے کے ساتھ رجسٹر کیا، کلائنٹ کو اس کا مالک بنایا، اور کلائنٹ کے لیے 1,000,000,000 یونٹس منٹ کیے۔
+### 3. عددی تعریف رجسٹر کریں {#_3-register-a-numeric-definition}
+
+`cookbook_credit#docs.universal` جیسا عرفی نام لوگوں کو Base58 آئی ڈی کے بجائے پڑھنے میں آسان نام استعمال کرنے دیتا ہے۔ ڈومین کا مالک خود کو اس ڈومین میں اثاثوں کے عرفی ناموں کا انتظام کرنے کی اجازت دے سکتا ہے:
+
+```bash
+printf '%s' '{
+  "name": "CanManageAssetDefinitionAlias",
+  "payload": {"scope":{"scope":"domain","value":"docs.universal"}}
+}' | iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account permission grant --id "$SOURCE_ACCOUNT"
+```
+
+CLI `payload` کو صرف خالی جگہوں کے بغیر [کینونیکل JSON](/ur/blockchain/metadata.md#json-input-for-the-cli) کی شکل میں قبول کرتا ہے۔
+
+تعریف رجسٹر کریں۔ اسکیل `2` اعشاریے کے بعد دو ہندسوں کی اجازت دیتا ہے؛ `--mint-once` نہ دینے سے ڈیفالٹ `Infinitely` پالیسی برقرار رہتی ہے۔
 
 ```bash
 ASSET_DEFINITION_ID='66owaQmAQMuHxPzxUN3bqZ6FJfDa'
+ASSET_ALIAS='cookbook_credit#docs.universal'
 
-iroha --config "$LOCAL_CONFIG" ledger asset definition get \
-  --id "$ASSET_DEFINITION_ID"
+iroha --config "$LOCAL_CONFIG" \
+  --machine \
+  --fee-payer authority \
+  ledger asset definition register \
+  --id "$ASSET_DEFINITION_ID" \
+  --domain docs.universal \
+  --name cookbook_credit \
+  --description 'Local cookbook credit' \
+  --alias "$ASSET_ALIAS" \
+  --scale 2
 ```
 
-اس ID کو Taira پر دوبارہ استعمال نہ کریں۔ پبلک نیٹ ورک میں رجسٹریشن کے لئے ایک نیا کینونیکل ID، ایک ایسا مالک ڈومین جس کا مالک آپ کا اکاؤنٹ ہو (جو `ledger asset definition register` کو `--domain` کے طور پر دیا جاتا ہے)، کسی بھی عرفی نام کے لیے `CanManageAssetDefinitionAlias` کی عطا کردہ اجازت، اور فیس فنڈنگ کی ضرورت ہوتی ہے۔
+یہ آئی ڈی نجی نیٹ ورک کے لیے ایک مثال ہے۔ Taira پر تعریف کو اپنی الگ آئی ڈی اور ایسا ڈومین درکار ہے جو آپ کے اکاؤنٹ نے وہاں لیز پر لیا ہو۔ Rust میں `AssetDefinitionId::derive_from_components(domain, name)` آپ کے ڈومین اور اثاثے کے نام سے درست آئی ڈی اخذ کرتا ہے۔
 
-### 4۔ مینٹ، ٹرانسفر اور جلنا {#_4-mint-transfer-and-burn}
+### 4. جاری کریں، منتقل کریں اور تلف کریں {#_4-mint-transfer-and-burn}
 
-تمام لکھنے کے امجاز اکاؤنٹسات صریح طور پر فیس ادا کرنے والے مجاز اکاؤنٹس کو منتخب کرتے ہیں۔ CLI دستخط سے پہلے عین مطابق لین دین کا حوالہ دیتا ہے اور ڈیفالٹ کی حیثیت سے انتظار کرتا ہے۔
+تمام تحریری کمانڈز مجاز اکاؤنٹ کو واضح طور پر فیس ادا کنندہ منتخب کرتی ہیں۔ CLI دستخط سے پہلے عین ٹرانزیکشن کی فیس کا تخمینہ لیتا ہے اور ڈیفالٹ طور پر انتظار کرتا ہے۔
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -124,7 +148,7 @@ iroha --config "$LOCAL_CONFIG" \
   --quantity 10.00
 ```
 
-جلنے کے بعد، ذرائع بیلنس کی توقع کریں `1000000064.50`, منزل کی بیلنس `25.50`, اور مجموعی مقدار `1000000090.00`.
+تلفی کے بعد ماخذ بیلنس `64.50`، منزل کا بیلنس `25.50` اور کل مقدار `90.00` ہونی چاہیے۔
 
 ::: warning اجازت کی حد
 
@@ -134,7 +158,7 @@ Taira پر ہر تحریر کے لئے `--fee-payer authority` کا استعما
 
 ## تصدیق کریں {#verify}
 
-دونوں ٹھوس بیلنس اور پھر تعریف پڑھیں۔ یہ پوسٹ اسٹیٹ استفسارات کامیابی کے معیار ہیں؛ ایک جمع کرانے کی رسید خود ہی نہیں ہے.
+دونوں مخصوص بیلنس پڑھیں اور پھر تعریف۔ کامیابی کا معیار بعد کی حالت کی یہی کوئریز ہیں؛ جمع کرانے کی رسید اکیلی کافی نہیں۔ آخری کمانڈ ہر حامل کی فہرست دیتی ہے:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" ledger asset get \
@@ -147,24 +171,28 @@ iroha --config "$LOCAL_CONFIG" ledger asset get \
 
 iroha --config "$LOCAL_CONFIG" ledger asset definition get \
   --id "$ASSET_DEFINITION_ID"
+
+iroha --config "$LOCAL_CONFIG" ledger asset holders \
+  --definition-alias "$ASSET_ALIAS" --select account_id,quantity
 ```
 
-درخواست کے بیانات میں عددی اقدار کو فکسڈ پوائنٹ اعشاریہ کے طور پر موازنہ کرنا چاہئے، نہ کہ بائنری فلوٹنگ پوائنٹ اقدار، اور تعریف ID کے ساتھ ساتھ اکاؤنٹ کی تصدیق کرنی چاہئے.
+ایپلیکیشن کی جانچوں کو عددی قدروں کا موازنہ فکسڈ پوائنٹ اعشاری اعداد کے طور پر کرنا چاہیے، بائنری فلوٹنگ پوائنٹ قدروں کے طور پر نہیں، اور اکاؤنٹ کے ساتھ ساتھ تعریف کی آئی ڈی کی بھی تصدیق کرنی چاہیے۔
 
-## خرابی کا سراغ لگانا {#troubleshooting}
+## مسائل کا حل {#troubleshooting}
 
-- ایک ID جس میں `#` ایک مستعار یا کنکریٹ بیلنس لفظی ہے، ایک کینونیکل اثاثہ تعریف نہیں ID. صرف Base58 کے ساتھ استعمال کریں `--definition`, یا ایک منسلک عرفی نام سے گزرنا `--definition-alias`.
-- `Scale` غلطیاں کا مطلب ہے کہ ایک مقدار میں تعریف کی اجازت سے زیادہ فریکشنل ہندسے ہوتے ہیں۔
-- `Mintability` مسترد کرنے کا مطلب ہے کہ `Once` ، `Not`، یا `Limited(n)` پالیسی نے مائننگ ختم کر دی ہے یا اس کی اجازت نہیں دی ہے۔ تاریخ کو دوبارہ نہ لکھیں؛ تعریف کے استفسار میں واپس آنے والی پالیسی استعمال کریں۔
-- مرحلہ 2 منزل اکاؤنٹ کو صریح طور پر رجسٹر کرتا ہے، اس لیے منتقلی اس وقت بھی کام کرتی ہے جب اکاؤنٹ کا داخلہ `ExplicitOnly` ہو۔ اسی طرح کے نام والا CLI گارڈ کوئی اکاؤنٹ یا بیلنس رجسٹر نہیں کرتا؛ یہ ایک اور ہدایت شامل کرنے کے بجائے عمل روک دیتا ہے۔
-- عام ہدایات کی کامیابی سے پہلے فیس کو مسترد کیا جاتا ہے۔ ادائیگی کنندہ کا انتخاب کریں، CLI کی فیس کوٹیشن میں فیس اثاثہ اور زیادہ سے زیادہ حد چیک کریں، اور اس بیلنس کی تصدیق کریں۔
-- اسی لوکل نیٹ پر دوبارہ چلانا پچھلے بیلنسز سے شروع ہوتا ہے، اور `kagami keys` موجودہ `./cookbook-recipient` کو قبول کرنے سے انکار کرتا ہے۔ ایک تازہ پیدا شدہ لوکل نیٹ شروع کریں اور وہ ڈائریکٹری ہٹا دیں، یا مطلق قدروں کے بجائے بیلنس کی تبدیلیوں کا موازنہ کریں۔ Base58 ID کی جگہ کبھی بھی غلط شکل والی بے ترتیب سٹرنگ استعمال نہ کریں۔
+- جس آئی ڈی میں `#` ہو، وہ عرفی نام یا کسی مخصوص بیلنس کی متنی شکل ہے، اثاثے کی تعریف کی کینونیکل آئی ڈی نہیں۔ `--definition` کے ساتھ سادہ Base58 قدر استعمال کریں، یا `--definition-alias` کے ساتھ منسلک عرفی نام دیں۔
+- `Scale` کی خرابیوں کا مطلب ہے کہ کسی مقدار میں اعشاریے کے بعد اس سے زیادہ ہندسے ہیں جتنے تعریف اجازت دیتی ہے۔
+- `Mintability` کی وجہ سے رد ہونے کا مطلب ہے کہ `Once`، `Not` یا `Limited(n)` پالیسی کے تحت اجرا کی گنجائش ختم ہو چکی ہے یا اس کی اجازت نہیں۔ تاریخ کو دوبارہ نہ لکھیں؛ وہی پالیسی استعمال کریں جو تعریف کی کوئری واپس کرتی ہے۔
+- ڈیفالٹ طور پر، غیر رجسٹر شدہ اکاؤنٹ آئی ڈی کو منتقلی وہ اکاؤنٹ بنا دیتی ہے۔ نیٹ ورک اسے بند کر سکتا ہے، اس لیے مرحلہ 2 پہلے منزل کا اکاؤنٹ رجسٹر کرتا ہے۔
+- `Can't register asset definition` کا مطلب ہے کہ دستخط کنندہ `--domain` میں دیے گئے ڈومین کا مالک نہیں۔ `CanManageAssetDefinitionAlias` سے متعلق خرابی کا مطلب ہے کہ عرفی نام کی اجازت نہیں دی گئی۔
+- فیس کی وجہ سے رد ہونا انسٹرکشن چلنے سے پہلے ہوتا ہے۔ ادائیگی کنندہ منتخب کریں اور اس کا XOR بیلنس جانچیں۔
+- اگر مقررہ مقامی تعریف پچھلے رن سے پہلے ہی موجود ہو تو نیا مقامی نیٹ ورک تیار کر کے شروع کریں یا اس کی موجودہ حالت کے ساتھ آگے بڑھیں۔ Base58 آئی ڈی کی جگہ کبھی غلط ساخت والی بے ترتیب اسٹرنگ استعمال نہ کریں۔
 
 ## ماخذ اور متعلقہ دستاویزات {#source-and-related-docs}
 
-- [مقررہ کمیٹ پر اثاثوں کی زندگی سائیکل انضمام ٹیسٹ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/asset.rs)
-- [Rust مقررہ commit داری پر اثاثوں کی تعمیر کے مثالیں](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha/examples/tutorial.rs)
-- [اثاثہ جات](/ur/blockchain/assets.md)
-- [ہدایات](/ur/blockchain/instructions.md)
+- [پن شدہ کمٹ پر اثاثوں کے لائف سائیکل کے انٹیگریشن ٹیسٹس](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/asset.rs)
+- [پن شدہ کمٹ پر Rust میں اثاثہ بنانے کی مثالیں](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/examples/tutorial.rs)
+- [اثاثے](/ur/blockchain/assets.md)
+- [انسٹرکشنز](/ur/blockchain/instructions.md)
 - [اجازت کے ٹوکن](/ur/reference/permissions.md)
 - [JavaScript اور TypeScript](/ur/guide/tutorials/javascript.md)

@@ -1,27 +1,28 @@
 ---
 translation_locale: zh-hans
 translation_source: /cookbook/metadata.md
-translation_source_hash: 88298912f083d79a9fdfe5e8d0a89d49acb97d814d3871db0c874cb40db5342b
+translation_source_hash: d4c7b77be004e905f43e26ecc6f0f0ccf7528a82d1d1f34f53351c53e96c87a4
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5
+translation_engine: nllb-200-ct2+claude-opus-5-6+claude-opus-5-5
 ---
-# 超级数据 {#metadata}
+
+# 元数据 {#metadata}
 
 ## 结果 {#outcome}
 
-读取 Taira 上的元数据，使用明确支付费用的交易设置并验证一个账户元数据值，然后再次移除该值。您将把账本对象元数据与交易元数据分开。
+读取 Taira 上的元数据，通过显式支付费用的交易设置并验证一个账户元数据值，然后再次移除该值。元数据是存储在账户、域、资产定义、NFT 或触发器上的小型 JSON 值映射。
 
-## 预先条件 {#prerequisites}
+## 前提条件 {#prerequisites}
 
-- `curl`,`jq`, Python 3.11或以后的电流,以及 `iroha` CLI.
-- 来自 [连接到 Taira](./connect-to-taira.md) 且已注资的 `taira.client.toml`。
-- 对目标帐户的元数据进行授权主体.该示例针对配置授权主体本身;另一个帐户需要准确的许可.
+- `curl`、`jq`、Python 3.11 或更高版本，以及当前的 `iroha` CLI。
+- 来自[连接到 Taira](./connect-to-taira.md) 的已注资 `taira.client.toml`。
+- 对目标账户元数据的权限。本示例以所配置的授权账户自身为目标；其他账户则需要相应的确切权限。
 
 ## 步骤 {#steps}
 
-### 1. 没有签字者阅读元数据 {#_1-read-metadata-without-a-signer}
+### 1. 不使用签名者读取元数据 {#_1-read-metadata-without-a-signer}
 
-元数据是经过检查的 `Name` 到 JSON 的映射。空映射和经过筛选的空输出都是有效结果。
+元数据是从经过检查的 `Name` 到 JSON 的映射。空映射和过滤后的空输出都是有效结果。
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
@@ -35,31 +36,25 @@ curl -fsS -H 'Accept: application/json' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-使用小描述或索引字段的元数据.将大型有效载荷从账本中删除,而不是存储 URI 或 SoraFS 引用.
+使用元数据存储小型的描述性字段或索引字段。将大型载荷放在账本之外，改为存储摘要、URI 或 SoraFS 引用。
 
-### 2. 导出目标账户 {#_2-derive-the-target-account}
+### 2. 派生目标账户 {#_2-derive-the-target-account}
 
-仅从 Taira 配置中阅读公钥,并将其转换为无域名的法规形式 I105.
+只从 Taira 配置中读取公钥，并将其转换为不含域的规范 I105 形式。
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
 )"
 ```
 
-### 3. 设置一个值 JSON {#_3-set-one-json-value}
+### 3. 设置一个 JSON 值 {#_3-set-one-json-value}
 
-从标准输入读取的 JSON 会成为账户的 `cookbook_profile` 值。交易元数据通过 `--metadata <file>` 附加，是交易封装上另一个独立的映射，并且从不选择费用：选择费用的是 `--fee-payer` 和 CLI 的确切费用报价；此外，客户端会拒绝包含 `gas_asset_id`、`gas_limit` 或 `fee_sponsor` 键的交易元数据。
+从标准输入读取的 JSON 会成为账户的 `cookbook_profile` 值。它必须是[规范 JSON](/zh-hans/blockchain/metadata.md#json-input-for-the-cli)：键已排序，不含空格，末尾没有换行符。全局 `--metadata <PATH>` 选项则不同：它将映射附加到交易本身，而不是附加到账户。
 
 ```bash
-printf '%s\n' \
+printf '%s' \
   '{"display_name":"Cookbook signer","tier":"testnet","version":1}' \
   | iroha --config ./taira.client.toml \
       --machine \
@@ -71,15 +66,15 @@ printf '%s\n' \
 
 CLI 会在签名前给出以 Taira 费用资产计价的确切费用报价，然后提交，并在返回前等待 Applied 最终性。
 
-::: warning 许可范围
+::: warning 权限边界
 
-当前生效的执行器决定谁可以变更每个对象。更新另一个账户通常需要 `CanModifyAccountMetadata`；域名、资产定义、NFTs 和触发器各自有针对目标的元数据权限。如果 Taira 尚未授予所需的权限，请使用 `./localnet/client.toml` 运行相同的账户命令，并换成所生成本地网络授权主体的规范 I105 ID。保留明确的本地费用付款人选择。
+网络的执行器决定谁可以更改每个对象。更新另一个账户通常需要 `CanModifyAccountMetadata`；域、资产定义、NFT 和触发器各有针对特定目标的元数据权限。要在本地演练，使用 `./localnet/client.toml` 和该账户的规范 I105 ID 运行相同的命令。
 
 :::
 
-### 4. 移除钥匙 {#_4-remove-the-key}
+### 4. 移除该键 {#_4-remove-the-key}
 
-首先读取提交值,然后提交单独的移动交易.
+首先读取已提交的值，然后提交单独的移除交易。
 
 ```bash
 iroha --config ./taira.client.toml --machine account meta get \
@@ -97,11 +92,11 @@ iroha --config ./taira.client.toml \
   --key cookbook_profile
 ```
 
-对于 Python 应用程序,符合类型的构建器是`Instruction.set_account_key_value`和`Instruction.remove_account_key_value`;提交它们与交易元数据以及从 [Python 教程](/zh-hans/guide/tutorials/python.md#shared-setup)的等待辅助员.
+对于 Python 应用程序，对应的带类型构建器是 `Instruction.set_account_key_value` 和 `Instruction.remove_account_key_value`；使用 [Python 教程](/zh-hans/guide/tutorials/python.md#shared-setup)中会等待结果的辅助函数提交它们。
 
 ## 验证 {#verify}
 
-在设置交易后, `meta get`必须将对象返回以 `version: 1`.在删除之后,直接搜索不再可以返回一个值:
+设置交易之后，`meta get` 必须返回包含 `version: 1` 的对象。移除之后，直接查找必须不再返回值：
 
 ```bash
 iroha --config ./taira.client.toml --machine account get \
@@ -117,22 +112,22 @@ else
 fi
 ```
 
-单独账户读取区分缺失的元数据密钥与网络或帐户故障.生产代码也应在设置后验证整个 JSON 值.
+单独的账户读取可以区分元数据键缺失与网络故障或账户故障。生产代码在设置之后还应验证完整的 JSON 值。
 
-## 解决问题 {#troubleshooting}
+## 故障排除 {#troubleshooting}
 
-- 标准输入必须包含一个有效的 JSON 值.字符串需要 JSON 报价;对象和阵列必须是很好的.
-- 分析后,元数据密钥是`Name`值,并且对案例敏感.保持稳定的关键词汇,而不是为每一个方案更改创建版本密钥.
-- `--metadata`是交易元数据;它不设置账本对象元数据.使用实体的`meta set`子命令用于后者.
-- 一个成功提交后的旧阅读可能会延迟传播. 等待应用终结,然后在重新提交之前再试查询.
-- 权限拒绝会标识目标对象和权限边界。在本地演练或申请确切的令牌；不要为了绕过访问控制而把私有应用数据移到公开的元数据字段。
-- 永远不要将私钥,原始的个人标识符,访问代币或大型文件存储在元数据中.
+- 标准输入必须包含一个有效的 JSON 值。字符串需要 JSON 引号；对象和数组的格式必须正确。
+- 元数据键是 `Name` 值，解析后区分大小写。保持稳定的键词汇表，而不要为每次 schema 变更创建带版本的键。
+- `--metadata` 是交易元数据，它不会设置账本对象的元数据。要设置后者，使用该实体的 `meta set` 子命令。
+- 写入后立即读到旧值，可能表示读取请求到达了落后一个区块的节点。重新提交之前，先重试查询。
+- 权限拒绝会指明目标对象和授权边界。在本地演练，或申请确切的令牌；不要为了规避访问控制，而将应用程序的私密数据移到公开的元数据字段中。
+- 绝不要在元数据中存储私钥、原始的个人标识符、访问令牌或大型文档。
 
-## 来源及相关文件 {#source-and-related-docs}
+## 源码与相关文档 {#source-and-related-docs}
 
-- [在固定的提交](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/queries/metadata.rs)中测试对元数据查询集成
-- [Python SDK 交易构建者在固定的提交上](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/python/iroha_python/README.md)
-- [超值数据](/zh-hans/blockchain/metadata.md)
-- [大数据和账本存储的选择](/zh-hans/guide/configure/metadata-and-store-assets.md)
-- [指示参考](/zh-hans/reference/instructions.md)
-- [许可证代币](/zh-hans/reference/permissions.md)
+- [固定提交版本中的元数据查询集成测试](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/queries/metadata.rs)
+- [固定提交版本中的 Python SDK 交易构建器](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/python/iroha_python/README.md)
+- [元数据](/zh-hans/blockchain/metadata.md)
+- [元数据与账本存储方案选择](/zh-hans/guide/configure/metadata-and-store-assets.md)
+- [指令参考](/zh-hans/reference/instructions.md)
+- [权限令牌](/zh-hans/reference/permissions.md)

@@ -1,10 +1,11 @@
 ---
 translation_locale: kk
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
+translation_source_hash: 83878998fdefbaba16d090eb6d1e0549824f3b3c041b9fc9c4afc61bfb45cda0
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # Kotodama тілі бойынша шолу {#kotodama-language-tour}
 
 Kotodama `.ko` бастапқы кодын Iroha виртуалды машинасына (IVM) арналған `.to` байт-кодына компиляциялайды. `seiyaku` — аталған ашық кіру нүктелері, тұрақты күйі және анық қолжетімділік ережелері бар орналастырылған келісімшарт. `module` пакет экспорттай алатын, қайта қолданылатын бастапқы код жариялауларын қамтиды.
@@ -61,7 +62,7 @@ koto doc --builtins
 
 Әдепкі құрастыру профилі — `dev`, ал нәтижелер `target/kotodama/dev` астына жазылады: `counter.to`, `counter.manifest.json` және бастапқы код картасын қамтитын, хэш бойынша кілттелген қосалқы файлдар. `.to` артефактісі түйін қабылдайтын интерфейсті байланыстырады. Оның манифесі мен бастапқы код картасы құралдарға дәл сол артефактіге қатысты шақыруларды кодтауға және қателерді түсіндіруге мүмкіндік береді.
 
-Орналастырылған дана оның `hajimari` ілгегі аяқталғанша күту күйінде қалады; ілгекті іске қосатын есептік жазбаға орналастырылған келісімшарттың мекенжайы мен ілгектің дәл селекторына арналған [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) рұқсаты қажет. Дананың ағымдағы есептік жазба иесі `increment` шақыра алатын есептік жазбаларға орналастырылған мекенжай үшін `Increment` рұқсатын `CanUseContractPermission` ретінде бере алады. Дәл осы рұқсатты алған есептік жазба да оны басқа есептік жазбаға бере алады. `current` функциясын кез келген адам шақыра алады, себебі оның жариялауында `authorize(anyone)` анық көрсетілген. Бір орналастырылған мекенжайға берілген рұқсат басқа мекенжайды ашпайды, тіпті екеуі бірдей байт-кодты орындаса да.
+Орналастырылған дана оның `hajimari` ілгегі аяқталғанша күту күйінде қалады; ілгекті іске қосатын есептік жазбаға орналастырылған келісімшарттың мекенжайы мен ілгектің дәл селекторына арналған [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs) рұқсаты қажет. Дананың ағымдағы есептік жазба иесі `increment` шақыра алатын есептік жазбаларға орналастырылған мекенжай үшін `Increment` рұқсатын `CanUseContractPermission` ретінде бере алады. Дәл осы рұқсатты алған есептік жазба да оны басқа есептік жазбаға бере алады. `current` функциясын кез келген адам шақыра алады, себебі оның жариялауында `authorize(anyone)` анық көрсетілген. Бір орналастырылған мекенжайға берілген рұқсат басқа мекенжайды ашпайды, тіпті екеуі бірдей байт-кодты орындаса да.
 
 ## Брендтік кілт сөздер {#the-branded-keywords}
 
@@ -223,7 +224,7 @@ koto test trace counter.test.ko
 | `grant_seiyaku_permission(account, permission)` | Нысаналы дананың жарияланған бір рұқсатын беру. |
 | `grant_seiyaku_lifecycle_permission(account, hook)` | Жарияланған бір өмірлік цикл ілгегіне қолжетімділік беру. |
 | `grant_seiyaku_effect_permission(permission)` | Нысаналы келісімшарт субъектісіне тізілім рұқсатын беру. |
-| `grant_seiyaku_transfer_effect_permission(account, asset_definition, dataspace)` | Нысаналы субъектіге сол ауқыммен шектелген актив балансын аударуға мүмкіндік беру. |
+| `grant_seiyaku_transfer_effect_permission(account, asset_definition[, dataspace])` | Нысаналы субъектіге сол актив балансын аударуға мүмкіндік беру; жаһандық баланс үшін `dataspace` көрсетілмейді. |
 | `state_set(path, value)` | Нысаналы дана астында бір кодталған тұрақты мәнді алдын ала енгізу. |
 | `upgrade_from("previous.to")` | Алдын ала енгізілген бұрынғы күйді тексеру және ағымдағы нысананы ауыстыру коды ретінде дайындау. |
 | `vrf_epoch_seed(epoch, seed)` | Бір нақты дәуірдің 32 байттық VRF тұқымын енгізу; тұқымы енгізілмеген дәуірлер жоқ болып қалады. |
@@ -243,4 +244,4 @@ koto build --upgrade-from previous.to counter.ko
 
 Орындау ақауларында ақаудың жабық түрі, код хэші, кіру нүктесінің сәйкестендіргіші және орындау позициясы болады. Сәйкес бастапқы код картасы нұсқау ығысуын бастапқы кодқа сәйкестендіреді. Кірістірілген сәтсіздіктер бастапқы келісімшарттың орнын сақтайды. Атаулы қолданба қабылдамаулары VM ақауларынан бөлек қалады.
 
-Нормативтік анықтама — бекітілген [Kotodama V1 тілінің спецификациясы](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kotodama_grammar.md); `koto --help` және `koto <command> --help` барлық опцияларды тізіп береді. Әрі қарай [Musubi пакеттерімен](./musubi.md), [детерминизм және кездейсоқтық бойынша нұсқаулықпен](./randomness.md) және [ақылды келісімшарттың өмірлік циклімен](../../blockchain/smart-contracts.md) танысыңыз.
+Нормативтік анықтама — бекітілген [Kotodama V1 тілінің спецификациясы](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/kotodama_grammar.md); `koto --help` және `koto <command> --help` барлық опцияларды тізіп береді. Әрі қарай [Musubi пакеттерімен](./musubi.md), [детерминизм және кездейсоқтық бойынша нұсқаулықпен](./randomness.md) және [ақылды келісімшарттың өмірлік циклімен](../../blockchain/smart-contracts.md) танысыңыз.

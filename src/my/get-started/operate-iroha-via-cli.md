@@ -1,60 +1,68 @@
 ---
 translation_locale: my
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: b7398892f6e6bd50c1d961c31110bb41d652bb0e4c72fa4d91e47a4847485d41
+translation_source_hash: db27ebb5b45b64258ef64bfbd303100b5660f532cc1ff0ca06ce1569cf1168bb
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra
 ---
-# လည်ပတ်မှု Iroha 3 မှတဆင့် CLI {#operate-iroha-3-via-cli}
 
-`iroha` binary သည် Iroha 3 အတွက် command-line client ဖြစ်သည်။ လယ်ဂျာ အခြေအနေကို ရှာဖွေဖတ်ရှုရန်၊ transaction များ တင်သွင်းရန်နှင့် အော်ပရေတာ endpoint များ စစ်ဆေးရန် သုံးပါ။
+# CLI ဖြင့် Iroha 3 ကို အသုံးပြုခြင်း {#operate-iroha-3-via-cli}
 
-## (၁) ကြိုတင်လိုအပ်ချက်များ {#_1-prerequisites}
+`iroha` ဘိုင်နရီသည် Iroha 3 အတွက် ကွန်မန်းလိုင်းကလိုင်းယင့် ဖြစ်သည်။ လယ်ဂျာအခြေအနေကို တောင်းဖတ်ရန်၊ ထရန်ဇက်ရှင်များ တင်သွင်းရန်နှင့် အော်ပရေတာ ဆက်သွယ်ရာလိပ်စာများကို စစ်ဆေးရန် သုံးပါ။
 
-ဖော်ပြထားသော ရင်းမြစ်ကုဒ် revision ရှိ [Iroha](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc) checkout မှ peer လေးခုပါသော localnet ကို ဖန်တီးပြီး စတင်ပါ:
+## 1. ကြိုတင်လိုအပ်ချက်များ {#_1-prerequisites}
 
-```bash
-cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
-cargo run --locked --bin kagami -- localnet generate --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
-bash ./localnet/start.sh
-```
+ဦးစွာ စက်တွင်းကွန်ရက်တစ်ခုကို စတင်ပါ:
 
-အောက်ပါ ဥပမာများသည် ၎င်းမှ ထုတ်ပေးထားသော client ပြင်ဆင်သတ်မှတ်မှုဖြစ်သည့် `./localnet/client.toml` ကို အသုံးပြုသည်။
+- [Iroha 3 စတင်လည်ပတ်ခြင်း](./launch-iroha.md)
 
-## (၂) အခြေခံ CLI Setup {#_2-basic-cli-setup}
-
-အဆင့်မြင့် အကူအညီကို ပြပေးပါ။
+အောက်ပါနမူနာများတွင် `iroha` ကို သင့် `PATH` တွင် ထည့်ထားသည်ဟု ယူဆပြီး [Iroha 3 စတင်လည်ပတ်ခြင်း](./launch-iroha.md) တွင် ဖန်တီးခဲ့သည့် စက်တွင်းကွန်ရက်မှ ထုတ်ပေးထားသော ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက်ကို သုံးထားသည်။
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+./localnet/client.toml
 ```
 
-CLI ကို အောက်ပါ အဆင့်မြင့် အမိန့်အုပ်စုများအဖြစ် စုစည်းထားသည်-
+## 2. CLI အခြေခံ ပြင်ဆင်သတ်မှတ်ခြင်း {#_2-basic-cli-setup}
 
-- အကောင့် ဖတ်ရှုမှုနှင့် ပြောင်းလဲမှုများအတွက် `account`
-- မျှဝေထားသော စစ်ထုတ်မှုနှင့် စာမျက်နှာခွဲမှုပါ explorer ဒေတာစီးကြောင်းများအတွက် `explorer`
-- transaction အခြေအနေနှင့် အကူလုပ်ဆောင်ချက်များအတွက် `tx`
-- `ledger` အတွက် blockchain ledger ကိုဖတ်ပြီးရေးသား
-- trigger ဖတ်ရှုမှု၊ ရေးသားမှုနှင့် လုပ်ဆောင်မှုအတွက် `trigger`
-- `ops` လုပ်ငန်းရှင်များအတွက် ရောဂါစစ်ဆေးခြင်း
-- `app` app API အကူအညီများအတွက်
-- စာချုပ်ခေါ်ယူမှု၊ ဖတ်ရှုမြင်ကွင်းနှင့် ဒေသတွင်း အမှားရှာမှုအတွက် `contract`၊ ဖြန့်ချိတပ်ဆင်ရန် `kagami contract deploy` သို့မဟုတ် `musubi deploy` ကို သုံးပါ
-- `tools` ရောဂါစစ်ဆေးရေးနှင့် ဖွံ့ဖြိုးရေး လုပ်ငန်းများအတွက်
-- data space သတ်မှတ်ချက်ကို စီစဉ်၊ အသုံးချ၊ စစ်ဆေးရန် `dataspace`
-- Taira စစ်ဆေးရေးနှင့် အကောင့်စတင်ပြင်ဆင်မှုအတွက် `taira`
-- အော့ဖ်လိုင်း ကုဒ်သွင်းကိရိယာများ၊ အစီရင်ခံစာများနှင့် စစ်ဆေးရေးအတွက် `offline`
-- Soracloud အက်ပ် platform အကူလုပ်ဆောင်ချက်များအတွက် `soracloud`
-- SORA Cross-Chain Protocol ၏ ဖတ်ရှုမှုများ၊ လွှဲပြောင်းမှုများနှင့် သက်သေများအတွက် `sccp`
+ထိပ်ဆုံးအဆင့် အသုံးပြုနည်းကို ဖော်ပြပါ:
 
-Transaction တင်သွင်းသော command တိုင်းတွင် `--fee-payer authority` ကဲ့သို့ အခကြေးငွေပေးသူကို တိတိကျကျ သတ်မှတ်ရသည်။ CLI သည် လက်မှတ်မထိုးမီ အခကြေးငွေအတိအကျကို တွက်ချက်ဖော်ပြသည်။
+```bash
+iroha --help
+```
 
-`--output-format text` ကို လူသားဖတ်လို့ရတဲ့ အော်ပရေတာထုတ်လုပ်မှုအတွက် အသုံးပြုပြီး `--machine` ကို တင်းကျပ်တဲ့ အလိုအလျောက်ဖြစ်စဉ်အတွက် အသုံးပြုပါ။
+အုပ်စုနှင့် ကွန်မန်းတိုင်းတွင် ကိုယ်ပိုင်အကူအညီရှိသည်။ ဥပမာ `iroha ledger asset --help` ဖြစ်သည်။ CLI ကို အောက်ပါ ထိပ်ဆုံးအဆင့် ကွန်မန်းအုပ်စုများဖြင့် ဖွဲ့စည်းထားသည်။
 
-## (၃) ပြည်သူ့စစ်ဆေးရေးကွန်ရက် Taira {#_3-try-the-public-taira-testnet}
+| အုပ်စု | အသုံးပြုရာ |
+| --- | --- |
+| `account` | အကောင့်များ၊ ၎င်းတို့၏ မက်တာဒေတာ၊ အခန်းကဏ္ဍများ၊ ခွင့်ပြုချက်များနှင့် မှတ်တမ်း |
+| `ledger` | ဒိုမိန်းများ၊ ပိုင်ဆိုင်မှုများ၊ NFT၊ အခန်းကဏ္ဍများ၊ ပါရာမီတာများ၊ လက်မှတ်များစွာသုံး အကောင့်များ၊ ဘလောက်များနှင့် ဖြစ်ရပ်များ |
+| `tx` | ထရန်ဇက်ရှင်အခြေအနေ၊ ထရန်ဇက်ရှင်အသုတ်များနှင့် အထောက်အကူပြု လုပ်ဆောင်ချက်များ |
+| `explorer` | စစ်ထုတ်ကိန်းများနှင့် စာမျက်နှာခွဲစနစ်ပါသည့် ရှာဖွေကြည့်ရှုရာ ဒေတာစီးကြောင်းများ |
+| `trigger` | ထရစ်ဂါများ မှတ်ပုံတင်ခြင်း၊ စစ်ဆေးခြင်းနှင့် လုပ်ဆောင်ခြင်း |
+| `contract` | စာချုပ်ကုဒ်၊ အမည်ပွားများ၊ ခေါ်သုံးမှုများ၊ ဖတ်ရန်သီးသန့် လုပ်ဆောင်ချက်များနှင့် စက်တွင်း အမှားရှာခြင်း |
+| `app` | အမည်ပွားသတ်မှတ်ခြင်းနှင့် အုပ်ချုပ်မှုကဲ့သို့သော အက်ပ် API အထောက်အကူပြု လုပ်ဆောင်ချက်များ |
+| `dataspace` | ဒေတာနေရာ သတ်မှတ်ချက်ကို စီစဉ်ခြင်း၊ အသုံးချခြင်းနှင့် စစ်ဆေးခြင်း |
+| `ops` | အော်ပရေတာအတွက် ပြဿနာစစ်ဆေးခြင်း |
+| `taira` | Taira စမ်းသပ်ကွန်ရက်အတွက် ပြဿနာစစ်ဆေးခြင်း၊ စမ်းသပ်တိုကင် ထုတ်ပေးသည့်စနစ်နှင့် စတင်အသုံးပြုရန် ပြင်ဆင်ခြင်း |
+| `tools` | လိပ်စာပြောင်းခြင်း၊ ကီးဆိုင်ရာ အထောက်အကူပြုလုပ်ဆောင်ချက်များနှင့် အခြားဆော့ဖ်ဝဲရေးသားရေး ကိရိယာများ |
+| `offline`၊ `soracloud`၊ `sccp` | အော့ဖ်လိုင်း ကုဒ်သွင်းစနစ်များနှင့် အစီရင်ခံစာများ၊ SoraCloud အက်ပ်ဝန်ဆောင်မှုများ၊ SORA ချိန်းများကြား လွှဲပြောင်းမှုများနှင့် သက်သေများ |
 
-ဒေသတွင်းကွန်ရက် peer ကိုမောင်းနှင်ခင် (သို့) cryptographic signer ကိုဖန်တီးမီ ဖတ်ခြင်းသာဖြစ်သော Taira စစ်ဆေးမှုကို စမ်းကြည့်နိုင်သည်။ ဤအမိန့်များသည် အများပြည်သူ Torii JSON လမ်းကြောင်းများကိုအသုံးပြုပြီး testnet XOR ကိုမသုံးပါ။
+အုပ်စုအားလုံးနှင့်ဆိုင်သည့် ရွေးချယ်စရာများကို အုပ်စုအမည်ရှေ့တွင် ထည့်ပါ။
 
-Taira အခြေအနေကို စစ်ဆေးပါ။
+| ရွေးချယ်စရာ | အကျိုးသက်ရောက်မှု |
+| --- | --- |
+| `--config <PATH>` | ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက်ကို ရွေးသည် |
+| `--fee-payer authority` | လက်မှတ်ထိုးသည့် အကောင့်က ထရန်ဇက်ရှင်ဝန်ဆောင်ခ ပေးသည်။ တင်သွင်းသည့် ထရန်ဇက်ရှင်တိုင်းတွင် ဝန်ဆောင်ခပေးသူကို အတိအလင်း ဖော်ပြရမည် |
+| `--output-format text` သို့မဟုတ် `json` | အထွက်ပုံစံ ရွေးသည်။ မူလသတ်မှတ်ချက်မှာ တာမီနယ်တွင် စာသားဖြစ်ပြီး အခြားကွန်မန်းသို့ ဆက်ပို့လျှင် JSON ဖြစ်သည် |
+| `--machine` | တင်းကျပ်သည့် အလိုအလျောက်လုပ်ဆောင်မှုစနစ်။ JSON ဖြင့် ထုတ်ပေးပြီး အစားထိုး ပြင်ဆင်သတ်မှတ်ချက် မသုံးပါ |
+
+အခြားသူအား ဝန်ဆောင်ခ ကျခံစေရန် `--fee-payer sponsor` ကို ကျခံပေးသူ၏ `--fee-program` နှင့် `--fee-program-revision` တို့နှင့်အတူ သုံးပါ။
+
+## 3. အများသုံး Taira စမ်းသပ်ကွန်ရက်ကို စမ်းသုံးခြင်း {#_3-try-the-public-taira-testnet}
+
+စက်တွင်း၌ peer တစ်ခု မလည်ပတ်မီ သို့မဟုတ် လက်မှတ်ထိုးသူတစ်ဦး မဖန်တီးမီ Taira တွင် ဖတ်ရန်သီးသန့် စစ်ဆေးမှုများကို စမ်းလုပ်နိုင်သည်။ ဤကွန်မန်းများက အများသုံး Torii JSON လမ်းကြောင်းများကို သုံးပြီး စမ်းသပ်ကွန်ရက်သုံး XOR ကို မသုံးစွဲပါ။
+
+Taira ၏ အခြေအနေကို စစ်ဆေးပါ:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -68,130 +76,156 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=10' \
   | jq -r '.items[].id'
 ```
 
-အရင်းအမြစ်ဆိုင်ရာ အဓိပ္ပါယ်ဖွင့်ဆိုချက် အနည်းငယ်နှင့် ၎င်းတို့၏ လက်ရှိ ရောင်းအားကို ဖော်ပြပါ-
+ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်အချို့နှင့် ၎င်းတို့၏ လက်ရှိထုတ်ဝေထားသည့် ပမာဏကို စာရင်းပြပါ:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=10' \
   | jq -r '.items[] | [.id, .name, .mintable, .total_quantity] | @tsv'
 ```
 
-လက်ရှိ `iroha` binary ရှိလျှင် Taira ပြဿနာရှာဖွေစစ်ဆေးရေး အကူပရိုဂရမ်ကို လုပ်ဆောင်ပါ။
+လက်ရှိ `iroha` ဘိုင်နရီ ရှိလျှင် Taira ပြဿနာရှာဖွေစစ်ဆေးရေး အကူပရိုဂရမ်ကို လုပ်ဆောင်ပါ:
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-လက်မှတ်ထိုးထားသော command များကို စမ်းသပ်ရန် အသင့်ဖြစ်မှသာ `taira.client.toml` ကို ဖန်တီးပါ။ ပြင်ဆင်သတ်မှတ်မှု၊ faucet နှင့် အခြေခံစမ်းသပ်မှု လုပ်ငန်းစဉ်ကို [SORA Nexus ၏ data space များနှင့် ချိတ်ဆက်ခြင်း](/my/get-started/sora-nexus-dataspaces.md) တွင် ကြည့်ပါ။ အကောင့်ကို faucet မှ အခကြေးငွေသုံး ပိုင်ဆိုင်မှုဖြင့် ငွေမဖြည့်မချင်း Taira သို့ ရေးသားသော command များ မလုပ်ဆောင်ပါနှင့်။
+လက်မှတ်ထိုးထားသည့် ကွန်မန်းများကို စမ်းသပ်ရန် အသင့်ဖြစ်မှသာ `taira.client.toml` ကို ဖန်တီးပါ။ ပြင်ဆင်သတ်မှတ်ချက်အတွက် [SORA Nexus ဒေတာနေရာများနှင့် ချိတ်ဆက်ခြင်း](/my/get-started/sora-nexus-dataspaces.md)၊ စမ်းသပ်တိုကင် ထုတ်ပေးသည့်စနစ်အတွက် [Taira တွင် စမ်းသပ်ကွန်ရက်သုံး XOR ရယူခြင်း](/my/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) ကို ကြည့်ပါ။ ထိုစနစ်က အကောင့်ထဲ ငွေမဖြည့်ပေးမချင်း Taira တွင် ဒေတာရေးသည့် ကွန်မန်းများ မလုပ်ဆောင်ပါနှင့်။
 
-အခကြေးငွေပေးရသော Taira ၏ CLI နမူနာတိုင်းအတွက် [Taira တွင် Testnet XOR ရယူခြင်း](/my/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) ရှိ ကြိုတင်ပြင်ဆင်သည့် faucet လုပ်ငန်းစဉ်ဖြင့် လက်မှတ်ထိုးသူကို ငွေဖြည့်ပြီး လက်ကျန်ကို စစ်ဆေးပါ:
+လက်ကျန်ကို မြင်ရပြီးနောက် ပမာဏနည်းသည့် ထရန်ဇက်ရှင်တစ်ခု ပို့ပါ။
 
 ```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET="$(
-  curl -fsS https://taira.sora.org/v1/accounts/faucet/policy \
-    | jq -er '.asset_definition_id'
-)"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
+iroha --config ./taira.client.toml --fee-payer authority \
+  tx ping --msg "hello from taira"
 ```
 
-Faucet လမ်းကြောင်းက `502` ပြန်ပေးပါက စောင့်ပြီး ပြန်ကြိုးစားပါ။ ၎င်းသည် အများသုံး testnet ရရှိနိုင်မှု ပြဿနာဖြစ်ပြီး အကောင့်ကီးများ ပြန်ထုတ်လုပ်ရန် အချက်ပြခြင်း မဟုတ်ပါ။
+## 4. အခြေခံ လယ်ဂျာကွန်မန်းများ {#_4-basic-ledger-commands}
 
-လက်ကျန်ကို မြင်ရပြီးနောက် ရေးသားမှုများကို `--fee-payer authority` ဖြင့် တင်သွင်းပါ။ CLI သည် လက်မှတ်မထိုးမီ Taira ၏ အခကြေးငွေသုံး ပိုင်ဆိုင်မှုဖြင့် အခကြေးငွေအတိအကျကို တွက်ချက်ဖော်ပြသည်:
+ဒိုမိန်းအားလုံးကို စာရင်းပြပါ:
 
 ```bash
-iroha --config ./taira.client.toml \
-  --fee-payer authority \
-  tx ping --msg "hello from faucet-funded taira"
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
-## Basic blockchain ledger Commands များ {#_4-basic-ledger-commands}
-
-ဒိုမင်အားလုံးကို စာရင်းပေးပါ:
+စာရင်းပြသည့် ကွန်မန်းအားလုံးတွင် `--filter`၊ `--sort`၊ `--select`၊ `--limit` နှင့် `--cursor` ဟူသော ရွေးချယ်စရာများ တူညီစွာ ပါဝင်သည်။ ဥပမာ ပိုင်ဆိုင်မှုအမျိုးအစား သတ်မှတ်ချက်များမှ အကွက်နှစ်ခုသာ ပြပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml \
+  ledger asset definition list --select id,name --limit 10
 ```
 
-သာမန်ဒိုမင်ဖန်တီးမှုမှာ Declarative alias Planner ကိုသုံးပါတယ်။ `ledger domain` command မှာ `register` subcommand မရှိပါဘူး။ `docs.universal` အတွက် လျှို့ဝှက်မဲ့ `AliasSetupPlanRequestV1` ရည်ရွယ်ချက်တစ်ခု ပြင်ဆင်ပြီး သင့်ရဲ့ SDK (သို့) Onboarding ဝန်ဆောင်မှုကို သုံးပြီး စီစဉ်ပြီး အသုံးချလိုက်ပါ။
+ကလိုင်းယင့်အကောင့်၏ XOR လက်ကျန်ကို ဖတ်ပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+ACCOUNT="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)")"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal --account "$ACCOUNT"
+```
+
+တုံ့ပြန်မှုကို စမ်းရန် ရိုးရှင်းသည့် ping ထရန်ဇက်ရှင်တစ်ခု ပို့ပါ:
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+ထရန်ဇက်ရှင်တင်သွင်းသည့် ကွန်မန်းက ဝန်ဆောင်ခ ခန့်မှန်းချက်ကို ရယူပြီး လက်မှတ်ထိုးကာ တင်သွင်း၍ ထရန်ဇက်ရှင် အကျိုးသက်ရောက်သည်အထိ စောင့်သည်။ အတည်ပြုမှတ်တမ်းတွင် ၎င်း၏ `hash` ပါသည်။ ထရန်ဇက်ရှင်ကို ပြန်ရှာရန် ထိုတန်ဖိုးကို သုံးပါ။
+
+```bash
+iroha --config ./localnet/client.toml tx status --hash '<HASH>'
+```
+
+မကြာသေးမီက ဘလောက်တစ်ခုကို ဖတ်ပါ သို့မဟုတ် ဘလောက်ဖြစ်ရပ်များ လက်ခံရယူရန် စာရင်းသွင်းပါ:
+
+```bash
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
+```
+
+`ledger events` သည် ဖြစ်ရပ်တစ်ခုစီကို Base64 ဖြင့် ကုဒ်သွင်းထားသော Norito ပုံစံဖြင့် ပြသည်။ ဖြစ်ရပ်များကို JSON အဖြစ် ဖတ်ရန် [ဖြစ်ရပ်များ ဆက်တိုက်ရယူရာ လမ်းကြောင်း](/my/cookbook/stream-events.md) ကို သုံးပါ။
+
+### ဒိုမိန်း ဖန်တီးခြင်း {#create-a-domain}
+
+ဒိုမိန်းသည် ငှားရမ်းသုံးရသည့် အမည်ဖြစ်သဖြင့် `ledger domain` တွင် `register` ကွန်မန်း မရှိပါ။ Musubi ဝေါလက်က တစ်နှစ်စာ ငှားရမ်းခ ခန့်မှန်းချက်ကို ရယူကာ ငွေပေးချေပြီး ဒိုမိန်းကို သင့်အကောင့်အမည်ဖြင့် မှတ်ပုံတင်ပေးသည်။
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+`import` က လက်မှတ်ထိုးသူကို Musubi ၏ သီးသန့်ဝေါလက် သိုလှောင်ရာတွင် `local` ဟူသော အမည်ဖြင့် ကူးထည့်သည်။ `--wallet` မပါလျှင် ကွန်မန်းနှစ်ခုစလုံးက `default` အမည်ရှိ ဝေါလက်ကို သုံးသည်။
+
+`iroha` ကလိုင်းယင့်ကလည်း သင်ကြိုတင်စစ်ဆေးထားသည့် JSON လုပ်ဆောင်လိုချက်မှ အလားတူ လုပ်ဆောင်နိုင်သည်။ [SNS မှတ်ပုံတင်ဝန်ဆောင်မှု API](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sns/registrar_api.md) တွင် ထိုလုပ်ဆောင်လိုချက်ကို ဖော်ပြထားသည်။ အစီအစဉ်ကို တစ်မိနစ်အတွင်း အသုံးချပါ သို့မဟုတ် ပြန်ဖန်တီးပါ။
+
+```bash
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
-ရည်ရွယ်ချက်သည် data space ID၊ စံပိုင်ရှင်အကောင့်၊ ငှားရမ်းသက်တမ်းနှင့် လက်ရှိ quote စစ်ဆေးချက်ကို သတ်မှတ်ချည်နှောင်သည်။ အစီအစဉ်ရေးဆွဲသူသည် လက်ရှိအခြေအနေကို စစ်ဆေးပြီး တင်သွင်းရမည့် ခွဲမရသော `EnsureAlias` အစီအစဉ်အတိအကျကို ပြန်ပေးသည်။ အခြားကွန်ရက်မှ စစ်ဆေးကာကွယ်မှုတန်ဖိုးများကို လက်ဖြင့် မကူးယူပါနှင့်။
+လုပ်ဆောင်လိုချက်တွင် ဒေတာနေရာ ID၊ စံပုံစံ ပိုင်ရှင်အကောင့်၊ ငှားရမ်းကာလနှင့် လက်ရှိငှားရမ်းခ ခန့်မှန်းချက်ကို စစ်ဆေးရန် တန်ဖိုးများကို ပုံသေသတ်မှတ်ထားသည်။ အခြားကွန်ရက်မှ စစ်ဆေးရေးတန်ဖိုးများကို ကိုယ်တိုင်ကူးမထည့်ပါနှင့်။
 
-ရိုးရှင်းတဲ့ ping ငွေပေးချေမှု ပေးပို့ပါ။
+## 5. အော်ပရေတာ ကွန်မန်းများ {#_5-operator-commands}
 
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority tx ping --msg "hello from iroha"
-```
-
-မကြာသေးခင်က ဘလော့ကို ဖတ်ရှုရန် (သို့) ဘလော့အစီအစဉ်များကို လက်မှတ်ထိုးရန်:
+အများသဘောတူညီမှုဆိုင်ရာ အော်ပရေတာကွန်မန်းများအတွက် အတည်ပြုသူများ လက်ခံသည့်ကီး လိုအပ်သည်။ ၎င်းကို `client.toml` တွင် မထည့်ဘဲ ပိုင်ရှင်သာ သုံးခွင့်ရှိသည့် ဖိုင်ကို အတိအလင်း ညွှန်းပေးပါ။ ဖိုင်လမ်းကြောင်းအပြည့်အစုံ ဖြစ်ရမည်။ ထုတ်ပေးထားသော စက်တွင်းကွန်ရက်တွင် ထိုကဲ့သို့သော ကီးတစ်ခု ပါသည်။
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
-```
+OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
 
-## (၅) Operator Command များ {#_5-operator-commands}
-
-Consensus အော်ပရေတာ command များတွင် ခွင့်ပြုစာရင်းဝင် လုပ်ဆောင်ချိန်ကီး လိုအပ်သည်။ ၎င်းကို `client.toml` ထဲ မထည့်ဘဲ ပိုင်ရှင်သာ ဝင်ရောက်နိုင်သော ဖိုင်၏ လမ်းကြောင်းအပြည့်အစုံဖြင့် ပေးပါ:
-
-```bash
-# The generated localnet writes its allow-listed operator key here.
-: "${OPERATOR_KEY_FILE:=$PWD/localnet/runtime/operator-signer.key}"
-
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
 ```
 
-အမိန့်မပေးတဲ့ စာတန်း၊ ဆော့ဖ်ဝဲ စီမံခန့်ခွဲမှု အလုပ်ဖြစ်စဉ်၊ ရွေးကောက်ပွဲနဲ့ အကောင်အထည်ဖော်ရေး လမ်းကြောင်း စိစစ်ချက်:
+တန်းစီစာရင်း၊ အဆင့်ဆင့် လုပ်ဆောင်သည့် လုပ်ငန်းစဉ်၊ ရွေးကောက်မှုနှင့် လုပ်ဆောင်မှုလမ်းကြောင်းတို့အတွက် အတည်အဖြစ် မယူသင့်သည့် စစ်ဆေးချက်များ:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
 ```
 
-Commit လုပ်ပြီးသော consensus lane များနှင့် ဤနိုဒ်၏ instance အခြေအနေ:
+အများသဘောတူညီမှု လုပ်ဆောင်သည့် လမ်းကြောင်းများနှင့် လမ်းကြောင်းတစ်ခုစီရှိ ဤနုဒ်၏ အခြေအနေ
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi lanes
 ```
 
-ကွင်းဆက်အလိုက် သဘောတူညီမှု ပမာဏများ-
+အတည်ပြုသူ၏ စည်းကမ်းချိုးဖောက်မှုအတွက် မှတ်တမ်းတင်ထားသည့် အထောက်အထား
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format text ops sumeragi params
+  --output-format text ops sumeragi evidence list
 ```
 
-## ၆။ နောက်ဘယ်ကိုသွားရမလဲ {#_6-where-to-go-next}
-
-- [SDK သင်တန်းများ](/my/guide/tutorials/)
-- [Torii ၏ endpoint များ](/my/reference/torii-endpoints.md)
-- [Iroha ဘိုင်နရီများနှင့် အလုပ်လုပ်ခြင်း](/my/reference/binaries.md)
-- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/README.md)
-
-မူရင်း checkout မှ Markdown အကူအညီ snapshot အပြည့်အစုံကို ဖော်ပြရန် အောက်ပါအတိုင်း လုပ်ဆောင်ပါ:
+`ops sumeragi params` ကဲ့သို့ အော်ပရေတာကွန်မန်းအချို့အတွက် `developer` သို့မဟုတ် `full` [အဝေးမှ စုဆောင်းသည့် လည်ပတ်မှုဒေတာ ပရိုဖိုင်](/my/reference/torii-endpoints.md#telemetry-profiles) သုံးသည့် နုဒ်လည်း လိုအပ်သည်။ ထုတ်ပေးထားသည့် စက်တွင်းကွန်ရက်က `extended` ကို သုံးသည်။ အော်ပရေတာကီးမပါဘဲ ချိန်းပေါ်ရှိ ပါရာမီတာများ ဖတ်ရန် အောက်ပါအတိုင်း သုံးပါ။
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > iroha-cli-help.md
+iroha --config ./localnet/client.toml ledger parameter list all
+```
+
+## 6. ဆက်လက်လုပ်ဆောင်ရန် {#_6-where-to-go-next}
+
+- [လက်တွေ့နမူနာများ စုစည်းမှု](/my/cookbook/)
+- [SDK အဆင့်ဆင့် လေ့ကျင့်ခန်းများ](/my/guide/tutorials/)
+- [Torii ဆက်သွယ်ရာလိပ်စာများ](/my/reference/torii-endpoints.md)
+- [Iroha ဘိုင်နရီများ အသုံးပြုခြင်း](/my/reference/binaries.md)
+- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/README.md)
+
+ကွန်မန်းကိုးကားချက် အပြည့်အစုံကို Markdown ဖိုင်တွင် ရေးရန် အောက်ပါကွန်မန်းကို လုပ်ဆောင်ပါ။
+
+```bash
+iroha tools markdown-help > ./iroha-cli.md
 ```

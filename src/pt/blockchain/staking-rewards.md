@@ -1,10 +1,11 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/staking-rewards.md
-translation_source_hash: a5cfb9a0f9b4911348d2f3b293a47d2f582b375d6c3682b635f94b480893cd04
+translation_source_hash: d4630f9a80485c498524ec05311769980fa62e9892d61d497d703823c2d1eaae
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # Recompensas de staking {#staking-rewards}
 
 O SORA Nexus distribui automaticamente as recompensas financiadas de cada validador entre as contas que lhe delegaram stake. Validadores e operadores da tesouraria não enviam listas de destinatários.
@@ -21,11 +22,9 @@ O valor solicitado para desbloqueio deixa de gerar recompensas no bloco que conf
 
 ## Como as recompensas são divididas {#how-rewards-are-divided}
 
-A comissão é zero. Metadados descritivos do validador não podem impor uma comissão.
-
-Com stakes elegíveis constantes de `20` para o validador, `30` para um nominador e `50` para outro, uma recompensa de `100` XOR aloca `20`, `30` e `50` XOR, respectivamente.
-
 Blocos de serviço consecutivos com stakes idênticos formam um grupo. Para a recompensa bruta do validador `G` em unidades mínimas e a contagem total de serviços `T`, um grupo entre as contagens acumuladas `P` e `C` recebe `floor(G*C/T) - floor(G*P/T)`.
+
+A comissão do validador é paga primeiro em cada grupo. O restante é o valor que o grupo divide. O validador define a comissão ao se registrar. Consulte um exemplo em [Recompensas](/pt/blockchain/staking.md#rewards).
 
 Cada grupo divide seu valor proporcionalmente às quantidades exatas de stake. As unidades mínimas restantes vão para os maiores restos fracionários; empates são resolvidos pela ordem canônica das contas. Cada unidade mínima é preservada.
 
@@ -49,4 +48,4 @@ As páginas encerradas do histórico de participação e os recibos de recompens
 
 As referências restantes do mês só são removidas após a conclusão do financiamento e da acumulação, quando o registro persistente de liquidação das carteiras comprova que o mês não pode receber novos créditos de taxas. Se o arquivo estiver indisponível, o processamento aguarda sem alterar parcialmente saldos ou pedidos de saque. Os direitos a recompensas já registrados não expiram.
 
-A qualificação da conversão financiada automática e dos resgates assinados por vários nominadores em uma rede real com vários pares continua pendente no candidato fixado. Consulte a [especificação de staking das faixas públicas](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/nexus_public_lanes.md) e a [implementação da acumulação de recompensas](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/validation_fee_rewards.rs) fixadas.
+A qualificação da conversão financiada automática e dos resgates assinados por vários nominadores em uma rede real com vários pares continua pendente no candidato fixado. Consulte a [especificação de staking das faixas públicas](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/nexus_public_lanes.md) e a [implementação da acumulação de recompensas](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/validation_fee_rewards.rs) fixadas.

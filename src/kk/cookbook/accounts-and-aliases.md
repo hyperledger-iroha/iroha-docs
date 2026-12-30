@@ -1,52 +1,46 @@
 ---
 translation_locale: kk
 translation_source: /cookbook/accounts-and-aliases.md
-translation_source_hash: e500328ac93578b9af21b6ef3d01e13e051b1d9a0f6050293e65650da66fbbbb
+translation_source_hash: cb08d5d300af9c9335687282b6334ffc94bd6eff0722613d9a596a73f7b01101
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+claude-opus-5-6+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
-# Шоттар және Болжамдар {#accounts-and-aliases}
+
+# Аккаунттар және бүркеншік аттар {#accounts-and-aliases}
 
 ## Нәтиже {#outcome}
 
-Доменсіз бір хаттама стандартты I105 есептік жазба идентификаторларымен және `treasury@payments.universal` сияқты жеке байланған адамға түсінікті лақап аттармен қауіпсіз жұмыс істеңіз. Сіз Taira есептік жазбаларды тексеріп, өзіңіздің бір хаттама стандартты идентификаторыңызды шығарып, маршруттау контекстін жеке сәйкестендірумен шатастырмай лақап аттарды шешесіз.
+Доменсіз канондық I105 аккаунт ID мәндерімен және оларға бөлек байланған, адамға түсінікті бүркеншік аттармен, мысалы `treasury@payments.universal`, қауіпсіз жұмыс істеңіз. Сіз Taira аккаунттарын қарап шығасыз, өз канондық ID-іңізді аласыз және бүркеншік аттарды анықтайсыз. Жергілікті желіде екінші аккаунтты тіркеп, өз аккаунтыңызға бүркеншік ат бересіз.
 
-## Алдын ала шарттар {#prerequisites}
+## Алғышарттар {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 немесе одан кейінгі нұсқасы, және қазіргі `iroha` CLI.
-- [Taira құрылғысына қосылу](./connect-to-taira.md) сайтындағы өз есепшотыңызды тексергенде `taira.client.toml` пайда болады.
-- Taira тест желісі қаржыландыру қызметі немесе желінің басқарылатын тіркелу жолы арқылы есептік жазба дайындалып, есептік жазбаға қатысты оқу әрекетінің сәтті болуын күту керек.
+- `curl`, `jq`, Python 3.11 немесе одан кейінгі нұсқа және ағымдағы `iroha` CLI.
+- Өз аккаунтыңызды қарап шығу үшін [Taira желісіне қосылу](./connect-to-taira.md) бетінен алынған `taira.client.toml`.
+- Белгілі бір аккаунтқа қатысты оқу сәтті болуы үшін алдын ала Taira faucet қызметі немесе желінің басқаруға бағынатын пайдаланушыларды қосу жолы арқылы жасалған аккаунт.
+- Жазу қадамдары үшін: [Iroha желісін іске қосу](/kk/get-started/launch-iroha.md) бетіндегі жергілікті желі, `kagami` және `musubi` екілік файлдары.
 
 ## Қадамдар {#steps}
 
-### 1. Taira жүйесінде бір протокол-стандарт есепшоттарын тексеру {#_1-inspect-canonical-accounts-on-taira}
+### 1. Taira желісінде канондық аккаунттарды қарап шығу {#_1-inspect-canonical-accounts-on-taira}
 
-Жалпыға ашық есептік жазбалар тізімі әрқашан канондық I105 ID-лерін қайтарады. Негізгі алиас міндетті емес; оны көру үшін `aliases` өрісін сұраңыз.
+Аккаунттардың жалпыға ашық тізімі әрқашан канондық I105 ID мәндерін қайтарады. Бүркеншік аттар міндетті емес. Оларды `select` арқылы сұраңыз:
 
 ```bash
-curl -fsS -H 'Accept: application/json' --get \
-  https://taira.sora.org/v1/accounts \
-  --data-urlencode 'limit=5' \
-  --data-urlencode 'select=id,aliases' \
+curl -fsS -H 'Accept: application/json' \
+  'https://taira.sora.org/v1/accounts?select=id,aliases&limit=5' \
   | jq -r '.items[]
     | [.id, (first(.aliases[]? | select(.is_primary) | .alias) // "-")]
     | @tsv'
 ```
 
-`.id`-ден алынған ID қатаң есептік жазба өрістері үшін жарамды. Оған домен қоспаңыз. `.aliases[].alias`-ден алынғанл есімшеше пайдаланушыға көрінетін іздеу кілті болып табылады, басқа бір протокол-стандартталған идентификатор емес.
+`.id` өрісінен алынған ID қатаң аккаунт өрістерінде жарамды. Оған домен қоспаңыз. Бүркеншік ат — басқа канондық сәйкестендіргіш емес, пайдаланушыға арналған іздеу кілті.
 
-### 2. Сіздің Taira I105 ID-ні шығарыңыз және қалыпқа келтіріңіз {#_2-derive-and-normalize-your-taira-i105-id}
+### 2. Taira I105 ID мәнін шығару және нормалау {#_2-derive-and-normalize-your-taira-i105-id}
 
-Жергілікті конфигурациядан тек ашық кілтті оқыңыз. Бірдей ашық кілт әртүрлі ашық блокчейн желі профильдері үшін әртүрлі кодталады, сол себепті `taira` мәнін нақты таңдаңыз.
+Жергілікті конфигурациядан тек ашық кілтті оқыңыз. Бір ашық кілт әртүрлі жалпыға ашық желі профильдері үшін әртүрлі кодталады, сондықтан `taira` профилін айқын таңдаңыз.
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -56,11 +50,11 @@ printf '%s\n' "$TAIRA_ACCOUNT_ID" \
   | iroha tools address normalize --profile taira
 ```
 
-Қалыпқа келтірілген мән `TAIRA_ACCOUNT_ID` мәнімен бірдей болуы керек. `[account].profile` параметрі тек I105 желі префиксін таңдайды; домендер есептік жазба ID-іне емес, әрқашан алиастарға тиесілі.
+Қалыпқа келтірілген мән `TAIRA_ACCOUNT_ID` мәнімен бірдей болуы керек. ID — ашық кілттің коммитменті: ол аккаунтты сәйкестендіреді, бірақ кілтті ашпайды.
 
-### 3. Есепшотты және оның активтерін оқыңыз {#_3-read-the-account-and-its-assets}
+### 3. Аккаунт пен оның активтерін оқу {#_3-read-the-account-and-its-assets}
 
-Есептік жазба дайын болғаннан кейін, оны тікелей сұраңыз және шектелген активтер бетін тізімдеңіз. URL-мәнін жолда қолданбас бұрын I105 мәнін кодтаңыз.
+Аккаунт жасалғаннан кейін оны тікелей сұрап, активтерінің өлшемі шектеулі бір бетін шығарыңыз. I105 мәнін жолда пайдаланбас бұрын оны URL пішімінде кодтаңыз.
 
 ```bash
 iroha --config ./taira.client.toml account get \
@@ -72,11 +66,13 @@ ENCODED_ACCOUNT_ID="$(
 )"
 
 curl -fsS -H 'Accept: application/json' \
-  "https://taira.sora.org/v1/accounts/$ENCODED_ACCOUNT_ID/assets?limit=10&include_total=true" \
-  | jq '{total, items}'
+  "https://taira.sora.org/v1/accounts/$ENCODED_ACCOUNT_ID/assets?limit=10" \
+  | jq '{items, next_cursor}'
 ```
 
-### 4. Есептік жазбаға тіркелген лақап аттарды қараңыз {#_4-look-up-aliases-bound-to-the-account}
+Соңғы бетте `next_cursor` мәні `null` болады. Басқа жағдайда оны `cursor` ретінде қайта беріңіз.
+
+### 4. Аккаунтқа байланған бүркеншік аттарды іздеу {#_4-look-up-aliases-bound-to-the-account}
 
 Кері шешуші бір дәл бір протокол-стандартты есептік жазба идентификаторын қабылдайды. Қоғамдық деректер кеңістігінің жолдарын сұраныс-қолтаңба тақырыптарысыз оқу мүмкін; шектеулі деректер кеңістіктері рұқсат етілген қол қойылған сұранысты талап етеді.
 
@@ -92,7 +88,7 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{account_id, total, items}'
 ```
 
-`total: 0` жарамды: есептік жазбаға лақап ат қажет емес. Байланыс бар болса, оның дәл толық білікті лақап атын анықтап, қайтарылған есептік жазба идентификаторымен салыстырыңыз:
+`total: 0` — жарамды нәтиже: аккаунтқа бүркеншік ат міндетті емес. Байланыс бар болса, оның дәл толық бүркеншік атын анықтап, қайтарылған аккаунт ID-ін салыстырыңыз:
 
 ```bash
 ALIAS_WAS_RESOLVED=false
@@ -112,29 +108,97 @@ else
 fi
 ```
 
-::: warning Рұқсат шегі
+### 5. Жергілікті желіде аккаунт тіркеу {#_5-register-an-account-on-a-local-network}
 
-Taira faucet қызметі өзінің талапкер есептік жазбасын дайындай алады, бірақ бұл есептік жазбаларды тіркеуге немесе алиастарды басқаруға жалпы өкілеттік бермейді. Басқа есептік жазбаны тіркеу үшін белсенді орындаушы бойынша `CanRegisterAccount` қажет. Есептік жазба алиастары әдетте белсенді SNS жалдауын және тиісті алиас рұқсаттарын да талап етеді. Басқарылатын қосылу/алиас жоспарлағышын пайдаланыңыз немесе тіркеуді жасалған жергілікті желіде алдын ала сынап көріңіз.
-
-:::
-
-Жергілікті желіде, қауіпсіз криптографиялық қолтаңба кілтін қамтамасыз ету кезеңі жаңа бір протокол стандартты `NEW_ACCOUNT_ID` экспорттағаннан кейін, тіркеу беті мынадай болады:
+Kagami жаңа кілттері бар клиент конфигурацияларын жасай алады. Мына пәрмен `alice` үшін конфигурацияны `./localnet/clients/alice.toml` файлында жасайды. Шығыс каталогы жаңа немесе бос болуы тиіс, сондықтан кейін басқа конфигурациялар жасағанда басқа `--out-dir` мәнін пайдаланыңыз:
 
 ```bash
+kagami advanced client-configs \
+  --base-config ./localnet/client.toml --names alice
+
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/clients/alice.toml)"
+ALICE="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
 iroha --config ./localnet/client.toml \
   --machine \
   --fee-payer authority \
-  account register --id "$NEW_ACCOUNT_ID"
+  account register --id "$ALICE"
 
-iroha --config ./localnet/client.toml account get \
-  --id "$NEW_ACCOUNT_ID"
+iroha --config ./localnet/client.toml account get --id "$ALICE"
 ```
 
-Сәйкес жеке кілтті құжаттама немесе қосымша репозиторийінен тыс жерде жасаңыз және сақтаңыз. Басқару кілті ұрылған немесе жойылған ID тіркелгенде, қолданылмайтын есептік жазба пайда болады.
+`753` — жасалған жергілікті желінің мекенжай префиксі. Жеке кілті жойылған ID-ді тіркеу пайдалануға келмейтін аккаунт жасайды, сондықтан `alice.toml` файлын басқа жергілікті кілттеріңізбен бірге сақтаңыз.
 
-## Растау {#verify}
+### 6. Жергілікті желіде бүркеншік атты байлау {#_6-bind-an-alias-on-a-local-network}
 
-Конфигурациядағы ашық кілт, I105 кодтауы және бүркеншік ат байланысы бір канондық есептік жазба идентификаторына сәйкес келетінін дәлелдеңіз:
+Бүркеншік ат — домен сияқты жалға алынатын атау. Алдымен оны ұстайтын домен алыңыз:
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+Содан кейін клиент аккаунты үшін `treasury@docs.universal` бүркеншік атын сипаттаңыз. Алдын ала есептің бақылау мәні жалдау ақысын шектейді және сіз қабылдайтын баға саясатын атайды:
+
+```bash
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)"
+OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+curl -fsS -H 'Accept: application/json' \
+  http://127.0.0.1:8080/v1/sns/policies/4097 > alias-policy.json
+
+jq --arg owner "$OWNER" \
+  --argjson until "$(( ($(date +%s) + 600) * 1000 ))" '{
+    schema_version: 1,
+    intents: [{
+      intent: {kind: "account_alias", intent: {
+        alias: {
+          canonical_name: {
+            label: "treasury", domain: "docs", dataspace: "universal"
+          },
+          dataspace_id: 0
+        },
+        target_account: $owner,
+        provision: {kind: "existing", value: null},
+        role: {kind: "primary", value: null}
+      }},
+      acquisition: {term_years: 1, pricing_class_hint: null},
+      quote_guard: {
+        expected_policy_version: .policy_version,
+        expected_payment_asset: .payment_asset_id,
+        max_amount: "1",
+        valid_until_ms: $until
+      }
+    }]
+  }' alias-policy.json > alias.intent.json
+```
+
+`4097` — аккаунт бүркеншік аттарының баға саясатының ID-і. Өзгерісті жоспарлап, алдын ала есептелген жалдау ақысын қараңыз да, жоспарды бір минут ішінде қолданыңыз:
+
+```bash
+iroha --config ./localnet/client.toml app alias setup plan \
+  --intent-file ./alias.intent.json --plan-file ./alias.plan.json
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app alias setup apply --plan-file ./alias.plan.json
+
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{"alias":"treasury@docs.universal"}' \
+  http://127.0.0.1:8080/v1/aliases/resolve | jq '{alias, account_id}'
+```
+
+Анықталған `account_id` — `OWNER` мәні.
+
+::: warning Рұқсат шекарасы
+
+Taira faucet қызметі өтінім берушінің аккаунтын жасай алады, бірақ бұл аккаунттарды тіркеуге немесе бүркеншік аттарды басқаруға жалпы өкілеттік бермейді. Басқа аккаунтты тіркеуге `CanRegisterAccount` рұқсаты қажет болуы мүмкін. Бүркеншік атқа сондай-ақ белсенді жалға алу және оның домені немесе деректер кеңістігі бойынша өкілеттік қажет.
+
+:::
+
+## Тексеру {#verify}
+
+Конфигурациядағы ашық кілт, I105 кодталуы және бүркеншік ат байланысы бәрі бір канондық аккаунт ID-іне әкелетінін дәлелдеңіз:
 
 ```bash
 NORMALIZED_ACCOUNT_ID="$(
@@ -148,22 +212,22 @@ if test "${ALIAS_WAS_RESOLVED:-false}" = true; then
 fi
 ```
 
-Бір протокол-стандартты есеп шот идентификаторларын сақтау. Қолтаңбалар, рұқсаттар және транзакция нұсқауларында бір протокол-стандартты идентификаторларды пайдалану. Қосымша шекарасында лақап атын шешу. Операцияда қолданылған бір протокол-стандартты есеп шот идентификаторын сақтау.
+Канондық аккаунт ID мәндерін сақтаңыз. Қолтаңбаларда, рұқсаттарда және транзакция нұсқауларында канондық ID мәндерін пайдаланыңыз. Бүркеншік атты қолданба шекарасында анықтаңыз. Операцияға пайдаланылған канондық аккаунт ID-ін сақтап қойыңыз.
 
 ## Ақауларды жою {#troubleshooting}
 
-- Парс немесе префикс қатесі әдетте мекенжай басқа желі профилі үшін кодталғанын білдіреді. `--profile taira` арқылы қалыпқа келтіріп, сәйкессіздіктерді қабылдамаңыз.
-- Тесті желідегі қаржыландыру қызметінен `202` кейін есепшот `404` тарату кешігуі мүмкін. Жазуды жібермес бұрын есепшотты немесе қаржыландырылған активті тексеріңіз.
-- `total: 0` кері шешушіден көрінетін лақап атауы жоқ дегенді білдіреді; бұл есептік жазба іздеу қатесі емес.
+- Талдау немесе префикс қатесі әдетте мекенжай басқа желі профилі үшін кодталғанын білдіреді. Оны `--profile taira` арқылы қалыпқа келтіріп, сәйкес келмейтін мәндерді қабылдамаңыз.
+- Аккаунт үшін `404` жауабы аккаунттың әлі жоқ екенін білдіреді. Жазу операциясын жібермес бұрын faucet өтінімін аяқтаңыз.
+- Кері анықтау қызметінен келген `total: 0` көрінетін бүркеншік ат байланбағанын білдіреді; бұл аккаунтты іздеудің сәтсіздігі емес.
 - `401` немесе `403` жалған ат бағытынан шектеулі деректер кеңістігін немесе жеткілікті дәл шешім рұқсаттарының болмауын көрсетеді. Альтернативті ретінде кең префиксті іздеуді қолданбаңыз.
-- Оқыуға болатын `name@domain.dataspace` мәні бір протокол-стандартты I105 идентификаторы қажет болатын барлық жерде қабылданбайды. Алдымен оны шешіңіз.
-- Егер жергілікті есептік жазбаны тіркеу сәтті болса, бірақ Taira оны қабылдамаса, айырмашылық – авторизацияда. `CanRegisterAccount` алыңыз; тексеруден өту үшін есептік жазба идентификаторын өзгертпеңіз.
+- Канондық I105 ID талап етілетін жердің бәрінде оқуға ыңғайлы `name@domain.dataspace` мәні қабылдана бермейді. Алдымен оны анықтаңыз.
+- Аккаунтты жергілікті тіркеу сәтті өтіп, бірақ Taira оны қабылдамаса, айырмашылық авторизацияда. `CanRegisterAccount` рұқсатын алыңыз; валидацияны айналып өту үшін аккаунт ID-ін өзгертпеңіз.
 
-## Дереккөз және қатысты құжаттар {#source-and-related-docs}
+## Бастапқы код және қатысты құжаттар {#source-and-related-docs}
 
-- [бекітілген көз-код нұсқасындағы бір протокол-стандарт аккаунт мекенжайын іске асыру](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/account/address.rs)
-- Бекітілген нұсқадағы [Torii есептік жазба нүктесінің жылдам тесттері](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii/tests/accounts_endpoints.rs) және [алиас маршрут тесттері](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii/src/tests/lib_tests/part_2.rs)
-- [Шоттар](/kk/blockchain/accounts.md)
-- [Деректер үлгісінің ауыстырымдары](/kk/blockchain/data-model.md#aliases)
-- [Атаулау дәстүрлері](/kk/reference/naming.md)
-- [Рұқсат белгішелері](/kk/reference/permissions.md)
+- [Бекітілген коммиттегі канондық аккаунт мекенжайының іске асырылымы](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_data_model/src/account/address.rs)
+- Бекітілген нұсқадағы [Torii есептік жазба нүктесінің жылдам тесттері](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii/tests/accounts_endpoints.rs) және [алиас маршрут тесттері](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii/src/tests/lib_tests/part_2.rs)
+- [Аккаунттар](/kk/blockchain/accounts.md)
+- [Деректер моделіндегі бүркеншік аттар](/kk/blockchain/data-model.md#aliases)
+- [Атау беру ережелері](/kk/reference/naming.md)
+- [Рұқсат токендері](/kk/reference/permissions.md)

@@ -17,6 +17,9 @@
     "select:iroha": "tsx etc/select-iroha.ts",
     "move:iroha-citations": "tsx etc/move-iroha-citations.ts",
     "translate": "tsx etc/translate.ts",
+    "check:readers": "tsx etc/check-reader-journeys.ts",
+    "report:feedback": "tsx etc/feedback-report.ts",
+    "check:search": "tsx etc/search-index-report.ts .vitepress/dist",
     "validate:content": "tsx etc/validate-content-policy.ts",
     "validate:cookbook": "tsx etc/validate-cookbook.ts",
     "validate:kotodama": "tsx etc/validate-kotodama.ts",
@@ -29,6 +32,7 @@
     "cli": "tsx etc/cli"
   },
   "devDependencies": {
+    "@fontsource-variable/sora": "^5.3.1",
     "@mdit-vue/shared": "^0.12.1",
     "@mdit/plugin-katex": "^0.4.8",
     "@scale-codec/definition-compiler": "^4.0.1",
@@ -52,6 +56,8 @@
     "markdown-it": "^13.0.1",
     "markdown-it-footnote": "^3.0.3",
     "mermaid": "^10.4.0",
+    "minisearch": "7.2.0",
+    "playwright-core": "1.62.1",
     "prettier": "^3.6.2",
     "prettier-eslint": "^16.4.2",
     "prettier-eslint-cli": "^8.0.1",

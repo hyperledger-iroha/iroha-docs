@@ -1,105 +1,75 @@
 ---
 translation_locale: ar
 translation_source: /cookbook/multisig.md
-translation_source_hash: 7fca7feca0c27d41a14d1c38497c23aa9f1afe37c5ac19cd8e79c487dc35cc5e
+translation_source_hash: 9774e7f141e4f1fe5a7e93aee6d13d9cf3d1846ebc2e4640edcfdbf7121eec3f
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
-# توقيع متعدد موزون {#weighted-multisig}
 
-## نتيجة {#outcome}
+# التوقيع المتعدد الموزون {#weighted-multisig}
 
-سجّل حساب متعدد التوقيع يضم ثلاثة أعضاء على Taira، اقترح تعليمات بيانات وصفية، وافق عليها بالوزن الكافي للوصول إلى النصاب القانوني، وتحقق من التنفيذ من حالة حساب متعدد التوقيع.
+## النتيجة {#outcome}
 
-## المتطلبات الأساسية {#prerequisites}
+أنشئ حسابًا يتحكم فيه عدة أشخاص معًا. ستسجّل على شبكة محلية حسابًا متعدد التوقيعات بأوزان من ثلاثة أعضاء، وتقترح تغييرًا في البيانات الوصفية، وتوافق عليه بوزن يكفي لبلوغ النصاب، وتتحقق من النتيجة في حالة الحساب متعدد التوقيعات.
 
-- ثلاثة معرفات توقيع قياسية للبروتوكول مفردة I105 في `SIGNER_A`، `SIGNER_B`، و`SIGNER_C`.
-- تم تمويل تكوينات Taira للموقّعين التشفيريين A و C. يقوم المقترح وكل موافق بدفع رسوم معاملته الخاصة.
-- تستخدم عمليات الكتابة عبر CLI الخيار `--fee-payer authority`؛ ويعرض CLI تقدير سعر الرسوم الدقيق بأصل رسوم Taira قبل التوقيع.
-- مشروع عميل Rust يعتمد على `iroha` و`iroha_model_base`، ومثبَّت على مراجعة مصدر Iroha نفسها التي يعمل بها Taira، لخطوة التسجيل. الخطوات اللاحقة للاقتراح والموافقة تستخدم CLI.
-- تم تمكين ميزة التوقيع المتعدد للمُنَفِذ الحالي. التسجيل متاح للحسابات العادية في بيئة تنفيذ البرامج الافتراضية Iroha 3، على الرغم من أن سياسة Taira ورسوم القبول لا تزال تنطبق؛ استخدم الشبكة المحلية إذا رفض النشر العام ذلك.
+## المتطلبات المسبقة {#prerequisites}
 
-```bash
-SIGNER_A_CONFIG=./taira.signer-a.toml
-SIGNER_C_CONFIG=./taira.signer-c.toml
-test -n "$SIGNER_A"
-test -n "$SIGNER_B"
-test -n "$SIGNER_C"
-```
+- شبكة محلية مولّدة من [تشغيل Iroha](/ar/get-started/launch-iroha.md)، مع `./localnet/client.toml` والملفين التنفيذيين `iroha` و`kagami`.
+- `jq` و`openssl`.
 
-## خطوات {#steps}
-
-### 1. تسجيل سياسة مرجحة {#_1-register-a-weighted-policy}
-
-الموقّع التشفيري C له وزن 2؛ أما A و B فلديهما وزن 1 لكل منهما. لذلك، يتطلب النصاب البالغ 3 وجود C بالإضافة إلى إما A أو B. هنا `registrar` هو `iroha::blocking::Client`، الذي ينتظر `submit` الخاص به الوصول إلى نهائية Applied. استخرج الحساب القياسي للبروتوكول من تلك السياسة بالضبط قبل التسجيل، ثم مرر نفس القيمة إلى `MultisigRegister::with_account`:
-
-```rust
-use std::{collections::BTreeMap, num::{NonZeroU16, NonZeroU64}};
-use iroha::{
-    data_model::{
-        account::{MultisigMember, MultisigPolicy},
-        prelude::*,
-        transaction::FeePaymentIntent,
-    },
-    executor_data_model::isi::multisig::{
-        MultisigApprove, MultisigProposalId, MultisigProposalNonce,
-        MultisigPropose, MultisigRegister, MultisigSpec,
-    },
-};
-use iroha_model_base::domain::DomainId;
-
-let spec = MultisigSpec::new(
-    BTreeMap::from([
-        (signer_a.clone(), 1),
-        (signer_b.clone(), 1),
-        (signer_c.clone(), 2),
-    ]),
-    NonZeroU16::new(3).unwrap(),
-    NonZeroU64::new(3_600_000).unwrap(),
-);
-let members = spec
-    .signatories
-    .iter()
-    .map(|(account, weight)| {
-        let key = account
-            .controller()
-            .single_signatory()
-            .expect("multisig members must be single-key accounts");
-        MultisigMember::new(key.clone(), u16::from(*weight))
-            .expect("weights are nonzero")
-    })
-    .collect();
-let policy = MultisigPolicy::new(spec.quorum.get(), members)?;
-let multisig_account = AccountId::new_multisig(policy);
-let register = MultisigRegister::with_account(
-    multisig_account.clone(),
-    None::<DomainId>,
-    spec,
-);
-
-registrar.submit::<InstructionBox>(
-    register.into(),
-    FeePaymentIntent::authority(Vec::new(), None),
-)?;
-println!("{}", multisig_account.canonical_i105()?);
-```
-
-احفظ القيمة المطبوعة للخطوات CLI:
+أنشئ عميلًا لكل عضو. ويدفع كل عضو يقترح أو يوافق رسوم معاملته، لذا موّل A وC. وتسجّل عملية النقل أيضًا كل حساب:
 
 ```bash
-MULTISIG_ACCOUNT='<POLICY_DERIVED_I105_ACCOUNT_ID>'
+CONFIG=./localnet/client.toml
+SIGNERS=./localnet/signers
+
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir "$SIGNERS" --names signer-a,signer-b,signer-c
+
+member_key() { awk -F'"' '/^public_key/ {print $2}' "$SIGNERS/$1.toml"; }
+KEY_A="$(member_key signer-a)"
+KEY_B="$(member_key signer-b)"
+KEY_C="$(member_key signer-c)"
+
+FUNDER="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")")"
+for KEY in "$KEY_A" "$KEY_C"; do
+  iroha --config "$CONFIG" --fee-payer authority \
+    ledger asset transfer --definition-alias xor#universal \
+    --account "$FUNDER" \
+    --to "$(iroha tools address convert --network-prefix 753 "$KEY")" \
+    --quantity 100
+done
+```
+
+## الخطوات {#steps}
+
+### 1. تسجيل سياسة موزونة {#_1-register-a-weighted-policy}
+
+تسرد السياسة المفاتيح العامة للأعضاء ووزن كل منها والنصاب. وزن الموقّع C هو 2، ووزن كل من A وB هو 1. لذا يتطلب نصاب قدره 3 توقيع C مع A أو B.
+
+```bash
+iroha --config "$CONFIG" --output-format text --fee-payer authority \
+  ledger multisig register \
+  --signatories "$KEY_A" "$KEY_B" "$KEY_C" \
+  --weights 1 1 2 \
+  --quorum 3 \
+  --transaction-ttl 1h |
+  tee multisig-register.txt
+
+MULTISIG_ACCOUNT="$(sed -n 's/^multisig account id: //p' multisig-register.txt)"
 test -n "$MULTISIG_ACCOUNT"
 ```
 
-في إصدار كود المصدر المثبت، يقوم أمر التسجيل في CLI بطباعة بذرته المؤقتة قبل أن تعيد بيئة تنفيذ البرنامج تعيين مفاتيحه. لا تُعِد استخدام تلك البذرة كمتحكم. لا يوجد مفتاح خاص للمتحكم: يأتي مبدأ تفويض التوقيع المتعدد فقط من المقترحات المعتمدة. للتسجيل من CLI بدلًا من ذلك، مرّر القيمة المستمدة من السياسة إلى `ledger multisig register --account`.
+يُشتق معرّف الحساب من السياسة، لذا تعطي المفاتيح والأوزان والنصاب نفسها الحساب نفسه دائمًا. ولا يوجد مفتاح خاص للمتحكّم: فصلاحية الحساب متعدد التوقيعات لا تأتي إلا من المقترحات الموافَق عليها. ويُنشأ حساب للأعضاء الذين ليس لهم حساب. ويحدّ `--transaction-ttl` من المدة التي يستطيع المقترح خلالها جمع الموافقات؛ والقيمة الافتراضية ساعة واحدة.
 
-### 2. أنشئ تعليمًا واحدًا دون تقديمه {#_2-build-one-instruction-without-submitting-it}
+### 2. بناء تعليمة واحدة من دون إرسالها {#_2-build-one-instruction-without-submitting-it}
 
-الخيار العام `--emit-instructions` يطبع مصفوفة التعليمات إلى المخرجات القياسية بدلًا من تقديمها، لذا لا ينفق أي رسوم.
+يطبع الخيار العام `--emit-instructions` مصفوفة تعليمات إلى الخرج القياسي. وهو لا يرسل معاملة، ولذلك لا ينفق رسومًا. ويجب أن تكون القيمة بصيغة [JSON المعيارية](/ar/blockchain/metadata.md#json-input-for-the-cli)، لذا لا يرسل الأمر فاصل أسطر بعدها.
 
 ```bash
-printf '"approved"\n' |
-  iroha --config "$SIGNER_A_CONFIG" --emit-instructions \
+printf '"approved"' |
+  iroha --config "$SIGNERS/signer-a.toml" --emit-instructions \
     account meta set \
     --id "$MULTISIG_ACCOUNT" \
     --key cookbook_quorum \
@@ -108,50 +78,42 @@ printf '"approved"\n' |
 jq . multisig-instructions.json
 ```
 
-### 3. اقترح كالموقّع التشفيري A {#_3-propose-as-signer-a}
+### 3. الاقتراح بصفة الموقّع A {#_3-propose-as-signer-a}
 
-يقوم المقترح تلقائيًا بالمساهمة بوزنه الخاص. أنشئ قيمة nonce جديدة للاقتراح واحتفظ بها لأي إعادة محاولة. التقط معرّف الاقتراح وتجزئة التعليمات اللذين يطبعهما CLI؛ فالموافقات مرتبطة بكليهما.
+يسهم مقدّم المقترح بوزنه تلقائيًا. وتحدد قيمة nonce هذا المقترح: احتفظ بها، واستخدم القيمة نفسها إذا اضطررت إلى إعادة المحاولة.
 
 ```bash
-PROPOSAL_NONCE="$(openssl rand -hex 32)"
-PROPOSE_OUTPUT="$({
-  iroha --config "$SIGNER_A_CONFIG" \
-    --output-format text \
-    --fee-payer authority \
-    ledger multisig propose \
-    --proposal-nonce "$PROPOSAL_NONCE" \
-    --account "$MULTISIG_ACCOUNT" \
-    < multisig-instructions.json
-})"
-printf '%s\n' "$PROPOSE_OUTPUT"
+NONCE="$(openssl rand -hex 32)"
 
-PROPOSAL_ID="$({
-  printf '%s\n' "$PROPOSE_OUTPUT" |
-    sed -n 's/^proposal_id: //p' |
-    head -n 1
-})"
-INSTRUCTIONS_HASH="$({
-  printf '%s\n' "$PROPOSE_OUTPUT" |
-    sed -n 's/^instructions_hash: //p' |
-    head -n 1
-})"
-test -n "$PROPOSAL_ID"
-test -n "$INSTRUCTIONS_HASH"
+iroha --config "$SIGNERS/signer-a.toml" \
+  --output-format text \
+  --fee-payer authority \
+  ledger multisig propose \
+  --account "$MULTISIG_ACCOUNT" \
+  --proposal-nonce "$NONCE" \
+  < multisig-instructions.json |
+  tee multisig-propose.txt
+
+PROPOSAL_ID="$(sed -n 's/^proposal_id: //p' multisig-propose.txt)"
+INSTRUCTIONS_HASH="$(sed -n 's/^instructions_hash: //p' multisig-propose.txt)"
+test -n "$PROPOSAL_ID" && test -n "$INSTRUCTIONS_HASH"
 ```
 
-قم بإدراج الاقتراحات المعلقة حتى الآن باستخدام محدد نهائي صريح:
+تذكر الموافقة القيمتين كلتيهما: يحدد `proposal_id` المقترح، ويلتزم `instructions_hash` تشفيريًا بمحتواه الدقيق. ويلزم هنا الإخراج النصي لأن إيصال JSON لا يتضمنهما.
+
+اعرض المقترح المعلّق وتحقق من محتواه قبل أن توافق عليه:
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-c.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 ```
 
-### ٤. الموافقة كموقّع تشفير C {#_4-approve-as-signer-c}
+### 4. الموافقة بصفة الموقّع C {#_4-approve-as-signer-c}
 
-وزن A 1 بالإضافة إلى وزن C 2 يصل إلى النصاب 3 وينفذ التعليمة المقترحة كحساب متعدد التوقيعات.
+يبلغ وزن A وهو 1 مع وزن C وهو 2 النصاب 3، فتُنفَّذ التعليمة المقترحة بصفة الحساب متعدد التوقيعات.
 
 ```bash
-iroha --config "$SIGNER_C_CONFIG" \
+iroha --config "$SIGNERS/signer-c.toml" \
   --fee-payer authority \
   ledger multisig approve \
   --account "$MULTISIG_ACCOUNT" \
@@ -159,72 +121,103 @@ iroha --config "$SIGNER_C_CONFIG" \
   --instructions-hash "$INSTRUCTIONS_HASH"
 ```
 
-يمكن لعميل Rust الاستمرار بنفس الحساب المستمد من السياسة وتعليمتي دورة الحياة المستخدمتين أعلاه. كل عميل موقّع هو `iroha::blocking::Client`؛ ويُشتق معرّف الاقتراح من شبكة العميل وحساب التوقيع المتعدد وقيمة nonce جديدة:
+### 5. تنفيذ الأمر نفسه من Rust {#_5-do-the-same-from-rust}
+
+هنا `registrar` و`signer_a_client` و`signer_c_client` قيم من النوع `iroha::blocking::Client`، و`key_a` و`key_b` و`key_c` هي قيم `PublicKey` للأعضاء:
 
 ```rust
+use std::num::NonZeroU64;
+use iroha::{
+    data_model::{
+        account::{MultisigMember, MultisigPolicy},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+    executor_data_model::isi::multisig::{
+        MultisigApprove, MultisigProposalId, MultisigProposalNonce, MultisigPropose,
+        MultisigRegister, MultisigSpec,
+    },
+};
+
+let fee = FeePaymentIntent::authority(Vec::new(), None);
+let policy = MultisigPolicy::new(
+    3,
+    vec![
+        MultisigMember::new(key_a, 1)?,
+        MultisigMember::new(key_b, 1)?,
+        MultisigMember::new(key_c, 2)?,
+    ],
+)?;
+let multisig_account = AccountId::new_multisig(policy.clone());
+let spec = MultisigSpec::new(policy, NonZeroU64::new(3_600_000).unwrap());
+registrar.submit::<InstructionBox>(
+    MultisigRegister::with_account(
+        multisig_account.clone(),
+        None,
+        spec,
+    )
+    .into(),
+    fee.clone(),
+)?;
+
 let instructions = vec![SetKeyValue::account(
     multisig_account.clone(),
     "cookbook_quorum".parse()?,
     Json::from("approved"),
-).into()];
+)
+.into()];
 let instructions_hash = HashOf::new(&instructions);
-// A fresh nonzero nonce, for example from `openssl rand -hex 32`.
-let proposal_nonce: MultisigProposalNonce = "<FRESH_64_HEX_NONCE>".parse()?;
+let nonce = MultisigProposalNonce::new(nonce_bytes)?;
 let proposal_id = MultisigProposalId::derive(
     signer_a_client.client().network_id(),
     &multisig_account,
-    &proposal_nonce,
+    &nonce,
 );
 signer_a_client.submit::<InstructionBox>(
-    MultisigPropose::new(
-        multisig_account.clone(),
-        proposal_nonce,
-        instructions,
-        None,
-    )
-    .into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+    MultisigPropose::new(multisig_account.clone(), nonce, instructions, None).into(),
+    fee.clone(),
 )?;
 signer_c_client.submit::<InstructionBox>(
-    MultisigApprove::new(multisig_account, proposal_id, instructions_hash)
-        .into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+    MultisigApprove::new(multisig_account, proposal_id, instructions_hash).into(),
+    fee,
 )?;
 ```
 
-## تحقق {#verify}
+`nonce_bytes` قيمة `[u8; 32]` عشوائية غير صفرية. ويرفض التسجيل معرّف حساب لا يطابق السياسة.
 
-اقرأ حالة ما بعد الولاية وتأكد من أن الاقتراح لم يعد قيد الانتظار:
+## التحقق {#verify}
+
+اقرأ الحالة الناتجة وتأكد من أن المقترح لم يعد معلّقًا:
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" account meta get \
+iroha --config "$CONFIG" account meta get \
   --id "$MULTISIG_ACCOUNT" \
   --key cookbook_quorum
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-a.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig inspect \
+iroha --config "$CONFIG" ledger multisig inspect \
   --account "$MULTISIG_ACCOUNT" \
   --json |
-  jq .
+  jq '{threshold, total_weight, weights: [.members[].weight]}'
 ```
 
-يجب أن تكون قيمة البيانات الوصفية `"approved"`، ويجب ألا يظهر معرّف الاقتراح وتجزئة التعليمات الملتقطان كمعلّقين، ويجب أن يُظهر المتحكم الذي تم فحصه `threshold` بقيمة `3` و`total_weight` بقيمة `4` وأوزان الأعضاء 1 و1 و2؛ ويُدرَج الأعضاء بترتيب المفاتيح العامة.
+يجب أن تكون قيمة البيانات الوصفية `"approved"`، وأن يغيب المقترح عن القائمة، وأن تُظهر السياسة المفحوصة العتبة `3` والوزن الإجمالي `4`.
 
 ## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
-- `not qualified to propose multisig` أو `not qualified to approve multisig` يعني أن العميل المقترح أو الموافق لا يتطابق مع أي من معرفات I105 المسجلة في السياسة.
-- يمكن رفض الموافقة النهائية عندما يفتقر حساب التوقيع المتعدد إلى إذن لتنفيذ التعليمات المقترحة. امنح سلطة التفويض للحساب متعدد التوقيع، وليس لموقعيه التشفيريين الفرديين فقط، ثم دع أحد الموقعين التشفيريين المتبقين يحاول مرة أخرى.
-- قد يعني الاقتراح المعلق المفقود أن النصاب القانوني تم الوصول إليه بالفعل، أو أن TTL انتهت صلاحيته، أو تم استخدام معرّف اقتراح أو تجزئة تعليمات أو محدد حساب خاطئ. استعلم عن الحالة اللاحقة قبل تقديم الاقتراح مرة أخرى بقيمة nonce جديدة.
-- الموافقات المكررة لا تضيف وزنًا. كل موقع مسجل يساهم بوزنه المكون مرة واحدة فقط في أقصى حد.
-- توقيع معاملة عادية مباشرةً بوصفك المسؤول محظور. استخدم دائمًا `MultisigPropose` و `MultisigApprove`.
-- إذا لم تتمكن الأوامر اللاحقة من العثور على الحساب المطبوع أثناء تسجيل CLI، فقد قمت بالتقاط البذرة المؤقتة. استخرج الحساب الواحد وفق معيار البروتوكول من السياسة المرتبة وسجل باستخدام تلك القيمة كما هو موضح أعلاه.
+- يعني `not qualified to propose multisig` أو `not qualified to approve multisig` أن مفتاح العميل ليس عضوًا في السياسة.
+- يعني `multisig occurrence already reserved` أن مقترحًا بقيمة nonce هذه وصل إلى دفتر الأستاذ. ابحث عنه قبل أن تنشئ مقترحًا آخر بقيمة nonce جديدة.
+- قد تُرفض الموافقة الأخيرة عندما لا يملك الحساب متعدد التوقيعات إذن تنفيذ التعليمات المقترحة. امنح الصلاحية للحساب متعدد التوقيعات، لا لموقّعيه الأفراد فقط، ثم دع أحد الموقّعين المتبقين يعيد المحاولة.
+- قد يعني غياب المقترح المعلّق أن النصاب اكتمل بالفعل، أو أن مدة TTL انتهت، أو أن الحساب المحدد خاطئ. استعلم عن الحالة الناتجة قبل أن تقترح مرة أخرى.
+- لا تضيف الموافقات المكررة وزنًا. ويسهم كل موقّع مشارك مسجّل بوزنه المضبوط مرة واحدة على الأكثر.
+- لسحب مقترح، شغّل `ledger multisig cancel` مع معرّفه وقيمة تجزئته وقيمة nonce جديدة. والإلغاء نفسه مقترح ويحتاج إلى النصاب نفسه.
 
 ## المصدر والمستندات ذات الصلة {#source-and-related-docs}
 
-- [اختبارات تكامل التوقيع المتعدد عند نسخة التعليمات البرمجية المثبتة](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/multisig.rs)
-- [نموذج بيانات التوقيع المتعدد عند نسخة التعليمات البرمجية المثبتة](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/isi.rs)
-- [CLI تنفيذ التوقيع المتعدد في نسخة التعليمات البرمجية المثبتة](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/main_shared.rs)
+- [اختبارات تكامل التوقيع المتعدد عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/multisig.rs)
+- [نموذج بيانات التوقيع المتعدد عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/isi.rs)
+- [تنفيذ التوقيع المتعدد في CLI عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/main_shared.rs)
 - [المعاملات](/ar/blockchain/transactions.md)
 - [الأذونات والأدوار](./permissions-and-roles.md)

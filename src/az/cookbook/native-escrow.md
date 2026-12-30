@@ -1,36 +1,38 @@
 ---
 translation_locale: az
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: 32c7d3bd7e2dd991028562313309ddb2a5b620e2d54d16de571a9f7041a064ea
+translation_source_hash: 35364aa01ed8ab70a5a59da244701d31ff440d3958d2c4e47eac88957f8dbb05
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+claude-opus-5-5
 ---
-# Yerli Aktiv Əmanət {#native-asset-escrow}
+
+# Daxili aktiv eskrousu {#native-asset-escrow}
 
 ## Nəticə {#outcome}
 
-Bazar yarmarkası mühafizəsi ilə təyinat yönümlü aktiv kilidi arasında seçim edin, hazırkı yazılmış həyat dövrünü Rust və ya Python ilə icra edin, hər kilid təkrarını əslində müşahidə etdiyiniz qalan məbləğə bağlayın və yerli Kotodama mühafizə səthini JavaScript-dən yığın.
+Ticarət meydançası eskrousu ilə təyinat hesabına bağlı aktiv kilidi arasında seçim edin, cari tipləşdirilmiş həyat dövrünü Rust və ya Python ilə icra edin, kilidlə bağlı hər təkrar cəhdi faktiki müşahidə etdiyiniz qalan məbləğə bağlayın və Kotodama-nın daxili eskrou interfeysini JavaScript-dən kompilyasiya edin.
 
-## Tələb olunan əvvəlcədən biliklər {#prerequisites}
+## İlkin şərtlər {#prerequisites}
 
-- Rəqəmsal aktivin tərifi və kifayət qədər miqdara sahib olan açan/satan.
-- Addım təqdim edən hər tərəf üçün maliyyələşdirilmiş, tək açarlı I105 müştəriləri. Ödəniş aktivi cari Taira testnet maliyyələşdirmə xidməti siyasətinin dərc etdiyi aktivlə üst-üstə düşən, səlahiyyətli hesabın ödədiyi canlı `fee_payment` niyyətindən istifadə edin; sənədlərdən aktiv ID-si daxil etməyin.
-- Hazırkı Rust və ya Python SDK Iroha protokolunun yekunlaşdırılmasından `c8c872461e92f04325c350cdd952f4276e96f9dc`.
-- JavaScript kompilyator nümunəsi üçün, Node.js 24 və yerli inkişaf mühitində qurulmuş `@iroha/iroha-js` paketi və onun yerli `iroha_js_host`; [JavaScript SDK mənbə-yaradılışı quraşdırması](/az/guide/tutorials/javascript.md#build-from-source) izləyin. Brauzer quruluşları yerli hostu yükləmək əvəzinə `compilerUrl` təqdim etməlidir.
-- Taira aktivin köçürülməsini və vasitəçilik təlimatlarını təsdiqləməlidir. Aktiv sahibləri aktiv siyasətləri icazə verdikdə adi həyat dövründən istifadə edə bilərlər; bir mübahisə qlobal `CanResolveEscrowDispute` icazəsini tələb edir. Lazımi ictimai blokçeyn şəbəkəsi icazəsi əsas prinsipi olmadıqda yaradılmış yerli şəbəkədən istifadə edin.
+- Ədədi aktiv tərifi və kifayət qədər miqdara malik olan kilidi yaradan/satıcı.
+- Addım göndərən hər tərəf üçün bir açarla idarə olunan, vəsaiti olan I105 hesabı. Hər tərəf öz tranzaksiyalarının şəbəkə komissiyasını ödəyir.
+- Iroha-nın `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76` kommitindən cari Rust və ya Python SDK-sı.
+- JavaScript kompilyator nümunəsi üçün Node.js 24, həmçinin lokal yığılmış `@iroha/iroha-js` paketi və onun nativ `iroha_js_host` modulu; [JavaScript SDK-sının mənbədən yığılması](/az/guide/tutorials/javascript.md#build-from-source) addımlarına əməl edin. Brauzer yığmaları nativ modulu yükləmək əvəzinə `compilerUrl` təqdim etməlidir.
+- [Iroha-nın işə salınması](/az/get-started/launch-iroha.md) səhifəsindəki yaradılmış lokal şəbəkə və ya tərəflərin aktivə malik olduğu başqa şəbəkə. Aktiv siyasəti icazə verirsə, aktiv sahibləri adi həyat dövründən istifadə edə bilər. Mübahisənin həlli üçün qlobal `CanResolveEscrowDispute` icazəsi lazımdır.
 
-Bazar yeri vasitəçilik modelləri satıcı, alıcı, çənkdən kənar ödəniş və sərbəst buraxmanı əhatə edir. Ümumi kilidlər bir təyinatı göstərir və istəyə bağlı olaraq fərqli bir sərbəst buraxma icazəsi prinsipi təyin edir; onlar qismən çıxarış, ləğv və müddətin bitməsini dəstəkləyir.
+Ticarət meydançası eskrousu satıcını, alıcını, zəncirdənkənar ödənişi və vəsaitin buraxılmasını modelləşdirir. Ümumi kilidlər təyinat hesabını və istəyə bağlı olaraq vəsaiti buraxan ayrıca səlahiyyətli hesabı göstərir; onlar qismən çıxarışı, ləğvi və müddətin bitməsini dəstəkləyir.
 
 ## Addımlar {#steps}
 
-### 1. Rust ilə bazar yeri əmanətini tamamlayın {#_1-complete-a-marketplace-escrow-with-rust}
+### 1. Rust ilə ticarət meydançası eskrousunu tamamlayın {#_1-complete-a-marketplace-escrow-with-rust}
 
-Bu funksiya real tipli ID-ləri və müştəriləri qəbul edir. 40 vahid açır, alıcının qəbul etməsinə və off-chain ödənişi işarələməsinə imkan verir, sonra satıcının saxlanmanı buraxmasına imkan verir. Hər təqdimat avtorizasiya əsasının ödənişçisini `FeePaymentIntent` vasitəsilə göstərir.
+Bu funksiya həqiqi tipləşdirilmiş ID-ləri və müştəriləri qəbul edir. O, 40 vahid üçün eskrou yaradır, alıcının onu qəbul etməsinə və zəncirdənkənar ödənişi qeyd etməsinə, sonra isə satıcının vəsaiti buraxmasına imkan verir. Hər göndərmə komissiyanı ödəyən səlahiyyətli hesabı `FeePaymentIntent` ilə göstərir və `submit` tranzaksiya Applied olduqdan sonra nəticə qaytarır.
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
     blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -40,7 +42,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -71,11 +72,28 @@ fn complete_marketplace_escrow(
 }
 ```
 
-Əmanət hesabı blokçeyn dəftəri tərəfindən idarə olunur. Adi aktiv-transfer tokeni vermək, aktiv əmanətin eskro həyat dövrü xaricində boşaldıla biləcəyi mənasına gəlmir.
+`EscrowId::new(Hash::new("your-offer-name"))` addan eskrou ID-si törədir. Kastodi hesabını reyestr idarə edir. Adi aktiv köçürmə tokeninin verilməsi aktiv kastodidəki vəsaitin eskrou həyat dövründən kənarda çıxarılmasına imkan vermir.
 
-### 2. Ümumi bir kilidi Python ilə açın və qismən çəkin {#_2-open-and-partially-draw-a-generic-lock-with-python}
+### 2. Python ilə ümumi kilid yaradın və ondan qismən çıxarış edin {#_2-open-and-partially-draw-a-generic-lock-with-python}
 
-Azad etmə səlahiyyətinə malik hesab vəsaiti çıxarmazdan əvvəl imzalanmış daxili qeydi sorğulayır. Məhz həmin `remaining_amount` dəyərinin ötürülməsi optimist paralellik təmin edir: köhnəlmiş paralel sorğu saxlamadakı vəsaitin iki dəfə silinməsi əvəzinə rədd edilir. `client` `local_signing_context=LocalSigningContext(network_id)` və şəbəkənin `chain_discriminant` dəyəri ilə yaradılmış `ToriiClient` obyektidir; əməliyyat köməkçiləri şəbəkə identikliyini həmin kontekstdən götürür, imzalı sorğular isə onu `network_id` kimi qəbul edir.
+Vəsaiti buraxan səlahiyyətli hesab kiliddən çıxarışdan əvvəl daxili qeydi imzalanmış sorğu ilə oxuyur. Məhz həmin `remaining_amount` dəyərinin ötürülməsi optimist paralellik nəzarətini təmin edir: köhnəlmiş paralel sorğu kastodidən iki dəfə vəsait silmək əvəzinə rədd edilir.
+
+[Python dərsliyində](/az/guide/tutorials/python.md) olduğu kimi, müştərini dəqiq bir şəbəkə üçün yaradın:
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+Funksiya həmin müştərini, tərəflərin hesab ID-lərini və şəxsi açarlarının xam baytlarını qəbul edir. SDK `escrow_id` mətnini heşləyərək reyestrdəki eskrou ID-sini törədir.
 
 ```python
 import secrets
@@ -93,21 +111,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
-    network_id = client.local_signing_context.network_id
 
     client.open_asset_lock_and_wait(
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -119,14 +135,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
-        authority=release_authority,
         network_id=network_id,
+        authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -134,8 +149,8 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
-        authority=release_authority,
         network_id=network_id,
+        authority=release_authority,
         private_key=release_private_key,
     )
 
@@ -146,9 +161,11 @@ def open_and_draw_lock(
     return escrow_id, after
 ```
 
-Python SDK `expected_remaining_amount` atlandıqda avtomatik olaraq sorğu verə bilər, lakin müşahidə olunan dəyəri göndərmək tətbiq kodunda imzalanmış iqtisadi şərti görünən edir.
+`fee_payment` ötürməsəniz, komissiyanı imzalayan hesab ödəyir.
 
-Rust kilid axınları üçün, mövcud konstrukturlar da müşahidə olunan miqdarı tələb edir:
+`expected_remaining_amount` göstərilmədikdə Python SDK-sı avtomatik sorğu göndərə bilər, lakin müşahidə edilmiş dəyərin ötürülməsi imzalanmış iqtisadi ilkin şərti tətbiqin kodunda görünən edir.
+
+Rust kilid axınlarında cari konstruktorlar müşahidə edilmiş məbləği də tələb edir:
 
 ```rust
 let before = opener
@@ -172,13 +189,13 @@ opener.submit(
 )?;
 ```
 
-`DrawdownAssetLock::new` kilidi, məbləği və müşahidə olunan qalıq məbləği qəbul edir; `CancelAssetLock::new` kilidi və müşahidə olunan qalıq məbləği qəbul edir. Qalıq məbləğ əvvəlcə dəyişibsə, reyestr hər iki təlimatı rədd edir.
+`DrawdownAssetLock::new` üç, `CancelAssetLock::new` isə iki dəyər qəbul edir. Kiliddəki məbləğ fərqli olduqda hər ikisi sorğunu rədd edir.
 
-### 3. JavaScript üzərindən Kotodama əmanət səthini tərtib edin {#_3-compile-the-kotodama-escrow-surface-from-javascript}
+### 3. Kotodama eskrou interfeysini JavaScript-dən kompilyasiya edin {#_3-compile-the-kotodama-escrow-surface-from-javascript}
 
 JavaScript-in tipsiz daxili təlimatlar uydurmasına ehtiyac yoxdur. Cari kompilyator reyestrin escrow daxili funksiyalarını Kotodama-ya təqdim edir; yerləşdirmə daha sonra [Ağıllı müqavilə yaradın və yerləşdirin](./smart-contracts.md) bələdçisinə uyğun aparılır. `open_offer` giriş nöqtəsi `authorize(Admin)` kimi elan olunub, buna görə icraçı onu çağıranın yerləşdirilmiş ünvan və `permission: "Admin"` üçün `CanUseContractPermission` icazəsinə malik olmasını tələb edir.
 
-Bunu `native_escrow.ko` kimi yadda saxlayın:
+Bunu `native_escrow.ko` adı ilə saxlayın:
 
 ```kotodama
 seiyaku NativeEscrowAitai {
@@ -202,7 +219,7 @@ seiyaku NativeEscrowAitai {
 }
 ```
 
-Aşağıdakı məlumatı `compile-native-escrow.mjs` kimi yadda saxlayın və onu Node.js-dən həmin dəqiq mənbəni tərtib etmək üçün istifadə edin:
+Aşağıdakını `compile-native-escrow.mjs` adı ilə saxlayın və ondan məhz həmin mənbəni Node.js-dən kompilyasiya etmək üçün istifadə edin:
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -222,44 +239,44 @@ console.log({
 })
 ```
 
-Tələb olunan ön şərtlərdə təsvir edilmiş mənbədən qurulmuş paket mühitindən işlədin:
+Onu ilkin tələblərdə təsvir edilən, mənbədən yığılmış paket mühitindən icra edin:
 
 ```bash
 node ./compile-native-escrow.mjs
 ```
 
-## Yoxla {#verify}
+## Yoxlama {#verify}
 
-Bazar yerdə mübadilə üçün, `FindAssetEscrowById` sorğusunu və buraxıldıqdan sonra hər iki tərəfin aktiv holdingsini sorğulayın. Qeyd `Released` olmalıdır, qəbul edən alıcının adını göstərin və heç bir qalan saxlanma olmamalıdır. Yuxarıdakı Python kilidi üçün, geri qaytarılan ID-ni saxlayın və imzalı sorğunu təkrarlayın:
+Ticarət meydançası eskrousu üçün vəsait buraxıldıqdan sonra `FindAssetEscrowById` sorğusunu və hər iki tərəfin aktiv balanslarını sorğulayın. Qeyd `Released` statusunda olmalı, qəbul edən alıcını göstərməli və kastodidə qalıq göstərməməlidir. Yuxarıdakı Python kilidi üçün qaytarılan ID-ni saxlayın və imzalanmış sorğunu təkrarlayın:
 
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
-    network_id=client.local_signing_context.network_id,
     private_key=release_private_key,
 )
 assert escrow_status(record) == "Locked"
 assert Decimal(str(record["remaining_amount"])) == Decimal("6")
 ```
 
-Həmçinin, təyinat yerinin aktiv saxlamasını sorğulayın və dörd vahid artırıldığını təsdiqləyin. Escrow qeydi və təyinat sonrası vəziyyəti olmayan bir əməliyyat protokol nəticəsi qeydi natamam yoxlamadır.
+Təyinat hesabının aktiv balansını da sorğulayın və onun dörd vahid artdığını təsdiqləyin. Eskrou qeydi və təyinat hesabının son vəziyyəti olmadan tranzaksiya qəbzi natamam yoxlamadır.
 
-## Problemlərin aradan qaldırılması {#troubleshooting}
+## Problemlərin həlli {#troubleshooting}
 
-- `Not permitted` açıq olarkən adətən o deməkdir ki, səlahiyyət sahibinin seçilmiş aktivləri saxlanmağa köçürə bilməməsidir. Mübahisələrin həlli üçün ayrıca qlobal `CanResolveEscrowDispute` qapısı mövcuddur.
+- Yaratma zamanı `Not permitted` adətən səlahiyyətli hesabın seçilmiş aktivi kastodiyə köçürə bilmədiyini bildirir. Mübahisənin həlli üçün ayrıca qlobal `CanResolveEscrowDispute` icazəsi tələb olunur.
 - `asset lock remaining amount changed since the drawdown was prepared` (və ya `...since the cancellation was prepared`) optimist paralellik münaqişəsidir. Qeydi yenidən sorğulayın, digər çıxarmanın/ləğvin nəzərdə tutulub-tutulmadığına qərar verin və yalnız yeni vəziyyət məqbuldursa, yeni təlimatı imzalayın.
-- Yalnız konfiqurasiya olunmuş buraxılış icazəsi prinsipi etibarlı kilidi aça bilər. Məqsəd onun pul alacağına görə onu buraxa bilməz.
-- Marketplace buraxılışı yalnız qəbul və ödəmə-göndərilmiş vəziyyətdən sonra etibarlıdır; ləğv əvvəlki həyat dövrü vəziyyətləri ilə məhdudlaşdırılır.
-- Bitmə səlahiyyətli blokçeyn jurnal vaxtından istifadə edir. Yerli sistem saatının vaxt aşımını `ExpireAssetLock`-ın keçəcəyinə dair dəlil kimi qəbul etməyin.
-- Ödənişin uğursuzluğu həmin həyat dövrü addımını təqdim edən tərəfə aiddir. Vəsait alıcısı, satıcı/açıcı və buraxılış səlahiyyəti sahibi müstəqil olaraq Taira-da.
+- Etibarlı kiliddən yalnız vəsaiti buraxmaq üçün təyin edilmiş səlahiyyətli hesab çıxarış edə bilər. Təyinat hesabı sadəcə vəsaiti alacağı üçün onu buraxa bilməz.
+- Ticarət meydançasında vəsaitin buraxılması yalnız qəbuldan və ödənişin göndərildiyi vəziyyətdən sonra mümkündür; ləğv isə həyat dövrünün daha erkən vəziyyətləri ilə məhdudlaşır.
+- Müddətin bitməsi reyestrin mötəbər vaxtından istifadə edir. Lokal saatla ölçülən vaxt aşımını `ExpireAssetLock` təlimatının uğurlu olacağının sübutu saymayın.
+- Komissiya xətası həyat dövrünün həmin addımını göndərən tərəfə aiddir. Alıcını, satıcını/kilidi yaradanı və buraxılış səlahiyyəti olan hesabı ayrı-ayrılıqda maliyyələşdirin.
 
-## Mənbə və əlaqəli sənədlər {#source-and-related-docs}
+## Mənbə kodu və əlaqəli sənədlər {#source-and-related-docs}
 
-- [Sabitlənmiş mənbə kodu versiyasında yerli eskro təlimat modeli](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/isi/escrow.rs)
-- [Sabitlənmiş mənbə kodu versiyasında yerli eskro inteqrasiya testləri](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/native_escrow.rs)
-- [Python pinlənmiş mənbə kodu reviziyasında escrow müştəri metodları](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/python/iroha_python/src/iroha_python/client.py)
-- [Kotodama pinlənmiş mənbə kodu reviziyasında yerli əmanət nümunəsi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_lang/src/samples/native_escrow.ko)
-- [Yerli aktiv depoziti](/az/blockchain/escrow.md)
-- [Mübadilə edilə bilən aktivlər](./fungible-assets.md)
+- [Bərkidilmiş kommitdə daxili eskrou təlimatlarının modeli](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_data_model/src/isi/escrow.rs)
+- [Bərkidilmiş kommitdə daxili eskrounun inteqrasiya testləri](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/native_escrow.rs)
+- [Bərkidilmiş kommitdə Python müştərisinin eskrou metodları](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/python/iroha_python/src/iroha_python/client.py)
+- [Bərkidilmiş kommitdə Kotodama daxili eskrou nümunəsi](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [Daxili aktiv eskrousu](/az/blockchain/escrow.md)
+- [Əvəzolunan aktivlər](./fungible-assets.md)
 - [İcazələr və rollar](./permissions-and-roles.md)

@@ -1,58 +1,98 @@
 ---
 translation_locale: ja
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: c42adbe41e322c93509279f1f558d4450431de90c596f37eb3999754d4387f78
+translation_source_hash: d92050e0023cd96d0f477afdef35bbfa854482e3e9f135011918de8c3d57a261
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
-# ネットワーク展開のための鍵 {#keys-for-network-deployment}
 
-どのネットワークでも、クライアント、ジェネシス署名、および所有証明を伴う BLS-normal バリデーター識別子には、それぞれ別の鍵素材が必要です。
+# ネットワークのデプロイに使用する鍵 {#keys-for-network-deployment}
 
-## キーが使用される場所 {#where-keys-are-used}
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
-- クライアントの署名鍵は `[account]` の下の `client.toml` に保存されます。
-- ネットワークピアの識別キーは、各ネットワークピア `config.toml` に `public_key` および `private_key` として保存されます。
-- ネットワークピアの検出は、各ネットワークピアの公開鍵を`trusted_peers`で使用します。
-- BLS バリデーターの所有証明は、コンセンサスモードにかかわらず、すべてのバリデーターについて `trusted_peers_pop` に保存されます。
-- ブロックチェーンのジェネシス署名は、ネットワークピアの設定にある`[genesis].public_key`と、テクニカルマニフェストを署名する際の対応する秘密鍵を使用します。
+どのネットワークでも、クライアント、バリデーター、ピア間の接続、ジェネシスの署名に、それぞれ別の鍵素材が必要です。このページでは、鍵の一覧、それぞれの保存場所、作成方法を示します。
 
-ローカルまたはテスト環境へのデプロイの場合、Kagami にこれらすべてのファイルを一緒に生成させてください:
+## 鍵を使用する場所 {#where-keys-are-used}
 
-```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+| 鍵 | アルゴリズム | 秘密鍵の場所 | 公開鍵の場所 |
+| --------------------- | --------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------- |
+| バリデーターの識別情報 | BLS-normal または ML-DSA-65 | `<data_dir>/secrets/validator.key` | ノードファイルの `public_key` と、`network.toml` の `trusted_peers` |
+| トランスポートの識別情報 | Ed25519 | `<data_dir>/secrets/transport.key` | 秘密鍵から導出 |
+| ストリーミングの識別情報 | Ed25519 | `<data_dir>/secrets/streaming.key` | 秘密鍵から導出 |
+| ジェネシスの署名鍵 | ML-DSA-65 または Ed25519 | 作成したネットワークの `secrets/genesis.private_key` | `network.toml` の `[genesis].public_key` |
+| クライアントアカウントの鍵 | ネットワークが許可する任意のアルゴリズム | `client.toml` の `private_key_file` または `private_key` | `[account].public_key` と、オンチェーンに登録されたアカウント |
+
+ノードファイルに秘密鍵は含まれません。`iroha3d` は、リンクが 1 つだけの通常のファイルで、所有者だけが読み取れる場合にのみ、鍵ファイルを受け付けます。トランスポート鍵やストリーミング鍵がない場合は、最初の起動時に作成します。`validator.key` を作成したり置き換えたりすることはありません。
+
+各バリデーターには、`trusted_peers_pop` に所有証明もあります。これは、運用者がバリデーターの秘密鍵を保持していることを証明します。どちらのコンセンサスモードでも、すべてのバリデーターに必要です：
+
+```toml
+trusted_peers = ["ea0130...@203.0.113.7:1337"]
+trusted_peers_pop = [
+  { public_key = "ea0130...", pop_hex = "..." },
+]
 ```
 
-既存のネットワークまたはプロファイルの場合は、ガイド付きフローを使用してください。
+証明のない信頼済みピアは、オブザーバーになります。リストが空の場合、バリデーターは存在しません。
+
+## ローカルネットワーク {#local-networks}
+
+ローカルまたはテスト用のデプロイ環境では、これらのファイルをすべて Kagami でまとめて生成します：
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami localnet generate --peers 4 --out-dir ./localnet
+```
+
+## 別々のマシンで構成するネットワーク {#networks-on-separate-machines}
+
+各バリデーターの鍵は、それを使うマシン上で作成します。すべてのホストで次を実行してください：
+
+```bash
+kagami node init --dir ./node --public-address 203.0.113.7:1337
+```
+
+これにより、3 つのノード鍵が `./node/secrets/` に、ひな型となる `./node/config.toml` が書き込まれます。既存の鍵を置き換えることは拒否されます。出力の最後の数行に、公開してよい値だけを含む `validator:` 行があります。その行を、ネットワークを作成する人に送ってください。受け取った人は次を実行します：
+
+```bash
+kagami network create --out-dir ./network \
+  --validator "$VALIDATOR_A" --validator "$VALIDATOR_B" \
+  --validator "$VALIDATOR_C" --validator "$VALIDATOR_D"
+```
+
+このコマンドは、ジェネシスの署名鍵と運用者アカウントの鍵を `./network/secrets/` に作成します。このディレクトリは決して配布しないでください。すべてのノードが必要とするファイルには、秘密鍵は含まれません。最初の起動も含めた完全な手順は、[ピアの管理](/ja/guide/configure/peer-management.md#create-the-first-validators)を参照してください。
+
+既存の SORA Nexus ネットワーク用にオブザーバーを準備するには、ガイド付きのフローを使います：
+
+```bash
+kagami wizard
 ```
 
 ## 個別の鍵ペアを生成する {#generate-individual-key-pairs}
 
-独立した鍵素材には `kagami keys` を使用してください:
+単独の鍵素材を生成するには、`kagami keys` を使います：
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
-BLS バリデータの資料には、所有証明を含めてください:
+`--algorithm` を指定しない場合、このコマンドは ML-DSA-65 鍵を作成します。
+
+バリデーター用の鍵素材には、所有証明を含めてください。`--pop` は、`bls_normal` と `ml-dsa` で使えます：
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
-再現可能な開発用フィクスチャのために、`--seed-hex` は正確に32バイトの16進数シークレットと一緒にのみ使用してください。本番環境に展開する場合は、省略して Kagami にオペレーティングシステムの乱数を使用させ、その後、暗号化されていない秘密鍵のエクスポートを承認された管理境界に移動してください。そのコマンドはプライベートキーを決して表示しません。
+`--seed-hex` は、再現可能な開発用テストデータのために、ちょうど 32 バイトの 16 進数の秘密値とともにのみ使ってください。本番環境のデプロイでは、Kagami がオペレーティングシステムの乱数を使うように、このオプションを省略します。その後、暗号化されていない秘密鍵のエクスポートを、承認されたカストディ境界の中に移してください。このコマンドが秘密鍵を表示することはありません。
 
-## ネットワークピアの整合性 {#peer-consistency}
+## ピア間の整合性 {#peer-consistency}
 
-すべてのバリデーターは、同じブロックチェーンのジェネシス取引、トポロジー、信頼されたネットワークピアの公開鍵、およびバリデーター PoPs に合意する必要があります。ネットワークピアの鍵が1つでも欠落していたり不一致であったりすると、ネットワークの起動やコンセンサスの達成ができなくなる可能性があります。
+すべてのバリデーターで、署名済みジェネシス、信頼済みピアの公開鍵、バリデーターの所有証明が一致している必要があります。すべてのノードに同じ `network.toml` を渡せば、これが保証されます。ピアの鍵が 1 つでも欠けていたり一致していなかったりすると、ネットワークが起動できないか、コンセンサスに達しないことがあります。
 
-最小のビザンチン障害耐性(BFT)デプロイメントの場合、少なくとも4つのネットワークピアを使用してください。各ネットワークピアはそれぞれの秘密鍵を持つ必要がありますが、すべてのネットワークピアの構成には同じ信頼されたネットワークピアセットが必要です。
+ネットワークには少なくとも 4 つのバリデーターが必要で、その数は `3f + 1`、つまり 4、7、10 と続き、最大で 31 でなければなりません。各ピアには専用の秘密鍵が必要ですが、信頼済みピアの集合は、すべてのピアの設定で同じでなければなりません。
 
 ## クライアントアカウント {#client-accounts}
 
-`client.toml`のクライアントアカウントは、すでにブロックチェーン上に存在している必要があります。これは、ブロックチェーンのジェネシス技術マニフェストによって、または後のトランザクションによって登録することができます。ブロックチェーンのジェネシス署名アイデンティティを長期間使用するアプリケーションアカウントとして使用しないでください。ブロックチェーンのジェネシス特権はジェネシスラウンドの間のみ適用され、運用クライアントは自分自身のアカウントと役割を使用する必要があります。
+`client.toml` のクライアントアカウントは、すでにオンチェーンに存在していなければなりません。ジェネシスマニフェストまたは後のトランザクションで登録できます。ジェネシスの署名用アイデンティティを、長期間使うアプリケーションアカウントとして使用しないでください。ジェネシスの特権はジェネシスラウンドの間だけ適用されます。本番環境のクライアントは、独自のアカウントとロールを使う必要があります。

@@ -1,19 +1,24 @@
 ---
 translation_locale: ba
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: a2aac90377f040f9b5ff25d7cd65e8206af9a2660500de23b57c585f56500f38
+translation_source_hash: e5e59681f450d31f38e61ec1ad33725706461e2de40360c3fa57a53098a566c6
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra
 ---
+
 # Swift һәм iOS {#swift-and-ios}
 
-Swift SDK өҫкө ағымындағы эш киңлеге тарафынан ебәрелгән `IrohaSwift` Swift пакеты `IrohaSwift/`. Уның пакеты манифестаһы өс китапхана продукцияһын билдәләй`IrohaSwift`, `IrohaSwiftMobileTransports` һәм `IrohaSwiftTransferUI`һәм iOS 15+ һәм macOS 12+ менән маҡсатҡа ҡуйыла Swift инструменттары 5.9.
+[Күсермәне башҡарыу](/ba/guide/tutorials/index.md#run-the-transfer)
 
-Пакетта урындағы `NoritoBridge` бинар маҡсатҡа бәйле. пакеттың резолюцияһы төҙөлгәнгә тиклем `../dist/NoritoBridge.xcframework` раҫлана, ә транзакция йәки Connect крипто юлдары урындағы символдар йөкләнмәгәндә күпер булмаған хаталар ташлай.
+Төп проект менән бергә таратылған Swift SDK — `IrohaSwift/` каталогындағы `IrohaSwift` исемле Swift пакеты. Пакет манифесында өс китапхана продукты — `IrohaSwift`, `IrohaSwiftMobileTransports` һәм `IrohaSwiftTransferUI` — билдәләнгән. Пакет Swift 5.9 ҡоралдары менән iOS 15+ һәм macOS 12+ өсөн йыйыуға тәғәйенләнгән.
 
-## Swift Пакет менән идара итеүсе {#swift-package-manager}
+Уның ярҙамында iPhone, iPad йәки Mac ҡушымтаһынан реестр торошон уҡығыҙ, транзакциялар төҙөп, уларға ҡул ҡуйығыҙ, тулыһынса раҫланыуын көтөгөҙ, ваҡиғалар ағымын ҡабул итегеҙ һәм янсыҡҡа тоташығыҙ.
 
-Тикшереп алынған эш киңлегенә ҡаршы эшләгәндә, SwiftPM-ды урындағы `IrohaSwift/` пакет каталогына йүнәлтегеҙ. `Package.swift` ҡулланған пакет идентификаторы — `IrohaSwift`:
+Пакет платформа өсөн йыйылған `NoritoBridge` бинар маҡсат модуленә бәйле. Пакет бәйлелектәрен асыҡлағанда, йыйыу башланғансы уҡ `NoritoBridge.xcframework` артефакты тикшерелә. Платформаның код символдары тейәлмәһә, транзакциялар йәки Connect өсөн криптографик ғәмәлдәр башҡарған код күперҙең эшләмәүе хаҡында хата ҡайтара.
+
+## Swift Package Manager ҡулланыу {#swift-package-manager}
+
+Репозиторийҙың эш күсермәһе менән эшләгәндә SwiftPM өсөн `IrohaSwift/` пакетының локаль каталогын күрһәтегеҙ. `Package.swift` ҡулланған пакет идентификаторы — `IrohaSwift`:
 
 ```swift
 dependencies: [
@@ -29,16 +34,27 @@ targets: [
 ]
 ```
 
-Үҙ ҡушымтағыҙ өсөн юлды көйләгеҙ. `examples/ios/ConnectMinimalApp/Package.swift` шул уҡ бәйлелекте `../../../IrohaSwift` тигән сағыштырма юл менән күрһәтә.
+Юлды үҙ ҡушымтағыҙға яраҡлаштырығыҙ. Пакетты репозиторийҙың эш күсермәһе эсендә ҡалдырығыҙ, сөнки ул `vendor/nearby` һәм `vendor/boringssl-swiftpm` каталогтарындағы сығанаҡ код пакеттарын ҡуллана.
 
-Пакетты хәл итер алдынан ағымдағы натив күперҙе йыйығыҙ. Урындағы эшләү һәм һынауҙар өсөн быны эш киңлеге тамырынан эшләтегеҙ:
+### Платформа өсөн күперҙе йыйыу {#build-the-native-bridge}
+
+Һеҙгә Xcode-тың тулы версияһы, Python 3.12 һәм Apple платформалары өсөн компиляциялау компоненттары менән бергә Rust 1.99.1 кәрәк. Йыйыу офлайн башҡарыла, шуға күрә тәүҙә Rust бәйлелектәрен күсереп алығыҙ:
 
 ```bash
 cd /path/to/iroha
-python3.12 scripts/test_swift_local.py
+cargo fetch --locked
+
+export MOBILE_SDK_WALLET_RUNTIME_AUTHORITY=application-release-v1
+export MOBILE_SDK_WALLET_RUNTIME_TRUST_ED25519_HEX='<public-key-hex>'
+python3.12 scripts/build_norito_local_integration.py
+export MOBILE_SDK_APPLE_ARTIFACT_DIR="$PWD/target/norito-bridge-local/artifacts"
 ```
 
-Релиз йыйылмалары `dist/NoritoBridge.xcframework` файлын `make bridge-xcframework` ярҙамында булдыра; был `SOURCE_DATE_EPOCH`, `NORITO_BRIDGE_OUT_DIR`, `NORITO_BRIDGE_BUILD_DIR`, `NORITO_BRIDGE_ARCHIVE_OUTPUT` һәм `MOBILE_SDK_CARGO_LOCKFILE` талап итә. `IrohaSwift/Package.swift` күпергә `../dist/NoritoBridge.xcframework` тип һылтана.
+`MOBILE_SDK_WALLET_RUNTIME` өсөн ике ҡиммәт ҡушымта ҡабул иткән Kagemusha янсығы файлдарына кем ҡул ҡуйырға тейешлеген билдәләй. Былар — вәкәләтле яҡтың исеме һәм уның бәләкәй хәрефтәр ҡулланып, ун алтылы системала 64 цифр менән яҙылған асыҡ Ed25519 асҡысы.
+
+Скрипт `NoritoBridge.xcframework` файлын macOS, iOS ҡоролмалары һәм iOS симуляторы өсөн йыя. Һөҙөмтә үҙ компьютерығыҙҙа ҡушымта яҙыу өсөн тәғәйенләнгән. Уны ҡулланыр алдынан [Swift-ты локаль эш күсермәһендә интеграциялау](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/docs/norito_bridge_release.md#checkout-local-swift-integration) бүлегендәге тикшереү аҙымдарын үтәгеҙ. Шул уҡ документта сығарылышҡа әҙерләнгән ҡушымта өсөн йыйыу тәртибе лә тасуирлана.
+
+Xcode йәки `swift build` эшләтеп ебәрелгән мөхиттә `MOBILE_SDK_APPLE_ARTIFACT_DIR` үҙгәреүсеһенә ҡиммәт бирегеҙ. Ул күрһәтелмәһә, пакет `dist/NoritoBridge.xcframework` файлын репозиторийҙан эҙләй.
 
 Уның урынына баҫтырылған күперҙе ҡулланыу өсөн SwiftPM пакетты хәл иткәнсе тап килгән `NoritoBridge` архивын ҡулланыусы тикшергесе менән ҡуйығыҙ. Уның өсөн етештереүсе коммиттың йәки уның тик беркетмәләрҙе механик рәүештә яңыртҡан теүәл бала коммитының таҙа күсермәһе, шул күсермәнең `Cargo.lock` файлының тик уҡыу өсөн тышҡы күсермәһе, Python 3.10+ һәм Apple командалар юлы ҡоралдары кәрәк, әммә етештереүсенең Rust ҡоралдар йыйылмаһы кәрәкмәй. Архивтың SHA-256 ҡиммәтен һәм тулы етештереүсе коммитты йөкләп алынған файлдың үҙенән түгел, ә бәйһеҙ аутентификацияланған релиз дәлилдәренән алығыҙ:
 
@@ -53,29 +69,55 @@ python3 -I -S -B scripts/validate_norito_bridge_archive.py \
   --install-dir /absolute/path/to/clean-release-checkout/dist
 ```
 
-`IrohaSwift/VERSION` пакет һәм архив версияһын билдәләй. Беренсе ҡул ҡуйылған асыҡ релиз әлегә баҫтырылмаған. [NoritoBridge ҡулланыусыһын ҡуйыу](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/norito_bridge_release.md#consumer-installation) бүлеген ҡарағыҙ.
+`IrohaSwift/VERSION` пакет һәм архив версияһын билдәләй. Беренсе ҡул ҡуйылған асыҡ релиз әлегә баҫтырылмаған. [NoritoBridge ҡулланыусыһын ҡуйыу](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/docs/norito_bridge_release.md#consumer-installation) бүлеген ҡарағыҙ.
 
-## Тиҙерәк старт {#quickstart}
+## Тиҙ башлау {#quickstart}
+
+Swift SDK ҡул ҡуйылған һорауҙарҙы HTTPS аша ғына ебәрә. Ул аккаунттың таныу мәғлүмәттәрен `http://` менән башланған адресҡа, шул иҫәптән `http://127.0.0.1` адресына ла, ҡушыуҙан баш тарта. Шуға күрә миҫалдарҙа асыҡ Taira һынау селтәре ҡулланыла. Унда һеҙгә [балансында аҡса булған аккаунт](/ba/cookbook/connect-to-taira.md) кәрәк. Локаль селтәрҙе ҡулланыу өсөн уның Torii порты алдына TLS проксиһын ҡуйығыҙ.
+
+### Тоташыу {#connect}
 
 ```swift
 import Foundation
 import IrohaSwift
 
-let torii = ToriiClient(baseURL: URL(string: "http://127.0.0.1:8080")!)
-let sdk = IrohaSDK(baseURL: torii.baseURL)
+// Read these from your app's configuration and secure storage.
+let networkId = try NetworkId(literal: networkIdLiteral)
+let keypair = try Keypair(privateKeyBytes: privateKeyData)
 
-let keypair = try Keypair.generate()
-let accountId = try keypair.accountId()
+let networkPrefix = TairaTestnetProfile.i105Discriminant
+let accountId = try keypair.accountId(networkPrefix: networkPrefix)
+let auth = ToriiCanonicalRequestAuth(
+    accountId: accountId,
+    privateKey: keypair.privateKeyBytes
+)
 
-if #available(iOS 15.0, macOS 12.0, *) {
-    let balances = try await torii.accountAssets(of: accountId).page()
-    print("balances:", balances)
+let torii = ToriiClient(
+    baseURL: TairaTestnetProfile.toriiBaseURL,
+    localSigningContext: ToriiLocalSigningContext(networkId: networkId),
+    canonicalRequestAuth: auth
+)
+let sdk = IrohaSDK(toriiClient: torii)
+```
+
+`networkIdLiteral` — селтәрҙең генезис блогы хешы. Ул `hash:` менән башлана. `networkPrefix` — адрес префиксы. Taira-ла ул 369, ә айырым күрһәтелмәһә, 753. `Keypair.generate()` яңы Ed25519 асҡысын булдыра.
+
+### Уҡыу {#read}
+
+```swift
+let status = try await torii.getStatusSnapshot()
+print(status.status.peers, status.status.queueSize)
+
+for try await balance in torii.accountAssets(of: accountId).items(ToriiListQuery(limit: 100)) {
+    print(balance.asset, balance.quantity)
 }
 ```
 
-## Taira Тик уҡырға ғына {#try-taira-read-only}
+Цикл сираттағы биткә еткәс, `items` шул битте һорай. `page` бер битте уҡый һәм `items`, `nextCursor`, `total` ҡиммәттәрен ҡайтара. `domains`, `accounts`, `assetDefinitions`, `nfts`, `rwas`, `transactions`, `accountTransactions(of:)` һәм `assetHolders(of:)` шул уҡ рәүешле эшләй.
 
-Ябай HTTP зонд менән башланып, ҡоролма йәки симулятор йәмәғәт Taira һуңғы нөктәһенә барып етергә мөмкинлеген раҫлау:
+## Taira-ны уҡыу режимында һынап ҡарау {#try-taira-read-only}
+
+Ҡоролманың йәки симуляторҙың Taira селтәрендәге асыҡ мөрәжәғәт нөктәһенә тоташа алыуын тикшереү өсөн ябай HTTP һорауынан башлағыҙ:
 
 ```swift
 import Foundation
@@ -93,98 +135,181 @@ if #available(iOS 15.0, macOS 12.0, *) {
 }
 ```
 
-Шул уҡ ҡулланырға `URLSession` тикшереү өсөн `https://taira.sora.org/v1/assets/definitions?limit=5` һеҙ төҙөгән ваҡытта UI һәм үҙ тәртибен яңынан һынап ҡарағыҙ. `IrohaSDK` ярҙамсыларын тапшырыу тик ҡушымтаға ҡул ҡуйыусы материал хәүефһеҙ һаҡлауҙан йөкмәтелгәндән һуң ғына һәм иҫәбенә финансланғандан Taira.
+UI һәм ҡабатлап ҡарау тәртибен эшләгәндә шул уҡ `URLSession` тикшереүен `https://taira.sora.org/v1/assets/definitions?limit=5` адресы өсөн ҡулланығыҙ. Ҡушымта ҡул ҡуйыусының мәғлүмәттәрен яҡланған һаҡлағыстан тейәгәс һәм Taira селтәрендә аккаунтҡа аҡса һалынғас ҡына `IrohaSDK` ярҙамында транзакция ебәреү функцияларына күсегеҙ.
 
-Транзакцияны төҙөү һәм тапшырыу өсөн `IrohaSDK` ярҙамсыларын ҡулланығыҙ. Улар урындағы күпер ярҙамында транзакция кодерын саҡыра:
+## Ебәреү һәм раҫлау {#submit-and-confirm}
+
+Транзакция төҙөү һәм ебәреү өсөн `IrohaSDK` ярҙамсы функцияларын ҡулланығыҙ. Улар платформаға хас күпер аша эшләгән транзакция кодлағысын саҡыра:
 
 ```swift
-let transfer = TransferRequest(
-    networkId: try NetworkId(literal: "<exact-network-id>"),
-    authority: accountId,
-    assetDefinitionId: "66owaQmAQMuHxPzxUN3bqZ6FJfDa",
-    quantity: "1",
-    destination: accountId,
-    description: "demo",
-    feePayment: .authority(chargeLimits: [], gasLimit: nil)
-)
+let createdAt = torii.recommendedCreationTimeMs()
 
-if #available(iOS 15.0, macOS 12.0, *) {
-    let status = try await sdk.submitAndWait(
-        transfer: transfer,
-        keypair: keypair
+let quoted = try await InstructionTransactionV1.quotedPayload(
+    draftFeePayment: .authority(chargeLimits: [], gasLimit: nil),
+    client: torii,
+    transactionKey: keypair,
+    canonicalAuth: auth,
+    chainDiscriminant: networkPrefix
+) { feePayment in
+    try IrohaSDK.buildTransferPayload(
+        transfer: TransferRequest(
+            networkId: networkId,
+            authority: accountId,
+            assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+            quantity: "1",
+            destination: recipientId,
+            feePayment: feePayment
+        ),
+        creationTimeMs: createdAt
     )
-    print(status.status.kind)
+}
+
+let message = InstructionTransactionV1.signingMessage(payload: quoted.payload)
+let envelope = try InstructionTransactionV1.envelope(
+    payload: quoted.payload,
+    signature: try keypair.sign(message),
+    ed25519PublicKey: keypair.publicKey
+)
+print("Submitting", envelope.hashHex)
+
+let result = try await sdk.submitAndWait(
+    envelope: envelope,
+    pollOptions: PipelineStatusPollOptions(timeout: 60)
+)
+print(result.status.kind, result.status.blockHeight ?? 0)
+```
+
+Ҡараламалағы комиссия параметры түләүҙе ҡул ҡуйған аккаунт башҡарыуын күрһәтә. `quotedPayload` транзакцияны төҙөй, Torii-ҙан комиссияның теүәл күләмен һорай һәм ҡайтарылған сиктәрҙе иҫәпкә алып, транзакцияны яңынан төҙөй. Шунан һеҙ ошо файҙалы мәғлүмәттәргә ҡул ҡуяһығыҙ һәм уларҙы ебәрәһегеҙ. Селтәр бер ҡасан да ҡултамға менән раҫланған сиктәрҙән артыҡ аҡса алмай. Был ярҙамсы методҡа Ed25519 асҡысы кәрәк.
+
+Транзакцияның статусы `Applied` булғас, `submitAndWait` эшен тамамлай.
+
+Комиссияның хәүефһеҙ иң юғары күләмен алдан белһәгеҙ, уны һорауҙа түләү сиге итеп күрһәтегеҙ һәм ҡыҫҡараҡ форманы ҡулланығыҙ. Уның өсөн ҡул ҡуйылған һорау кәрәкмәй:
+
+```swift
+let maximumFee = try FeeChargeLimit(
+    kind: .nexus,
+    assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+    maxAmount: "1"
+)
+let transfer = TransferRequest(
+    networkId: networkId,
+    authority: accountId,
+    assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+    quantity: "1",
+    destination: recipientId,
+    feePayment: .authority(chargeLimits: [maximumFee], gasLimit: nil)
+)
+let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
+```
+
+`TransferRequest`, `MintRequest` һәм `BurnRequest` ҡул ҡуйыр алдынан аккаунттарҙың каноник ID ҡиммәттәрен һәм актив билдәләмәләренең префиксһыҙ Base58 форматындағы каноник ID ҡиммәттәрен тикшерә.
+
+## Ваҡиғаларҙы ағым аша алыу {#stream-events}
+
+::: warning
+`streamEvents(filter:)` методы `ToriiEventFields` ҡырҙары буйынса фильтр ҡабул итә. Ағымдар реаль ваҡытта ғына эшләй һәм үткән ваҡиғаларҙы ҡабат ебәрмәй. Транзакцияны ебәрер алдынан ағымды асығыҙ, ә яңынан тоташҡас, транзакцияның статусын уҡығыҙ.
+:::
+
+```swift
+for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
+    print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
 
-`TransferRequest`, `MintRequest` һәм `BurnRequest` ҡул ҡуйыр алдынан каноник иҫәп идентификаторҙарын һәм префиксһыҙ каноник Base58 актив билдәләмәһе идентификаторҙарын тикшерә.
+## Хаталарҙы эшкәртеү {#handle-errors}
 
-## Протоколға индерелгән эскроу {#native-escrow}
+| Хата | Мәғәнәһе |
+| --- | --- |
+| `ToriiClientError.api` | Torii һорауҙы кире ҡаҡты. Хата ҡиммәтендә `code`, `message` һәм `details` ҡырҙары бар. |
+| `ToriiClientError.invalidQuery` | Уҡыу һорауы дөрөҫ түгел. SDK уны ебәрмәне. |
+| `ToriiClientError.dataModelMismatch`, `.transactionSchemaMismatch` | SDK һәм төйөн сығанаҡ кодтың төрлө версияларынан йыйылған. |
+| `PipelineStatusError.failure` | Транзакция `Rejected` йәки `Expired` статусы менән тамамланды. |
+| `PipelineStatusError.timeout` | Һөҙөмтә билдәһеҙ. Хешты тикшерегеҙ, яңы транзакция ебәрмәгеҙ. |
+
+## Реестрҙағы эскроу {#native-escrow}
 
 Swift баҙар эскроуы инструкцияларын `NativeEscrowInstructionBuilders` йәки уларға тиң `IrohaSDK.build*Escrow*` ярҙамсылары аша Norito JSON файҙалы йөктәре рәүешендә төҙөй. Миҫалдар һәм бәхәсте хәл итеүсе рөхсәт токены өсөн [протоколға индерелгән актив эскроуын](/ba/blockchain/escrow.md#swift-and-ios) ҡарағыҙ.
 
 ## Ҡул ҡуйыу {#signing}
 
-`Keypair` - Ed25519 ыңгайлылығы API. Башҡа алгоритмдар өсөн, `defaultSigningAlgorithm` менән `IrohaSDK` төҙөү һәм `generateSigningKey()` йәки `signingKey(fromSeed:)` ҡулланыу:
+`Keypair` — Ed25519 менән эшләүҙе еңеләйткән API. Башҡа алгоритмдар өсөн `IrohaSDK` объектының `generateSigningKey()` йәки `signingKey(fromSeed:)` методын ҡулланығыҙ. `IrohaSDK` объектын төҙөгәндә `defaultSigningAlgorithm` өсөн башҡа ҡиммәт тапшырмаһағыҙ, был методтар ML-DSA-65 асҡысын булдыра:
 
 ```swift
-let pqSdk = IrohaSDK(
-    baseURL: torii.baseURL,
-    defaultSigningAlgorithm: .mlDsa
+let signingKey = try sdk.generateSigningKey()
+let pqAccountId = try AccountId.makeI105(
+    publicKey: signingKey.publicKey(),
+    algorithm: signingKey.algorithm.wireName,
+    networkPrefix: networkPrefix
 )
-let signingKey = try pqSdk.generateSigningKey()
 ```
 
-`SigningAlgorithm` enum хәҙерге ваҡытта Ed25519, secp256k1, BLS normal һәм small варианттарын, ML-DSA, GOST R 34.10-2012 параметрҙар йыйылмаларын һәм SM2-не үҙ эсенә ала. Ed25519 уңайлыҡ юлына инмәгән бөтә осраҡтарҙа native bridge ярҙамы талап ителә.
+Асҡысты `sdk.buildSignedTransfer(transfer:signingKey:)` методына тапшырығыҙ, шунан ул ҡайтарған конвертты ебәрегеҙ.
 
-## Ҡатнашыу {#connect}
+`SigningAlgorithm` һанап сығыу тибына Ed25519, secp256k1, BLS-тың ғәҙәти һәм бәләкәй варианттары, ML-DSA-65, ML-DSA-87, GOST R 34.10-2012 параметрҙары йыйылмалары, SM2 һәм SM3 менән бергә ҡулланылған Aigis-sig2 инә. Ed25519 өсөн ябайлаштырылған интерфейстан тыш, бөтә осраҡтарҙа ла платформа күперенең был алгоритмдарҙы хуплауы талап ителә.
 
-Connect клиенты Swift сығанағында ғәмәлгә ашырыла, `NoritoBridge` ярҙамында крипто һәм рамка кодектары менән:
+## Connect {#connect-1}
+
+Connect клиенты Swift телендә яҙылған, ә криптография һәм кадр кодектары өсөн `NoritoBridge` ҡулланыла:
 
 ```swift
-let sessionID = Data(repeating: 0, count: 32) // replace with the session bytes
-let sid = "<session-id-from-/v1/connect/session>"
+let appKeys = try ConnectCrypto.generateKeyPair()
+let created = try await torii.createConnectSession(
+    networkID: networkId,
+    appPublicKey: appKeys.publicKey,
+    nonce: nonce // 16 random bytes
+)
 let request = try ConnectClient.makeWebSocketRequest(
-    baseURL: URL(string: "https://node.example")!,
-    sid: sid,
+    baseURL: torii.baseURL,
+    sid: created.sid,
     role: .app,
-    token: "<token>"
+    token: created.tokenApp
 )
 
-let client = ConnectClient(request: request)
-await client.start()
-
-let keyPair = try ConnectCrypto.generateKeyPair()
+let connect = ConnectClient(request: request)
 let session = try ConnectSession(
-    networkID: try NetworkId(literal: "<exact-network-id>"),
-    appPublicKey: keyPair.publicKey,
+    networkID: networkId,
+    appKeyPair: appKeys,
     nonce: nonce,
-    relayToken: "<token>",
-    client: client
+    relayToken: created.tokenRelay,
+    client: connect
 )
+await connect.start()
+
+try await session.sendOpen(open: ConnectOpen(
+    appPublicKey: appKeys.publicKey,
+    appMetadata: ConnectAppMetadata(name: "Demo app", iconURL: nil, description: nil),
+    constraints: ConnectConstraints(networkID: networkId),
+    permissions: ConnectPermissions(methods: ["SIGN_REQUEST_TX"])
+))
+for try await event in session.eventStream() {
+    print("connect event:", event)
+}
 ```
 
-`ConnectSession` асыҡ һәм ябыҡ контроллерҙар, шифрланған конверт уҡый, йүнәлеш төймәләре, ағым контроле, ваҡиға ағымы, баланс ағымы һәм диагностика журналдары менән шөғөлләнә.
+Ҡушымта асҡыстары — ошо сеанс өсөн генә яңы булдырылған ML-KEM-768 асҡыстары. Улар аккаунт асҡыстары түгел.
 
-## Хәҙерге яҡтыртыу {#current-coverage}
+`ConnectSession` сеансты асыу һәм ябыу командаларын, шифрланған конверттарҙы уҡыуҙы, йүнәлеш асҡыстарын, ағым менән идара итеүҙе, ваҡиғалар һәм баланс ағымдарын, шулай уҡ диагностика журналдарын эшкәртә.
 
-Swift сығанағына әлеге ваҡытта түбәндәгеләр инә:
+## Әлеге мөмкинлектәр {#current-coverage}
 
-- `ToriiClient` HTTP иҫәбенә ярҙамсылар, активтар, ҡушаматтар, Explorer биттәрҙәре, RWA, килешеүҙәр, мультисиг, идара итеү, яҙылыуҙар, мәғлүмәттәрҙең булыуы, конфиденциаль активтар, узел/эш ваҡыты статусы, һаулыҡ, метрикалар һәм SSE ағымдар
-- `IrohaSDK` транзакция төҙөүселәре һәм күсереү, сығарыу, яндырыу, ZK активтарын теркәү, метамәғлүмәттәр, идентификатор дәғүәләре, мультиҡултамға теркәү, контракт урынлаштырыу һәм идара итеү бюллетендәре өсөн тапшырыу/һорап тороу ярҙамсылары
-- `PendingTransactionQueue` һәм `FilePendingTransactionQueue` аша күрелгән транзакция сираттары ярҙамы
-- иҫәбенә адрес һәм I105 ярҙамсылары аша `AccountAddress` һәм `AccountId`
-- Ed25519, secp256k1, ML-DSA, BLS, GOST һәм SM2 ҡултамғалау өҫкө йөҙҙәре, кәрәк саҡта күпер ярҙамы менән.
-- баҙар өсөн файҙалы йөк төҙөүселәр һәм анонимлыҡ менән тәьмин итеү
-- WebSocket, кадр, криптовалюта, сессия, сират, ҡабаттан уйнау һәм диагностика ярҙамсыларын тоташтырыу
-- KAGEMUSHA V1 сым форматы ярҙамсылары һәм натив янсыҡтың Advance провайдеры, теркәү, тергеҙеү һәм ҡабул ителгән алмашыу саҡырыуҙары өсөн iPhone платформа адаптеры
-- SoraFS, мәғлүмәттәр менән тәьмин итеү һәм иҫбатлау ҡушыу ярҙамсылары
+Әлеге ваҡытта Swift сығанаҡ кодына түбәндәгеләр инә:
 
-## API Миҫалдар {#api-examples}
+- аккаунттар, активтар, псевдонимдар, күҙәткес биттәре, RWA, контракттар, күп ҡултамға, идара итеү, яҙылыуҙар, мәғлүмәттәрҙе алыу мөмкинлеге, конфиденциаль активтар, төйөн һәм башҡарыу мөхите статусы, эшкә яраҡлылыҡ, метрикалар һәм SSE ағымдары өсөн `ToriiClient` ярҙамсы HTTP функциялары
+- күсереү, сығарыу, юҡ итеү, ZK активын теркәү, метамәғлүмәттәр менән эшләү, идентификаторға хоҡуҡ белдереү, күп ҡултамғалы аккаунтты теркәү, контрактты йәйелдереү һәм идара итеү мәсьәләләре буйынса тауыш биреү бюллетендәре өсөн `IrohaSDK` транзакция төҙөү ҡоралдары, транзакцияны ебәреү һәм статусын даими һорап тороу методтары
+- `PendingTransactionQueue` һәм `FilePendingTransactionQueue` ярҙамында көтөүҙәге транзакциялар сираты менән эшләү
+- `AccountAddress` һәм `AccountId` аша аккаунт адрестары һәм I105 менән эшләү өсөн ярҙамсы функциялар
+- Ed25519, secp256k1, ML-DSA, BLS, GOST һәм SM2 алгоритмдары менән ҡул ҡуйыу интерфейстары, кәрәк булған осраҡтарҙа платформа күпере лә ҡулланыла
+- сауҙа майҙансығы эскроуы һәм активты бикләүҙе ғәмәлдән сығарыу өсөн реестрҙың эскроу инструкцияларына файҙалы мәғлүмәттәр төҙөү ҡоралдары
+- Connect өсөн WebSocket, кадрҙар, криптография, сеанстар, сираттар, хәбәрҙәрҙе ҡабат ебәреү һәм диагностика менән эшләүсе ярҙамсы функциялар
+- Kagemusha янсығының V1 хәбәрҙәре, теркәлеү һәм iPhone-да асҡыстарҙы һаҡлау, шулай уҡ хәбәрҙәрҙе тапшырыу өсөн QR, Nearby һәм NFC саралары
+- Kaigi аша шылтыратыу инструкциялары һәм йәшерен шылтыратыуҙар өсөн иҫбатлауҙар. [Kaigi авторизацияһы](/ba/guide/tutorials/kaigi.md) бүлеген ҡарағыҙ
+- SoraFS менән эшләү, мәғлүмәттәрҙең алырлыҡ булыуын тәьмин итеү һәм иҫбатлауҙарҙы беркетеү өсөн ярҙамсы функциялар
 
-Йәмәғәт тормошҡа ашырыу өсөн `IrohaSwift/Sources/IrohaSwift` һәм шул уҡ сығанаҡтан алынған һыналған ҡулланыу миҫалдары өсөн `IrohaSwift/Tests/IrohaSwiftTests` ҡулланыу.
+## API миҫалдары {#api-examples}
 
-## Сығанаҡтар {#source-references}
+Дөйөм ҡулланыуға тәғәйенләнгән кодты `IrohaSwift/Sources/IrohaSwift` каталогынан, ә шул уҡ сығанаҡ код редакцияһында һыналған ҡулланыу миҫалдарын `IrohaSwift/Tests/IrohaSwiftTests` каталогынан алығыҙ.
+
+## Сығанаҡ кодҡа һылтанмалар {#source-references}
 
 - `IrohaSwift/Package.swift`
 - `IrohaSwift/VERSION`

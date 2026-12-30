@@ -70,7 +70,8 @@ jobs:
   verify-production:
     runs-on: ubuntu-latest
     needs: deploy
-    timeout-minutes: 6
+    # Vercel builds one deployment at a time, so production can wait behind a preview.
+    timeout-minutes: 22
     steps:
       - name: Check for a superseding deployment
         id: current
@@ -95,7 +96,7 @@ jobs:
           EXPECTED_REVISION: ${{ github.sha }}
           SITE_URL: https://docs.iroha.tech
         run: |
-          deadline=$((SECONDS + 300))
+          deadline=$((SECONDS + 1200))
           attempt=0
           while ((SECONDS < deadline)); do
             attempt=$((attempt + 1))

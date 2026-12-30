@@ -1,25 +1,26 @@
 ---
 translation_locale: zh-hant
 translation_source: /cookbook/fungible-assets.md
-translation_source_hash: ae0604c0e82db0a908e7ffc44c97f56b58fe2b5bb87553ded48562e8f9fcd36a
+translation_source_hash: 47472fee2a30c391514e7f0dd2018d5bc332986b809feaf637fd090b1f980eea
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
-# 性資產 {#fungible-assets}
 
-## 結果 {#outcome}
+# 同質化資產 {#fungible-assets}
 
-檢查線上 Taira 網路的資產定義，並在生成的本地網路上完成鑄造、轉賬、銷毀和餘額驗證流程。本操作指南使用規範的無前綴 Base58 資產定義 ID、無域名的 I105 帳戶 ID，以及明確的費用支付。
+## 成果 {#outcome}
 
-## 預先條件 {#prerequisites}
+建立您自己的代幣。先檢視 Taira 上的實際資產定義，然後在產生的本機網路上註冊、鑄造、移轉與銷毀資產，並檢查餘額。此範例使用不含前綴的規範 Base58 資產定義 ID、帶有網域限定的別名、不含網域的 I105 帳戶 ID，以及明確的費用支付方式。
 
-- `curl`、`jq`、Python 3.11 或更新版本、Node.js 24，以及目前的 `iroha` 和 `kagami` CLIs。
-- 僅可讀的 Taira 訪問.
-- 對於寫入演練，需要一個以 `kagami localnet generate --peers 4 --out-dir ./localnet` 並加上 `--asset-definition-id 66owaQmAQMuHxPzxUN3bqZ6FJfDa` 生成的本地網路。它提供 `./localnet/client.toml`，以及位於 `http://127.0.0.1:8080` 的 Torii。
+## 先決條件 {#prerequisites}
+
+- `curl`、`jq`、Node.js 24，以及目前版本的 `iroha`、`kagami` 與 `musubi` 二進位檔。
+- 唯讀的 Taira 存取。
+- 若要依照寫入步驟操作，需要依照[啟動 Iroha](/zh-hant/get-started/launch-iroha.md) 產生的本機網路、`./localnet/client.toml`，以及位於 `http://127.0.0.1:8080` 的 Torii。
 
 ## 步驟 {#steps}
 
-### 1. 檢查 Taira 的定義,沒有簽字者 {#_1-inspect-taira-definitions-without-a-signer}
+### 1. 不使用簽署者檢視 Taira 定義 {#_1-inspect-taira-definitions-without-a-signer}
 
 資產定義包含不透明的 Base58 ID、顯示名稱、可鑄造性政策、數量尺度、可選別名、所有者、可選的所屬域名或資料空間、餘額政策，以及總數量。具體餘額還包括其持有人帳戶和可選的資料空間範圍。
 
@@ -53,52 +54,75 @@ for (const definition of items) {
 
 :::
 
-執行 JavaScript 版本使用 `node taira-assets.mjs`.公共資產 IDs 是空白的Base58值;可讀的值如 `cookbook_credit#wonderland.universal`是一個以其中一個 IDs 為代號的代號.
+使用 `node taira-assets.mjs` 執行 JavaScript 形式。公開資產 ID 是單純的 Base58 值；`cookbook_credit#docs.universal` 之類的易讀值則是別名，會解析為其中一個 ID。
 
-### 2. 準備本地授權帳戶和目的地 {#_2-prepare-the-local-authority-and-destination}
+### 2. 準備本機授權主體與目的地帳戶 {#_2-prepare-the-local-authority-and-destination}
 
-從生成的設定中取得公鑰並據此推導本機 authority，然後為新的接收者帳戶建立金鑰對並註冊該帳戶。此操作不會輸出任何私鑰。
+每個資產定義都屬於其建立者所擁有的網域。為本機用戶端帳戶取得一個網域：
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+從用戶端的公鑰衍生其帳戶 ID，然後建立用來接收資產的第二個帳戶。過程中不會印出任何私鑰。
 
 ```bash
 LOCAL_CONFIG='./localnet/client.toml'
 
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
+SOURCE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+SOURCE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$SOURCE_KEY")"
 
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-SOURCE_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/asset-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/asset-accounts/alice.toml)"
+DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
 
-kagami keys --out-dir ./cookbook-recipient
-DESTINATION_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert \
-    "$(cat ./cookbook-recipient/public.key)"
-)"
 iroha --config "$LOCAL_CONFIG" \
   --machine --fee-payer authority \
   account register --id "$DESTINATION_ACCOUNT"
 ```
 
-### 3. 使用由客戶端擁有的數值定義 {#_3-use-a-client-owned-numeric-definition}
+如果您已經在此網路上執行過其他範例，可略過 `musubi`、`kagami` 與 `account register` 命令，只設定變數。
 
-在創世之外，定義會註冊在簽署者所擁有的所屬 `--domain` 之下，而生成的本地網路的客戶端並不擁有任何域名。以 `--asset-definition-id` 生成的本地網路已經包含此定義：創世以不受限制的尺度註冊了它，將客戶端設為其所有者，並向客戶端鑄造了 1,000,000,000 個單位。
+### 3. 註冊數值資產定義 {#_3-register-a-numeric-definition}
+
+`cookbook_credit#docs.universal` 之類的別名，讓使用者可以使用易讀的名稱，而不必使用 Base58 ID。網域擁有者可以授予自己管理該網域中資產別名的權限：
+
+```bash
+printf '%s' '{
+  "name": "CanManageAssetDefinitionAlias",
+  "payload": {"scope":{"scope":"domain","value":"docs.universal"}}
+}' | iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account permission grant --id "$SOURCE_ACCOUNT"
+```
+
+CLI 只接受[規範 JSON](/zh-hant/blockchain/metadata.md#json-input-for-the-cli) 形式的 `payload`，且不含空格。
+
+註冊該定義。小數位數 `2` 允許兩位小數；省略 `--mint-once` 則會保留預設的 `Infinitely` 政策。
 
 ```bash
 ASSET_DEFINITION_ID='66owaQmAQMuHxPzxUN3bqZ6FJfDa'
+ASSET_ALIAS='cookbook_credit#docs.universal'
 
-iroha --config "$LOCAL_CONFIG" ledger asset definition get \
-  --id "$ASSET_DEFINITION_ID"
+iroha --config "$LOCAL_CONFIG" \
+  --machine \
+  --fee-payer authority \
+  ledger asset definition register \
+  --id "$ASSET_DEFINITION_ID" \
+  --domain docs.universal \
+  --name cookbook_credit \
+  --description 'Local cookbook credit' \
+  --alias "$ASSET_ALIAS" \
+  --scale 2
 ```
 
-不要在 Taira 上重複使用該 ID。公共網路註冊需要一個新的規範 ID、一個由您的帳戶擁有的所屬域名（作為 `--domain` 傳給 `ledger asset definition register`）、任何別名所需的 `CanManageAssetDefinitionAlias` 授權，以及費用資金。
+該 ID 是用於私有網路的範例。Taira 上的定義需要自己的 ID，以及您的帳戶在該網路上租用的網域。在 Rust 中，`AssetDefinitionId::derive_from_components(domain, name)` 會從您的網域與資產名稱衍生出有效的 ID。
 
-### 4. 鑄造,轉移和銷毀 {#_4-mint-transfer-and-burn}
+### 4. 鑄造、移轉與銷毀 {#_4-mint-transfer-and-burn}
 
-所有寫入命令都明確選擇授權主體作為費用付款人. CLI 在簽署之前報價了準確的交易,並預設等待.
+所有寫入命令都會明確選取授權主體作為費用支付方。CLI 會在簽署之前為確切的交易取得報價，並預設等待結果。
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -124,9 +148,9 @@ iroha --config "$LOCAL_CONFIG" \
   --quantity 10.00
 ```
 
-在銷毀後,預計來源餘額 `1000000064.50`,目的地餘額 `25.50`和總量 `1000000090.00`.
+銷毀之後，預期來源餘額為 `64.50`、目的地餘額為 `25.50`，總數量為 `90.00`。
 
-::: warning 許可範圍
+::: warning 權限邊界
 
 在 Taira 上，每次寫入都要使用 `--fee-payer authority`；CLI 會在簽署前給出以 Taira 費用資產計價的確切費用報價。註冊需要擁有定義的 `--domain`，別名還需要 `CanManageAssetDefinitionAlias`。鑄造需要擁有該定義，或持有 `CanMintAssetWithDefinition` 或 `CanMintAssetToAccount`；轉移和銷毀需要擁有對來源餘額的權限。由水龍頭注資的帳戶不會自動成為發行人。
 
@@ -134,7 +158,7 @@ iroha --config "$LOCAL_CONFIG" \
 
 ## 驗證 {#verify}
 
-先讀取兩個實際餘額，再讀取資產定義。這些 post-state 查詢才是成功標準；僅有 submission receipt 並不足以證明成功。
+先讀取兩個具體餘額，再讀取定義。這些操作後的狀態查詢才是成功的判斷標準；單憑送出收據並不足夠。最後一個命令會列出所有持有者：
 
 ```bash
 iroha --config "$LOCAL_CONFIG" ledger asset get \
@@ -147,24 +171,28 @@ iroha --config "$LOCAL_CONFIG" ledger asset get \
 
 iroha --config "$LOCAL_CONFIG" ledger asset definition get \
   --id "$ASSET_DEFINITION_ID"
+
+iroha --config "$LOCAL_CONFIG" ledger asset holders \
+  --definition-alias "$ASSET_ALIAS" --select account_id,quantity
 ```
 
-應用宣告應比較數字值作為固定點數,而不是二進位制浮點值,並應當驗證定義 ID 以及帳戶.
+應用程式的斷言應以定點十進位數比較數值，而不要使用二進位浮點數值；除了帳戶之外，也應驗證定義 ID。
 
-## 解決問題 {#troubleshooting}
+## 疑難排解 {#troubleshooting}
 
-- 包含 ID 的 `#` 是一個字面別名或具體餘額字面值,而不是一項規範資產定義 ID.使用`--definition`的裸體Base58值,或者透過`--definition-alias`的繫結別名.
-- `Scale` 錯誤意味著一個數量比定義允許的多個分數.
-- `Mintability`拒絕是指`Once`, `Not`或 `Limited(n)`的政策已經耗盡或禁止造.不要重寫歷史記錄;使用定義查詢返回的政策.
-- 第 2 步明確註冊目標帳戶，因此即使帳戶准入原則為 `ExplicitOnly`，轉帳也能正常進行。名稱相似的 CLI 保護選項不會註冊帳戶或餘額；它會中止操作，而不是再加入一條指令。
-- 費用拒絕會在指令正常成功之前發生。請選擇付款人，檢查 CLI 費用報價中的費用資產和最高金額，並驗證該餘額。
-- 在同一個本地網路上重新執行時，會從先前的餘額開始，而且 `kagami keys` 會拒絕已存在的 `./cookbook-recipient`。請啟動新生成的本地網路並刪除該目錄，或改為比較餘額的變化而非絕對值。永遠不要用格式錯誤的隨機字串替代 Base58 ID。
+- 包含 `#` 的 ID 是別名或具體餘額常值，不是規範的資產定義 ID。請將不帶前後綴的 Base58 值與 `--definition` 搭配使用，或以 `--definition-alias` 傳入已繫結的別名。
+- `Scale` 錯誤表示數量的小數位數超過定義所允許的位數。
+- `Mintability` 拒絕表示 `Once`、`Not` 或 `Limited(n)` 政策的鑄造次數已用盡，或不允許鑄造。不要改寫歷史記錄；請使用定義查詢所回傳的政策。
+- 預設情況下，若移轉至未註冊的帳戶 ID，會建立該帳戶。網路可以關閉此行為，因此步驟 2 會先註冊目的帳戶。
+- `Can't register asset definition` 表示簽署者並不擁有 `--domain` 中的網域。與 `CanManageAssetDefinitionAlias` 有關的錯誤，表示缺少別名的授權。
+- 費用拒絕發生在指令執行之前。選擇支付者並檢查其 XOR 餘額。
+- 如果先前執行時留下的固定本機定義已經存在，請啟動新產生的本機網路，或以其現有狀態繼續。絕不要以格式錯誤的隨機字串取代 Base58 ID。
 
-## 來源及相關檔案 {#source-and-related-docs}
+## 來源與相關文件 {#source-and-related-docs}
 
-- [資產生命週期整合測試在固定的提交](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/asset.rs)
-- [Rust 固定提交的資產構建例子](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha/examples/tutorial.rs)
+- [固定提交中的資產生命週期整合測試](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/asset.rs)
+- [固定提交中的 Rust 資產建構範例](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/examples/tutorial.rs)
 - [資產](/zh-hant/blockchain/assets.md)
-- [指示](/zh-hant/blockchain/instructions.md)
-- [許可證代幣](/zh-hant/reference/permissions.md)
-- [JavaScript 和 TypeScript](/zh-hant/guide/tutorials/javascript.md)
+- [指令](/zh-hant/blockchain/instructions.md)
+- [權限權杖](/zh-hant/reference/permissions.md)
+- [JavaScript 與 TypeScript](/zh-hant/guide/tutorials/javascript.md)

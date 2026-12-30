@@ -1,68 +1,78 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/assets.md
-translation_source_hash: f5f0eb99e76287db695cc21b8580fd2a9b4dc2a989237c1a1d3d7333c14561ce
+translation_source_hash: 73db4701d40157a7c651713ef9989cc2085db98b3b08d832f4b87ce58482eb9d
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
+
 # Ativos {#assets}
 
-Um ativo Iroha é um saldo numérico mantido por uma conta. Cada saldo concreto aponta para um `AssetDefinition`, e a definição descreve como esse ativo pode ser nomeado, emitido, exibido e particionado.
+Um ativo do Iroha é um saldo numérico mantido por uma conta. Cada saldo concreto aponta para uma `AssetDefinition`, e a definição descreve como esse ativo pode ser nomeado, cunhado, exibido e particionado.
 
-## Definição de Ativo {#asset-definition}
+## Definição de ativo {#asset-definition}
 
-Um `AssetDefinition` contém:
+Uma `AssetDefinition` contém:
 
-- `id`: o endereço de definição de ativo canônico
-- `name`: um nome de exibição legível para humanos
-- `description`: descrição opcional legível por humanos
-- `alias`: alias opcional na forma `<name>#<domain>.<dataspace>` ou `<name>#<dataspace>`
-- `spec`: precisão numérica e restrições para saldos
-- `mintable`: a política de emissão de ativos
-- `logo`: opcional `SoraFS` URI
-- `metadata`: metadados de chave-valor arbitrários
+- `id`: o endereço canônico da definição de ativo
+- `name`: um nome de exibição legível
+- `description`: uma descrição legível opcional
+- `alias`: um alias opcional na forma `<name>#<domain>.<dataspace>` ou `<name>#<dataspace>`
+- `spec`: a precisão numérica e as restrições dos saldos
+- `mintable`: a política de cunhagem
+- `logo`: um URI opcional do `SoraFS`
+- `metadata`: metadados arbitrários de chave e valor
 - `balance_scope_policy`: se os saldos são globais ou restritos ao espaço de dados
-- `owning_domain`: o domínio proprietário de uma definição pertencente a um domínio; ausente nas definições registradas diretamente em um espaço de dados
-- `owned_by`: a conta que registrou ou possui a definição
-- `total_quantity`: quantidade total emitida
-- `confidential_policy`: política para operações com ativos protegidos
+- `owning_domain`: o domínio ao qual a definição pertence, se houver
+- `owned_by`: a conta que registrou a definição ou é proprietária dela
+- `total_quantity`: a quantidade total emitida
+- `confidential_policy`: a política para operações com o ativo blindado
 
-IDs de definição de ativos são endereços opacos canônicos. Quando uma definição é construída a partir de um domínio e um nome, Iroha pode manter essa projeção domínio/nome para UX e consultas, mas a forma textual canônica é o endereço gerado.
+Os IDs das definições de ativos são endereços opacos canônicos. Quando uma definição é construída a partir de um domínio e um nome, o Iroha pode manter essa projeção de domínio/nome para a UX e as consultas, mas a forma textual canônica é o endereço gerado.
 
-## Saldo do Ativo {#asset-balance}
+## Saldo de ativo {#asset-balance}
 
 Um `Asset` contém:
 
-- `id`: um `AssetId`, que combina a definição do ativo, a conta do titular e o escopo opcional do saldo do ativo
-- `value`: um saldo `Quantity`
+- `id`: um `AssetId`, que combina a definição de ativo, a conta titular e o escopo opcional do saldo
+- `value`: um saldo `Quantity`, que não pode ser negativo
 
 A conta do titular é canônica e sem domínio. A definição do ativo pode ser projetada sob um domínio qualificado por espaço de dados, por exemplo `payments.universal`.
 
-## Política de emissão de ativos {#mintability}
+A conta que registra a definição do ativo é sua primeira proprietária. No bloco gênese, atribua a definição à tesouraria e o domínio a um custodiante. Após a gênese, a tesouraria mantém a autoridade de emissão. Transferir o domínio não concede direitos de emissão nem movimenta os saldos dos clientes.
 
-As definições de ativos suportam estes modos de política de emissão de ativos:
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
-|Modo         |Significado|
+## Política de cunhagem {#mintability}
+
+As definições de ativos aceitam estes modos de cunhagem:
+
+| Modo | Significado |
 | ------------ | ----------------------------------------------------------------- |
-| `Infinitely` |Oferta elástica. O ativo pode ser emitido e queimado repetidamente.|
-| `Once`       |Token de suprimento fixo. Pode ser emitido uma vez e depois queimado.|
-| `Not`        |Token de oferta fixa que pode ser queimado, mas não pode ser emitido novamente.|
-| `Limited(n)` |A política permite que novas unidades de ativos sejam emitidas em um número limitado de operações adicionais.|
+| `Infinitely` | Oferta elástica. O ativo pode ser cunhado e queimado repetidamente. |
+| `Once` | Token de oferta fixa. Pode ser cunhado uma vez e depois queimado. |
+| `Not` | Token de oferta fixa que pode ser queimado, mas não cunhado novamente. |
+| `Limited(n)` | A política permite emitir novas unidades do ativo em um número limitado de operações adicionais. |
 
 Use `Infinitely` para ativos elásticos normais e `Once` ou `Limited(n)` para ativos de oferta fixa ou limitada. Não use `Not` como política inicial, a menos que a oferta do ativo já esteja estabelecida.
 
-## Escopo do saldo de ativos {#balance-scope}
+## Escopo do saldo {#balance-scope}
 
-O `balance_scope_policy` controla como os saldos são repartidos:
+A `balance_scope_policy` controla como os saldos são agrupados:
 
-- `Global`: uma partição de saldo por conta e definição de ativo
+- `Global`: um único grupo de saldo por conta e definição de ativo
 - `DataspaceRestricted`: os saldos são particionados por contexto de espaço de dados
 
 Saldos restritos por espaço de dados são úteis quando a mesma definição de ativo é usada em vários espaços de dados do SORA Nexus, mas os saldos devem permanecer isolados.
 
-## Experimente em Taira {#try-it-on-taira}
+## Experimentar na Taira {#try-it-on-taira}
 
-Essas chamadas somente leitura mostram definições de ativos reais na testnet pública Taira:
+Estas chamadas somente leitura mostram definições de ativos reais na rede de testes pública Taira:
 
 ```bash
 TAIRA_ROOT=https://taira.sora.org
@@ -71,7 +81,7 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=10" \
   | jq -r '.items[] | [.id, .name, .mintable, .total_quantity] | @tsv'
 ```
 
-Encontre a definição atual do ativo de taxa Taira XOR:
+Encontre a definição atual do ativo XOR usado nas taxas da Taira:
 
 ```bash
 curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
@@ -104,18 +114,31 @@ iroha --config ./taira.client.toml --fee-payer authority \
 
 ## Instruções {#instructions}
 
-Os ativos podem ser registrados, emitidos, queimados e transferidos com as operações de instrução Iroha:
+Os ativos podem ser registrados, cunhados, queimados e transferidos com as Instruções Especiais do Iroha:
 
 - [`Register` e `Unregister`](/pt/blockchain/instructions.md#un-register)
 - [`Mint` e `Burn`](/pt/blockchain/instructions.md#mint-burn)
 - [`Transfer`](/pt/blockchain/instructions.md#transfer)
 - [`SetKeyValue` e `RemoveKeyValue`](/pt/blockchain/instructions.md#setkeyvalue-removekeyvalue)
 
-Veja também:
+Estas regras se aplicam por padrão:
 
-- [CLI guia](/pt/get-started/operate-iroha-via-cli.md)
+| Ação | Quem pode executá-la | Tokens para outras contas |
+| --- | --- | --- |
+| Registrar uma definição em um domínio | Proprietário do domínio | Nenhum |
+| Cunhar | Proprietário da definição | `CanMintAssetWithDefinition`, `CanMintAssetToAccount` |
+| Queimar | Titular do saldo ou proprietário da definição | `CanBurnAsset`, `CanBurnAssetWithDefinition` |
+| Transferir um saldo | Titular do saldo | `CanTransferAsset`, `CanTransferAssetWithDefinition` |
+
+O proprietário da definição também pode impor restrições às contas: bloquear transferências, limitar o valor de saída em um período ou limitar um saldo. Consulte [Controles de transferência de ativos](/pt/blockchain/financial-instruments.md#asset-transfer-controls).
+
+Consulte também:
+
+- [Guia da CLI](/pt/get-started/operate-iroha-via-cli.md)
 - [Tutorial de Rust](/pt/guide/tutorials/rust.md)
-- [tutorial de Python](/pt/guide/tutorials/python.md)
+- [Tutorial de Python](/pt/guide/tutorials/python.md)
 - [Tutorial de JavaScript/TypeScript](/pt/guide/tutorials/javascript.md)
 - [Modelo de dados](/pt/blockchain/data-model.md)
 - [NFTs](/pt/blockchain/nfts.md)
+- [Escrow nativo de ativos](/pt/blockchain/escrow.md)
+- [Instrumentos financeiros](/pt/blockchain/financial-instruments.md)

@@ -1,10 +1,11 @@
 ---
 translation_locale: am
 translation_source: /blockchain/staking-rewards.md
-translation_source_hash: a5cfb9a0f9b4911348d2f3b293a47d2f582b375d6c3682b635f94b480893cd04
+translation_source_hash: d4630f9a80485c498524ec05311769980fa62e9892d61d497d703823c2d1eaae
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # የድርሻ ማስያዣ ሽልማቶች {#staking-rewards}
 
 SORA Nexus በገንዘብ የተደገፉ የአረጋጋጭ ሽልማቶችን ያንን አረጋጋጭ በዕጩነት ካቀረቡት መለያዎች ጋር በራስ-ሰር ይጋራል። አረጋጋጮች እና የግምጃ ቤት ኦፕሬተሮች የተቀባዮች ዝርዝር አያስገቡም።
@@ -21,11 +22,9 @@ SORA Nexus በገንዘብ የተደገፉ የአረጋጋጭ ሽልማቶችን
 
 ## ሽልማቶች እንዴት እንደሚከፋፈሉ {#how-rewards-are-divided}
 
-ኮሚሽኑ ዜሮ ነው። ገላጭ የአረጋጋጭ ሜታዳታ ኮሚሽን ሊጥል አይችልም።
-
-ለአረጋጋጩ `20`፣ ለአንድ ዕጩ አቅራቢ `30` እና ለሌላው `50` የማይለዋወጡ ብቁ ድርሻዎች ሲኖሩ፣ የ`100` XOR ሽልማት በቅደም ተከተል `20`፣ `30` እና `50` XOR ይመድባል።
-
 ተመሳሳይ ድርሻዎች ያሏቸው ተከታታይ የአገልግሎት ብሎኮች አንድ ቡድን ይፈጥራሉ። በአነስተኛ አሃዶች የተገለጸ የአረጋጋጭ ጠቅላላ ሽልማት `G` እና ጠቅላላ የአገልግሎት ቆጠራ `T` ሲኖር፣ ከ`P` እስከ `C` ያሉ ድምር የአገልግሎት ቆጠራዎችን የሚሸፍን ቡድን `floor(G*C/T) - floor(G*P/T)` ይቀበላል።
+
+ከእያንዳንዱ ቡድን በቅድሚያ የአረጋጋጩ ኮሚሽን ይከፈላል። ቡድኑ የሚያከፋፍለው መጠን ከዚያ የቀረውን ነው። አረጋጋጩ ኮሚሽኑን የሚወስነው ሲመዘገብ ነው። ምሳሌ ለማየት [ሽልማቶች](/am/blockchain/staking.md#rewards) የሚለውን ይመልከቱ።
 
 እያንዳንዱ ቡድን ትክክለኛ የድርሻ መጠኖችን በመጠቀም መጠኑን በተመጣጣኝ ሁኔታ ይከፋፍላል። የቀሩት አነስተኛ አሃዶች ትልቁ የክፍልፋይ ቀሪ ላላቸው ይሰጣሉ፤ እኩልነትን ቀኖናዊው የመለያ ቅደም ተከተል ይፈታል። እያንዳንዱ አነስተኛ አሃድ ይጠበቃል።
 
@@ -49,4 +48,4 @@ SORA Nexus በገንዘብ የተደገፉ የአረጋጋጭ ሽልማቶችን
 
 የወሩ ቀሪ ማጣቀሻዎች የገንዘብ አቅርቦትና የሽልማት ስሌት ሁሉ ሲያበቁ እና በቋሚነት የተቀመጠው የዋሌት ሂሳብ ማጠናቀቂያ መዝገብ ለዚያ ወር ተጨማሪ የክፍያ ገቢ ሊመጣ እንደማይችል ሲያረጋግጥ ብቻ ይወገዳሉ። ማህደሩ የማይገኝ ከሆነ ቀሪ ሂሳቦችን ወይም የክፍያ ጥያቄዎችን በከፊል ሳይቀይር ሂደቱ ይጠብቃል። የተመዘገቡ የሽልማት መብቶች አያበቁም።
 
-በተሰካው ዕጩ ልቀት ውስጥ በራስ-ሰር በገንዘብ የተደገፈ ልወጣ እና በበርካታ ዕጩ አቅራቢዎች የተፈረሙ የይገባኛል ጥያቄዎች በእውነተኛ ባለብዙ አቻ አውታረ መረብ ላይ የብቃት ማረጋገጫ ገና አልተጠናቀቀም። የተሰካውን [የይፋዊ መስመር ድርሻ ማስያዣ ዝርዝር መግለጫ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/nexus_public_lanes.md) እና [የሽልማት ክምችት አተገባበር](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/validation_fee_rewards.rs) ይመልከቱ።
+በተሰካው ዕጩ ልቀት ውስጥ በራስ-ሰር በገንዘብ የተደገፈ ልወጣ እና በበርካታ ዕጩ አቅራቢዎች የተፈረሙ የይገባኛል ጥያቄዎች በእውነተኛ ባለብዙ አቻ አውታረ መረብ ላይ የብቃት ማረጋገጫ ገና አልተጠናቀቀም። የተሰካውን [የይፋዊ መስመር ድርሻ ማስያዣ ዝርዝር መግለጫ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/nexus_public_lanes.md) እና [የሽልማት ክምችት አተገባበር](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/validation_fee_rewards.rs) ይመልከቱ።

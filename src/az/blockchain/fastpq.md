@@ -1,18 +1,70 @@
 ---
 translation_locale: az
 translation_source: /blockchain/fastpq.md
-translation_source_hash: 98c258ab99bcc7d7d51b69ddd26e39b19ef4eb14d53001825f3737144d68f0e5
+translation_source_hash: d82aca264fed008c3e71e69d6a751988bc41604b6bdbb655b14eb3b641c1f07c
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
-# FastPQ {#fastpq}
 
-FastPQ seçilmiş icra təsirləri üçün Iroha-nın STARK sübut yoludur. O, adi əməliyyat icrasını və ya konsensusu əvəz etmir. Əməliyyatlar əvvəlki kimi ISI, IVM və Sumeragi vasitəsilə icra olunur; FastPQ dəstəklənən təsirləri sonradan, blok icrasının qeydə aldığı mənbə qeydi əsasında sübut edir.
+# FASTPQ {#fastpq}
 
-Cari host inteqrasiyasının iki əsas yolu var:
+FASTPQ aktiv balanslarının məhz açıq bəyanatda deyildiyi kimi dəyişdiyini göstərən yığcam sübut yaradır. Bəyanata malik olan şəxs tranzaksiyaları yenidən icra etmədən sübutu yoxlaya bilər. Sübut yalnız heş funksiyalarından və sahə hesabından istifadə edir, ona görə də etibarlı ilkin quraşdırma tələb etmir.
 
-- qovşağın sübutçu zolağının sübut etdiyi, yekunlaşdırılmış blokların ədədi aktiv təsirləri
-- `fastpq_binding` sahəsi FastPQ bağlaması daşıyan SORA Nexus AXT sübut zərfləri
+FASTPQ konsensusu əvəz etmir, onu tamamlayır. Tranzaksiyalar ISI və ya IVM vasitəsilə icra edilir və Sumeragi vasitəsilə yekunlaşır. Lokal olaraq yoxlanmış artefakt mənbənin səlahiyyətini, yekunluğu və ya xərcləmə icazəsini təsdiq etmir.
+
+::: warning Real istismar üçün yararlılığı təsdiqlənməyib
+
+Sübut yaradan modul və yoxlayıcı reallaşdırılıb, lakin müstəqil kriptoqrafik ekspertizadan keçməyib. Real dəyəri qorumaq üçün FASTPQ sübutuna arxalanmayın.
+
+:::
+
+Artefaktın iki növü var:
+
+| Artefakt | Nəyi sübut edir | Kim yaradır |
+| -------- | -------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Adi | Bir reyestr yazısındakı köçürmələri, emissiyaları, məhvetmələri və aktivlərin istifadədən çıxarılmasını, ardıcıllığı ilə | Blok yekunlaşdıqdan sonra arxa planda qovşaq |
+| AXT | Dəqiq kontekstinə bağlanmış bir atomik çarpaz tranzaksiyanın (AXT) köçürmələrini | Tətbiq |
+
+## Tərtibatçılar üçün API {#developer-api}
+
+Çağıranlar adi və ya AXT bəyanatını və resurs limitlərini seçirlər. Onlar sxemləri, yoxlama açarlarını, sorğu saylarını və ya transkriptin daxili detallarını seçmirlər. Adi marşrut `offline_compact::prove_quantity_ordinary_artifact`, AXT marşrutu isə `offline_compact::prove_quantity_axt_artifact` funksiyasıdır; `prove_axt_bound_batch` onu bağlanmış partiyalar üçün sarmalayır. Şəffaf `Prover`, `Proof` və təkrar icra üçün `verify` API-si yalnız testlərdə və `dev-tools` yığımlarında mövcuddur.
+
+Bu nümunə AXT artefaktı üçün sübut yaradır və onu yoxlayır:
+
+```rust
+use fastpq_prover::offline_compact::{
+    ExpectedAxtContext, ExpectedStatement, ProvingLimits, VerificationLimits,
+    prove_quantity_axt_artifact, verify_quantity_axt_artifact,
+};
+use iroha_allocation::{AllocationBudget, AllocationReservation};
+use iroha_data_model::fastpq::FastpqPublicTransferStatementV1;
+
+fn prove_and_check(
+    authenticated_statement: &FastpqPublicTransferStatementV1,
+    context: ExpectedAxtContext<'_>,
+    budget: &AllocationBudget,
+    reservation: &mut AllocationReservation,
+) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+    let expected = ExpectedStatement::from_statement(authenticated_statement)?;
+    let limits = VerificationLimits::default();
+    let bytes = prove_quantity_axt_artifact(
+        authenticated_statement, expected, context,
+        ProvingLimits::default(), limits, budget, reservation,
+    )?;
+    verify_quantity_axt_artifact(&bytes, expected, context, limits)?;
+    Ok(bytes)
+}
+```
+
+Sübut yaradan modul nəticəni qaytarmazdan əvvəl özü yoxlayır. Ayrıca yoxlayıcı `ExpectedStatement::from_statement` dəyərini yoxlanılan artefaktdan deyil, öz autentifikasiya olunmuş bəyanatından törədir. AXT konteksti də çağıranın öz autentifikasiya olunmuş məlumatından gəlir. `budget` və `reservation` sübut yaradan modulun balans ağacı üçün istifadə edə biləcəyi yaddaşı məhdudlaşdırır.
+
+Adi artefakt üçün `prove_quantity_ordinary_artifact` və `verify_quantity_ordinary_artifact` funksiyalarından istifadə edin. Onlar `ExpectedStatement` əvəzinə `ExpectedExecutionEffects` qəbul edir: bu, reyestr yazısının çağıran tərəfindən yekunluq vasitəsilə autentifikasiya olunmuş mənbə qeydi və onun təsirlərinin gözlənilən daycestləridir.
+
+## Bəyanat və səlahiyyətli hesab {#statement-and-authority}
+
+Yoxlama sıralanmış tam bəyanatı, açıq girişləri və artefaktın kimliyini bağlayır. Bəyanata məlumat məkanı, slot, toxunulan balansların kökləri, icazə konteksti, tranzaksiya kommitmenti və sıralama kommitmenti daxildir. Köklər tam qlobal vəziyyəti deyil, toxunulan balanslar ağacını əhatə edir.
+
+Adi artefaktlar köçürmələri, emissiyaları, məhvetmələri və ümumi həcmi sıfır olan aktivin istifadədən çıxarılmasını əhatə edir. AXT artefaktları yalnız köçürmələri əhatə edir. Heç biri icazə dəyişikliklərini və ya metaməlumat yeniləmələrini sübut etmir. Qeyri-şəffaf metaməlumat daşıyıcısı köçürmə sübutu deyil. AXT uyğunluğu təkbaşına uzaqdan xərcləməyə icazə vermir; onu əhatə edən tətbiq mənbənin autentifikasiya olunmuş yekunluğunu, dəqiq niyyəti, təkrar göndərmədən qorunmanı və xərcləmənin davamlı qeydə alınmasını təmin etməlidir.
 
 ## Köçürmə şahidi yolu {#transfer-witness-path}
 
@@ -72,33 +124,23 @@ Hər FastPQ bəyanatı sübutu bloka və icra kontekstinə bağlayan ictimai gir
 
 Iroha-nın `Hash` funksiyası son baytının ən aşağı biti birə təyin edilmiş Blake2b-256 xəşidir. Bəyanat həmçinin sıralama xəşini, tam kanonik sətirlərini və mənbə faktlarını daşıyır; sübut onların hamısını bağlayır.
 
-## Sübut protokolu {#proof-protocol}
+## Məxfilik və yoxlama {#privacy-and-verification}
 
-Kanonik FastPQ artefaktları Goldilocks sahəsi üzərində 4-cü dərəcəli genişlənmə ilə maskalanmış DEEP sübutlarıdır. Onların dəqiq münasibəti, transkripti və sorğu həndəsəsi sabitlənmiş [FastPQ DEEP protokol müqaviləsində](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/fastpq_deep_protocol_contract.md) müəyyən edilir.
-
-Çağıranlar adi və ya AXT bəyanatını və resurs limitlərini seçirlər. Onlar sxemləri, yoxlama açarlarını, sorğu saylarını və ya transkriptin daxili detallarını seçmirlər. Adi marşrut `offline_compact::prove_quantity_ordinary_artifact`, AXT marşrutu isə `offline_compact::prove_quantity_axt_artifact` funksiyasıdır; `prove_axt_bound_batch` onu bağlanmış partiyalar üçün sarmalayır. Şəffaf `Prover`, `Proof` və təkrar icra üçün `verify` API-si yalnız testlərdə və `dev-tools` yığımlarında mövcuddur.
-
-## Sübut nəyi yoxlayır {#what-the-proof-checks}
+Sübut yaradan modul yeni kriptoqrafik entropiyadan istifadə edərək məxfi iz sütunlarını, qismət parçalarını və kompozisiyanı maskalayır. Yoxlayıcı məxfi sübut girişini yenidən qurmadan autentifikasiya olunmuş açılışları, bağlanmış tam münasibəti və FRI-ni yoxlayır. Bu konstruksiyanın etibarlılığı, gizlətmə xassəsi və kvant təsadüfi orakul modelindəki təhlükəsizliyi hələ müstəqil ekspertizadan keçməlidir. Bəyanatın açıq dəyərləri açıq qalır.
 
 Hər hansı məxfi işdən əvvəl istehsalçı ictimai bəyanatı hazırlayır. O, hesabları, məbləğləri, dəyərləri, hadisə saylarını, sabit açar sırasını və açarların ayrılmasını yoxlayır və ictimai faktları bir-birinə uyğun gəlməyən bəyanatı rədd edir. Sonra möhürlənmiş münasibət hər seqmentdə bir təsir və ya köçürmə hadisəsinin iki tam 32 səviyyəli seyrək Merkle yeniləməsini sübut edir. Standart limitlər hər artefaktda ən çoxu iki seqmentə icazə verir.
 
 Hər iz 65,536 sətirdən ibarətdir. İstehsalçı 301 məxfi sütunu öhdəliyə götürür, yoxlayıcı isə 41 ictimai sütunu müstəqil şəkildə yenidən qurur. Təzə kriptoqrafik entropiya iz sütunlarını, qisməti və müstəqil şəkildə öhdəliyə götürülmüş kompozisiya çoxhədlisini maskalayır. Qismətə bölmə qalıqsız olmalıdır. İstehsalçı öz artefaktını qaytarmazdan əvvəl onu özü yoxlayır.
 
-İctimai bəyanat dəyərləri gizlədilmir. Əməliyyatın ötürmə formatında mövcud olması onun qəbul edilməsi demək deyil: münasibətlər yalnız yuxarıda sadalanan təsirlər üçün mövcuddur və AXT bəyanatları yalnız şahidi olan köçürmələri qəbul edir.
-
-## Sübutçu zolağı {#prover-lane}
-
-Kura `init_mode = "fast"` ilə başlamırsa, `iroha3d` qovşağın işə salınması zamanı, Torii təqdimatları qəbul etməyə başlamazdan əvvəl bir FastPQ sübutçu işçisini işə salır. İşçi öz arxa ucunu fonda inisializasiya edir, buna görə inisializasiya uğursuz olsa belə işəsalma davam edir; bu halda zolaq deaktiv qalır.
-
-İşçi qovşağın yekunlaşdırılmış vəziyyətini və Kura yaddaşını dövri olaraq sorğulayır. Hər yekunlaşdırılmış blok üçün o, autentifikasiya olunmuş mənbəni əldə edir (mənbə saxlanılmayıbsa, yerli icranı təkrar oynadır) və blokun tam bəyanatlarını adi marşrutla bir-bir sübut edir. Yenidən başladıldıqdan sonra o, autentifikasiya olunmuş prefiksi sabitlənmiş imzalı genezisdən yenidən qurur. Hər artefaktı Kura-nın məhdud FastPQ anbarında saxlayır. Saxlanılan artefakt yalnız elandır: növbəti bloka keçməzdən əvvəl istehsalçı mənbəni autentifikasiya edir və artefaktı yenidən yoxlayır.
-
-Sübut istehsalı qovşağın daxilində lokal aparılır. O, əməliyyat qəbulu və ya konsensus qapısı deyil: icra, blokun təsdiqlənməsi və yekunluq sübutu gözləmir. Təkrarlana bilən uğursuzluq işi sonrakı cəhdə saxlayır və hər prosesdə bir istehsalçı işləyir.
-
-## Yoxlama {#verification}
-
 Yoxlayıcı artefaktı öz autentifikasiya olunmuş bəyanatından çıxardığı gözləntilərlə tutuşdurur; bu gözləntilər heç vaxt yoxlanılan artefaktın özündən götürülmür. Yoxlama hər seqmenti məhdudiyyətlər daxilində bir dəfə dekodlaşdırır, AIR-i domendən kənar nöqtədə bir dəfə qiymətləndirir, hər açılmış sətri, qismət yarpağını və FRI lifini, eləcə də tam FRI terminalını öhdəliyə götürülmüş köklərə qarşı autentifikasiya edir və ən çoxu 385 qatlama yoxlaması aparır. O, heç bir məxfi şahid, iz və ya tam aşağı dərəcəli genişlənmə qurmur.
 
-Uğurlu yoxlama çağıranın gözləntiləri ilə uyğunluğu təsdiqləyir. O, heç bir icra səlahiyyəti, mənbə yekunluğu, təkrar icra qəbulu və ya AXT xərcləmə avtorizasiyası vermir.
+## Resurslar və avadanlıq {#resources-and-hardware}
+
+Sübut yaradılması çox resurs tələb edən sinxron işdir. Onu işçi axında icra edin və `ProvingError::Busy` xətasını məhdud növbə və ya təkrar cəhd siyasəti ilə emal edin. Reallaşdırma hər prosesdə bir sübut yaradan modula icazə verir və dəstin seqmentlərini ardıcıl qurur.
+
+Standart limitlərə hər alt sübut üçün `500,084` bayt, hər seqment üçün `2 GiB` hesaba alınan işçi verilən və `2^42` struktur iş vahidi daxildir. Tam artefaktların, dekodlaşdırmanın və mənbənin hazırlanmasının əlavə hədləri var. Gizli sübut girişi olmadan planlaşdırma üçün `quantity_artifact_resources` istifadə edin; sübut yaradan həqiqi modul öz dəqiq planını müstəqil yoxlayır. Hesaba alınan verilənlərin həcmi prosesin yaddaşının ölçüsü deyil.
+
+`ProvingLimits.digest_execution` standart olaraq CPU-dan istifadə edir. Cihaz açıq seçildikdə məxfi işdən əvvəl onun əlçatanlığı yoxlanılır və cihaz yoxdursa, səssizcə ehtiyat varianta keçmədən xəta qaytarılır. Metal yolu yarpaqların kütləvi emalını və Merkle ağacının aşağı valideyn düyünlərini sürətləndirir; bütün sübutu GPU-ya köçürmür. Cihazda icra olunan hesablama kodu CPU nəticəsini saxlamalıdır. Təkcə avadanlığın mövcudluğu yararlılığı təsdiqləmir.
 
 Adi marşrutun da istifadə etdiyi `offline_compact::VerificationLimits` standart limitləri:
 
@@ -112,6 +154,28 @@ Adi marşrutun da istifadə etdiyi `offline_compact::VerificationLimits` standar
 | Bütün seqmentlər üzrə sorğular | 154 |
 
 Qovşaq zolağı artefaktın ötürmə baytlarını əlavə olaraq `zk.fastpq.proof_sidecar_max_bytes` və Kura-nın FastPQ obyekt limiti ilə məhdudlaşdırır. Dekodlaşdırmadan əvvəl AXT sübut blobu ən çoxu 2 MiB, onun daxilindəki FastPQ yükü isə ən çoxu 1 MiB ola bilər.
+
+## Parametr dəstləri {#parameter-sets}
+
+İlk buraxılışda tam olaraq bir parametr dəsti var: `fastpq-state-transition-stark-v1`. Partiyalar və AXT bağlamaları onu göstərir, AXT sübut prosesi isə hər hansı digər adı rədd edir. DEEP protokol müqaviləsi buraxılmış artefakt həndəsəsini təsbit edir:
+
+| Element | Dəyər |
+| -------------------------- | ----------------------------------------------------- |
+| Sahə | Goldilocks `p = 2^64 - 2^32 + 1`, genişlənmə `u^4 - 7` |
+| İz sətirləri | 65,536 |
+| Qiymətləndirmə sətirləri | 8,388,608 (genişlənmə əmsalı 128) |
+| FRI qatlama aritetləri | `[16, 16, 8, 8, 4]` |
+| Sorğular | 77 fərqli mövqe |
+| Üyütmə (grinding) | yoxdur |
+| Öhdəliklər və transkript | SHA3-256 və SHAKE256 |
+
+## Sübutçu zolağı {#prover-lane}
+
+Kura `init_mode = "fast"` ilə başlamırsa, `iroha3d` qovşağın işə salınması zamanı, Torii təqdimatları qəbul etməyə başlamazdan əvvəl bir FastPQ sübutçu işçisini işə salır. İşçi öz arxa ucunu fonda inisializasiya edir, buna görə inisializasiya uğursuz olsa belə işəsalma davam edir; bu halda zolaq deaktiv qalır.
+
+İşçi qovşağın yekunlaşdırılmış vəziyyətini və Kura yaddaşını dövri olaraq sorğulayır. Hər yekunlaşdırılmış blok üçün o, autentifikasiya olunmuş mənbəni əldə edir (mənbə saxlanılmayıbsa, yerli icranı təkrar oynadır) və blokun tam bəyanatlarını adi marşrutla bir-bir sübut edir. Yenidən başladıldıqdan sonra o, autentifikasiya olunmuş prefiksi sabitlənmiş imzalı genezisdən yenidən qurur. Hər artefaktı Kura-nın məhdud FastPQ anbarında saxlayır. Saxlanılan artefakt yalnız elandır: növbəti bloka keçməzdən əvvəl istehsalçı mənbəni autentifikasiya edir və artefaktı yenidən yoxlayır.
+
+Sübut istehsalı qovşağın daxilində lokal aparılır. O, əməliyyat qəbulu və ya konsensus qapısı deyil: icra, blokun təsdiqlənməsi və yekunluq sübutu gözləmir. Təkrarlana bilən uğursuzluq işi sonrakı cəhdə saxlayır və hər prosesdə bir istehsalçı işləyir.
 
 ## SORA Nexus AXT sübut zərfləri {#sora-nexus-axt-proof-envelopes}
 
@@ -168,22 +232,6 @@ $$
 \operatorname{SHA256}(E(\operatorname{canonical\_binding}))
 $$
 
-## Parametr dəstləri {#parameter-sets}
-
-İlk buraxılışda tam olaraq bir parametr dəsti var: `fastpq-state-transition-stark-v1`. Partiyalar və AXT bağlamaları onu göstərir, AXT sübut prosesi isə hər hansı digər adı rədd edir. DEEP protokol müqaviləsi buraxılmış artefakt həndəsəsini təsbit edir:
-
-| Element | Dəyər |
-| -------------------------- | ----------------------------------------------------- |
-| Sahə | Goldilocks `p = 2^64 - 2^32 + 1`, genişlənmə `u^4 - 7` |
-| İz sətirləri | 65,536 |
-| Qiymətləndirmə sətirləri | 8,388,608 (genişlənmə əmsalı 128) |
-| FRI qatlama aritetləri | `[16, 16, 8, 8, 4]` |
-| Sorğular | 77 fərqli mövqe |
-| Üyütmə (grinding) | yoxdur |
-| Öhdəliklər və transkript | SHA3-256 və SHAKE256 |
-
-İstehsal mühiti üçün kvalifikasiya mövcud deyil. Bu konstruksiyanın düzgünlüyü, gizlətmə xüsusiyyəti və Fiat-Shamir çevrilməsi üzrə müstəqil yoxlamalar hələ aparılmayıb və sabitlənmiş [istehsala hazırlıq qeydi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/fastpq_production_readiness.md) iş həcminə görə normallaşdırılmış heç bir təhlükəsizlik iddiası irəli sürmür.
-
 ## Konfiqurasiya {#configuration}
 
 FastPQ konfiqurasiyası `zk.fastpq` altında yerləşdirilib.
@@ -214,6 +262,8 @@ step_timeout_ms = 30000
 max_native_steps = 16
 max_source_entries = 65536
 max_source_statements = 16384
+# Optional: background proof threads. By default, as many as the main worker pool.
+# worker_threads = 2
 ```
 
 Hər iki rejim yalnız `cpu` və ya `gpu` dəyərini qəbul edir və standart dəyər `cpu`-dur. Onlardan hər hansı birini `gpu` olaraq təyin etmək sübut xəşləməsi üçün cihaz tələb edir: macOS-da Metal, digər platformalarda CUDA. GPU dəstəyi kompilyasiya edilməyibsə və ya cihaz ilkin yoxlamadan keçmirsə, sübutçu zolağı deaktiv qalır; o, heç vaxt CPU-ya geri qayıtmır. Cihaz Merkle yarpaqlarının və aşağı səviyyəli valideyn düyünlərinin kütləvi xəşləməsini icra edir; transkript, sıralanmış yuxarı ağac və iz arifmetikası CPU-da qalır. `poseidon_mode = "gpu"` olduqda, ayrıca ilkin yoxlama uğurla keçərsə, qovşaq transkriptin Poseidon xülasələrini də GPU-da paketlərlə hesablayır; əks halda onları CPU-da hesablayır.
@@ -252,6 +302,12 @@ Telemetriya aktiv olduqda FastPQ arxa uc seçimi, sübutların saxlanması və M
 Rejim, GPU, Metal növbəsi və sıfır-doldurma metrikləri `extended` və ya `full` telemetriya profilini tələb edir və Kura `init_mode = "fast"` ilə başladıqda ixrac edilmir. Metal növbəsi və sıfır-doldurma metrikləri həmçinin macOS-da `fastpq-gpu` yığımını tələb edir.
 
 Ümumi performans triajı üçün bunları [Performans və Ölçülər](/az/guide/advanced/metrics.md)-da göstərilən konsensus və növbə siqnalları ilə istifadə edin.
+
+## Yararlılığın təsdiqlənməsi {#qualification}
+
+Mənbə repozitoriyasında CPU və Metal ilə bayt-bayt eyni şəkildə təkrar yaradılmış və ayrıca yoxlayıcıdan keçmiş tam alt sübut qeydə alınıb. Tətbiqlərin maksimum ölçüləri, bir neçə alt sübutun resurs davranışı, yekun şəbəkə inteqrasiyası və müstəqil kriptoqrafik ekspertiza hələ ayrıca yoxlanılmalı işlərdir.
+
+Reallaşdırmanın [API və protokol spesifikasiyasına](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/fastpq_deep_protocol_contract.md) və [mənbə koduna bağlanmış yoxlama qeydinə](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/fastpq_production_readiness.md) baxın. Testlərin lokal keçməsi buraxılışa hazırlığı təsdiqləmir.
 
 ## Əlaqəli İstinad {#related-reference}
 

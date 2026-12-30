@@ -1,32 +1,37 @@
 ---
 translation_locale: my
 translation_source: /reference/genesis.md
-translation_source_hash: dda17468f39573a1fcf43474351bd01c4fea38e8b603fd4d8b21780b273c8649
+translation_source_hash: 05bed3791b963e6f4c0cf2968e34cabc5a52d7c8b9d8b63d7c1fb303e9f59953
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra
 ---
-# blockchain genesis ရည်ညွှန်းချက် {#genesis-reference}
 
-လက်ရှိ Iroha 3 အလုပ်ဖြစ်စဉ်တွင် `genesis.json` နည်းပညာထုတ်ပြန်ချက်သည် ကွန်ရက်စတင်ချိန်တွင် အသုံးပြုမည့် ပထမဦးဆုံး ငွေလဲလှယ်မှုများနှင့် ပမာဏများကို ဖော်ပြထားသည်။
+# မူလဘလောက် ကိုးကားချက် {#genesis-reference}
 
-Norito ကို ကုဒ်သွင်းထားတဲ့ `.nrt` ဖိုင်ကို `kagami genesis sign` က ထုတ်ပေးထားပြီး ကွန်ယက်တူညီသူတွေကို ဖြန့်ဝေတဲ့ လက်မှတ်ထိုးလက်ရာပါ။
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
-## အဓိကနယ်ပယ်များ {#main-fields}
+လက်ရှိ Iroha 3 လုပ်ငန်းစဉ်တွင် ကွန်ရက်စတင်ချိန်၌ သက်ရောက်မည့် ပထမဆုံး ထရန်ဇက်ရှင်များနှင့် ပါရာမီတာများကို `genesis.json` အကြောင်းအရာဖော်ပြချက်ဖိုင်တွင် ဖော်ပြထားသည်။
 
-blockchain genesis နည်းပညာ manifesto တစ်ခုက ဒီလိုကို သတ်မှတ်နိုင်ပါတယ်။
+peer များထံ ဖြန့်ဝေသည့် လက်မှတ်ပါဖိုင်သည် `kagami genesis sign` ဖြင့် ထုတ်လုပ်ပြီး Norito ဖြင့် ကုဒ်သွင်းထားသော `.nrt` ဖိုင်ဖြစ်သည်။
 
-- `chain` ကွင်းဆက်အမှတ်တံဆိပ်
-- manifest ထဲရှိ အကောင့် literal များကို ကုဒ်သွင်းရာတွင် သုံးသော I105 ကွန်ရက်ရှေ့ဆက်အတွက် `chain_discriminant`
-- `executor`အတွက် ရွေးချယ်စရာ အကောင်အထည်ဖော်သူ upgrade bytecode လမ်းကြောင်း
-- `ivm_dir` အတွက် trigger များနှင့် upgrade များဖြင့် အသုံးပြုသော IVM စာြကည့်တိုက်များ
-- `consensus_mode` Technical Manifesto တွင် ကြော်ငြာထားသော အစောပိုင်းပုံစံအတွက်
-- `wire_protocol_version` ပထမထုတ်ဝေမှု၏ consensus ကွန်ရက်ပေးပို့မှု ပရိုတိုကော ဗားရှင်းအတွက်
-- `consensus_fingerprint` consensus ပါရာမီတာများ၏ ရွေးချယ်နိုင်သော အမျိုးအစားသတ်မှတ်ထားသည့် fingerprint အတွက်၊ JSON manifest များတွင် ၎င်းကို အတိအလင်း ဖော်ပြသည်
-- `transactions` အတိုင်းအတာ update များ၊ ညွှန်ကြားချက်များ၊ trigger များနှင့် topology များအတွက်
-- လက်မှတ်ထိုးထားသော Sumeragi အမြင့် context parameter များအတွက် `sumeragi_context`
-- ချိန်းက လက်ခံသော လက်မှတ်ထိုးခြင်းနှင့် controller algorithm အတိအကျများအတွက် `crypto_admission_policy`၊ ၎င်းတို့ကို `allowed_algorithms` တွင် စာရင်းပြုထားသည်
+ဤစာမျက်နှာတွင် အကြောင်းအရာဖော်ပြချက်ဖိုင်၏ အကွက်များကို စာရင်းပြထားပြီး မူလဘလောက်တစ်ခုကို ကိုယ်တိုင်ထုတ်လုပ်၊ လက်မှတ်ထိုး၊ ဖြန့်ဝေနည်းကို ပြထားသည်။ ဆော့ဖ်ဝဲရေးသားရန် သုံးသည့် ကွန်ရက်အတွက် `kagami localnet up` က ဤအဆင့်အားလုံးကို လုပ်ပေးသည်။ သီးခြားစက်များပေါ်ရှိ အတည်ပြုသူများအတွက် [မူလဘလောက် လမ်းညွှန်](/my/guide/configure/genesis.md) အတိုင်း `kagami node init` နှင့် `kagami network create` ကို သုံးပါ။
 
-`transactions` အတွင်းရှိ ချိတ်ဆက်ဖွဲ့စည်းပုံမှတ်တမ်းများသည် peer အမှတ်အသားများနှင့် PoPs တို့ကို တွဲထားသည်။
+## အဓိကအကွက်များ {#main-fields}
+
+မူလဘလောက် အကြောင်းအရာဖော်ပြချက်ဖိုင်တွင် အောက်ပါတို့ကို သတ်မှတ်နိုင်သည်:
+
+- ချိန်းအမှတ်အသားအတွက် `chain`
+- အကြောင်းအရာဖော်ပြချက်ဖိုင်ရှိ အကောင့် ID များ၏ [I105 ကွန်ရက်ရှေ့ဆက်](/my/reference/i105.md) အတွက် `chain_discriminant`
+- ညွှန်ကြားချက် လုပ်ဆောင်ပေးသည့် ပရိုဂရမ်ကို အဆင့်မြှင့်ရန် လိုအပ်မှသာ ထည့်ပေးရသည့် ဘိုက်ကုဒ်ဖိုင်လမ်းကြောင်းအတွက် `executor`
+- ထရစ်ဂါများနှင့် အဆင့်မြှင့်မှုများတွင် သုံးသည့် IVM လိုက်ဘရီများအတွက် `ivm_dir`
+- ကွန်ရက်က သုံးသည့် `Permissioned` သို့မဟုတ် `Npos` အများသဘောတူညီမှု ရယူသည့်ပုံစံအတွက် `consensus_mode`
+- အများသဘောတူညီမှု ရယူရေးပရိုတိုကော၏ ဗားရှင်းအတွက် `wire_protocol_version`။ တန်ဖိုးမှာ `1` ဖြစ်သည်။
+- အများသဘောတူညီမှု ရယူရေးပါရာမီတာများ၏ ထည့်လိုက ထည့်နိုင်သည့် သီးသန့်အမှတ်အသားအတွက် `consensus_fingerprint`
+- ဒေတာရရှိနိုင်မှုဆိုင်ရာ ဖွဲ့စည်းပုံနှင့် မူဝါဒဟက်ရှ်များကဲ့သို့ နုဒ်တိုင်းတွင် တူညီရမည့် အများသဘောတူညီမှု ရယူရေးသတ်မှတ်ချက်များအတွက် `sumeragi_context`
+- အစဉ်လိုက် စီထားသော ပါရာမီတာမွမ်းမံမှုများ၊ ညွှန်ကြားချက်များ၊ ထရစ်ဂါများနှင့် ကွန်ရက်ဖွဲ့စည်းပုံအတွက် `transactions`
+- အကောင့်များ သုံးခွင့်ရှိသည့် လက်မှတ်ထိုး အယ်လ်ဂိုရစ်သမ်များအတွက် `crypto_admission_policy`။ ဤအကွက် မဖြစ်မနေ ပါရမည်။
+
+`transactions` အတွင်းရှိ ကွန်ရက်ဖွဲ့စည်းပုံ မှတ်တမ်းများတွင် peer အမှတ်အသားများနှင့် PoPs များကို တွဲထားသည်။
 
 ```json
 {
@@ -35,28 +40,36 @@ blockchain genesis နည်းပညာ manifesto တစ်ခုက ဒီလ�
 }
 ```
 
-## Technical Manifesto ကို ဖန်တီးပါ။ {#generate-a-manifest}
+PoP သို့မဟုတ် လက်ဝယ်ရှိကြောင်း သက်သေက peer တွင် ၎င်း၏ အတည်ပြုသူအမှတ်အသားနှင့် သက်ဆိုင်သည့် လျှို့ဝှက်ကီး ရှိကြောင်း ပြသည်။ အကြောင်းအရာဖော်ပြချက်ဖိုင်ကို ပြင်ဆင်နေစဉ် မပါလည်းရသော်လည်း လက်မှတ်မထိုးမီ မဖြစ်မနေ ပါရမည်။ ကွန်ရက်ဖွဲ့စည်းပုံတွင် အတည်ပြုသူ `3f + 1` ဦး အတိအကျ ပါရမည်ဖြစ်ပြီး 4 ဦးမှ 31 ဦးအတွင်း ဖြစ်ရမည်။
 
-Template ထုတ်လုပ်ရန် Kagami ကို သုံးပါ။ လက်ခံခွင့်ရ algorithm တစ်ခုစီအတွက် `--allowed-signing` ကို စံငယ်စဉ်ကြီးလိုက် အစဉ်အတိုင်း ထပ်မံထည့်ပါ။ Kagami သည် ချန်ထားသော algorithm များကို ဖြည့်မပေးပါ:
+## အကြောင်းအရာဖော်ပြချက်ဖိုင် ထုတ်လုပ်ခြင်း {#generate-a-manifest}
+
+ပုံစံခွက်တစ်ခု ထုတ်လုပ်ရန် Kagami ကို သုံးပါ:
 
 ```bash
-cargo run -p iroha_kagami -- genesis generate \
+# List the --allowed-signing values in this order:
+# ed25519, secp256k1, bls_normal, bls_small, ml-dsa
+kagami genesis generate \
   --chain-id <CHAIN_ID> \
   --consensus-mode npos \
   --ivm-dir defaults \
-  --genesis-public-key <PUBLIC_KEY> \
   --allowed-signing ed25519 \
-  --allowed-signing bls_normal > genesis.json
+  --allowed-signing secp256k1 \
+  --allowed-signing bls_normal \
+  --allowed-signing ml-dsa \
+  --genesis-public-key <PUBLIC_KEY> > genesis.json
 ```
+
+မူဝါဒပါ အယ်လ်ဂိုရစ်သမ်တစ်ခုစီအတွက် `--allowed-signing` ကို တစ်ကြိမ်စီ ထည့်ပါ။ သင်ချန်ထားသည့်အရာကို Kagami က ထည့်မပေးပါ။ သိရှိပြီးသော ကွန်ရက်တစ်ခု၏ ချိန်း ID၊ ဘလောက်အချိန်သတ်မှတ်ချက်နှင့် အများသဘောတူညီမှု ရယူသည့်ပုံစံကို ရွေးရန် `--profile` နှင့်အတူ `iroha3-dev`၊ `iroha3-taira` သို့မဟုတ် `iroha3-nexus` ကို သုံးပါ။
 
 အများသုံး SORA Nexus ဒေတာနယ်ပယ်အတွက် မျှော်မှန်းထားသော သဘောတူညီမှုနည်းလမ်းသည် `npos` ဖြစ်သည်။ အခြား Iroha 3 ဖြန့်ချိတပ်ဆင်မှုများတွင် ပစ်မှတ်ပရိုဖိုင်အပေါ် မူတည်၍ ခွင့်ပြုချက်အခြေပြုနည်းလမ်း သို့မဟုတ် NPoS ကို သုံးနိုင်သည်။
 
-## Technical Manifesto ကို လက်မှတ်ရေးထိုးပါ။ {#sign-the-manifest}
+## အကြောင်းအရာဖော်ပြချက်ဖိုင်ကို လက်မှတ်ထိုးခြင်း {#sign-the-manifest}
 
-JSON ကို တည်းဖြတ်ပြီး အတည်ပြုပြီးနောက်၊ ဖြန့်ချိနိုင်သော `.nrt` ဘလော့တစ်ခုထဲတွင် လက်မှတ်ထိုးပါ။
+JSON ကို ပြင်ဆင်၍ မှန်ကန်ကြောင်း စစ်ဆေးပြီးနောက် တပ်ဆင်လည်ပတ်နိုင်သော `.nrt` ဘလောက်အဖြစ် လက်မှတ်ထိုးပါ:
 
 ```bash
-cargo run -p iroha_kagami -- genesis sign genesis.json \
+kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
   --out-file genesis.signed.nrt \
   --expected-hash-out genesis.expected_hash
@@ -64,9 +77,11 @@ cargo run -p iroha_kagami -- genesis sign genesis.json \
 
 `kagami genesis sign` သည် ပိုင်ရှင်ထိန်းထားသော လင့်ခ်တစ်ခုတည်းရှိ ပုံမှန်ဖိုင်ထဲရှိ ကိုယ်ပိုင်ကီးမှ genesis ကီးအတွဲကို ဆင်းသက်ထုတ်ယူပြီး ဖြန့်ချိနိုင်သော လက်မှတ်ထိုးဘလော့ခ်ကို ထုတ်ပေးသည်။ ၎င်းသည် ထုတ်ပြန်ထားသော genesis အများသုံးကီးနှင့် ကိုက်ညီရန် လိုအပ်စေလိုပါက `--expected-public-key` ကို ပေးပါ။ ဖိုင်တွင် စံသတ်မှတ်ကိုယ်ပိုင်ကီး multihash တစ်ခုနှင့် နောက်ဆက်တွဲစာကြောင်းအသစ် ပါရမည်။ Kagami သည် သင်္ကေတလင့်ခ်များနှင့် `0600` မဟုတ်သော ခွင့်ပြုချက်ပုံစံများကို ငြင်းပယ်သည်။ command လိုင်းမှ ကိုယ်ပိုင်ကီးအကြမ်းများကို လက်မခံပါ။ ရလဒ်ဖိုင်ကို peer များက ၎င်းတို့၏ ပြင်ဆင်သတ်မှတ်မှုမှ ညွှန်းရမည်။
 
-## `iroha3d` ကို ဖွဲ့စည်းခြင်း {#configure-iroha3d}
+`genesis.expected_hash` တွင် လက်မှတ်ထိုးထားသည့် မူလဘလောက်၏ စစ်ဆေးပြီးသော ဟက်ရှ်ဖြစ်သည့် ကွန်ရက် ID ပါသည်။ ၎င်းကို နုဒ်အော်ပရေတာများနှင့် ကလိုင်းယင့်အသုံးပြုသူများထံ ၎င်းတို့ယုံကြည်သည့် လမ်းကြောင်းမှတစ်ဆင့် ပို့ပါ။ ထိုသို့ပို့ခြင်းဖြင့် တစ်ဦးစီက မူလဘလောက်သည် ရည်ရွယ်ထားသော ကွန်ရက်နှင့် သက်ဆိုင်ကြောင်း အတည်ပြုနိုင်သည်။
 
-Daemon ကို လက်မှတ်ထိုးထားသော genesis ဘလော့ခ်နှင့် မျှော်မှန်းဟက်ရှ်ကို သတ်မှတ်ချည်နှောင်ထားသော ဖိုင်သို့ ညွှန်ပြပါ။ `kagami genesis sign --expected-hash-out` က ထိုဖိုင်ကို ရေးသားပြီး နိုဒ်သည် အသစ်စတင်ချိန်နှင့် ပြန်စတင်ချိန် နှစ်မျိုးစလုံးတွင် ၎င်းကို လိုအပ်သည်:
+## `iroha3d` ကို ပြင်ဆင်သတ်မှတ်ခြင်း {#configure-iroha3d}
+
+နောက်ခံပရိုဂရမ်ကို လက်မှတ်ပါ မူလဘလောက်သို့ ညွှန်ပေးပါ:
 
 ```toml
 [genesis]
@@ -75,12 +90,19 @@ public_key = "<PUBLIC_KEY>"
 expected_hash_file = "genesis.expected_hash"
 ```
 
-## ဆက်စပ်သော ကိရိယာများ {#related-tools}
+နုဒ်တွင် လက်မှတ်ပါဖိုင် ရှိသည့်တိုင် မျှော်မှန်းထားသည့် ဟက်ရှ် လိုအပ်သည်။ `expected_hash_file` သို့မဟုတ် `expected_hash` တစ်ခုခု သတ်မှတ်ပါ။ ကလိုင်းယင့်များကလည်း ထိုဖိုင်ကိုပင် `network_id_file` အဖြစ် သုံးသည်။
 
-- `kagami genesis validate`
-- `kagami genesis normalize`
-- `kagami genesis embed-pop`
-- `kagami localnet generate`
-- `cargo xtask kagami-profiles`
+## ဆက်စပ်ကိရိယာများ {#related-tools}
 
-Generator implementation နဲ့ command details တွေအတွက် [Kagami README](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_kagami/README.md) ကို ကြည့်ပါ။
+| ကွန်မန်း | ရည်ရွယ်ချက် |
+| ---------------------------------- | --------------------------------------------------------------------------- |
+| `kagami genesis validate` | အကြောင်းအရာဖော်ပြချက်ဖိုင်ကို စစ်ဆေးပြီး မမှန်ကန်သည့် အမှတ်အသားများကို ဖော်ပြရန် |
+| `kagami genesis validate-prepared` | အကြောင်းအရာဖော်ပြချက်ဖိုင်၊ လက်မှတ်ပါ ဘလောက်၊ လက်မှတ်ထိုးသူနှင့် ကွန်ရက် ID တို့ အချင်းချင်း ကိုက်ညီကြောင်း စစ်ဆေးရန် |
+| `kagami genesis normalize` | အကြောင်းအရာဖော်ပြချက်ဖိုင်ကို အပြည့်အစုံဖြန့်ရေးပြီး နောက်ဆုံးရ ထရန်ဇက်ရှင်များကို အစဉ်လိုက်ပြရန် |
+| `kagami genesis embed-pop` | အကြောင်းအရာဖော်ပြချက်ဖိုင်တွင် ကီးလက်ဝယ်ရှိကြောင်း သက်သေများ ထည့်ရန် |
+| `kagami genesis materialize` | မူရင်းပုံစံလွှာကို NPoS အတည်ပြုသူများ အာမခံတင်သည့် ပိုင်ဆိုင်မှုဖြင့် ဖြည့်စွက်ရန် |
+| `kagami verify` | အကြောင်းအရာဖော်ပြချက်ဖိုင်ကို အမည်သတ်မှတ်ပေးထားသည့် ပရိုဖိုင်နှင့် တိုက်စစ်ရန် |
+| `kagami localnet generate` | လက်မှတ်ပါ မူလဘလောက်နှင့်အတူ စက်တွင်းသုံး ဖိုင်စုအပြည့်အစုံ ထုတ်လုပ်ရန် |
+| `cargo xtask kagami-profiles` | အမည်ပေးထားသည့် ပရိုဖိုင်များ၏ ဖိုင်စုများ ထုတ်လုပ်ရန် |
+
+ထုတ်လုပ်ပေးသည့် ပရိုဂရမ်၏ ကုဒ်နှင့် ကွန်မန်းအသေးစိတ်အတွက် [Kagami README](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_kagami/README.md) ကို ကြည့်ပါ။

@@ -1,32 +1,33 @@
 ---
 translation_locale: es
 translation_source: /blockchain/metadata.md
-translation_source_hash: 20e78492bf757147f2c9afed2d3b51639bc79913d3d8e4351193b6011f5469c2
+translation_source_hash: b2097e4267384d969b1893f085a368535406e3a27318378cb58dafcfb5a77471
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
+
 # Metadatos {#metadata}
 
-Los metadatos son un mapa validado de claves y valores asociado a los objetos del libro mayor. Las claves son valores `Name` y los valores, cargas JSON (`Json`).
+Los metadatos son un mapa verificado de claves y valores asociado a objetos del libro mayor. Las claves son valores `Name` y los valores son cargas útiles JSON (`Json`).
 
-Los siguientes objetos pueden contener metadatos:
+Los siguientes objetos pueden tener metadatos:
 
 - dominios
 - cuentas
-- activos
+- saldos de activos
 - definiciones de activos
-- NFTs
-- RWAs
-- desencadenantes
+- NFT
+- RWA
+- disparadores
 - transacciones
 
-Utilice metadatos para campos pequeños descriptivos o de indexación que pertenezcan al estado del libro mayor de la blockchain. Las cargas útiles grandes deben almacenarse fuera del WSV y referenciarse mediante un valor de resumen criptográfico, URI, o una ruta SoraFS.
+Usa los metadatos para campos descriptivos o de indexación pequeños que deban formar parte del estado del libro mayor. Las cargas útiles grandes deberían guardarse fuera de la WSV y referenciarse mediante un resumen criptográfico, una URI o una ruta de SoraFS.
 
-Para saber cuándo usar metadatos, activos, NFTs, RWAs o almacenamiento externo, consulte [Opciones de metadatos y almacenamiento del libro mayor](/es/guide/configure/metadata-and-store-assets.md).
+Para elegir entre metadatos, activos, NFT, RWA o almacenamiento fuera de la cadena, consulta [Opciones de almacenamiento: metadatos y libro mayor](/es/guide/configure/metadata-and-store-assets.md).
 
 ## Pruébalo en Taira {#try-it-on-taira}
 
-Los metadatos son visibles a través de lecturas normales de recursos. Este comando lista las definiciones de activos Taira que actualmente tienen metadatos:
+Los metadatos son visibles en las lecturas normales de recursos. Este comando muestra las definiciones de activos de Taira que tienen metadatos actualmente:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
@@ -45,20 +46,145 @@ curl -fsS 'https://taira.sora.org/v1/accounts?limit=20' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-Trata la salida vacía como un resultado válido. Significa que la página actual de objetos Taira no contiene metadatos, no que el endpoint API haya fallado.
+Considera válido un resultado vacío. Significa que la página actual de objetos de Taira no contiene metadatos, no que el endpoint haya fallado.
 
-## Actualizando metadatos {#updating-metadata}
+## Actualizar los metadatos {#updating-metadata}
 
-Los metadatos se cambian con las operaciones de instrucción Iroha:
+Los metadatos se cambian con instrucciones especiales de Iroha:
 
-- [`SetKeyValue`](/es/blockchain/instructions.md#setkeyvalue-removekeyvalue) inserta o reemplaza una clave
+- [`SetKeyValue`](/es/blockchain/instructions.md#setkeyvalue-removekeyvalue) inserta o sustituye una clave
 - [`RemoveKeyValue`](/es/blockchain/instructions.md#setkeyvalue-removekeyvalue) elimina una clave
 
-El principal de autorización que envía la transacción debe tener el permiso requerido por el validador de tiempo de ejecución de software activo. Para la superficie de permisos predeterminada, consulte [Tokens de permiso](/es/reference/permissions.md).
+Ambas funcionan con dominios, cuentas, definiciones de activos, NFT, RWA y disparadores. Un saldo de activo tiene su propio par, `SetAssetKeyValue` y `RemoveAssetKeyValue`. Los metadatos de una transacción forman parte de la transacción firmada y no se pueden cambiar después.
+
+En una transacción, los valores de metadatos pueden anidarse hasta 8 niveles de forma predeterminada. El parámetro en la cadena `max_metadata_depth` fija el límite. Algunas claves de cuenta están reservadas para el propio libro mayor, como la que almacena los controles de transferencia de activos, y se rechaza cualquier escritura en ellas.
+
+La autoridad que envía la transacción debe tener el permiso que exige el validador activo del entorno de ejecución. Para conocer los permisos predeterminados, consulta [Tokens de permiso](/es/reference/permissions.md).
+
+Utilice una cuenta de prueba con fondos y una clave nueva. La escritura sustituye el valor anterior. Compruebe por separado los permisos de lectura y de modificación de metadatos. Ejecute cada ejemplo de forma independiente y facilite las claves de firma solo durante la ejecución.
+
+```bash
+printf '{"tier":2}' |
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
+    account meta set --id "$ACCOUNT_ID" --key demoProfile
+iroha --config "$IROHA_CONFIG" account meta get --id "$ACCOUNT_ID" --key demoProfile
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
+  account meta remove --id "$ACCOUNT_ID" --key demoProfile
+```
+
+```js
+import {
+  buildSetAccountKeyValueInstruction, field, quoteAndSignTransaction,
+} from "@iroha/iroha-js"
+
+async function demoMetadata(torii, networkId, authority, privateKey) {
+  const key = "demoProfile"
+  const canonicalAuth = { accountId: authority, privateKey }
+
+  async function submit(instruction) {
+    const signed = await quoteAndSignTransaction(torii, {
+      networkId, authority, privateKey, instructions: [instruction],
+      feePayment: { payer: "authority", chargeLimits: [] },
+    }, { canonicalAuth })
+    await torii.submitTransactionAndWait(signed.signedTransaction)
+  }
+
+  await submit(buildSetAccountKeyValueInstruction({
+    accountId: authority, key, value: { tier: 2 },
+  }))
+  const page = await torii.accounts.list(
+    { filter: field("id").eq(authority), limit: 1 }, { canonicalAuth },
+  )
+  const row = page.items.find(item => item.id === authority)
+  const value = row?.metadata?.[key]
+  if (!value || typeof value !== "object" || Array.isArray(value) || value.tier !== 2) {
+    throw new Error("Check the metadata read")
+  }
+  await submit({ RemoveKeyValue: { Account: { object: authority, key } } })
+}
+```
+
+```python
+from iroha_python import TransactionDraft
+
+def demo_metadata(client, config, private_key):
+    key = "demoProfile"
+
+    def submit(draft):
+        envelope, _ = draft.quote_and_sign(client, private_key)
+        client.submit_transaction_envelope_and_wait(envelope)
+
+    submit(TransactionDraft(config).set_account_key_value(key, {"tier": 2}))
+    row = client.find_account(config.authority)
+    if row is None or (row.get("metadata") or {}).get(key) != {"tier": 2}:
+        raise ValueError("Check the metadata read")
+    submit(TransactionDraft(config).remove_account_key_value(key))
+```
+
+Los firmantes registrados pueden leer sus propios metadatos con `FindAccountById`. `CanReadAccountData` permite leer todas las claves y los valores de los metadatos de una cuenta concreta. `CanReadAllLedgerData` abarca todas las cuentas. Un ejecutor personalizado puede restringir aún más estas lecturas. Con el ejecutor predeterminado, para trasladar campos de su cuenta a otra necesita `CanModifyAccountMetadata` para la cuenta de destino.
+
+Este ejemplo de Rust mueve dos campos entre cuentas distintas en una sola transacción. La lectura previa es independiente y los valores de destino pueden sobrescribirse. Si hay posibles escrituras simultáneas, compruebe los valores esperados durante la ejecución. Este ejemplo utiliza [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/src/blocking.rs#L406-L415).
+
+```rust
+use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
+use iroha_model_base::name::Name;
+
+fn move_demo_metadata(
+    client: &iroha::blocking::Client,
+    source: AccountId,
+    destination: AccountId,
+) -> eyre::Result<()> {
+    eyre::ensure!(source != destination, "choose two different accounts");
+    let fee = || FeePaymentIntent::authority(Vec::new(), None);
+    let label: Name = "demoLabel".parse()?;
+    let active: Name = "demoActive".parse()?;
+    client.submit_all(
+        [
+            SetKeyValue::account(source.clone(), label.clone(), Json::new("east")),
+            SetKeyValue::account(source.clone(), active.clone(), Json::new(true)),
+        ],
+        fee(),
+    )?;
+
+    let account = client
+        .client()
+        .query_single(FindAccountById::new(source.clone()))?;
+    let mut changes = Vec::<InstructionBox>::new();
+    for key in [label, active] {
+        let value = account
+            .metadata()
+            .get(&key)
+            .cloned()
+            .ok_or_else(|| eyre::eyre!("missing source key"))?;
+        changes.push(SetKeyValue::account(destination.clone(), key.clone(), value).into());
+        changes.push(RemoveKeyValue::account(source.clone(), key).into());
+    }
+    client.submit_all(changes, fee())?;
+    Ok(())
+}
+```
+
+## Entrada JSON para la CLI {#json-input-for-the-cli}
+
+`meta set` lee el valor de la entrada estándar y solo lo acepta como JSON canónico:
+
+- las claves de los objetos están en orden alfabético
+- no hay espacios ni saltos de línea entre las partes
+- no hay un salto de línea después del valor
+
+De lo contrario, el comando se detiene con `Json payload is valid but not in canonical lexical form`. Usa `printf` en lugar de `echo`, porque `echo` añade un salto de línea. `jq -cSj .` convierte la mayoría de los archivos JSON existentes:
+
+```bash
+jq -cSj . profile.json |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ACCOUNT" --key profile
+```
+
+La misma regla se aplica al `payload` de un permiso. El JSON que lo rodea puede tener espacios y saltos de línea.
 
 ## Eventos {#events}
 
-Los eventos de datos se emiten cuando los metadatos cambian. La carga útil del evento genérico es `MetadataChanged<Id>`:
+Cuando cambian los metadatos se emiten eventos de datos. La carga útil genérica del evento es `MetadataChanged<Id>`:
 
 ```mermaid
 classDiagram
@@ -73,17 +199,25 @@ class AccountMetadataChanged
 class AssetMetadataChanged
 class AssetDefinitionMetadataChanged
 class DomainMetadataChanged
+class NftMetadataChanged
+class RwaMetadataChanged
+class TriggerMetadataChanged
 
 MetadataChanged --> AccountMetadataChanged
 MetadataChanged --> AssetMetadataChanged
 MetadataChanged --> AssetDefinitionMetadataChanged
 MetadataChanged --> DomainMetadataChanged
+MetadataChanged --> NftMetadataChanged
+MetadataChanged --> RwaMetadataChanged
+MetadataChanged --> TriggerMetadataChanged
 ```
 
-Use [filtros de eventos de datos](/es/blockchain/filters.md#data-event-filters) para suscribirse únicamente a eventos de metadatos para el tipo de entidad o ID de objeto que sea relevante para una integración.
+El evento es `MetadataInserted` cuando se añade o se sustituye una clave, y `MetadataRemoved` cuando se elimina.
+
+Usa [filtros de eventos de datos](/es/blockchain/filters.md#data-event-filters) para suscribirte solo a los eventos de metadatos del tipo de entidad o del ID de objeto que interese a una integración.
 
 ## Consultas {#queries}
 
-Los metadatos se devuelven como parte del objeto consultado. Por ejemplo, use [`FindAccountById`](/es/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/es/reference/queries.md#domains-and-peers), o [`FindAssetDefinitionById`](/es/reference/queries.md#assets-nfts-and-rwas). Usar [`FindNfts`](/es/reference/queries.md#assets-nfts-and-rwas) o [`FindNftsByAccountId`](/es/reference/queries.md#assets-nfts-and-rwas) para NFTs, y [`FindRwas`](/es/reference/queries.md#assets-nfts-and-rwas) para RWA muchos. Luego lea el campo de metadatos del objeto. NFT las respuestas de la consulta exponen el NFT `content` mapa como los metadatos del registro.
+Los metadatos se devuelven como parte del objeto consultado. Por ejemplo, usa [`FindAccountById`](/es/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/es/reference/queries.md#domains-and-peers) o [`FindAssetDefinitionById`](/es/reference/queries.md#assets-nfts-and-rwas). Usa [`FindNfts`](/es/reference/queries.md#assets-nfts-and-rwas) o [`FindNftsByAccountId`](/es/reference/queries.md#assets-nfts-and-rwas) para los NFT, y [`FindRwas`](/es/reference/queries.md#assets-nfts-and-rwas) para los lotes de RWA. Después lee el campo de metadatos del objeto. Las respuestas a consultas de un NFT exponen el mapa `content` del NFT como los metadatos del registro.
 
-Las claves de metadatos son parte del estado del libro mayor de la blockchain, por lo que deben mantenerse estables y evitar codificar cambios de versión específicos de la aplicación en el nombre de la clave cuando un valor JSON puede llevar esa versión de manera explícita.
+Las claves de metadatos forman parte del estado del libro mayor, así que mantenlas estables y evita codificar en el nombre de la clave los cambios de versión propios de la aplicación cuando un valor JSON puede incluir esa versión de forma explícita.

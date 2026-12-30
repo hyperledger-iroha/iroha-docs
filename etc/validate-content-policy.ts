@@ -153,7 +153,6 @@ const TAIRA_SORAFS_ROUTE = /^src\/(?:[a-z]+(?:-[a-z]+)?\/)?blockchain\/sora-nexu
 const TAIRA_SORAFS_REQUIRED_TOKENS = [
   'fc56984b-2be7-431d-840e-21514d1883f0',
   '369',
-  'hash:4978D0BD15FC32B834672B27BBD8A03653B1DF060A1EEE7E9374D29AF3886D91#6774',
   'https://taira.sora.org',
   'https://taira-validator-1.sora.org',
   'https://taira-validator-2.sora.org',

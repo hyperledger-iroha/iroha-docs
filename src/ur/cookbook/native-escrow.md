@@ -1,36 +1,38 @@
 ---
 translation_locale: ur
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: 32c7d3bd7e2dd991028562313309ddb2a5b620e2d54d16de571a9f7041a064ea
+translation_source_hash: 35364aa01ed8ab70a5a59da244701d31ff440d3958d2c4e47eac88957f8dbb05
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+claude-opus-5-5
 ---
-# مقامی اثاثہ جات کا حصول {#native-asset-escrow}
+
+# اثاثوں کا بلٹ اِن ایسکرو {#native-asset-escrow}
 
 ## نتیجہ {#outcome}
 
-ایک مارکیٹ پلیس ایسرو اور ایک منزل مقصود سے منسلک اثاثہ لاک کے درمیان انتخاب کریں، Rust یا Python کے ساتھ موجودہ ٹائپ کردہ زندگی کی مدت کو انجام دیں، ہر لاک دوبارہ کوشش کو باقی رقم پر پابند کریں جو آپ نے اصل میں مشاہدہ کیا ہے، اور مقامی Kotodama ایسکرو سطح کو JavaScript سے مرتب کریں۔
+مارکیٹ پلیس ایسکرو اور مقررہ وصول کنندہ والے اثاثے کے لاک میں سے انتخاب کریں، Rust یا Python سے موجودہ ٹائپ شدہ لائف سائیکل چلائیں، لاک کی ہر دوبارہ کوشش کو اس باقی رقم سے جوڑیں جو آپ نے واقعی دیکھی ہو، اور JavaScript سے Kotodama کا بلٹ اِن ایسکرو انٹرفیس کمپائل کریں۔
 
-## لازمی شرائط {#prerequisites}
+## پیشگی ضروریات {#prerequisites}
 
-- ایک عددی اثاثہ کی تعریف اور ایک کھولنے والا / بیچنے والا جو کافی مقدار کا مالک ہے.
-- ہر اس پارٹی کے لئے مالی اعانت یافتہ، واحد کلید I105 کلائنٹ جو ایک قدم پیش کرتی ہے۔ براہ راست، اتھارٹی کی ادا کردہ `fee_payment` ارادے کا استعمال کریں جس کا فیس اثاثہ اس اثاثے سے ملتا ہو جو موجودہ Taira فوسیٹ پالیسی شائع کرتی ہے؛ دستاویزات سے لیا گیا اثاثہ ID شامل نہ کریں۔
-- موجودہ Rust یا Python SDK سے Iroha کی commit داری `c8c872461e92f04325c350cdd952f4276e96f9dc`.
-- کے لئے JavaScript کمپائلر کی مثال، Node.js 24 پلس ایک مقامی طور پر تعمیر `@iroha/iroha-js` پیکج اور اس کی اصل `iroha_js_host`; مندرجہ ذیل [JavaScript SDK ماخذ کی تعمیر کا ترتیب](/ur/guide/tutorials/javascript.md#build-from-source). براؤزر کی تعمیرات فراہم کرنا ضروری ہے `compilerUrl` مقامی میزبان کو لوڈ کرنے کے بجائے.
-- Taira کو اثاثہ جات کی منتقلی اور ایسکرو ہدایات کا اعتراف کرنا ہوگا۔ اثاثوں کے مالکان عام زندگی سائیکل کا استعمال کرسکتے ہیں جب ان کی اثاثہ پالیسی اس کی اجازت دیتی ہے۔ تنازعہ حل کرنے کے لئے عالمی `CanResolveEscrowDispute` اجازت کی ضرورت ہوتی ہے۔ جب ضروری عوامی نیٹ ورک اتھارٹی غائب ہو تو ایک مقامی نیٹ ورک کا استعمال کریں.
+- ایک عددی اثاثے کی تعریف، اور ایسا ایسکرو یا لاک بنانے والا یا بیچنے والا جس کے پاس کافی مقدار ہو۔
+- کوئی مرحلہ جمع کرانے والے ہر فریق کے لیے ایک کلید والا I105 اکاؤنٹ جس میں رقم موجود ہو۔ ہر فریق اپنی ٹرانزیکشنز کی نیٹ ورک فیس خود ادا کرتا ہے۔
+- Iroha کمٹ `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76` سے موجودہ Rust یا Python SDK۔
+- JavaScript کمپائلر کی مثال کے لیے Node.js 24، مقامی طور پر بلڈ کیا گیا `@iroha/iroha-js` پیکج اور اس کا نیٹو `iroha_js_host`؛ [JavaScript SDK کو سورس سے بلڈ کرنے کے سیٹ اپ](/ur/guide/tutorials/javascript.md#build-from-source) پر عمل کریں۔ براؤزر بلڈز کو نیٹو ہوسٹ لوڈ کرنے کے بجائے `compilerUrl` فراہم کرنا چاہیے۔
+- [Iroha شروع کریں](/ur/get-started/launch-iroha.md) سے تیار کردہ مقامی نیٹ ورک، یا کوئی اور نیٹ ورک جہاں فریقوں کے پاس اثاثہ ہو۔ اثاثوں کے مالکان معمول کا لائف سائیکل استعمال کر سکتے ہیں، اگر ان کے اثاثے کی پالیسی اس کی اجازت دے۔ تنازعہ حل کرنے کے لیے گلوبل `CanResolveEscrowDispute` اجازت درکار ہے۔
 
-مارکیٹ پلیس ایسرو ماڈل بیچنے والے ، خریدار ، آف چین ادائیگی اور ریلیز۔ عام تالے ایک منزل کا نام دیتے ہیں اور اختیاری طور پر ایک علیحدہ ریلیز اتھارٹی؛ وہ جزوی واپسی ، منسوخی اور ختم ہونے کی حمایت کرتے ہیں۔
+مارکیٹ پلیس ایسکرو بیچنے والے، خریدار، آف چین ادائیگی اور رقم کے اجرا کا ماڈل بناتا ہے۔ عام لاکس میں وصول کنندہ مقرر ہوتا ہے اور اختیاری طور پر رقم جاری کرنے کا ایک الگ مجاز اکاؤنٹ بھی؛ یہ جزوی ادائیگی، منسوخی اور میعاد ختم ہونے کو سپورٹ کرتے ہیں۔
 
-## قدم {#steps}
+## مراحل {#steps}
 
-### Rust کے ساتھ مارکیٹ پلیس ایسرو کو مکمل کریں۔ {#_1-complete-a-marketplace-escrow-with-rust}
+### 1. Rust سے مارکیٹ پلیس ایسکرو مکمل کریں {#_1-complete-a-marketplace-escrow-with-rust}
 
-یہ فنکشن اصلی ٹائپڈ IDs اور کلائنٹ وصول کرتا ہے۔ یہ 40 یونٹس کھولتا ہے ، خریدار کو غیر سلسلہ کی ادائیگی قبول کرنے اور نشان زد کرنے دیتا ہے ، پھر بیچنے والے کو تحویل جاری کرنے دیتا ہے۔ ہر جمع کرانے میں `FeePaymentIntent` کے ذریعے اتھارٹی فیس ادا کرنے والے کا نام شامل کیا جاتا ہے۔
+یہ فنکشن حقیقی ٹائپ شدہ آئی ڈیز اور کلائنٹس لیتا ہے۔ یہ 40 اکائیوں کا ایسکرو بناتا ہے، خریدار کو اسے قبول کرنے اور آف چین ادائیگی کا نشان لگانے دیتا ہے، پھر بیچنے والے کو تحویل میں رکھی رقم جاری کرنے دیتا ہے۔ جمع کرانے کی ہر کارروائی `FeePaymentIntent` کے ذریعے مجاز اکاؤنٹ کو فیس ادا کنندہ نامزد کرتی ہے، اور `submit` ٹرانزیکشن کے Applied ہونے کے بعد واپس آتا ہے۔
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
     blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -40,7 +42,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -71,11 +72,28 @@ fn complete_marketplace_escrow(
 }
 ```
 
-ہولڈری اکاؤنٹ لیجر کے ذریعہ منظم کیا جاتا ہے۔ ایک عام اثاثہ ٹرانسفر ٹوکن دینے سے فعال ہولڈرے کو ایسکرو لائف سائیکل سے باہر ختم نہیں ہوتا ہے.
+`EscrowId::new(Hash::new("your-offer-name"))` نام سے ایسکرو کی آئی ڈی اخذ کرتا ہے۔ تحویل کا اکاؤنٹ لیجر کے زیرِ انتظام ہوتا ہے۔ اثاثہ منتقل کرنے کا عام اجازتی ٹوکن دینے سے فعال تحویل کا اثاثہ ایسکرو کے لائف سائیکل سے باہر نہیں نکالا جا سکتا۔
 
-### Python کے ساتھ ایک عام لاک کھولیں اور جزوی طور پر کھینچیں۔ {#_2-open-and-partially-draw-a-generic-lock-with-python}
+### 2. Python سے عام لاک بنائیں اور جزوی ادائیگی کریں {#_2-open-and-partially-draw-a-generic-lock-with-python}
 
-ریلیز اتھارٹی رقم نکالنے سے پہلے دستخط شدہ مقامی ریکارڈ کا استفسار کرتی ہے۔ عین وہی `remaining_amount` دینا پر امید ہم وقتی (optimistic concurrency) فراہم کرتا ہے: ایک پرانی متوازی درخواست تحویل سے دو بار رقم منہا کرنے کے بجائے مسترد کر دی جاتی ہے۔ `client` ایک `ToriiClient` ہے جو `local_signing_context=LocalSigningContext(network_id)` اور نیٹ ورک کے `chain_discriminant` کے ساتھ بنایا گیا ہے؛ ٹرانزیکشن مددگار نیٹ ورک کی شناخت اسی سیاق سے لیتے ہیں، اور دستخط شدہ استفسارات اسے `network_id` کے طور پر لیتے ہیں۔
+رقم جاری کرنے کا مجاز اکاؤنٹ جزوی ادائیگی سے پہلے دستخط شدہ کوئری سے بلٹ اِن ریکارڈ پڑھتا ہے۔ عین وہی `remaining_amount` دینے سے بیک وقت تبدیلیوں سے تحفظ ملتا ہے: پرانی قدر پر مبنی متوازی درخواست تحویل سے دو بار رقم کاٹنے کے بجائے رد ہو جاتی ہے۔
+
+کلائنٹ کو کسی ایک مخصوص نیٹ ورک کے لیے بنائیں، جیسا کہ [Python ٹیوٹوریل](/ur/guide/tutorials/python.md) میں ہے:
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+یہ فنکشن وہی کلائنٹ، فریقوں کی اکاؤنٹ آئی ڈیز اور ان کی نجی کلیدوں کے خام بائٹس لیتا ہے۔ SDK لیجر کی ایسکرو آئی ڈی `escrow_id` متن کا ہیش بنا کر اخذ کرتا ہے۔
 
 ```python
 import secrets
@@ -93,21 +111,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
-    network_id = client.local_signing_context.network_id
 
     client.open_asset_lock_and_wait(
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -119,14 +135,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
-        authority=release_authority,
         network_id=network_id,
+        authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -134,8 +149,8 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
-        authority=release_authority,
         network_id=network_id,
+        authority=release_authority,
         private_key=release_private_key,
     )
 
@@ -146,9 +161,11 @@ def open_and_draw_lock(
     return escrow_id, after
 ```
 
-Python SDK خود بخود استفسار کر سکتا ہے جب `expected_remaining_amount` چھوڑ دیا جاتا ہے، لیکن مشاہدہ کردہ قدر کو منتقل کرنے سے درخواست کے کوڈ میں دستخط شدہ معاشی پیشگی حالت نظر آتی ہے.
+جب تک آپ `fee_payment` نہ دیں، فیس دستخط کرنے والا اکاؤنٹ ادا کرتا ہے۔
 
-Rust میں اثاثے کے لاک پر کارروائی کے لیے موجودہ سازندہ فنکشنز کو مشاہدہ شدہ مقدار بھی فراہم کرنا ضروری ہے:
+جب `expected_remaining_amount` نہ دیا جائے تو Python SDK خود بخود کوئری کر سکتا ہے، لیکن دیکھی ہوئی قدر دینے سے دستخط شدہ معاشی پیشگی شرط ایپلیکیشن کے کوڈ میں نظر آتی ہے۔
+
+Rust میں لاک کے عمل کے لیے موجودہ کنسٹرکٹرز کو مشاہدہ کی گئی رقم بھی درکار ہوتی ہے:
 
 ```rust
 let before = opener
@@ -172,13 +189,13 @@ opener.submit(
 )?;
 ```
 
-`DrawdownAssetLock::new` لاک، رقم اور مشاہدہ شدہ باقی رقم لیتا ہے؛ `CancelAssetLock::new` لاک اور مشاہدہ شدہ باقی رقم لیتا ہے۔ اگر باقی رقم پہلے بدل چکی ہو تو لیجر دونوں میں سے کوئی بھی ہدایت مسترد کر دیتا ہے۔
+`DrawdownAssetLock::new` تین قدریں لیتا ہے؛ `CancelAssetLock::new` دو لیتا ہے۔ اگر لاک میں رقم مختلف ہو تو دونوں درخواست رد کر دیتے ہیں۔
 
-### JavaScript سے Kotodama ایسکرو سطح مرتب کریں۔ {#_3-compile-the-kotodama-escrow-surface-from-javascript}
+### 3. JavaScript سے Kotodama کا ایسکرو انٹرفیس کمپائل کریں {#_3-compile-the-kotodama-escrow-surface-from-javascript}
 
 JavaScript کو غیر ٹائپ شدہ مقامی ہدایات ایجاد کرنے کی ضرورت نہیں ہے۔ موجودہ مرتب کنندہ لیجر ایسکرو بلٹ ان کو Kotodama کے سامنے رکھتا ہے؛ اس کے بعد تعیناتی [ایک سمارٹ معاہدہ بنائیں اور تعینات کریں](./smart-contracts.md) کے مطابق ہوتی ہے۔ `open_offer` انٹری پوائنٹ `authorize(Admin)` ہے، اس لیے عملدرآمد کنندہ تقاضا کرتا ہے کہ اس کے کالر کے پاس تعینات شدہ ایڈریس اور `permission: "Admin"` کے لیے `CanUseContractPermission` ہو۔
 
-اس کو `native_escrow.ko` کے طور پر محفوظ کریں:
+اسے `native_escrow.ko` کے نام سے محفوظ کریں:
 
 ```kotodama
 seiyaku NativeEscrowAitai {
@@ -202,7 +219,7 @@ seiyaku NativeEscrowAitai {
 }
 ```
 
-مندرجہ ذیل کو `compile-native-escrow.mjs` کے طور پر محفوظ کریں اور اس کا استعمال Node.js سے صحیح ذریعہ مرتب کرنے کے لئے کریں۔
+نیچے کا کوڈ `compile-native-escrow.mjs` کے نام سے محفوظ کریں اور عین اسی سورس کو Node.js سے کمپائل کرنے کے لیے استعمال کریں:
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -222,7 +239,7 @@ console.log({
 })
 ```
 
-اسے ماخذ پر تعمیر کردہ پیکج ماحول سے چلائیں جو پیش وضاحتی شرائط میں بیان کیا گیا ہے:
+اسے پیشگی شرائط میں بیان کردہ، سورس سے بلڈ کیے گئے پیکج کے ماحول سے چلائیں:
 
 ```bash
 node ./compile-native-escrow.mjs
@@ -230,36 +247,36 @@ node ./compile-native-escrow.mjs
 
 ## تصدیق کریں {#verify}
 
-مارکیٹ پلیس ایسرو کے لئے ، ریلیز کے بعد استفسار کریں `FindAssetEscrowById` اور دونوں فریقوں کی اثاثوں کی ملکیت۔ ریکارڈ میں `Released` ہونا ضروری ہے ، قبول کرنے والے خریدار کا نام دیں ، اور کوئی باقی حراست ظاہر نہ کریں۔ اوپر Python لاک کے ل returned ، واپس آنے والی ID کو برقرار رکھیں اور دستخط شدہ استفسار کو دہرائیں۔
+مارکیٹ پلیس ایسکرو کے لیے رقم جاری ہونے کے بعد `FindAssetEscrowById` اور دونوں فریقوں کے اثاثوں کی کوئری کریں۔ ریکارڈ کا اسٹیٹس `Released` ہونا چاہیے، اس میں قبول کرنے والے خریدار کا نام ہونا چاہیے، اور تحویل میں کچھ باقی نہیں ہونا چاہیے۔ اوپر والے Python لاک کے لیے واپس آنے والی آئی ڈی محفوظ رکھیں اور دستخط شدہ کوئری دہرائیں:
 
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
-    network_id=client.local_signing_context.network_id,
     private_key=release_private_key,
 )
 assert escrow_status(record) == "Locked"
 assert Decimal(str(record["remaining_amount"])) == Decimal("6")
 ```
 
-منزل کے اکاؤنٹ میں اثاثے کی مقدار بھی معلوم کریں اور تصدیق کریں کہ اس میں چار اکائیوں کا اضافہ ہوا ہے۔ صرف ٹرانزیکشن کی رسید کافی نہیں؛ مکمل تصدیق کے لیے ایسکرو ریکارڈ اور ٹرانزیکشن کے بعد منزل کے اکاؤنٹ کی حالت بھی دیکھیں۔
+منزل کے اکاؤنٹ کے پاس موجود اثاثے کی بھی کوئری کریں اور تصدیق کریں کہ اس میں چار اکائیوں کا اضافہ ہوا۔ ایسکرو ریکارڈ اور منزل کی بعد کی حالت کے بغیر صرف ٹرانزیکشن کی رسید سے تصدیق نامکمل رہتی ہے۔
 
-## خرابی کا سراغ لگانا {#troubleshooting}
+## مسائل کا حل {#troubleshooting}
 
-- `Not permitted` کھولنے کے دوران عام طور پر اس کا مطلب یہ ہے کہ اختیار منتخب اثاثے کو تحویل میں منتقل نہیں کرسکتا ہے۔ تنازعہ حل کے لئے علیحدہ عالمی گیٹ `CanResolveEscrowDispute` موجود ہے۔
+- ایسکرو بناتے وقت `Not permitted` کا مطلب عموماً یہ ہے کہ مجاز اکاؤنٹ منتخب اثاثے کو تحویل میں منتقل نہیں کر سکتا۔ تنازعہ حل کرنے کے لیے الگ گلوبل اجازت `CanResolveEscrowDispute` درکار ہے۔
 - `asset lock remaining amount changed since the drawdown was prepared` (یا `...since the cancellation was prepared`) پر امید ہم وقتی کا تنازعہ ہے۔ ریکارڈ کا دوبارہ استفسار کریں، فیصلہ کریں کہ آیا دوسری واپسی / منسوخی کا ارادہ کیا گیا تھا، اور صرف اس صورت میں نئی ہدایت پر دستخط کریں جب نئی حالت قابل قبول ہو۔
-- صرف ترتیب شدہ ریلیز اتھارٹی ہی قابل اعتماد تالا کھینچ سکتی ہے۔ منزل اسے محض اس وجہ سے جاری نہیں کرسکتی ہے کہ وہ فنڈز وصول کرے گی۔
-- مارکیٹ پلیس پر رقم تبھی جاری کی جا سکتی ہے جب قبولیت ہو چکی ہو اور ادائیگی بھیجے جانے کی حالت درج ہو۔ منسوخی صرف اس سے پہلے کے مراحل میں ممکن ہے۔
-- ختم ہونے کا وقت مستند لیجر ٹائم کا استعمال کرتا ہے۔ مقامی دیوار کی گھڑی کے ٹائم آؤٹ کو اس بات کا ثبوت نہ سمجھیں کہ `ExpireAssetLock` گزر جائے گا۔
-- فیس کی ناکامی اس پارٹی سے تعلق رکھتی ہے جو زندگی کے دوران اس مرحلے کو جمع کراتی ہے۔ فنڈ خریدار ، بیچنے والا / کھولنے والا اور آزاد کرنے کا اختیار خود مختار طور پر Taira پر۔
+- اعتماد پر مبنی لاک سے صرف رقم جاری کرنے کا کنفیگر کردہ مجاز اکاؤنٹ رقم نکال سکتا ہے۔ وصول کنندہ اسے محض اس لیے جاری نہیں کر سکتا کہ رقم اسی کو ملے گی۔
+- مارکیٹ پلیس میں تحویل سے رقم جاری کرنا صرف قبولیت اور ادائیگی بھیجے جانے کی حالت کے بعد درست ہے؛ منسوخی لائف سائیکل کی ابتدائی حالتوں تک محدود ہے۔
+- میعاد کے اختتام کے لیے لیجر کا مستند وقت استعمال ہوتا ہے۔ مقامی گھڑی کے ٹائم آؤٹ کو اس بات کا ثبوت نہ سمجھیں کہ `ExpireAssetLock` کامیاب ہوگی۔
+- فیس کی ناکامی کا تعلق اس فریق سے ہے جو لائف سائیکل کا وہ مرحلہ جمع کرا رہا ہے۔ خریدار، بیچنے والے یا ایسکرو بنانے والے، اور رقم جاری کرنے کے مجاز اکاؤنٹ میں الگ الگ رقم ڈالیں۔
 
 ## ماخذ اور متعلقہ دستاویزات {#source-and-related-docs}
 
-- [پنڈٹ commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/isi/escrow.rs) پر native escrow instruction model
-- [مقررہ کمیٹ پر مقامی ایایسکرو انٹیگریشن ٹیسٹ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/native_escrow.rs)
-- [Python مقررہ commit داری پر ایسکرو کلائنٹ کے طریقے](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/python/iroha_python/src/iroha_python/client.py)
-- [Kotodama پنڈ commit پر native escrow sample](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_lang/src/samples/native_escrow.ko)
-- [مقامی اثاثہ جات کا حامی ](/ur/blockchain/escrow.md)
-- [فنگبل اثاثے](./fungible-assets.md)
-- [اجازت اور کردار](./permissions-and-roles.md)
+- [پن شدہ کمٹ پر بلٹ اِن ایسکرو کی انسٹرکشنز کا ماڈل](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_data_model/src/isi/escrow.rs)
+- [پن شدہ کمٹ پر بلٹ اِن ایسکرو کے انٹیگریشن ٹیسٹس](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/native_escrow.rs)
+- [پن شدہ کمٹ پر Python ایسکرو کلائنٹ کے میتھڈز](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/python/iroha_python/src/iroha_python/client.py)
+- [پن شدہ کمٹ پر Kotodama کے بلٹ اِن ایسکرو کا نمونہ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [اثاثوں کا بلٹ اِن ایسکرو](/ur/blockchain/escrow.md)
+- [فنجیبل اثاثے](./fungible-assets.md)
+- [اجازتیں اور کردار](./permissions-and-roles.md)

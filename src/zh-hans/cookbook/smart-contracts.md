@@ -1,209 +1,201 @@
 ---
 translation_locale: zh-hans
 translation_source: /cookbook/smart-contracts.md
-translation_source_hash: fcbaa0ffefcab6f06a7df590eee032dedbcc18e64e587368691fd3921c1e4336
+translation_source_hash: 5b4d56ca11a4ffaa0c552294912bc69e1d6020f7f58a18abdc4bd8c2907e5db4
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
-# 建立和部署智能合同 {#build-and-deploy-a-smart-contract}
+
+# 构建并部署智能合约 {#build-and-deploy-a-smart-contract}
 
 ## 结果 {#outcome}
 
-检查并编译 Kotodama V1 合约，在本地运行其公开的视图函数，使用明确选择、由授权主体支付的费用部署已验证的 IVM 构件，并通过 Torii 读取已部署的视图函数。
+编写一个小型 Kotodama 合约，在你的计算机上测试它，将其部署到本地网络，然后调用它。该合约在账本状态中统计问候次数。
 
-## 预先条件 {#prerequisites}
+## 前提条件 {#prerequisites}
 
-- 签出到提交 `c8c872461e92f04325c350cdd952f4276e96f9dc` 的 Iroha 源代码、Rust 和 Cargo。
-- 当前的 `iroha` CLI 和 `musubi`（在检出的源代码目录中以 `cargo run -p musubi --` 运行），以及通过[连接到 Taira](./connect-to-taira.md)获得的已注资 Taira 客户端。
-- `IROHA_CONFIG` 中必须使用绝对路径。Musubi 的网络绑定会保存对此客户端文件的引用，并以该文件中的账户密钥签名部署。
-- 别名权限。执行器要求针对确切的合约别名或其上层范围持有 `CanManageAccountAlias`：对于 `name::domain.dataspace` 是所属域名，对于 `name::dataspace` 则是数据空间。已注册账户不需要另外的代码注册权限，而受保护的命名空间还需要经过网络的治理流程。示例使用 `cookbook_tuple::universal`；在 Taira 上，请将其替换为您拥有的域名中的别名，或在创世配置已授予该别名范围的生成式本地网络上部署。
+- 位于提交版本 `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76` 的 Iroha 源码检出目录，并且 `PATH` 中有来自同一构建的 `kagami`、`iroha3d` 和 `iroha`。参见[安装 Iroha](/zh-hans/get-started/install-iroha.md)。
+- `koto` 编译器，来自同一页面。
+- `jq`.
 
-```bash
-IROHA_SOURCE=/absolute/path/to/iroha
-IROHA_CONFIG=/absolute/path/to/taira.client.toml
-test -f "$IROHA_CONFIG"
-```
+你不需要已注资的账户。部署时，`kagami` 会创建一个带有已注资开发者账户的本地网络。
+
+以下工具分担各项工作：
+
+| 工具 | 用途 |
+| --- | --- |
+| `koto` | 检查、测试、格式化和编译单个 Kotodama 文件 |
+| `kagami contract` | 在本地网络上部署和调用合约 |
+| `musubi` | 将合约作为软件包管理，并将其部署到 Taira 或其他网络 |
+| `iroha contract` | 在本地调试字节码，并读取任意网络上的合约 |
 
 ## 步骤 {#steps}
 
-### 1.已知良好的 Kotodama V1 合同复制 {#_1-copy-a-known-good-kotodama-v1-contract}
+### 1. 编写合约 {#_1-write-the-contract}
 
-工作在的内部 Iroha 检查和复制编译器的反复返回样本,所以源和工具链保持在相同的提交.
+在你的 Git 仓库中创建一个目录，并将以下文件保存为 `contracts/hello.ko`。它是 Iroha 仓库中的 [`hello` 示例](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/examples/hello/hello.ko)：
 
-```bash
-cd "$IROHA_SOURCE"
-mkdir -p ./contracts ./build
-cp ./crates/kotodama_lang/src/samples/tuple_return_demo.ko \
-  ./contracts/tuple_return_demo.ko
-```
+```kotodama file=contracts/hello.ko
+seiyaku Hello {
+    state int greetings;
 
-完整的源代码很短：一个私有辅助 `fn`，以及一个明确允许所有调用者的公开只读 `view fn`：
-
-```kotodama
-seiyaku TupleReturnDemo {
-    fn pair(int a, int b) -> (int, int) {
-        let t = (a, b);
-        return t;
+    // Runs once after deployment, before any other entrypoint can be called.
+    hajimari() {
+        greetings = 0;
     }
 
-    view fn compute() authorize(anyone) -> (int, int) {
-        let p = pair(a: 3, b: 5);
-        return (p.0, p.1);
+    kotoage fn greet() authorize(anyone) -> int {
+        debug::info("Hello from Kotodama");
+        greetings = greetings + 1;
+        return greetings;
+    }
+
+    view fn count() authorize(anyone) -> int {
+        return greetings;
     }
 }
 ```
 
-Kotodama 针对 Iroha 虚拟机及其当前的 ABI.它不是一个 WASM 或 EVM 源语言.
+| 关键字 | 含义 |
+| --- | --- |
+| `seiyaku` | 合约 |
+| `state` | 账本在各次调用之间保留的值 |
+| `hajimari` | 设置初始状态的函数；只运行一次 |
+| `kotoage fn` | 由交易调用的公开函数；可以更改状态 |
+| `view fn` | 只读取状态的公开函数；不需要交易 |
+| `authorize(anyone)` | 谁可以调用该函数；每个公开函数都必须声明这一点 |
 
-### 2. 检查,建造和验证构件 {#_2-check-build-and-verify-the-artifact}
+Kotodama 编译为 Iroha 虚拟机（IVM）的字节码。它不是 WASM 或 EVM 源语言。
 
-```bash
-cargo run -p kotodama_toolchain --bin koto -- \
-  check ./contracts/tuple_return_demo.ko
+### 2. 测试合约 {#_2-test-it}
 
-cargo run -p kotodama_toolchain --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  ./contracts/tuple_return_demo.ko
+测试位于一个指明合约名称的单独模块中。将以下文件保存为 `tests/hello.test.ko`：
 
-cargo run -p kotodama_toolchain --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  --verify \
-  ./contracts/tuple_return_demo.ko
+```kotodama file=tests/hello.test.ko test
+module HelloTests {
+    koto_test { target: "../contracts/hello.ko" }
+
+    fixture accounts {
+        actor("alice");
+        grant_seiyaku_lifecycle_permission("alice", "hajimari");
+    }
+
+    #[test(fixture = "accounts")]
+    fn greet_counts_up() {
+        test::invoke_kotoage_as(actor: "alice", kotoage: "hajimari", arguments: {});
+        test::invoke_kotoage_as(actor: "alice", kotoage: "greet", arguments: {});
+        let counted = test::invoke_kotoage(kotoage: "count", arguments: {});
+        test::assert_eq(actual: counted, expected: 1);
+    }
+}
 ```
 
-第一个构建发布了构件和验证的辅助记录.第二个运行在只读 `--verify` 模式下,如果任何现有输出不完全匹配当前源头,则失败.将`.to`文件及其清单视为一本复习的构建输出.
-
-### 3. 在本地运行字节码 {#_3-run-the-bytecode-locally}
-
-`compute` 是一个公开的只读 `view fn`。使用 `debug-view` 运行它；它会在本地针对可选的测试数据执行已编译的字节码，而不提交交易或支付交易费用。
+检查合约，然后运行测试。测试在本地 IVM 中运行已编译的合约，不需要网络：
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract debug-view \
-  --code-file ./build/tuple_return_demo.to \
-  --entrypoint compute \
-  > ./build/local-view.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/local-view.json
+koto check contracts/hello.ko
+koto test tests/hello.test.ko
 ```
 
-Kotodama 整数被呈现为 JSON 字符串,因此解码的tuple是 `["3", "5"]`.
+### 3. 编译并检查字节码 {#_3-compile-and-inspect-the-bytecode}
 
-### 4. 使用 Musubi 部署已验证的构件 {#_4-deploy-the-verified-artifact-with-musubi}
-
-`iroha contract` 可以检查、查看和调试合约，但不会部署合约，因此 Taira 上的部署要通过 Musubi 进行。其部署服务会上传字节码分块、注册已验证的清单，并提交一个 `CommitContractDeployment` 操作。它会为每笔交易获取报价，拒绝任何会改变所选付款人、赞助方修订版本或 gas 上限的报价，并且只有在锁定的包构建重现其代码哈希和 ABI 哈希之后，才会部署预先构建的构件。在由 Kagami 管理的本地网络上，则改用 `kagami contract deploy` 以 `--alias cookbook_tuple::universal --json` 部署 `./build/tuple_return_demo.to`；其收据位于 `.receipt` 下，而 `kagami context show` 会打印要作为 `IROHA_CONFIG` 使用的客户端配置。
+`kagami contract deploy` 会为你编译。如果要审查确切的构件，或在调试器中运行某个入口点，自行构建该文件：
 
 ```bash
-cat > ./contracts/Musubi.toml <<'TOML'
-manifest-version = 1
+mkdir -p build
+koto build contracts/hello.ko \
+  --out build/hello.to \
+  --manifest-out build/hello.manifest.json
 
-[package]
-namespace = "local"
-name = "cookbook-tuple"
-version = "0.1.0"
-edition = "1"
-abi-version = 1
-
-[[contract]]
-name = "tuple_return_demo"
-path = "tuple_return_demo.ko"
-TOML
-
-cargo run -p musubi -- --manifest-path ./contracts/Musubi.toml check
-
-cargo run -p musubi -- --manifest-path ./contracts/Musubi.toml \
-  network configure taira \
-  --config "$IROHA_CONFIG" \
-  --fee-payer authority \
-  --contract tuple_return_demo \
-  --alias cookbook_tuple::universal
-
-cargo run -p musubi -- --manifest-path ./contracts/Musubi.toml --format json \
-  deploy --network taira \
-  --contract tuple_return_demo \
-  --artifact ./build/tuple_return_demo.to \
-  --artifact-manifest ./build/tuple_return_demo.manifest.json \
-  > ./build/deployment.json
-
-jq '.data.receipt | {contract_address, code_hash, stored_artifact_matches}' \
-  ./build/deployment.json
+jq . build/hello.manifest.json
 ```
 
-此绑定使用 `--fee-payer authority`；Musubi 会在签名前给出以 Taira 费用资产计价的确切费用报价。请将返回的收费资产与当前水龙头政策公布的资产进行比较。合约调用仅通过带类型的实时报价接受费用选择；`gas_asset_id` 交易 metadata 不属于首个版本的合约。
+`.to` 文件是字节码。清单列出入口点、它们的参数，以及谁可以调用它们。如果以后要确认这两个文件仍与源代码匹配，使用 `--verify` 重复该命令；它不会写入任何内容。
 
-### 5. 读取已部署的视图函数 {#_5-read-the-deployed-view}
-
-`contract view` 会在 Torii 上执行只读入口点，不需要交易或费用。视图函数没有交易形式：Torii 会在其调用路由上拒绝视图选择器。
+### 4. 将合约部署到本地网络 {#_4-deploy-it-to-a-local-network}
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract view \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  > ./build/deployed-view.json
+kagami localnet up
+kagami contract deploy contracts/hello.ko --json > build/deployment.json
 
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/deployed-view.json
+jq '{alias: .receipt.contract_alias, address: .receipt.contract_address}' \
+  build/deployment.json
 ```
 
-对于声明了权限并带有 `hajimari` 激活钩子的状态变更合约，请按照 [Musubi Kotodama 包](/zh-hans/guide/tutorials/musubi.md#bind-a-network-and-deploy)操作。该工作流会在调用变更入口点之前授予确切的实例权限。
+`deploy` 编译源代码，上传字节码，注册清单，并创建合约实例。它在你的计算机上对每笔交易签名，并等待其变为 Applied。合约获得别名 `Hello::universal`，即它在 `universal` 数据空间中的名称。
+
+如果部署中途停止，`kagami contract saved` 会列出其日志文件。运行 `kagami contract deploy --resume <JOURNAL>`，继续使用相同的已签名交易。
+
+### 5. 初始化并调用合约 {#_5-initialize-and-call-it}
+
+部署不会运行 `hajimari`。在你运行它之前，合约会拒绝所有其他调用：
+
+```bash
+kagami contract call Hello::universal --entrypoint hajimari
+kagami contract call Hello::universal --entrypoint greet --readback count
+```
+
+每次调用都是一笔需要支付费用的交易。`--max-fee` 设置你同意支付的最高金额；默认为该网络费用资产的 1000 个单位。`--readback` 在调用变为 Applied 后运行一个视图函数，并输出其结果。
+
+以一个 JSON 对象传入参数。将 `int` 值写为十进制字符串，例如 `--args '{"step":"2"}'`。
+
+### 6. 部署到 Taira {#_6-deploy-to-taira}
+
+`kagami` 管理你自己的网络。对于 Taira，将合约放入 Musubi 软件包，该软件包会将合约绑定到钱包，以及你所拥有的域中的合约别名：
+
+```bash
+musubi new coffee-club
+cd coffee-club
+musubi test
+
+musubi wallet create
+musubi wallet fund
+musubi wallet namespace '<YOUR_DOMAIN>.universal'
+musubi network configure taira --wallet default \
+  --contract coffee-club --alias 'coffee::<YOUR_DOMAIN>.universal'
+musubi deploy --activate
+```
+
+普通的已注资账户即可部署；不需要运维人员授权。域需要支付年租金，因此应先查看报价。关于调用、视图和升级，参见 [Musubi 软件包](/zh-hans/guide/tutorials/musubi.md)。
 
 ## 验证 {#verify}
 
-解析别名，按 Torii 为已部署视图函数报告的代码哈希获取链上清单，并通过规范地址运行相同的视图函数：
+不使用交易读取计数器：
 
 ```bash
-CONTRACT_ADDRESS="$({
-  jq -er '.data.receipt.contract_address' ./build/deployment.json
-})"
-CODE_HASH="$({ jq -er '.code_hash_hex' ./build/local-view.json; })"
-DEPLOYED_CODE_HASH="$({
-  jq -er '.code_hash_hex' ./build/deployed-view.json
-})"
-test "$DEPLOYED_CODE_HASH" = "$CODE_HASH"
-
-RESOLVED_ADDRESS="$({
-  iroha --config "$IROHA_CONFIG" --machine \
-    contract alias resolve cookbook_tuple::universal |
-    jq -er '.contract_address'
-})"
-test "$RESOLVED_ADDRESS" = "$CONTRACT_ADDRESS"
-
-iroha --config "$IROHA_CONFIG" contract manifest get \
-  --dataspace-id 0 \
-  --code-hash "$CODE_HASH" \
-  --out ./build/on-chain-manifest.json
-
-iroha --config "$IROHA_CONFIG" --machine contract view \
-  --contract-address "$CONTRACT_ADDRESS" \
-  --entrypoint compute \
-  > ./build/address-view.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/address-view.json
+kagami contract view Hello::universal --entrypoint count
 ```
 
-只有当部署收据报告已存储的构件为已验证、别名解析为返回的地址、清单可在相同的代码哈希下读取，且本地与 Torii 的视图结果都返回 `["3", "5"]` 时，部署才算完成。
+一次问候之后，结果为 `"1"`。然后通过 `iroha` CLI 读取同一合约，该工具适用于任何网络和任何客户端配置：
 
-## 解决问题 {#troubleshooting}
+```bash
+CONFIG="$(kagami context show --json | jq -er .client_config)"
 
+iroha --config "$CONFIG" contract alias resolve Hello::universal
+iroha --config "$CONFIG" contract view \
+  --contract-alias Hello::universal \
+  --entrypoint count
+```
+
+该别名必须解析为 `build/deployment.json` 中的地址。使用 `kagami localnet down` 停止网络；它会保留账本。
+
+## 故障排除 {#troubleshooting}
+
+- `koto` 为每个编译器错误报告一个代码。`koto explain <CODE>` 显示其含义和修复方法。
+- 如果调用在初始化之前被拒绝，表示 `hajimari` 尚未运行。部署输出会显示确切的命令。
+- 如果入口点声明了权限（例如 `authorize(Increment)`），没有该权限的调用方会被拒绝。合约的所有者使用 `CanUseContractPermission` 授予该权限；参见[智能合约](/zh-hans/blockchain/smart-contracts.md)。
+- 转移资产或更改其他账本对象的合约以自己的账户执行操作。将其所需的权限和余额授予该账户，而不是调用方。
+- `kagami` 和 `iroha3d` 必须来自同一构建。如果重新构建后 `localnet up` 拒绝已存储的账本，运行 `kagami localnet reset local`。
 - `deployment authority lacks CanManageAccountAlias` 或执行器的 `authority is not permitted to manage contract alias` 表示该账户不得绑定该别名。请使用您拥有的域名中的别名，或从该范围的所有者获取确切的别名授权或其域名或数据空间授权；在本地网络上，则在创世中授予。
-- 受保护命名空间的拒绝表示该别名命名空间受治理约束。列出批准者账户 ID 并不能作为批准证据；请针对该命名空间使用网络的治理流程（`iroha app gov deploy propose`），或选择该命名空间以外的别名。
 - 清单或 ABI 不匹配表示字节码、清单和节点运行时描述的不是同一个构件。请在固定的提交上重新构建，然后使用 `--verify` 再次运行构建。
-- `fee quote changed ... gas bound` 表示所要求的输入意图和现场报价不同意见.重新预期,而不是修改签署交易.
-- 中断的部署会将其已签名的计划保存在日志中。请使用 `musubi deploy --resume <JOURNAL>` 恢复，而不是签名新的计划。
-- `is read-only and cannot be invoked as a transaction` 或 `is not a kotoage or lifecycle entrypoint` 表示 `compute` 被发送到了调用命令。此示例声明的是 `view fn`，因此请在本地使用 `debug-view`，在 Torii 上使用 `view`。
-- 合同调用需要正型gas限制.第一次发布的呼叫合约拒绝最高级别的gas或费用资产元数据.
+- 网络可以保护某个命名空间。其中的合约通过已批准的治理提案部署，直接部署会被拒绝。
 
-## 来源及相关文件 {#source-and-related-docs}
+## 源码与相关文档 {#source-and-related-docs}
 
-- [固定提交中的 Kotodama V1 命令实现](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_toolchain/src/bin/koto.rs)
-- [在固定提交](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_lang/src/samples/tuple_return_demo.ko)的双重返回源样本
-- 固定提交中的 [Musubi 部署命令](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/musubi/src/command_deploy.rs) 与[原生合约部署服务](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_contract_deploy/src/lib.rs)
-- [合同集成测试在固定提交上](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/contracts.rs)
-- [智能合同](/zh-hans/blockchain/smart-contracts.md)
-- [CLI 引用](/zh-hans/get-started/operate-iroha-via-cli.md)
+- [固定提交版本中的合约示例](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/examples/README.md)
+- [固定提交版本中的 Kotodama 工具链命令](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/kotodama_toolchain/src/bin/koto.rs)
+- [固定提交版本中的 Kagami 指南](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_kagami/README.md)
+- [固定提交版本中的合约部署规范](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/contract_deployment.md)
+- [固定提交版本中的合约集成测试](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/contracts.rs)
+- [智能合约](/zh-hans/blockchain/smart-contracts.md)
+- [CLI 参考](/zh-hans/get-started/operate-iroha-via-cli.md)

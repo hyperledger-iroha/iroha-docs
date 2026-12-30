@@ -1,52 +1,46 @@
 ---
 translation_locale: ja
 translation_source: /cookbook/accounts-and-aliases.md
-translation_source_hash: e500328ac93578b9af21b6ef3d01e13e051b1d9a0f6050293e65650da66fbbbb
+translation_source_hash: cb08d5d300af9c9335687282b6334ffc94bd6eff0722613d9a596a73f7b01101
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+claude-opus-5-6+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
+
 # アカウントとエイリアス {#accounts-and-aliases}
 
-## 結果 {#outcome}
+## 達成できること {#outcome}
 
-ドメインのないカノニカルな I105 アカウントID と、`treasury@payments.universal` のような個別に紐付けられた人間が読みやすいエイリアスを安全に使用してください。Taira アカウントを確認し、独自のカノニカルID を導き出し、ルーティングコンテキストとID を混同せずにエイリアスを解決します。
+ドメインを含まない正規の I105 アカウント ID と、それとは別に結び付けられる `treasury@payments.universal` のような人が読めるエイリアスを、安全に扱います。Taira のアカウントを調べ、自分の正規 ID を導出し、エイリアスを解決します。ローカルネットワークでは、2 つ目のアカウントの登録と、自分のアカウントへのエイリアスの設定も行います。
 
 ## 前提条件 {#prerequisites}
 
-- `curl`、`jq`、Python 3.11以降、および現在の `iroha` CLI。
-- 自分のアカウントを確認するときに、[Taira に接続する](./connect-to-taira.md)からの`taira.client.toml`。
-- アカウント固有の読み取りが成功することを期待する前に、Taira テストネット資金提供サービスまたはネットワークの管理されたオンボーディング経路を通じてアカウントがプロビジョニングされます。
+- `curl`、`jq`、Python 3.11 以降、および現在の `iroha` CLI。
+- 自分のアカウントを確認する場合は、[Taira に接続する](./connect-to-taira.md)で作成した `taira.client.toml`。
+- アカウント固有の読み取りの成功を期待する場合は、Taira のフォーセット、またはネットワークのガバナンス管理下のオンボーディング経路で、事前に準備されたアカウント。
+- 書き込みを行うステップでは、[Iroha の起動](/ja/get-started/launch-iroha.md)で作成したローカルネットワークと、`kagami` および `musubi` のバイナリ。
 
-## ステップ {#steps}
+## 手順 {#steps}
 
-### 1. Taira の公式アカウントを確認する {#_1-inspect-canonical-accounts-on-taira}
+### 1. Taira の正規アカウントを確認する {#_1-inspect-canonical-accounts-on-taira}
 
-公開アカウントリストは常に正規の I105 ID を返します。主要なエイリアスは任意です。確認するには `aliases` フィールドを要求してください。
+公開のアカウント一覧は、常に正規の I105 ID を返します。エイリアスは任意です。取得するには `select` で指定してください：
 
 ```bash
-curl -fsS -H 'Accept: application/json' --get \
-  https://taira.sora.org/v1/accounts \
-  --data-urlencode 'limit=5' \
-  --data-urlencode 'select=id,aliases' \
+curl -fsS -H 'Accept: application/json' \
+  'https://taira.sora.org/v1/accounts?select=id,aliases&limit=5' \
   | jq -r '.items[]
     | [.id, (first(.aliases[]? | select(.is_primary) | .alias) // "-")]
     | @tsv'
 ```
 
-`.id` の ID は厳格なアカウントフィールドに対して有効です。ドメインを付加しないでください。`.aliases[].alias` のエイリアスはユーザー向けの検索キーであり、別の正規の識別子ではありません。
+`.id` の ID は、厳密なアカウントフィールドで有効です。ドメインを付け加えないでください。エイリアスは利用者向けの検索キーであり、別の正規の識別情報ではありません。
 
-### 2. あなたの Taira I105 ID を導出して正規化してください {#_2-derive-and-normalize-your-taira-i105-id}
+### 2. Taira の I105 ID を導出して正規化する {#_2-derive-and-normalize-your-taira-i105-id}
 
-ローカル構成から公開鍵のみを読み取ります。同じ公開鍵でも異なるパブリックブロックチェーンネットワークプロファイルでは異なる方法でエンコードされるため、`taira` を明示的に選択してください。
+ローカルの設定からは、公開鍵だけを読み取ってください。同じ公開鍵でも、公開ネットワークのプロファイルごとにエンコード結果が異なるため、`taira` を明示的に選択します。
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -56,11 +50,11 @@ printf '%s\n' "$TAIRA_ACCOUNT_ID" \
   | iroha tools address normalize --profile taira
 ```
 
-正規化された値は `TAIRA_ACCOUNT_ID` と同一である必要があります。`[account].profile` 設定が選択するのは I105 ネットワークプレフィックスだけです。ドメインはエイリアスに属し、アカウント ID に属することはありません。
+正規化された値は `TAIRA_ACCOUNT_ID` と同じになるはずです。この ID は公開鍵へのコミットメントです。アカウントを識別しますが、鍵そのものは明らかにしません。
 
-### 3. 口座とその資産を確認する {#_3-read-the-account-and-its-assets}
+### 3. アカウントとその資産を読み取る {#_3-read-the-account-and-its-assets}
 
-アカウントがプロビジョニングされた後、直接クエリを実行し、制限された資産ページを一覧表示します。パスで使用する前に、I105 の値を URL でエンコードしてください。
+アカウントが準備できたら、直接照会し、件数を制限した資産のページを一覧表示します。I105 の値は、パスで使用する前に URL エンコードしてください。
 
 ```bash
 iroha --config ./taira.client.toml account get \
@@ -72,11 +66,13 @@ ENCODED_ACCOUNT_ID="$(
 )"
 
 curl -fsS -H 'Accept: application/json' \
-  "https://taira.sora.org/v1/accounts/$ENCODED_ACCOUNT_ID/assets?limit=10&include_total=true" \
-  | jq '{total, items}'
+  "https://taira.sora.org/v1/accounts/$ENCODED_ACCOUNT_ID/assets?limit=10" \
+  | jq '{items, next_cursor}'
 ```
 
-### 4. アカウントに紐づけられた別名を確認する {#_4-look-up-aliases-bound-to-the-account}
+最後のページでは `next_cursor` が `null` になります。それ以外の場合は、その値を `cursor` として渡してください。
+
+### 4. アカウントに結び付けられたエイリアスを調べる {#_4-look-up-aliases-bound-to-the-account}
 
 リバースリゾルバーは、1つの正確な正規アカウントIDを受け入れます。パブリックデータスペースの行はリクエスト署名ヘッダーなしで読み取ることができます。制限付きデータスペースは、認証された署名付きリクエストが必要です。
 
@@ -92,7 +88,7 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{account_id, total, items}'
 ```
 
-`total: 0` は有効です: アカウントにはエイリアスを設定する必要はありません。バインディングが存在する場合、その正確な完全修飾エイリアスを解決し、返されたアカウントIDと比較してください:
+`total: 0` は有効な結果です。アカウントにエイリアスは必須ではありません。バインディングが存在する場合は、その正確な完全修飾エイリアスを解決し、返されたアカウント ID を比較します：
 
 ```bash
 ALIAS_WAS_RESOLVED=false
@@ -112,29 +108,97 @@ else
 fi
 ```
 
-::: warning 許可境界
+### 5. ローカルネットワークにアカウントを登録する {#_5-register-an-account-on-a-local-network}
 
-Taira テストネット資金提供サービスは請求者アカウントを用意することができますが、それは一般的なアカウント登録やエイリアス管理の認可プリンシパルを付与するものではありません。別のアカウントを登録するには、アクティブな実行者の下で `CanRegisterAccount` が必要です。アカウントの別名には通常、アクティブな SNS リースと適切な別名権限も必要です。管理されたオンボーディング/別名プランナーを使用するか、生成されたローカルネットワークに対して登録をリハーサルしてください。
-
-:::
-
-ローカルネットワークでは、セキュアな暗号署名キーのプロビジョニング手順が新しい標準的な `NEW_ACCOUNT_ID` をエクスポートした後、登録サーフェスは次の通りです:
+Kagami は、新しい鍵を持つクライアント設定を作成できます。次のコマンドは、`alice` の設定を `./localnet/clients/alice.toml` に作成します。出力ディレクトリは新規または空である必要があるため、後で設定を追加するときは別の `--out-dir` を使用してください：
 
 ```bash
+kagami advanced client-configs \
+  --base-config ./localnet/client.toml --names alice
+
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/clients/alice.toml)"
+ALICE="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
 iroha --config ./localnet/client.toml \
   --machine \
   --fee-payer authority \
-  account register --id "$NEW_ACCOUNT_ID"
+  account register --id "$ALICE"
 
-iroha --config ./localnet/client.toml account get \
-  --id "$NEW_ACCOUNT_ID"
+iroha --config ./localnet/client.toml account get --id "$ALICE"
 ```
 
-一致する秘密鍵をドキュメントやアプリケーションのリポジトリの外で生成して保存してください。コントローラキーを破棄したIDを登録すると、使用できないアカウントが作成されます。
+`753` は、生成されたローカルネットワークのアドレスプレフィックスです。秘密鍵を破棄した ID を登録すると、使用できないアカウントが作成されます。`alice.toml` は、他のローカルの鍵と一緒に保管してください。
+
+### 6. ローカルネットワークでエイリアスを結び付ける {#_6-bind-an-alias-on-a-local-network}
+
+エイリアスは、ドメインと同様にリースされる名前です。まず、エイリアスを置くドメインを取得します：
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+次に、クライアントアカウントのエイリアス `treasury@docs.universal` を記述します。見積もりガードは、賃料の上限を設定し、受け入れる価格ポリシーを指定します：
+
+```bash
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)"
+OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+curl -fsS -H 'Accept: application/json' \
+  http://127.0.0.1:8080/v1/sns/policies/4097 > alias-policy.json
+
+jq --arg owner "$OWNER" \
+  --argjson until "$(( ($(date +%s) + 600) * 1000 ))" '{
+    schema_version: 1,
+    intents: [{
+      intent: {kind: "account_alias", intent: {
+        alias: {
+          canonical_name: {
+            label: "treasury", domain: "docs", dataspace: "universal"
+          },
+          dataspace_id: 0
+        },
+        target_account: $owner,
+        provision: {kind: "existing", value: null},
+        role: {kind: "primary", value: null}
+      }},
+      acquisition: {term_years: 1, pricing_class_hint: null},
+      quote_guard: {
+        expected_policy_version: .policy_version,
+        expected_payment_asset: .payment_asset_id,
+        max_amount: "1",
+        valid_until_ms: $until
+      }
+    }]
+  }' alias-policy.json > alias.intent.json
+```
+
+`4097` は、アカウントエイリアスの価格ポリシーの ID です。変更のプランを作成し、見積もられた賃料を確認して、1 分以内にプランを適用します：
+
+```bash
+iroha --config ./localnet/client.toml app alias setup plan \
+  --intent-file ./alias.intent.json --plan-file ./alias.plan.json
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app alias setup apply --plan-file ./alias.plan.json
+
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{"alias":"treasury@docs.universal"}' \
+  http://127.0.0.1:8080/v1/aliases/resolve | jq '{alias, account_id}'
+```
+
+解決された `account_id` は `OWNER` の値になります。
+
+::: warning 権限の境界
+
+Taira のフォーセットは請求者のアカウントを用意できますが、アカウントの登録やエイリアスの管理を行う一般的な権限を付与するわけではありません。別のアカウントを登録するには `CanRegisterAccount` が必要な場合があります。エイリアスには、有効なリースと、そのドメインまたはデータスペースに対する権限も必要です。
+
+:::
 
 ## 確認する {#verify}
 
-構成公開鍵、I105 エンコーディング、およびエイリアスのバインディングがすべて1つの標準的なアカウントIDに収束することを証明してください。
+設定の公開鍵、I105 エンコーディング、エイリアスのバインディングが、すべて 1 つの正規のアカウント ID に行き着くことを確かめます：
 
 ```bash
 NORMALIZED_ACCOUNT_ID="$(
@@ -148,22 +212,22 @@ if test "${ALIAS_WAS_RESOLVED:-false}" = true; then
 fi
 ```
 
-標準アカウントIDを保存します。署名、権限、およびトランザクション指示には標準IDを使用します。アプリケーションの境界でエイリアスを解決します。操作に使用された標準アカウントIDを保持します。
+正規のアカウント ID を保存してください。署名、権限、トランザクションの命令には正規の ID を使用します。エイリアスは、アプリケーションの境界で解決してください。操作に使用した正規のアカウント ID を保持してください。
 
 ## トラブルシューティング {#troubleshooting}
 
-- パースエラーやプレフィックスエラーは通常、アドレスが異なるネットワークプロファイル用にエンコードされていることを意味します。`--profile taira`で正規化し、不一致は拒否してください。
-- フォーセットから `202` が返った後にアカウントへの照会が `404` になる場合、反映の遅延が原因かもしれません。書き込みを送信する前に、アカウントまたは入金された資産を繰り返し照会してください。
-- リバースリゾルバからの`total: 0`は、表示されるエイリアスがバインドされていないことを意味します。これはアカウントの検索失敗ではありません。
+- 解析エラーやプレフィックスのエラーは、通常、アドレスが別のネットワークプロファイル向けにエンコードされていることを意味します。`--profile taira` を使って正規化し、一致しないものは拒否してください。
+- アカウントの `404` は、そのアカウントがまだ存在しないことを意味します。書き込みを送信する前に、フォーセットの請求を完了してください。
+- 逆引きリゾルバーが返す `total: 0` は、表示可能なエイリアスがバインドされていないことを意味します。アカウントの検索に失敗したわけではありません。
 - `401` または `403` がエイリアス経路から返される場合、それは制限されたデータスペースまたは十分な正確な解決権限がないことを示します。フォールバックとして広範なプレフィックス検索を使用しないでください。
-- 読み取り可能な`name@domain.dataspace`値は、標準的な I105 IDが必要なすべての場所で受け入れられるわけではありません。まずそれを解決してください。
-- ローカルアカウントの登録が成功しても、Taira がそれを拒否する場合、その違いは認証です。`CanRegisterAccount` を取得してください。検証を回避するためにアカウントIDを変更しないでください。
+- 正規の I105 ID が必要な場所のすべてで、読みやすい `name@domain.dataspace` 形式の値が受け付けられるわけではありません。先に解決してください。
+- ローカルでのアカウント登録は成功するのに Taira では拒否される場合、違いは認可にあります。`CanRegisterAccount` を取得してください。検証を回避するためにアカウント ID を変更しないでください。
 
-## ソースおよび関連文書 {#source-and-related-docs}
+## ソースと関連ドキュメント {#source-and-related-docs}
 
-- [固定されたソースコードのリビジョンでの正規アカウントアドレスの実装](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/account/address.rs)
-- 固定されたソースコードのリビジョンでの [アカウントエンドポイントの Torii スモークテスト](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii/tests/accounts_endpoints.rs) と [エイリアスルートのテスト](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii/src/tests/lib_tests/part_2.rs)
+- [固定されたコミットにおける正規のアカウントアドレスの実装](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_data_model/src/account/address.rs)
+- 固定されたソースコードのリビジョンでの [アカウントエンドポイントの Torii スモークテスト](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii/tests/accounts_endpoints.rs) と [エイリアスルートのテスト](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii/src/tests/lib_tests/part_2.rs)
 - [アカウント](/ja/blockchain/accounts.md)
-- [データモデルの別名](/ja/blockchain/data-model.md#aliases)
+- [データモデルのエイリアス](/ja/blockchain/data-model.md#aliases)
 - [命名規則](/ja/reference/naming.md)
-- [許可トークン](/ja/reference/permissions.md)
+- [権限トークン](/ja/reference/permissions.md)

@@ -1,73 +1,87 @@
 ---
 translation_locale: am
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: bb1044edb9d34264e36848ee773d4d313bfbfd91b45da2eeb831f7ef8920e9b4
+translation_source_hash: 6166ba7d8bcf921c28d8db28349e9e49dff48e6b1dc0af43c583a40a16a1247a
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+gpt-6.3-astra
 ---
-# ምስጠራ ቁልፎችን በማመንጨት ላይ {#generating-cryptographic-keys}
 
-ለ`kagami keys` ደንበኛ፣ የአውታረ መረብ አቻ እና አረጋጋጭ ቁልፍ ቁሳቁስ ለማመንጨት Iroha 3 ይጠቀሙ።
+# የምስጠራ ቁልፎችን ማመንጨት {#generating-cryptographic-keys}
 
-## መሰረታዊ አጠቃቀም {#basic-usage}
+[`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
 
-ከ Iroha ምንጭ-ኮድ የስራ ቅጂ -
+ለIroha 3 የደንበኛ፣ የአቻና የአረጋጋጭ ቁልፎችን ለማመንጨት `kagami keys` ይጠቀሙ። ሙሉ ኖድ ለማዘጋጀት በምትኩ `kagami node init` ይጠቀሙ። ይህ ትእዛዝ የአረጋጋጭ፣ የውሂብ ማጓጓዣና የዥረት ቁልፎችን ከመነሻ ውቅር ጋር ይፈጥራል። [አውታረ መረብ ለማሰማራት የሚያስፈልጉ ቁልፎችን](/am/guide/configure/keys-for-network-deployment.md) ይመልከቱ።
+
+## መሠረታዊ አጠቃቀም {#basic-usage}
+
+ከIroha ምንጭ ኮድ የሥራ ቅጂ ውስጥ፦
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-ወላጅ ማውጫው አስቀድሞ መኖር አለበት። የታለመው ማውጫ መኖር የለበትም፤ Kagami አስቀድሞ ያለ ባዶ ማውጫንም ይከለክላል። ለባለቤቱ ብቻ መዳረሻ የሚሰጡ የፋይል ስርዓት ፍተሻዎችን እያደረገ ዒላማውን በ`0700` ሁነታ ይፈጥራል፣ ተምሳሌታዊ አገናኞችንም ይከለክላል። `kagami`፣ `public.key` እና `private.key`ን በ`0600` ሁነታ ይጽፋል እንጂ የቁልፍ ቁሳቁሶችን አያትምም። ከ`--pop` ጋር `pop.hex`ንም ይጽፋል።
+ወላጅ ማውጫው አስቀድሞ መኖር አለበት፣ ዒላማው ማውጫ ግን መኖር የለበትም። Kagami ማውጫውን እርስዎ ብቻ መክፈት እንዲችሉ አድርጎ ይፈጥራል። `kagami` በፈቃድ ሁነታ `0600` የ`public.key` እና `private.key` ፋይሎችን ይጽፋል፣ የቁልፍ ውሂብንም በውጤቱ ላይ አያሳይም። `--pop` ሲሰጠው `pop.hex` ደግሞ ይጽፋል።
 
-`--out-dir` Kagami እነዚህን የባለቤት-ብቻ የፋይል ስርዓት ህጎች ማስፈጸም በማይችሉባቸው መድረኮች ላይ በአስተማማኝ ሁኔታ ውድቅ ይሆናል። የግል-ቁልፍ ፋይሉ ያልተመሰጠረ ወደ ውጭ መላክ እንጂ ሀ ሃርድዌር ወይም ወደ ውጭ መላክ የማይችል የምርት ምስጠራ ፈራሚ። በተፈቀደው የጥበቃ ወሰን ውስጥ ያስገቡት እና በማሰማራቱ ሂደት መሰረት ወደ ውጭ መላክ ያስወግዱት።
+መዳረሻን ለባለቤቱ ብቻ የሚፈቅዱትን እነዚህን የፋይል ሥርዓት ደንቦች Kagami ማስከበር በማይችልባቸው መድረኮች ላይ `--out-dir` ጥያቄውን ውድቅ ያደርጋል። የግል ቁልፍ ፋይሉ ሳይመሰጠር ወደ ውጭ የወጣ ቅጂ ነው። የሃርድዌር ፈራሚ ወይም ቁልፉን ወደ ውጭ ማውጣት የማይቻልበት የተጨባጭ ሥራ ፈራሚ አይደለም። ቁልፉን በደህንነት ለመጠበቅ ወደተፈቀደው ክልል ያስገቡና ወደ ውጭ ያወጡትን ቅጂ በተሰማራው ሥርዓት አሠራር መሠረት ያስወግዱ።
 
 ## ስልተ ቀመሮች {#algorithms}
 
-የተለመዱ ስልተ ቀመሮች የሚከተሉት ናቸው
+`--algorithm` ካልተሰጠ Kagami የML-DSA-65 ቁልፍ ይፈጥራል። በብዛት ጥቅም ላይ የሚውሉት አማራጮች የሚከተሉት ናቸው፦
 
-- `ed25519` ለደንበኛ መለያዎች እና የዥረት ማንነቶች።
-- `secp256k1` የደንበኛ መለያ የ SECP256K1 መታወቂያ ሲፈልግ።
-- `bls_normal` ለእያንዳንዱ ኖድ ወይም የአውታረ መረብ አቻ ስምምነት ማንነት።
+| `--algorithm` | ስም | የሚያገለግልበት |
+| ------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| `ml-dsa` | ML-DSA-65 | በኳንተም ኮምፒውተሮች የሚሰነዘር ጥቃትን መቋቋም ላለባቸው መለያዎችና አረጋጋጮች። ቁልፎቹና ፊርማዎቹ በመጠን እጅግ ይበልጣሉ |
+| `ed25519` | Ed25519 | ለደንበኛ መለያዎችና ለእያንዳንዱ ኖድ የውሂብ ማጓጓዣና የዥረት ማንነቶች |
+| `secp256k1` | secp256k1 | ይህ ኤሊፕቲክ ጥምዝ ለሚያስፈልጋቸው የደንበኛ መለያዎች፣ ለምሳሌ ነባር የኪስ ቦርሳዎችን እንደገና ለመጠቀም |
+| `bls_normal` | BLS-normal | ለአረጋጋጮች። ይህ የ`kagami node init` ነባሪ ምርጫ ነው |
 
-በግንባታዎ የሚደገፉትን ትክክለኛ ስልተ ቀመሮች ያረጋግጡ -
+Kagami በተጨማሪም `ml-dsa-87`፣ `aigis-sig2-sm3`፣ `bls_small` እና የGOST R 34.10-2012 ግቤት ስብስቦችን ያቀርባል። የSM2 ቁልፎችን አያመነጭም።
+
+ቁልፍ የሚሠራው ስልተ ቀመሩን በሚፈቅድ አውታረ መረብ ላይ ብቻ ነው። ለመለያዎች የተፈቀዱት ስልተ ቀመሮች ዝርዝር በጀነሲስ ብሎክ የሚወሰን፣ በሰንሰለቱ ላይ ያለ `crypto_admission_policy_v1` የተባለ ግቤት ነው። ከማንኛውም ኖድ ያንብቡት። ምላሹ ስልተ ቀመሮቹን በ`allowed_signing` ውስጥ ይዘረዝራል፦
 
 ```bash
-cargo run --bin kagami -- keys --help
+curl -fsS "$TORII/v1/accounts/capabilities"
 ```
 
-## ዲተርሚኒስቲክ የእድገት ቁልፎች {#deterministic-development-keys}
-
-ሊባዙ ለሚችሉ የሙከራ አብነቶች፣ ባለ 32-ባይት ዘር እንደ 64 ሄክሳዴሲማል ቁምፊዎች ይለፉ። አማራጭ `0x` ቅድመ ቅጥያ ተቀባይነት አለው -
+ግንባታዎ የሚደግፋቸውን ስልተ ቀመሮች በትክክል ለማወቅ የሚከተለውን ይጠቀሙ፦
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --help
+```
+
+## ሁልጊዜ ተመሳሳይ ሆነው የሚመነጩ የልማት ቁልፎች {#deterministic-development-keys}
+
+ተመሳሳይ የሙከራ ውሂብ ደጋግመው ለማመንጨት በ64 የአሥራ ስድስትዮሽ ቁምፊዎች የተጻፈ ባለ32 ባይት መነሻ እሴት ያስተላልፉ። እንደ አማራጭ `0x` ቅድመ ቅጥያ መጠቀም ይቻላል፦
+
+```bash
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
 
-ዘሩ የግል-ቁልፍ ቁሳቁስ ነው. ለአካባቢያዊ ልማት እና ሙከራዎች ብቻ ዲተርሚኒስቲክ ዘሮችን ይጠቀሙ። ከኦፕሬቲንግ ሲስተም የዘፈቀደነት የምርት ቁልፍ ለማመንጨት `--seed-hex`ን ይተዉት።
+መነሻ እሴቱ የግል ቁልፍ ውሂብ ነው። ለተመሳሳይ ግብዓት ሁልጊዜ ተመሳሳይ ውጤት የሚሰጡ መነሻ እሴቶችን ለአካባቢ ልማትና ለሙከራ ብቻ ይጠቀሙ። ለተጨባጭ ሥራ የሚውል ቁልፍ በሥርዓተ ክወናው የዘፈቀደ ቁጥር ማመንጫ ለመፍጠር `--seed-hex`ን ይተዉት።
 
-## BLS የጋራ መግባባት ቁልፎች እና የይዞታ ማረጋገጫዎች {#bls-consensus-keys-and-proofs-of-possession}
+## የBLS የስምምነት ቁልፎችና የቁልፍ ይዞታ ማስረጃዎች {#bls-consensus-keys-and-proofs-of-possession}
 
-Iroha 3 ኖድ እና የአውታረ መረብ አቻ ስምምነት ማንነቶች BLS-መደበኛ ቁልፎችን ይጠቀማሉ። BLS-መደበኛ ቁልፍ እና የይዞታ ማረጋገጫ (PoP) በ
+አረጋጋጮች የBLS-normal ወይም የML-DSA-65 ቁልፎችን ይጠቀማሉ፣ በአንድ አውታረ መረብ ያሉ አረጋጋጮችም በሙሉ አንድ ዓይነት ስልተ ቀመር ይጠቀማሉ። የቁልፍ ይዞታ ማስረጃ (PoP) የግል ቁልፉ በኦፕሬተሩ እጅ እንዳለ ያሳያል። የBLS-normal ቁልፍና ተጓዳኙን PoP ለማመንጨት የሚከተለውን ይጠቀሙ፦
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
-`--pop` የሚሰራው በ `bls_normal` ብቻ ነው፤ `pop.hex`ን ወደ ጥበቃ ማውጫው ያክላል። የተፈረመ የብሎክቼይን ጀነሲስ ለእያንዳንዱ የድምጽ መስጫ አረጋጋጭ ተዛማጅ PoP ያስፈልገዋል። በአውታረ መረብ አቻ ውቅር ውስጥ የእያንዳንዱን አረጋጋጭ PoP በ`trusted_peers_pop` ውስጥ ይዘርዝሩ፦ ትክክለኛ PoP የሌላቸው የታመኑ አቻዎች ከጋራ ስምምነት ዝርዝሩ ይገለላሉ፣ ባዶ ካርታ ደግሞ ምንም አረጋጋጭ አይሰጥም፤ ስለዚህ ካርታው የጀነሲስ አረጋጋጮችን የሚተው ኖድ ለመጀመር እምቢ ይላል። ማመሳሰል ብቻ የሚያደርግ ኖድን በ`[sumeragi] role = "observer"` ያሂዱ።
+`--pop` የሚሠራው ከ`bls_normal` እና `ml-dsa` ጋር ብቻ ነው። ቁልፎች ወደሚጠበቁበት ማውጫ `pop.hex` ይጨምራል። የተፈረመ የጀነሲስ ብሎክ ድምፅ ለሚሰጥ እያንዳንዱ አረጋጋጭ ከቁልፉ ጋር የሚዛመድ PoP ይፈልጋል። በአቻ ውቅር ውስጥ `trusted_peers_pop` አረጋጋጮቹንና የየራሳቸውን PoPs ይዘረዝራል። በዚያ ዝርዝር ውስጥ የሌሉ የታመኑ አቻዎች ታዛቢዎች ናቸው። ዝርዝሩ ባዶ ከሆነ አረጋጋጮች የሉም። ኖድ ትክክለኛ ያልሆነ፣ የተደገመ ወይም ላልታመነ አቻ የቀረበ PoP ውድቅ ያደርጋል።
 
-## የማሳደጊያ መረጃ {#custody-output}
+## በአደራ የሚጠበቁ የውጤት ፋይሎች {#custody-output}
 
-`kagami keys` `--out-dir` ያስፈልገዋል እና የግል ቁልፍ ቁሳቁሶችን ወደ መደበኛ ውፅዓት በጭራሽ አይጽፍም። `public.key`፣ `private.key` እና አማራጭ `pop.hex`ን ከ የመነጨ ማውጫ. እያንዳንዱ ፋይል አንድ ነጠላ ፕሮቶኮል-መደበኛ እሴት ይዟል እና አዲስ መስመር ይከተላል፣ ይህም በፋይል ላይ የተመሰረተ አውቶማቲክን ቀላል ያደርገዋል።
+`kagami keys` የ`--out-dir` አማራጭን ይጠይቃል፣ የግል ቁልፍ ውሂብንም ወደ መደበኛው ውጤት ፈጽሞ አይጽፍም። `public.key`፣ `private.key` እና ካለም `pop.hex` ከተፈጠረው ማውጫ ያንብቡ። እያንዳንዱ ፋይል አንድ መደበኛ እሴትና ከእሱ ቀጥሎ የአዲስ መስመር ምልክት ይይዛል። ይህም ፋይሎቹን በግልጽ ጠቅሶ ሥራውን በራስ ሰር ለማከናወን ያቀላል፦
 
 ```bash
 PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 ```
 
-ለሙሉ የመነጨ Kagami እርዳታ -
+ሙሉውን የKagami እገዛ በMarkdown ቅርጽ ለማግኘት፦
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help
 ```

@@ -1,10 +1,11 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/staking-rewards.md
-translation_source_hash: a5cfb9a0f9b4911348d2f3b293a47d2f582b375d6c3682b635f94b480893cd04
+translation_source_hash: d4630f9a80485c498524ec05311769980fa62e9892d61d497d703823c2d1eaae
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # Récompenses de staking {#staking-rewards}
 
 SORA Nexus partage automatiquement les récompenses financées d'un validateur avec les comptes qui lui ont délégué leur stake. Les validateurs et les opérateurs de trésorerie ne soumettent aucune liste de bénéficiaires.
@@ -21,11 +22,9 @@ Un montant dont le déblocage est demandé cesse de produire des récompenses da
 
 ## Comment les récompenses sont réparties {#how-rewards-are-divided}
 
-La commission est nulle. Les métadonnées descriptives du validateur ne peuvent imposer aucune commission.
-
-Avec des stakes admissibles constants de `20` pour le validateur, de `30` pour un nominateur et de `50` pour un autre, une récompense de `100` XOR attribue respectivement `20`, `30` et `50` XOR.
-
 Les blocs de service consécutifs présentant des stakes identiques forment un groupe. Pour une récompense brute du validateur `G` en unités minimales et un décompte total de services `T`, le groupe compris entre les décomptes cumulés `P` et `C` reçoit `floor(G*C/T) - floor(G*P/T)`.
+
+Dans chaque groupe, la commission du validateur est payée en premier. Le reste est le montant que le groupe répartit. Le validateur fixe la commission lors de son enregistrement. Voir [Récompenses](/fr/blockchain/staking.md#rewards) pour un exemple.
 
 Chaque groupe partage son montant proportionnellement aux quantités exactes de stake. Les unités minimales restantes vont aux plus grands restes fractionnaires ; l'ordre canonique des comptes départage les ex æquo. Chaque unité minimale est conservée.
 
@@ -49,4 +48,4 @@ Les pages closes de l’historique des mises et les reçus de récompenses reste
 
 Les références restantes du mois ne sont retirées qu’une fois le financement et le calcul des droits terminés, et après que le suivi persistant du règlement des portefeuilles a prouvé que ce mois ne peut plus recevoir de crédits de frais. Si l’archive est indisponible, le traitement attend sans modifier partiellement les soldes ou les demandes de retrait. Les droits à récompense déjà enregistrés n’expirent pas.
 
-La qualification de la conversion financée automatique et des demandes de retrait signées par plusieurs nominateurs sur un véritable réseau à plusieurs pairs reste ouverte dans le candidat épinglé. Consultez la version épinglée de la [spécification du staking sur les voies publiques](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/nexus_public_lanes.md) et de l'[implémentation de l'accumulation des récompenses](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/validation_fee_rewards.rs).
+La qualification de la conversion financée automatique et des demandes de retrait signées par plusieurs nominateurs sur un véritable réseau à plusieurs pairs reste ouverte dans le candidat épinglé. Consultez la version épinglée de la [spécification du staking sur les voies publiques](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/nexus_public_lanes.md) et de l'[implémentation de l'accumulation des récompenses](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/validation_fee_rewards.rs).

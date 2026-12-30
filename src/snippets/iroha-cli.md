@@ -169,6 +169,7 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha ops runtime abi hash`↴](#iroha-ops-runtime-abi-hash)
 * [`iroha ops runtime upgrade`↴](#iroha-ops-runtime-upgrade)
 * [`iroha ops runtime upgrade list`↴](#iroha-ops-runtime-upgrade-list)
+* [`iroha ops runtime upgrade draft`↴](#iroha-ops-runtime-upgrade-draft)
 * [`iroha ops runtime upgrade propose`↴](#iroha-ops-runtime-upgrade-propose)
 * [`iroha ops runtime upgrade cancel`↴](#iroha-ops-runtime-upgrade-cancel)
 * [`iroha ops runtime upgrade endorse`↴](#iroha-ops-runtime-upgrade-endorse)
@@ -177,6 +178,22 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha ops runtime contain list`↴](#iroha-ops-runtime-contain-list)
 * [`iroha ops runtime contain endorse`↴](#iroha-ops-runtime-contain-endorse)
 * [`iroha ops runtime contain submit`↴](#iroha-ops-runtime-contain-submit)
+* [`iroha ops runtime boundary`↴](#iroha-ops-runtime-boundary)
+* [`iroha ops runtime boundary list`↴](#iroha-ops-runtime-boundary-list)
+* [`iroha ops runtime boundary anchor-statement`↴](#iroha-ops-runtime-boundary-anchor-statement)
+* [`iroha ops runtime boundary ratify-anchor`↴](#iroha-ops-runtime-boundary-ratify-anchor)
+* [`iroha ops runtime boundary floor-statement`↴](#iroha-ops-runtime-boundary-floor-statement)
+* [`iroha ops runtime boundary raise-floor`↴](#iroha-ops-runtime-boundary-raise-floor)
+* [`iroha ops runtime migration`↴](#iroha-ops-runtime-migration)
+* [`iroha ops runtime migration draft`↴](#iroha-ops-runtime-migration-draft)
+* [`iroha ops runtime child-admin`↴](#iroha-ops-runtime-child-admin)
+* [`iroha ops runtime child-admin prepare`↴](#iroha-ops-runtime-child-admin-prepare)
+* [`iroha ops runtime child-admin prepare schedule`↴](#iroha-ops-runtime-child-admin-prepare-schedule)
+* [`iroha ops runtime child-admin prepare cancel`↴](#iroha-ops-runtime-child-admin-prepare-cancel)
+* [`iroha ops runtime child-admin prepare rotate`↴](#iroha-ops-runtime-child-admin-prepare-rotate)
+* [`iroha ops runtime child-admin sign`↴](#iroha-ops-runtime-child-admin-sign)
+* [`iroha ops runtime child-admin assemble`↴](#iroha-ops-runtime-child-admin-assemble)
+* [`iroha ops runtime child-admin submit`↴](#iroha-ops-runtime-child-admin-submit)
 * [`iroha ops runtime release`↴](#iroha-ops-runtime-release)
 * [`iroha ops runtime status`↴](#iroha-ops-runtime-status)
 * [`iroha ops runtime capabilities`↴](#iroha-ops-runtime-capabilities)
@@ -216,7 +233,7 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha app gov tally get`↴](#iroha-app-gov-tally-get)
 * [`iroha app gov protected`↴](#iroha-app-gov-protected)
 * [`iroha app gov protected set`↴](#iroha-app-gov-protected-set)
-* [`iroha app gov protected apply`↴](#iroha-app-gov-protected-apply)
+* [`iroha app gov protected clear`↴](#iroha-app-gov-protected-clear)
 * [`iroha app gov protected get`↴](#iroha-app-gov-protected-get)
 * [`iroha app gov parliament`↴](#iroha-app-gov-parliament)
 * [`iroha app gov parliament draft-attempt`↴](#iroha-app-gov-parliament-draft-attempt)
@@ -225,6 +242,27 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha app gov parliament respond-invitation`↴](#iroha-app-gov-parliament-respond-invitation)
 * [`iroha app gov parliament endorse`↴](#iroha-app-gov-parliament-endorse)
 * [`iroha app gov parliament record-absence`↴](#iroha-app-gov-parliament-record-absence)
+* [`iroha app gov anonymous-ballot`↴](#iroha-app-gov-anonymous-ballot)
+* [`iroha app gov anonymous-ballot submit`↴](#iroha-app-gov-anonymous-ballot-submit)
+* [`iroha app gov anonymous-ballot board`↴](#iroha-app-gov-anonymous-ballot-board)
+* [`iroha app gov anonymous-ballot attempt`↴](#iroha-app-gov-anonymous-ballot-attempt)
+* [`iroha app gov anonymous-parliament`↴](#iroha-app-gov-anonymous-parliament)
+* [`iroha app gov anonymous-parliament runtime-upgrade`↴](#iroha-app-gov-anonymous-parliament-runtime-upgrade)
+* [`iroha app gov anonymous-parliament runtime-upgrade create`↴](#iroha-app-gov-anonymous-parliament-runtime-upgrade-create)
+* [`iroha app gov anonymous-parliament register-initial-sortition`↴](#iroha-app-gov-anonymous-parliament-register-initial-sortition)
+* [`iroha app gov anonymous-parliament record-invitation-response`↴](#iroha-app-gov-anonymous-parliament-record-invitation-response)
+* [`iroha app gov anonymous-parliament endorse-public-finding`↴](#iroha-app-gov-anonymous-parliament-endorse-public-finding)
+* [`iroha app gov anonymous-parliament register-credential`↴](#iroha-app-gov-anonymous-parliament-register-credential)
+* [`iroha app gov anonymous-parliament finding-root`↴](#iroha-app-gov-anonymous-parliament-finding-root)
+* [`iroha app gov anonymous-parliament plan`↴](#iroha-app-gov-anonymous-parliament-plan)
+* [`iroha app gov anonymous-parliament drive`↴](#iroha-app-gov-anonymous-parliament-drive)
+* [`iroha app gov anonymous-parliament keepalive`↴](#iroha-app-gov-anonymous-parliament-keepalive)
+* [`iroha app gov sorafs-authority`↴](#iroha-app-gov-sorafs-authority)
+* [`iroha app gov sorafs-authority draft-proposal`↴](#iroha-app-gov-sorafs-authority-draft-proposal)
+* [`iroha app gov sorafs-authority draft-attempt`↴](#iroha-app-gov-sorafs-authority-draft-attempt)
+* [`iroha app gov sorafs-authority get-proposal`↴](#iroha-app-gov-sorafs-authority-get-proposal)
+* [`iroha app gov sorafs-authority get-head`↴](#iroha-app-gov-sorafs-authority-get-head)
+* [`iroha app gov sorafs-authority get-lease`↴](#iroha-app-gov-sorafs-authority-get-lease)
 * [`iroha app execution`↴](#iroha-app-execution)
 * [`iroha app execution profiles`↴](#iroha-app-execution-profiles)
 * [`iroha app execution export-kernels`↴](#iroha-app-execution-export-kernels)
@@ -260,6 +298,7 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha app confidential gas`↴](#iroha-app-confidential-gas)
 * [`iroha app confidential gas get`↴](#iroha-app-confidential-gas-get)
 * [`iroha app taikai`↴](#iroha-app-taikai)
+* [`iroha app taikai open-stream`↴](#iroha-app-taikai-open-stream)
 * [`iroha app taikai bundle`↴](#iroha-app-taikai-bundle)
 * [`iroha app taikai cek-rotate`↴](#iroha-app-taikai-cek-rotate)
 * [`iroha app taikai rpt-attest`↴](#iroha-app-taikai-rpt-attest)
@@ -271,6 +310,7 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha app content pack`↴](#iroha-app-content-pack)
 * [`iroha app da`↴](#iroha-app-da)
 * [`iroha app da submit`↴](#iroha-app-da-submit)
+* [`iroha app da authorize-pin`↴](#iroha-app-da-authorize-pin)
 * [`iroha app da get`↴](#iroha-app-da-get)
 * [`iroha app da get-blob`↴](#iroha-app-da-get-blob)
 * [`iroha app da prove`↴](#iroha-app-da-prove)
@@ -288,6 +328,12 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha app streaming fingerprint`↴](#iroha-app-streaming-fingerprint)
 * [`iroha app streaming suites`↴](#iroha-app-streaming-suites)
 * [`iroha app nexus`↴](#iroha-app-nexus)
+* [`iroha app nexus payment`↴](#iroha-app-nexus-payment)
+* [`iroha app nexus payment submit`↴](#iroha-app-nexus-payment-submit)
+* [`iroha app nexus payment workflow-id`↴](#iroha-app-nexus-payment-workflow-id)
+* [`iroha app nexus payment resume`↴](#iroha-app-nexus-payment-resume)
+* [`iroha app nexus payment recover`↴](#iroha-app-nexus-payment-recover)
+* [`iroha app nexus payment credit`↴](#iroha-app-nexus-payment-credit)
 * [`iroha app nexus lane-report`↴](#iroha-app-nexus-lane-report)
 * [`iroha app nexus public-lane`↴](#iroha-app-nexus-public-lane)
 * [`iroha app nexus public-lane validators`↴](#iroha-app-nexus-public-lane-validators)
@@ -303,13 +349,19 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha app nexus private-settlement leg-upload`↴](#iroha-app-nexus-private-settlement-leg-upload)
 * [`iroha app nexus private-settlement leg-status`↴](#iroha-app-nexus-private-settlement-leg-status)
 * [`iroha app nexus private-settlement committee-proof`↴](#iroha-app-nexus-private-settlement-committee-proof)
+* [`iroha app nexus private-settlement retained-proof`↴](#iroha-app-nexus-private-settlement-retained-proof)
 * [`iroha app nexus private-settlement audit-capsule`↴](#iroha-app-nexus-private-settlement-audit-capsule)
+* [`iroha app nexus private-settlement retained-capsule`↴](#iroha-app-nexus-private-settlement-retained-capsule)
 * [`iroha app nexus private-settlement audit-approval`↴](#iroha-app-nexus-private-settlement-audit-approval)
 * [`iroha app nexus private-settlement audit-online`↴](#iroha-app-nexus-private-settlement-audit-online)
 * [`iroha app nexus private-settlement bundle-submit`↴](#iroha-app-nexus-private-settlement-bundle-submit)
 * [`iroha app nexus private-settlement bundle-status`↴](#iroha-app-nexus-private-settlement-bundle-status)
 * [`iroha app nexus private-settlement bundle-receipt`↴](#iroha-app-nexus-private-settlement-bundle-receipt)
 * [`iroha app staking`↴](#iroha-app-staking)
+* [`iroha app staking committee`↴](#iroha-app-staking-committee)
+* [`iroha app staking committee collect-history-page`↴](#iroha-app-staking-committee-collect-history-page)
+* [`iroha app staking committee export-selection-evidence`↴](#iroha-app-staking-committee-export-selection-evidence)
+* [`iroha app staking committee export-custody-evidence`↴](#iroha-app-staking-committee-export-custody-evidence)
 * [`iroha app staking prepare`↴](#iroha-app-staking-prepare)
 * [`iroha app staking register`↴](#iroha-app-staking-register)
 * [`iroha app staking register-candidate`↴](#iroha-app-staking-register-candidate)
@@ -368,10 +420,16 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha app kaigi register-relay`↴](#iroha-app-kaigi-register-relay)
 * [`iroha app kaigi unregister-relay`↴](#iroha-app-kaigi-unregister-relay)
 * [`iroha app kaigi set-relay-manifest`↴](#iroha-app-kaigi-set-relay-manifest)
+* [`iroha app kaigi invite`↴](#iroha-app-kaigi-invite)
+* [`iroha app kaigi revoke`↴](#iroha-app-kaigi-revoke)
 * [`iroha app kaigi join`↴](#iroha-app-kaigi-join)
 * [`iroha app kaigi leave`↴](#iroha-app-kaigi-leave)
 * [`iroha app kaigi end`↴](#iroha-app-kaigi-end)
 * [`iroha app kaigi record-usage`↴](#iroha-app-kaigi-record-usage)
+* [`iroha app kaigi set-tariff`↴](#iroha-app-kaigi-set-tariff)
+* [`iroha app kaigi claim`↴](#iroha-app-kaigi-claim)
+* [`iroha app kaigi refund`↴](#iroha-app-kaigi-refund)
+* [`iroha app kaigi prune`↴](#iroha-app-kaigi-prune)
 * [`iroha app kaigi report-relay-health`↴](#iroha-app-kaigi-report-relay-health)
 * [`iroha app kaigi show`↴](#iroha-app-kaigi-show)
 * [`iroha app kaigi standing`↴](#iroha-app-kaigi-standing)
@@ -397,6 +455,8 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha app sorafs gateway direct-mode enable`↴](#iroha-app-sorafs-gateway-direct-mode-enable)
 * [`iroha app sorafs gateway direct-mode rollback`↴](#iroha-app-sorafs-gateway-direct-mode-rollback)
 * [`iroha app sorafs incentives`↴](#iroha-app-sorafs-incentives)
+* [`iroha app sorafs incentives budget-digest`↴](#iroha-app-sorafs-incentives-budget-digest)
+* [`iroha app sorafs incentives finalize`↴](#iroha-app-sorafs-incentives-finalize)
 * [`iroha app sorafs incentives compute`↴](#iroha-app-sorafs-incentives-compute)
 * [`iroha app sorafs incentives open-dispute`↴](#iroha-app-sorafs-incentives-open-dispute)
 * [`iroha app sorafs incentives dashboard`↴](#iroha-app-sorafs-incentives-dashboard)
@@ -412,6 +472,13 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha app sorafs incentives service audit`↴](#iroha-app-sorafs-incentives-service-audit)
 * [`iroha app sorafs incentives service shadow-run`↴](#iroha-app-sorafs-incentives-service-shadow-run)
 * [`iroha app sorafs incentives service reconcile`↴](#iroha-app-sorafs-incentives-service-reconcile)
+* [`iroha app sorafs incentives service sign-report`↴](#iroha-app-sorafs-incentives-service-sign-report)
+* [`iroha app sorafs incentives service adopt-budget`↴](#iroha-app-sorafs-incentives-service-adopt-budget)
+* [`iroha app sorafs incentives service halt`↴](#iroha-app-sorafs-incentives-service-halt)
+* [`iroha app sorafs incentives service resume`↴](#iroha-app-sorafs-incentives-service-resume)
+* [`iroha app sorafs incentives service submission-status`↴](#iroha-app-sorafs-incentives-service-submission-status)
+* [`iroha app sorafs incentives service resolve-submissions`↴](#iroha-app-sorafs-incentives-service-resolve-submissions)
+* [`iroha app sorafs incentives service owed-transfers`↴](#iroha-app-sorafs-incentives-service-owed-transfers)
 * [`iroha app sorafs incentives service daemon`↴](#iroha-app-sorafs-incentives-service-daemon)
 * [`iroha app sorafs handshake`↴](#iroha-app-sorafs-handshake)
 * [`iroha app sorafs handshake show`↴](#iroha-app-sorafs-handshake-show)
@@ -420,6 +487,19 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha app sorafs handshake token id`↴](#iroha-app-sorafs-handshake-token-id)
 * [`iroha app sorafs handshake token fingerprint`↴](#iroha-app-sorafs-handshake-token-fingerprint)
 * [`iroha app sorafs toolkit`↴](#iroha-app-sorafs-toolkit)
+* [`iroha app sorafs toolkit repair`↴](#iroha-app-sorafs-toolkit-repair)
+* [`iroha app sorafs toolkit repair prepare-payload`↴](#iroha-app-sorafs-toolkit-repair-prepare-payload)
+* [`iroha app sorafs toolkit repair draft-change-set`↴](#iroha-app-sorafs-toolkit-repair-draft-change-set)
+* [`iroha app sorafs toolkit repair prepare`↴](#iroha-app-sorafs-toolkit-repair-prepare)
+* [`iroha app sorafs toolkit repair sign`↴](#iroha-app-sorafs-toolkit-repair-sign)
+* [`iroha app sorafs toolkit repair assemble`↴](#iroha-app-sorafs-toolkit-repair-assemble)
+* [`iroha app sorafs toolkit provision`↴](#iroha-app-sorafs-toolkit-provision)
+* [`iroha app sorafs toolkit provision instruction`↴](#iroha-app-sorafs-toolkit-provision-instruction)
+* [`iroha app sorafs toolkit provision compliance-policy`↴](#iroha-app-sorafs-toolkit-provision-compliance-policy)
+* [`iroha app sorafs toolkit provision catalog`↴](#iroha-app-sorafs-toolkit-provision-catalog)
+* [`iroha app sorafs toolkit provision acknowledgement`↴](#iroha-app-sorafs-toolkit-provision-acknowledgement)
+* [`iroha app sorafs toolkit provision advert`↴](#iroha-app-sorafs-toolkit-provision-advert)
+* [`iroha app sorafs toolkit provision request`↴](#iroha-app-sorafs-toolkit-provision-request)
 * [`iroha app sorafs toolkit compile`↴](#iroha-app-sorafs-toolkit-compile)
 * [`iroha app sorafs toolkit pack`↴](#iroha-app-sorafs-toolkit-pack)
 * [`iroha app sorafs toolkit instruction`↴](#iroha-app-sorafs-toolkit-instruction)
@@ -522,6 +602,7 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha app sorafs moderation quarantine operator-canary`↴](#iroha-app-sorafs-moderation-quarantine-operator-canary)
 * [`iroha app sorafs repair`↴](#iroha-app-sorafs-repair)
 * [`iroha app sorafs repair list`↴](#iroha-app-sorafs-repair-list)
+* [`iroha app sorafs repair plan`↴](#iroha-app-sorafs-repair-plan)
 * [`iroha app sorafs repair claim`↴](#iroha-app-sorafs-repair-claim)
 * [`iroha app sorafs repair renew`↴](#iroha-app-sorafs-repair-renew)
 * [`iroha app sorafs repair complete`↴](#iroha-app-sorafs-repair-complete)
@@ -540,6 +621,10 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha app sorafs gc inspect`↴](#iroha-app-sorafs-gc-inspect)
 * [`iroha app sorafs gc dry-run`↴](#iroha-app-sorafs-gc-dry-run)
 * [`iroha app sorafs fetch`↴](#iroha-app-sorafs-fetch)
+* [`iroha app sorafs private-read`↴](#iroha-app-sorafs-private-read)
+* [`iroha app sorafs private-read evidence`↴](#iroha-app-sorafs-private-read-evidence)
+* [`iroha app sorafs private-read update`↴](#iroha-app-sorafs-private-read-update)
+* [`iroha app sorafs private-read fetch`↴](#iroha-app-sorafs-private-read-fetch)
 * [`iroha app soracles`↴](#iroha-app-soracles)
 * [`iroha app soracles tx`↴](#iroha-app-soracles-tx)
 * [`iroha app soracles tx register`↴](#iroha-app-soracles-tx-register)
@@ -625,6 +710,8 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha tools address audit`↴](#iroha-tools-address-audit)
 * [`iroha tools address normalize`↴](#iroha-tools-address-normalize)
 * [`iroha tools crypto`↴](#iroha-tools-crypto)
+* [`iroha tools crypto prepare-add-algorithms`↴](#iroha-tools-crypto-prepare-add-algorithms)
+* [`iroha tools crypto prepare-voting-upgrade`↴](#iroha-tools-crypto-prepare-voting-upgrade)
 * [`iroha tools crypto sm2`↴](#iroha-tools-crypto-sm2)
 * [`iroha tools crypto sm2 keygen`↴](#iroha-tools-crypto-sm2-keygen)
 * [`iroha tools crypto sm2 import`↴](#iroha-tools-crypto-sm2-import)
@@ -659,6 +746,7 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha taira account faucet submit`↴](#iroha-taira-account-faucet-submit)
 * [`iroha taira account faucet resume`↴](#iroha-taira-account-faucet-resume)
 * [`iroha taira doctor`↴](#iroha-taira-doctor)
+* [`iroha taira ram-lfe-affine`↴](#iroha-taira-ram-lfe-affine)
 * [`iroha taira seat-parliament`↴](#iroha-taira-seat-parliament)
 * [`iroha taira public-reset`↴](#iroha-taira-public-reset)
 * [`iroha taira public-reset initialize-native-edge-custody`↴](#iroha-taira-public-reset-initialize-native-edge-custody)
@@ -690,8 +778,29 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha taira public-reset abandon`↴](#iroha-taira-public-reset-abandon)
 * [`iroha taira stopped-owner-maintenance`↴](#iroha-taira-stopped-owner-maintenance)
 * [`iroha taira retire-validator-config`↴](#iroha-taira-retire-validator-config)
+* [`iroha taira time-ironwood`↴](#iroha-taira-time-ironwood)
+* [`iroha taira time-ironwood pool`↴](#iroha-taira-time-ironwood-pool)
+* [`iroha taira time-ironwood draft-change-set`↴](#iroha-taira-time-ironwood-draft-change-set)
+* [`iroha taira time-ironwood prepare`↴](#iroha-taira-time-ironwood-prepare)
+* [`iroha taira time-ironwood sign`↴](#iroha-taira-time-ironwood-sign)
+* [`iroha taira time-ironwood assemble`↴](#iroha-taira-time-ironwood-assemble)
+* [`iroha taira keyed-state`↴](#iroha-taira-keyed-state)
+* [`iroha taira keyed-state draft-change-set`↴](#iroha-taira-keyed-state-draft-change-set)
+* [`iroha taira keyed-state prepare`↴](#iroha-taira-keyed-state-prepare)
+* [`iroha taira keyed-state sign`↴](#iroha-taira-keyed-state-sign)
+* [`iroha taira keyed-state assemble`↴](#iroha-taira-keyed-state-assemble)
+* [`iroha taira read-scope`↴](#iroha-taira-read-scope)
+* [`iroha taira read-scope draft-change-set`↴](#iroha-taira-read-scope-draft-change-set)
+* [`iroha taira read-scope prepare`↴](#iroha-taira-read-scope-prepare)
+* [`iroha taira read-scope sign`↴](#iroha-taira-read-scope-sign)
+* [`iroha taira read-scope assemble`↴](#iroha-taira-read-scope-assemble)
+* [`iroha taira parliament-bootstrap`↴](#iroha-taira-parliament-bootstrap)
+* [`iroha taira parliament-bootstrap prepare`↴](#iroha-taira-parliament-bootstrap-prepare)
+* [`iroha taira parliament-bootstrap sign`↴](#iroha-taira-parliament-bootstrap-sign)
+* [`iroha taira parliament-bootstrap assemble`↴](#iroha-taira-parliament-bootstrap-assemble)
 * [`iroha taira write-canary`↴](#iroha-taira-write-canary)
 * [`iroha taira inrou-workspace`↴](#iroha-taira-inrou-workspace)
+* [`iroha taira inrou-guest-qualification`↴](#iroha-taira-inrou-guest-qualification)
 * [`iroha taira inrou-stage`↴](#iroha-taira-inrou-stage)
 * [`iroha taira inrou-canary`↴](#iroha-taira-inrou-canary)
 * [`iroha taira inrou-check`↴](#iroha-taira-inrou-check)
@@ -712,7 +821,9 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha soracloud app simulate`↴](#iroha-soracloud-app-simulate)
 * [`iroha soracloud app preseed`↴](#iroha-soracloud-app-preseed)
 * [`iroha soracloud app release`↴](#iroha-soracloud-app-release)
+* [`iroha soracloud app upgrade`↴](#iroha-soracloud-app-upgrade)
 * [`iroha soracloud app status`↴](#iroha-soracloud-app-status)
+* [`iroha soracloud wait`↴](#iroha-soracloud-wait)
 * [`iroha soracloud service`↴](#iroha-soracloud-service)
 * [`iroha soracloud service init`↴](#iroha-soracloud-service-init)
 * [`iroha soracloud service bundle-pack`↴](#iroha-soracloud-service-bundle-pack)
@@ -723,6 +834,7 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha soracloud service upgrade-workspace`↴](#iroha-soracloud-service-upgrade-workspace)
 * [`iroha soracloud service sync-manifests`↴](#iroha-soracloud-service-sync-manifests)
 * [`iroha soracloud service preseed`↴](#iroha-soracloud-service-preseed)
+* [`iroha soracloud service preseed-host`↴](#iroha-soracloud-service-preseed-host)
 * [`iroha soracloud service deploy`↴](#iroha-soracloud-service-deploy)
 * [`iroha soracloud service status`↴](#iroha-soracloud-service-status)
 * [`iroha soracloud service config-set`↴](#iroha-soracloud-service-config-set)
@@ -771,6 +883,8 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha sccp reconcile`↴](#iroha-sccp-reconcile)
 * [`iroha sccp reconcile status`↴](#iroha-sccp-reconcile-status)
 * [`iroha sccp reconcile prove-mint`↴](#iroha-sccp-reconcile-prove-mint)
+* [`iroha sccp reconcile prove-rotation`↴](#iroha-sccp-reconcile-prove-rotation)
+* [`iroha sccp reconcile fund`↴](#iroha-sccp-reconcile-fund)
 * [`iroha sccp fast-pause`↴](#iroha-sccp-fast-pause)
 * [`iroha sccp fast-pause panel`↴](#iroha-sccp-fast-pause-panel)
 * [`iroha sccp fast-pause accept`↴](#iroha-sccp-fast-pause-accept)
@@ -794,6 +908,7 @@ This document contains the help content for the `iroha` command-line program.
 * [`iroha sccp committee`↴](#iroha-sccp-committee)
 * [`iroha sccp finality`↴](#iroha-sccp-finality)
 * [`iroha sccp rotations`↴](#iroha-sccp-rotations)
+* [`iroha sccp export-cut`↴](#iroha-sccp-export-cut)
 * [`iroha sccp control`↴](#iroha-sccp-control)
 * [`iroha sccp control apply`↴](#iroha-sccp-control-apply)
 * [`iroha sccp control status`↴](#iroha-sccp-control-status)
@@ -845,7 +960,7 @@ Iroha Client CLI provides a simple way to interact with the Iroha Web API
 
 * `-c`, `--config <PATH>` — Path to the configuration file.
 
-   By default, `iroha` reads `client.toml` from the current directory; relative paths are resolved against the current directory. Runtime commands require a readable configuration, while offline helpers (`tools address|crypto|ivm|version`) run without one. `taira doctor` and the runtime-authorized `taira public-reset` surface never read client configuration or ledger signing material. `dataspace` builds its runtime client directly from its definition and explicitly selected public trust profile.
+   By default, `iroha` reads `client.toml` from the current directory; relative paths are resolved against the current directory. Runtime commands require a readable configuration, while offline helpers (`tools address|crypto|ivm|version`) run without one. `taira doctor`, `taira inrou-workspace`, `taira inrou-guest-qualification` and the runtime-authorized `taira public-reset` surface never read client configuration or ledger signing material. `dataspace` builds its runtime client directly from its definition and explicitly selected public trust profile.
 * `--config-fd <FD>` — Read an owner-private regular inherited configuration descriptor without environment overrides
 * `--config-source-path <ABSOLUTE_PATH>` — Absolute original configuration path used only as provenance and the relative-path base; never reopened
 * `--operator-private-key-file <ABSOLUTE_PATH>` — Absolute path to an owner-only operator private-key file for operator reads.
@@ -897,7 +1012,7 @@ Iroha Client CLI provides a simple way to interact with the Iroha Web API
 
 Canonical account reads and account mutations
 
-**Usage:** `iroha account <COMMAND>`
+**Usage:** `iroha account [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -916,7 +1031,7 @@ Canonical account reads and account mutations
 
 Read and write account roles
 
-**Usage:** `iroha account role <COMMAND>`
+**Usage:** `iroha account role [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -935,11 +1050,11 @@ List account role IDs
 ###### **Options:**
 
 * `-i`, `--id <ID>` — Account identifier (canonical I105 literal)
-* `--limit <LIMIT>` — Maximum number of items to return (server-side limit)
-* `--offset <OFFSET>` — Offset into the result set (server-side offset)
+* `--limit <LIMIT>` — Maximum number of ordered role IDs to return across cursor pages
+* `--offset <OFFSET>` — Number of ordered role IDs to skip while following cursor pages
 
   Default value: `0`
-* `--fetch-size <FETCH_SIZE>` — Batch fetch size for iterable queries
+* `--fetch-size <FETCH_SIZE>` — Rows per account-role collection page (subject to the node's maximum)
 
 
 
@@ -947,7 +1062,7 @@ List account role IDs
 
 Grant a role to an account
 
-**Usage:** `iroha account role grant --id <ID> --role <ROLE>`
+**Usage:** `iroha account role grant [OPTIONS] --id <ID> --role <ROLE>`
 
 ###### **Options:**
 
@@ -960,7 +1075,7 @@ Grant a role to an account
 
 Revoke a role from an account
 
-**Usage:** `iroha account role revoke --id <ID> --role <ROLE>`
+**Usage:** `iroha account role revoke [OPTIONS] --id <ID> --role <ROLE>`
 
 ###### **Options:**
 
@@ -973,7 +1088,7 @@ Revoke a role from an account
 
 Read and write account permissions
 
-**Usage:** `iroha account permission <COMMAND>`
+**Usage:** `iroha account permission [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -1087,7 +1202,7 @@ List account asset movements with filters, projection and cursor paging
 
 Retrieve details of a specific account
 
-**Usage:** `iroha account get --id <ID>`
+**Usage:** `iroha account get [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -1112,7 +1227,7 @@ Register an account
 
 Unregister an account
 
-**Usage:** `iroha account unregister --id <ID>`
+**Usage:** `iroha account unregister [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -1124,7 +1239,7 @@ Unregister an account
 
 Read and write metadata
 
-**Usage:** `iroha account meta <COMMAND>`
+**Usage:** `iroha account meta [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -1138,7 +1253,7 @@ Read and write metadata
 
 Retrieve a value from the key-value store
 
-**Usage:** `iroha account meta get --id <ID> --key <KEY>`
+**Usage:** `iroha account meta get [OPTIONS] --id <ID> --key <KEY>`
 
 ###### **Options:**
 
@@ -1151,7 +1266,7 @@ Retrieve a value from the key-value store
 
 Create or update an entry in the key-value store using JSON input from stdin
 
-**Usage:** `iroha account meta set --id <ID> --key <KEY>`
+**Usage:** `iroha account meta set [OPTIONS] --id <ID> --key <KEY>`
 
 ###### **Options:**
 
@@ -1164,7 +1279,7 @@ Create or update an entry in the key-value store using JSON input from stdin
 
 Delete an entry from the key-value store
 
-**Usage:** `iroha account meta remove --id <ID> --key <KEY>`
+**Usage:** `iroha account meta remove [OPTIONS] --id <ID> --key <KEY>`
 
 ###### **Options:**
 
@@ -1177,7 +1292,7 @@ Delete an entry from the key-value store
 
 Explorer feeds with shared filters, projection and cursor paging
 
-**Usage:** `iroha explorer <COMMAND>`
+**Usage:** `iroha explorer [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -1392,7 +1507,7 @@ Read the bounded Transactions Explorer feed
 
 Read node-supplied selective evidence; does not independently verify finality
 
-**Usage:** `iroha explorer transaction-proof --hash <HASH>`
+**Usage:** `iroha explorer transaction-proof [OPTIONS] --hash <HASH>`
 
 ###### **Options:**
 
@@ -1476,7 +1591,7 @@ Read the bounded `InstructionsLatest` Explorer feed
 
 Typed transaction status and transaction helpers
 
-**Usage:** `iroha tx <COMMAND>`
+**Usage:** `iroha tx [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -1498,7 +1613,7 @@ Typed transaction status and transaction helpers
 
 Quote and sign stdin instructions into a new private journal without submitting
 
-**Usage:** `iroha tx prepare --journal <DIRECTORY>`
+**Usage:** `iroha tx prepare [OPTIONS] --journal <DIRECTORY>`
 
 ###### **Options:**
 
@@ -1510,7 +1625,7 @@ Quote and sign stdin instructions into a new private journal without submitting
 
 Dispatch the retained transaction once, or recover an earlier attempt read-only
 
-**Usage:** `iroha tx submit --journal <DIRECTORY>`
+**Usage:** `iroha tx submit [OPTIONS] --journal <DIRECTORY>`
 
 ###### **Options:**
 
@@ -1522,7 +1637,7 @@ Dispatch the retained transaction once, or recover an earlier attempt read-only
 
 Read-only recovery of the exact retained transaction and committed envelope
 
-**Usage:** `iroha tx resume --journal <DIRECTORY>`
+**Usage:** `iroha tx resume [OPTIONS] --journal <DIRECTORY>`
 
 ###### **Options:**
 
@@ -1562,7 +1677,7 @@ Read the typed pipeline status of a submitted transaction
 
 Retrieve details of a specific transaction
 
-**Usage:** `iroha tx get --hash <HASH>`
+**Usage:** `iroha tx get [OPTIONS] --hash <HASH>`
 
 ###### **Options:**
 
@@ -1697,7 +1812,7 @@ Send a transaction using IVM bytecode
 
 Send a transaction using JSON input from stdin
 
-**Usage:** `iroha tx stdin`
+**Usage:** `iroha tx stdin [OPTIONS]`
 
 
 
@@ -1705,7 +1820,7 @@ Send a transaction using JSON input from stdin
 
 Build and sign stdin instructions locally, then print their exact framed size without submitting
 
-**Usage:** `iroha tx signed-size`
+**Usage:** `iroha tx signed-size [OPTIONS]`
 
 
 
@@ -1713,7 +1828,7 @@ Build and sign stdin instructions locally, then print their exact framed size wi
 
 Ledger data and transaction helpers
 
-**Usage:** `iroha ledger <COMMAND>`
+**Usage:** `iroha ledger [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -1735,7 +1850,7 @@ Ledger data and transaction helpers
 
 Read and write domains
 
-**Usage:** `iroha ledger domain <COMMAND>`
+**Usage:** `iroha ledger domain [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -1775,7 +1890,7 @@ List domains (`/v1/domains`) with filter, sort, projection and paging
 
 Retrieve details of a specific domain
 
-**Usage:** `iroha ledger domain get --id <ID>`
+**Usage:** `iroha ledger domain get [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -1787,7 +1902,7 @@ Retrieve details of a specific domain
 
 Unregister a domain
 
-**Usage:** `iroha ledger domain unregister --id <ID>`
+**Usage:** `iroha ledger domain unregister [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -1799,7 +1914,7 @@ Unregister a domain
 
 Transfer ownership of a domain
 
-**Usage:** `iroha ledger domain transfer --id <ID> --from <FROM> --to <TO>`
+**Usage:** `iroha ledger domain transfer [OPTIONS] --id <ID> --from <FROM> --to <TO>`
 
 ###### **Options:**
 
@@ -1813,7 +1928,7 @@ Transfer ownership of a domain
 
 Read and write metadata
 
-**Usage:** `iroha ledger domain meta <COMMAND>`
+**Usage:** `iroha ledger domain meta [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -1827,7 +1942,7 @@ Read and write metadata
 
 Retrieve a value from the key-value store
 
-**Usage:** `iroha ledger domain meta get --id <ID> --key <KEY>`
+**Usage:** `iroha ledger domain meta get [OPTIONS] --id <ID> --key <KEY>`
 
 ###### **Options:**
 
@@ -1840,7 +1955,7 @@ Retrieve a value from the key-value store
 
 Create or update an entry in the key-value store using JSON input from stdin
 
-**Usage:** `iroha ledger domain meta set --id <ID> --key <KEY>`
+**Usage:** `iroha ledger domain meta set [OPTIONS] --id <ID> --key <KEY>`
 
 ###### **Options:**
 
@@ -1853,7 +1968,7 @@ Create or update an entry in the key-value store using JSON input from stdin
 
 Delete an entry from the key-value store
 
-**Usage:** `iroha ledger domain meta remove --id <ID> --key <KEY>`
+**Usage:** `iroha ledger domain meta remove [OPTIONS] --id <ID> --key <KEY>`
 
 ###### **Options:**
 
@@ -1866,7 +1981,7 @@ Delete an entry from the key-value store
 
 Read and write assets
 
-**Usage:** `iroha ledger asset <COMMAND>`
+**Usage:** `iroha ledger asset [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -1884,7 +1999,7 @@ Read and write assets
 
 Read and write asset definitions
 
-**Usage:** `iroha ledger asset definition <COMMAND>`
+**Usage:** `iroha ledger asset definition [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -1999,7 +2114,7 @@ Transfer ownership of an asset definition
 
 Read and write metadata
 
-**Usage:** `iroha ledger asset definition meta <COMMAND>`
+**Usage:** `iroha ledger asset definition meta [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -2013,7 +2128,7 @@ Read and write metadata
 
 Retrieve a value from the key-value store
 
-**Usage:** `iroha ledger asset definition meta get --id <ID> --key <KEY>`
+**Usage:** `iroha ledger asset definition meta get [OPTIONS] --id <ID> --key <KEY>`
 
 ###### **Options:**
 
@@ -2026,7 +2141,7 @@ Retrieve a value from the key-value store
 
 Create or update an entry in the key-value store using JSON input from stdin
 
-**Usage:** `iroha ledger asset definition meta set --id <ID> --key <KEY>`
+**Usage:** `iroha ledger asset definition meta set [OPTIONS] --id <ID> --key <KEY>`
 
 ###### **Options:**
 
@@ -2039,7 +2154,7 @@ Create or update an entry in the key-value store using JSON input from stdin
 
 Delete an entry from the key-value store
 
-**Usage:** `iroha ledger asset definition meta remove --id <ID> --key <KEY>`
+**Usage:** `iroha ledger asset definition meta remove [OPTIONS] --id <ID> --key <KEY>`
 
 ###### **Options:**
 
@@ -2171,7 +2286,7 @@ Transfer an asset between accounts
 
 Read and write NFTs
 
-**Usage:** `iroha ledger nft <COMMAND>`
+**Usage:** `iroha ledger nft [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -2188,7 +2303,7 @@ Read and write NFTs
 
 Retrieve details of a specific NFT
 
-**Usage:** `iroha ledger nft get --id <ID>`
+**Usage:** `iroha ledger nft get [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -2224,7 +2339,7 @@ List NFTs (`/v1/nfts`) with filter, sort, projection and paging
 
 Register NFT with content provided from stdin in JSON format
 
-**Usage:** `iroha ledger nft register --id <ID>`
+**Usage:** `iroha ledger nft register [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -2236,7 +2351,7 @@ Register NFT with content provided from stdin in JSON format
 
 Unregister NFT
 
-**Usage:** `iroha ledger nft unregister --id <ID>`
+**Usage:** `iroha ledger nft unregister [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -2248,7 +2363,7 @@ Unregister NFT
 
 Transfer ownership of NFT
 
-**Usage:** `iroha ledger nft transfer --id <ID> --from <FROM> --to <TO>`
+**Usage:** `iroha ledger nft transfer [OPTIONS] --id <ID> --from <FROM> --to <TO>`
 
 ###### **Options:**
 
@@ -2262,7 +2377,7 @@ Transfer ownership of NFT
 
 Read and write metadata
 
-**Usage:** `iroha ledger nft meta <COMMAND>`
+**Usage:** `iroha ledger nft meta [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -2276,7 +2391,7 @@ Read and write metadata
 
 Retrieve a value from the key-value store
 
-**Usage:** `iroha ledger nft meta get --id <ID> --key <KEY>`
+**Usage:** `iroha ledger nft meta get [OPTIONS] --id <ID> --key <KEY>`
 
 ###### **Options:**
 
@@ -2289,7 +2404,7 @@ Retrieve a value from the key-value store
 
 Create or update an entry in the key-value store using JSON input from stdin
 
-**Usage:** `iroha ledger nft meta set --id <ID> --key <KEY>`
+**Usage:** `iroha ledger nft meta set [OPTIONS] --id <ID> --key <KEY>`
 
 ###### **Options:**
 
@@ -2302,7 +2417,7 @@ Create or update an entry in the key-value store using JSON input from stdin
 
 Delete an entry from the key-value store
 
-**Usage:** `iroha ledger nft meta remove --id <ID> --key <KEY>`
+**Usage:** `iroha ledger nft meta remove [OPTIONS] --id <ID> --key <KEY>`
 
 ###### **Options:**
 
@@ -2315,7 +2430,7 @@ Delete an entry from the key-value store
 
 Read and write RWA lots
 
-**Usage:** `iroha ledger rwa <COMMAND>`
+**Usage:** `iroha ledger rwa [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -2339,7 +2454,7 @@ Read and write RWA lots
 
 Retrieve details of a specific RWA lot
 
-**Usage:** `iroha ledger rwa get --id <ID>`
+**Usage:** `iroha ledger rwa get [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -2375,7 +2490,7 @@ List RWA lots (`/v1/rwas`) with filter, sort, projection and paging
 
 Register an RWA lot using `NewRwa` JSON from stdin
 
-**Usage:** `iroha ledger rwa register`
+**Usage:** `iroha ledger rwa register [OPTIONS]`
 
 
 
@@ -2383,7 +2498,7 @@ Register an RWA lot using `NewRwa` JSON from stdin
 
 Transfer quantity from an existing lot
 
-**Usage:** `iroha ledger rwa transfer --id <ID> --from <FROM> --quantity <QUANTITY> --to <TO>`
+**Usage:** `iroha ledger rwa transfer [OPTIONS] --id <ID> --from <FROM> --quantity <QUANTITY> --to <TO>`
 
 ###### **Options:**
 
@@ -2398,7 +2513,7 @@ Transfer quantity from an existing lot
 
 Merge parent lots using `MergeRwas` JSON from stdin
 
-**Usage:** `iroha ledger rwa merge`
+**Usage:** `iroha ledger rwa merge [OPTIONS]`
 
 
 
@@ -2406,7 +2521,7 @@ Merge parent lots using `MergeRwas` JSON from stdin
 
 Redeem quantity from an existing lot
 
-**Usage:** `iroha ledger rwa redeem --id <ID> --quantity <QUANTITY>`
+**Usage:** `iroha ledger rwa redeem [OPTIONS] --id <ID> --quantity <QUANTITY>`
 
 ###### **Options:**
 
@@ -2419,7 +2534,7 @@ Redeem quantity from an existing lot
 
 Freeze an existing lot
 
-**Usage:** `iroha ledger rwa freeze --id <ID>`
+**Usage:** `iroha ledger rwa freeze [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -2431,7 +2546,7 @@ Freeze an existing lot
 
 Unfreeze an existing lot
 
-**Usage:** `iroha ledger rwa unfreeze --id <ID>`
+**Usage:** `iroha ledger rwa unfreeze [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -2443,7 +2558,7 @@ Unfreeze an existing lot
 
 Hold quantity on an existing lot
 
-**Usage:** `iroha ledger rwa hold --id <ID> --quantity <QUANTITY>`
+**Usage:** `iroha ledger rwa hold [OPTIONS] --id <ID> --quantity <QUANTITY>`
 
 ###### **Options:**
 
@@ -2456,7 +2571,7 @@ Hold quantity on an existing lot
 
 Release held quantity from an existing lot
 
-**Usage:** `iroha ledger rwa release --id <ID> --quantity <QUANTITY>`
+**Usage:** `iroha ledger rwa release [OPTIONS] --id <ID> --quantity <QUANTITY>`
 
 ###### **Options:**
 
@@ -2469,7 +2584,7 @@ Release held quantity from an existing lot
 
 Force-transfer quantity from an existing lot
 
-**Usage:** `iroha ledger rwa force-transfer --id <ID> --quantity <QUANTITY> --to <TO>`
+**Usage:** `iroha ledger rwa force-transfer [OPTIONS] --id <ID> --quantity <QUANTITY> --to <TO>`
 
 ###### **Options:**
 
@@ -2483,7 +2598,7 @@ Force-transfer quantity from an existing lot
 
 Replace the lot control policy using `RwaControlPolicy` JSON from stdin
 
-**Usage:** `iroha ledger rwa set-controls --id <ID>`
+**Usage:** `iroha ledger rwa set-controls [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -2495,7 +2610,7 @@ Replace the lot control policy using `RwaControlPolicy` JSON from stdin
 
 Read and write metadata
 
-**Usage:** `iroha ledger rwa meta <COMMAND>`
+**Usage:** `iroha ledger rwa meta [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -2509,7 +2624,7 @@ Read and write metadata
 
 Retrieve a value from the key-value store
 
-**Usage:** `iroha ledger rwa meta get --id <ID> --key <KEY>`
+**Usage:** `iroha ledger rwa meta get [OPTIONS] --id <ID> --key <KEY>`
 
 ###### **Options:**
 
@@ -2522,7 +2637,7 @@ Retrieve a value from the key-value store
 
 Create or update an entry in the key-value store using JSON input from stdin
 
-**Usage:** `iroha ledger rwa meta set --id <ID> --key <KEY>`
+**Usage:** `iroha ledger rwa meta set [OPTIONS] --id <ID> --key <KEY>`
 
 ###### **Options:**
 
@@ -2535,7 +2650,7 @@ Create or update an entry in the key-value store using JSON input from stdin
 
 Delete an entry from the key-value store
 
-**Usage:** `iroha ledger rwa meta remove --id <ID> --key <KEY>`
+**Usage:** `iroha ledger rwa meta remove [OPTIONS] --id <ID> --key <KEY>`
 
 ###### **Options:**
 
@@ -2548,7 +2663,7 @@ Delete an entry from the key-value store
 
 Read and write peers
 
-**Usage:** `iroha ledger peer <COMMAND>`
+**Usage:** `iroha ledger peer [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -2562,7 +2677,7 @@ Read and write peers
 
 List registered peers expected to connect with each other
 
-**Usage:** `iroha ledger peer list <COMMAND>`
+**Usage:** `iroha ledger peer list [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -2591,7 +2706,7 @@ List all registered peers
 
 Register a peer
 
-**Usage:** `iroha ledger peer register --key <KEY> --pop <HEX>`
+**Usage:** `iroha ledger peer register [OPTIONS] --key <KEY> --pop <HEX>`
 
 ###### **Options:**
 
@@ -2604,7 +2719,7 @@ Register a peer
 
 Unregister a peer
 
-**Usage:** `iroha ledger peer unregister --key <KEY>`
+**Usage:** `iroha ledger peer unregister [OPTIONS] --key <KEY>`
 
 ###### **Options:**
 
@@ -2616,7 +2731,7 @@ Unregister a peer
 
 Read and write roles
 
-**Usage:** `iroha ledger role <COMMAND>`
+**Usage:** `iroha ledger role [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -2631,7 +2746,7 @@ Read and write roles
 
 Read and write role permissions
 
-**Usage:** `iroha ledger role permission <COMMAND>`
+**Usage:** `iroha ledger role permission [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -2661,7 +2776,7 @@ List role permissions
 
 Grant role permission using JSON input from stdin
 
-**Usage:** `iroha ledger role permission grant --id <ID>`
+**Usage:** `iroha ledger role permission grant [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -2673,7 +2788,7 @@ Grant role permission using JSON input from stdin
 
 Revoke role permission using JSON input from stdin
 
-**Usage:** `iroha ledger role permission revoke --id <ID>`
+**Usage:** `iroha ledger role permission revoke [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -2685,7 +2800,7 @@ Revoke role permission using JSON input from stdin
 
 List role IDs
 
-**Usage:** `iroha ledger role list <COMMAND>`
+**Usage:** `iroha ledger role list [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -2713,7 +2828,7 @@ List all role IDs
 
 Register a role and grant it to the registrant
 
-**Usage:** `iroha ledger role register --id <ID>`
+**Usage:** `iroha ledger role register [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -2725,7 +2840,7 @@ Register a role and grant it to the registrant
 
 Unregister a role
 
-**Usage:** `iroha ledger role unregister --id <ID>`
+**Usage:** `iroha ledger role unregister [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -2737,7 +2852,7 @@ Unregister a role
 
 Read and write system parameters
 
-**Usage:** `iroha ledger parameter <COMMAND>`
+**Usage:** `iroha ledger parameter [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -2750,7 +2865,7 @@ Read and write system parameters
 
 List system parameters
 
-**Usage:** `iroha ledger parameter list <COMMAND>`
+**Usage:** `iroha ledger parameter list [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -2762,7 +2877,7 @@ List system parameters
 
 List all system parameters
 
-**Usage:** `iroha ledger parameter list all`
+**Usage:** `iroha ledger parameter list all [OPTIONS]`
 
 
 
@@ -2770,7 +2885,7 @@ List all system parameters
 
 Set a system parameter using JSON input from stdin
 
-**Usage:** `iroha ledger parameter set`
+**Usage:** `iroha ledger parameter set [OPTIONS]`
 
 
 
@@ -2778,7 +2893,7 @@ Set a system parameter using JSON input from stdin
 
 Read various data
 
-**Usage:** `iroha ledger query <COMMAND>`
+**Usage:** `iroha ledger query [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -2791,7 +2906,7 @@ Read various data
 
 Query using JSON input from stdin
 
-**Usage:** `iroha ledger query stdin`
+**Usage:** `iroha ledger query stdin [OPTIONS]`
 
 
 
@@ -2799,7 +2914,7 @@ Query using JSON input from stdin
 
 Query using raw `SignedQuery` (base64 or hex) from stdin
 
-**Usage:** `iroha ledger query stdin-raw`
+**Usage:** `iroha ledger query stdin-raw [OPTIONS]`
 
 
 
@@ -2807,7 +2922,7 @@ Query using raw `SignedQuery` (base64 or hex) from stdin
 
 Read and write multi-signature accounts and transactions
 
-**Usage:** `iroha ledger multisig <COMMAND>`
+**Usage:** `iroha ledger multisig [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -2816,7 +2931,7 @@ Read and write multi-signature accounts and transactions
 * `propose` — Propose a multisig transaction using JSON input from stdin
 * `approve` — Approve a multisig transaction
 * `cancel` — Propose cancellation of an existing multisig transaction
-* `inspect` — Inspect a multisig account controller and print the CTAP2 payload + digest
+* `inspect` — Verify the controller commitment and display the multisig policy
 
 
 
@@ -2824,7 +2939,7 @@ Read and write multi-signature accounts and transactions
 
 List pending multisig proposals for explicitly selected authorities
 
-**Usage:** `iroha ledger multisig list <COMMAND>`
+**Usage:** `iroha ledger multisig list [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -2857,10 +2972,9 @@ Register a multisig account
 
 ###### **Options:**
 
-* `-s`, `--signatories <SIGNATORIES>` — List of signatories for the multisig account (canonical I105 literal)
+* `-s`, `--signatories <SIGNATORIES>` — Public keys of the multisig members (multihash literals). An account ID is a commitment and does not show its key (`specs/account_id_commitment.md` section 7.3)
 * `-w`, `--weights <WEIGHTS>` — Relative weights of signatories' responsibilities
 * `-q`, `--quorum <QUORUM>` — Threshold of total weight required for authentication
-* `--account <ACCOUNT>` — Account id to use for the multisig controller. If omitted, a new random domainless account id is generated locally, the private key is discarded, and the registration defaults to a domainless home-domain policy
 * `-t`, `--transaction-ttl <TRANSACTION_TTL>` — Time-to-live for multisig transactions. Example: "1y 6M 2w 3d 12h 30m 30s"
 
   Default value: `1h`
@@ -2885,7 +2999,7 @@ Propose a multisig transaction using JSON input from stdin
 
 Approve a multisig transaction
 
-**Usage:** `iroha ledger multisig approve --proposal-id <PROPOSAL_ID> --account <ACCOUNT> --instructions-hash <INSTRUCTIONS_HASH>`
+**Usage:** `iroha ledger multisig approve [OPTIONS] --proposal-id <PROPOSAL_ID> --account <ACCOUNT> --instructions-hash <INSTRUCTIONS_HASH>`
 
 ###### **Options:**
 
@@ -2913,7 +3027,7 @@ Propose cancellation of an existing multisig transaction
 
 ## `iroha ledger multisig inspect`
 
-Inspect a multisig account controller and print the CTAP2 payload + digest
+Verify the controller commitment and display the multisig policy
 
 **Usage:** `iroha ledger multisig inspect [OPTIONS] --account <ACCOUNT>`
 
@@ -2951,7 +3065,7 @@ Subscribe to events: state changes, transaction/block/trigger progress
 
 Notify when the world state undergoes certain changes
 
-**Usage:** `iroha ledger events state`
+**Usage:** `iroha ledger events state [OPTIONS]`
 
 
 
@@ -2972,7 +3086,7 @@ Notify governance lifecycle events
 
 Notify when a transaction reaches specific stages
 
-**Usage:** `iroha ledger events transaction`
+**Usage:** `iroha ledger events transaction [OPTIONS]`
 
 
 
@@ -2980,7 +3094,7 @@ Notify when a transaction reaches specific stages
 
 Notify when a block reaches specific stages
 
-**Usage:** `iroha ledger events block`
+**Usage:** `iroha ledger events block [OPTIONS]`
 
 
 
@@ -2988,7 +3102,7 @@ Notify when a block reaches specific stages
 
 Notify when a trigger execution is ordered
 
-**Usage:** `iroha ledger events trigger-execute`
+**Usage:** `iroha ledger events trigger-execute [OPTIONS]`
 
 
 
@@ -2996,7 +3110,7 @@ Notify when a trigger execution is ordered
 
 Notify when a trigger execution is completed
 
-**Usage:** `iroha ledger events trigger-complete`
+**Usage:** `iroha ledger events trigger-complete [OPTIONS]`
 
 
 
@@ -3022,7 +3136,7 @@ Subscribe to full signed blocks (requires `CanReadAllLedgerData`)
 
 Read, write, and execute triggers
 
-**Usage:** `iroha trigger <COMMAND>`
+**Usage:** `iroha trigger [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -3045,7 +3159,7 @@ Read, write, and execute triggers
 
 List trigger IDs
 
-**Usage:** `iroha trigger list <COMMAND>`
+**Usage:** `iroha trigger list [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -3074,7 +3188,7 @@ List registered trigger IDs
 
 Retrieve details of a specific trigger
 
-**Usage:** `iroha trigger get --id <ID>`
+**Usage:** `iroha trigger get [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -3146,7 +3260,7 @@ Register a trigger
 
 Unregister a trigger
 
-**Usage:** `iroha trigger unregister --id <ID>`
+**Usage:** `iroha trigger unregister [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -3158,7 +3272,7 @@ Unregister a trigger
 
 Increase the number of trigger executions
 
-**Usage:** `iroha trigger mint --id <ID> --repetitions <REPETITIONS>`
+**Usage:** `iroha trigger mint [OPTIONS] --id <ID> --repetitions <REPETITIONS>`
 
 ###### **Options:**
 
@@ -3171,7 +3285,7 @@ Increase the number of trigger executions
 
 Decrease the number of trigger executions
 
-**Usage:** `iroha trigger burn --id <ID> --repetitions <REPETITIONS>`
+**Usage:** `iroha trigger burn [OPTIONS] --id <ID> --repetitions <REPETITIONS>`
 
 ###### **Options:**
 
@@ -3184,7 +3298,7 @@ Decrease the number of trigger executions
 
 Enable a trigger by setting metadata key `__enabled=true`
 
-**Usage:** `iroha trigger enable <ID>`
+**Usage:** `iroha trigger enable [OPTIONS] <ID>`
 
 ###### **Arguments:**
 
@@ -3196,7 +3310,7 @@ Enable a trigger by setting metadata key `__enabled=true`
 
 Disable a trigger by setting metadata key `__enabled=false`
 
-**Usage:** `iroha trigger disable <ID>`
+**Usage:** `iroha trigger disable [OPTIONS] <ID>`
 
 ###### **Arguments:**
 
@@ -3256,7 +3370,7 @@ Inspect trigger declaration and optional live completion evidence
 
 Collect or watch trigger completion events
 
-**Usage:** `iroha trigger completed <COMMAND>`
+**Usage:** `iroha trigger completed [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -3273,21 +3387,28 @@ List matching trigger completions from committed block history
 
 ###### **Options:**
 
-* `--id <ID>` — Optional trigger ID filter
-* `--outcome <OUTCOME>` — Optional completion outcome filter
+* `--id <ID>` — Keep one trigger's completions (`trigger_id = "<ID>"`)
+* `--outcome <OUTCOME>` — Keep one outcome (`outcome = "Success"` or `outcome = "Failure"`)
 
   Default value: `all`
 
   Possible values: `all`, `success`, `failure`
 
-* `--limit <LIMIT>` — Maximum completion records to return
+* `--from-height <FROM_HEIGHT>` — First block height to read (`block_height >= N`)
+* `--to-height <TO_HEIGHT>` — Last block height to read (`block_height <= N`)
+* `--filter <FILTER>` [alias: `where`] — Rows to keep, written like a SQL `WHERE` clause.
 
-  Default value: `10`
-* `--from-height <FROM_HEIGHT>` — First block height to scan. Defaults to the recent bounded window
-* `--to-height <TO_HEIGHT>` — Last block height to scan. Defaults to the current committed height
-* `--scan-limit-blocks <SCAN_LIMIT_BLOCKS>` — Hard cap on blocks scanned, including when --from-height is supplied
+   Example: `owned_by = "sorau…" and quantity >= 10.5`. Operators: `= != < <= > >=`, `in [..]`, `not in [..]`, `exists(field)`, `is null`, `is not null`, `and`, `or`, `not`; quote non-identifier path segments with backticks (``metadata.`ui-order` ``).
+* `--sort <KEYS>` — Sort keys, comma-separated; prefix a key with `-` for descending order.
 
-  Default value: `1000`
+   Example: `-quantity,id`. At most 8 keys; the collection's default order applies otherwise.
+* `--select <FIELDS>` — Fields to return per row, comma-separated (all fields by default). Example: `id,owned_by`
+* `--limit <N>` — Rows per page: at least 1 and at most the node's maximum (Torii's default is 100)
+* `--cursor <CURSOR>` — Continue after a previous page by passing its `next_cursor`
+* `--all` — Follow `next_cursor` and read every page.
+
+   With `-o jsonl`, rows are printed one per line as pages arrive; with `-o json`, all rows are printed as one page document whose `next_cursor` is null.
+* `--include-total` — Also report the exact number of matching rows (`total`; costs a full scan on the node)
 
 
 
@@ -3315,7 +3436,7 @@ Stream matching trigger completion events until interrupted, timed out, or limit
 
 Read and write metadata
 
-**Usage:** `iroha trigger meta <COMMAND>`
+**Usage:** `iroha trigger meta [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -3329,7 +3450,7 @@ Read and write metadata
 
 Retrieve a value from the key-value store
 
-**Usage:** `iroha trigger meta get --id <ID> --key <KEY>`
+**Usage:** `iroha trigger meta get [OPTIONS] --id <ID> --key <KEY>`
 
 ###### **Options:**
 
@@ -3342,7 +3463,7 @@ Retrieve a value from the key-value store
 
 Create or update an entry in the key-value store using JSON input from stdin
 
-**Usage:** `iroha trigger meta set --id <ID> --key <KEY>`
+**Usage:** `iroha trigger meta set [OPTIONS] --id <ID> --key <KEY>`
 
 ###### **Options:**
 
@@ -3355,7 +3476,7 @@ Create or update an entry in the key-value store using JSON input from stdin
 
 Delete an entry from the key-value store
 
-**Usage:** `iroha trigger meta remove --id <ID> --key <KEY>`
+**Usage:** `iroha trigger meta remove [OPTIONS] --id <ID> --key <KEY>`
 
 ###### **Options:**
 
@@ -3368,7 +3489,7 @@ Delete an entry from the key-value store
 
 Node and operator helpers
 
-**Usage:** `iroha ops <COMMAND>`
+**Usage:** `iroha ops [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -3385,7 +3506,7 @@ Node and operator helpers
 
 Read and write the executor
 
-**Usage:** `iroha ops executor <COMMAND>`
+**Usage:** `iroha ops executor [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -3398,7 +3519,7 @@ Read and write the executor
 
 Retrieve the executor data model
 
-**Usage:** `iroha ops executor data-model`
+**Usage:** `iroha ops executor data-model [OPTIONS]`
 
 
 
@@ -3406,7 +3527,7 @@ Retrieve the executor data model
 
 Upgrade the executor
 
-**Usage:** `iroha ops executor upgrade --path <PATH>`
+**Usage:** `iroha ops executor upgrade [OPTIONS] --path <PATH>`
 
 ###### **Options:**
 
@@ -3418,13 +3539,16 @@ Upgrade the executor
 
 Runtime ABI/upgrades
 
-**Usage:** `iroha ops runtime <COMMAND>`
+**Usage:** `iroha ops runtime [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
 * `abi` — Runtime ABI helpers
 * `upgrade` — Governed runtime change sets
 * `contain` — Emergency containment by the runtime emergency panel
+* `boundary` — The boundaries of the root's history: adoption anchor, startup floors and checkpoints
+* `migration` — Migrations of storage this release compiles
+* `child-admin` — Exact threshold certificates for an independently founded data space root
 * `release` — Show this node's release and whether it executes the committed selection and the successor of each scheduled change set
 * `status` — Show runtime metrics/status summary
 * `capabilities` — Fetch node capability advert (ABI + crypto manifest)
@@ -3435,7 +3559,7 @@ Runtime ABI/upgrades
 
 Runtime ABI helpers
 
-**Usage:** `iroha ops runtime abi <COMMAND>`
+**Usage:** `iroha ops runtime abi [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -3449,7 +3573,7 @@ Runtime ABI helpers
 
 Fetch the active ABI version from the node
 
-**Usage:** `iroha ops runtime abi active`
+**Usage:** `iroha ops runtime abi active [OPTIONS]`
 
 
 
@@ -3457,7 +3581,7 @@ Fetch the active ABI version from the node
 
 Fetch the active ABI version via signed Norito query (core /query)
 
-**Usage:** `iroha ops runtime abi active-query`
+**Usage:** `iroha ops runtime abi active-query [OPTIONS]`
 
 
 
@@ -3465,7 +3589,7 @@ Fetch the active ABI version via signed Norito query (core /query)
 
 Fetch the node's canonical ABI hash for the active policy
 
-**Usage:** `iroha ops runtime abi hash`
+**Usage:** `iroha ops runtime abi hash [OPTIONS]`
 
 
 
@@ -3473,12 +3597,13 @@ Fetch the node's canonical ABI hash for the active policy
 
 Governed runtime change sets
 
-**Usage:** `iroha ops runtime upgrade <COMMAND>`
+**Usage:** `iroha ops runtime upgrade [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
 * `list` — Show the committed selection, the attesting committee and every recorded change set
-* `propose` — Submit the Parliament proposal that schedules a change set, with the trusted release signers' endorsements the committed provenance policy requires
+* `draft` — Have the node draft, from its release catalog and the committed selection, the change set that activates an addition of its release, bound to its authenticated root
+* `propose` — Submit the Universal root's SORA Parliament proposal, with the trusted release signers' endorsements the committed provenance policy requires
 * `cancel` — Submit the Parliament proposal that withdraws a scheduled change set
 * `endorse` — Endorse a change set's provenance as a trusted release signer
 * `attest` — Have the node sign its support for a scheduled change set with its validator key, then submit the attestation
@@ -3489,13 +3614,27 @@ Governed runtime change sets
 
 Show the committed selection, the attesting committee and every recorded change set
 
-**Usage:** `iroha ops runtime upgrade list`
+**Usage:** `iroha ops runtime upgrade list [OPTIONS]`
+
+
+
+## `iroha ops runtime upgrade draft`
+
+Have the node draft, from its release catalog and the committed selection, the change set that activates an addition of its release, bound to its authenticated root
+
+**Usage:** `iroha ops runtime upgrade draft [OPTIONS] --addition <MODULE> --effective-height <HEIGHT> --qualification <HEX>`
+
+###### **Options:**
+
+* `--addition <MODULE>` — Native module of the addition to activate
+* `--effective-height <HEIGHT>` — First height executed under the successor selection
+* `--qualification <HEX>` — Digest of the qualification evidence for the successor composition (32-byte hex)
 
 
 
 ## `iroha ops runtime upgrade propose`
 
-Submit the Parliament proposal that schedules a change set, with the trusted release signers' endorsements the committed provenance policy requires
+Submit the Universal root's SORA Parliament proposal, with the trusted release signers' endorsements the committed provenance policy requires
 
 **Usage:** `iroha ops runtime upgrade propose [OPTIONS] --file <PATH>`
 
@@ -3510,7 +3649,7 @@ Submit the Parliament proposal that schedules a change set, with the trusted rel
 
 Submit the Parliament proposal that withdraws a scheduled change set
 
-**Usage:** `iroha ops runtime upgrade cancel --id <HEX>`
+**Usage:** `iroha ops runtime upgrade cancel [OPTIONS] --id <HEX>`
 
 ###### **Options:**
 
@@ -3522,7 +3661,7 @@ Submit the Parliament proposal that withdraws a scheduled change set
 
 Endorse a change set's provenance as a trusted release signer
 
-**Usage:** `iroha ops runtime upgrade endorse --file <PATH> --signer-key-file <PATH>`
+**Usage:** `iroha ops runtime upgrade endorse [OPTIONS] --file <PATH> --signer-key-file <PATH>`
 
 ###### **Options:**
 
@@ -3535,7 +3674,7 @@ Endorse a change set's provenance as a trusted release signer
 
 Have the node sign its support for a scheduled change set with its validator key, then submit the attestation
 
-**Usage:** `iroha ops runtime upgrade attest --id <HEX>`
+**Usage:** `iroha ops runtime upgrade attest [OPTIONS] --id <HEX>`
 
 ###### **Options:**
 
@@ -3547,7 +3686,7 @@ Have the node sign its support for a scheduled change set with its validator key
 
 Emergency containment by the runtime emergency panel
 
-**Usage:** `iroha ops runtime contain <COMMAND>`
+**Usage:** `iroha ops runtime contain [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -3561,7 +3700,7 @@ Emergency containment by the runtime emergency panel
 
 List every recorded containment
 
-**Usage:** `iroha ops runtime contain list`
+**Usage:** `iroha ops runtime contain list [OPTIONS]`
 
 
 
@@ -3583,7 +3722,7 @@ Endorse a containment as a member of the runtime emergency panel
 
 Submit a containment with its panel endorsements
 
-**Usage:** `iroha ops runtime contain submit --file <PATH> --endorsement <PATH>`
+**Usage:** `iroha ops runtime contain submit [OPTIONS] --file <PATH> --endorsement <PATH>`
 
 ###### **Options:**
 
@@ -3592,11 +3731,230 @@ Submit a containment with its panel endorsements
 
 
 
+## `iroha ops runtime boundary`
+
+The boundaries of the root's history: adoption anchor, startup floors and checkpoints
+
+**Usage:** `iroha ops runtime boundary [OPTIONS] <COMMAND>`
+
+###### **Subcommands:**
+
+* `list` — Show the root's checkpoint policy, adoption anchor, startup floors and history boundary, and the upgrade checkpoint and checkpoints this node holds
+* `anchor-statement` — Have the node derive the adoption record from its own store and print the record with its signed statement; save one per validator for `ratify-anchor`
+* `ratify-anchor` — Ratify the adoption anchor with the statement of every validator of the current committee
+* `floor-statement` — Have the node state the startup floor at a checkpoint height it holds and print the floor with its signed statement; save one per validator for `raise-floor`
+* `raise-floor` — Raise the startup floor with the statement of every validator of the current committee
+
+
+
+## `iroha ops runtime boundary list`
+
+Show the root's checkpoint policy, adoption anchor, startup floors and history boundary, and the upgrade checkpoint and checkpoints this node holds
+
+**Usage:** `iroha ops runtime boundary list [OPTIONS]`
+
+
+
+## `iroha ops runtime boundary anchor-statement`
+
+Have the node derive the adoption record from its own store and print the record with its signed statement; save one per validator for `ratify-anchor`
+
+**Usage:** `iroha ops runtime boundary anchor-statement [OPTIONS]`
+
+
+
+## `iroha ops runtime boundary ratify-anchor`
+
+Ratify the adoption anchor with the statement of every validator of the current committee
+
+**Usage:** `iroha ops runtime boundary ratify-anchor [OPTIONS] --statement <PATH>`
+
+###### **Options:**
+
+* `--statement <PATH>` — Path to one node's `anchor-statement` output; repeat for every validator
+
+
+
+## `iroha ops runtime boundary floor-statement`
+
+Have the node state the startup floor at a checkpoint height it holds and print the floor with its signed statement; save one per validator for `raise-floor`
+
+**Usage:** `iroha ops runtime boundary floor-statement [OPTIONS] --height <HEIGHT>`
+
+###### **Options:**
+
+* `--height <HEIGHT>` — Height of the checkpoint to state as the startup floor
+
+
+
+## `iroha ops runtime boundary raise-floor`
+
+Raise the startup floor with the statement of every validator of the current committee
+
+**Usage:** `iroha ops runtime boundary raise-floor [OPTIONS] --statement <PATH>`
+
+###### **Options:**
+
+* `--statement <PATH>` — Path to one node's `floor-statement` output; repeat for every validator
+
+
+
+## `iroha ops runtime migration`
+
+Migrations of storage this release compiles
+
+**Usage:** `iroha ops runtime migration [OPTIONS] <COMMAND>`
+
+###### **Subcommands:**
+
+* `draft` — Print the change set the node drafts for one step of a migration of its release
+
+
+
+## `iroha ops runtime migration draft`
+
+Print the change set the node drafts for one step of a migration of its release
+
+**Usage:** `iroha ops runtime migration draft [OPTIONS] --migration <MODULE> --step <STEP> --effective-height <HEIGHT> --qualification <HEX>`
+
+###### **Options:**
+
+* `--migration <MODULE>` — Native module of the migration
+* `--step <STEP>` — The step to draft
+
+  Possible values:
+  - `start`:
+    Install the successor storage and activate the migration
+  - `cut-over`:
+    Make the successor authoritative and drain the old storage
+  - `retire`:
+    Retire the drained old storage and deactivate the migration
+
+* `--effective-height <HEIGHT>` — First height executed under the successor selection
+* `--qualification <HEX>` — Digest of the qualification evidence for the successor composition (32-byte hex)
+
+
+
+## `iroha ops runtime child-admin`
+
+Exact threshold certificates for an independently founded data space root
+
+**Usage:** `iroha ops runtime child-admin [OPTIONS] <COMMAND>`
+
+###### **Subcommands:**
+
+* `prepare` — Print an exact action plan from explicit review inputs; does not contact a node
+* `sign` — Sign the entire plan with an explicit current administrator key; does not submit
+* `assemble` — Verify distinct signatures against the reviewed policy and print the certificate
+* `submit` — Relay one certificate using the ordinary configured payer, or emit its sole instruction
+
+
+
+## `iroha ops runtime child-admin prepare`
+
+Print an exact action plan from explicit review inputs; does not contact a node
+
+**Usage:** `iroha ops runtime child-admin prepare [OPTIONS] --state <PATH> --valid-from <HEIGHT> --valid-until <HEIGHT> <COMMAND>`
+
+###### **Subcommands:**
+
+* `schedule` — Schedule an exact child-scoped change set; validator support remains independent
+* `cancel` — Cancel one scheduled change on this child
+* `rotate` — Rotate the entire policy to exactly the next revision, keeping the replay cursor
+
+###### **Options:**
+
+* `--state <PATH>` — JSON ChildRuntimeAdminStateV1 independently checked against the child's committed State; the CLI checks consistency only and does not authenticate this file
+* `--valid-from <HEIGHT>` — First certified execution height, inclusive
+* `--valid-until <HEIGHT>` — Expiry certified height, exclusive
+
+
+
+## `iroha ops runtime child-admin prepare schedule`
+
+Schedule an exact child-scoped change set; validator support remains independent
+
+**Usage:** `iroha ops runtime child-admin prepare schedule [OPTIONS] --change-set <PATH>`
+
+###### **Options:**
+
+* `--change-set <PATH>` — JSON ChangeSetV1 from the child's runtime draft command
+* `--endorsement <PATH>` — JSON ChangeSetEndorsementV1; repeat for each required release signer
+
+
+
+## `iroha ops runtime child-admin prepare cancel`
+
+Cancel one scheduled change on this child
+
+**Usage:** `iroha ops runtime child-admin prepare cancel [OPTIONS] --id <HEX>`
+
+###### **Options:**
+
+* `--id <HEX>` — Exact change-set identity, 32-byte hex
+
+
+
+## `iroha ops runtime child-admin prepare rotate`
+
+Rotate the entire policy to exactly the next revision, keeping the replay cursor
+
+**Usage:** `iroha ops runtime child-admin prepare rotate [OPTIONS] --policy <PATH>`
+
+###### **Options:**
+
+* `--policy <PATH>` — JSON ChildRuntimeAdminPolicyV1 with the next roster, threshold, notices and required positive notice.support_window_blocks
+
+
+
+## `iroha ops runtime child-admin sign`
+
+Sign the entire plan with an explicit current administrator key; does not submit
+
+**Usage:** `iroha ops runtime child-admin sign [OPTIONS] --state <PATH> --plan <PATH> --admin-key-file <PATH>`
+
+###### **Options:**
+
+* `--state <PATH>` — JSON ChildRuntimeAdminStateV1 independently checked against the child's committed State; the CLI checks consistency only and does not authenticate this file
+* `--plan <PATH>` — JSON ChildRuntimeAdminPlanV1 to sign without changing any field
+* `--admin-key-file <PATH>` — Runtime-only private key file (multihash hex); its contents are never printed
+
+
+
+## `iroha ops runtime child-admin assemble`
+
+Verify distinct signatures against the reviewed policy and print the certificate
+
+**Usage:** `iroha ops runtime child-admin assemble [OPTIONS] --state <PATH> --plan <PATH> --signature <PATH> --at-height <HEIGHT>`
+
+###### **Options:**
+
+* `--state <PATH>` — JSON ChildRuntimeAdminStateV1 independently checked against the child's committed State; the CLI checks consistency only and does not authenticate this file
+* `--plan <PATH>` — JSON ChildRuntimeAdminPlanV1 the administrators signed
+* `--signature <PATH>` — JSON ChildAdminSignatureV1; repeat for distinct current administrators
+* `--at-height <HEIGHT>` — Explicit intended certified execution height used for local expiry checks
+
+
+
+## `iroha ops runtime child-admin submit`
+
+Relay one certificate using the ordinary configured payer, or emit its sole instruction
+
+**Usage:** `iroha ops runtime child-admin submit [OPTIONS] --state <PATH> --certificate <PATH> --at-height <HEIGHT>`
+
+###### **Options:**
+
+* `--state <PATH>` — JSON ChildRuntimeAdminStateV1 independently checked against the child's committed State; the CLI checks consistency only and does not authenticate this file
+* `--certificate <PATH>` — JSON ChildRuntimeAdminCertificateV1; no plan or signature field is rewritten
+* `--at-height <HEIGHT>` — Intended certified execution height for local checks; Core checks the actual height
+
+
+
 ## `iroha ops runtime release`
 
 Show this node's release and whether it executes the committed selection and the successor of each scheduled change set
 
-**Usage:** `iroha ops runtime release`
+**Usage:** `iroha ops runtime release [OPTIONS]`
 
 
 
@@ -3604,7 +3962,7 @@ Show this node's release and whether it executes the committed selection and the
 
 Show runtime metrics/status summary
 
-**Usage:** `iroha ops runtime status`
+**Usage:** `iroha ops runtime status [OPTIONS]`
 
 
 
@@ -3612,7 +3970,7 @@ Show runtime metrics/status summary
 
 Fetch node capability advert (ABI + crypto manifest)
 
-**Usage:** `iroha ops runtime capabilities`
+**Usage:** `iroha ops runtime capabilities [OPTIONS]`
 
 
 
@@ -3620,7 +3978,7 @@ Fetch node capability advert (ABI + crypto manifest)
 
 Sumeragi helpers (status)
 
-**Usage:** `iroha ops sumeragi <COMMAND>`
+**Usage:** `iroha ops sumeragi [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -3636,7 +3994,7 @@ Sumeragi helpers (status)
 
 Show the consensus status snapshot (round, leader, proxy tail, lock view, heights)
 
-**Usage:** `iroha ops sumeragi status`
+**Usage:** `iroha ops sumeragi status [OPTIONS]`
 
 
 
@@ -3656,7 +4014,7 @@ Show committed consensus lanes and this node's typed instance status
 
 Show non-authoritative pipeline, queue, election, and lane diagnostics
 
-**Usage:** `iroha ops sumeragi diagnostics`
+**Usage:** `iroha ops sumeragi diagnostics [OPTIONS]`
 
 
 
@@ -3664,7 +4022,7 @@ Show non-authoritative pipeline, queue, election, and lane diagnostics
 
 Show on-chain Sumeragi parameters snapshot
 
-**Usage:** `iroha ops sumeragi params`
+**Usage:** `iroha ops sumeragi params [OPTIONS]`
 
 
 
@@ -3672,7 +4030,7 @@ Show on-chain Sumeragi parameters snapshot
 
 Evidence audit helpers (list/count)
 
-**Usage:** `iroha ops sumeragi evidence <COMMAND>`
+**Usage:** `iroha ops sumeragi evidence [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -3705,7 +4063,7 @@ List committed evidence audit entries
 
 Show evidence count
 
-**Usage:** `iroha ops sumeragi evidence count`
+**Usage:** `iroha ops sumeragi evidence count [OPTIONS]`
 
 
 
@@ -3713,7 +4071,7 @@ Show evidence count
 
 Audit helpers (debug endpoints)
 
-**Usage:** `iroha ops audit <COMMAND>`
+**Usage:** `iroha ops audit [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -3734,7 +4092,7 @@ Fetch current execution witness snapshot from Torii debug endpoints
 * `--decode <PATH>` — Decode a Norito-encoded `ExecWitness` from a file and print with human-readable keys
 * `--filter <PREFIXES>` — Filter decoded entries by key namespace prefix (comma-separated). Shorthand groups supported: - roles => [role, role.binding, perm.account, perm.role] - assets => [asset, `asset_def.total`] - `all_assets` => [asset, `asset_def.total`, `asset_def.detail`] - metadata => [account.detail, domain.detail, nft.detail, `asset_def.detail`] - `all_meta` => [account.detail, domain.detail, nft.detail, `asset_def.detail`] (alias of metadata) - perm | perms | permissions => [perm.account, perm.role] Examples: "assets,metadata", "roles", "account.detail,domain.detail". Applied only with --decode; prefixes match the human-readable key labels.
 
-   Matching on the identifier segment supports: - exact (e.g., `account.detail:sorauﾛ1PﾉｳﾇmEｴWｵebHﾑ6ﾔﾙｲヰiwuCWErJ7uｽoPGｱﾔnjﾑKﾋTCW2PV`) - partial substring (e.g., `account.detail:6cmzPVPX`) - glob wildcards `*` and `?` (e.g., `asset:rose#*#6cmz*`) - regex-like syntax `/.../` (treated as a glob pattern inside the slashes)
+   Matching on the identifier segment supports: - exact (e.g., `account.detail:soraQｺUS3ｷaaｶヰﾛRkﾃgyYﾚMQｱFQ3ｶﾚﾁbPKﾔﾁﾕuﾕ98FJFｾzｽﾍﾙr4jWNKヰHｦfAﾒvgDDU8SJ`) - partial substring (e.g., `account.detail:6cmzPVPX`) - glob wildcards `*` and `?` (e.g., `asset:rose#*#6cmz*`) - regex-like syntax `/.../` (treated as a glob pattern inside the slashes)
 * `--fastpq-batches` — Include FASTPQ transition batches recorded in the witness when decoding (enabled by default)
 
   Default value: `true`
@@ -3749,7 +4107,7 @@ Fetch current execution witness snapshot from Torii debug endpoints
 
 Connect diagnostics helpers (queue inspection, evidence export)
 
-**Usage:** `iroha ops connect <COMMAND>`
+**Usage:** `iroha ops connect [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -3761,7 +4119,7 @@ Connect diagnostics helpers (queue inspection, evidence export)
 
 Queue inspection tooling
 
-**Usage:** `iroha ops connect queue <COMMAND>`
+**Usage:** `iroha ops connect queue [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -3778,7 +4136,7 @@ Inspect on-disk queue diagnostics for a Connect session
 ###### **Options:**
 
 * `--sid <SID>` — Connect session identifier (base64url, no padding). Required unless `--snapshot` is provided
-* `--snapshot <SNAPSHOT>` — Path to an explicit snapshot JSON file (defaults to `<root>/<sid>/state.json`)
+* `--snapshot <SNAPSHOT>` — Explicit snapshot file. The default is `<root>/<sha256 of SID bytes>/state.json`
 * `--root <ROOT>` — Root directory containing Connect queue state (defaults to `connect.queue_root` or `~/.iroha/connect`)
 * `--metrics` — Include metrics summary derived from `metrics.ndjson`
 * `--format <FORMAT>` — Output format for text mode (`table` or `json`).
@@ -3796,7 +4154,7 @@ Inspect on-disk queue diagnostics for a Connect session
 
 Bridge tools (feature: bridge)
 
-**Usage:** `iroha ops bridge <COMMAND>`
+**Usage:** `iroha ops bridge [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -3810,7 +4168,7 @@ Bridge tools (feature: bridge)
 
 Probe the original node and genesis once with authenticated readiness evidence
 
-**Usage:** `iroha ops bridge genesis-readiness --challenge <CHALLENGE> --node-public-key <NODE_PUBLIC_KEY> --genesis-hash <GENESIS_HASH> --signed-genesis <SIGNED_GENESIS> --genesis-manifest <GENESIS_MANIFEST> --genesis-public-key <GENESIS_PUBLIC_KEY> --request-timeout-ms <REQUEST_TIMEOUT_MS>`
+**Usage:** `iroha ops bridge genesis-readiness [OPTIONS] --challenge <CHALLENGE> --node-public-key <NODE_PUBLIC_KEY> --genesis-hash <GENESIS_HASH> --signed-genesis <SIGNED_GENESIS> --genesis-manifest <GENESIS_MANIFEST> --genesis-public-key <GENESIS_PUBLIC_KEY> --request-timeout-ms <REQUEST_TIMEOUT_MS>`
 
 ###### **Options:**
 
@@ -3828,7 +4186,7 @@ Probe the original node and genesis once with authenticated readiness evidence
 
 Verify archived four-peer public identity against an independently pinned genesis/prefix
 
-**Usage:** `iroha ops bridge verify-retained-network --request <REQUEST> --request-sha256 <REQUEST_SHA256>`
+**Usage:** `iroha ops bridge verify-retained-network [OPTIONS] --request <REQUEST> --request-sha256 <REQUEST_SHA256>`
 
 ###### **Options:**
 
@@ -3860,7 +4218,7 @@ Emit a bridge receipt as a typed event
 
 App API helpers and product tooling
 
-**Usage:** `iroha app <COMMAND>`
+**Usage:** `iroha app [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -3894,12 +4252,12 @@ App API helpers and product tooling
 
 Governance helpers (app API convenience)
 
-**Usage:** `iroha app gov <COMMAND>`
+**Usage:** `iroha app gov [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
 * `deploy` — Deployment helpers (propose/meta/audit). Propose deployment of IVM bytecode
-* `vote` — Submit a standalone referendum ballot; auto-detects its mode unless overridden
+* `vote` — Cast a plain ballot on an existing standalone referendum
 * `proposal` — Proposal helpers
 * `locks` — Lock helpers
 * `unlock` — Unlock helpers (expired lock stats)
@@ -3907,6 +4265,9 @@ Governance helpers (app API convenience)
 * `tally` — Tally helpers
 * `protected` — Protected namespace helpers
 * `parliament` — Attempt-based private SORA Parliament helpers
+* `anonymous-ballot` — Anonymous Parliament ballots: credential-free submission and public board/attempt reads
+* `anonymous-parliament` — Drive an anonymous SORA Parliament runtime-upgrade attempt
+* `sorafs-authority` — Exact Parliament-voted SoraFS operating-authority drafts and reads
 
 
 
@@ -3914,11 +4275,11 @@ Governance helpers (app API convenience)
 
 Deployment helpers (propose/meta/audit). Propose deployment of IVM bytecode
 
-**Usage:** `iroha app gov deploy <COMMAND>`
+**Usage:** `iroha app gov deploy [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
-* `propose` — Propose deployment of IVM bytecode by code/abi hash via governance (build-only; server returns instruction skeleton)
+* `propose` — Submit a transaction that proposes deploying IVM bytecode by code and ABI hash
 * `meta` — Build deploy metadata JSON for protected namespace admission
 * `audit` — Audit stored manifests against governance proposals and code storage
 
@@ -3926,17 +4287,17 @@ Deployment helpers (propose/meta/audit). Propose deployment of IVM bytecode
 
 ## `iroha app gov deploy propose`
 
-Propose deployment of IVM bytecode by code/abi hash via governance (build-only; server returns instruction skeleton)
+Submit a transaction that proposes deploying IVM bytecode by code and ABI hash
 
 **Usage:** `iroha app gov deploy propose [OPTIONS] --code-hash <CODE_HASH> --abi-hash <ABI_HASH>`
 
 ###### **Options:**
 
-* `--contract-address <CONTRACT_ADDRESS>`
-* `--contract-alias <CONTRACT_ALIAS>`
-* `--code-hash <CODE_HASH>`
-* `--abi-hash <ABI_HASH>`
-* `--abi-version <ABI_VERSION>`
+* `--contract-address <CONTRACT_ADDRESS>` — Contract address to deploy to
+* `--contract-alias <CONTRACT_ALIAS>` — Contract alias to deploy to; the configured node resolves it to an address
+* `--code-hash <CODE_HASH>` — Code hash of the contract artifact (64 hexadecimal characters)
+* `--abi-hash <ABI_HASH>` — ABI hash the artifact was built against (64 hexadecimal characters)
+* `--abi-version <ABI_VERSION>` — ABI version; only 1 exists
 
   Default value: `1`
 
@@ -3971,33 +4332,26 @@ Audit stored manifests against governance proposals and code storage
 
 ## `iroha app gov vote`
 
-Submit a standalone referendum ballot; auto-detects its mode unless overridden
+Cast a plain ballot on an existing standalone referendum
 
-**Usage:** `iroha app gov vote [OPTIONS] --referendum-id <REFERENDUM_ID>`
+**Usage:** `iroha app gov vote [OPTIONS] --referendum-id <REFERENDUM_ID> --owner <OWNER> --amount <AMOUNT> --duration-blocks <DURATION_BLOCKS> --direction <DIRECTION>`
 
 ###### **Options:**
 
-* `--referendum-id <REFERENDUM_ID>`
-* `--mode <MODE>` — Voting mode override. Defaults to auto-detect via GET /v1/gov/referenda/{id}
-
-  Default value: `auto`
+* `--referendum-id <REFERENDUM_ID>` — Existing referendum to vote on
+* `--owner <OWNER>` — Voting account (canonical I105); must be the configured account that signs
+* `--amount <AMOUNT>` — Amount to lock behind the ballot
+* `--duration-blocks <DURATION_BLOCKS>` — Lock duration in blocks
+* `--direction <DIRECTION>` — Ballot choice
 
   Possible values:
-  - `auto`:
-    Automatically detect the referendum mode from the node
-  - `plain`:
-    Force plain (non-ZK) voting mode
-  - `zk`:
-    Force zero-knowledge voting mode
+  - `Aye`:
+    Vote for the referendum
+  - `Nay`:
+    Vote against the referendum
+  - `Abstain`:
+    Lock the amount without voting for or against
 
-* `--backend <BACKEND>` — Exact proof backend tag for ZK voting mode
-* `--envelope-b64 <ENVELOPE_B64>` — Base64-encoded proof envelope for ZK voting mode
-* `--public <PATH>` — Optional JSON file containing public inputs for ZK voting mode
-* `--owner <OWNER>` — Owner account id for plain voting mode (canonical I105 account literal; must equal transaction authority)
-* `--amount <AMOUNT>` — Locked amount for plain voting mode (string to preserve large integers)
-* `--duration-blocks <DURATION_BLOCKS>` — Lock duration (in blocks) for plain voting mode
-* `--direction <DIRECTION>` — Ballot direction for plain voting mode: Aye, Nay, or Abstain
-* `--nullifier <NULLIFIER>` — Optional 32-byte nullifier hint for ZK ballots (hex)
 
 
 
@@ -4005,7 +4359,7 @@ Submit a standalone referendum ballot; auto-detects its mode unless overridden
 
 Proposal helpers
 
-**Usage:** `iroha app gov proposal <COMMAND>`
+**Usage:** `iroha app gov proposal [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -4017,7 +4371,7 @@ Proposal helpers
 
 Get a governance proposal by id (hex)
 
-**Usage:** `iroha app gov proposal get --id <ID_HEX>`
+**Usage:** `iroha app gov proposal get [OPTIONS] --id <ID_HEX>`
 
 ###### **Options:**
 
@@ -4029,7 +4383,7 @@ Get a governance proposal by id (hex)
 
 Lock helpers
 
-**Usage:** `iroha app gov locks <COMMAND>`
+**Usage:** `iroha app gov locks [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -4041,7 +4395,7 @@ Lock helpers
 
 Get locks for a referendum id
 
-**Usage:** `iroha app gov locks get --referendum-id <REFERENDUM_ID>`
+**Usage:** `iroha app gov locks get [OPTIONS] --referendum-id <REFERENDUM_ID>`
 
 ###### **Options:**
 
@@ -4053,7 +4407,7 @@ Get locks for a referendum id
 
 Unlock helpers (expired lock stats)
 
-**Usage:** `iroha app gov unlock <COMMAND>`
+**Usage:** `iroha app gov unlock [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -4065,7 +4419,7 @@ Unlock helpers (expired lock stats)
 
 Show governance unlock sweep stats (expired locks at current height)
 
-**Usage:** `iroha app gov unlock stats`
+**Usage:** `iroha app gov unlock stats [OPTIONS]`
 
 
 
@@ -4073,7 +4427,7 @@ Show governance unlock sweep stats (expired locks at current height)
 
 Referendum helpers
 
-**Usage:** `iroha app gov referendum <COMMAND>`
+**Usage:** `iroha app gov referendum [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -4085,7 +4439,7 @@ Referendum helpers
 
 Get a referendum by id
 
-**Usage:** `iroha app gov referendum get --referendum-id <REFERENDUM_ID>`
+**Usage:** `iroha app gov referendum get [OPTIONS] --referendum-id <REFERENDUM_ID>`
 
 ###### **Options:**
 
@@ -4097,7 +4451,7 @@ Get a referendum by id
 
 Tally helpers
 
-**Usage:** `iroha app gov tally <COMMAND>`
+**Usage:** `iroha app gov tally [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -4109,7 +4463,7 @@ Tally helpers
 
 Get a tally snapshot by referendum id
 
-**Usage:** `iroha app gov tally get --referendum-id <REFERENDUM_ID>`
+**Usage:** `iroha app gov tally get [OPTIONS] --referendum-id <REFERENDUM_ID>`
 
 ###### **Options:**
 
@@ -4121,37 +4475,39 @@ Get a tally snapshot by referendum id
 
 Protected namespace helpers
 
-**Usage:** `iroha app gov protected <COMMAND>`
+**Usage:** `iroha app gov protected [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
-* `set` — Set protected namespaces (custom parameter `gov_protected_namespaces`)
-* `apply` — Apply protected namespaces on the server (requires API token if configured)
+* `set` — Submit a transaction that replaces the complete list of protected namespaces
+* `clear` — Submit a transaction that empties the list, so that no namespace is protected
 * `get` — Get protected namespaces (custom parameter `gov_protected_namespaces`)
 
 
 
 ## `iroha app gov protected set`
 
-Set protected namespaces (custom parameter `gov_protected_namespaces`)
+Submit a transaction that replaces the complete list of protected namespaces
 
-**Usage:** `iroha app gov protected set --namespaces <NAMESPACES>`
+The list is the custom parameter `gov_protected_namespaces`. An entry protects a contract address if it is `*` (every address), the exact contract address, `dataspace:<id>` with the decimal ID of the address's data space, or the alias of that data space, such as `universal`. Any other entry is stored but protects nothing.
 
-###### **Options:**
+Before you protect an address, check which contracts already run there. Contract-call transactions to a protected address are refused, unless an enacted deployment proposal names the contract's current code. So a contract deployed before the list changed can no longer be called directly. Neither can a contract that Parliament deployed, once its owner activates a new revision. No proposal can restore the calls, because a deployment proposal needs an address that was never used. Changing the list restores them.
 
-* `--namespaces <NAMESPACES>` — Comma-separated namespaces (e.g., apps,system)
+Only Parliament can deploy to a protected address. In this release no supported Parliament ballot can approve a contract deployment, so expect that nobody can deploy there until the list changes.
 
-
-
-## `iroha app gov protected apply`
-
-Apply protected namespaces on the server (requires API token if configured)
-
-**Usage:** `iroha app gov protected apply --namespaces <NAMESPACES>`
+**Usage:** `iroha app gov protected set [OPTIONS] --namespaces <NAMESPACES>`
 
 ###### **Options:**
 
-* `--namespaces <NAMESPACES>` — Comma-separated namespaces (e.g., apps,system)
+* `--namespaces <NAMESPACES>` — Complete new list, comma-separated without spaces (e.g., universal,dataspace:7)
+
+
+
+## `iroha app gov protected clear`
+
+Submit a transaction that empties the list, so that no namespace is protected
+
+**Usage:** `iroha app gov protected clear [OPTIONS]`
 
 
 
@@ -4159,7 +4515,7 @@ Apply protected namespaces on the server (requires API token if configured)
 
 Get protected namespaces (custom parameter `gov_protected_namespaces`)
 
-**Usage:** `iroha app gov protected get`
+**Usage:** `iroha app gov protected get [OPTIONS]`
 
 
 
@@ -4167,7 +4523,7 @@ Get protected namespaces (custom parameter `gov_protected_namespaces`)
 
 Attempt-based private SORA Parliament helpers
 
-**Usage:** `iroha app gov parliament <COMMAND>`
+**Usage:** `iroha app gov parliament [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -4199,7 +4555,7 @@ Draft one canonical attempt creation instruction
 
 Draft one exact lifecycle transition instruction
 
-**Usage:** `iroha app gov parliament draft-transition --governance-attempt-id <GOVERNANCE_ATTEMPT_ID> --transition-json <PATH>`
+**Usage:** `iroha app gov parliament draft-transition [OPTIONS] --governance-attempt-id <GOVERNANCE_ATTEMPT_ID> --transition-json <PATH>`
 
 ###### **Options:**
 
@@ -4212,7 +4568,7 @@ Draft one exact lifecycle transition instruction
 
 Read one exact committed attempt projection
 
-**Usage:** `iroha app gov parliament get-attempt --governance-attempt-id <GOVERNANCE_ATTEMPT_ID>`
+**Usage:** `iroha app gov parliament get-attempt [OPTIONS] --governance-attempt-id <GOVERNANCE_ATTEMPT_ID>`
 
 ###### **Options:**
 
@@ -4224,7 +4580,7 @@ Read one exact committed attempt projection
 
 Accept or decline one Parliament invitation addressed to this account
 
-**Usage:** `iroha app gov parliament respond-invitation --governance-attempt-id <GOVERNANCE_ATTEMPT_ID> --election-attempt-id <ELECTION_ATTEMPT_ID> --body <BODY> --decision <DECISION>`
+**Usage:** `iroha app gov parliament respond-invitation [OPTIONS] --governance-attempt-id <GOVERNANCE_ATTEMPT_ID> --election-attempt-id <ELECTION_ATTEMPT_ID> --body <BODY> --decision <DECISION>`
 
 ###### **Options:**
 
@@ -4246,7 +4602,7 @@ Accept or decline one Parliament invitation addressed to this account
 
 Endorse one public-finding result root as a seated member
 
-**Usage:** `iroha app gov parliament endorse --governance-attempt-id <GOVERNANCE_ATTEMPT_ID> --body-instance-id <BODY_INSTANCE_ID> --result-root <RESULT_ROOT>`
+**Usage:** `iroha app gov parliament endorse [OPTIONS] --governance-attempt-id <GOVERNANCE_ATTEMPT_ID> --body-instance-id <BODY_INSTANCE_ID> --result-root <RESULT_ROOT>`
 
 ###### **Options:**
 
@@ -4260,7 +4616,7 @@ Endorse one public-finding result root as a seated member
 
 Record this member's own absence from one attempt
 
-**Usage:** `iroha app gov parliament record-absence --governance-attempt-id <GOVERNANCE_ATTEMPT_ID> --body-instance-id <BODY_INSTANCE_ID> --election-attempt-id <ELECTION_ATTEMPT_ID>`
+**Usage:** `iroha app gov parliament record-absence [OPTIONS] --governance-attempt-id <GOVERNANCE_ATTEMPT_ID> --body-instance-id <BODY_INSTANCE_ID> --election-attempt-id <ELECTION_ATTEMPT_ID>`
 
 ###### **Options:**
 
@@ -4270,11 +4626,320 @@ Record this member's own absence from one attempt
 
 
 
+## `iroha app gov anonymous-ballot`
+
+Anonymous Parliament ballots: credential-free submission and public board/attempt reads
+
+**Usage:** `iroha app gov anonymous-ballot [OPTIONS] <COMMAND>`
+
+###### **Subcommands:**
+
+* `submit` — Submit one canonical envelope frame, without any client credential
+* `board` — Read the public board (sealed context, casting window and corpus) of one scope
+* `attempt` — Read one attempt (elections, assignments, bodies and schedule) of the family
+
+
+
+## `iroha app gov anonymous-ballot submit`
+
+Submit one canonical envelope frame, without any client credential
+
+**Usage:** `iroha app gov anonymous-ballot submit [OPTIONS] --envelope <PATH>`
+
+###### **Options:**
+
+* `--envelope <PATH>` — File holding exactly one canonical envelope frame (raw bytes)
+
+
+
+## `iroha app gov anonymous-ballot board`
+
+Read the public board (sealed context, casting window and corpus) of one scope
+
+**Usage:** `iroha app gov anonymous-ballot board [OPTIONS] --scope <SCOPE> --output <PATH>`
+
+###### **Options:**
+
+* `--scope <SCOPE>` — Ballot scope: 128 lowercase hexadecimal characters
+* `--output <PATH>` — File to write the board record's canonical Norito bytes to
+
+
+
+## `iroha app gov anonymous-ballot attempt`
+
+Read one attempt (elections, assignments, bodies and schedule) of the family
+
+**Usage:** `iroha app gov anonymous-ballot attempt [OPTIONS] --governance-attempt-id <GOVERNANCE_ATTEMPT_ID> --output <PATH>`
+
+###### **Options:**
+
+* `--governance-attempt-id <GOVERNANCE_ATTEMPT_ID>` — Governance attempt identifier: 64 lowercase hexadecimal characters
+* `--output <PATH>` — File to write the attempt state's canonical Norito bytes to
+
+
+
+## `iroha app gov anonymous-parliament`
+
+Drive an anonymous SORA Parliament runtime-upgrade attempt
+
+**Usage:** `iroha app gov anonymous-parliament [OPTIONS] <COMMAND>`
+
+###### **Subcommands:**
+
+* `runtime-upgrade` — Create an anonymous runtime-upgrade attempt
+* `register-initial-sortition` — Register the initial draw after qualification
+* `record-invitation-response` — Respond to a public-body invitation, or decline a binding invitation
+* `endorse-public-finding` — Endorse an agreed finding with the assigned citizen's signature
+* `register-credential` — Accept a binding seat by registering its locally generated credential
+* `finding-root` — Print the SHA-256 root of the exact bytes of a finding document
+* `plan` — Show the committed attempt and its outstanding schedule
+* `drive` — Submit the citizens' outstanding actions until the attempt is terminal
+* `keepalive` — Advance an idle chain with bounded, signed log transactions
+
+
+
+## `iroha app gov anonymous-parliament runtime-upgrade`
+
+Create an anonymous runtime-upgrade attempt
+
+**Usage:** `iroha app gov anonymous-parliament runtime-upgrade [OPTIONS] <COMMAND>`
+
+###### **Subcommands:**
+
+* `create` — Submit an initial scheduling request and print its committed attempt ID
+
+
+
+## `iroha app gov anonymous-parliament runtime-upgrade create`
+
+Submit an initial scheduling request and print its committed attempt ID
+
+**Usage:** `iroha app gov anonymous-parliament runtime-upgrade create [OPTIONS] --change-set <CHANGE_SET>`
+
+###### **Options:**
+
+* `--change-set <CHANGE_SET>` — Change set as JSON (.json) or a canonical Norito frame
+* `--committed-transaction <COMMITTED_TRANSACTION>` — Recover the ID for this already submitted entrypoint hash without signing again
+* `--admitted-notice <ADMITTED_NOTICE>` — Exact frozen RuntimeNoticeV1 JSON when recovering after the notice policy changed
+
+
+
+## `iroha app gov anonymous-parliament register-initial-sortition`
+
+Register the initial draw after qualification
+
+**Usage:** `iroha app gov anonymous-parliament register-initial-sortition [OPTIONS] --attempt <ATTEMPT>`
+
+###### **Options:**
+
+* `--attempt <ATTEMPT>` — Governance attempt ID (64 lowercase hexadecimal digits)
+
+
+
+## `iroha app gov anonymous-parliament record-invitation-response`
+
+Respond to a public-body invitation, or decline a binding invitation
+
+**Usage:** `iroha app gov anonymous-parliament record-invitation-response [OPTIONS] --attempt <ATTEMPT> --election <ELECTION> --body <BODY> --decision <DECISION>`
+
+###### **Options:**
+
+* `--attempt <ATTEMPT>` — Governance attempt ID
+* `--election <ELECTION>` — Body election attempt ID
+* `--body <BODY>` — Body label, such as rules-committee or policy-jury
+* `--decision <DECISION>` — Accept a public seat or decline any seat. Register a credential to accept a jury seat
+
+  Possible values: `accept`, `decline`
+
+
+
+
+## `iroha app gov anonymous-parliament endorse-public-finding`
+
+Endorse an agreed finding with the assigned citizen's signature
+
+**Usage:** `iroha app gov anonymous-parliament endorse-public-finding [OPTIONS] --attempt <ATTEMPT> --body-instance <BODY_INSTANCE> --finding-root <FINDING_ROOT>`
+
+###### **Options:**
+
+* `--attempt <ATTEMPT>` — Governance attempt ID
+* `--body-instance <BODY_INSTANCE>` — Sealed public body instance ID
+* `--finding-root <FINDING_ROOT>` — Finding root as 64 lowercase hexadecimal digits
+
+
+
+## `iroha app gov anonymous-parliament register-credential`
+
+Accept a binding seat by registering its locally generated credential
+
+**Usage:** `iroha app gov anonymous-parliament register-credential [OPTIONS] --attempt <ATTEMPT> --election <ELECTION>`
+
+###### **Options:**
+
+* `--attempt <ATTEMPT>` — Governance attempt ID
+* `--election <ELECTION>` — Binding jury election ID
+* `--citizens <CITIZENS>` — Directory of citizen configs. The credential is stored where drive will resume voting
+* `--wallet-dir <WALLET_DIR>` — Explicit owner-only wallet directory for this seat
+* `--credential-draft-bin <CREDENTIAL_DRAFT_BIN>` — Path to the same-release parliament_credential_draft executable
+
+  Default value: `parliament_credential_draft`
+
+
+
+## `iroha app gov anonymous-parliament finding-root`
+
+Print the SHA-256 root of the exact bytes of a finding document
+
+**Usage:** `iroha app gov anonymous-parliament finding-root [OPTIONS] --file <FILE>`
+
+###### **Options:**
+
+* `--file <FILE>` — Document as distributed to the citizens
+
+
+
+## `iroha app gov anonymous-parliament plan`
+
+Show the committed attempt and its outstanding schedule
+
+**Usage:** `iroha app gov anonymous-parliament plan [OPTIONS] --attempt <ATTEMPT>`
+
+###### **Options:**
+
+* `--attempt <ATTEMPT>` — Committed anonymous Parliament attempt identifier
+
+
+
+## `iroha app gov anonymous-parliament drive`
+
+Submit the citizens' outstanding actions until the attempt is terminal
+
+**Usage:** `iroha app gov anonymous-parliament drive [OPTIONS] --citizens <CITIZENS> --attempt <ATTEMPT> --finding-root <FINDING_ROOT> --vote <VOTE>`
+
+Use the same citizen directory on every restart. The driver retains each seat's credential, signed actions, and ballot choice there. HTTP 202 only acknowledges peer handling. Until inclusion on the public board, the driver retries the saved envelope at most once per minute or quarter of a short casting window. Repeat --ballot-peer URL to rotate through additional public peers. Direct submission exposes network metadata.
+
+Specify the same-release wallet executables with --credential-draft-bin and --ballot-wallet-bin if they are outside PATH. The global --fee-payer selection applies to citizen actions and operator keepalive transactions.
+
+###### **Options:**
+
+* `--citizens <CITIZENS>` — Directory produced by taira seat-parliament, containing citizen-*.client.toml files
+* `--attempt <ATTEMPT>` — Committed RuntimeUpgrade attempt identifier
+* `--finding-root <FINDING_ROOT>` — Agreed 32-byte finding root shared by the public bodies
+* `--vote <VOTE>` — Choice authorized for each seated binding juror
+
+  Possible values: `aye`, `nay`, `abstain`
+
+* `--policy-votes <POLICY_VOTES>` — Private file with one aye, nay, abstain or withhold per sealed Policy seat, in ascending assignment-ID order. Confirmation seats use --vote. Reuse the identical plan on restart
+* `--citizen-genesis <CITIZEN_GENESIS>` — Signed original genesis for a campaign with a different citizen roster. All private configs must match its complete registered membership and the selected network's genesis identity
+* `--credential-draft-bin <CREDENTIAL_DRAFT_BIN>` — Path to the same-release parliament_credential_draft executable
+
+  Default value: `parliament_credential_draft`
+* `--ballot-wallet-bin <BALLOT_WALLET_BIN>` — Path to the same-release parliament_ballot_wallet executable
+
+  Default value: `parliament_ballot_wallet`
+* `--ballot-peer <BALLOT_PEERS>` — Additional public Torii endpoint for relaying an unconfirmed ballot. Repeat to rotate peers
+
+
+
+## `iroha app gov anonymous-parliament keepalive`
+
+Advance an idle chain with bounded, signed log transactions
+
+**Usage:** `iroha app gov anonymous-parliament keepalive [OPTIONS] --until-height <UNTIL_HEIGHT>`
+
+###### **Options:**
+
+* `--until-height <UNTIL_HEIGHT>` — Stop once the committed height reaches this block
+* `--interval-secs <INTERVAL_SECS>` — Minimum seconds between observations of an idle tip
+
+  Default value: `1`
+
+
+
+## `iroha app gov sorafs-authority`
+
+Exact Parliament-voted SoraFS operating-authority drafts and reads
+
+**Usage:** `iroha app gov sorafs-authority [OPTIONS] <COMMAND>`
+
+###### **Subcommands:**
+
+* `draft-proposal` — Build one canonical proposal instruction locally, without submitting it
+* `draft-attempt` — Build one shared-engine attempt instruction locally, without submitting it
+* `get-proposal` — Read an exact hosted proposal and its current status
+* `get-head` — Read an exact authority subject, revision, and last successful receipt
+* `get-lease` — Read exact lease authorizations and actual installation or removal receipts
+
+
+
+## `iroha app gov sorafs-authority draft-proposal`
+
+Build one canonical proposal instruction locally, without submitting it
+
+**Usage:** `iroha app gov sorafs-authority draft-proposal [OPTIONS] --proposal-json <PATH>`
+
+###### **Options:**
+
+* `--proposal-json <PATH>` — File containing one strict `SorafsAuthorityProposalV1` JSON value
+
+
+
+## `iroha app gov sorafs-authority draft-attempt`
+
+Build one shared-engine attempt instruction locally, without submitting it
+
+**Usage:** `iroha app gov sorafs-authority draft-attempt [OPTIONS] --proposal-json <PATH>`
+
+###### **Options:**
+
+* `--proposal-json <PATH>` — File containing one strict `SorafsAuthorityProposalV1` JSON value
+* `--attempt-sequence <ATTEMPT_SEQUENCE>` — Zero-based attempt sequence for this exact proposal content
+
+  Default value: `0`
+
+
+
+## `iroha app gov sorafs-authority get-proposal`
+
+Read an exact hosted proposal and its current status
+
+**Usage:** `iroha app gov sorafs-authority get-proposal [OPTIONS] --id <ID>`
+
+###### **Options:**
+
+* `--id <ID>` — Exactly 64 lowercase hexadecimal characters, without a prefix
+
+
+
+## `iroha app gov sorafs-authority get-head`
+
+Read an exact authority subject, revision, and last successful receipt
+
+**Usage:** `iroha app gov sorafs-authority get-head [OPTIONS] --id <ID>`
+
+###### **Options:**
+
+* `--id <ID>` — Exactly 64 lowercase hexadecimal characters, without a prefix
+
+
+
+## `iroha app gov sorafs-authority get-lease`
+
+Read exact lease authorizations and actual installation or removal receipts
+
+**Usage:** `iroha app gov sorafs-authority get-lease [OPTIONS] --id <ID>`
+
+###### **Options:**
+
+* `--id <ID>` — Exactly 64 lowercase hexadecimal characters, without a prefix
+
+
+
 ## `iroha app execution`
 
 Local native execution profiles, proving and verification
 
-**Usage:** `iroha app execution <COMMAND>`
+**Usage:** `iroha app execution [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -4291,7 +4956,7 @@ Local native execution profiles, proving and verification
 
 List compiled profiles and their explicit qualification state
 
-**Usage:** `iroha app execution profiles`
+**Usage:** `iroha app execution profiles [OPTIONS]`
 
 
 
@@ -4299,7 +4964,7 @@ List compiled profiles and their explicit qualification state
 
 Export browser integer kernels from the compiled native `RaceV1` relation
 
-**Usage:** `iroha app execution export-kernels --output-file <PATH>`
+**Usage:** `iroha app execution export-kernels [OPTIONS] --output-file <PATH>`
 
 ###### **Options:**
 
@@ -4311,7 +4976,7 @@ Export browser integer kernels from the compiled native `RaceV1` relation
 
 Export native reference transcripts, snapshots and outcomes for all 21 browser grids
 
-**Usage:** `iroha app execution export-parity --output-file <PATH>`
+**Usage:** `iroha app execution export-parity [OPTIONS] --output-file <PATH>`
 
 ###### **Options:**
 
@@ -4323,7 +4988,7 @@ Export native reference transcripts, snapshots and outcomes for all 21 browser g
 
 Prove a canonical request using its exact immutable compiled profile
 
-**Usage:** `iroha app execution prove --request <PATH> --output-file <PATH>`
+**Usage:** `iroha app execution prove [OPTIONS] --request <PATH> --output-file <PATH>`
 
 ###### **Options:**
 
@@ -4336,7 +5001,7 @@ Prove a canonical request using its exact immutable compiled profile
 
 Verify a generic execution envelope locally and print its authenticated outcome
 
-**Usage:** `iroha app execution verify --proof <PATH>`
+**Usage:** `iroha app execution verify [OPTIONS] --proof <PATH>`
 
 ###### **Options:**
 
@@ -4372,7 +5037,7 @@ Verify finalized game settlement against an independently pinned network context
 
 Zero-knowledge helpers (roots, etc.)
 
-**Usage:** `iroha app zk <COMMAND>`
+**Usage:** `iroha app zk [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -4419,7 +5084,7 @@ Verify a batch of ZK `OpenVerify` envelopes (Norito vector) via /v1/zk/verify-ba
 
 Manage ZK attachments in the app API
 
-**Usage:** `iroha app zk attachments <COMMAND>`
+**Usage:** `iroha app zk attachments [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -4450,7 +5115,7 @@ Upload a file as an attachment. Returns JSON metadata
 
 List stored attachments (JSON array of metadata)
 
-**Usage:** `iroha app zk attachments list`
+**Usage:** `iroha app zk attachments list [OPTIONS]`
 
 
 
@@ -4458,7 +5123,7 @@ List stored attachments (JSON array of metadata)
 
 Download an attachment by id to a file
 
-**Usage:** `iroha app zk attachments get --id <ID> --out <PATH>`
+**Usage:** `iroha app zk attachments get [OPTIONS] --id <ID> --out <PATH>`
 
 ###### **Options:**
 
@@ -4471,7 +5136,7 @@ Download an attachment by id to a file
 
 Delete an attachment by id
 
-**Usage:** `iroha app zk attachments delete --id <ID>`
+**Usage:** `iroha app zk attachments delete [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -4516,7 +5181,7 @@ Register a ZK-capable asset (Hybrid mode) with policy and VK ids
 
 Verifying-key registry lifecycle (register/update/get)
 
-**Usage:** `iroha app zk vk <COMMAND>`
+**Usage:** `iroha app zk vk [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -4530,7 +5195,7 @@ Verifying-key registry lifecycle (register/update/get)
 
 Register a verifying key record with the configured account and key
 
-**Usage:** `iroha app zk vk register --json <PATH>`
+**Usage:** `iroha app zk vk register [OPTIONS] --json <PATH>`
 
 ###### **Options:**
 
@@ -4542,7 +5207,7 @@ Register a verifying key record with the configured account and key
 
 Update an existing verifying key record (version must increase)
 
-**Usage:** `iroha app zk vk update --json <PATH>`
+**Usage:** `iroha app zk vk update [OPTIONS] --json <PATH>`
 
 ###### **Options:**
 
@@ -4554,7 +5219,7 @@ Update an existing verifying key record (version must increase)
 
 Get a verifying key record by backend and name
 
-**Usage:** `iroha app zk vk get --backend <BACKEND> --name <NAME>`
+**Usage:** `iroha app zk vk get [OPTIONS] --backend <BACKEND> --name <NAME>`
 
 ###### **Options:**
 
@@ -4567,7 +5232,7 @@ Get a verifying key record by backend and name
 
 Inspect proof registry (list/count/get)
 
-**Usage:** `iroha app zk proofs <COMMAND>`
+**Usage:** `iroha app zk proofs [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -4622,7 +5287,7 @@ Count proof records matching the filters
 
 Fetch a proof record by backend and proof hash (hex)
 
-**Usage:** `iroha app zk proofs get --backend <BACKEND> --hash <HASH>`
+**Usage:** `iroha app zk proofs get [OPTIONS] --backend <BACKEND> --hash <HASH>`
 
 ###### **Options:**
 
@@ -4635,7 +5300,7 @@ Fetch a proof record by backend and proof hash (hex)
 
 Inspect proof retention configuration and live counters
 
-**Usage:** `iroha app zk proofs retention`
+**Usage:** `iroha app zk proofs retention [OPTIONS]`
 
 
 
@@ -4655,7 +5320,7 @@ Submit a pruning transaction to enforce proof retention immediately
 
 ZK Vote helpers (tally)
 
-**Usage:** `iroha app zk vote <COMMAND>`
+**Usage:** `iroha app zk vote [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -4667,7 +5332,7 @@ ZK Vote helpers (tally)
 
 Get election tally (JSON)
 
-**Usage:** `iroha app zk vote tally --election-id <ELECTION_ID>`
+**Usage:** `iroha app zk vote tally [OPTIONS] --election-id <ELECTION_ID>`
 
 ###### **Options:**
 
@@ -4696,7 +5361,7 @@ Validate and encode a typed confidential encrypted memo
 
 Confidential asset tooling helpers
 
-**Usage:** `iroha app confidential <COMMAND>`
+**Usage:** `iroha app confidential [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -4723,7 +5388,7 @@ Derive confidential key hierarchy (nk/ivk/ovk/fvk) from a spend key
 
 Inspect the confidential gas schedule
 
-**Usage:** `iroha app confidential gas <COMMAND>`
+**Usage:** `iroha app confidential gas [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -4735,7 +5400,7 @@ Inspect the confidential gas schedule
 
 Fetch the current confidential gas schedule
 
-**Usage:** `iroha app confidential gas get`
+**Usage:** `iroha app confidential gas get [OPTIONS]`
 
 
 
@@ -4743,14 +5408,31 @@ Fetch the current confidential gas schedule
 
 Taikai publisher tooling (CAR bundler, envelopes)
 
-**Usage:** `iroha app taikai <COMMAND>`
+**Usage:** `iroha app taikai [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
+* `open-stream` — Open a stream with a paid, signed transaction. Use its hash for publication
 * `bundle` — Bundle a Taikai segment into a CAR archive and Norito envelope
 * `cek-rotate` — Emit a CEK rotation receipt for a Taikai stream
 * `rpt-attest` — Generate a replication proof token (RPT) attestation
 * `ingest` — Taikai ingest helpers (watchers, automation)
+
+
+
+## `iroha app taikai open-stream`
+
+Open a stream with a paid, signed transaction. Use its hash for publication
+
+**Usage:** `iroha app taikai open-stream [OPTIONS] --event-id <EVENT_ID> --stream-id <STREAM_ID>`
+
+###### **Options:**
+
+* `--event-id <EVENT_ID>` — Broadcast event within the signing account's namespace
+* `--stream-id <STREAM_ID>` — Stream within this event
+* `--da-lane <DA_LANE>` — DA lane for all renditions of the new stream
+
+  Default value: `0`
 
 
 
@@ -4783,6 +5465,9 @@ Bundle a Taikai segment into a CAR archive and Norito envelope
 * `--segment-duration <SEGMENT_DURATION>` — Presentation duration in microseconds
 * `--wallclock-unix-ms <WALLCLOCK_UNIX_MS>` — Wall-clock reference (Unix milliseconds) when the segment was finalised
 * `--manifest-hash <HEX>` — Deterministic manifest hash emitted by the ingest pipeline (hex)
+* `--da-chunk-size <DA_CHUNK_SIZE>` — Fixed DA source chunk size from the manifest, in bytes
+
+  Default value: `262144`
 * `--storage-ticket <HEX>` — Storage ticket identifier assigned by the orchestrator (hex)
 * `--ingest-latency-ms <INGEST_LATENCY_MS>` — Optional encoder-to-ingest latency in milliseconds
 * `--live-edge-drift-ms <LIVE_EDGE_DRIFT_MS>` — Optional live-edge drift measurement in milliseconds (negative = stream ahead of ingest)
@@ -4840,7 +5525,7 @@ Generate a replication proof token (RPT) attestation
 
 Taikai ingest helpers (watchers, automation)
 
-**Usage:** `iroha app taikai ingest <COMMAND>`
+**Usage:** `iroha app taikai ingest [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -4858,7 +5543,7 @@ Watch a directory for CMAF fragments and bundle them into CAR + Norito artifacts
 ###### **Options:**
 
 * `--source-dir <PATH>` — Directory that receives CMAF fragments (e.g., `.m4s` files)
-* `--output-root <PATH>` — Optional output root; defaults to `./artifacts/taikai/ingest_run_<timestamp>/`
+* `--output-root <PATH>` — Output root. Paid streams default to a stable directory named by the opening hash
 * `--summary-out <PATH>` — Optional NDJSON summary file containing one entry per processed segment
 * `--event-id <NAME>` — Identifier of the Taikai event
 * `--stream-id <NAME>` — Logical stream identifier within the event
@@ -4869,9 +5554,17 @@ Watch a directory for CMAF fragments and bundle them into CAR + Norito artifacts
 * `--first-segment-pts <MICROS>` — Presentation timestamp (start) in microseconds for the first processed segment
 
   Default value: `0`
-* `--sequence-start <SEQUENCE_START>` — Sequence number to use for the first processed segment
+* `--sequence-start <SEQUENCE_START>` — First media sequence of this rendition, independent of DA ordering
 
   Default value: `0`
+* `--da-sequence-start <DA_SEQUENCE_START>` — First DA sequence for a new journal, shared by every rendition
+
+  Default value: `0`
+* `--da-journal-dir <PATH>` — Shared durable journal directory for all rendition watchers of this stream
+* `--stream-transaction-hash <HASH>` — Exact hash returned by taikai open-stream. Without it offline output is a draft
+* `--checkpoint-segments <COUNT>` — Seal each window of this many fragments per rendition (1 to 120, starting at sequence 0)
+* `--checkpoint-renditions <NAMES>` — All renditions in each routing manifest, comma-separated. Defaults to this rendition
+* `--da-rent-policy <PATH>` — Optional Norito JSON DA rent policy matching the node's configuration
 * `--ladder-preset <LADDER_PRESET>` — Optional ladder preset identifier (see `fixtures/taikai/ladder_presets.json`)
 * `--ladder-presets <PATH>` — Optional override path for the ladder preset JSON catalog
 * `--track-kind <TRACK_KIND>` — Override for the track kind when not using a preset
@@ -4891,19 +5584,14 @@ Watch a directory for CMAF fragments and bundle them into CAR + Norito artifacts
 * `--max-segments <COUNT>` — Optional limit on the number of processed segments before exiting
 * `--poll-interval-ms <MILLIS>` — Poll interval in milliseconds between directory scans
 
-  Default value: `1000`
+  Default value: `50`
 * `--drift-warn-ms <MILLIS>` — Drift warning threshold in milliseconds
 
   Default value: `1500`
 * `--da-lane <DA_LANE>` — Lane identifier supplied in DA ingest requests (default: 0 / single-lane)
 
   Default value: `0`
-* `--da-epoch <DA_EPOCH>` — Epoch identifier for DA ingest requests
-
-  Default value: `0`
-* `--da-blob-class <DA_BLOB_CLASS>` — Blob-class label (`taikai_segment`, `nexus_lane_sidecar`, `governance_artifact`, `custom:<id>`)
-
-  Default value: `taikai_segment`
+* `--da-epoch <DA_EPOCH>` — Epoch for offline drafts. A paid opening transaction derives its own epoch
 * `--da-blob-codec <DA_BLOB_CODEC>` — Codec label recorded in DA ingest requests (default `taikai.cmaf`)
 
   Default value: `taikai.cmaf`
@@ -4913,24 +5601,24 @@ Watch a directory for CMAF fragments and bundle them into CAR + Norito artifacts
 * `--da-data-shards <DA_DATA_SHARDS>` — Number of data shards for the erasure profile (default 10)
 
   Default value: `10`
-* `--da-parity-shards <DA_PARITY_SHARDS>` — Number of parity shards for the erasure profile (default 4)
+* `--da-parity-shards <DA_PARITY_SHARDS>` — Number of parity shards for the erasure profile (default 2)
 
-  Default value: `4`
+  Default value: `2`
 * `--da-chunk-alignment <DA_CHUNK_ALIGNMENT>` — Chunk alignment (chunks per availability slice)
 
   Default value: `10`
 * `--da-fec-scheme <DA_FEC_SCHEME>` — FEC scheme label (`rs12_10`, `rswin14_10`, `rs18_14`, `custom:<id>`)
 
   Default value: `rs12_10`
-* `--da-hot-retention-secs <DA_HOT_RETENTION_SECS>` — Hot-retention period in seconds
+* `--da-hot-retention-secs <DA_HOT_RETENTION_SECS>` — Hot retention in seconds for new segments. Retries keep the signed policy
 
-  Default value: `604800`
-* `--da-cold-retention-secs <DA_COLD_RETENTION_SECS>` — Cold-retention period in seconds
+  Default value: `86400`
+* `--da-cold-retention-secs <DA_COLD_RETENTION_SECS>` — Cold retention in seconds for new segments. Retries keep the signed policy
 
-  Default value: `7776000`
+  Default value: `1209600`
 * `--da-required-replicas <DA_REQUIRED_REPLICAS>` — Required replica count for DA retention
 
-  Default value: `3`
+  Default value: `5`
 * `--da-storage-class <DA_STORAGE_CLASS>` — Storage class label for DA retention (`hot`, `warm`, `cold`)
 
   Default value: `hot`
@@ -4939,6 +5627,8 @@ Watch a directory for CMAF fragments and bundle them into CAR + Norito artifacts
   Default value: `da.taikai.live`
 * `--publish-da` — Toggle automatic publishing to `/v1/da/ingest` using the CLI config
 * `--da-endpoint <URL>` — Override the Torii DA ingest endpoint (defaults to `$TORII/v1/da/ingest`)
+* `--operator-public-key <PUBLIC_KEY>` — Trusted Torii receipt public key for DA publication
+* `--mirror <PUBLIC_KEY=ORIGIN>` — Also pin every fragment at this Torii origin. Repeat for up to eight distinct operators
 
 
 
@@ -4983,7 +5673,7 @@ Prototype edge receiver that emits CMAF fragments and drift logs for the watcher
 
 Content hosting helpers
 
-**Usage:** `iroha app content <COMMAND>`
+**Usage:** `iroha app content [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -5036,11 +5726,12 @@ Pack a directory into a deterministic tarball + manifest without submitting it
 
 Data availability helpers (ingest tooling)
 
-**Usage:** `iroha app da <COMMAND>`
+**Usage:** `iroha app da [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
 * `submit` — Submit a raw blob to `/v1/da/ingest` and capture the signed receipt
+* `authorize-pin` — Verify a prepared DA response offline and sign its exact pin scope with the configured key
 * `get` — Fetch blobs via the multi-source orchestrator (thin wrapper over `sorafs fetch`)
 * `get-blob` — Download manifest + chunk plan artifacts for an existing DA storage ticket
 * `prove` — Generate Proof-of-Retrievability witnesses for a manifest/payload pair
@@ -5117,6 +5808,21 @@ Submit a raw blob to `/v1/da/ingest` and capture the signed receipt
 * `--client-blob-id <HEX>` — Override the caller-supplied blob identifier (hex). Defaults to BLAKE3(payload)
 * `--artifact-dir <PATH>` — Directory for storing Norito/JSON artefacts (defaults to `artifacts/da/submission_<timestamp>`)
 * `--no-submit` — Skip HTTP submission and only emit the signed request artefacts
+* `--operator-public-key <PUBLIC_KEY>` — Trusted receipt public key for the selected Torii endpoint
+
+
+
+## `iroha app da authorize-pin`
+
+Verify a prepared DA response offline and sign its exact pin scope with the configured key
+
+**Usage:** `iroha app da authorize-pin [OPTIONS] --request <FILE> --response <FILE> --operator-public-key <KEY>`
+
+###### **Options:**
+
+* `--request <FILE>` — Original producer-signed JSON request, including its transmitted payload
+* `--response <FILE>` — Complete prepared JSON response containing the signed receipt and proposed pin scope
+* `--operator-public-key <KEY>` — Independently trusted Torii receipt-signing public key
 
 
 
@@ -5131,20 +5837,20 @@ Fetch blobs via the multi-source orchestrator (thin wrapper over `sorafs fetch`)
 * `--manifest <PATH>` — Path to the Norito-encoded manifest (`.norito`) describing the payload layout
 * `--plan <PATH>` — Path to a canonical payload-bound `sorafs.chunk_fetch_plan.v1` JSON envelope
 * `--manifest-id <HEX>` — Hex-encoded manifest hash used as the manifest identifier on gateways
-* `--gateway-provider <SPEC>` — Gateway provider descriptor (`name=... , provider-id=... , base-url=... , stream-token=...`)
+* `--gateway-provider <SPEC>` — Gateway provider descriptor `name=ALIAS,provider-id=HEX,gateway-key=HEX,base-url=URL,stream-token=BASE64`. The gateway key is its 32-byte public key encoded in hex
 * `--storage-ticket <HEX>` — Storage ticket identifier to fetch manifest + chunk plan automatically from Torii
 * `--torii-url <URL>` — Optional Torii base URL used with `--storage-ticket` (must end with `/`)
 * `--manifest-cache-dir <PATH>` — Directory for storing manifest/chunk-plan artefacts fetched via `--storage-ticket`
 * `--client-id <STRING>` — Optional client identifier forwarded to the gateway for auditing
-* `--manifest-envelope <PATH>` — Optional path to a Norito-encoded manifest envelope to satisfy gateway policy checks
-* `--manifest-cid <HEX>` — Override the expected manifest CID (defaults to the manifest digest)
+* `--manifest-envelope <PATH>` — Exact council-approval JSON whose digest is retained by the pin approval. Its original bytes are forwarded; the gateway verifies approval and current policy
+* `--manifest-cid <HEX>` — Expected canonical 36-byte CIDv1 in lowercase hex (defaults to the manifest root CID)
 * `--blinded-cid <BASE64>` — Canonical blinded CID (base64url, no padding) forwarded via `SoraNet` headers
 * `--salt-epoch <EPOCH>` — Salt epoch corresponding to the blinded CID headers
 * `--salt-hex <HEX>` — Hex-encoded 32-byte salt used to derive the canonical blinded CID (computes `--blinded-cid`)
 * `--chunker-handle <STRING>` — Override the chunker handle advertised to gateways
 * `--max-peers <COUNT>` — Limit the number of providers participating in the session
-* `--retry-budget <COUNT>` — Maximum retry attempts per chunk (0 disables the cap)
-* `--transport-policy <POLICY>` — Override the default `soranet-first` transport policy (`soranet-first`, `soranet-strict`, or `direct-only`). Supply `direct-only` only when staging a downgrade or rehearsing the compliance drills captured in `roadmap.md`
+* `--retry-budget <COUNT>` — Attempts per chunk, from 1 to 16, before giving up on a chunk every provider has failed
+* `--transport-policy <POLICY>` — Override the default `soranet-first` transport policy (`soranet-first`, `soranet-strict`, or `direct-only`). A strict request fails before any Torii or gateway access because this client cannot establish a SoraNet route
 * `--anonymity-policy <POLICY>` — Override the anonymity policy with an exact V1 label (`anon-guard-pq`, `anon-majority-pq`, or `anon-strict-pq`)
 * `--write-mode <MODE>` — Hint that tightens PQ expectations for write paths (`read-only` or `upload-pq-only`)
 * `--transport-policy-override <POLICY>` — Force the orchestrator to stay on a specific transport stage (`soranet-first`, `soranet-strict`, or `direct-only`)
@@ -5208,7 +5914,7 @@ Download + verify availability for a storage ticket using a Torii manifest
 ###### **Options:**
 
 * `--storage-ticket <HEX>` — Storage ticket issued by Torii (hex string)
-* `--gateway-provider <SPEC>` — Gateway provider descriptor reused by `sorafs fetch` (name=... , provider-id=... , base-url=... , stream-token=...)
+* `--gateway-provider <SPEC>` — Gateway provider descriptor `name=ALIAS,provider-id=HEX,gateway-key=HEX,base-url=URL,stream-token=BASE64`. The gateway key is its 32-byte public key encoded in hex
 * `--torii-url <URL>` — Optional Torii base URL for manifest reads (must end with `/`)
 * `--manifest-cache-dir <PATH>` — Directory where manifests and plans downloaded from Torii are cached (defaults to `artifacts/da/fetch_<ts>`)
 * `--json-out <PATH>` — JSON output path for the combined proof summary (defaults to stdout)
@@ -5229,7 +5935,7 @@ Download + verify availability for a storage ticket using a Torii manifest
 
 Fetch the current DA proof-policy bundle from Torii
 
-**Usage:** `iroha app da proof-policies`
+**Usage:** `iroha app da proof-policies [OPTIONS]`
 
 
 
@@ -5271,7 +5977,7 @@ Build a DA commitment proof with optional filters
 
 Verify a DA commitment proof from a JSON file
 
-**Usage:** `iroha app da commitments-verify --proof-json <PATH>`
+**Usage:** `iroha app da commitments-verify [OPTIONS] --proof-json <PATH>`
 
 ###### **Options:**
 
@@ -5321,7 +6027,7 @@ Build a DA pin intent proof with optional filters
 
 Verify a DA pin intent proof from a JSON file
 
-**Usage:** `iroha app da pin-intents-verify --proof-json <PATH>`
+**Usage:** `iroha app da pin-intents-verify [OPTIONS] --proof-json <PATH>`
 
 ###### **Options:**
 
@@ -5350,7 +6056,7 @@ Quote rent/incentive breakdown for a blob size/retention combo
 
 Convert a rent quote into deterministic ledger transfer instructions
 
-**Usage:** `iroha app da rent-ledger --quote <PATH> --payer-account <ACCOUNT_ID> --treasury-account <ACCOUNT_ID> --protocol-reserve-account <ACCOUNT_ID> --provider-account <ACCOUNT_ID> --pdp-bonus-account <ACCOUNT_ID> --potr-bonus-account <ACCOUNT_ID> --asset-definition <AID>`
+**Usage:** `iroha app da rent-ledger [OPTIONS] --quote <PATH> --payer-account <ACCOUNT_ID> --treasury-account <ACCOUNT_ID> --protocol-reserve-account <ACCOUNT_ID> --provider-account <ACCOUNT_ID> --pdp-bonus-account <ACCOUNT_ID> --potr-bonus-account <ACCOUNT_ID> --asset-definition <AID>`
 
 ###### **Options:**
 
@@ -5369,7 +6075,7 @@ Convert a rent quote into deterministic ledger transfer instructions
 
 Streaming helpers (HPKE fingerprints, suite listings)
 
-**Usage:** `iroha app streaming <COMMAND>`
+**Usage:** `iroha app streaming [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -5395,7 +6101,7 @@ Compute the ML-KEM fingerprint advertised in `EncryptionSuite::Kyber*`
 
 List supported ML-KEM suite identifiers
 
-**Usage:** `iroha app streaming suites`
+**Usage:** `iroha app streaming suites [OPTIONS]`
 
 
 
@@ -5403,13 +6109,137 @@ List supported ML-KEM suite identifiers
 
 Nexus helpers (lanes, governance)
 
-**Usage:** `iroha app nexus <COMMAND>`
+**Usage:** `iroha app nexus [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
+* `payment` — Submit or recover a native payment, or verify and credit a receipt
 * `lane-report` — Show governance manifest status per lane
 * `public-lane` — Inspect public-lane validator lifecycle and stake state
 * `private-settlement` — Coordinate and inspect atomic private cross-dataspace settlement
+
+
+
+## `iroha app nexus payment`
+
+Submit or recover a native payment, or verify and credit a receipt
+
+**Usage:** `iroha app nexus payment [OPTIONS] <COMMAND>`
+
+###### **Subcommands:**
+
+* `submit` — Authorize one paid native carrier, recovering existing successful settlement first
+* `workflow-id` — Derive the exact original workflow ID offline, before submission or after lost output
+* `resume` — Resume the exact original carrier; optional retransmission never builds or signs
+* `recover` — Authenticate the original outcome without building, signing or dispatching
+* `credit` — Independently verify supplied payment evidence and record one local customer credit
+
+
+
+## `iroha app nexus payment submit`
+
+Authorize one paid native carrier, recovering existing successful settlement first
+
+**Usage:** `iroha app nexus payment submit [OPTIONS] --intent <PATH> --journals <DIRECTORY> --finality-key-file <PATH> --signed-genesis <PATH> --trust-pins <PATH>`
+
+###### **Options:**
+
+* `--intent <PATH>` — Independently retained complete SettleAtomic Norito JSON, including reference and expiry
+* `--fee-asset <FEE_ASSET>` — Asset definition for the signed Nexus fee limit. Omit both fee flags on fee-free networks
+* `--max-fee <MAX_FEE>` — Positive maximum Nexus charge to authorize, in units of the selected fee asset
+* `--journals <DIRECTORY>` — Owner-private journals and pending-finality checkpoints; retain the whole directory across restarts
+* `--finality-key-file <PATH>` — Owner-private file with the same 32 raw encryption-key bytes across restarts
+* `--signed-genesis <PATH>` — Canonical SignedBlockWire signed genesis
+* `--trust-pins <PATH>` — Independently selected Norito JSON genesis pins; see the CLI README
+* `--wait-ms <WAIT_MS>` — Local observation allowance; defaults to the SDK's existing timeout
+* `--max-proof-reads <MAX_PROOF_READS>` — Maximum authenticated proof reads in this invocation
+
+  Default value: `64`
+* `--retry-rejected-step` — Authorize one new paid identity after independently verifying a prior rejection
+
+
+
+## `iroha app nexus payment workflow-id`
+
+Derive the exact original workflow ID offline, before submission or after lost output
+
+**Usage:** `iroha app nexus payment workflow-id [OPTIONS] --intent <PATH>`
+
+###### **Options:**
+
+* `--intent <PATH>` — Independently retained complete SettleAtomic Norito JSON, including reference and expiry
+* `--fee-asset <FEE_ASSET>` — Asset definition for the signed Nexus fee limit. Omit both fee flags on fee-free networks
+* `--max-fee <MAX_FEE>` — Positive maximum Nexus charge to authorize, in units of the selected fee asset
+
+
+
+## `iroha app nexus payment resume`
+
+Resume the exact original carrier; optional retransmission never builds or signs
+
+**Usage:** `iroha app nexus payment resume [OPTIONS] --intent <PATH> --journals <DIRECTORY> --finality-key-file <PATH> --signed-genesis <PATH> --trust-pins <PATH> --workflow-id <WORKFLOW_ID>`
+
+###### **Options:**
+
+* `--intent <PATH>` — Independently retained complete SettleAtomic Norito JSON, including reference and expiry
+* `--fee-asset <FEE_ASSET>` — Asset definition for the signed Nexus fee limit. Omit both fee flags on fee-free networks
+* `--max-fee <MAX_FEE>` — Positive maximum Nexus charge to authorize, in units of the selected fee asset
+* `--journals <DIRECTORY>` — Owner-private journals and pending-finality checkpoints; retain the whole directory across restarts
+* `--finality-key-file <PATH>` — Owner-private file with the same 32 raw encryption-key bytes across restarts
+* `--signed-genesis <PATH>` — Canonical SignedBlockWire signed genesis
+* `--trust-pins <PATH>` — Independently selected Norito JSON genesis pins; see the CLI README
+* `--wait-ms <WAIT_MS>` — Local observation allowance; defaults to the SDK's existing timeout
+* `--max-proof-reads <MAX_PROOF_READS>` — Maximum authenticated proof reads in this invocation
+
+  Default value: `64`
+* `--workflow-id <WORKFLOW_ID>` — Exact workflow ID from workflow-id or submit; changed terms or fees must not select another
+* `--retransmit` — Permit retransmission of the same signed bytes after the SDK's fresh exact-absence check
+
+
+
+## `iroha app nexus payment recover`
+
+Authenticate the original outcome without building, signing or dispatching
+
+**Usage:** `iroha app nexus payment recover [OPTIONS] --intent <PATH> --journals <DIRECTORY> --finality-key-file <PATH> --signed-genesis <PATH> --trust-pins <PATH> --workflow-id <WORKFLOW_ID>`
+
+###### **Options:**
+
+* `--intent <PATH>` — Independently retained complete SettleAtomic Norito JSON, including reference and expiry
+* `--fee-asset <FEE_ASSET>` — Asset definition for the signed Nexus fee limit. Omit both fee flags on fee-free networks
+* `--max-fee <MAX_FEE>` — Positive maximum Nexus charge to authorize, in units of the selected fee asset
+* `--journals <DIRECTORY>` — Owner-private journals and pending-finality checkpoints; retain the whole directory across restarts
+* `--finality-key-file <PATH>` — Owner-private file with the same 32 raw encryption-key bytes across restarts
+* `--signed-genesis <PATH>` — Canonical SignedBlockWire signed genesis
+* `--trust-pins <PATH>` — Independently selected Norito JSON genesis pins; see the CLI README
+* `--wait-ms <WAIT_MS>` — Local observation allowance; defaults to the SDK's existing timeout
+* `--max-proof-reads <MAX_PROOF_READS>` — Maximum authenticated proof reads in this invocation
+
+  Default value: `64`
+* `--workflow-id <WORKFLOW_ID>` — Exact workflow ID from workflow-id or submit; changed terms or fees must not select another
+
+
+
+## `iroha app nexus payment credit`
+
+Independently verify supplied payment evidence and record one local customer credit
+
+**Usage:** `iroha app nexus payment credit [OPTIONS] --intent <PATH> --signed-genesis <PATH> --trust-pins <PATH> --proof <PATH> --evidence <PATH> --inbox <DIRECTORY> --customer <CUSTOMER> --destination <DESTINATION>`
+
+###### **Options:**
+
+* `--intent <PATH>` — Independently expected complete SettleAtomic Norito JSON
+* `--signed-genesis <PATH>` — Canonical SignedBlockWire signed genesis
+* `--trust-pins <PATH>` — Independently selected Norito JSON genesis pins; see the CLI README
+* `--proof <PATH>` — Canonical Norito SumeragiFinalityProof files from certified height one through the payment
+* `--evidence <PATH>` — Canonical Norito CommittedTransaction input/output evidence for the final supplied block
+* `--transaction-hash <TRANSACTION_HASH>` — Independently known original signed transaction hash, when available
+* `--max-proof-reads <MAX_PROOF_READS>` — Local bound on the supplied prefix, independent of settlement validity
+
+  Default value: `64`
+* `--inbox <DIRECTORY>` — Dedicated owner-private PaymentInbox storage, separate from submission journals
+* `--customer <CUSTOMER>` — Bank-selected customer mapping; never inferred from the receipt
+* `--destination <DESTINATION>` — Exact bank-selected destination asset bucket, including its balance scope
 
 
 
@@ -5437,7 +6267,7 @@ Show governance manifest status per lane
 
 Inspect public-lane validator lifecycle and stake state
 
-**Usage:** `iroha app nexus public-lane <COMMAND>`
+**Usage:** `iroha app nexus public-lane [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -5487,7 +6317,7 @@ List bonded stake and pending unbonds for a public lane
 
 Observe the current finality source and one target's frozen preparation and custody progress
 
-**Usage:** `iroha app nexus public-lane committee-status --target-epoch <TARGET_EPOCH>`
+**Usage:** `iroha app nexus public-lane committee-status [OPTIONS] --target-epoch <TARGET_EPOCH>`
 
 ###### **Options:**
 
@@ -5499,7 +6329,7 @@ Observe the current finality source and one target's frozen preparation and cust
 
 Submit one reviewed credential preparation or seat admission
 
-**Usage:** `iroha app nexus public-lane committee-submit --file <PATH>`
+**Usage:** `iroha app nexus public-lane committee-submit [OPTIONS] --file <PATH>`
 
 ###### **Options:**
 
@@ -5511,7 +6341,7 @@ Submit one reviewed credential preparation or seat admission
 
 Coordinate and inspect atomic private cross-dataspace settlement
 
-**Usage:** `iroha app nexus private-settlement <COMMAND>`
+**Usage:** `iroha app nexus private-settlement [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -5523,7 +6353,9 @@ Coordinate and inspect atomic private cross-dataspace settlement
 * `leg-upload` — Upload one certified encrypted leg
 * `leg-status` — Read one authenticated redacted leg status
 * `committee-proof` — Fetch the restricted proof view as an exact committee identity
+* `retained-proof` — Fetch the material one validator's availability share covers, promoted or not, as an exact committee identity
 * `audit-capsule` — Fetch the encrypted capsule as an exact governed auditor identity
+* `retained-capsule` — Fetch the retained encrypted capsule one validator's availability share covers, promoted or not, as an exact governed auditor identity
 * `audit-approval` — Submit one purpose-separated auditor approval
 * `audit-online` — Fetch, decrypt, decide, sign, and quorum-submit one auditor approval
 * `bundle-submit` — Submit the exact sponsor-signed global finalization carrier
@@ -5536,7 +6368,7 @@ Coordinate and inspect atomic private cross-dataspace settlement
 
 Persist provisional material on one validator and request its availability share
 
-**Usage:** `iroha app nexus private-settlement availability-share --endpoint <ENDPOINT> --material <PATH>`
+**Usage:** `iroha app nexus private-settlement availability-share [OPTIONS] --endpoint <ENDPOINT> --material <PATH>`
 
 ###### **Options:**
 
@@ -5549,7 +6381,7 @@ Persist provisional material on one validator and request its availability share
 
 Ask one validator to verify, durably stage, and vote Prepare
 
-**Usage:** `iroha app nexus private-settlement prepare-vote --endpoint <ENDPOINT> --manifest <PATH> --payload-digest <PAYLOAD_DIGEST> --authority <PATH>`
+**Usage:** `iroha app nexus private-settlement prepare-vote [OPTIONS] --endpoint <ENDPOINT> --manifest <PATH> --payload-digest <PAYLOAD_DIGEST> --authority <PATH>`
 
 ###### **Options:**
 
@@ -5564,7 +6396,7 @@ Ask one validator to verify, durably stage, and vote Prepare
 
 Ask one validator to verify the complete Prepare barrier and vote Commit
 
-**Usage:** `iroha app nexus private-settlement commit-vote --endpoint <ENDPOINT> --payload-digest <PAYLOAD_DIGEST> --barrier <PATH> --authority <PATH>`
+**Usage:** `iroha app nexus private-settlement commit-vote [OPTIONS] --endpoint <ENDPOINT> --payload-digest <PAYLOAD_DIGEST> --barrier <PATH> --authority <PATH>`
 
 ###### **Options:**
 
@@ -5579,7 +6411,7 @@ Ask one validator to verify the complete Prepare barrier and vote Commit
 
 Persist one exact Prepare or Commit certificate on a validator
 
-**Usage:** `iroha app nexus private-settlement phase-certificate --endpoint <ENDPOINT> --manifest <PATH> --payload-digest <PAYLOAD_DIGEST> --certificate <PATH>`
+**Usage:** `iroha app nexus private-settlement phase-certificate [OPTIONS] --endpoint <ENDPOINT> --manifest <PATH> --payload-digest <PAYLOAD_DIGEST> --certificate <PATH>`
 
 ###### **Options:**
 
@@ -5620,7 +6452,7 @@ Upload one certified encrypted leg
 
 Read one authenticated redacted leg status
 
-**Usage:** `iroha app nexus private-settlement leg-status --payload-digest <PAYLOAD_DIGEST>`
+**Usage:** `iroha app nexus private-settlement leg-status [OPTIONS] --payload-digest <PAYLOAD_DIGEST>`
 
 ###### **Options:**
 
@@ -5632,7 +6464,7 @@ Read one authenticated redacted leg status
 
 Fetch the restricted proof view as an exact committee identity
 
-**Usage:** `iroha app nexus private-settlement committee-proof --payload-digest <PAYLOAD_DIGEST>`
+**Usage:** `iroha app nexus private-settlement committee-proof [OPTIONS] --payload-digest <PAYLOAD_DIGEST>`
 
 ###### **Options:**
 
@@ -5640,11 +6472,26 @@ Fetch the restricted proof view as an exact committee identity
 
 
 
+## `iroha app nexus private-settlement retained-proof`
+
+Fetch the material one validator's availability share covers, promoted or not, as an exact committee identity
+
+**Usage:** `iroha app nexus private-settlement retained-proof [OPTIONS] --endpoint <ENDPOINT> --payload-digest <PAYLOAD_DIGEST> --manifest <PATH> --availability <PATH>`
+
+###### **Options:**
+
+* `--endpoint <ENDPOINT>` — Exact participant Torii root URL of the validator that holds the share
+* `--payload-digest <PAYLOAD_DIGEST>` — Exact leg payload digest
+* `--manifest <PATH>` — Bounded Norito JSON final `AtomicPrivateSettlementV1` file
+* `--availability <PATH>` — Bounded Norito JSON `PrivateSettlementSidecarAvailabilityV1` certificate the manifest binds for this leg
+
+
+
 ## `iroha app nexus private-settlement audit-capsule`
 
 Fetch the encrypted capsule as an exact governed auditor identity
 
-**Usage:** `iroha app nexus private-settlement audit-capsule --payload-digest <PAYLOAD_DIGEST> --audit-policy <PATH>`
+**Usage:** `iroha app nexus private-settlement audit-capsule [OPTIONS] --payload-digest <PAYLOAD_DIGEST> --audit-policy <PATH>`
 
 ###### **Options:**
 
@@ -5653,11 +6500,27 @@ Fetch the encrypted capsule as an exact governed auditor identity
 
 
 
+## `iroha app nexus private-settlement retained-capsule`
+
+Fetch the retained encrypted capsule one validator's availability share covers, promoted or not, as an exact governed auditor identity
+
+**Usage:** `iroha app nexus private-settlement retained-capsule [OPTIONS] --endpoint <ENDPOINT> --payload-digest <PAYLOAD_DIGEST> --manifest <PATH> --availability <PATH> --audit-policy <PATH>`
+
+###### **Options:**
+
+* `--endpoint <ENDPOINT>` — Exact participant Torii root URL of the validator that holds the share
+* `--payload-digest <PAYLOAD_DIGEST>` — Exact leg payload digest
+* `--manifest <PATH>` — Bounded Norito JSON final `AtomicPrivateSettlementV1` file
+* `--availability <PATH>` — Bounded Norito JSON `PrivateSettlementSidecarAvailabilityV1` certificate the manifest binds for this leg
+* `--audit-policy <PATH>` — Absolute owner-only current governed auditor-policy file
+
+
+
 ## `iroha app nexus private-settlement audit-approval`
 
 Submit one purpose-separated auditor approval
 
-**Usage:** `iroha app nexus private-settlement audit-approval --payload-digest <PAYLOAD_DIGEST> --request <PATH>`
+**Usage:** `iroha app nexus private-settlement audit-approval [OPTIONS] --payload-digest <PAYLOAD_DIGEST> --request <PATH>`
 
 ###### **Options:**
 
@@ -5697,7 +6560,7 @@ Fetch, decrypt, decide, sign, and quorum-submit one auditor approval
 
 Submit the exact sponsor-signed global finalization carrier
 
-**Usage:** `iroha app nexus private-settlement bundle-submit --request <PATH>`
+**Usage:** `iroha app nexus private-settlement bundle-submit [OPTIONS] --request <PATH>`
 
 ###### **Options:**
 
@@ -5709,7 +6572,7 @@ Submit the exact sponsor-signed global finalization carrier
 
 Read the public bundle lifecycle
 
-**Usage:** `iroha app nexus private-settlement bundle-status --bundle-id <BUNDLE_ID>`
+**Usage:** `iroha app nexus private-settlement bundle-status [OPTIONS] --bundle-id <BUNDLE_ID>`
 
 ###### **Options:**
 
@@ -5721,7 +6584,7 @@ Read the public bundle lifecycle
 
 Read the public terminal receipt or pending marker
 
-**Usage:** `iroha app nexus private-settlement bundle-receipt --bundle-id <BUNDLE_ID>`
+**Usage:** `iroha app nexus private-settlement bundle-receipt [OPTIONS] --bundle-id <BUNDLE_ID>`
 
 ###### **Options:**
 
@@ -5733,14 +6596,15 @@ Read the public terminal receipt or pending marker
 
 Public-lane validator admission, staking, withdrawals, and rewards
 
-**Usage:** `iroha app staking <COMMAND>`
+**Usage:** `iroha app staking [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
+* `committee` — Collect original history pages and authenticate committee preparation evidence offline
 * `prepare` — Observe an exact monetary plan, reported finalized tip and custody reserves before signing
 * `register` — Register a stake-elected validator on a public lane
 * `register-candidate` — Admit a consented validator on a stake-elected lane; fresh global admission requires an epoch key transition
-* `rebind` — Rebind an existing validator to a replacement consensus peer
+* `rebind` — Rebind a pending validator or renew a missed readiness proof for a future draw
 * `activate` — Activate a pending validator once its scheduled activation height is reached
 * `exit` — Schedule or finalize a validator exit
 * `bond` — Bond additional self stake or delegate stake to a registered validator
@@ -5750,11 +6614,83 @@ Public-lane validator admission, staking, withdrawals, and rewards
 
 
 
+## `iroha app staking committee`
+
+Collect original history pages and authenticate committee preparation evidence offline
+
+**Usage:** `iroha app staking committee [OPTIONS] <COMMAND>`
+
+###### **Subcommands:**
+
+* `collect-history-page` — Collect a bounded Global journal page from public finality proofs. The page is untrusted until an export verifies all pages from signed genesis
+* `export-selection-evidence` — Verify the frozen E+2 attempt from its independently pinned signed genesis
+* `export-custody-evidence` — Verify the selection, complete pending transcript and incumbent quorum
+
+
+
+## `iroha app staking committee collect-history-page`
+
+Collect a bounded Global journal page from public finality proofs. The page is untrusted until an export verifies all pages from signed genesis
+
+**Usage:** `iroha app staking committee collect-history-page [OPTIONS] --from <FROM> --through <THROUGH> --output <OUTPUT>`
+
+###### **Options:**
+
+* `--from <FROM>` — First height, inclusive. Start with 1, then continue after the previous page
+* `--through <THROUGH>` — Last height, inclusive. Use a shorter range if the canonical page exceeds 64 MiB
+* `--timeout-ms <TIMEOUT_MS>` — Shared deadline in milliseconds for all public proof reads in this page
+
+  Default value: `120000`
+* `--output <OUTPUT>` — New file in an existing private directory. Keep each original page for export and the daemon. Use the last page as --journal at export
+
+
+
+## `iroha app staking committee export-selection-evidence`
+
+Verify the frozen E+2 attempt from its independently pinned signed genesis
+
+**Usage:** `iroha app staking committee export-selection-evidence [OPTIONS] --status <STATUS> --journal <JOURNAL> --target-epoch <TARGET_EPOCH> --transition-id <TRANSITION_ID> --verification-bytes <VERIFICATION_BYTES> --output <OUTPUT>`
+
+###### **Options:**
+
+* `--status <STATUS>` — Canonical Norito validator-committee status, including both finality attachments
+* `--journal <JOURNAL>` — Terminal canonical NativeFinalityJournal embedded in the evidence. Without preceding pages this contains signed genesis through the observed tip
+* `--history-page <HISTORY_PAGE>` — Repeat in order from signed genesis for canonical NativeFinalityJournal pages preceding --journal. Keep these files and supply them to the daemon in the same order. The evidence file omits these pages
+* `--history-max-bytes <HISTORY_MAX_BYTES>` — Aggregate byte limit for all canonical journal files including --journal and all frame headers. Required only with --history-page
+* `--history-max-blocks <HISTORY_MAX_BLOCKS>` — Cumulative block limit from signed genesis, including rotation phases. Defaults to the per-journal block limit. Does not change that limit
+* `--target-epoch <TARGET_EPOCH>` — Independently expected target epoch
+* `--transition-id <TRANSITION_ID>` — Independently expected 32-byte transition digest, as 64 hexadecimal digits
+* `--verification-bytes <VERIFICATION_BYTES>` — Original verification pool and cumulative decoder allowance
+* `--output <OUTPUT>` — New evidence file in an existing private directory
+
+
+
+## `iroha app staking committee export-custody-evidence`
+
+Verify the selection, complete pending transcript and incumbent quorum
+
+**Usage:** `iroha app staking committee export-custody-evidence [OPTIONS] --status <STATUS> --journal <JOURNAL> --target-epoch <TARGET_EPOCH> --transition-id <TRANSITION_ID> --verification-bytes <VERIFICATION_BYTES> --output <OUTPUT> --install <INSTALL>`
+
+###### **Options:**
+
+* `--status <STATUS>` — Canonical Norito validator-committee status, including both finality attachments
+* `--journal <JOURNAL>` — Terminal canonical NativeFinalityJournal embedded in the evidence. Without preceding pages this contains signed genesis through the observed tip
+* `--history-page <HISTORY_PAGE>` — Repeat in order from signed genesis for canonical NativeFinalityJournal pages preceding --journal. Keep these files and supply them to the daemon in the same order. The evidence file omits these pages
+* `--history-max-bytes <HISTORY_MAX_BYTES>` — Aggregate byte limit for all canonical journal files including --journal and all frame headers. Required only with --history-page
+* `--history-max-blocks <HISTORY_MAX_BLOCKS>` — Cumulative block limit from signed genesis, including rotation phases. Defaults to the per-journal block limit. Does not change that limit
+* `--target-epoch <TARGET_EPOCH>` — Independently expected target epoch
+* `--transition-id <TRANSITION_ID>` — Independently expected 32-byte transition digest, as 64 hexadecimal digits
+* `--verification-bytes <VERIFICATION_BYTES>` — Original verification pool and cumulative decoder allowance
+* `--output <OUTPUT>` — New evidence file in an existing private directory
+* `--install <INSTALL>` — Original single-instruction JSON emitted by beacon-bootstrap assemble-rotation
+
+
+
 ## `iroha app staking prepare`
 
 Observe an exact monetary plan, reported finalized tip and custody reserves before signing
 
-**Usage:** `iroha app staking prepare --request <PATH>`
+**Usage:** `iroha app staking prepare [OPTIONS] --request <PATH>`
 
 ###### **Options:**
 
@@ -5775,7 +6711,9 @@ Register a stake-elected validator on a public lane
 * `--peer-id <PEER_ID>` — Peer identity that will participate in consensus for this validator
 * `--stake-account <ACCOUNT_ID>` — Optional staking account (defaults to validator)
 * `--initial-stake <QUANTITY>` — Exact initial self-bond quantity
-* `--metadata <PATH>` — Optional metadata JSON (Norito JSON object)
+* `--metadata <PATH>` — Additional metadata JSON. Omitting both delegation terms admits self-stake only
+* `--delegation-limit-xor <XOR>` — Total nomination capacity in decimal XOR, including pending withdrawals
+* `--operator-commission-bps <BPS>` — Operator payment before stake sharing, in basis points from 0 to 9999
 * `--monetary-plan <PATH>` — Norito JSON `PublicLaneMonetaryPlanV1` with exact signed custody and transfer bindings
 
 
@@ -5793,19 +6731,21 @@ Admit a consented validator on a stake-elected lane; fresh global admission requ
 * `--peer-id <PEER_ID>` — Peer identity that will participate in consensus for this validator
 * `--stake-account <ACCOUNT_ID>` — Optional staking account (defaults to validator)
 * `--initial-stake <QUANTITY>` — Exact initial self-bond quantity
-* `--metadata <PATH>` — Optional metadata JSON (Norito JSON object)
+* `--metadata <PATH>` — Additional metadata JSON. Omitting both delegation terms admits self-stake only
+* `--delegation-limit-xor <XOR>` — Total nomination capacity in decimal XOR, including pending withdrawals
+* `--operator-commission-bps <BPS>` — Operator payment before stake sharing, in basis points from 0 to 9999
 * `--monetary-plan <PATH>` — Norito JSON `PublicLaneMonetaryPlanV1` with exact signed custody and transfer bindings
 * `--network-id <NETWORK_ID>` — Canonical network id derived from the target network's genesis header
 * `--activation-height <HEIGHT>` — Exact future election boundary authorized by this candidate peer
-* `--peer-private-key-file <PATH>` — Absolute path to an owner-only mode-0600 BLS-normal peer private-key file
+* `--peer-private-key-file <PATH>` — Absolute path to an owner-only mode-0600 ML-DSA-65 or BLS-normal peer private-key file. Global candidates need the incumbent or scheduled voting suite
 
 
 
 ## `iroha app staking rebind`
 
-Rebind an existing validator to a replacement consensus peer
+Rebind a pending validator or renew a missed readiness proof for a future draw
 
-**Usage:** `iroha app staking rebind --lane-id <LANE_ID> --validator <ACCOUNT_ID> --peer-id <PEER_ID> --network-id <NETWORK_ID> --peer-private-key-file <PATH> --activation-height <HEIGHT> --previous-peer-id <PEER_ID>`
+**Usage:** `iroha app staking rebind [OPTIONS] --lane-id <LANE_ID> --validator <ACCOUNT_ID> --peer-id <PEER_ID> --network-id <NETWORK_ID> --peer-private-key-file <PATH> --activation-height <HEIGHT> --previous-peer-id <PEER_ID>`
 
 ###### **Options:**
 
@@ -5816,6 +6756,7 @@ Rebind an existing validator to a replacement consensus peer
 * `--peer-private-key-file <PATH>` — Absolute owner-only mode-0600 replacement peer key file
 * `--activation-height <HEIGHT>` — Stored pending validator activation height bound to the replacement consent
 * `--previous-peer-id <PEER_ID>` — Stored current peer binding being replaced
+* `--readiness-cutoff-hash <BLOCK_HASH>` — Certified cancellation block hash to renew an AwaitingReadiness global peer
 
 
 
@@ -5823,7 +6764,7 @@ Rebind an existing validator to a replacement consensus peer
 
 Activate a pending validator once its scheduled activation height is reached
 
-**Usage:** `iroha app staking activate --lane-id <LANE_ID> --validator <ACCOUNT_ID>`
+**Usage:** `iroha app staking activate [OPTIONS] --lane-id <LANE_ID> --validator <ACCOUNT_ID>`
 
 ###### **Options:**
 
@@ -5836,13 +6777,14 @@ Activate a pending validator once its scheduled activation height is reached
 
 Schedule or finalize a validator exit
 
-**Usage:** `iroha app staking exit --lane-id <LANE_ID> --validator <ACCOUNT_ID> --release-at-ms <MILLIS>`
+**Usage:** `iroha app staking exit [OPTIONS] --lane-id <LANE_ID> --validator <ACCOUNT_ID> --release-at-ms <MILLIS>`
 
 ###### **Options:**
 
 * `--lane-id <LANE_ID>` — Lane id containing the validator
 * `--validator <ACCOUNT_ID>` — Validator account identifier (canonical I105 account literal)
 * `--release-at-ms <MILLIS>` — Release timestamp in milliseconds (must not precede current block timestamp)
+* `--allow-distant-release` — Accept a release more than 366 days away, which cannot be shortened later
 
 
 
@@ -5858,7 +6800,9 @@ Bond additional self stake or delegate stake to a registered validator
 * `--validator <ACCOUNT_ID>` — Target validator account identifier (canonical I105 account literal)
 * `--staker <ACCOUNT_ID>` — Account supplying stake (defaults to the configured transaction authority)
 * `--amount <QUANTITY>` — Exact positive stake quantity to lock
-* `--metadata <PATH>` — Optional stake-share metadata JSON (Norito JSON object)
+* `--metadata <PATH>` — Additional metadata JSON. For a nomination, sign the exact registered terms
+* `--delegation-limit-xor <XOR>` — Total nomination capacity in decimal XOR, including pending withdrawals
+* `--operator-commission-bps <BPS>` — Operator payment before stake sharing, in basis points from 0 to 9999
 * `--monetary-plan <PATH>` — Norito JSON `PublicLaneMonetaryPlanV1` with exact signed custody and transfer bindings
 
 
@@ -5877,6 +6821,7 @@ Schedule a stake withdrawal after the configured unbonding delay
 * `--request-id <HASH>` — Unique withdrawal hash; retain it for finalize-unbond
 * `--amount <QUANTITY>` — Exact positive stake quantity to unlock
 * `--release-at-ms <MILLIS>` — Unix timestamp in milliseconds respecting the configured unbonding delay
+* `--allow-distant-release` — Accept a release more than 366 days away, which cannot be shortened later
 
 
 
@@ -5914,7 +6859,7 @@ Process and pay rewards using an exact bounded claim plan
 
 Subscription plan and billing helpers
 
-**Usage:** `iroha app subscriptions <COMMAND>`
+**Usage:** `iroha app subscriptions [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -5927,7 +6872,7 @@ Subscription plan and billing helpers
 
 Prepare or inspect subscription plans
 
-**Usage:** `iroha app subscriptions plan <COMMAND>`
+**Usage:** `iroha app subscriptions plan [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -5977,7 +6922,7 @@ List subscription plans
 
 Query subscriptions and prepare unsigned billing drafts
 
-**Usage:** `iroha app subscriptions subscription <COMMAND>`
+**Usage:** `iroha app subscriptions subscription [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -6041,7 +6986,7 @@ List matching subscriptions
 
 Read one subscription
 
-**Usage:** `iroha app subscriptions subscription get --subscription-id <SUBSCRIPTION_ID>`
+**Usage:** `iroha app subscriptions subscription get [OPTIONS] --subscription-id <SUBSCRIPTION_ID>`
 
 ###### **Options:**
 
@@ -6053,7 +6998,7 @@ Read one subscription
 
 Prepare pausing billing
 
-**Usage:** `iroha app subscriptions subscription pause --subscription-id <SUBSCRIPTION_ID>`
+**Usage:** `iroha app subscriptions subscription pause [OPTIONS] --subscription-id <SUBSCRIPTION_ID>`
 
 ###### **Options:**
 
@@ -6078,7 +7023,7 @@ Prepare resuming billing
 
 Prepare cancellation using an explicit mode
 
-**Usage:** `iroha app subscriptions subscription cancel --subscription-id <SUBSCRIPTION_ID> --mode <MODE>`
+**Usage:** `iroha app subscriptions subscription cancel [OPTIONS] --subscription-id <SUBSCRIPTION_ID> --mode <MODE>`
 
 ###### **Options:**
 
@@ -6098,7 +7043,7 @@ Prepare cancellation using an explicit mode
 
 Prepare keeping a subscription scheduled for cancellation
 
-**Usage:** `iroha app subscriptions subscription keep --subscription-id <SUBSCRIPTION_ID>`
+**Usage:** `iroha app subscriptions subscription keep [OPTIONS] --subscription-id <SUBSCRIPTION_ID>`
 
 ###### **Options:**
 
@@ -6138,7 +7083,7 @@ Prepare a usage increment
 
 Domain endorsement helpers (committees, policies, submissions)
 
-**Usage:** `iroha app endorsement <COMMAND>`
+**Usage:** `iroha app endorsement [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -6190,7 +7135,7 @@ Submit a domain endorsement into the chain state for later reuse
 
 List recorded endorsements for a domain
 
-**Usage:** `iroha app endorsement list --domain <DOMAIN>`
+**Usage:** `iroha app endorsement list [OPTIONS] --domain <DOMAIN>`
 
 ###### **Options:**
 
@@ -6202,7 +7147,7 @@ List recorded endorsements for a domain
 
 Fetch the endorsement policy for a domain
 
-**Usage:** `iroha app endorsement policy --domain <DOMAIN>`
+**Usage:** `iroha app endorsement policy [OPTIONS] --domain <DOMAIN>`
 
 ###### **Options:**
 
@@ -6214,7 +7159,7 @@ Fetch the endorsement policy for a domain
 
 Fetch a registered endorsement committee
 
-**Usage:** `iroha app endorsement committee --committee-id <COMMITTEE_ID>`
+**Usage:** `iroha app endorsement committee [OPTIONS] --committee-id <COMMITTEE_ID>`
 
 ###### **Options:**
 
@@ -6258,7 +7203,7 @@ Set or replace the endorsement policy for a domain
 
 Jurisdiction Data Guardian helpers (attestations and SDN registries)
 
-**Usage:** `iroha app jurisdiction <COMMAND>`
+**Usage:** `iroha app jurisdiction [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -6291,7 +7236,7 @@ Validate a JDG attestation (structural + SDN commitments)
 
 Compute lane simulation helpers
 
-**Usage:** `iroha app compute <COMMAND>`
+**Usage:** `iroha app compute [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -6349,7 +7294,7 @@ Invoke a running compute gateway using the shared fixtures
 
 Social incentive helpers (viral follow rewards and escrows)
 
-**Usage:** `iroha app social <COMMAND>`
+**Usage:** `iroha app social [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -6363,7 +7308,7 @@ Social incentive helpers (viral follow rewards and escrows)
 
 Claim a promotional reward for a verified Twitter follow binding
 
-**Usage:** `iroha app social claim-twitter-follow-reward --binding-hash-json <PATH>`
+**Usage:** `iroha app social claim-twitter-follow-reward [OPTIONS] --binding-hash-json <PATH>`
 
 ###### **Options:**
 
@@ -6377,7 +7322,7 @@ Claim a promotional reward for a verified Twitter follow binding
 
 Send funds to a Twitter handle; funds are escrowed until a follow binding appears
 
-**Usage:** `iroha app social send-to-twitter --binding-hash-json <PATH> --amount <AMOUNT>`
+**Usage:** `iroha app social send-to-twitter [OPTIONS] --binding-hash-json <PATH> --amount <AMOUNT>`
 
 ###### **Options:**
 
@@ -6394,7 +7339,7 @@ Send funds to a Twitter handle; funds are escrowed until a follow binding appear
 
 Cancel an existing escrow created by `send-to-twitter`
 
-**Usage:** `iroha app social cancel-twitter-escrow --binding-hash-json <PATH>`
+**Usage:** `iroha app social cancel-twitter-escrow [OPTIONS] --binding-hash-json <PATH>`
 
 ###### **Options:**
 
@@ -6408,7 +7353,7 @@ Cancel an existing escrow created by `send-to-twitter`
 
 Space Directory helpers (UAID capability manifests)
 
-**Usage:** `iroha app space-directory <COMMAND>`
+**Usage:** `iroha app space-directory [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -6421,7 +7366,7 @@ Space Directory helpers (UAID capability manifests)
 
 Manage UAID capability manifests
 
-**Usage:** `iroha app space-directory manifest <COMMAND>`
+**Usage:** `iroha app space-directory manifest [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -6482,7 +7427,7 @@ Revoke a manifest for a UAID/dataspace pair
 
 Expire a manifest that reached its scheduled end-of-life
 
-**Usage:** `iroha app space-directory manifest expire --uaid <UAID> --dataspace <ID> --expired-epoch <EPOCH>`
+**Usage:** `iroha app space-directory manifest expire [OPTIONS] --uaid <UAID> --dataspace <ID> --expired-epoch <EPOCH>`
 
 ###### **Options:**
 
@@ -6586,7 +7531,7 @@ Scaffold manifest/profile templates for a UAID + dataspace pair
 
 Inspect UAID bindings surfaced by Torii
 
-**Usage:** `iroha app space-directory bindings <COMMAND>`
+**Usage:** `iroha app space-directory bindings [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -6611,7 +7556,7 @@ Fetch UAID dataspace bindings via Torii
 
 Kaigi session helpers
 
-**Usage:** `iroha app kaigi <COMMAND>`
+**Usage:** `iroha app kaigi [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -6620,10 +7565,16 @@ Kaigi session helpers
 * `register-relay` — Register or update a Kaigi relay descriptor
 * `unregister-relay` — Retire a Kaigi relay descriptor and its retained health feedback
 * `set-relay-manifest` — Replace or clear the relay manifest for an existing Kaigi session
+* `invite` — Grant one invitation or lift a public-room ban as host
+* `revoke` — Cancel an invitation or evict an active member as host
 * `join` — Join a Kaigi session
 * `leave` — Leave a Kaigi session
-* `end` — End an active Kaigi session
+* `end` — End as host or finalize an expired call using only its ID
 * `record-usage` — Record usage statistics for a Kaigi session
+* `set-tariff` — Set the price of a typed call as host. It cannot change later
+* `claim` — Pay the host for service that a member's voucher acknowledges
+* `refund` — Return the rest of a member's deposit
+* `prune` — Remove a bounded part of a typed call that closed at least seven days ago
 * `report-relay-health` — Report the health status of a relay used by a Kaigi session
 * `show` — Show the public view of a Kaigi session
 * `standing` — Show the configured account's own standing in a Kaigi session
@@ -6644,18 +7595,18 @@ Create a new Kaigi session
 * `--title <TITLE>` — Optional human friendly title
 * `--description <DESCRIPTION>` — Optional description for participants
 * `--max-participants <U32>` — Maximum concurrent participants excluding the host (1..=4096)
-* `--gas-rate-per-minute <U64>` — Gas rate charged per minute (defaults to 0)
+* `--gas-rate-per-minute <U64>` — Rate per minute of host-reported usage. No funds move
 
   Default value: `0`
-* `--billing-account <ACCOUNT-ID>` — Optional host billing account that will cover usage (canonical I105 account literal). Third-party delegated billing is not supported in the first release
+* `--billing-account <ACCOUNT-ID>` — Optional host account for the usage report (canonical I105 account literal). Third-party delegated billing is not supported in the first release
 * `--scheduled-start-ms <U64>` — Optional scheduled start timestamp (milliseconds since epoch)
-* `--privacy-mode <PRIVACY_MODE>` — Privacy mode for the session (defaults to `transparent`)
+* `--privacy-mode <PRIVACY_MODE>` — Proof policy. Both modes expose account identities and timing on the ledger
 
   Default value: `transparent`
 
   Possible values: `transparent`, `zk-roster-v1`
 
-* `--room-policy <ROOM_POLICY>` — Room access policy controlling viewer authentication
+* `--room-policy <ROOM_POLICY>` — Authenticated rooms require one host invitation per join
 
   Default value: `authenticated`
 
@@ -6666,7 +7617,7 @@ Create a new Kaigi session
 * `--secret-file <PATH>` — Owner-only file holding the host's private call secret; created if missing. The CLI proves the private create locally. Keep the file: ending the call needs it
 * `--commitment-hex <HEX>` — Canonical Pasta commitment (little-endian hex) from an external prover
 * `--nullifier-hex <HEX>` — Canonical Pasta nullifier (little-endian hex) preventing proof replay (privacy mode)
-* `--roster-root-hex <HEX>` — Roster Merkle root bound into the proof transcript (privacy mode)
+* `--roster-root-hex <HEX>` — Empty roster Merkle root bound into the private create proof
 * `--proof-hex <HEX>` — Proof bytes attesting ownership (hex encoding of raw bytes)
 
 
@@ -6684,7 +7635,7 @@ Bootstrap a transparent Kaigi session and shareable testing metadata
   Default value: `universal.universal`
 * `--call-name <NAME>` — Call name within the domain (defaults to a timestamp-based identifier)
 * `--host <ACCOUNT-ID>` — Host account identifier responsible for the call (canonical I105 account literal)
-* `--room-policy <ROOM_POLICY>` — Room access policy controlling viewer authentication
+* `--room-policy <ROOM_POLICY>` — Authenticated rooms require one host invitation per join
 
   Default value: `authenticated`
 
@@ -6701,7 +7652,7 @@ Bootstrap a transparent Kaigi session and shareable testing metadata
 
 Register or update a Kaigi relay descriptor
 
-**Usage:** `iroha app kaigi register-relay --relay <ACCOUNT-ID> --hpke-suite <HPKE_SUITE> --hpke-public-key-b64 <BASE64> --bandwidth-class <U8>`
+**Usage:** `iroha app kaigi register-relay [OPTIONS] --relay <ACCOUNT-ID> --hpke-suite <HPKE_SUITE> --hpke-public-key-b64 <BASE64> --bandwidth-class <U8>`
 
 ###### **Options:**
 
@@ -6723,7 +7674,7 @@ Register or update a Kaigi relay descriptor
 
 Retire a Kaigi relay descriptor and its retained health feedback
 
-**Usage:** `iroha app kaigi unregister-relay --relay <ACCOUNT-ID>`
+**Usage:** `iroha app kaigi unregister-relay [OPTIONS] --relay <ACCOUNT-ID>`
 
 ###### **Options:**
 
@@ -6746,6 +7697,34 @@ Replace or clear the relay manifest for an existing Kaigi session
 
 
 
+## `iroha app kaigi invite`
+
+Grant one invitation or lift a public-room ban as host
+
+**Usage:** `iroha app kaigi invite [OPTIONS] --domain <DOMAIN> --call-name <CALL_NAME> --participant <PARTICIPANT>`
+
+###### **Options:**
+
+* `--domain <DOMAIN>` — Domain hosting this call
+* `--call-name <CALL_NAME>` — Permanent call name
+* `--participant <PARTICIPANT>` — Current participant account to invite or revoke
+
+
+
+## `iroha app kaigi revoke`
+
+Cancel an invitation or evict an active member as host
+
+**Usage:** `iroha app kaigi revoke [OPTIONS] --domain <DOMAIN> --call-name <CALL_NAME> --participant <PARTICIPANT>`
+
+###### **Options:**
+
+* `--domain <DOMAIN>` — Domain hosting this call
+* `--call-name <CALL_NAME>` — Permanent call name
+* `--participant <PARTICIPANT>` — Current participant account to invite or revoke
+
+
+
 ## `iroha app kaigi join`
 
 Join a Kaigi session
@@ -6761,7 +7740,7 @@ Join a Kaigi session
 * `--secret-file <PATH>` — Owner-only file holding this account's private call secret; created if missing. The CLI proves the private join locally. Keep the file: leaving the call needs it
 * `--commitment-hex <HEX>` — Canonical Pasta commitment (little-endian hex) from an external prover
 * `--nullifier-hex <HEX>` — Canonical Pasta nullifier (little-endian hex) preventing duplicate joins (privacy mode)
-* `--roster-root-hex <HEX>` — Roster Merkle root bound into the proof transcript (privacy mode)
+* `--roster-root-hex <HEX>` — Participant pre-state digest returned by the private join prover
 * `--proof-hex <HEX>` — Proof bytes attesting ownership (hex encoding of raw bytes)
 
 
@@ -6780,14 +7759,14 @@ Leave a Kaigi session
 * `--secret-file <PATH>` — Owner-only file holding the secret this account joined the private call with. The CLI reads the current call state and proves the leave locally
 * `--commitment-hex <HEX>` — Canonical Pasta commitment (little-endian hex) from an external prover
 * `--nullifier-hex <HEX>` — Canonical Pasta nullifier (little-endian hex) from an external prover
-* `--roster-root-hex <HEX>` — Current roster root bound by an external prover's proof
+* `--roster-root-hex <HEX>` — Participant pre-state digest returned by the private leave prover
 * `--proof-hex <HEX>` — Final authorization proof from an external prover (hex encoding of raw bytes)
 
 
 
 ## `iroha app kaigi end`
 
-End an active Kaigi session
+End as host or finalize an expired call using only its ID
 
 **Usage:** `iroha app kaigi end [OPTIONS] --domain <DOMAIN-ID> --call-name <NAME>`
 
@@ -6795,11 +7774,11 @@ End an active Kaigi session
 
 * `--domain <DOMAIN-ID>` — Domain identifier hosting the call
 * `--call-name <NAME>` — Call name within the domain
-* `--ended-at-ms <U64>` — Optional end timestamp between call creation and the current block time
+* `--ended-at-ms <U64>` — Must match the executing block time if supplied. Omit for expiry finalization
 * `--secret-file <PATH>` — Owner-only file holding the secret the host created the private call with. The CLI reads the current call state and proves the end locally
 * `--commitment-hex <HEX>` — Canonical Pasta commitment (little-endian hex) from an external prover
 * `--nullifier-hex <HEX>` — Canonical Pasta nullifier (little-endian hex) preventing proof replay (privacy mode)
-* `--roster-root-hex <HEX>` — Roster Merkle root bound into the proof transcript (privacy mode)
+* `--roster-root-hex <HEX>` — Current roster Merkle root bound into the private end proof
 * `--proof-hex <HEX>` — Proof bytes attesting ownership (hex encoding of raw bytes)
 
 
@@ -6814,13 +7793,72 @@ Record usage statistics for a Kaigi session
 
 * `--domain <DOMAIN-ID>` — Domain identifier hosting the call
 * `--call-name <NAME>` — Call name within the domain
-* `--duration-ms <U64>` — Duration in milliseconds for this usage segment
-* `--billed-gas <U64>` — Gas billed for this segment
+* `--duration-ms <U64>` — Segment duration in milliseconds. Total usage cannot exceed elapsed call time
+* `--billed-gas <U64>` — Increment to reach the cumulative rounded quote. This records usage only
 
   Default value: `0`
 * `--secret-file <PATH>` — Owner-only file holding the secret the host created the private call with. The CLI reads the current call state and proves the segment locally
 * `--usage-commitment-hex <HEX>` — Canonical Pasta usage commitment from an external prover
 * `--proof-hex <HEX>` — Proof bytes attesting the usage delta from an external prover
+
+
+
+## `iroha app kaigi set-tariff`
+
+Set the price of a typed call as host. It cannot change later
+
+**Usage:** `iroha app kaigi set-tariff [OPTIONS] --domain <DOMAIN-ID> --call-name <NAME> --asset <ASSET-DEFINITION-ID> --price-per-minute <AMOUNT>`
+
+###### **Options:**
+
+* `--domain <DOMAIN-ID>` — Domain hosting this call
+* `--call-name <NAME>` — Call name within the domain
+* `--asset <ASSET-DEFINITION-ID>` — Asset definition in which members pay
+* `--price-per-minute <AMOUNT>` — Price of one minute of acknowledged service
+* `--claim-window-minutes <MINUTES>` — Minutes the host has to claim after a member leaves or the call closes, from 10 to 1440
+
+  Default value: `60`
+
+
+
+## `iroha app kaigi claim`
+
+Pay the host for service that a member's voucher acknowledges
+
+**Usage:** `iroha app kaigi claim [OPTIONS] --domain <DOMAIN-ID> --call-name <NAME> --voucher <PATH>`
+
+###### **Options:**
+
+* `--domain <DOMAIN-ID>` — Domain hosting this call
+* `--call-name <NAME>` — Call name within the domain
+* `--voucher <PATH>` — File with the member's newest voucher, as the canonical Norito frame that every SDK hands over
+
+
+
+## `iroha app kaigi refund`
+
+Return the rest of a member's deposit
+
+**Usage:** `iroha app kaigi refund [OPTIONS] --domain <DOMAIN-ID> --call-name <NAME> --payer <ACCOUNT-ID>`
+
+###### **Options:**
+
+* `--domain <DOMAIN-ID>` — Domain hosting this call
+* `--call-name <NAME>` — Call name within the domain
+* `--payer <ACCOUNT-ID>` — Account that paid the deposit. After a rekey this is the account's original ID
+
+
+
+## `iroha app kaigi prune`
+
+Remove a bounded part of a typed call that closed at least seven days ago
+
+**Usage:** `iroha app kaigi prune [OPTIONS] --domain <DOMAIN-ID> --call-name <NAME>`
+
+###### **Options:**
+
+* `--domain <DOMAIN-ID>` — Domain hosting this call
+* `--call-name <NAME>` — Call name within the domain
 
 
 
@@ -6848,7 +7886,7 @@ Report the health status of a relay used by a Kaigi session
 
 Show the public view of a Kaigi session
 
-**Usage:** `iroha app kaigi show --domain <DOMAIN-ID> --call-name <NAME>`
+**Usage:** `iroha app kaigi show [OPTIONS] --domain <DOMAIN-ID> --call-name <NAME>`
 
 ###### **Options:**
 
@@ -6861,7 +7899,7 @@ Show the public view of a Kaigi session
 
 Show the configured account's own standing in a Kaigi session
 
-**Usage:** `iroha app kaigi standing --domain <DOMAIN-ID> --call-name <NAME>`
+**Usage:** `iroha app kaigi standing [OPTIONS] --domain <DOMAIN-ID> --call-name <NAME>`
 
 ###### **Options:**
 
@@ -6874,7 +7912,7 @@ Show the configured account's own standing in a Kaigi session
 
 `SoraFS` helpers (pin registry, aliases, replication orders, storage)
 
-**Usage:** `iroha app sorafs <COMMAND>`
+**Usage:** `iroha app sorafs [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -6892,11 +7930,12 @@ Show the configured account's own standing in a Kaigi session
 * `gar` — GAR policy evidence helpers
 * `transparency` — Transparency ledger readback and source-entry ingest helpers
 * `moderation` — Moderation queue and quarantine workflow helpers
-* `repair` — Repair queue helpers (list, claim, close, escalate)
+* `repair` — Inspect repair tasks, plan replacements, claim, close or escalate
 * `billing` — Authenticated billing statement and reconciliation reads
 * `hedging` — Authenticated finalized hedging projection reads
 * `gc` — GC inspection helpers (no manual deletions)
 * `fetch` — Orchestrate multi-provider chunk fetches via gateways
+* `private-read` — Read public objects through three `SoraNet` relays, and maintain the relay directory
 
 
 
@@ -6904,7 +7943,7 @@ Show the configured account's own standing in a Kaigi session
 
 Interact with the pin registry
 
-**Usage:** `iroha app sorafs pin <COMMAND>`
+**Usage:** `iroha app sorafs pin [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -6944,7 +7983,7 @@ List manifests registered in the pin registry
 
 Fetch a single manifest, aliases, and replication orders
 
-**Usage:** `iroha app sorafs pin show --digest <HEX>`
+**Usage:** `iroha app sorafs pin show [OPTIONS] --digest <HEX>`
 
 ###### **Options:**
 
@@ -6972,7 +8011,7 @@ Register a manifest in the pin registry via Torii
 
 List alias bindings
 
-**Usage:** `iroha app sorafs alias <COMMAND>`
+**Usage:** `iroha app sorafs alias [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -6999,7 +8038,7 @@ List alias bindings exposed via Torii
 
 List replication orders
 
-**Usage:** `iroha app sorafs replication <COMMAND>`
+**Usage:** `iroha app sorafs replication [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -7037,7 +8076,7 @@ List replication orders
 
 Storage token helpers
 
-**Usage:** `iroha app sorafs storage <COMMAND>`
+**Usage:** `iroha app sorafs storage [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -7049,7 +8088,7 @@ Storage token helpers
 
 Issue and inspect stream tokens for chunk-range gateways
 
-**Usage:** `iroha app sorafs storage token <COMMAND>`
+**Usage:** `iroha app sorafs storage token [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -7080,7 +8119,7 @@ Issue a stream token for a manifest/provider pair
 
 Gateway policy and configuration helpers
 
-**Usage:** `iroha app sorafs gateway <COMMAND>`
+**Usage:** `iroha app sorafs gateway [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -7172,7 +8211,7 @@ Generate a cache invalidation payload and curl snippet for GAR/SoraFS gateways
 
 Direct-mode planning and configuration helpers
 
-**Usage:** `iroha app sorafs gateway direct-mode <COMMAND>`
+**Usage:** `iroha app sorafs gateway direct-mode [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -7204,7 +8243,7 @@ Analyse manifest/admission data and emit a direct-mode readiness plan
 
 Emit a configuration snippet enabling direct-mode overrides from a plan
 
-**Usage:** `iroha app sorafs gateway direct-mode enable --plan <PATH>`
+**Usage:** `iroha app sorafs gateway direct-mode enable [OPTIONS] --plan <PATH>`
 
 ###### **Options:**
 
@@ -7216,7 +8255,7 @@ Emit a configuration snippet enabling direct-mode overrides from a plan
 
 Emit a configuration snippet restoring default gateway security settings
 
-**Usage:** `iroha app sorafs gateway direct-mode rollback`
+**Usage:** `iroha app sorafs gateway direct-mode rollback [OPTIONS]`
 
 
 
@@ -7224,27 +8263,57 @@ Emit a configuration snippet restoring default gateway security settings
 
 Offline helpers for relay payouts, disputes, and dashboards
 
-**Usage:** `iroha app sorafs incentives <COMMAND>`
+**Usage:** `iroha app sorafs incentives [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
-* `compute` — Compute a relay reward instruction from metrics and bond state
+* `budget-digest` — Print a candidate budget commitment for independent review
+* `finalize` — Sign an independent, closed relay epoch with all underlying measurement proofs
+* `compute` — Compute a relay reward instruction from a finalized epoch and bond state
 * `open-dispute` — Open a dispute against an existing reward instruction
 * `dashboard` — Summarise reward instructions into an earnings dashboard
 * `service` — Manage the persistent treasury payout state and disputes
 
 
 
-## `iroha app sorafs incentives compute`
+## `iroha app sorafs incentives budget-digest`
 
-Compute a relay reward instruction from metrics and bond state
+Print a candidate budget commitment for independent review
 
-**Usage:** `iroha app sorafs incentives compute [OPTIONS] --config <PATH> --metrics <PATH> --bond <PATH> --beneficiary <ACCOUNT_ID>`
+**Usage:** `iroha app sorafs incentives budget-digest [OPTIONS] --config <PATH>`
 
 ###### **Options:**
 
+* `--config <PATH>` — Proposed reward configuration and registered payment routes
+
+
+
+## `iroha app sorafs incentives finalize`
+
+Sign an independent, closed relay epoch with all underlying measurement proofs
+
+**Usage:** `iroha app sorafs incentives finalize [OPTIONS] --approved-budget <HEX> --config <PATH> --evidence <PATH> --out-dir <PATH>`
+
+###### **Options:**
+
+* `--approved-budget <HEX>` — Independently obtained Parliament approval for the exact reward budget and routes
+* `--config <PATH>` — Approved reward configuration, including auditor and measurement verifier roster
+* `--evidence <PATH>` — Auditor-observed uptime, compliance and signed measurements as RelayEpochEvidenceV1 JSON
+* `--out-dir <PATH>` — Directory where the immutable, canonical payout input is published
+
+
+
+## `iroha app sorafs incentives compute`
+
+Compute a relay reward instruction from a finalized epoch and bond state
+
+**Usage:** `iroha app sorafs incentives compute [OPTIONS] --approved-budget <HEX> --config <PATH> --metrics <PATH> --bond <PATH> --beneficiary <ACCOUNT_ID>`
+
+###### **Options:**
+
+* `--approved-budget <HEX>` — Independently obtained Parliament approval for the exact reward budget and routes
 * `--config <PATH>` — Path to the reward configuration JSON
-* `--metrics <PATH>` — Norito-encoded relay metrics (`RelayEpochMetricsV1`)
+* `--metrics <PATH>` — Canonical auditor-signed epoch (`FinalizedRelayEpochV1`)
 * `--bond <PATH>` — Norito-encoded bond ledger entry (`RelayBondLedgerEntryV1`)
 * `--beneficiary <ACCOUNT_ID>` — Account ID that will receive the payout
 * `--norito-out <PATH>` — Optional path where the Norito-encoded reward instruction will be written
@@ -7282,7 +8351,7 @@ Open a dispute against an existing reward instruction
 
 Summarise reward instructions into an earnings dashboard
 
-**Usage:** `iroha app sorafs incentives dashboard --instruction <PATH>...`
+**Usage:** `iroha app sorafs incentives dashboard [OPTIONS] --instruction <PATH>...`
 
 ###### **Options:**
 
@@ -7294,7 +8363,7 @@ Summarise reward instructions into an earnings dashboard
 
 Manage the persistent treasury payout state and disputes
 
-**Usage:** `iroha app sorafs incentives service <COMMAND>`
+**Usage:** `iroha app sorafs incentives service [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -7304,9 +8373,16 @@ Manage the persistent treasury payout state and disputes
 * `dispute` — Manage payout disputes recorded in the state
 * `dashboard` — Render an earnings dashboard sourced from the persisted ledger
 * `audit` — Audit bond/payout governance readiness for relay incentives
-* `shadow-run` — Run a shadow simulation across relay metrics and summarise fairness
-* `reconcile` — Reconcile recorded payouts against XOR ledger exports
-* `daemon` — Run the treasury daemon against a metrics spool
+* `shadow-run` — Calculate every approved relay epoch of a window twice, without any payout
+* `reconcile` — Match recorded payouts and credits to finalized treasury transactions
+* `sign-report` — Sign a complete shadow-run or reconciliation report
+* `adopt-budget` — Add the next approved budget to an existing ledger
+* `halt` — Stop every command that can issue a payout
+* `resume` — Allow payouts again after a halt
+* `submission-status` — Report locally retained payout transaction hashes and outcomes without network access
+* `resolve-submissions` — Record the final result of unresolved submissions from verified blocks
+* `owed-transfers` — Print the recorded transfers that no finalized payment made
+* `daemon` — Run the treasury daemon against a directory of signed closed epochs
 
 
 
@@ -7314,14 +8390,15 @@ Manage the persistent treasury payout state and disputes
 
 Initialise a new payout ledger state file
 
-**Usage:** `iroha app sorafs incentives service init [OPTIONS] --state <PATH> --config <PATH> --treasury-account <ACCOUNT_ID>`
+**Usage:** `iroha app sorafs incentives service init [OPTIONS] --approved-budget <HEX> --state <PATH> --config <PATH> --treasury-account <ACCOUNT_ID>`
 
 ###### **Options:**
 
+* `--approved-budget <HEX>` — Independently obtained Parliament approval for the exact reward budget and routes
 * `--state <PATH>` — Path where the incentives state JSON will be stored
 * `--config <PATH>` — Reward configuration JSON consumed by the payout engine
 * `--treasury-account <ACCOUNT_ID>` — Treasury account debited when materialising payouts
-* `--force` — Overwrite an existing state file if it already exists
+* `--force` — Reinitialize an empty state file. Recorded payouts and authorization history are protected
 
   Default value: `false`
 
@@ -7331,16 +8408,21 @@ Initialise a new payout ledger state file
 
 Evaluate metrics, record the payout, and persist the updated state
 
-**Usage:** `iroha app sorafs incentives service process [OPTIONS] --state <PATH>`
+**Usage:** `iroha app sorafs incentives service process [OPTIONS] --approved-budget <HEX> --state <PATH>`
 
 ###### **Options:**
 
+* `--trusted-checkpoint <PATH>` — Independently retained canonical native Sumeragi checkpoint
+* `--checkpoint-blake3 <HEX>` — Independently pinned lowercase BLAKE3 digest of the checkpoint file
+* `--world-snapshot <PATH>` — Complete canonical WorldStateSnapshotV1 at the current certified tip
+* `--finality-peer <BLS_KEY=URL>` — Repeat for the selected validators. Only public endpoints are used
+* `--approved-budget <HEX>` — Independently obtained Parliament approval for the exact reward budget and routes
 * `--state <PATH>` — Path to the persisted incentives state JSON
-* `--metrics <PATH>` — Norito-encoded relay metrics (`RelayEpochMetricsV1`)
+* `--metrics <PATH>` — Canonical auditor-signed epoch (`FinalizedRelayEpochV1`)
 * `--bond <PATH>` — Norito-encoded bond ledger entry (`RelayBondLedgerEntryV1`)
 * `--beneficiary <ACCOUNT_ID>` — Beneficiary account that receives the payout
-* `--instruction-out <PATH>` — Write the Norito-encoded reward instruction to this path
-* `--transfer-out <PATH>` — Write the Norito-encoded transfer instruction to this path
+* `--instruction-out <PATH>` — Write the Norito-encoded reward instruction to this new file
+* `--transfer-out <PATH>` — Write the Norito-encoded transfer to this new file if the payout is nonzero. Required without `--submit-transfer`
 * `--submit-transfer` — Submit the resulting transfer to Torii after recording the payout
 
   Default value: `false`
@@ -7356,13 +8438,21 @@ Evaluate metrics, record the payout, and persist the updated state
 
 Record an externally prepared reward instruction into the state
 
-**Usage:** `iroha app sorafs incentives service record [OPTIONS] --state <PATH> --instruction <PATH>`
+**Usage:** `iroha app sorafs incentives service record [OPTIONS] --approved-budget <HEX> --state <PATH> --metrics <PATH> --bond <PATH> --beneficiary <ACCOUNT_ID> --instruction <PATH>`
 
 ###### **Options:**
 
+* `--trusted-checkpoint <PATH>` — Independently retained canonical native Sumeragi checkpoint
+* `--checkpoint-blake3 <HEX>` — Independently pinned lowercase BLAKE3 digest of the checkpoint file
+* `--world-snapshot <PATH>` — Complete canonical WorldStateSnapshotV1 at the current certified tip
+* `--finality-peer <BLS_KEY=URL>` — Repeat for the selected validators. Only public endpoints are used
+* `--approved-budget <HEX>` — Independently obtained Parliament approval for the exact reward budget and routes
 * `--state <PATH>` — Path to the persisted incentives state JSON
+* `--metrics <PATH>` — Canonical auditor-signed epoch used to recompute the external instruction
+* `--bond <PATH>` — Bond ledger entry for the same relay
+* `--beneficiary <ACCOUNT_ID>` — Approved beneficiary for this relay
 * `--instruction <PATH>` — Norito-encoded reward instruction to record
-* `--transfer-out <PATH>` — Write the Norito-encoded transfer instruction to this path if non-zero
+* `--transfer-out <PATH>` — Write the Norito-encoded transfer to this new file if the payout is nonzero. Required without `--submit-transfer`
 * `--submit-transfer` — Submit the transfer to Torii after recording the payout
 
   Default value: `false`
@@ -7378,7 +8468,7 @@ Record an externally prepared reward instruction into the state
 
 Manage payout disputes recorded in the state
 
-**Usage:** `iroha app sorafs incentives service dispute <COMMAND>`
+**Usage:** `iroha app sorafs incentives service dispute [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -7405,7 +8495,7 @@ File a new dispute against a recorded payout
 * `--filed-at <SECONDS>` — Optional UNIX timestamp indicating when the dispute was filed (defaults to now)
 * `--adjust-credit <QUANTITY>` — Credit adjustment requested by the operator
 * `--adjust-debit <QUANTITY>` — Debit adjustment requested by the operator
-* `--norito-out <PATH>` — Write the Norito-encoded dispute payload to this path
+* `--norito-out <PATH>` — Write the Norito-encoded dispute payload to this new file
 * `--pretty` — Emit pretty JSON instead of a compact payload.
 
    Ignored when `--output-format json` is used.
@@ -7418,10 +8508,11 @@ File a new dispute against a recorded payout
 
 Resolve a dispute with the supplied outcome
 
-**Usage:** `iroha app sorafs incentives service dispute resolve [OPTIONS] --state <PATH> --dispute-id <ID> --resolution <RESOLUTION> --notes <TEXT>`
+**Usage:** `iroha app sorafs incentives service dispute resolve [OPTIONS] --approved-budget <HEX> --state <PATH> --dispute-id <ID> --resolution <RESOLUTION> --notes <TEXT>`
 
 ###### **Options:**
 
+* `--approved-budget <HEX>` — Independently obtained Parliament approval for the exact reward budget and routes
 * `--state <PATH>` — Path to the persisted incentives state JSON
 * `--dispute-id <ID>` — Dispute identifier to resolve
 * `--resolution <RESOLUTION>` — Resolution kind (`no-change`, `credit`, or `debit`)
@@ -7431,7 +8522,7 @@ Resolve a dispute with the supplied outcome
 * `--amount <QUANTITY>` — Amount applied when resolving with `credit` or `debit`
 * `--notes <TEXT>` — Resolution notes recorded in the dispute metadata
 * `--resolved-at <SECONDS>` — Optional UNIX timestamp when the dispute was resolved (defaults to now)
-* `--transfer-out <PATH>` — Write the Norito-encoded transfer instruction generated by the resolution (if any)
+* `--transfer-out <PATH>` — Write the Norito-encoded transfer of a credit to this new file. Required for a credit
 * `--pretty` — Emit pretty JSON instead of a compact payload.
 
    Ignored when `--output-format json` is used.
@@ -7464,7 +8555,7 @@ Reject a dispute without altering the ledger
 
 Render an earnings dashboard sourced from the persisted ledger
 
-**Usage:** `iroha app sorafs incentives service dashboard --state <PATH>`
+**Usage:** `iroha app sorafs incentives service dashboard [OPTIONS] --state <PATH>`
 
 ###### **Options:**
 
@@ -7480,6 +8571,7 @@ Audit bond/payout governance readiness for relay incentives
 
 ###### **Options:**
 
+* `--approved-budget <HEX>` — Independently obtained budget approval (required for budget and all scopes)
 * `--state <PATH>` — Path to the persisted incentives state JSON
 * `--config <PATH>` — Daemon configuration describing relay beneficiaries and bond sources
 * `--scope <SCOPES>` — Audit scopes to evaluate (repeat to combine); defaults to bond checks
@@ -7498,16 +8590,22 @@ Audit bond/payout governance readiness for relay incentives
 
 ## `iroha app sorafs incentives service shadow-run`
 
-Run a shadow simulation across relay metrics and summarise fairness
+Calculate every approved relay epoch of a window twice, without any payout
 
-**Usage:** `iroha app sorafs incentives service shadow-run [OPTIONS] --state <PATH> --config <PATH> --metrics-dir <PATH>`
+**Usage:** `iroha app sorafs incentives service shadow-run [OPTIONS] --approved-budget <HEX> --config <PATH> --first-epoch <EPOCH> --last-epoch <EPOCH> --metrics-dir <PATH>`
 
 ###### **Options:**
 
-* `--state <PATH>` — Path to the persisted incentives state JSON
-* `--config <PATH>` — Shadow simulation configuration mapping relays to beneficiaries and bonds
-* `--metrics-dir <PATH>` — Directory containing Norito-encoded relay metrics snapshots (`relay-<id>-epoch-<n>.to`)
-* `--report-out <PATH>` — Optional path to write the shadow simulation report JSON
+* `--approved-budget <HEX>` — Independently obtained Parliament approval for the exact reward budget and routes
+* `--config <PATH>` — Approved reward configuration. Its routes decide which relay epochs must be present
+* `--first-epoch <EPOCH>` — First epoch of the window
+* `--last-epoch <EPOCH>` — Last epoch of the window (inclusive)
+* `--metrics-dir <PATH>` — Directory containing canonical auditor-signed relay epochs (`relay-<id>-epoch-<n>.to`)
+* `--state <PATH>` — Ledger that must hold exactly the calculated payouts of the window, for example the staging ledger. Payouts outside the window are not compared
+* `--report-out <PATH>` — Write a complete report to this new file
+* `--verify-report <PATH>` — Recalculate the report and require this file to be identical and correctly signed
+* `--signature <PATH>` — Detached signature created by `sign-report`
+* `--public-key <PUBLIC_KEY>` — Independently obtained public key of the report signer
 * `--pretty` — Emit pretty JSON instead of a compact payload.
 
    Ignored when `--output-format json` is used.
@@ -7518,14 +8616,25 @@ Run a shadow simulation across relay metrics and summarise fairness
 
 ## `iroha app sorafs incentives service reconcile`
 
-Reconcile recorded payouts against XOR ledger exports
+Match recorded payouts and credits to finalized treasury transactions
 
-**Usage:** `iroha app sorafs incentives service reconcile [OPTIONS] --state <PATH> --ledger-export <PATH>`
+**Usage:** `iroha app sorafs incentives service reconcile [OPTIONS] --state <PATH> --trusted-checkpoint <PATH> --checkpoint-blake3 <HEX> --finality-peer <BLS_KEY=URL> --through-height <HEIGHT>`
 
 ###### **Options:**
 
 * `--state <PATH>` — Path to the persisted incentives state JSON
-* `--ledger-export <PATH>` — Norito-encoded XOR ledger export to reconcile against
+* `--trusted-checkpoint <PATH>` — Independently retained native checkpoint, older than the first payment of the ledger
+* `--checkpoint-blake3 <HEX>` — Independently pinned lowercase BLAKE3 digest of the checkpoint file
+* `--finality-peer <BLS_KEY=URL>` — Validator endpoint that serves finality proofs. Repeat it for more endpoints
+* `--through-height <HEIGHT>` — Last block to verify. Use the current height of the network
+* `--proof-timeout <SECONDS>` — Longest time for reading each group of 256 finality proofs
+
+  Default value: `600`
+* `--external-transaction <HASH>` — Hash of a payment made outside this ledger: an exported transfer, a dispute credit or the replacement for a submission that paid nothing
+* `--report-out <PATH>` — Write a complete report to this new file
+* `--verify-report <PATH>` — Recalculate the report and require this file to be identical and correctly signed
+* `--signature <PATH>` — Detached signature created by `sign-report`
+* `--public-key <PUBLIC_KEY>` — Independently obtained public key of the report signer
 * `--pretty` — Emit pretty JSON instead of a compact payload.
 
    Ignored when `--output-format json` is used.
@@ -7534,24 +8643,136 @@ Reconcile recorded payouts against XOR ledger exports
 
 
 
-## `iroha app sorafs incentives service daemon`
+## `iroha app sorafs incentives service sign-report`
 
-Run the treasury daemon against a metrics spool
+Sign a complete shadow-run or reconciliation report
 
-**Usage:** `iroha app sorafs incentives service daemon [OPTIONS] --state <PATH> --config <PATH> --metrics-dir <PATH>`
+**Usage:** `iroha app sorafs incentives service sign-report [OPTIONS] --report <PATH> --signature-out <PATH>`
+
+###### **Options:**
+
+* `--report <PATH>` — Report written by `shadow-run` or `reconcile`
+* `--signature-out <PATH>` — New file for the detached hexadecimal signature
+
+
+
+## `iroha app sorafs incentives service adopt-budget`
+
+Add the next approved budget to an existing ledger
+
+**Usage:** `iroha app sorafs incentives service adopt-budget [OPTIONS] --approved-budget <HEX> --state <PATH> --config <PATH>`
+
+###### **Options:**
+
+* `--approved-budget <HEX>` — Independently obtained Parliament approval for the new budget and routes
+* `--state <PATH>` — Path to the persisted incentives state JSON
+* `--config <PATH>` — Reward configuration JSON of the new budget
+
+
+
+## `iroha app sorafs incentives service halt`
+
+Stop every command that can issue a payout
+
+**Usage:** `iroha app sorafs incentives service halt [OPTIONS] --state <PATH> --reason <TEXT>`
 
 ###### **Options:**
 
 * `--state <PATH>` — Path to the persisted incentives state JSON
+* `--reason <TEXT>` — Why payouts stop. Every refused command repeats it
+
+
+
+## `iroha app sorafs incentives service resume`
+
+Allow payouts again after a halt
+
+**Usage:** `iroha app sorafs incentives service resume [OPTIONS] --approved-budget <HEX> --state <PATH>`
+
+###### **Options:**
+
+* `--approved-budget <HEX>` — Independently obtained Parliament approval for the budget that payouts resume under
+* `--state <PATH>` — Path to the persisted incentives state JSON
+
+
+
+## `iroha app sorafs incentives service submission-status`
+
+Report locally retained payout transaction hashes and outcomes without network access
+
+**Usage:** `iroha app sorafs incentives service submission-status [OPTIONS] --state <PATH>`
+
+###### **Options:**
+
+* `--state <PATH>` — Operator-owned incentives ledger
+* `--pretty` — Pretty-print the local status report in text mode
+
+  Default value: `false`
+
+
+
+## `iroha app sorafs incentives service resolve-submissions`
+
+Record the final result of unresolved submissions from verified blocks
+
+**Usage:** `iroha app sorafs incentives service resolve-submissions [OPTIONS] --state <PATH> --trusted-checkpoint <PATH> --checkpoint-blake3 <HEX> --finality-peer <BLS_KEY=URL> --through-height <HEIGHT>`
+
+###### **Options:**
+
+* `--state <PATH>` — Operator-owned incentives ledger
+* `--trusted-checkpoint <PATH>` — Independently retained native checkpoint, older than the first payment of the ledger
+* `--checkpoint-blake3 <HEX>` — Independently pinned lowercase BLAKE3 digest of the checkpoint file
+* `--finality-peer <BLS_KEY=URL>` — Validator endpoint that serves finality proofs. Repeat it for more endpoints
+* `--through-height <HEIGHT>` — Last block to verify. Use the current height of the network
+* `--proof-timeout <SECONDS>` — Longest time for reading each group of 256 finality proofs
+
+  Default value: `600`
+* `--pretty` — Pretty-print the report in text mode
+
+  Default value: `false`
+
+
+
+## `iroha app sorafs incentives service owed-transfers`
+
+Print the recorded transfers that no finalized payment made
+
+**Usage:** `iroha app sorafs incentives service owed-transfers [OPTIONS] --approved-budget <HEX> --state <PATH> --trusted-checkpoint <PATH> --checkpoint-blake3 <HEX> --finality-peer <BLS_KEY=URL> --through-height <HEIGHT>`
+
+###### **Options:**
+
+* `--approved-budget <HEX>` — Independently obtained Parliament approval for the exact reward budget and routes
+* `--state <PATH>` — Operator-owned incentives ledger
+* `--trusted-checkpoint <PATH>` — Independently retained native checkpoint, older than the first payment of the ledger
+* `--checkpoint-blake3 <HEX>` — Independently pinned lowercase BLAKE3 digest of the checkpoint file
+* `--finality-peer <BLS_KEY=URL>` — Validator endpoint that serves finality proofs. Repeat it for more endpoints
+* `--through-height <HEIGHT>` — Last block to verify. Use the current height of the network
+* `--proof-timeout <SECONDS>` — Longest time for reading each group of 256 finality proofs
+
+  Default value: `600`
+* `--external-transaction <HASH>` — Hash of a payment made outside this ledger, as for `reconcile`
+
+
+
+## `iroha app sorafs incentives service daemon`
+
+Run the treasury daemon against a directory of signed closed epochs
+
+**Usage:** `iroha app sorafs incentives service daemon [OPTIONS] --approved-budget <HEX> --state <PATH> --config <PATH> --metrics-dir <PATH> --transfer-out-dir <PATH>`
+
+###### **Options:**
+
+* `--approved-budget <HEX>` — Independently obtained Parliament approval for the exact reward budget and routes
+* `--state <PATH>` — Path to the persisted incentives state JSON
 * `--config <PATH>` — Daemon configuration describing relay beneficiaries and bond sources
-* `--metrics-dir <PATH>` — Directory containing Norito-encoded relay metrics snapshots
+* `--metrics-dir <PATH>` — Directory containing canonical auditor-signed relay epochs
 * `--instruction-out-dir <PATH>` — Directory where reward instructions will be written
-* `--transfer-out-dir <PATH>` — Directory where transfer instructions will be written
-* `--archive-dir <PATH>` — Directory where processed metrics snapshots will be archived
+* `--transfer-out-dir <PATH>` — Directory where the transfer of every nonzero payout is written
+* `--archive-dir <PATH>` — Directory where verified reports are archived after durable payout recording
 * `--poll-interval <SECONDS>` — Poll interval (seconds) when running continuously
 
   Default value: `30`
-* `--once` — Process the spool once and exit (do not watch for changes)
+* `--once` — Process the closed epochs once and exit
 
   Default value: `false`
 * `--pretty` — Emit JSON summaries instead of plain-text logs.
@@ -7566,7 +8787,7 @@ Run the treasury daemon against a metrics spool
 
 Observe the Torii `SoraNet` handshake configuration or manage admission tokens
 
-**Usage:** `iroha app sorafs handshake <COMMAND>`
+**Usage:** `iroha app sorafs handshake [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -7579,7 +8800,7 @@ Observe the Torii `SoraNet` handshake configuration or manage admission tokens
 
 Display the current `SoraNet` handshake summary as reported by Torii
 
-**Usage:** `iroha app sorafs handshake show`
+**Usage:** `iroha app sorafs handshake show [OPTIONS]`
 
 
 
@@ -7587,7 +8808,7 @@ Display the current `SoraNet` handshake summary as reported by Torii
 
 Admission token helpers (issuance, fingerprinting, revocation digests)
 
-**Usage:** `iroha app sorafs handshake token <COMMAND>`
+**Usage:** `iroha app sorafs handshake token [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -7605,16 +8826,10 @@ Issue an ML-DSA admission token bound to a relay and transcript hash
 
 ###### **Options:**
 
-* `--suite <SUITE>` — ML-DSA suite used to sign the token (mldsa44, mldsa65, mldsa87)
-
-  Default value: `mldsa44`
-
-  Possible values: `mldsa44`, `mldsa65`, `mldsa87`
-
-* `--issuer-secret-key <PATH>` — Path to the issuer ML-DSA secret key (raw bytes).
+* `--issuer-secret-key <PATH>` — Path to the issuer ML-DSA-44 secret key (raw bytes).
 
    The file must be owner-private, single-link, and opened without following symbolic links. Secret key bytes are never accepted directly on argv.
-* `--issuer-public-key <PATH>` — Path to the issuer ML-DSA public key (raw bytes)
+* `--issuer-public-key <PATH>` — Path to the issuer ML-DSA-44 public key (raw bytes)
 * `--issuer-public-hex <HEX>` — Hex-encoded issuer ML-DSA public key
 * `--relay-id <HEX>` — Hex-encoded 32-byte relay identifier bound into the token
 * `--transcript-hash <HEX>` — Hex-encoded 32-byte transcript hash bound into the token
@@ -7638,7 +8853,7 @@ Issue an ML-DSA admission token bound to a relay and transcript hash
 
 Compute the canonical revocation identifier for an admission token
 
-**Usage:** `iroha app sorafs handshake token id --token <PATH>`
+**Usage:** `iroha app sorafs handshake token id [OPTIONS] --token <PATH>`
 
 ###### **Options:**
 
@@ -7665,10 +8880,12 @@ Compute the issuer fingerprint from an ML-DSA public key
 
 Local tooling for packaging manifests and payloads
 
-**Usage:** `iroha app sorafs toolkit <COMMAND>`
+**Usage:** `iroha app sorafs toolkit [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
+* `repair` — Prepare, sign or assemble a local SoraFS all-four-validator repair certificate
+* `provision` — Prepare ordinary provider provisioning and signed public artifacts offline
 * `compile` — Compile a Kotodama source into an IVM artifact for publication
 * `pack` — Package a payload into a CAR and manifest bundle
 * `instruction` — Prepare one offline instruction as transaction-stdin JSON
@@ -7677,6 +8894,274 @@ Local tooling for packaging manifests and payloads
 * `release-manifest` — Verify a release signature, or explicitly sign a development release
 * `release-manifest-receipt` — Verify release evidence against independently pinned policy and trust inputs
 * `final-promotion-receipt` — Verify final-promotion signing evidence against independent custody and state trust
+
+
+
+## `iroha app sorafs toolkit repair`
+
+Prepare, sign or assemble a local SoraFS all-four-validator repair certificate
+
+**Usage:** `iroha app sorafs toolkit repair [OPTIONS] <COMMAND>`
+
+###### **Subcommands:**
+
+* `prepare-payload` — Construct and council-sign a pinned public provider/bootstrap request
+* `draft-change-set` — Draft the exact compiled repair transition from pinned published definitions
+* `prepare` — Validate a JSON payload and write its unsigned canonical repair plan
+* `sign` — Sign a pinned draft with one explicitly selected validator credential
+* `assemble` — Verify all four validators and write one transaction-stdin instruction
+
+###### **Options:**
+
+* `--account-chain-discriminant <ACCOUNT_CHAIN_DISCRIMINANT>` — Independent I105 account chain discriminant for public JSON (Taira: 369)
+
+  Default value: `753`
+
+
+
+## `iroha app sorafs toolkit repair prepare-payload`
+
+Construct and council-sign a pinned public provider/bootstrap request
+
+**Usage:** `iroha app sorafs toolkit repair prepare-payload [OPTIONS] --network-id <NETWORK_ID> --request-json <PATH> --request-blake3-hex <REQUEST_BLAKE3_HEX> --council-key-file <PATH> --output <PATH>`
+
+###### **Options:**
+
+* `--network-id <NETWORK_ID>` — Independently selected genesis-derived network identity
+* `--request-json <PATH>` — Bounded public bootstrap request JSON; it contains no private keys or key paths
+* `--request-blake3-hex <REQUEST_BLAKE3_HEX>` — BLAKE3 of the reviewed public request, lowercase hex
+* `--council-key-file <PATH>` — Explicit owner-private native Ed25519 council key; repeat for the exact threshold
+* `--output <PATH>` — New JSON SorafsBootstrapPayloadV1 for the prepare operation
+
+
+
+## `iroha app sorafs toolkit repair draft-change-set`
+
+Draft the exact compiled repair transition from pinned published definitions
+
+**Usage:** `iroha app sorafs toolkit repair draft-change-set [OPTIONS] --network-id <NETWORK_ID> --parent-height <PARENT_HEIGHT> --selection-json <SELECTION_JSON> --selection-blake3-hex <SELECTION_BLAKE3_HEX> --definitions-json <DEFINITIONS_JSON> --definitions-blake3-hex <DEFINITIONS_BLAKE3_HEX> --qualification-hex <QUALIFICATION_HEX> --output <OUTPUT>`
+
+###### **Options:**
+
+* `--network-id <NETWORK_ID>` — Independently selected signed-genesis network identity
+* `--parent-height <PARENT_HEIGHT>` — Exact parent height; the change executes at the following height
+* `--selection-json <SELECTION_JSON>` — JSON RootSelectionV1 exported from authenticated runtime State
+* `--selection-blake3-hex <SELECTION_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the selection JSON
+* `--definitions-json <DEFINITIONS_JSON>` — JSON array of every published DefinitionDescriptorV1
+* `--definitions-blake3-hex <DEFINITIONS_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the published definitions JSON
+* `--qualification-hex <QUALIFICATION_HEX>` — Digest of the exact successor qualification evidence
+* `--output <OUTPUT>` — Fresh JSON ChangeSetV1 destination
+
+
+
+## `iroha app sorafs toolkit repair prepare`
+
+Validate a JSON payload and write its unsigned canonical repair plan
+
+**Usage:** `iroha app sorafs toolkit repair prepare [OPTIONS] --chain-id <CHAIN_ID> --network-id <NETWORK_ID> --parent-height <PARENT_HEIGHT> --parent-core-hash-hex <PARENT_CORE_HASH_HEX> --parent-result-hash-hex <PARENT_RESULT_HASH_HEX> --operation-id-hex <OPERATION_ID_HEX> --expires-at-unix-ms <EXPIRES_AT_UNIX_MS> --authorization-digest-hex <AUTHORIZATION_DIGEST_HEX> --release-digest-hex <RELEASE_DIGEST_HEX> --source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX> --change-set-json <CHANGE_SET_JSON> --change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX> --roster <PATH> --roster-blake3-hex <ROSTER_BLAKE3_HEX> --payload-json <PATH> --output <PATH>`
+
+###### **Options:**
+
+* `--chain-id <CHAIN_ID>` — Exact deployment chain label
+* `--network-id <NETWORK_ID>` — Genesis-derived network identity independently selected by the operator
+* `--parent-height <PARENT_HEIGHT>` — Authenticated parent height; execution must be at parent + 1
+* `--parent-core-hash-hex <PARENT_CORE_HASH_HEX>` — Native committed Sumeragi core hash, not the Iroha block header hash
+* `--parent-result-hash-hex <PARENT_RESULT_HASH_HEX>` — Native authenticated parent execution result hash
+* `--operation-id-hex <OPERATION_ID_HEX>` — Nonzero identity of this one explicitly approved operation
+* `--expires-at-unix-ms <EXPIRES_AT_UNIX_MS>` — Last permitted executing block timestamp, in Unix milliseconds
+* `--authorization-digest-hex <AUTHORIZATION_DIGEST_HEX>` — Reviewed explicit operator authorization digest
+* `--release-digest-hex <RELEASE_DIGEST_HEX>` — Reviewed release evidence digest
+* `--source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX>` — Reviewed immutable definition source closure evidence digest
+* `--change-set-json <CHANGE_SET_JSON>` — Exact release-owned ChangeSetV1 JSON produced by draft-change-set
+* `--change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the exact change set JSON
+* `--roster <PATH>` — JSON array of four PeerId values in exact scheduled committee order
+* `--roster-blake3-hex <ROSTER_BLAKE3_HEX>` — BLAKE3 of the independently reviewed roster file, lowercase hex
+* `--payload-json <PATH>` — JSON SorafsBootstrapPayloadV1 containing canonical council/admission frames
+* `--output <PATH>` — New output file for the unsigned canonical certificate; never overwritten
+
+
+
+## `iroha app sorafs toolkit repair sign`
+
+Sign a pinned draft with one explicitly selected validator credential
+
+**Usage:** `iroha app sorafs toolkit repair sign [OPTIONS] --chain-id <CHAIN_ID> --network-id <NETWORK_ID> --parent-height <PARENT_HEIGHT> --parent-core-hash-hex <PARENT_CORE_HASH_HEX> --parent-result-hash-hex <PARENT_RESULT_HASH_HEX> --operation-id-hex <OPERATION_ID_HEX> --expires-at-unix-ms <EXPIRES_AT_UNIX_MS> --authorization-digest-hex <AUTHORIZATION_DIGEST_HEX> --release-digest-hex <RELEASE_DIGEST_HEX> --source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX> --change-set-json <CHANGE_SET_JSON> --change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX> --roster <PATH> --roster-blake3-hex <ROSTER_BLAKE3_HEX> --draft <PATH> --draft-blake3-hex <DRAFT_BLAKE3_HEX> --signer-index <SIGNER_INDEX> --private-key-file <PATH> --output <PATH>`
+
+###### **Options:**
+
+* `--chain-id <CHAIN_ID>` — Exact deployment chain label
+* `--network-id <NETWORK_ID>` — Genesis-derived network identity independently selected by the operator
+* `--parent-height <PARENT_HEIGHT>` — Authenticated parent height; execution must be at parent + 1
+* `--parent-core-hash-hex <PARENT_CORE_HASH_HEX>` — Native committed Sumeragi core hash, not the Iroha block header hash
+* `--parent-result-hash-hex <PARENT_RESULT_HASH_HEX>` — Native authenticated parent execution result hash
+* `--operation-id-hex <OPERATION_ID_HEX>` — Nonzero identity of this one explicitly approved operation
+* `--expires-at-unix-ms <EXPIRES_AT_UNIX_MS>` — Last permitted executing block timestamp, in Unix milliseconds
+* `--authorization-digest-hex <AUTHORIZATION_DIGEST_HEX>` — Reviewed explicit operator authorization digest
+* `--release-digest-hex <RELEASE_DIGEST_HEX>` — Reviewed release evidence digest
+* `--source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX>` — Reviewed immutable definition source closure evidence digest
+* `--change-set-json <CHANGE_SET_JSON>` — Exact release-owned ChangeSetV1 JSON produced by draft-change-set
+* `--change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the exact change set JSON
+* `--roster <PATH>` — JSON array of four PeerId values in exact scheduled committee order
+* `--roster-blake3-hex <ROSTER_BLAKE3_HEX>` — BLAKE3 of the independently reviewed roster file, lowercase hex
+* `--draft <PATH>` — Canonical unsigned repair plan produced by prepare
+* `--draft-blake3-hex <DRAFT_BLAKE3_HEX>` — BLAKE3 of the reviewed unsigned draft, lowercase hex
+* `--signer-index <SIGNER_INDEX>` — Zero-based seat of this validator in the independently selected ordered roster
+* `--private-key-file <PATH>` — Owner-private, single-link, non-symlink file containing a native private key
+* `--output <PATH>` — New public canonical signature-share file; never overwritten
+
+
+
+## `iroha app sorafs toolkit repair assemble`
+
+Verify all four validators and write one transaction-stdin instruction
+
+**Usage:** `iroha app sorafs toolkit repair assemble [OPTIONS] --chain-id <CHAIN_ID> --network-id <NETWORK_ID> --parent-height <PARENT_HEIGHT> --parent-core-hash-hex <PARENT_CORE_HASH_HEX> --parent-result-hash-hex <PARENT_RESULT_HASH_HEX> --operation-id-hex <OPERATION_ID_HEX> --expires-at-unix-ms <EXPIRES_AT_UNIX_MS> --authorization-digest-hex <AUTHORIZATION_DIGEST_HEX> --release-digest-hex <RELEASE_DIGEST_HEX> --source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX> --change-set-json <CHANGE_SET_JSON> --change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX> --roster <PATH> --roster-blake3-hex <ROSTER_BLAKE3_HEX> --draft <PATH> --draft-blake3-hex <DRAFT_BLAKE3_HEX> --signature <PATH> --output <PATH>`
+
+###### **Options:**
+
+* `--chain-id <CHAIN_ID>` — Exact deployment chain label
+* `--network-id <NETWORK_ID>` — Genesis-derived network identity independently selected by the operator
+* `--parent-height <PARENT_HEIGHT>` — Authenticated parent height; execution must be at parent + 1
+* `--parent-core-hash-hex <PARENT_CORE_HASH_HEX>` — Native committed Sumeragi core hash, not the Iroha block header hash
+* `--parent-result-hash-hex <PARENT_RESULT_HASH_HEX>` — Native authenticated parent execution result hash
+* `--operation-id-hex <OPERATION_ID_HEX>` — Nonzero identity of this one explicitly approved operation
+* `--expires-at-unix-ms <EXPIRES_AT_UNIX_MS>` — Last permitted executing block timestamp, in Unix milliseconds
+* `--authorization-digest-hex <AUTHORIZATION_DIGEST_HEX>` — Reviewed explicit operator authorization digest
+* `--release-digest-hex <RELEASE_DIGEST_HEX>` — Reviewed release evidence digest
+* `--source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX>` — Reviewed immutable definition source closure evidence digest
+* `--change-set-json <CHANGE_SET_JSON>` — Exact release-owned ChangeSetV1 JSON produced by draft-change-set
+* `--change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the exact change set JSON
+* `--roster <PATH>` — JSON array of four PeerId values in exact scheduled committee order
+* `--roster-blake3-hex <ROSTER_BLAKE3_HEX>` — BLAKE3 of the independently reviewed roster file, lowercase hex
+* `--draft <PATH>` — Canonical unsigned repair plan produced by prepare
+* `--draft-blake3-hex <DRAFT_BLAKE3_HEX>` — BLAKE3 of the reviewed unsigned draft, lowercase hex
+* `--signature <PATH>` — Canonical signature-share file; repeat for all four distinct validators
+* `--output <PATH>` — New JSON file containing only the Apply instruction array for iroha tx stdin
+
+
+
+## `iroha app sorafs toolkit provision`
+
+Prepare ordinary provider provisioning and signed public artifacts offline
+
+**Usage:** `iroha app sorafs toolkit provision [OPTIONS] <COMMAND>`
+
+###### **Subcommands:**
+
+* `instruction` — Build one ordinary instruction from the closed typed public request
+* `compliance-policy` — Compute native trust-policy and empty-feed transport digests without signing
+* `catalog` — Sign a native compliance catalog with the exact configured threshold
+* `acknowledgement` — Sign a gateway's explicit acknowledgement of a verified catalog
+* `advert` — Sign an advert matching an initial council-verified bootstrap admission
+* `request` — Prepare SDK-native account headers for one exact compliance request; never send it
+
+###### **Options:**
+
+* `--account-chain-discriminant <ACCOUNT_CHAIN_DISCRIMINANT>` — Independent I105 account chain discriminant for public JSON (Taira: 369)
+
+  Default value: `753`
+
+
+
+## `iroha app sorafs toolkit provision instruction`
+
+Build one ordinary instruction from the closed typed public request
+
+**Usage:** `iroha app sorafs toolkit provision instruction [OPTIONS] --request-json <PATH> --request-blake3-hex <REQUEST_BLAKE3_HEX> --output <PATH>`
+
+###### **Options:**
+
+* `--request-json <PATH>` — Public JSON request; contains no private credential material
+* `--request-blake3-hex <REQUEST_BLAKE3_HEX>` — BLAKE3 of the exact independently reviewed request bytes
+* `--output <PATH>` — Fresh owner-only output path, never overwritten
+
+
+
+## `iroha app sorafs toolkit provision compliance-policy`
+
+Compute native trust-policy and empty-feed transport digests without signing
+
+**Usage:** `iroha app sorafs toolkit provision compliance-policy [OPTIONS] --policy-json <PATH> --policy-blake3-hex <POLICY_BLAKE3_HEX> --output <PATH>`
+
+###### **Options:**
+
+* `--policy-json <PATH>` — Native GatewayComplianceTrustPolicyV1 JSON
+* `--policy-blake3-hex <POLICY_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the policy file
+* `--output <PATH>` — Fresh public digest receipt. The transport digest is for an empty feed inventory
+
+
+
+## `iroha app sorafs toolkit provision catalog`
+
+Sign a native compliance catalog with the exact configured threshold
+
+**Usage:** `iroha app sorafs toolkit provision catalog [OPTIONS] --request-json <PATH> --request-blake3-hex <REQUEST_BLAKE3_HEX> --output <PATH> --policy-json <PATH> --policy-blake3-hex <POLICY_BLAKE3_HEX> --catalog-key-file <PATH>`
+
+###### **Options:**
+
+* `--request-json <PATH>` — Public JSON request; contains no private credential material
+* `--request-blake3-hex <REQUEST_BLAKE3_HEX>` — BLAKE3 of the exact independently reviewed request bytes
+* `--output <PATH>` — Fresh owner-only output path, never overwritten
+* `--policy-json <PATH>` — Native GatewayComplianceTrustPolicyV1 JSON
+* `--policy-blake3-hex <POLICY_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the policy file
+* `--catalog-key-file <PATH>` — Owner-private native Ed25519 key; repeat for exactly the configured catalog threshold
+
+
+
+## `iroha app sorafs toolkit provision acknowledgement`
+
+Sign a gateway's explicit acknowledgement of a verified catalog
+
+**Usage:** `iroha app sorafs toolkit provision acknowledgement [OPTIONS] --request-json <PATH> --request-blake3-hex <REQUEST_BLAKE3_HEX> --output <PATH> --policy-json <PATH> --policy-blake3-hex <POLICY_BLAKE3_HEX> --catalog-json <PATH> --catalog-blake3-hex <CATALOG_BLAKE3_HEX> --max-clock-skew-secs <MAX_CLOCK_SKEW_SECS> --private-key-file <PATH>`
+
+###### **Options:**
+
+* `--request-json <PATH>` — Public JSON request; contains no private credential material
+* `--request-blake3-hex <REQUEST_BLAKE3_HEX>` — BLAKE3 of the exact independently reviewed request bytes
+* `--output <PATH>` — Fresh owner-only output path, never overwritten
+* `--policy-json <PATH>` — Native GatewayComplianceTrustPolicyV1 JSON
+* `--policy-blake3-hex <POLICY_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the policy file
+* `--catalog-json <PATH>` — Native signed GatewayComplianceCatalogV1 JSON
+* `--catalog-blake3-hex <CATALOG_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the signed catalog file
+* `--max-clock-skew-secs <MAX_CLOCK_SKEW_SECS>` — Allowed observation skew, chosen to match the gateway controller (0 through 300 seconds)
+* `--private-key-file <PATH>` — Owner-private native gateway acknowledgement key
+
+
+
+## `iroha app sorafs toolkit provision advert`
+
+Sign an advert matching an initial council-verified bootstrap admission
+
+**Usage:** `iroha app sorafs toolkit provision advert [OPTIONS] --network-id <NETWORK_ID> --bootstrap-payload-json <PATH> --bootstrap-payload-blake3-hex <BOOTSTRAP_PAYLOAD_BLAKE3_HEX> --provider-id-hex <PROVIDER_ID_HEX> --issued-at <ISSUED_AT> --expires-at <EXPIRES_AT> --private-key-file <PATH> --output <PATH>`
+
+###### **Options:**
+
+* `--network-id <NETWORK_ID>` — Independently selected network identity
+* `--bootstrap-payload-json <PATH>` — Public bootstrap payload JSON with its signed initial admissions
+* `--bootstrap-payload-blake3-hex <BOOTSTRAP_PAYLOAD_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the bootstrap payload file
+* `--provider-id-hex <PROVIDER_ID_HEX>` — Exact provider id, lowercase 64-character hex
+* `--issued-at <ISSUED_AT>` — Explicit issued-at time in Unix seconds
+* `--expires-at <EXPIRES_AT>` — Explicit exclusive advert expiry in Unix seconds, within admission and TLS validity
+* `--private-key-file <PATH>` — Owner-private native Ed25519 advert signing credential
+* `--output <PATH>` — Fresh canonical Norito ProviderAdvertV1 output
+
+
+
+## `iroha app sorafs toolkit provision request`
+
+Prepare SDK-native account headers for one exact compliance request; never send it
+
+**Usage:** `iroha app sorafs toolkit provision request [OPTIONS] --request-json <PATH> --request-blake3-hex <REQUEST_BLAKE3_HEX> --output <PATH> --body-output <PATH> --headers-output <PATH> --private-key-file <PATH>`
+
+###### **Options:**
+
+* `--request-json <PATH>` — Public JSON request; contains no private credential material
+* `--request-blake3-hex <REQUEST_BLAKE3_HEX>` — BLAKE3 of the exact independently reviewed request bytes
+* `--output <PATH>` — Fresh owner-only output path, never overwritten
+* `--body-file <PATH>` — Exact body file for stage or acknowledge; absent for status and promote
+* `--body-output <PATH>` — Fresh exact request body copy; use this file when sending the signed request
+* `--headers-output <PATH>` — Fresh owner-only HTTP header file, usable with curl --header @PATH
+* `--private-key-file <PATH>` — Owner-private native account key, matched to the explicit requested authority
 
 
 
@@ -7699,7 +9184,7 @@ Compile a Kotodama source into an IVM artifact for publication
 
 Package a payload into a CAR and manifest bundle
 
-**Usage:** `iroha app sorafs toolkit pack [OPTIONS] <INPUT>`
+**Usage:** `iroha app sorafs toolkit pack [OPTIONS] --pin-retention-epoch <PIN_RETENTION_EPOCH> <INPUT>`
 
 ###### **Arguments:**
 
@@ -7707,6 +9192,10 @@ Package a payload into a CAR and manifest bundle
 
 ###### **Options:**
 
+* `--pin-retention-epoch <PIN_RETENTION_EPOCH>` — Absolute Unix-second deadline for paid pin retention. Core registers or approves the manifest only when this is more than 24 hours (86 400 s) after that block's time, because its automatic replication order must end first; pack refuses a deadline within 24 hours of now
+* `--pin-min-replicas <PIN_MIN_REPLICAS>` — Number of provider replicas requested by the manifest
+
+  Default value: `3`
 * `--manifest-out <PATH>` — Path to write the Norito manifest (`.to`). If omitted, no manifest file is emitted
 * `--car-out <PATH>` — Path to write the CAR archive
 * `--json-out <PATH>` — Path to write the JSON report (defaults to stdout)
@@ -7721,7 +9210,7 @@ Package a payload into a CAR and manifest bundle
 
 Prepare one offline instruction as transaction-stdin JSON
 
-**Usage:** `iroha app sorafs toolkit instruction <COMMAND>`
+**Usage:** `iroha app sorafs toolkit instruction [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -7736,7 +9225,7 @@ Prepare one offline instruction as transaction-stdin JSON
 
 Convert a canonical capacity-declaration summary into an instruction
 
-**Usage:** `iroha app sorafs toolkit instruction capacity-declaration --summary <PATH>`
+**Usage:** `iroha app sorafs toolkit instruction capacity-declaration [OPTIONS] --summary <PATH>`
 
 ###### **Options:**
 
@@ -7784,7 +9273,7 @@ Bind a completion to its authority, assignment and finalized anchor
 
 Expire a pending replication order at an explicit epoch
 
-**Usage:** `iroha app sorafs toolkit instruction expire-order --order-id-hex <HEX> --expiration-epoch <EXPIRATION_EPOCH>`
+**Usage:** `iroha app sorafs toolkit instruction expire-order [OPTIONS] --order-id-hex <HEX> --expiration-epoch <EXPIRATION_EPOCH>`
 
 ###### **Options:**
 
@@ -7797,7 +9286,7 @@ Expire a pending replication order at an explicit epoch
 
 Validate local adverts, orders, proofs, governance and fixture bundles
 
-**Usage:** `iroha app sorafs toolkit validate <COMMAND>`
+**Usage:** `iroha app sorafs toolkit validate [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -8111,7 +9600,7 @@ Verify final-promotion signing evidence against independent custody and state tr
 
 Guard directory helpers (fetch/verify snapshots)
 
-**Usage:** `iroha app sorafs guard-directory <COMMAND>`
+**Usage:** `iroha app sorafs guard-directory [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -8143,7 +9632,7 @@ Fetch a guard directory snapshot over HTTPS, verify it, and emit a summary
 
 Authenticate a guard directory snapshot stored on disk
 
-**Usage:** `iroha app sorafs guard-directory verify --path <PATH> --expected-snapshot-digest <HEX>`
+**Usage:** `iroha app sorafs guard-directory verify [OPTIONS] --path <PATH> --expected-snapshot-digest <HEX>`
 
 ###### **Options:**
 
@@ -8156,7 +9645,7 @@ Authenticate a guard directory snapshot stored on disk
 
 Inspect snapshot structure without claiming authenticity or freshness
 
-**Usage:** `iroha app sorafs guard-directory inspect --path <PATH>`
+**Usage:** `iroha app sorafs guard-directory inspect [OPTIONS] --path <PATH>`
 
 ###### **Options:**
 
@@ -8168,7 +9657,7 @@ Inspect snapshot structure without claiming authenticity or freshness
 
 Reserve + rent policy helpers
 
-**Usage:** `iroha app sorafs reserve <COMMAND>`
+**Usage:** `iroha app sorafs reserve [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -8214,7 +9703,7 @@ Quote reserve requirements and effective rent for a given tier/capacity
 
 Convert a reserve quote into rent/reserve transfer instructions
 
-**Usage:** `iroha app sorafs reserve ledger --quote <PATH> --provider-account <ACCOUNT_ID> --treasury-account <ACCOUNT_ID> --reserve-account <ACCOUNT_ID> --asset-definition <AID>`
+**Usage:** `iroha app sorafs reserve ledger [OPTIONS] --quote <PATH> --provider-account <ACCOUNT_ID> --treasury-account <ACCOUNT_ID> --reserve-account <ACCOUNT_ID> --asset-definition <AID>`
 
 ###### **Options:**
 
@@ -8251,7 +9740,7 @@ Project reserve lifecycle stage and automatic credit draw state
 
 Appeal pricing and finance handoff helpers
 
-**Usage:** `iroha app sorafs appeals <COMMAND>`
+**Usage:** `iroha app sorafs appeals [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -8264,7 +9753,7 @@ Appeal pricing and finance handoff helpers
 
 Appeal pricing helpers
 
-**Usage:** `iroha app sorafs appeals pricing <COMMAND>`
+**Usage:** `iroha app sorafs appeals pricing [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -8278,7 +9767,7 @@ Appeal pricing helpers
 
 Print the active local appeal pricing config
 
-**Usage:** `iroha app sorafs appeals pricing config`
+**Usage:** `iroha app sorafs appeals pricing config [OPTIONS]`
 
 
 
@@ -8286,7 +9775,7 @@ Print the active local appeal pricing config
 
 Print appeal pricing status and supported classes
 
-**Usage:** `iroha app sorafs appeals pricing status`
+**Usage:** `iroha app sorafs appeals pricing status [OPTIONS]`
 
 
 
@@ -8294,7 +9783,7 @@ Print appeal pricing status and supported classes
 
 Quote a deposit from a Torii pricing quote JSON payload
 
-**Usage:** `iroha app sorafs appeals pricing quote --input <PATH>`
+**Usage:** `iroha app sorafs appeals pricing quote [OPTIONS] --input <PATH>`
 
 ###### **Options:**
 
@@ -8306,7 +9795,7 @@ Quote a deposit from a Torii pricing quote JSON payload
 
 Appeal finance helpers
 
-**Usage:** `iroha app sorafs appeals finance <COMMAND>`
+**Usage:** `iroha app sorafs appeals finance [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -8321,7 +9810,7 @@ Appeal finance helpers
 
 Runtime asset-lock deposit helpers
 
-**Usage:** `iroha app sorafs appeals finance deposits <COMMAND>`
+**Usage:** `iroha app sorafs appeals finance deposits [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -8338,7 +9827,7 @@ Runtime asset-lock deposit helpers
 
 Build a runtime asset-lock deposit transaction request
 
-**Usage:** `iroha app sorafs appeals finance deposits create --input <PATH>`
+**Usage:** `iroha app sorafs appeals finance deposits create [OPTIONS] --input <PATH>`
 
 ###### **Options:**
 
@@ -8350,7 +9839,7 @@ Build a runtime asset-lock deposit transaction request
 
 Confirm a runtime asset-lock deposit after ledger submission
 
-**Usage:** `iroha app sorafs appeals finance deposits confirm --input <PATH>`
+**Usage:** `iroha app sorafs appeals finance deposits confirm [OPTIONS] --input <PATH>`
 
 ###### **Options:**
 
@@ -8362,7 +9851,7 @@ Confirm a runtime asset-lock deposit after ledger submission
 
 Fetch one visible appeal deposit status
 
-**Usage:** `iroha app sorafs appeals finance deposits get --escrow-id <HEX>`
+**Usage:** `iroha app sorafs appeals finance deposits get [OPTIONS] --escrow-id <HEX>`
 
 ###### **Options:**
 
@@ -8374,7 +9863,7 @@ Fetch one visible appeal deposit status
 
 Settle a confirmed deposit locally
 
-**Usage:** `iroha app sorafs appeals finance deposits settle --input <PATH>`
+**Usage:** `iroha app sorafs appeals finance deposits settle [OPTIONS] --input <PATH>`
 
 ###### **Options:**
 
@@ -8386,7 +9875,7 @@ Settle a confirmed deposit locally
 
 Reconcile a confirmed deposit against runtime ledger state
 
-**Usage:** `iroha app sorafs appeals finance deposits reconcile --input <PATH>`
+**Usage:** `iroha app sorafs appeals finance deposits reconcile [OPTIONS] --input <PATH>`
 
 ###### **Options:**
 
@@ -8398,7 +9887,7 @@ Reconcile a confirmed deposit against runtime ledger state
 
 Submit the next settlement transaction step
 
-**Usage:** `iroha app sorafs appeals finance deposits submit-settlement --input <PATH>`
+**Usage:** `iroha app sorafs appeals finance deposits submit-settlement [OPTIONS] --input <PATH>`
 
 ###### **Options:**
 
@@ -8446,7 +9935,7 @@ List published appeal finance settlement receipts
 
 GAR policy evidence helpers
 
-**Usage:** `iroha app sorafs gar <COMMAND>`
+**Usage:** `iroha app sorafs gar [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -8490,7 +9979,7 @@ Render a GAR enforcement receipt artefact (JSON + optional Norito bytes)
 
 Transparency ledger readback and source-entry ingest helpers
 
-**Usage:** `iroha app sorafs transparency <COMMAND>`
+**Usage:** `iroha app sorafs transparency [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -8508,7 +9997,7 @@ Transparency ledger readback and source-entry ingest helpers
 
 Inspect published transparency cycles and entry proofs
 
-**Usage:** `iroha app sorafs transparency cycles <COMMAND>`
+**Usage:** `iroha app sorafs transparency cycles [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -8547,7 +10036,7 @@ Fetch and verify one published transparency cycle
 
 Fetch and verify one published transparency entry proof
 
-**Usage:** `iroha app sorafs transparency cycles entry --cycle-id <HEX> --entry-id <HEX>`
+**Usage:** `iroha app sorafs transparency cycles entry [OPTIONS] --cycle-id <HEX> --entry-id <HEX>`
 
 ###### **Options:**
 
@@ -8619,7 +10108,7 @@ List published proof-token issuance summaries
 
 Submit proof-token issuance feed payloads and rollout canaries
 
-**Usage:** `iroha app sorafs transparency token-issuance <COMMAND>`
+**Usage:** `iroha app sorafs transparency token-issuance [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -8632,7 +10121,7 @@ Submit proof-token issuance feed payloads and rollout canaries
 
 Submit one proof-token issuance JSON payload
 
-**Usage:** `iroha app sorafs transparency token-issuance submit --payload <PATH>`
+**Usage:** `iroha app sorafs transparency token-issuance submit [OPTIONS] --payload <PATH>`
 
 ###### **Options:**
 
@@ -8657,7 +10146,7 @@ Probe deployed proof-token issuance producer feed routes
 
 Submit privacy aggregate source events and trigger configured due publication
 
-**Usage:** `iroha app sorafs transparency privacy-aggregate <COMMAND>`
+**Usage:** `iroha app sorafs transparency privacy-aggregate [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -8671,7 +10160,7 @@ Submit privacy aggregate source events and trigger configured due publication
 
 Submit one privacy aggregate source-event JSON payload
 
-**Usage:** `iroha app sorafs transparency privacy-aggregate source-event --payload <PATH>`
+**Usage:** `iroha app sorafs transparency privacy-aggregate source-event [OPTIONS] --payload <PATH>`
 
 ###### **Options:**
 
@@ -8683,7 +10172,7 @@ Submit one privacy aggregate source-event JSON payload
 
 Trigger configured due privacy aggregate publication
 
-**Usage:** `iroha app sorafs transparency privacy-aggregate publish-due --payload <PATH>`
+**Usage:** `iroha app sorafs transparency privacy-aggregate publish-due [OPTIONS] --payload <PATH>`
 
 ###### **Options:**
 
@@ -8709,7 +10198,7 @@ Probe deployed privacy aggregate producer/scheduler routes
 
 Moderation queue and quarantine workflow helpers
 
-**Usage:** `iroha app sorafs moderation <COMMAND>`
+**Usage:** `iroha app sorafs moderation [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -8724,7 +10213,7 @@ Moderation queue and quarantine workflow helpers
 
 Inspect finalized moderation cases and submit native ledger actions
 
-**Usage:** `iroha app sorafs moderation ballots <COMMAND>`
+**Usage:** `iroha app sorafs moderation ballots [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -8771,7 +10260,7 @@ Get one finalized chain-authoritative moderation case projection
 
 Get the payload-free no-show plan for one closed moderation ballot
 
-**Usage:** `iroha app sorafs moderation ballots no-show-plan --case-id <TEXT> --round-id <TEXT>`
+**Usage:** `iroha app sorafs moderation ballots no-show-plan [OPTIONS] --case-id <TEXT> --round-id <TEXT>`
 
 ###### **Options:**
 
@@ -8827,7 +10316,7 @@ Submit a juror reveal as an exact caller-signed native transaction
 
 Submit governed native moderation finalization
 
-**Usage:** `iroha app sorafs moderation ballots tally --case-id <TEXT> --round-id <TEXT>`
+**Usage:** `iroha app sorafs moderation ballots tally [OPTIONS] --case-id <TEXT> --round-id <TEXT>`
 
 ###### **Options:**
 
@@ -8912,7 +10401,7 @@ Verify a deployed commit/reveal executor bundle and captured run summary
 
 Admit and inspect local moderation model registry records
 
-**Usage:** `iroha app sorafs moderation registry <COMMAND>`
+**Usage:** `iroha app sorafs moderation registry [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -8968,7 +10457,7 @@ Admit an adversarial corpus manifest
 
 Submit and inspect deterministic local moderation screening results
 
-**Usage:** `iroha app sorafs moderation screening <COMMAND>`
+**Usage:** `iroha app sorafs moderation screening [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -8993,7 +10482,7 @@ List local moderation screening records
 
 Submit one deterministic local screening result JSON file
 
-**Usage:** `iroha app sorafs moderation screening submit --input <PATH>`
+**Usage:** `iroha app sorafs moderation screening submit [OPTIONS] --input <PATH>`
 
 ###### **Options:**
 
@@ -9005,7 +10494,7 @@ Submit one deterministic local screening result JSON file
 
 Inspect and advance local moderation quarantine records
 
-**Usage:** `iroha app sorafs moderation quarantine <COMMAND>`
+**Usage:** `iroha app sorafs moderation quarantine [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -9038,7 +10527,7 @@ List local moderation quarantine records
 
 Store or read local encrypted quarantine payload objects
 
-**Usage:** `iroha app sorafs moderation quarantine object <COMMAND>`
+**Usage:** `iroha app sorafs moderation quarantine object [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -9067,7 +10556,7 @@ Seal payload bytes into the local encrypted quarantine object store
 
 Read and verify one local encrypted quarantine object
 
-**Usage:** `iroha app sorafs moderation quarantine object read --quarantine-id <HEX>`
+**Usage:** `iroha app sorafs moderation quarantine object read [OPTIONS] --quarantine-id <HEX>`
 
 ###### **Options:**
 
@@ -9079,7 +10568,7 @@ Read and verify one local encrypted quarantine object
 
 Deliver payload-free juror notification manifests
 
-**Usage:** `iroha app sorafs moderation quarantine notifications <COMMAND>`
+**Usage:** `iroha app sorafs moderation quarantine notifications [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -9156,7 +10645,7 @@ Release a reviewed local moderation quarantine record
 
 Build a reviewed quarantine appeal finance handoff
 
-**Usage:** `iroha app sorafs moderation quarantine appeal-handoff --quarantine-id <HEX> --input <PATH>`
+**Usage:** `iroha app sorafs moderation quarantine appeal-handoff [OPTIONS] --quarantine-id <HEX> --input <PATH>`
 
 ###### **Options:**
 
@@ -9229,13 +10718,14 @@ Probe a deployed operator workflow service and emit payload-free evidence
 
 ## `iroha app sorafs repair`
 
-Repair queue helpers (list, claim, close, escalate)
+Inspect repair tasks, plan replacements, claim, close or escalate
 
-**Usage:** `iroha app sorafs repair <COMMAND>`
+**Usage:** `iroha app sorafs repair [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
 * `list` — List finalized chain-authoritative repair tasks
+* `plan` — Prepare an unsigned replacement for a failed or escalated replica
 * `claim` — Claim a queued repair task with a native ledger action
 * `renew` — Renew the current repair lease with a native ledger action
 * `complete` — Commit a successful terminal repair outcome
@@ -9257,6 +10747,20 @@ List finalized chain-authoritative repair tasks
 * `--expected-finalized-height <HEIGHT>` — Optional finalized block height; requires `--expected-finalized-block-hash`
 * `--expected-finalized-block-hash <HEX>` — Optional finalized block hash; requires `--expected-finalized-height`
 * `--after-task-id <HEX>` — Optional exclusive immutable task-id cursor
+
+
+
+## `iroha app sorafs repair plan`
+
+Prepare an unsigned replacement for a failed or escalated replica
+
+**Usage:** `iroha app sorafs repair plan [OPTIONS] --ticket-id <ID> --manifest-digest <HEX> --out <PATH>`
+
+###### **Options:**
+
+* `--ticket-id <ID>` — Exact terminal ticket
+* `--manifest-digest <HEX>` — Require this lowercase 32-byte manifest digest before writing any order
+* `--out <PATH>` — New transaction-stdin file for the unsigned IssueReplicationOrder
 
 
 
@@ -9352,7 +10856,7 @@ Atomically escalate a repair task into a terminal slash proposal
 
 Authenticated billing statement and reconciliation reads
 
-**Usage:** `iroha app sorafs billing <COMMAND>`
+**Usage:** `iroha app sorafs billing [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -9368,7 +10872,7 @@ Authenticated billing statement and reconciliation reads
 
 Fetch the supervised billing projector status and current anchor
 
-**Usage:** `iroha app sorafs billing status`
+**Usage:** `iroha app sorafs billing status [OPTIONS]`
 
 
 
@@ -9390,7 +10894,7 @@ List owner-isolated published statements from an exact checkpoint
 
 Fetch one exact published statement as canonical Norito
 
-**Usage:** `iroha app sorafs billing statement --statement-id <HEX> --expected-checkpoint-fingerprint <HEX> --output <PATH>`
+**Usage:** `iroha app sorafs billing statement [OPTIONS] --statement-id <HEX> --expected-checkpoint-fingerprint <HEX> --output <PATH>`
 
 ###### **Options:**
 
@@ -9404,7 +10908,7 @@ Fetch one exact published statement as canonical Norito
 
 Submit an externally authenticated owner acknowledgement
 
-**Usage:** `iroha app sorafs billing acknowledge --statement-id <HEX> --expected-checkpoint-fingerprint <HEX> --request-nonce <HEX> --authentication-proof <PATH>`
+**Usage:** `iroha app sorafs billing acknowledge [OPTIONS] --statement-id <HEX> --expected-checkpoint-fingerprint <HEX> --request-nonce <HEX> --authentication-proof <PATH>`
 
 ###### **Options:**
 
@@ -9419,7 +10923,7 @@ Submit an externally authenticated owner acknowledgement
 
 Fetch payload-free delivery reconciliation status
 
-**Usage:** `iroha app sorafs billing reconciliation`
+**Usage:** `iroha app sorafs billing reconciliation [OPTIONS]`
 
 
 
@@ -9427,7 +10931,7 @@ Fetch payload-free delivery reconciliation status
 
 Authenticated finalized hedging projection reads
 
-**Usage:** `iroha app sorafs hedging <COMMAND>`
+**Usage:** `iroha app sorafs hedging [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -9468,7 +10972,7 @@ List deterministic governed hedge intents without executing them
 
 GC inspection helpers (no manual deletions)
 
-**Usage:** `iroha app sorafs gc <COMMAND>`
+**Usage:** `iroha app sorafs gc [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -9516,20 +11020,20 @@ Orchestrate multi-provider chunk fetches via gateways
 * `--manifest <PATH>` — Path to the Norito-encoded manifest (`.norito`) describing the payload layout
 * `--plan <PATH>` — Path to a canonical payload-bound `sorafs.chunk_fetch_plan.v1` JSON envelope
 * `--manifest-id <HEX>` — Hex-encoded manifest hash used as the manifest identifier on gateways
-* `--gateway-provider <SPEC>` — Gateway provider descriptor (`name=... , provider-id=... , base-url=... , stream-token=...`)
+* `--gateway-provider <SPEC>` — Gateway provider descriptor `name=ALIAS,provider-id=HEX,gateway-key=HEX,base-url=URL,stream-token=BASE64`. The gateway key is its 32-byte public key encoded in hex
 * `--storage-ticket <HEX>` — Storage ticket identifier to fetch manifest + chunk plan automatically from Torii
 * `--torii-url <URL>` — Optional Torii base URL used with `--storage-ticket` (must end with `/`)
 * `--manifest-cache-dir <PATH>` — Directory for storing manifest/chunk-plan artefacts fetched via `--storage-ticket`
 * `--client-id <STRING>` — Optional client identifier forwarded to the gateway for auditing
-* `--manifest-envelope <PATH>` — Optional path to a Norito-encoded manifest envelope to satisfy gateway policy checks
-* `--manifest-cid <HEX>` — Override the expected manifest CID (defaults to the manifest digest)
+* `--manifest-envelope <PATH>` — Exact council-approval JSON whose digest is retained by the pin approval. Its original bytes are forwarded; the gateway verifies approval and current policy
+* `--manifest-cid <HEX>` — Expected canonical 36-byte CIDv1 in lowercase hex (defaults to the manifest root CID)
 * `--blinded-cid <BASE64>` — Canonical blinded CID (base64url, no padding) forwarded via `SoraNet` headers
 * `--salt-epoch <EPOCH>` — Salt epoch corresponding to the blinded CID headers
 * `--salt-hex <HEX>` — Hex-encoded 32-byte salt used to derive the canonical blinded CID (computes `--blinded-cid`)
 * `--chunker-handle <STRING>` — Override the chunker handle advertised to gateways
 * `--max-peers <COUNT>` — Limit the number of providers participating in the session
-* `--retry-budget <COUNT>` — Maximum retry attempts per chunk (0 disables the cap)
-* `--transport-policy <POLICY>` — Override the default `soranet-first` transport policy (`soranet-first`, `soranet-strict`, or `direct-only`). Supply `direct-only` only when staging a downgrade or rehearsing the compliance drills captured in `roadmap.md`
+* `--retry-budget <COUNT>` — Attempts per chunk, from 1 to 16, before giving up on a chunk every provider has failed
+* `--transport-policy <POLICY>` — Override the default `soranet-first` transport policy (`soranet-first`, `soranet-strict`, or `direct-only`). A strict request fails before any Torii or gateway access because this client cannot establish a SoraNet route
 * `--anonymity-policy <POLICY>` — Override the anonymity policy with an exact V1 label (`anon-guard-pq`, `anon-majority-pq`, or `anon-strict-pq`)
 * `--write-mode <MODE>` — Hint that tightens PQ expectations for write paths (`read-only` or `upload-pq-only`)
 * `--transport-policy-override <POLICY>` — Force the orchestrator to stay on a specific transport stage (`soranet-first`, `soranet-strict`, or `direct-only`)
@@ -9549,11 +11053,75 @@ Orchestrate multi-provider chunk fetches via gateways
 
 
 
+## `iroha app sorafs private-read`
+
+Read public objects through three `SoraNet` relays, and maintain the relay directory
+
+**Usage:** `iroha app sorafs private-read [OPTIONS] <COMMAND>`
+
+###### **Subcommands:**
+
+* `evidence` — Collect the certified evidence of an approved directory for distribution (publisher)
+* `update` — Verify directory evidence and record it for this host's relay or reader
+* `fetch` — Read a public object through three relays. Never contacts a gateway or Torii
+
+
+
+## `iroha app sorafs private-read evidence`
+
+Collect the certified evidence of an approved directory for distribution (publisher)
+
+**Usage:** `iroha app sorafs private-read evidence [OPTIONS] --head <PATH> --snapshot <PATH> --output <PATH>`
+
+###### **Options:**
+
+* `--head <PATH>` — Approved head written by `directory head --out`
+* `--snapshot <PATH>` — Guard directory snapshot that the head names
+* `--output <PATH>` — New file for the evidence
+
+
+
+## `iroha app sorafs private-read update`
+
+Verify directory evidence and record it for this host's relay or reader
+
+**Usage:** `iroha app sorafs private-read update [OPTIONS] --evidence <PATH> --archive <DIR>`
+
+###### **Options:**
+
+* `--evidence <PATH>` — Evidence file from the publisher or any mirror
+* `--archive <DIR>` — Owner-private archive of verified publications (`private_read.directory_path` of a relay)
+* `--trusted-checkpoint <PATH>` — Canonical finality checkpoint that starts a new archive. An archive with a publication continues from its own checkpoint
+* `--checkpoint-blake3 <HEX>` — Independently pinned lowercase BLAKE3 digest of that checkpoint file
+
+
+
+## `iroha app sorafs private-read fetch`
+
+Read a public object through three relays. Never contacts a gateway or Torii
+
+**Usage:** `iroha app sorafs private-read fetch [OPTIONS] --manifest-id <HEX> --manifest <PATH> --plan <PATH> --archive <DIR> --state <DIR> --tls-roots <PATH> --output <PATH>`
+
+###### **Options:**
+
+* `--manifest-id <HEX>` — Manifest digest from a trusted source, such as the pin registry of the chain
+* `--manifest <PATH>` — Canonical manifest with that digest
+* `--plan <PATH>` — Chunk plan of the single file in the manifest (`sorafs.chunk_fetch_plan.v1` JSON)
+* `--archive <DIR>` — Archive that `private-read update` maintains
+* `--state <DIR>` — Owner-private state of this reader: its directory checkpoint and entry guards. Keep it, because a new state shows this host's address to other guards
+* `--tls-roots <PATH>` — PEM certificates of the authorities that certify relay TLS names
+* `--guards <COUNT>` — Entry guards to keep. The second is used only while the first is unreachable
+
+  Default value: `2`
+* `--output <PATH>` — New owner-only file for the verified content
+
+
+
 ## `iroha app soracles`
 
 Soracles helpers (evidence bundling)
 
-**Usage:** `iroha app soracles <COMMAND>`
+**Usage:** `iroha app soracles [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -9569,7 +11137,7 @@ Soracles helpers (evidence bundling)
 
 Build and submit oracle transactions
 
-**Usage:** `iroha app soracles tx <COMMAND>`
+**Usage:** `iroha app soracles tx [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -9591,7 +11159,7 @@ Build and submit oracle transactions
 
 Register an oracle feed from a Norito JSON feed config file
 
-**Usage:** `iroha app soracles tx register --feed-json <PATH>`
+**Usage:** `iroha app soracles tx register [OPTIONS] --feed-json <PATH>`
 
 ###### **Options:**
 
@@ -9603,7 +11171,7 @@ Register an oracle feed from a Norito JSON feed config file
 
 Submit a provider-signed observation from a Norito JSON file
 
-**Usage:** `iroha app soracles tx submit --observation-json <PATH>`
+**Usage:** `iroha app soracles tx submit [OPTIONS] --observation-json <PATH>`
 
 ###### **Options:**
 
@@ -9725,7 +11293,7 @@ Roll back the active stage of an oracle feed change
 
 Submit a native `DeFi` oracle attestation
 
-**Usage:** `iroha app soracles tx attest-defi --attestation-json <PATH>`
+**Usage:** `iroha app soracles tx attest-defi [OPTIONS] --attestation-json <PATH>`
 
 ###### **Options:**
 
@@ -9737,7 +11305,7 @@ Submit a native `DeFi` oracle attestation
 
 Record a Twitter binding attestation
 
-**Usage:** `iroha app soracles tx record-twitter-binding --attestation-json <PATH> --feed-id <FEED_ID>`
+**Usage:** `iroha app soracles tx record-twitter-binding [OPTIONS] --attestation-json <PATH> --feed-id <FEED_ID>`
 
 ###### **Options:**
 
@@ -9765,7 +11333,7 @@ Revoke a Twitter binding
 
 Run oracle queries
 
-**Usage:** `iroha app soracles query <COMMAND>`
+**Usage:** `iroha app soracles query [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -9786,7 +11354,7 @@ Run oracle queries
 
 List all registered oracle feeds
 
-**Usage:** `iroha app soracles query feeds`
+**Usage:** `iroha app soracles query feeds [OPTIONS]`
 
 
 
@@ -9794,7 +11362,7 @@ List all registered oracle feeds
 
 Fetch one oracle feed
 
-**Usage:** `iroha app soracles query feed --feed-id <FEED_ID>`
+**Usage:** `iroha app soracles query feed [OPTIONS] --feed-id <FEED_ID>`
 
 ###### **Options:**
 
@@ -9806,7 +11374,7 @@ Fetch one oracle feed
 
 List retained feed history
 
-**Usage:** `iroha app soracles query history --feed-id <FEED_ID>`
+**Usage:** `iroha app soracles query history [OPTIONS] --feed-id <FEED_ID>`
 
 ###### **Options:**
 
@@ -9843,7 +11411,7 @@ List oracle disputes, optionally filtered by feed id
 
 Fetch one oracle dispute
 
-**Usage:** `iroha app soracles query dispute --dispute-id <DISPUTE_ID>`
+**Usage:** `iroha app soracles query dispute [OPTIONS] --dispute-id <DISPUTE_ID>`
 
 ###### **Options:**
 
@@ -9855,7 +11423,7 @@ Fetch one oracle dispute
 
 List oracle changes
 
-**Usage:** `iroha app soracles query changes`
+**Usage:** `iroha app soracles query changes [OPTIONS]`
 
 
 
@@ -9863,7 +11431,7 @@ List oracle changes
 
 Fetch one oracle change
 
-**Usage:** `iroha app soracles query change --change-id <CHANGE_ID>`
+**Usage:** `iroha app soracles query change [OPTIONS] --change-id <CHANGE_ID>`
 
 ###### **Options:**
 
@@ -9875,7 +11443,7 @@ Fetch one oracle change
 
 List Twitter bindings by UAID from a Norito JSON UAID file
 
-**Usage:** `iroha app soracles query twitter-bindings --uaid-json <PATH>`
+**Usage:** `iroha app soracles query twitter-bindings [OPTIONS] --uaid-json <PATH>`
 
 ###### **Options:**
 
@@ -9887,7 +11455,7 @@ List Twitter bindings by UAID from a Norito JSON UAID file
 
 Fetch latest `DeFi` oracle attestation by domain and subject id
 
-**Usage:** `iroha app soracles query defi-attestation --domain <DOMAIN> --subject-id <SUBJECT_ID>`
+**Usage:** `iroha app soracles query defi-attestation [OPTIONS] --domain <DOMAIN> --subject-id <SUBJECT_ID>`
 
 ###### **Options:**
 
@@ -9960,7 +11528,7 @@ Garbage-collect evidence bundles and prune unreferenced artifacts
 
 Sora Name Service helpers (registrar + policy tooling)
 
-**Usage:** `iroha app sns <COMMAND>`
+**Usage:** `iroha app sns [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -9973,7 +11541,7 @@ Sora Name Service helpers (registrar + policy tooling)
 
 Fetch one committed SNS name record
 
-**Usage:** `iroha app sns registration --namespace <NAMESPACE> --literal <LITERAL>`
+**Usage:** `iroha app sns registration [OPTIONS] --namespace <NAMESPACE> --literal <LITERAL>`
 
 ###### **Options:**
 
@@ -9995,7 +11563,7 @@ Fetch one committed SNS name record
 
 Fetch the live policy for one numeric suffix identifier
 
-**Usage:** `iroha app sns policy --suffix-id <U16>`
+**Usage:** `iroha app sns policy [OPTIONS] --suffix-id <U16>`
 
 ###### **Options:**
 
@@ -10007,7 +11575,7 @@ Fetch the live policy for one numeric suffix identifier
 
 Alias resolution and declarative setup helpers
 
-**Usage:** `iroha app alias <COMMAND>`
+**Usage:** `iroha app alias [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -10025,7 +11593,7 @@ Alias resolution and declarative setup helpers
 
 Inspect authenticated account-onboarding readiness
 
-**Usage:** `iroha app alias doctor --token-file <PATH>`
+**Usage:** `iroha app alias doctor [OPTIONS] --token-file <PATH>`
 
 ###### **Options:**
 
@@ -10037,7 +11605,7 @@ Inspect authenticated account-onboarding readiness
 
 Plan or apply one atomic declarative alias setup transaction
 
-**Usage:** `iroha app alias setup <COMMAND>`
+**Usage:** `iroha app alias setup [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -10063,7 +11631,7 @@ Plan an intent against live state without mutating it
 
 Verify, locally sign, and submit one exact plan as a normal transaction
 
-**Usage:** `iroha app alias setup apply --plan-file <PATH>`
+**Usage:** `iroha app alias setup apply [OPTIONS] --plan-file <PATH>`
 
 ###### **Options:**
 
@@ -10075,7 +11643,7 @@ Verify, locally sign, and submit one exact plan as a normal transaction
 
 Manage explicit alias lease lifecycle operations
 
-**Usage:** `iroha app alias lease <COMMAND>`
+**Usage:** `iroha app alias lease [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -10087,7 +11655,7 @@ Manage explicit alias lease lifecycle operations
 
 Plan or apply an absolute-expiry lease renewal CAS
 
-**Usage:** `iroha app alias lease renew <COMMAND>`
+**Usage:** `iroha app alias lease renew [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -10113,7 +11681,7 @@ Plan a renewal against live state without mutating it
 
 Verify, locally sign, and submit one exact renewal plan
 
-**Usage:** `iroha app alias lease renew apply --plan-file <PATH>`
+**Usage:** `iroha app alias lease renew apply [OPTIONS] --plan-file <PATH>`
 
 ###### **Options:**
 
@@ -10125,7 +11693,7 @@ Verify, locally sign, and submit one exact renewal plan
 
 Configure deterministic native alias auto-renew
 
-**Usage:** `iroha app alias auto-renew <COMMAND>`
+**Usage:** `iroha app alias auto-renew [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -10151,7 +11719,7 @@ Plan a configuration CAS against live state without mutating it
 
 Verify, locally sign, and submit one exact configuration plan
 
-**Usage:** `iroha app alias auto-renew apply --plan-file <PATH>`
+**Usage:** `iroha app alias auto-renew apply [OPTIONS] --plan-file <PATH>`
 
 ###### **Options:**
 
@@ -10168,6 +11736,7 @@ Resolve an alias by its canonical name
 ###### **Options:**
 
 * `--alias <ALIAS>` — Alias name to resolve
+* `--rekey-from-account-id <REKEY_FROM_ACCOUNT_ID>` — Require native controller continuity from this canonical account id
 * `--dry-run` — Print only validation result (skip future network call)
 
   Default value: `false`
@@ -10178,7 +11747,7 @@ Resolve an alias by its canonical name
 
 Resolve an alias by deterministic index
 
-**Usage:** `iroha app alias resolve-index --index <INDEX>`
+**Usage:** `iroha app alias resolve-index [OPTIONS] --index <INDEX>`
 
 ###### **Options:**
 
@@ -10204,7 +11773,7 @@ List aliases bound to a canonical account id
 
 Repo settlement helpers
 
-**Usage:** `iroha app repo <COMMAND>`
+**Usage:** `iroha app repo [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -10245,7 +11814,7 @@ Initiate or roll a repo agreement between two counterparties
 
 Settle an active repo agreement (reverse repo leg): at or after maturity by any participant, or earlier by the initiator when early repayment was agreed
 
-**Usage:** `iroha app repo unwind --agreement-id <AGREEMENT_ID>`
+**Usage:** `iroha app repo unwind [OPTIONS] --agreement-id <AGREEMENT_ID>`
 
 ###### **Options:**
 
@@ -10281,7 +11850,7 @@ List repo agreements (`/v1/repo/agreements`) with filter, sort, projection and p
 
 Fetch a single repo agreement by identifier
 
-**Usage:** `iroha app repo get --id <ID>`
+**Usage:** `iroha app repo get [OPTIONS] --id <ID>`
 
 ###### **Options:**
 
@@ -10306,7 +11875,7 @@ Compute the next margin checkpoint for an agreement
 
 Record a margin call for an active repo agreement
 
-**Usage:** `iroha app repo margin-call --agreement-id <AGREEMENT_ID>`
+**Usage:** `iroha app repo margin-call [OPTIONS] --agreement-id <AGREEMENT_ID>`
 
 ###### **Options:**
 
@@ -10318,7 +11887,7 @@ Record a margin call for an active repo agreement
 
 Delivery-versus-payment and payment-versus-payment helpers
 
-**Usage:** `iroha app settlement <COMMAND>`
+**Usage:** `iroha app settlement [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -10454,7 +12023,7 @@ Register or replace a governed native FX corridor policy
 
 Fund a corridor's isolated reserve from its immutable owner
 
-**Usage:** `iroha app settlement fund-fx-corridor-escrow --policy-id <POLICY_ID> --expected-policy-revision <EXPECTED_POLICY_REVISION> --destination-asset <DESTINATION_ASSET> --amount <AMOUNT>`
+**Usage:** `iroha app settlement fund-fx-corridor-escrow [OPTIONS] --policy-id <POLICY_ID> --expected-policy-revision <EXPECTED_POLICY_REVISION> --destination-asset <DESTINATION_ASSET> --amount <AMOUNT>`
 
 ###### **Options:**
 
@@ -10469,7 +12038,7 @@ Fund a corridor's isolated reserve from its immutable owner
 
 Refund an inactive corridor reserve to its immutable owner
 
-**Usage:** `iroha app settlement refund-fx-corridor-escrow --policy-id <POLICY_ID> --expected-policy-revision <EXPECTED_POLICY_REVISION> --destination-asset <DESTINATION_ASSET> --amount <AMOUNT>`
+**Usage:** `iroha app settlement refund-fx-corridor-escrow [OPTIONS] --policy-id <POLICY_ID> --expected-policy-revision <EXPECTED_POLICY_REVISION> --destination-asset <DESTINATION_ASSET> --amount <AMOUNT>`
 
 ###### **Options:**
 
@@ -10484,7 +12053,7 @@ Refund an inactive corridor reserve to its immutable owner
 
 Execute one policy-backed native FX corridor settlement
 
-**Usage:** `iroha app settlement settle-fx-corridor --policy-id <POLICY_ID> --expected-policy-revision <EXPECTED_POLICY_REVISION> --source-asset <SOURCE_ASSET> --destination-asset <DESTINATION_ASSET> --settlement-id <SETTLEMENT_ID> --recipient <RECIPIENT> --source-amount <SOURCE_AMOUNT> --expected-destination-amount <EXPECTED_DESTINATION_AMOUNT> --oracle-feed-id <ORACLE_FEED_ID> --oracle-feed-config-version <ORACLE_FEED_CONFIG_VERSION> --oracle-slot <ORACLE_SLOT> --oracle-request-hash <ORACLE_REQUEST_HASH> --oracle-event-hash <ORACLE_EVENT_HASH>`
+**Usage:** `iroha app settlement settle-fx-corridor [OPTIONS] --policy-id <POLICY_ID> --expected-policy-revision <EXPECTED_POLICY_REVISION> --source-asset <SOURCE_ASSET> --destination-asset <DESTINATION_ASSET> --settlement-id <SETTLEMENT_ID> --recipient <RECIPIENT> --source-amount <SOURCE_AMOUNT> --expected-destination-amount <EXPECTED_DESTINATION_AMOUNT> --oracle-feed-id <ORACLE_FEED_ID> --oracle-feed-config-version <ORACLE_FEED_CONFIG_VERSION> --oracle-slot <ORACLE_SLOT> --oracle-request-hash <ORACLE_REQUEST_HASH> --oracle-event-hash <ORACLE_EVENT_HASH>`
 
 ###### **Options:**
 
@@ -10508,7 +12077,7 @@ Execute one policy-backed native FX corridor settlement
 
 Read one governed native FX corridor policy
 
-**Usage:** `iroha app settlement get-fx-corridor-policy --policy-id <POLICY_ID>`
+**Usage:** `iroha app settlement get-fx-corridor-policy [OPTIONS] --policy-id <POLICY_ID>`
 
 ###### **Options:**
 
@@ -10520,7 +12089,7 @@ Read one governed native FX corridor policy
 
 Read the complete governed native FX corridor policy registry
 
-**Usage:** `iroha app settlement list-fx-corridor-policies`
+**Usage:** `iroha app settlement list-fx-corridor-policies [OPTIONS]`
 
 
 
@@ -10528,7 +12097,7 @@ Read the complete governed native FX corridor policy registry
 
 Contract code, aliases, calls, views and local debugging; deploy with `kagami contract deploy` or `musubi deploy`
 
-**Usage:** `iroha contract <COMMAND>`
+**Usage:** `iroha contract [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -10550,7 +12119,7 @@ Contract code, aliases, calls, views and local debugging; deploy with `kagami co
 
 Contract code helpers
 
-**Usage:** `iroha contract code <COMMAND>`
+**Usage:** `iroha contract code [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -10562,7 +12131,7 @@ Contract code helpers
 
 Fetch on-chain contract code bytes by code hash and write to a file
 
-**Usage:** `iroha contract code get --dataspace-id <DATASPACE_ID> --code-hash <HEX64> --out <PATH>`
+**Usage:** `iroha contract code get [OPTIONS] --dataspace-id <DATASPACE_ID> --code-hash <HEX64> --out <PATH>`
 
 ###### **Options:**
 
@@ -10576,7 +12145,7 @@ Fetch on-chain contract code bytes by code hash and write to a file
 
 Contract alias helpers
 
-**Usage:** `iroha contract alias <COMMAND>`
+**Usage:** `iroha contract alias [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -10604,7 +12173,7 @@ Lease or renew an on-chain contract alias for a contract address
 
 Release the current on-chain alias binding for a contract address
 
-**Usage:** `iroha contract alias release --contract-address <CONTRACT_ADDRESS>`
+**Usage:** `iroha contract alias release [OPTIONS] --contract-address <CONTRACT_ADDRESS>`
 
 ###### **Options:**
 
@@ -10616,7 +12185,7 @@ Release the current on-chain alias binding for a contract address
 
 Resolve an on-chain contract alias to its current canonical contract address
 
-**Usage:** `iroha contract alias resolve <CONTRACT_ALIAS>`
+**Usage:** `iroha contract alias resolve [OPTIONS] <CONTRACT_ALIAS>`
 
 ###### **Arguments:**
 
@@ -10753,7 +12322,7 @@ Execute a public contract entrypoint locally against compiled bytecode and optio
 
 Contract manifest helpers
 
-**Usage:** `iroha contract manifest <COMMAND>`
+**Usage:** `iroha contract manifest [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -10859,12 +12428,12 @@ List committed contract events with shared filter, projection and cursor control
 
 Developer utilities and diagnostics
 
-**Usage:** `iroha tools <COMMAND>`
+**Usage:** `iroha tools [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
 * `address` — Account address helpers (canonical I105 conversions)
-* `crypto` — Cryptography helpers (SM2/SM3/SM4)
+* `crypto` — Account signing policy and SM2/SM3/SM4 helpers
 * `ivm` — IVM/ABI helpers (e.g., compute ABI hash)
 * `markdown-help` — Output CLI documentation in Markdown format
 * `version` — Show versions and git SHA of client and server
@@ -10875,7 +12444,7 @@ Developer utilities and diagnostics
 
 Account address helpers (canonical I105 conversions)
 
-**Usage:** `iroha tools address <COMMAND>`
+**Usage:** `iroha tools address [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -10904,12 +12473,7 @@ Convert account addresses between supported textual encodings
 
   Default value: `i105`
 
-  Possible values:
-  - `i105`
-  - `canonical-hex`
-  - `public-key`:
-    Emit the single-signature public key; multisig accounts are rejected
-  - `json`
+  Possible values: `i105`, `canonical-hex`, `json`
 
 
 
@@ -10953,12 +12517,7 @@ Rewrite newline-separated addresses into canonical encodings
 
   Default value: `i105`
 
-  Possible values:
-  - `i105`
-  - `canonical-hex`
-  - `public-key`:
-    Emit the single-signature public key; multisig accounts are rejected
-  - `json`
+  Possible values: `i105`, `canonical-hex`, `json`
 
 * `--allow-errors` — Succeed even if parse errors were encountered (allow auditing large dumps)
 
@@ -10966,15 +12525,45 @@ Rewrite newline-separated addresses into canonical encodings
 
 ## `iroha tools crypto`
 
-Cryptography helpers (SM2/SM3/SM4)
+Account signing policy and SM2/SM3/SM4 helpers
 
-**Usage:** `iroha tools crypto <COMMAND>`
+**Usage:** `iroha tools crypto [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
+* `prepare-add-algorithms` — Prepare one unsigned SetParameter instruction adding account signing algorithms
+* `prepare-voting-upgrade` — Prepare an unsigned governance proposal for one BLS-normal to ML-DSA-65 NPoS election
 * `sm2` — SM2 key management helpers
 * `sm3` — SM3 hashing helpers
 * `sm4` — SM4 AEAD helpers (GCM/CCM modes)
+
+
+
+## `iroha tools crypto prepare-add-algorithms`
+
+Prepare one unsigned SetParameter instruction adding account signing algorithms.
+
+Verify the current policy independently before use and again before approval. This offline command neither signs nor submits. Validator voting keys are unchanged.
+
+**Usage:** `iroha tools crypto prepare-add-algorithms [OPTIONS] --current-policy <PATH> --add <ALGORITHM>`
+
+###### **Options:**
+
+* `--current-policy <PATH>` — Operator-verified current crypto_admission_policy_v1 payload as JSON
+* `--add <ALGORITHM>` — Canonical algorithm name to add. Repeat for multiple distinct new algorithms
+
+
+
+## `iroha tools crypto prepare-voting-upgrade`
+
+Prepare an unsigned governance proposal for one BLS-normal to ML-DSA-65 NPoS election
+
+**Usage:** `iroha tools crypto prepare-voting-upgrade [OPTIONS] --network-id <NETWORK_ID> --selection-epoch <EPOCH>`
+
+###### **Options:**
+
+* `--network-id <NETWORK_ID>` — Independently verified network id from the existing signed genesis
+* `--selection-epoch <EPOCH>` — Future NPoS epoch E at whose final boundary to select the E+2 voting committee
 
 
 
@@ -10982,7 +12571,7 @@ Cryptography helpers (SM2/SM3/SM4)
 
 SM2 key management helpers
 
-**Usage:** `iroha tools crypto sm2 <COMMAND>`
+**Usage:** `iroha tools crypto sm2 [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -11050,7 +12639,7 @@ Export SM2 key material with config snippets
 
 SM3 hashing helpers
 
-**Usage:** `iroha tools crypto sm3 <COMMAND>`
+**Usage:** `iroha tools crypto sm3 [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -11078,7 +12667,7 @@ Hash input data with SM3
 
 SM4 AEAD helpers (GCM/CCM modes)
 
-**Usage:** `iroha tools crypto sm4 <COMMAND>`
+**Usage:** `iroha tools crypto sm4 [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -11183,13 +12772,13 @@ Decrypt data with SM4-CCM
 
 IVM/ABI helpers (e.g., compute ABI hash)
 
-**Usage:** `iroha tools ivm <COMMAND>`
+**Usage:** `iroha tools ivm [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
 * `abi-hash` — Print the current ABI hash for a given policy (default: v1)
 * `syscalls` — Print the canonical syscall list (min or markdown table)
-* `manifest-gen` — Generate a minimal manifest (`code_hash` + `abi_hash`) from a compiled .to file
+* `manifest-gen` — Verify a compiled .to contract and print its minimal manifest (`code_hash` + `abi_hash`)
 
 
 
@@ -11231,13 +12820,13 @@ Print the canonical syscall list (min or markdown table)
 
 ## `iroha tools ivm manifest-gen`
 
-Generate a minimal manifest (`code_hash` + `abi_hash`) from a compiled .to file
+Verify a compiled .to contract and print its minimal manifest (`code_hash` + `abi_hash`)
 
-**Usage:** `iroha tools ivm manifest-gen --file <PATH>`
+**Usage:** `iroha tools ivm manifest-gen [OPTIONS] --file <PATH>`
 
 ###### **Options:**
 
-* `--file <PATH>` — Path to compiled IVM bytecode (.to)
+* `--file <PATH>` — Path to a compiled IVM contract (.to) with an embedded interface
 
 
 
@@ -11245,7 +12834,7 @@ Generate a minimal manifest (`code_hash` + `abi_hash`) from a compiled .to file
 
 Output CLI documentation in Markdown format
 
-**Usage:** `iroha tools markdown-help`
+**Usage:** `iroha tools markdown-help [OPTIONS]`
 
 
 
@@ -11253,7 +12842,7 @@ Output CLI documentation in Markdown format
 
 Show versions and git SHA of client and server
 
-**Usage:** `iroha tools version`
+**Usage:** `iroha tools version [OPTIONS]`
 
 
 
@@ -11261,7 +12850,7 @@ Show versions and git SHA of client and server
 
 Plan, apply, and inspect a dataspace definition
 
-**Usage:** `iroha dataspace <COMMAND>`
+**Usage:** `iroha dataspace [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -11277,7 +12866,7 @@ Plan, apply, and inspect a dataspace definition
 
 Export independently selected network trust once for all its dataspaces
 
-**Usage:** `iroha dataspace export-profile --network-id <NETWORK_ID> --chain <CHAIN> --chain-discriminant <CHAIN_DISCRIMINANT> --genesis-signed <FILE> --genesis-public-key <FILE> --peers <FILE> --output <FILE>`
+**Usage:** `iroha dataspace export-profile [OPTIONS] --network-id <NETWORK_ID> --chain <CHAIN> --chain-discriminant <CHAIN_DISCRIMINANT> --genesis-signed <FILE> --genesis-public-key <FILE> --peers <FILE> --output <FILE>`
 
 ###### **Options:**
 
@@ -11295,7 +12884,7 @@ Export independently selected network trust once for all its dataspaces
 
 Replay completed allocation originals without loading credentials or contacting peers
 
-**Usage:** `iroha dataspace verify-authority --bundle <BUNDLE> --trust <TRUST> --source-commit <SOURCE_COMMIT> --source-version <SOURCE_VERSION> --output <OUTPUT>`
+**Usage:** `iroha dataspace verify-authority [OPTIONS] --bundle <BUNDLE> --trust <TRUST> --source-commit <SOURCE_COMMIT> --source-version <SOURCE_VERSION> --output <OUTPUT>`
 
 ###### **Options:**
 
@@ -11354,6 +12943,7 @@ Plan if needed, then advance the retained transactions without resubmission
 * `--timeout-ms <TIMEOUT_MS>` — Total time budget for planning, dispatch and fresh verification
 
   Default value: `180000`
+* `--catalog-ttl-ms <MILLISECONDS>` — Signed lifetime of a new catalog transaction, in milliseconds. On resume an explicit value must match the retained signature. Independent of the command timeout
 
 
 
@@ -11386,18 +12976,24 @@ Inspect the retained operation and verify current state without submitting
 
 SORA Taira public testnet diagnostics and canaries
 
-**Usage:** `iroha taira <COMMAND>`
+**Usage:** `iroha taira [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
 * `account` — Prepare, submit, or recover ordinary account onboarding and faucet transactions
 * `doctor` — Check Taira read-side health and MCP route posture
+* `ram-lfe-affine` — Run a public RAM-LFE affine test on Taira and check its result locally
 * `seat-parliament` — Seat the SORA Parliament in a freshly generated Kagami Taira network: genesis citizens and the recommended `[gov]` profile (`specs/sccp.md` §4.14.5)
 * `public-reset` — Preflight or execute the strictly authorized compiled public reset
-* `stopped-owner-maintenance` — Reconcile empty stopped Inrou owners under the active routine updater lock
+* `stopped-owner-maintenance` — Release what stopped or dead Inrou owners left on this host
 * `retire-validator-config` — Remove only retired validator configuration under the routine updater owner
+* `time-ironwood` — Prepare, sign or assemble the local one-time Time and Ironwood activation certificate
+* `keyed-state` — Prepare, sign or assemble the local certificate of one keyed State step
+* `read-scope` — Prepare, sign and assemble the scoped-read permission activation on Taira
+* `parliament-bootstrap` — Prepare, sign and assemble the one anonymous Parliament activation on Taira
 * `write-canary` — Prepare, submit, or recover exactly one authorized public-reset child
-* `inrou-workspace` — Generate the canonical deploy-mode Inrou canary workspace from `AArch64` guest assets
+* `inrou-workspace` — Generate the canonical deploy-mode Inrou canary workspace from `x86_64` guest assets
+* `inrou-guest-qualification` — Qualify real Inrou guests on this Linux/KVM host with the harness of a source checkout
 * `inrou-stage` — Build and bind the canonical offline artifact stage through the Unix host coordinator
 * `inrou-canary` — Prepare, submit, or recover one Inrou canary operation through the Unix host coordinator
 * `inrou-check` — Revalidate an exact retained stage and verify its live four-replica service without mutation
@@ -11408,7 +13004,7 @@ SORA Taira public testnet diagnostics and canaries
 
 Prepare, submit, or recover ordinary account onboarding and faucet transactions
 
-**Usage:** `iroha taira account <COMMAND>`
+**Usage:** `iroha taira account [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -11421,7 +13017,7 @@ Prepare, submit, or recover ordinary account onboarding and faucet transactions
 
 Register the configured account and bind an operator-authorized alias
 
-**Usage:** `iroha taira account onboard <COMMAND>`
+**Usage:** `iroha taira account onboard [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -11491,7 +13087,7 @@ Read-only reconciliation of the saved transaction or account-and-alias proof
 
 Fund the configured account using an independently trusted faucet policy
 
-**Usage:** `iroha taira account faucet <COMMAND>`
+**Usage:** `iroha taira account faucet [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -11505,7 +13101,7 @@ Fund the configured account using an independently trusted faucet policy
 
 Solve the native proof of work and save the verified transaction without submitting it
 
-**Usage:** `iroha taira account faucet prepare [OPTIONS] --journal <DIRECTORY> --issuer <ISSUER> --asset-definition <ASSET_DEFINITION> --amount <AMOUNT>`
+**Usage:** `iroha taira account faucet prepare [OPTIONS] --journal <DIRECTORY> --issuer <ISSUER> --issuer-public-key <ISSUER_PUBLIC_KEY> --asset-definition <ASSET_DEFINITION> --amount <AMOUNT>`
 
 ###### **Options:**
 
@@ -11518,6 +13114,7 @@ Solve the native proof of work and save the verified transaction without submitt
 
   Default value: `120`
 * `--issuer <ISSUER>` — Independently trusted faucet issuer from the deployment operator
+* `--issuer-public-key <ISSUER_PUBLIC_KEY>` — The faucet issuer's exact canonical public key, from the same operator; it must bind `--issuer` before anything is prepared
 * `--asset-definition <ASSET_DEFINITION>` — Exact canonical asset definition issued by the faucet
 * `--amount <AMOUNT>` — Exact positive quantity issued by one claim
 
@@ -11579,6 +13176,19 @@ Check Taira read-side health and MCP route posture
 
 
 
+## `iroha taira ram-lfe-affine`
+
+Run a public RAM-LFE affine test on Taira and check its result locally
+
+**Usage:** `iroha taira ram-lfe-affine [OPTIONS] --challenge <HEX>`
+
+###### **Options:**
+
+* `--challenge <HEX>` — Public test input as exactly 64 lowercase hexadecimal characters. Never send secrets
+* `--json` — Emit the checked response as JSON
+
+
+
 ## `iroha taira seat-parliament`
 
 Seat the SORA Parliament in a freshly generated Kagami Taira network: genesis citizens and the recommended `[gov]` profile (`specs/sccp.md` §4.14.5)
@@ -11595,6 +13205,7 @@ Seat the SORA Parliament in a freshly generated Kagami Taira network: genesis ci
 
   Default value: `1000`
 * `--sccp-proposer-public-key <PUBLIC_KEY>` — Grant the genesis-only `CanProposeSccpRouteGovernance` to the registered account of this public key (the reset operator's proposing account). Off unless given
+* `--sccp-operator-public-key <PUBLIC_KEY>` — Test networks only: set the genesis custom parameter `sccp_test_network_operator` to the account of this public key, whose `iroha sccp governance propose` is then enacted at once without the Parliament (`specs/sccp.md` §4.14.8). Genesis registers the account, unfunded, if it does not exist yet. The generated manifest's operator selection is preserved when omitted. New networks have no operator by default
 * `--citizen-dir <DIR>` — Fresh owner-only directory for the citizen keys; defaults to `<localnet-dir>/runtime/taira-parliament-citizens`
 
 
@@ -11603,16 +13214,16 @@ Seat the SORA Parliament in a freshly generated Kagami Taira network: genesis ci
 
 Preflight or execute the strictly authorized compiled public reset
 
-**Usage:** `iroha taira public-reset <COMMAND>`
+**Usage:** `iroha taira public-reset [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
-* `initialize-native-edge-custody` — Initialize the fixed native Mac custodian from independently pinned executable and public key
+* `initialize-native-edge-custody` — Initialize the fixed native Linux edge custodian from independently pinned executable and public key
 * `capture-native-python` — Capture the pinned native Python image and supported version without changing services
 * `authorize-native-edge-owner` — Authorize explicit native custody of retained opaque incident journals
 * `prepare-native-edge-owner` — Derive complete public owner-adoption inputs from pinned native capture and incident files
 * `adopt-native-edge-owner` — Adopt the unchanged native public include under a fresh authenticated owner
-* `prepare-native-edge` — Capture the native Mac edge and authorize its same-source Darwin candidate
+* `prepare-native-edge` — Capture the native Linux edge and authorize its same-source Linux candidate
 * `dispatcher-transition` — Reversibly advance the fixed dispatcher after a sealed occupied deployment
 * `capture-dispatcher-current-runtime` — Capture the stopped installed runtime into a private typed transition input
 * `prepare-dispatcher-transition` — Derive a pinned reversible dispatcher plan from qualified transfer and current runtime evidence
@@ -11639,13 +13250,13 @@ Preflight or execute the strictly authorized compiled public reset
 
 ## `iroha taira public-reset initialize-native-edge-custody`
 
-Initialize the fixed native Mac custodian from independently pinned executable and public key
+Initialize the fixed native Linux edge custodian from independently pinned executable and public key
 
-**Usage:** `iroha taira public-reset initialize-native-edge-custody --expected-executable-sha256 <SHA256> --trusted-public-key <PATH> --expected-trusted-public-key-sha256 <SHA256>`
+**Usage:** `iroha taira public-reset initialize-native-edge-custody [OPTIONS] --expected-executable-sha256 <SHA256> --trusted-public-key <PATH> --expected-trusted-public-key-sha256 <SHA256>`
 
 ###### **Options:**
 
-* `--expected-executable-sha256 <SHA256>` — Independently selected SHA-256 of the actual currently invoked Darwin image
+* `--expected-executable-sha256 <SHA256>` — Independently selected SHA-256 of the actual currently invoked Linux image
 * `--trusted-public-key <PATH>` — Independently selected public `TrustedKeyV1` record, retained in owner-private custody
 * `--expected-trusted-public-key-sha256 <SHA256>` — Independent SHA-256 of the exact public authority record bytes
 
@@ -11655,11 +13266,11 @@ Initialize the fixed native Mac custodian from independently pinned executable a
 
 Capture the pinned native Python image and supported version without changing services
 
-**Usage:** `iroha taira public-reset capture-native-python --executable <PATH> --expected-executable-sha256 <SHA256> --output <DIR>`
+**Usage:** `iroha taira public-reset capture-native-python [OPTIONS] --executable <PATH> --expected-executable-sha256 <SHA256> --output <DIR>`
 
 ###### **Options:**
 
-* `--executable <PATH>` — Absolute path to the actual Darwin main image, selected independently of PATH
+* `--executable <PATH>` — Absolute path to the actual Linux main image, selected independently of PATH
 * `--expected-executable-sha256 <SHA256>` — Independent SHA-256 pin of the selected image's public bytes
 * `--output <DIR>` — Fresh private output directory for the typed public capability
 
@@ -11669,7 +13280,7 @@ Capture the pinned native Python image and supported version without changing se
 
 Authorize explicit native custody of retained opaque incident journals
 
-**Usage:** `iroha taira public-reset authorize-native-edge-owner --request <PATH> --expected-request-sha256 <SHA256> --trusted-public-key <PATH> --signing-key-fd <FD> --output <PATH>`
+**Usage:** `iroha taira public-reset authorize-native-edge-owner [OPTIONS] --request <PATH> --expected-request-sha256 <SHA256> --trusted-public-key <PATH> --signing-key-fd <FD> --output <PATH>`
 
 ###### **Options:**
 
@@ -11685,11 +13296,11 @@ Authorize explicit native custody of retained opaque incident journals
 
 Derive complete public owner-adoption inputs from pinned native capture and incident files
 
-**Usage:** `iroha taira public-reset prepare-native-edge-owner --host-pair <PATH> --expected-host-pair-sha256 <SHA256> --nginx-plan <PATH> --expected-nginx-plan-sha256 <SHA256> --opaque-journal <BASENAME> --output <DIR>`
+**Usage:** `iroha taira public-reset prepare-native-edge-owner [OPTIONS] --host-pair <PATH> --expected-host-pair-sha256 <SHA256> --nginx-plan <PATH> --expected-nginx-plan-sha256 <SHA256> --opaque-journal <BASENAME> --output <DIR>`
 
 ###### **Options:**
 
-* `--host-pair <PATH>` — Independently admitted `MacStadium` host pair
+* `--host-pair <PATH>` — Independently admitted `OVH` host pair
 * `--expected-host-pair-sha256 <SHA256>` — Independent SHA-256 pin of the exact host-pair bytes
 * `--nginx-plan <PATH>` — Maintained native nginx capture plan for the unchanged public include
 * `--expected-nginx-plan-sha256 <SHA256>` — Independent SHA-256 pin of the exact capture-plan bytes
@@ -11702,7 +13313,7 @@ Derive complete public owner-adoption inputs from pinned native capture and inci
 
 Adopt the unchanged native public include under a fresh authenticated owner
 
-**Usage:** `iroha taira public-reset adopt-native-edge-owner --request <PATH> --expected-request-sha256 <SHA256> --authorization <PATH> --trusted-public-key <PATH>`
+**Usage:** `iroha taira public-reset adopt-native-edge-owner [OPTIONS] --request <PATH> --expected-request-sha256 <SHA256> --authorization <PATH> --trusted-public-key <PATH>`
 
 ###### **Options:**
 
@@ -11715,9 +13326,9 @@ Adopt the unchanged native public include under a fresh authenticated owner
 
 ## `iroha taira public-reset prepare-native-edge`
 
-Capture the native Mac edge and authorize its same-source Darwin candidate
+Capture the native Linux edge and authorize its same-source Linux candidate
 
-**Usage:** `iroha taira public-reset prepare-native-edge --request <PATH> --expected-request-sha256 <SHA256> --native-signing-key-fd <FD> --owner-signing-key-fd <FD> --output <DIR>`
+**Usage:** `iroha taira public-reset prepare-native-edge [OPTIONS] --request <PATH> --expected-request-sha256 <SHA256> --native-signing-key-fd <FD> --owner-signing-key-fd <FD> --output <DIR>`
 
 ###### **Options:**
 
@@ -11733,7 +13344,7 @@ Capture the native Mac edge and authorize its same-source Darwin candidate
 
 Reversibly advance the fixed dispatcher after a sealed occupied deployment
 
-**Usage:** `iroha taira public-reset dispatcher-transition --plan <PLAN> --expected-plan-sha256 <EXPECTED_PLAN_SHA256> --action <ACTION>`
+**Usage:** `iroha taira public-reset dispatcher-transition [OPTIONS] --plan <PLAN> --expected-plan-sha256 <EXPECTED_PLAN_SHA256> --action <ACTION>`
 
 ###### **Options:**
 
@@ -11750,14 +13361,14 @@ Reversibly advance the fixed dispatcher after a sealed occupied deployment
 
 Capture the stopped installed runtime into a private typed transition input
 
-**Usage:** `iroha taira public-reset capture-dispatcher-current-runtime --expected-host-identity-sha256 <EXPECTED_HOST_IDENTITY_SHA256> --host-pair <HOST_PAIR> --expected-host-pair-sha256 <EXPECTED_HOST_PAIR_SHA256> --native-edge-capture <NATIVE_EDGE_CAPTURE> --expected-native-edge-capture-sha256 <EXPECTED_NATIVE_EDGE_CAPTURE_SHA256> --expected-retained-inventory-sha256 <EXPECTED_RETAINED_INVENTORY_SHA256> --expected-authorization-sha256 <EXPECTED_AUTHORIZATION_SHA256> --authorization-nonce <AUTHORIZATION_NONCE> --next-genesis-hash <NEXT_GENESIS_HASH> --output <OUTPUT>`
+**Usage:** `iroha taira public-reset capture-dispatcher-current-runtime [OPTIONS] --expected-host-identity-sha256 <EXPECTED_HOST_IDENTITY_SHA256> --host-pair <HOST_PAIR> --expected-host-pair-sha256 <EXPECTED_HOST_PAIR_SHA256> --native-edge-capture <NATIVE_EDGE_CAPTURE> --expected-native-edge-capture-sha256 <EXPECTED_NATIVE_EDGE_CAPTURE_SHA256> --expected-retained-inventory-sha256 <EXPECTED_RETAINED_INVENTORY_SHA256> --expected-authorization-sha256 <EXPECTED_AUTHORIZATION_SHA256> --authorization-nonce <AUTHORIZATION_NONCE> --next-genesis-hash <NEXT_GENESIS_HASH> --output <OUTPUT>`
 
 ###### **Options:**
 
 * `--expected-host-identity-sha256 <EXPECTED_HOST_IDENTITY_SHA256>` — SHA-256 of `ssh-ed25519 <base64>` from the independently approved host key
-* `--host-pair <HOST_PAIR>` — Required independently admitted `MacStadium` host pair, retained on the guest
+* `--host-pair <HOST_PAIR>` — Required independently admitted `OVH` host pair, retained on the guest
 * `--expected-host-pair-sha256 <EXPECTED_HOST_PAIR_SHA256>`
-* `--native-edge-capture <NATIVE_EDGE_CAPTURE>` — Independently signed native Mac capture; Linux never supplies edge observations
+* `--native-edge-capture <NATIVE_EDGE_CAPTURE>` — Independently signed native Linux capture; Linux never supplies edge observations
 * `--expected-native-edge-capture-sha256 <EXPECTED_NATIVE_EDGE_CAPTURE_SHA256>`
 * `--expected-retained-inventory-sha256 <EXPECTED_RETAINED_INVENTORY_SHA256>`
 * `--expected-authorization-sha256 <EXPECTED_AUTHORIZATION_SHA256>`
@@ -11777,9 +13388,9 @@ Derive a pinned reversible dispatcher plan from qualified transfer and current r
 
 * `--import-root <IMPORT_ROOT>`
 * `--expected-result-sha256 <EXPECTED_RESULT_SHA256>`
-* `--native-edge-candidate <NATIVE_EDGE_CANDIDATE>` — Owner-signed Darwin artifact and prepared native Mac guard authorization
+* `--native-edge-candidate <NATIVE_EDGE_CANDIDATE>` — Owner-signed Linux artifact and prepared native Linux guard authorization
 * `--expected-native-edge-candidate-sha256 <EXPECTED_NATIVE_EDGE_CANDIDATE_SHA256>`
-* `--native-edge-cli <NATIVE_EDGE_CLI>` — Retained public copy of the Darwin CLI; this command never executes it
+* `--native-edge-cli <NATIVE_EDGE_CLI>` — Retained public copy of the Linux CLI; this command never executes it
 * `--source-manifest <SOURCE_MANIFEST>`
 * `--retained-inventory <RETAINED_INVENTORY>`
 * `--expected-retained-inventory-sha256 <EXPECTED_RETAINED_INVENTORY_SHA256>`
@@ -11818,7 +13429,7 @@ Derive one fresh typed topology intent from an applied transition and new public
 * `--validator-config <VALIDATOR_CONFIG>`
 * `--initial-unit <INITIAL_UNIT>`
 * `--edge-config <EDGE_CONFIG>`
-* `--native-edge-cli <NATIVE_EDGE_CLI>` — Retained public Darwin artifact copy admitted by the signed transition candidate
+* `--native-edge-cli <NATIVE_EDGE_CLI>` — Retained public Linux artifact copy admitted by the signed transition candidate
 * `--output <OUTPUT>`
 
 
@@ -11827,7 +13438,7 @@ Derive one fresh typed topology intent from an applied transition and new public
 
 Export the exact clean local source manifest without contacting hosts or loading keys
 
-**Usage:** `iroha taira public-reset source-manifest --source-root <DIR>`
+**Usage:** `iroha taira public-reset source-manifest [OPTIONS] --source-root <DIR>`
 
 ###### **Options:**
 
@@ -11921,7 +13532,7 @@ Rebind a retained client config to an explicitly checked new genesis identity
 
 Generate a dedicated runtime operator credential without exposing private key bytes
 
-**Usage:** `iroha taira public-reset operator-keygen --private-key-file <PATH>`
+**Usage:** `iroha taira public-reset operator-keygen [OPTIONS] --private-key-file <PATH>`
 
 ###### **Options:**
 
@@ -11966,7 +13577,7 @@ Prepare exact private client configs and public validator/faucet identities from
 
 Run or read-only recover the ordered canary on one independent private candidate
 
-**Usage:** `iroha taira public-reset stage-canary [OPTIONS] --public-inputs-dir <DIR> --client-config <PATH> --faucet-authority <FAUCET_AUTHORITY> --faucet-asset-id <FAUCET_ASSET_ID> --faucet-amount <FAUCET_AMOUNT> --stage-fee-payer <STAGE_FEE_PAYER> --stage-nonce <STAGE_NONCE> --execution-not-before-unix-ms <EXECUTION_NOT_BEFORE_UNIX_MS> --execution-expires-at-unix-ms <EXECUTION_EXPIRES_AT_UNIX_MS>`
+**Usage:** `iroha taira public-reset stage-canary [OPTIONS] --public-inputs-dir <DIR> --client-config <PATH> --faucet-authority <FAUCET_AUTHORITY> --faucet-authority-public-key <FAUCET_AUTHORITY_PUBLIC_KEY> --faucet-asset-id <FAUCET_ASSET_ID> --faucet-amount <FAUCET_AMOUNT> --stage-fee-payer <STAGE_FEE_PAYER> --stage-nonce <STAGE_NONCE> --execution-not-before-unix-ms <EXECUTION_NOT_BEFORE_UNIX_MS> --execution-expires-at-unix-ms <EXECUTION_EXPIRES_AT_UNIX_MS>`
 
 ###### **Options:**
 
@@ -11977,6 +13588,7 @@ Run or read-only recover the ordered canary on one independent private candidate
 * `--client-config <PATH>` — Native generated private canary client, beneath the selected candidate root
 * `--onboarding-token-file <PATH>` — Runtime-only token; read-only recovery neither requires nor opens it
 * `--faucet-authority <FAUCET_AUTHORITY>` — Independently selected canonical faucet authority
+* `--faucet-authority-public-key <FAUCET_AUTHORITY_PUBLIC_KEY>` — The faucet authority's exact canonical public key; it must bind `--faucet-authority`
 * `--faucet-asset-id <FAUCET_ASSET_ID>` — Independently selected canonical fee asset definition
 * `--faucet-amount <FAUCET_AMOUNT>` — Independently selected exact positive faucet amount
 * `--stage-fee-payer <STAGE_FEE_PAYER>` — Explicit private-stage fee payer selection
@@ -12004,7 +13616,7 @@ Run or read-only recover the ordered canary on one independent private candidate
 
 Derive the signed-network-bound beacon request and exact renderer seat paths
 
-**Usage:** `iroha taira public-reset prepare-beacon-inputs --intent <PATH> --public-inputs <DIR> --output <PATH>`
+**Usage:** `iroha taira public-reset prepare-beacon-inputs [OPTIONS] --intent <PATH> --public-inputs <DIR> --output <PATH>`
 
 ###### **Options:**
 
@@ -12034,7 +13646,7 @@ Render four public validator units from the embedded signed custody renderer
 
 Export a public deployment target profile from assembled inventory and native inputs
 
-**Usage:** `iroha taira public-reset export-deployment-profile --inventory <FILE> --public-inputs <DIR> --output <FILE>`
+**Usage:** `iroha taira public-reset export-deployment-profile [OPTIONS] --inventory <FILE> --public-inputs <DIR> --output <FILE>`
 
 ###### **Options:**
 
@@ -12062,7 +13674,7 @@ Assemble exact release inputs locally from an explicit inventory draft
 * `--validator-unit <PATH>` — Four exact local systemd units in validator order
 * `--beacon-inputs <PATH>` — Native public request and seat map produced by prepare-beacon-inputs
 * `--beacon-validator-unit <PATH>` — Four pre-rendered FD200 units using --config-file beacon.toml, in validator order
-* `--native-edge-capability <PATH>` — Independently native-captured capability for the Mac edge owner
+* `--native-edge-capability <PATH>` — Independently native-captured capability for the OVH edge owner
 * `--known-hosts <PATH>` — Independently approved known-hosts; draft host pins must already match
 * `--output <PATH>` — Fresh file in an existing owner-only directory; never overwritten
 
@@ -12086,7 +13698,7 @@ Sign retained release inputs using an independently trusted owner key
 * `--validator-unit <PATH>` — Four exact local systemd units in validator order
 * `--beacon-inputs <PATH>` — Native public request and seat map produced by prepare-beacon-inputs
 * `--beacon-validator-unit <PATH>` — Four pre-rendered FD200 units using --config-file beacon.toml, in validator order
-* `--native-edge-capability <PATH>` — Independently native-captured capability for the Mac edge owner
+* `--native-edge-capability <PATH>` — Independently native-captured capability for the OVH edge owner
 * `--known-hosts <PATH>` — Independently approved known-hosts; draft host pins must already match
 * `--trusted-public-key <PATH>` — Separately trusted owner Ed25519 public-key file in existing `TrustedKeyV1` format
 * `--signing-key-fd <FD>` — Inherited descriptor of a single owner-private regular file containing the key string. Key material is never accepted as an argument or printed
@@ -12098,7 +13710,7 @@ Sign retained release inputs using an independently trusted owner key
 
 Verify signed inputs and read-only readiness of all four validators and the edge host
 
-**Usage:** `iroha taira public-reset preflight --inventory <PATH> --authorization <PATH> --trusted-public-key <PATH> --ssh-identity <PATH> --known-hosts <PATH>`
+**Usage:** `iroha taira public-reset preflight [OPTIONS] --inventory <PATH> --authorization <PATH> --trusted-public-key <PATH> --ssh-identity <PATH> --known-hosts <PATH>`
 
 ###### **Options:**
 
@@ -12135,7 +13747,7 @@ Execute the admitted reset with pinned SSH and runtime signing inputs
 
 Abandon an unresolved pre-edge testnet canary, preserve its evidence, and roll back
 
-**Usage:** `iroha taira public-reset abandon --inventory <PATH> --authorization <PATH> --trusted-public-key <PATH> --ssh-identity <PATH> --known-hosts <PATH> --expected-journal-sha256 <SHA256> --abandon-pending-mutations`
+**Usage:** `iroha taira public-reset abandon [OPTIONS] --inventory <PATH> --authorization <PATH> --trusted-public-key <PATH> --ssh-identity <PATH> --known-hosts <PATH> --expected-journal-sha256 <SHA256> --abandon-pending-mutations`
 
 ###### **Options:**
 
@@ -12151,13 +13763,14 @@ Abandon an unresolved pre-edge testnet canary, preserve its evidence, and roll b
 
 ## `iroha taira stopped-owner-maintenance`
 
-Reconcile empty stopped Inrou owners under the active routine updater lock
+Release what stopped or dead Inrou owners left on this host
 
-**Usage:** `iroha taira stopped-owner-maintenance --request-fd <REQUEST_FD>`
+**Usage:** `iroha taira stopped-owner-maintenance [OPTIONS] <--request-fd <FD>|--dead-owner-slot <SLOT>>`
 
 ###### **Options:**
 
-* `--request-fd <REQUEST_FD>` — Read the bounded root-owned public request from this inherited read-only descriptor
+* `--request-fd <FD>` — Release all four stopped owners for the active routine updater, whose bounded root-owned public request is read from this inherited read-only descriptor
+* `--dead-owner-slot <SLOT>` — Kill the workers and remove the cgroups and the filter chain that a dead validator left in this owner slot (0 to 3). A slot whose worker is still owned is refused and left unchanged. Use this only if the validator is dead: one that runs without a worker is not refused, and a launch that it attempts meanwhile fails
 
 
 
@@ -12165,7 +13778,7 @@ Reconcile empty stopped Inrou owners under the active routine updater lock
 
 Remove only retired validator configuration under the routine updater owner
 
-**Usage:** `iroha taira retire-validator-config --action <ACTION> --request-fd <REQUEST_FD>`
+**Usage:** `iroha taira retire-validator-config [OPTIONS] --action <ACTION> --request-fd <REQUEST_FD>`
 
 ###### **Options:**
 
@@ -12174,6 +13787,486 @@ Remove only retired validator configuration under the routine updater owner
   Possible values: `prepare`, `install`, `restore`
 
 * `--request-fd <REQUEST_FD>` — Inherited bounded root-private request descriptor owned by the live updater
+
+
+
+## `iroha taira time-ironwood`
+
+Prepare, sign or assemble the local one-time Time and Ironwood activation certificate
+
+**Usage:** `iroha taira time-ironwood [OPTIONS] --account-chain-discriminant <ACCOUNT_CHAIN_DISCRIMINANT> <COMMAND>`
+
+###### **Subcommands:**
+
+* `pool` — Write the canonical JSON of the one pool this activation authorizes
+* `draft-change-set` — Draft the exact compiled change set from a pinned selection
+* `prepare` — Write the unsigned canonical activation plan
+* `sign` — Sign a pinned draft with one explicitly selected validator credential
+* `assemble` — Verify all four validators and write one transaction-stdin instruction
+
+###### **Options:**
+
+* `--account-chain-discriminant <ACCOUNT_CHAIN_DISCRIMINANT>` — Independent I105 account chain discriminant for public JSON (Taira: 369)
+
+
+
+## `iroha taira time-ironwood pool`
+
+Write the canonical JSON of the one pool this activation authorizes
+
+**Usage:** `iroha taira time-ironwood pool [OPTIONS] --pool-id-hex <POOL_ID_HEX> --asset-definition-id <ASSET_DEFINITION_ID> --reserve-account <RESERVE_ACCOUNT> --output <OUTPUT>`
+
+###### **Options:**
+
+* `--pool-id-hex <POOL_ID_HEX>` — Nonzero identity of the pool
+* `--asset-definition-id <ASSET_DEFINITION_ID>` — Public asset the pool represents
+* `--reserve-account <RESERVE_ACCOUNT>` — Governed reserve account, read under the selected chain discriminant
+* `--output <OUTPUT>` — Fresh JSON `PrivacyIronwoodPoolBootstrapV1` destination
+
+
+
+## `iroha taira time-ironwood draft-change-set`
+
+Draft the exact compiled change set from a pinned selection
+
+**Usage:** `iroha taira time-ironwood draft-change-set [OPTIONS] --network-id <NETWORK_ID> --effective-height <EFFECTIVE_HEIGHT> --selection-json <SELECTION_JSON> --selection-blake3-hex <SELECTION_BLAKE3_HEX> --qualification-hex <QUALIFICATION_HEX> --output <OUTPUT>`
+
+###### **Options:**
+
+* `--network-id <NETWORK_ID>` — Independently selected signed-genesis network identity
+* `--effective-height <EFFECTIVE_HEIGHT>` — Height at whose block start the change set activates
+* `--selection-json <SELECTION_JSON>` — JSON RootSelectionV1 exported from authenticated runtime State
+* `--selection-blake3-hex <SELECTION_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the selection JSON
+* `--qualification-hex <QUALIFICATION_HEX>` — Digest of the exact successor qualification evidence
+* `--output <OUTPUT>` — Fresh JSON `ChangeSetV1` destination
+
+
+
+## `iroha taira time-ironwood prepare`
+
+Write the unsigned canonical activation plan
+
+**Usage:** `iroha taira time-ironwood prepare [OPTIONS] --chain-id <CHAIN_ID> --network-id <NETWORK_ID> --operation-id-hex <OPERATION_ID_HEX> --notice-blocks <NOTICE_BLOCKS> --notice-ms <NOTICE_MS> --notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS> --expires-at-unix-ms <EXPIRES_AT_UNIX_MS> --authorization-digest-hex <AUTHORIZATION_DIGEST_HEX> --release-digest-hex <RELEASE_DIGEST_HEX> --source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX> --change-set-json <CHANGE_SET_JSON> --change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX> --pool-json <POOL_JSON> --pool-blake3-hex <POOL_BLAKE3_HEX> --roster <PATH> --roster-blake3-hex <ROSTER_BLAKE3_HEX> --output <PATH>`
+
+###### **Options:**
+
+* `--chain-id <CHAIN_ID>` — Exact deployment chain label
+* `--network-id <NETWORK_ID>` — Genesis-derived network identity independently selected by the operator
+* `--operation-id-hex <OPERATION_ID_HEX>` — Nonzero identity of this one explicitly approved operation
+* `--notice-blocks <NOTICE_BLOCKS>` — Fewest blocks between scheduling and the effective height
+* `--notice-ms <NOTICE_MS>` — Fewest committed milliseconds between proposal and activation
+* `--notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS>` — Fewest committed milliseconds between scheduling and activation
+* `--expires-at-unix-ms <EXPIRES_AT_UNIX_MS>` — Last block timestamp that may schedule this plan, in Unix milliseconds
+* `--authorization-digest-hex <AUTHORIZATION_DIGEST_HEX>` — Reviewed explicit owner authorization digest; this release pins the exact value
+* `--release-digest-hex <RELEASE_DIGEST_HEX>` — Reviewed release evidence digest
+* `--source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX>` — Reviewed immutable definition source closure evidence digest
+* `--change-set-json <CHANGE_SET_JSON>` — Exact release-owned `ChangeSetV1` JSON produced by draft-change-set
+* `--change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the exact change set JSON
+* `--pool-json <POOL_JSON>` — JSON `PrivacyIronwoodPoolBootstrapV1` naming the one pool this activation authorizes
+* `--pool-blake3-hex <POOL_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the exact pool JSON
+* `--roster <PATH>` — JSON array of four `PeerId` values in exact scheduled committee order
+* `--roster-blake3-hex <ROSTER_BLAKE3_HEX>` — BLAKE3 of the independently reviewed roster file, lowercase hex
+* `--output <PATH>` — New output file for the unsigned canonical plan; never overwritten
+
+
+
+## `iroha taira time-ironwood sign`
+
+Sign a pinned draft with one explicitly selected validator credential
+
+**Usage:** `iroha taira time-ironwood sign [OPTIONS] --chain-id <CHAIN_ID> --network-id <NETWORK_ID> --operation-id-hex <OPERATION_ID_HEX> --notice-blocks <NOTICE_BLOCKS> --notice-ms <NOTICE_MS> --notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS> --expires-at-unix-ms <EXPIRES_AT_UNIX_MS> --authorization-digest-hex <AUTHORIZATION_DIGEST_HEX> --release-digest-hex <RELEASE_DIGEST_HEX> --source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX> --change-set-json <CHANGE_SET_JSON> --change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX> --pool-json <POOL_JSON> --pool-blake3-hex <POOL_BLAKE3_HEX> --roster <PATH> --roster-blake3-hex <ROSTER_BLAKE3_HEX> --draft <PATH> --draft-blake3-hex <DRAFT_BLAKE3_HEX> --signer-index <SIGNER_INDEX> --private-key-file <PATH> --output <PATH>`
+
+###### **Options:**
+
+* `--chain-id <CHAIN_ID>` — Exact deployment chain label
+* `--network-id <NETWORK_ID>` — Genesis-derived network identity independently selected by the operator
+* `--operation-id-hex <OPERATION_ID_HEX>` — Nonzero identity of this one explicitly approved operation
+* `--notice-blocks <NOTICE_BLOCKS>` — Fewest blocks between scheduling and the effective height
+* `--notice-ms <NOTICE_MS>` — Fewest committed milliseconds between proposal and activation
+* `--notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS>` — Fewest committed milliseconds between scheduling and activation
+* `--expires-at-unix-ms <EXPIRES_AT_UNIX_MS>` — Last block timestamp that may schedule this plan, in Unix milliseconds
+* `--authorization-digest-hex <AUTHORIZATION_DIGEST_HEX>` — Reviewed explicit owner authorization digest; this release pins the exact value
+* `--release-digest-hex <RELEASE_DIGEST_HEX>` — Reviewed release evidence digest
+* `--source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX>` — Reviewed immutable definition source closure evidence digest
+* `--change-set-json <CHANGE_SET_JSON>` — Exact release-owned `ChangeSetV1` JSON produced by draft-change-set
+* `--change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the exact change set JSON
+* `--pool-json <POOL_JSON>` — JSON `PrivacyIronwoodPoolBootstrapV1` naming the one pool this activation authorizes
+* `--pool-blake3-hex <POOL_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the exact pool JSON
+* `--roster <PATH>` — JSON array of four `PeerId` values in exact scheduled committee order
+* `--roster-blake3-hex <ROSTER_BLAKE3_HEX>` — BLAKE3 of the independently reviewed roster file, lowercase hex
+* `--draft <PATH>` — Canonical unsigned plan produced by prepare
+* `--draft-blake3-hex <DRAFT_BLAKE3_HEX>` — BLAKE3 of the reviewed unsigned draft, lowercase hex
+* `--signer-index <SIGNER_INDEX>` — Zero-based seat of this validator in the independently selected ordered roster
+* `--private-key-file <PATH>` — Owner-private, single-link, non-symlink file containing a native private key
+* `--output <PATH>` — New public canonical signature-share file; never overwritten
+
+
+
+## `iroha taira time-ironwood assemble`
+
+Verify all four validators and write one transaction-stdin instruction
+
+**Usage:** `iroha taira time-ironwood assemble [OPTIONS] --chain-id <CHAIN_ID> --network-id <NETWORK_ID> --operation-id-hex <OPERATION_ID_HEX> --notice-blocks <NOTICE_BLOCKS> --notice-ms <NOTICE_MS> --notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS> --expires-at-unix-ms <EXPIRES_AT_UNIX_MS> --authorization-digest-hex <AUTHORIZATION_DIGEST_HEX> --release-digest-hex <RELEASE_DIGEST_HEX> --source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX> --change-set-json <CHANGE_SET_JSON> --change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX> --pool-json <POOL_JSON> --pool-blake3-hex <POOL_BLAKE3_HEX> --roster <PATH> --roster-blake3-hex <ROSTER_BLAKE3_HEX> --draft <PATH> --draft-blake3-hex <DRAFT_BLAKE3_HEX> --signature <PATH> --output <PATH>`
+
+###### **Options:**
+
+* `--chain-id <CHAIN_ID>` — Exact deployment chain label
+* `--network-id <NETWORK_ID>` — Genesis-derived network identity independently selected by the operator
+* `--operation-id-hex <OPERATION_ID_HEX>` — Nonzero identity of this one explicitly approved operation
+* `--notice-blocks <NOTICE_BLOCKS>` — Fewest blocks between scheduling and the effective height
+* `--notice-ms <NOTICE_MS>` — Fewest committed milliseconds between proposal and activation
+* `--notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS>` — Fewest committed milliseconds between scheduling and activation
+* `--expires-at-unix-ms <EXPIRES_AT_UNIX_MS>` — Last block timestamp that may schedule this plan, in Unix milliseconds
+* `--authorization-digest-hex <AUTHORIZATION_DIGEST_HEX>` — Reviewed explicit owner authorization digest; this release pins the exact value
+* `--release-digest-hex <RELEASE_DIGEST_HEX>` — Reviewed release evidence digest
+* `--source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX>` — Reviewed immutable definition source closure evidence digest
+* `--change-set-json <CHANGE_SET_JSON>` — Exact release-owned `ChangeSetV1` JSON produced by draft-change-set
+* `--change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the exact change set JSON
+* `--pool-json <POOL_JSON>` — JSON `PrivacyIronwoodPoolBootstrapV1` naming the one pool this activation authorizes
+* `--pool-blake3-hex <POOL_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the exact pool JSON
+* `--roster <PATH>` — JSON array of four `PeerId` values in exact scheduled committee order
+* `--roster-blake3-hex <ROSTER_BLAKE3_HEX>` — BLAKE3 of the independently reviewed roster file, lowercase hex
+* `--draft <PATH>` — Canonical unsigned plan produced by prepare
+* `--draft-blake3-hex <DRAFT_BLAKE3_HEX>` — BLAKE3 of the reviewed unsigned draft, lowercase hex
+* `--signature <PATH>` — Canonical signature-share file; repeat for all four distinct validators
+* `--output <PATH>` — New JSON file containing only the schedule instruction array for iroha tx stdin
+
+
+
+## `iroha taira keyed-state`
+
+Prepare, sign or assemble the local certificate of one keyed State step
+
+**Usage:** `iroha taira keyed-state [OPTIONS] <COMMAND>`
+
+###### **Subcommands:**
+
+* `draft-change-set` — Draft the exact compiled change set of the next step from a pinned selection
+* `prepare` — Write the unsigned canonical plan of one step
+* `sign` — Sign a pinned draft with one explicitly selected validator credential
+* `assemble` — Verify all four validators and write one transaction-stdin instruction
+
+
+
+## `iroha taira keyed-state draft-change-set`
+
+Draft the exact compiled change set of the next step from a pinned selection
+
+**Usage:** `iroha taira keyed-state draft-change-set [OPTIONS] --network-id <NETWORK_ID> --effective-height <EFFECTIVE_HEIGHT> --selection-json <SELECTION_JSON> --selection-blake3-hex <SELECTION_BLAKE3_HEX> --qualification-hex <QUALIFICATION_HEX> --output <OUTPUT>`
+
+###### **Options:**
+
+* `--network-id <NETWORK_ID>` — Independently selected signed-genesis network identity
+* `--effective-height <EFFECTIVE_HEIGHT>` — Height at whose block start the change set activates
+* `--selection-json <SELECTION_JSON>` — JSON RootSelectionV1 exported from authenticated runtime State
+* `--selection-blake3-hex <SELECTION_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the selection JSON
+* `--after-kernel-adoption` — Draft the profile cutover that follows the kernel adoption of the pinned selection, so both plans can be signed before the adoption activates. The cutover's certificate is valid only once that exact adoption is selected
+* `--qualification-hex <QUALIFICATION_HEX>` — Digest of the exact successor qualification evidence
+* `--output <OUTPUT>` — Fresh JSON `ChangeSetV1` destination
+
+
+
+## `iroha taira keyed-state prepare`
+
+Write the unsigned canonical plan of one step
+
+**Usage:** `iroha taira keyed-state prepare [OPTIONS] --chain-id <CHAIN_ID> --network-id <NETWORK_ID> --operation-id-hex <OPERATION_ID_HEX> --notice-blocks <NOTICE_BLOCKS> --notice-ms <NOTICE_MS> --notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS> --expires-at-unix-ms <EXPIRES_AT_UNIX_MS> --authorization-digest-hex <AUTHORIZATION_DIGEST_HEX> --release-digest-hex <RELEASE_DIGEST_HEX> --source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX> --change-set-json <CHANGE_SET_JSON> --change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX> --roster <PATH> --roster-blake3-hex <ROSTER_BLAKE3_HEX> --output <PATH>`
+
+###### **Options:**
+
+* `--chain-id <CHAIN_ID>` — Exact deployment chain label
+* `--network-id <NETWORK_ID>` — Genesis-derived network identity independently selected by the operator
+* `--operation-id-hex <OPERATION_ID_HEX>` — Nonzero identity of this one explicitly approved operation
+* `--notice-blocks <NOTICE_BLOCKS>` — Fewest blocks between scheduling and the effective height
+* `--notice-ms <NOTICE_MS>` — Fewest committed milliseconds between proposal and activation
+* `--notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS>` — Fewest committed milliseconds between scheduling and activation
+* `--expires-at-unix-ms <EXPIRES_AT_UNIX_MS>` — Last block timestamp that may schedule this plan, in Unix milliseconds
+* `--authorization-digest-hex <AUTHORIZATION_DIGEST_HEX>` — SHA-256 of the retained owner authorization that covers both keyed State steps
+* `--release-digest-hex <RELEASE_DIGEST_HEX>` — Reviewed release evidence digest
+* `--source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX>` — Reviewed immutable definition source closure evidence digest
+* `--change-set-json <CHANGE_SET_JSON>` — Exact release-owned `ChangeSetV1` JSON produced by draft-change-set
+* `--change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the exact change set JSON
+* `--roster <PATH>` — JSON array of four `PeerId` values in exact scheduled committee order
+* `--roster-blake3-hex <ROSTER_BLAKE3_HEX>` — BLAKE3 of the independently reviewed roster file, lowercase hex
+* `--output <PATH>` — New output file for the unsigned canonical plan; never overwritten
+
+
+
+## `iroha taira keyed-state sign`
+
+Sign a pinned draft with one explicitly selected validator credential
+
+**Usage:** `iroha taira keyed-state sign [OPTIONS] --chain-id <CHAIN_ID> --network-id <NETWORK_ID> --operation-id-hex <OPERATION_ID_HEX> --notice-blocks <NOTICE_BLOCKS> --notice-ms <NOTICE_MS> --notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS> --expires-at-unix-ms <EXPIRES_AT_UNIX_MS> --authorization-digest-hex <AUTHORIZATION_DIGEST_HEX> --release-digest-hex <RELEASE_DIGEST_HEX> --source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX> --change-set-json <CHANGE_SET_JSON> --change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX> --roster <PATH> --roster-blake3-hex <ROSTER_BLAKE3_HEX> --draft <PATH> --draft-blake3-hex <DRAFT_BLAKE3_HEX> --signer-index <SIGNER_INDEX> --private-key-file <PATH> --output <PATH>`
+
+###### **Options:**
+
+* `--chain-id <CHAIN_ID>` — Exact deployment chain label
+* `--network-id <NETWORK_ID>` — Genesis-derived network identity independently selected by the operator
+* `--operation-id-hex <OPERATION_ID_HEX>` — Nonzero identity of this one explicitly approved operation
+* `--notice-blocks <NOTICE_BLOCKS>` — Fewest blocks between scheduling and the effective height
+* `--notice-ms <NOTICE_MS>` — Fewest committed milliseconds between proposal and activation
+* `--notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS>` — Fewest committed milliseconds between scheduling and activation
+* `--expires-at-unix-ms <EXPIRES_AT_UNIX_MS>` — Last block timestamp that may schedule this plan, in Unix milliseconds
+* `--authorization-digest-hex <AUTHORIZATION_DIGEST_HEX>` — SHA-256 of the retained owner authorization that covers both keyed State steps
+* `--release-digest-hex <RELEASE_DIGEST_HEX>` — Reviewed release evidence digest
+* `--source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX>` — Reviewed immutable definition source closure evidence digest
+* `--change-set-json <CHANGE_SET_JSON>` — Exact release-owned `ChangeSetV1` JSON produced by draft-change-set
+* `--change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the exact change set JSON
+* `--roster <PATH>` — JSON array of four `PeerId` values in exact scheduled committee order
+* `--roster-blake3-hex <ROSTER_BLAKE3_HEX>` — BLAKE3 of the independently reviewed roster file, lowercase hex
+* `--draft <PATH>` — Canonical unsigned plan produced by prepare
+* `--draft-blake3-hex <DRAFT_BLAKE3_HEX>` — BLAKE3 of the reviewed unsigned draft, lowercase hex
+* `--signer-index <SIGNER_INDEX>` — Zero-based seat of this validator in the independently selected ordered roster
+* `--private-key-file <PATH>` — Owner-private, single-link, non-symlink file containing a native private key
+* `--output <PATH>` — New public canonical signature-share file; never overwritten
+
+
+
+## `iroha taira keyed-state assemble`
+
+Verify all four validators and write one transaction-stdin instruction
+
+**Usage:** `iroha taira keyed-state assemble [OPTIONS] --chain-id <CHAIN_ID> --network-id <NETWORK_ID> --operation-id-hex <OPERATION_ID_HEX> --notice-blocks <NOTICE_BLOCKS> --notice-ms <NOTICE_MS> --notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS> --expires-at-unix-ms <EXPIRES_AT_UNIX_MS> --authorization-digest-hex <AUTHORIZATION_DIGEST_HEX> --release-digest-hex <RELEASE_DIGEST_HEX> --source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX> --change-set-json <CHANGE_SET_JSON> --change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX> --roster <PATH> --roster-blake3-hex <ROSTER_BLAKE3_HEX> --draft <PATH> --draft-blake3-hex <DRAFT_BLAKE3_HEX> --signature <PATH> --output <PATH>`
+
+###### **Options:**
+
+* `--chain-id <CHAIN_ID>` — Exact deployment chain label
+* `--network-id <NETWORK_ID>` — Genesis-derived network identity independently selected by the operator
+* `--operation-id-hex <OPERATION_ID_HEX>` — Nonzero identity of this one explicitly approved operation
+* `--notice-blocks <NOTICE_BLOCKS>` — Fewest blocks between scheduling and the effective height
+* `--notice-ms <NOTICE_MS>` — Fewest committed milliseconds between proposal and activation
+* `--notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS>` — Fewest committed milliseconds between scheduling and activation
+* `--expires-at-unix-ms <EXPIRES_AT_UNIX_MS>` — Last block timestamp that may schedule this plan, in Unix milliseconds
+* `--authorization-digest-hex <AUTHORIZATION_DIGEST_HEX>` — SHA-256 of the retained owner authorization that covers both keyed State steps
+* `--release-digest-hex <RELEASE_DIGEST_HEX>` — Reviewed release evidence digest
+* `--source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX>` — Reviewed immutable definition source closure evidence digest
+* `--change-set-json <CHANGE_SET_JSON>` — Exact release-owned `ChangeSetV1` JSON produced by draft-change-set
+* `--change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the exact change set JSON
+* `--roster <PATH>` — JSON array of four `PeerId` values in exact scheduled committee order
+* `--roster-blake3-hex <ROSTER_BLAKE3_HEX>` — BLAKE3 of the independently reviewed roster file, lowercase hex
+* `--draft <PATH>` — Canonical unsigned plan produced by prepare
+* `--draft-blake3-hex <DRAFT_BLAKE3_HEX>` — BLAKE3 of the reviewed unsigned draft, lowercase hex
+* `--signature <PATH>` — Canonical signature-share file; repeat for all four distinct validators
+* `--output <PATH>` — New JSON file containing only the schedule instruction array for iroha tx stdin
+
+
+
+## `iroha taira read-scope`
+
+Prepare, sign and assemble the scoped-read permission activation on Taira
+
+**Usage:** `iroha taira read-scope [OPTIONS] <COMMAND>`
+
+###### **Subcommands:**
+
+* `draft-change-set` — Draft the exact compiled change set of the permission activation from a pinned selection
+* `prepare` — Write the unsigned canonical plan for activation
+* `sign` — Sign a pinned draft with one explicitly selected validator credential
+* `assemble` — Verify all four validators and write one transaction-stdin instruction
+
+
+
+## `iroha taira read-scope draft-change-set`
+
+Draft the exact compiled change set of the permission activation from a pinned selection
+
+**Usage:** `iroha taira read-scope draft-change-set [OPTIONS] --network-id <NETWORK_ID> --effective-height <EFFECTIVE_HEIGHT> --selection-json <SELECTION_JSON> --selection-blake3-hex <SELECTION_BLAKE3_HEX> --qualification-hex <QUALIFICATION_HEX> --output <OUTPUT>`
+
+###### **Options:**
+
+* `--network-id <NETWORK_ID>` — Independently selected signed-genesis network identity
+* `--effective-height <EFFECTIVE_HEIGHT>` — Height at whose block start the change set activates
+* `--selection-json <SELECTION_JSON>` — JSON RootSelectionV1 exported from authenticated runtime State
+* `--selection-blake3-hex <SELECTION_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the selection JSON
+* `--qualification-hex <QUALIFICATION_HEX>` — Digest of the exact successor qualification evidence
+* `--output <OUTPUT>` — Fresh JSON `ChangeSetV1` destination
+
+
+
+## `iroha taira read-scope prepare`
+
+Write the unsigned canonical plan for activation
+
+**Usage:** `iroha taira read-scope prepare [OPTIONS] --chain-id <CHAIN_ID> --network-id <NETWORK_ID> --operation-id-hex <OPERATION_ID_HEX> --notice-blocks <NOTICE_BLOCKS> --notice-ms <NOTICE_MS> --notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS> --expires-at-unix-ms <EXPIRES_AT_UNIX_MS> --authorization-digest-hex <AUTHORIZATION_DIGEST_HEX> --release-digest-hex <RELEASE_DIGEST_HEX> --source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX> --change-set-json <CHANGE_SET_JSON> --change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX> --roster <PATH> --roster-blake3-hex <ROSTER_BLAKE3_HEX> --output <PATH>`
+
+###### **Options:**
+
+* `--chain-id <CHAIN_ID>` — Exact deployment chain label
+* `--network-id <NETWORK_ID>` — Genesis-derived network identity independently selected by the operator
+* `--operation-id-hex <OPERATION_ID_HEX>` — Nonzero identity of this one explicitly approved operation
+* `--notice-blocks <NOTICE_BLOCKS>` — Fewest blocks between scheduling and the effective height
+* `--notice-ms <NOTICE_MS>` — Fewest committed milliseconds between proposal and activation
+* `--notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS>` — Fewest committed milliseconds between scheduling and activation
+* `--expires-at-unix-ms <EXPIRES_AT_UNIX_MS>` — Last block timestamp that may schedule this plan, in Unix milliseconds
+* `--authorization-digest-hex <AUTHORIZATION_DIGEST_HEX>` — SHA-256 of the retained owner authorization that covers the scoped-read permission activation
+* `--release-digest-hex <RELEASE_DIGEST_HEX>` — Reviewed release evidence digest
+* `--source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX>` — Reviewed immutable definition source closure evidence digest
+* `--change-set-json <CHANGE_SET_JSON>` — Exact release-owned `ChangeSetV1` JSON produced by draft-change-set
+* `--change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the exact change set JSON
+* `--roster <PATH>` — JSON array of four `PeerId` values in exact scheduled committee order
+* `--roster-blake3-hex <ROSTER_BLAKE3_HEX>` — BLAKE3 of the independently reviewed roster file, lowercase hex
+* `--output <PATH>` — New output file for the unsigned canonical plan; never overwritten
+
+
+
+## `iroha taira read-scope sign`
+
+Sign a pinned draft with one explicitly selected validator credential
+
+**Usage:** `iroha taira read-scope sign [OPTIONS] --chain-id <CHAIN_ID> --network-id <NETWORK_ID> --operation-id-hex <OPERATION_ID_HEX> --notice-blocks <NOTICE_BLOCKS> --notice-ms <NOTICE_MS> --notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS> --expires-at-unix-ms <EXPIRES_AT_UNIX_MS> --authorization-digest-hex <AUTHORIZATION_DIGEST_HEX> --release-digest-hex <RELEASE_DIGEST_HEX> --source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX> --change-set-json <CHANGE_SET_JSON> --change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX> --roster <PATH> --roster-blake3-hex <ROSTER_BLAKE3_HEX> --draft <PATH> --draft-blake3-hex <DRAFT_BLAKE3_HEX> --signer-index <SIGNER_INDEX> --private-key-file <PATH> --output <PATH>`
+
+###### **Options:**
+
+* `--chain-id <CHAIN_ID>` — Exact deployment chain label
+* `--network-id <NETWORK_ID>` — Genesis-derived network identity independently selected by the operator
+* `--operation-id-hex <OPERATION_ID_HEX>` — Nonzero identity of this one explicitly approved operation
+* `--notice-blocks <NOTICE_BLOCKS>` — Fewest blocks between scheduling and the effective height
+* `--notice-ms <NOTICE_MS>` — Fewest committed milliseconds between proposal and activation
+* `--notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS>` — Fewest committed milliseconds between scheduling and activation
+* `--expires-at-unix-ms <EXPIRES_AT_UNIX_MS>` — Last block timestamp that may schedule this plan, in Unix milliseconds
+* `--authorization-digest-hex <AUTHORIZATION_DIGEST_HEX>` — SHA-256 of the retained owner authorization that covers the scoped-read permission activation
+* `--release-digest-hex <RELEASE_DIGEST_HEX>` — Reviewed release evidence digest
+* `--source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX>` — Reviewed immutable definition source closure evidence digest
+* `--change-set-json <CHANGE_SET_JSON>` — Exact release-owned `ChangeSetV1` JSON produced by draft-change-set
+* `--change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the exact change set JSON
+* `--roster <PATH>` — JSON array of four `PeerId` values in exact scheduled committee order
+* `--roster-blake3-hex <ROSTER_BLAKE3_HEX>` — BLAKE3 of the independently reviewed roster file, lowercase hex
+* `--draft <PATH>` — Canonical unsigned plan produced by prepare
+* `--draft-blake3-hex <DRAFT_BLAKE3_HEX>` — BLAKE3 of the reviewed unsigned draft, lowercase hex
+* `--signer-index <SIGNER_INDEX>` — Zero-based seat of this validator in the independently selected ordered roster
+* `--private-key-file <PATH>` — Owner-private, single-link, non-symlink file containing a native private key
+* `--output <PATH>` — New public canonical signature-share file; never overwritten
+
+
+
+## `iroha taira read-scope assemble`
+
+Verify all four validators and write one transaction-stdin instruction
+
+**Usage:** `iroha taira read-scope assemble [OPTIONS] --chain-id <CHAIN_ID> --network-id <NETWORK_ID> --operation-id-hex <OPERATION_ID_HEX> --notice-blocks <NOTICE_BLOCKS> --notice-ms <NOTICE_MS> --notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS> --expires-at-unix-ms <EXPIRES_AT_UNIX_MS> --authorization-digest-hex <AUTHORIZATION_DIGEST_HEX> --release-digest-hex <RELEASE_DIGEST_HEX> --source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX> --change-set-json <CHANGE_SET_JSON> --change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX> --roster <PATH> --roster-blake3-hex <ROSTER_BLAKE3_HEX> --draft <PATH> --draft-blake3-hex <DRAFT_BLAKE3_HEX> --signature <PATH> --output <PATH>`
+
+###### **Options:**
+
+* `--chain-id <CHAIN_ID>` — Exact deployment chain label
+* `--network-id <NETWORK_ID>` — Genesis-derived network identity independently selected by the operator
+* `--operation-id-hex <OPERATION_ID_HEX>` — Nonzero identity of this one explicitly approved operation
+* `--notice-blocks <NOTICE_BLOCKS>` — Fewest blocks between scheduling and the effective height
+* `--notice-ms <NOTICE_MS>` — Fewest committed milliseconds between proposal and activation
+* `--notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS>` — Fewest committed milliseconds between scheduling and activation
+* `--expires-at-unix-ms <EXPIRES_AT_UNIX_MS>` — Last block timestamp that may schedule this plan, in Unix milliseconds
+* `--authorization-digest-hex <AUTHORIZATION_DIGEST_HEX>` — SHA-256 of the retained owner authorization that covers the scoped-read permission activation
+* `--release-digest-hex <RELEASE_DIGEST_HEX>` — Reviewed release evidence digest
+* `--source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX>` — Reviewed immutable definition source closure evidence digest
+* `--change-set-json <CHANGE_SET_JSON>` — Exact release-owned `ChangeSetV1` JSON produced by draft-change-set
+* `--change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the exact change set JSON
+* `--roster <PATH>` — JSON array of four `PeerId` values in exact scheduled committee order
+* `--roster-blake3-hex <ROSTER_BLAKE3_HEX>` — BLAKE3 of the independently reviewed roster file, lowercase hex
+* `--draft <PATH>` — Canonical unsigned plan produced by prepare
+* `--draft-blake3-hex <DRAFT_BLAKE3_HEX>` — BLAKE3 of the reviewed unsigned draft, lowercase hex
+* `--signature <PATH>` — Canonical signature-share file; repeat for all four distinct validators
+* `--output <PATH>` — New JSON file containing only the schedule instruction array for iroha tx stdin
+
+
+
+## `iroha taira parliament-bootstrap`
+
+Prepare, sign and assemble the one anonymous Parliament activation on Taira
+
+**Usage:** `iroha taira parliament-bootstrap [OPTIONS] <COMMAND>`
+
+###### **Subcommands:**
+
+* `prepare` — Write the unsigned canonical plan for the node-drafted activation
+* `sign` — Sign a pinned draft with one explicitly selected validator credential
+* `assemble` — Verify all four validators and write one transaction-stdin instruction
+
+
+
+## `iroha taira parliament-bootstrap prepare`
+
+Write the unsigned canonical plan for the node-drafted activation
+
+**Usage:** `iroha taira parliament-bootstrap prepare [OPTIONS] --chain-id <CHAIN_ID> --network-id <NETWORK_ID> --operation-id-hex <OPERATION_ID_HEX> --notice-blocks <NOTICE_BLOCKS> --notice-ms <NOTICE_MS> --notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS> --expires-at-unix-ms <EXPIRES_AT_UNIX_MS> --authorization-digest-hex <AUTHORIZATION_DIGEST_HEX> --release-digest-hex <RELEASE_DIGEST_HEX> --source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX> --runtime-proposer <RUNTIME_PROPOSER> --change-set-json <CHANGE_SET_JSON> --change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX> --roster <PATH> --roster-blake3-hex <ROSTER_BLAKE3_HEX> --output <PATH>`
+
+###### **Options:**
+
+* `--chain-id <CHAIN_ID>` — Exact deployment chain label
+* `--network-id <NETWORK_ID>` — Genesis-derived network identity independently selected by the operator
+* `--operation-id-hex <OPERATION_ID_HEX>` — Nonzero identity of this one explicitly approved operation
+* `--notice-blocks <NOTICE_BLOCKS>` — Fewest blocks between scheduling and the effective height
+* `--notice-ms <NOTICE_MS>` — Fewest committed milliseconds between proposal and activation
+* `--notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS>` — Fewest committed milliseconds between scheduling and activation
+* `--expires-at-unix-ms <EXPIRES_AT_UNIX_MS>` — Last block timestamp that may schedule this plan, in Unix milliseconds
+* `--authorization-digest-hex <AUTHORIZATION_DIGEST_HEX>` — SHA-256 of the retained owner authorization; must be the one this release names
+* `--release-digest-hex <RELEASE_DIGEST_HEX>` — Reviewed release evidence digest
+* `--source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX>` — Reviewed immutable definition source closure evidence digest
+* `--runtime-proposer <RUNTIME_PROPOSER>` — The one account that may create anonymous runtime-upgrade attempts after activation
+* `--change-set-json <CHANGE_SET_JSON>` — Exact `ChangeSetV1` JSON of the node-side draft of the family's activation
+* `--change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the exact change set JSON
+* `--roster <PATH>` — JSON array of four `PeerId` values in exact scheduled committee order
+* `--roster-blake3-hex <ROSTER_BLAKE3_HEX>` — BLAKE3 of the independently reviewed roster file, lowercase hex
+* `--output <PATH>` — New output file for the unsigned canonical plan; never overwritten
+
+
+
+## `iroha taira parliament-bootstrap sign`
+
+Sign a pinned draft with one explicitly selected validator credential
+
+**Usage:** `iroha taira parliament-bootstrap sign [OPTIONS] --chain-id <CHAIN_ID> --network-id <NETWORK_ID> --operation-id-hex <OPERATION_ID_HEX> --notice-blocks <NOTICE_BLOCKS> --notice-ms <NOTICE_MS> --notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS> --expires-at-unix-ms <EXPIRES_AT_UNIX_MS> --authorization-digest-hex <AUTHORIZATION_DIGEST_HEX> --release-digest-hex <RELEASE_DIGEST_HEX> --source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX> --runtime-proposer <RUNTIME_PROPOSER> --change-set-json <CHANGE_SET_JSON> --change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX> --roster <PATH> --roster-blake3-hex <ROSTER_BLAKE3_HEX> --draft <PATH> --draft-blake3-hex <DRAFT_BLAKE3_HEX> --signer-index <SIGNER_INDEX> --private-key-file <PATH> --output <PATH>`
+
+###### **Options:**
+
+* `--chain-id <CHAIN_ID>` — Exact deployment chain label
+* `--network-id <NETWORK_ID>` — Genesis-derived network identity independently selected by the operator
+* `--operation-id-hex <OPERATION_ID_HEX>` — Nonzero identity of this one explicitly approved operation
+* `--notice-blocks <NOTICE_BLOCKS>` — Fewest blocks between scheduling and the effective height
+* `--notice-ms <NOTICE_MS>` — Fewest committed milliseconds between proposal and activation
+* `--notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS>` — Fewest committed milliseconds between scheduling and activation
+* `--expires-at-unix-ms <EXPIRES_AT_UNIX_MS>` — Last block timestamp that may schedule this plan, in Unix milliseconds
+* `--authorization-digest-hex <AUTHORIZATION_DIGEST_HEX>` — SHA-256 of the retained owner authorization; must be the one this release names
+* `--release-digest-hex <RELEASE_DIGEST_HEX>` — Reviewed release evidence digest
+* `--source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX>` — Reviewed immutable definition source closure evidence digest
+* `--runtime-proposer <RUNTIME_PROPOSER>` — The one account that may create anonymous runtime-upgrade attempts after activation
+* `--change-set-json <CHANGE_SET_JSON>` — Exact `ChangeSetV1` JSON of the node-side draft of the family's activation
+* `--change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the exact change set JSON
+* `--roster <PATH>` — JSON array of four `PeerId` values in exact scheduled committee order
+* `--roster-blake3-hex <ROSTER_BLAKE3_HEX>` — BLAKE3 of the independently reviewed roster file, lowercase hex
+* `--draft <PATH>` — Canonical unsigned plan produced by prepare
+* `--draft-blake3-hex <DRAFT_BLAKE3_HEX>` — BLAKE3 of the reviewed unsigned draft, lowercase hex
+* `--signer-index <SIGNER_INDEX>` — Zero-based seat of this validator in the independently selected ordered roster
+* `--private-key-file <PATH>` — Owner-private, single-link, non-symlink file containing a native private key
+* `--output <PATH>` — New public canonical signature-share file; never overwritten
+
+
+
+## `iroha taira parliament-bootstrap assemble`
+
+Verify all four validators and write one transaction-stdin instruction
+
+**Usage:** `iroha taira parliament-bootstrap assemble [OPTIONS] --chain-id <CHAIN_ID> --network-id <NETWORK_ID> --operation-id-hex <OPERATION_ID_HEX> --notice-blocks <NOTICE_BLOCKS> --notice-ms <NOTICE_MS> --notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS> --expires-at-unix-ms <EXPIRES_AT_UNIX_MS> --authorization-digest-hex <AUTHORIZATION_DIGEST_HEX> --release-digest-hex <RELEASE_DIGEST_HEX> --source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX> --runtime-proposer <RUNTIME_PROPOSER> --change-set-json <CHANGE_SET_JSON> --change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX> --roster <PATH> --roster-blake3-hex <ROSTER_BLAKE3_HEX> --draft <PATH> --draft-blake3-hex <DRAFT_BLAKE3_HEX> --signature <PATH> --output <PATH>`
+
+###### **Options:**
+
+* `--chain-id <CHAIN_ID>` — Exact deployment chain label
+* `--network-id <NETWORK_ID>` — Genesis-derived network identity independently selected by the operator
+* `--operation-id-hex <OPERATION_ID_HEX>` — Nonzero identity of this one explicitly approved operation
+* `--notice-blocks <NOTICE_BLOCKS>` — Fewest blocks between scheduling and the effective height
+* `--notice-ms <NOTICE_MS>` — Fewest committed milliseconds between proposal and activation
+* `--notice-approval-cushion-ms <NOTICE_APPROVAL_CUSHION_MS>` — Fewest committed milliseconds between scheduling and activation
+* `--expires-at-unix-ms <EXPIRES_AT_UNIX_MS>` — Last block timestamp that may schedule this plan, in Unix milliseconds
+* `--authorization-digest-hex <AUTHORIZATION_DIGEST_HEX>` — SHA-256 of the retained owner authorization; must be the one this release names
+* `--release-digest-hex <RELEASE_DIGEST_HEX>` — Reviewed release evidence digest
+* `--source-closure-digest-hex <SOURCE_CLOSURE_DIGEST_HEX>` — Reviewed immutable definition source closure evidence digest
+* `--runtime-proposer <RUNTIME_PROPOSER>` — The one account that may create anonymous runtime-upgrade attempts after activation
+* `--change-set-json <CHANGE_SET_JSON>` — Exact `ChangeSetV1` JSON of the node-side draft of the family's activation
+* `--change-set-blake3-hex <CHANGE_SET_BLAKE3_HEX>` — Independently reviewed BLAKE3 of the exact change set JSON
+* `--roster <PATH>` — JSON array of four `PeerId` values in exact scheduled committee order
+* `--roster-blake3-hex <ROSTER_BLAKE3_HEX>` — BLAKE3 of the independently reviewed roster file, lowercase hex
+* `--draft <PATH>` — Canonical unsigned plan produced by prepare
+* `--draft-blake3-hex <DRAFT_BLAKE3_HEX>` — BLAKE3 of the reviewed unsigned draft, lowercase hex
+* `--signature <PATH>` — Canonical signature-share file; repeat for all four distinct validators
+* `--output <PATH>` — New JSON file containing only the schedule instruction array for iroha tx stdin
 
 
 
@@ -12189,9 +14282,11 @@ Prepare, submit, or recover exactly one authorized public-reset child
 
   Default value: `https://taira.sora.org`
 * `--faucet-authority <FAUCET_AUTHORITY>` — Independently trusted faucet authority; required for the faucet child
+* `--faucet-authority-public-key <FAUCET_AUTHORITY_PUBLIC_KEY>` — The faucet authority's exact public key, from the same trusted input; it must bind `--faucet-authority`. Required for the faucet child
 * `--faucet-asset-id <FAUCET_ASSET_ID>` — Independently trusted exact faucet asset definition; required for the faucet child
 * `--faucet-amount <FAUCET_AMOUNT>` — Independently trusted exact faucet transfer amount; required for the faucet child
 * `--predecessor-faucet-authority <PREDECESSOR_FAUCET_AUTHORITY>` — Independently trusted faucet authority for the final canary's predecessor proof
+* `--predecessor-faucet-authority-public-key <PREDECESSOR_FAUCET_AUTHORITY_PUBLIC_KEY>` — The predecessor faucet authority's exact public key; it must bind `--predecessor-faucet-authority`
 * `--predecessor-faucet-asset-id <PREDECESSOR_FAUCET_ASSET_ID>` — Exact faucet asset definition for the final canary's predecessor proof
 * `--predecessor-faucet-amount <PREDECESSOR_FAUCET_AMOUNT>` — Exact faucet transfer amount for the final canary's predecessor proof
 * `--onboarding-token-file <PATH>` — Owner-only onboarding token; required only while preparing or submitting the envelope
@@ -12225,17 +14320,33 @@ Prepare, submit, or recover exactly one authorized public-reset child
 
 ## `iroha taira inrou-workspace`
 
-Generate the canonical deploy-mode Inrou canary workspace from `AArch64` guest assets
+Generate the canonical deploy-mode Inrou canary workspace from `x86_64` guest assets
 
 **Usage:** `iroha taira inrou-workspace [OPTIONS] --kernel <PATH> --rootfs <PATH> --initrd <PATH> --output-dir <PATH>`
 
 ###### **Options:**
 
-* `--kernel <PATH>` — Direct regular `AArch64` kernel image prepared for `PortableVM`
-* `--rootfs <PATH>` — Direct regular `AArch64` ext4 root filesystem image prepared for `PortableVM`
-* `--initrd <PATH>` — Direct regular `AArch64` initrd image prepared for `PortableVM`
+* `--kernel <PATH>` — Direct regular `x86_64` kernel image prepared for `PortableVM`
+* `--rootfs <PATH>` — Direct regular `x86_64` ext4 root filesystem image prepared for `PortableVM`
+* `--initrd <PATH>` — Direct regular `x86_64` initrd image prepared for `PortableVM`
 * `--output-dir <PATH>` — Fresh owner-only directory to create with the exact canonical workspace layout
 * `--json` — Emit a stable JSON report
+
+
+
+## `iroha taira inrou-guest-qualification`
+
+Qualify real Inrou guests on this Linux/KVM host with the harness of a source checkout
+
+**Usage:** `iroha taira inrou-guest-qualification [OPTIONS] --source-root <CHECKOUT> [ARGUMENT]...`
+
+###### **Arguments:**
+
+* `<ARGUMENT>` — Arguments of the harness, passed on unchanged
+
+###### **Options:**
+
+* `--source-root <CHECKOUT>` — Iroha source checkout that holds the harness. This option comes first
 
 
 
@@ -12302,7 +14413,7 @@ Prepare, submit, or recover one Inrou canary operation through the Unix host coo
   - `bundle-pin`:
     Register the canonical service-bundle manifest
   - `guest-pin`:
-    Register the canonical `AArch64` guest-image manifest
+    Register the canonical `x86_64` guest-image manifest
   - `discovery-pin`:
     Register the canonical public-discovery manifest
   - `service-mutation`:
@@ -12368,7 +14479,7 @@ Revalidate an exact retained stage and verify its live four-replica service with
 
 Offline encoders, reports, and diagnostics
 
-**Usage:** `iroha offline <COMMAND>`
+**Usage:** `iroha offline [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -12381,7 +14492,7 @@ Offline encoders, reports, and diagnostics
 
 Verify and package finalized universal-token registration originals for wallet import
 
-**Usage:** `iroha offline registration-package --input-dir <DIR> --genesis-sha256 <HEX> --scheme-sha256 <HEX> --chain-id <ID> --asset-digest <HEX> --instruction-index <INSTRUCTION_INDEX> --proof-count <PROOF_COUNT> --output-parent <DIR> --output-name <NAME>`
+**Usage:** `iroha offline registration-package [OPTIONS] --input-dir <DIR> --genesis-sha256 <HEX> --scheme-sha256 <HEX> --chain-id <ID> --asset-digest <HEX> --instruction-index <INSTRUCTION_INDEX> --proof-count <PROOF_COUNT> --output-parent <DIR> --output-name <NAME>`
 
 ###### **Options:**
 
@@ -12401,7 +14512,7 @@ Verify and package finalized universal-token registration originals for wallet i
 
 Petal Stream optical handoff tooling
 
-**Usage:** `iroha offline petal <COMMAND>`
+**Usage:** `iroha offline petal [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -12425,7 +14536,7 @@ Encode a payload into a stream of Petal frames (PNG sequence or animated GIF)
 * `--kind <KIND>` — Payload kind byte carried in the beacon (KAGEMUSHA wallet V1 envelope tags: 1 Offer, 2 Request, 3 Payment, 4 Credited, 5 `SessionControl`, 6 `PolicyData`, 7 Lineage)
 
   Default value: `0`
-* `--frames <FRAMES>` — Frames to render. Zero renders one systematic pass plus 25 % repair (at least four extra frames)
+* `--frames <FRAMES>` — Frames to render. Zero budgets a full transfer from one visible petal sector, with repair
 
   Default value: `0`
 * `--first-frame <FIRST_FRAME>` — Frame counter of the first rendered frame; later frames use consecutive counters
@@ -12434,9 +14545,7 @@ Encode a payload into a stream of Petal frames (PNG sequence or animated GIF)
 * `--size <SIZE>` — Card width in pixels; the card (the square code with a band of katakana tiles above and below it) is 1668/1024 times as tall
 
   Default value: `1024`
-* `--fps <FPS>` — Playback rate in frames per second (recommended 8–15; used for the GIF delay and the manifest)
-
-  Default value: `12`
+* `--fps <FPS>` — Force a fixed rate. Automatic playback uses up to 12 fps, then up to 10 fps
 * `--format <FORMAT>` — Output format
 
   Default value: `png`
@@ -12473,7 +14582,7 @@ Reassemble a payload from a directory of rendered or captured PNG frames
 
 Report which lanes of one PNG frame decode
 
-**Usage:** `iroha offline petal inspect --input <PATH>`
+**Usage:** `iroha offline petal inspect [OPTIONS] --input <PATH>`
 
 ###### **Options:**
 
@@ -12496,9 +14605,7 @@ Play a stream on a simulated screen and camera and report completion times
 * `--camera <CAMERA>` — Camera model: modern, legacy, soft or worst
 
   Default value: `modern`
-* `--fps <FPS>` — Frames per second shown on the simulated screen
-
-  Default value: `12`
+* `--fps <FPS>` — Force a fixed rate. Automatic playback uses up to 12 fps, then up to 10 fps
 * `--trials <TRIALS>` — Number of independent trials (random pose and phase each)
 
   Default value: `4`
@@ -12518,11 +14625,12 @@ Play a stream on a simulated screen and camera and report completion times
 
 Soracloud app platform helpers
 
-**Usage:** `iroha soracloud <COMMAND>`
+**Usage:** `iroha soracloud [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
 * `app` — Scaffold and deploy multi-service Soracloud apps
+* `wait` — Wait for committed Inrou health using a saved receipt without resubmitting
 * `service` — Single-service Soracloud manifest and control-plane helpers
 * `model` — Soracloud model-training and model-registry helpers
 * `hf` — Inert Hugging Face source metadata and shared storage-lease helpers
@@ -12534,7 +14642,7 @@ Soracloud app platform helpers
 
 Scaffold and deploy multi-service Soracloud apps
 
-**Usage:** `iroha soracloud app <COMMAND>`
+**Usage:** `iroha soracloud app [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -12544,8 +14652,9 @@ Scaffold and deploy multi-service Soracloud apps
 * `dev` — Run the manifest-adjacent local dev entrypoint for a scaffolded app workspace
 * `build` — Run the manifest-adjacent app build and manifest-sync entrypoint
 * `simulate` — Simulate a prod-like release locally without live Torii mutation
-* `preseed` — Qualify every hosted Inrou artifact offline and emit one durable app receipt
-* `release` — Build, validate, deploy, and live-verify every service referenced by an app manifest
+* `preseed` — Export a signed app plan or qualify the hosted artifacts in offline validator stores
+* `release` — Build, validate, deploy, and live-verify every service of a new app
+* `upgrade` — Build, validate, upgrade, and live-verify every service of a deployed app
 * `status` — Show app-scoped Soracloud service status from the control plane
 
 
@@ -12663,7 +14772,7 @@ Simulate a prod-like release locally without live Torii mutation
 
 ## `iroha soracloud app preseed`
 
-Qualify every hosted Inrou artifact offline and emit one durable app receipt
+Export a signed app plan or qualify the hosted artifacts in offline validator stores
 
 **Usage:** `iroha soracloud app preseed [OPTIONS] --sorafs-retention-epoch <UNIX_SECONDS> --receipt-out <PATH>`
 
@@ -12674,10 +14783,13 @@ Qualify every hosted Inrou artifact offline and emit one durable app receipt
   Default value: `app_manifest.json`
 * `--sorafs-retention-epoch <UNIX_SECONDS>` — Exact Unix-second retention identity reused by the later online release
 * `--inrou-preseed-target <VALIDATOR,PEER,PATH>` — Exact validator account, active peer identity, and offline `SoraFS` store root
+* `--inrou-preseed-placement <VALIDATOR,PEER>` — Export a signed portable plan for this complete roster instead of opening stores
 * `--inrou-preseed-max-capacity-bytes <BYTES>` — Exact common configured capacity of every selected store
 * `--inrou-preseed-helper <PATH>` — Absolute path to the exact offline `sorafs-node` helper
 * `--inrou-preseed-helper-sha256 <HEX>` — Lowercase SHA-256 of the exact offline helper
-* `--receipt-out <PATH>` — Absolute owner-only output path for the immutable online qualification
+* `--receipt-out <PATH>` — Absolute owner-only receipt file, or a fresh output directory for a portable plan
+* `--torii-url <URL>` — Torii of the running network. Required to preseed an upgrade: the plan then keeps the deployed guest image. It also checks that the selected hosts can hold every replica
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
 * `--timeout-secs <SECS>` — Positive helper readiness/release timeout
 
   Default value: `10`
@@ -12686,7 +14798,7 @@ Qualify every hosted Inrou artifact offline and emit one durable app receipt
 
 ## `iroha soracloud app release`
 
-Build, validate, deploy, and live-verify every service referenced by an app manifest
+Build, validate, deploy, and live-verify every service of a new app
 
 **Usage:** `iroha soracloud app release [OPTIONS] --sorafs-retention-epoch <UNIX_SECONDS>`
 
@@ -12696,15 +14808,45 @@ Build, validate, deploy, and live-verify every service referenced by an app mani
 
   Default value: `app_manifest.json`
 * `--sorafs-retention-epoch <UNIX_SECONDS>` — Exact Unix-second retention boundary embedded in every `SoraFS` manifest in this release. Reuse the same value for every retry; it must remain ahead of consensus time
+* `--inrou-preseed-receipt <PATH>` — Absolute owner-only ingest qualification produced by `soracloud app preseed`
+* `--inrou-host-receipt <PATH>` — One signed validator receipt per planned host, in any order
+* `--receipt-out <PATH>` — Save the committed Inrou transaction and revision for `soracloud wait` in a new absolute owner-only file
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
 * `--torii-url <URL>` — Torii base URL for the canonical app-infra release mutation
-* `--api-token <TOKEN>` — Optional API token sent as `x-api-token` when mutating live control-plane APIs
-* `--timeout-secs <SECS>` — Positive timeout for Torii requests
+* `--api-token <TOKEN>` — Optional API token sent as `x-api-token`. Prefer --api-token-file, because local users can read command arguments
+* `--timeout-secs <SECS>` — Positive timeout for each Torii request, including artifact transfer and each pin approval wait
 
   Default value: `10`
 * `--dry-run` — Print the resolved release plan without executing it
 
   Default value: `false`
-* `--inrou-preseed-receipt <PATH>` — Absolute owner-only ingest qualification from `soracloud app preseed`
+
+
+
+## `iroha soracloud app upgrade`
+
+Build, validate, upgrade, and live-verify every service of a deployed app
+
+**Usage:** `iroha soracloud app upgrade [OPTIONS] --sorafs-retention-epoch <UNIX_SECONDS>`
+
+###### **Options:**
+
+* `--manifest <PATH>` — Path to a `SoracloudAppManifestV1` JSON document
+
+  Default value: `app_manifest.json`
+* `--sorafs-retention-epoch <UNIX_SECONDS>` — Exact Unix-second retention boundary embedded in every `SoraFS` manifest in this release. Reuse the same value for every retry; it must remain ahead of consensus time
+* `--inrou-preseed-receipt <PATH>` — Absolute owner-only ingest qualification produced by `soracloud app preseed`
+* `--inrou-host-receipt <PATH>` — One signed validator receipt per planned host, in any order
+* `--receipt-out <PATH>` — Save the committed Inrou transaction and revision for `soracloud wait` in a new absolute owner-only file
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
+* `--torii-url <URL>` — Torii base URL for the canonical app-infra release mutation
+* `--api-token <TOKEN>` — Optional API token sent as `x-api-token`. Prefer --api-token-file, because local users can read command arguments
+* `--timeout-secs <SECS>` — Positive timeout for each Torii request, including artifact transfer and each pin approval wait
+
+  Default value: `10`
+* `--dry-run` — Print the resolved release plan without executing it
+
+  Default value: `false`
 
 
 
@@ -12719,6 +14861,7 @@ Show app-scoped Soracloud service status from the control plane
 * `--manifest <PATH>` — Path to a `SoracloudAppManifestV1` JSON document
 
   Default value: `app_manifest.json`
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
 * `--torii-url <URL>` — Torii base URL for authoritative Soracloud status
 * `--api-token <TOKEN>` — Optional API token sent as `x-api-token` when querying live control-plane APIs
 * `--timeout-secs <SECS>` — HTTP timeout for live control-plane status query
@@ -12727,11 +14870,29 @@ Show app-scoped Soracloud service status from the control plane
 
 
 
+## `iroha soracloud wait`
+
+Wait for committed Inrou health using a saved receipt without resubmitting
+
+**Usage:** `iroha soracloud wait [OPTIONS] --receipt <PATH> --torii-url <URL>`
+
+###### **Options:**
+
+* `--receipt <PATH>` — Absolute path to the owner-only release receipt saved by --receipt-out
+* `--torii-url <URL>` — Torii base URL for authenticated status reads
+* `--api-token <TOKEN>` — Optional API token sent as `x-api-token`. Prefer --api-token-file, because local users can read command arguments
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
+* `--timeout-secs <TIMEOUT_SECS>` — Total polling deadline in seconds, including all status requests (1 to 3600)
+
+  Default value: `120`
+
+
+
 ## `iroha soracloud service`
 
 Single-service Soracloud manifest and control-plane helpers
 
-**Usage:** `iroha soracloud service <COMMAND>`
+**Usage:** `iroha soracloud service [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -12740,10 +14901,11 @@ Single-service Soracloud manifest and control-plane helpers
 * `plan` — Validate one service pair locally and print the local runtime/workspace plan
 * `dev` — Run the manifest-adjacent local dev entrypoint for a single service workspace
 * `build` — Run the manifest-adjacent build and sync entrypoint for a single service workspace
-* `deploy-workspace` — Run the manifest-adjacent deploy entrypoint for a single service workspace
-* `upgrade-workspace` — Run the manifest-adjacent upgrade entrypoint for a single service workspace
+* `deploy-workspace` — Build a single service workspace, then publish and deploy it in this process
+* `upgrade-workspace` — Build a single service workspace, then publish and upgrade it in this process
 * `sync-manifests` — Recompute Soracloud manifest hashes after local edits or bundle rebuilds
-* `preseed` — Qualify exact Inrou artifacts in offline validator stores and emit a durable receipt
+* `preseed` — Export a signed service plan or qualify the artifacts in offline validator stores
+* `preseed-host` — Ingest a signed plan on this validator, using --online for a running daemon
 * `deploy` — Validate manifests and register a new service deployment
 * `status` — Show authoritative Soracloud service state (all services or one service)
 * `config-set` — Record or replace an authoritative service config entry
@@ -12818,16 +14980,12 @@ Pack one regular file into a deterministic canonical Inrou bundle
 
 Validate one service pair locally and print the local runtime/workspace plan
 
-**Usage:** `iroha soracloud service plan [OPTIONS]`
+**Usage:** `iroha soracloud service plan [OPTIONS] --container <PATH> --service <PATH>`
 
 ###### **Options:**
 
 * `--container <PATH>` — Path to an unpublished Soracloud container workspace JSON document
-
-  Default value: `fixtures/soracloud/sora_container_manifest_v1.json`
 * `--service <PATH>` — Path to a `SoraServiceManifestV1` JSON document
-
-  Default value: `fixtures/soracloud/sora_service_manifest_v1.json`
 
 
 
@@ -12835,16 +14993,12 @@ Validate one service pair locally and print the local runtime/workspace plan
 
 Run the manifest-adjacent local dev entrypoint for a single service workspace
 
-**Usage:** `iroha soracloud service dev [OPTIONS]`
+**Usage:** `iroha soracloud service dev [OPTIONS] --container <PATH> --service <PATH>`
 
 ###### **Options:**
 
 * `--container <PATH>` — Path to an unpublished Soracloud container workspace JSON document
-
-  Default value: `fixtures/soracloud/sora_container_manifest_v1.json`
 * `--service <PATH>` — Path to a `SoraServiceManifestV1` JSON document
-
-  Default value: `fixtures/soracloud/sora_service_manifest_v1.json`
 * `--dry-run` — Print the resolved dev command plan without executing it
 
   Default value: `false`
@@ -12855,16 +15009,12 @@ Run the manifest-adjacent local dev entrypoint for a single service workspace
 
 Run the manifest-adjacent build and sync entrypoint for a single service workspace
 
-**Usage:** `iroha soracloud service build [OPTIONS]`
+**Usage:** `iroha soracloud service build [OPTIONS] --container <PATH> --service <PATH>`
 
 ###### **Options:**
 
 * `--container <PATH>` — Path to an unpublished Soracloud container workspace JSON document
-
-  Default value: `fixtures/soracloud/sora_container_manifest_v1.json`
 * `--service <PATH>` — Path to a `SoraServiceManifestV1` JSON document
-
-  Default value: `fixtures/soracloud/sora_service_manifest_v1.json`
 * `--dry-run` — Print the resolved build-and-sync command plan without executing it
 
   Default value: `false`
@@ -12873,27 +15023,28 @@ Run the manifest-adjacent build and sync entrypoint for a single service workspa
 
 ## `iroha soracloud service deploy-workspace`
 
-Run the manifest-adjacent deploy entrypoint for a single service workspace
+Build a single service workspace, then publish and deploy it in this process
 
-**Usage:** `iroha soracloud service deploy-workspace [OPTIONS] --sorafs-retention-epoch <UNIX_SECONDS>`
+**Usage:** `iroha soracloud service deploy-workspace [OPTIONS] --container <PATH> --service <PATH> --bundle-file <PATH> --sorafs-retention-epoch <UNIX_SECONDS>`
 
 ###### **Options:**
 
 * `--container <PATH>` — Path to an unpublished Soracloud container workspace JSON document
-
-  Default value: `fixtures/soracloud/sora_container_manifest_v1.json`
 * `--service <PATH>` — Path to a `SoraServiceManifestV1` JSON document
-
-  Default value: `fixtures/soracloud/sora_service_manifest_v1.json`
-* `--sorafs-retention-epoch <UNIX_SECONDS>` — Exact Unix-second retention boundary forwarded unchanged to the workspace release script. Reuse the same value for every retry of one release
-* `--initial-configs <PATH>` — Optional JSON file containing a map of inline config values committed atomically with deploy or upgrade
-* `--initial-secrets <PATH>` — Optional JSON file containing a map of inline secret envelopes committed atomically with deploy or upgrade
-* `--torii-url <URL>` — Torii base URL forwarded to the workspace entrypoint through `TORII_URL`
-* `--api-token <TOKEN>` — Optional API token forwarded to the workspace entrypoint through `API_TOKEN`
-* `--timeout-secs <SECS>` — HTTP timeout forwarded to the underlying deploy or upgrade command
+* `--bundle-file <PATH>` — Canonical service bundle bytes to publish before submitting the release
+* `--sorafs-retention-epoch <UNIX_SECONDS>` — Exact Unix-second retention boundary embedded in every `SoraFS` manifest in this release. Reuse the same value for every retry; it must remain ahead of consensus time
+* `--initial-configs <PATH>` — Optional JSON file containing a map of inline config values committed atomically with the release
+* `--initial-secrets <PATH>` — Optional JSON file containing a map of inline secret envelopes committed atomically with the release
+* `--inrou-preseed-receipt <PATH>` — Absolute owner-only ingest qualification produced by `soracloud service preseed`
+* `--inrou-host-receipt <PATH>` — One signed validator receipt per planned host, in any order
+* `--receipt-out <PATH>` — Save the committed Inrou transaction and revision for `soracloud wait` in a new absolute owner-only file
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
+* `--torii-url <URL>` — Torii base URL of the authoritative control plane
+* `--api-token <TOKEN>` — Optional API token sent as `x-api-token`. Prefer --api-token-file, because local users can read command arguments
+* `--timeout-secs <SECS>` — Positive timeout for each Torii request, including artifact transfer and each pin approval wait
 
   Default value: `10`
-* `--dry-run` — Print the resolved deploy or upgrade command plan without executing it
+* `--dry-run` — Print the resolved plan without building, publishing or submitting anything
 
   Default value: `false`
 
@@ -12901,27 +15052,28 @@ Run the manifest-adjacent deploy entrypoint for a single service workspace
 
 ## `iroha soracloud service upgrade-workspace`
 
-Run the manifest-adjacent upgrade entrypoint for a single service workspace
+Build a single service workspace, then publish and upgrade it in this process
 
-**Usage:** `iroha soracloud service upgrade-workspace [OPTIONS] --sorafs-retention-epoch <UNIX_SECONDS>`
+**Usage:** `iroha soracloud service upgrade-workspace [OPTIONS] --container <PATH> --service <PATH> --bundle-file <PATH> --sorafs-retention-epoch <UNIX_SECONDS>`
 
 ###### **Options:**
 
 * `--container <PATH>` — Path to an unpublished Soracloud container workspace JSON document
-
-  Default value: `fixtures/soracloud/sora_container_manifest_v1.json`
 * `--service <PATH>` — Path to a `SoraServiceManifestV1` JSON document
-
-  Default value: `fixtures/soracloud/sora_service_manifest_v1.json`
-* `--sorafs-retention-epoch <UNIX_SECONDS>` — Exact Unix-second retention boundary forwarded unchanged to the workspace release script. Reuse the same value for every retry of one release
-* `--initial-configs <PATH>` — Optional JSON file containing a map of inline config values committed atomically with deploy or upgrade
-* `--initial-secrets <PATH>` — Optional JSON file containing a map of inline secret envelopes committed atomically with deploy or upgrade
-* `--torii-url <URL>` — Torii base URL forwarded to the workspace entrypoint through `TORII_URL`
-* `--api-token <TOKEN>` — Optional API token forwarded to the workspace entrypoint through `API_TOKEN`
-* `--timeout-secs <SECS>` — HTTP timeout forwarded to the underlying deploy or upgrade command
+* `--bundle-file <PATH>` — Canonical service bundle bytes to publish before submitting the release
+* `--sorafs-retention-epoch <UNIX_SECONDS>` — Exact Unix-second retention boundary embedded in every `SoraFS` manifest in this release. Reuse the same value for every retry; it must remain ahead of consensus time
+* `--initial-configs <PATH>` — Optional JSON file containing a map of inline config values committed atomically with the release
+* `--initial-secrets <PATH>` — Optional JSON file containing a map of inline secret envelopes committed atomically with the release
+* `--inrou-preseed-receipt <PATH>` — Absolute owner-only ingest qualification produced by `soracloud service preseed`
+* `--inrou-host-receipt <PATH>` — One signed validator receipt per planned host, in any order
+* `--receipt-out <PATH>` — Save the committed Inrou transaction and revision for `soracloud wait` in a new absolute owner-only file
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
+* `--torii-url <URL>` — Torii base URL of the authoritative control plane
+* `--api-token <TOKEN>` — Optional API token sent as `x-api-token`. Prefer --api-token-file, because local users can read command arguments
+* `--timeout-secs <SECS>` — Positive timeout for each Torii request, including artifact transfer and each pin approval wait
 
   Default value: `10`
-* `--dry-run` — Print the resolved deploy or upgrade command plan without executing it
+* `--dry-run` — Print the resolved plan without building, publishing or submitting anything
 
   Default value: `false`
 
@@ -12937,37 +15089,54 @@ Recompute Soracloud manifest hashes after local edits or bundle rebuilds
 
 * `--app-manifest <PATH>` — Path to a `SoracloudAppManifestV1` JSON document. When set, every referenced service manifest pair is synchronized
 * `--container <PATH>` — Path to an unpublished Soracloud container workspace JSON document
-
-  Default value: `fixtures/soracloud/sora_container_manifest_v1.json`
 * `--service <PATH>` — Path to a `SoraServiceManifestV1` JSON document
-
-  Default value: `fixtures/soracloud/sora_service_manifest_v1.json`
 * `--bundle-file <PATH>` — Optional compiled IVM/native bundle file used to refresh `container.bundle_hash`
 
 
 
 ## `iroha soracloud service preseed`
 
-Qualify exact Inrou artifacts in offline validator stores and emit a durable receipt
+Export a signed service plan or qualify the artifacts in offline validator stores
 
-**Usage:** `iroha soracloud service preseed [OPTIONS] --bundle-file <PATH> --sorafs-retention-epoch <UNIX_SECONDS> --receipt-out <PATH>`
+**Usage:** `iroha soracloud service preseed [OPTIONS] --container <PATH> --service <PATH> --bundle-file <PATH> --sorafs-retention-epoch <UNIX_SECONDS> --receipt-out <PATH>`
 
 ###### **Options:**
 
 * `--container <PATH>` — Path to an unpublished Soracloud container workspace JSON document
-
-  Default value: `fixtures/soracloud/sora_container_manifest_v1.json`
 * `--service <PATH>` — Path to a `SoraServiceManifestV1` JSON document
-
-  Default value: `fixtures/soracloud/sora_service_manifest_v1.json`
 * `--bundle-file <PATH>` — Canonical service bundle bytes to qualify in every target store
 * `--sorafs-retention-epoch <UNIX_SECONDS>` — Exact Unix-second retention identity reused by the later online publication
 * `--inrou-preseed-target <VALIDATOR,PEER,PATH>` — Exact validator account, active peer identity, and offline `SoraFS` store root
+* `--inrou-preseed-placement <VALIDATOR,PEER>` — Export a signed portable plan for this complete roster instead of opening stores
 * `--inrou-preseed-max-capacity-bytes <BYTES>` — Exact common configured capacity of every selected store
 * `--inrou-preseed-helper <PATH>` — Absolute path to the exact offline `sorafs-node` helper
 * `--inrou-preseed-helper-sha256 <HEX>` — Lowercase SHA-256 of the exact offline helper
-* `--receipt-out <PATH>` — Absolute owner-only output path for the immutable online qualification
+* `--receipt-out <PATH>` — Absolute owner-only receipt file, or a fresh output directory for a portable plan
+* `--torii-url <URL>` — Torii of the running network. Required to preseed an upgrade: the plan then keeps the deployed guest image. It also checks that the selected hosts can hold every replica
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
 * `--timeout-secs <SECS>` — Positive helper readiness/release timeout
+
+  Default value: `10`
+
+
+
+## `iroha soracloud service preseed-host`
+
+Ingest a signed plan on this validator, using --online for a running daemon
+
+**Usage:** `iroha soracloud service preseed-host [OPTIONS] --plan <PATH> --publisher <PUBLIC_KEY> --inrou-preseed-target <VALIDATOR,PEER,PATH> --inrou-preseed-max-capacity-bytes <BYTES> --receipt-out <PATH>`
+
+###### **Options:**
+
+* `--plan <PATH>` — Absolute path to plan.json inside the publisher's private exported directory
+* `--publisher <PUBLIC_KEY>` — Independently trusted deployment public key for the signed release plan
+* `--inrou-preseed-target <VALIDATOR,PEER,PATH>` — This validator's binding and canonical local store root
+* `--inrou-preseed-max-capacity-bytes <BYTES>` — Actual capacity configured on this host
+* `--online` — Submit directly to the running local daemon's private Unix socket
+* `--inrou-preseed-helper <PATH>` — Absolute path to this host's sorafs-node helper for offline ingest
+* `--inrou-preseed-helper-sha256 <HEX>` — Trusted lowercase SHA-256 of the offline helper
+* `--receipt-out <PATH>` — Absolute owner-only file for the validator's signed receipt
+* `--timeout-secs <TIMEOUT_SECS>` — Online connect and transfer deadline (1–3600 seconds) or offline helper phase timeout
 
   Default value: `10`
 
@@ -12977,24 +15146,23 @@ Qualify exact Inrou artifacts in offline validator stores and emit a durable rec
 
 Validate manifests and register a new service deployment
 
-**Usage:** `iroha soracloud service deploy [OPTIONS] --bundle-file <PATH> --sorafs-retention-epoch <UNIX_SECONDS>`
+**Usage:** `iroha soracloud service deploy [OPTIONS] --container <PATH> --service <PATH> --bundle-file <PATH> --sorafs-retention-epoch <UNIX_SECONDS>`
 
 ###### **Options:**
 
 * `--container <PATH>` — Path to an unpublished Soracloud container workspace JSON document
-
-  Default value: `fixtures/soracloud/sora_container_manifest_v1.json`
 * `--service <PATH>` — Path to a `SoraServiceManifestV1` JSON document
-
-  Default value: `fixtures/soracloud/sora_service_manifest_v1.json`
-* `--bundle-file <PATH>` — Canonical service bundle bytes to publish before submitting the deployment
+* `--bundle-file <PATH>` — Canonical service bundle bytes to publish before submitting the release
 * `--sorafs-retention-epoch <UNIX_SECONDS>` — Exact Unix-second retention boundary embedded in every `SoraFS` manifest in this release. Reuse the same value for every retry; it must remain ahead of consensus time
-* `--initial-configs <PATH>` — Optional JSON file containing a map of inline config values committed atomically with deploy
-* `--initial-secrets <PATH>` — Optional JSON file containing a map of inline secret envelopes committed atomically with deploy
+* `--initial-configs <PATH>` — Optional JSON file containing a map of inline config values committed atomically with the release
+* `--initial-secrets <PATH>` — Optional JSON file containing a map of inline secret envelopes committed atomically with the release
 * `--inrou-preseed-receipt <PATH>` — Absolute owner-only ingest qualification produced by `soracloud service preseed`
-* `--torii-url <URL>` — Torii base URL to execute deploy against authoritative control-plane APIs
-* `--api-token <TOKEN>` — Optional API token sent as `x-api-token` when mutating live control-plane APIs
-* `--timeout-secs <SECS>` — Positive timeout for each Torii request; the durable Inrou qualification is reread before online side effects
+* `--inrou-host-receipt <PATH>` — One signed validator receipt per planned host, in any order
+* `--receipt-out <PATH>` — Save the committed Inrou transaction and revision for `soracloud wait` in a new absolute owner-only file
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
+* `--torii-url <URL>` — Torii base URL of the authoritative control plane
+* `--api-token <TOKEN>` — Optional API token sent as `x-api-token`. Prefer --api-token-file, because local users can read command arguments
+* `--timeout-secs <SECS>` — Positive timeout for each Torii request, including artifact transfer and each pin approval wait
 
   Default value: `10`
 
@@ -13013,6 +15181,7 @@ Show authoritative Soracloud service state (all services or one service)
 * `--service <PATH>` — Optional path to a `SoraServiceManifestV1` JSON document used to resolve the service filter
 * `--torii-url <URL>` — Torii base URL (for example `http://127.0.0.1:8080/`) to query `/v1/soracloud/status` from the authoritative control plane
 * `--api-token <TOKEN>` — Optional API token sent as `x-api-token` when querying Torii
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
 * `--timeout-secs <SECS>` — HTTP timeout for Torii status requests
 
   Default value: `10`
@@ -13033,6 +15202,7 @@ Record or replace an authoritative service config entry
 * `--config-name <NAME>` — Stable service-scoped config name
 * `--value-json <JSON>` — Inline JSON value for the config entry
 * `--value-file <PATH>` — Path to a JSON document used as the config value
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
 * `--torii-url <URL>` — Torii base URL for authoritative `service/config/set`
 * `--api-token <TOKEN>` — Optional API token sent as `x-api-token` when mutating live control-plane APIs
 * `--timeout-secs <SECS>` — HTTP timeout for live control-plane mutations
@@ -13053,6 +15223,7 @@ Delete an authoritative service config entry
 * `--container <PATH>` — Optional unpublished Soracloud container workspace used to resolve the service name
 * `--service <PATH>` — Optional path to a `SoraServiceManifestV1` JSON document used to resolve the service name
 * `--config-name <NAME>` — Stable service-scoped config name
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
 * `--torii-url <URL>` — Torii base URL for authoritative `service/config/delete`
 * `--api-token <TOKEN>` — Optional API token sent as `x-api-token` when mutating live control-plane APIs
 * `--timeout-secs <SECS>` — HTTP timeout for live control-plane mutations
@@ -13073,6 +15244,7 @@ Query authoritative service config state
 * `--container <PATH>` — Optional unpublished Soracloud container workspace used to resolve the service name
 * `--service <PATH>` — Optional path to a `SoraServiceManifestV1` JSON document used to resolve the service name
 * `--config-name <NAME>` — Optional config name filter
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
 * `--torii-url <URL>` — Torii base URL for authoritative `service/config/status`
 * `--api-token <TOKEN>` — Optional API token sent as `x-api-token` when querying live control-plane APIs
 * `--timeout-secs <SECS>` — HTTP timeout for live control-plane queries
@@ -13094,6 +15266,7 @@ Record or replace an authoritative service secret entry
 * `--service <PATH>` — Optional path to a `SoraServiceManifestV1` JSON document used to resolve the service name
 * `--secret-name <NAME>` — Stable service-scoped secret name
 * `--secret-file <PATH>` — Path to a `SecretEnvelopeV1` JSON document
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
 * `--torii-url <URL>` — Torii base URL for authoritative `service/secret/set`
 * `--api-token <TOKEN>` — Optional API token sent as `x-api-token` when mutating live control-plane APIs
 * `--timeout-secs <SECS>` — HTTP timeout for live control-plane mutations
@@ -13114,6 +15287,7 @@ Delete an authoritative service secret entry
 * `--container <PATH>` — Optional unpublished Soracloud container workspace used to resolve the service name
 * `--service <PATH>` — Optional path to a `SoraServiceManifestV1` JSON document used to resolve the service name
 * `--secret-name <NAME>` — Stable service-scoped secret name
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
 * `--torii-url <URL>` — Torii base URL for authoritative `service/secret/delete`
 * `--api-token <TOKEN>` — Optional API token sent as `x-api-token` when mutating live control-plane APIs
 * `--timeout-secs <SECS>` — HTTP timeout for live control-plane mutations
@@ -13134,6 +15308,7 @@ Query authoritative service secret state
 * `--container <PATH>` — Optional unpublished Soracloud container workspace used to resolve the service name
 * `--service <PATH>` — Optional path to a `SoraServiceManifestV1` JSON document used to resolve the service name
 * `--secret-name <NAME>` — Optional secret name filter
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
 * `--torii-url <URL>` — Torii base URL for authoritative `service/secret/status`
 * `--api-token <TOKEN>` — Optional API token sent as `x-api-token` when querying live control-plane APIs
 * `--timeout-secs <SECS>` — HTTP timeout for live control-plane queries
@@ -13146,24 +15321,23 @@ Query authoritative service secret state
 
 Validate manifests and upgrade an existing deployed service
 
-**Usage:** `iroha soracloud service upgrade [OPTIONS] --bundle-file <PATH> --sorafs-retention-epoch <UNIX_SECONDS>`
+**Usage:** `iroha soracloud service upgrade [OPTIONS] --container <PATH> --service <PATH> --bundle-file <PATH> --sorafs-retention-epoch <UNIX_SECONDS>`
 
 ###### **Options:**
 
 * `--container <PATH>` — Path to an unpublished Soracloud container workspace JSON document
-
-  Default value: `fixtures/soracloud/sora_container_manifest_v1.json`
 * `--service <PATH>` — Path to a `SoraServiceManifestV1` JSON document
-
-  Default value: `fixtures/soracloud/sora_service_manifest_v1.json`
-* `--bundle-file <PATH>` — Canonical service bundle bytes to publish before submitting the upgrade
+* `--bundle-file <PATH>` — Canonical service bundle bytes to publish before submitting the release
 * `--sorafs-retention-epoch <UNIX_SECONDS>` — Exact Unix-second retention boundary embedded in every `SoraFS` manifest in this release. Reuse the same value for every retry; it must remain ahead of consensus time
-* `--initial-configs <PATH>` — Optional JSON file containing a map of inline config values committed atomically with upgrade
-* `--initial-secrets <PATH>` — Optional JSON file containing a map of inline secret envelopes committed atomically with upgrade
+* `--initial-configs <PATH>` — Optional JSON file containing a map of inline config values committed atomically with the release
+* `--initial-secrets <PATH>` — Optional JSON file containing a map of inline secret envelopes committed atomically with the release
 * `--inrou-preseed-receipt <PATH>` — Absolute owner-only ingest qualification produced by `soracloud service preseed`
-* `--torii-url <URL>` — Torii base URL to execute upgrade against authoritative control-plane APIs
-* `--api-token <TOKEN>` — Optional API token sent as `x-api-token` when mutating live control-plane APIs
-* `--timeout-secs <SECS>` — Positive timeout for each Torii request; the durable Inrou qualification is reread before online side effects
+* `--inrou-host-receipt <PATH>` — One signed validator receipt per planned host, in any order
+* `--receipt-out <PATH>` — Save the committed Inrou transaction and revision for `soracloud wait` in a new absolute owner-only file
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
+* `--torii-url <URL>` — Torii base URL of the authoritative control plane
+* `--api-token <TOKEN>` — Optional API token sent as `x-api-token`. Prefer --api-token-file, because local users can read command arguments
+* `--timeout-secs <SECS>` — Positive timeout for each Torii request, including artifact transfer and each pin approval wait
 
   Default value: `10`
 
@@ -13181,6 +15355,8 @@ Roll back a deployed service to an explicitly selected admitted version
 * `--container <PATH>` — Optional unpublished Soracloud container workspace used to resolve the service name
 * `--service <PATH>` — Optional path to a `SoraServiceManifestV1` JSON document used to resolve the service name
 * `--target-version <VERSION>` — Already-admitted target version to restore
+* `--receipt-out <PATH>` — Save the committed Inrou transaction and revision for `soracloud wait` in a new absolute owner-only file
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
 * `--torii-url <URL>` — Torii base URL to execute rollback against authoritative control-plane APIs
 * `--api-token <TOKEN>` — Optional API token sent as `x-api-token` when mutating live control-plane APIs
 * `--timeout-secs <SECS>` — HTTP timeout for Torii mutation requests
@@ -13209,6 +15385,7 @@ Advance or fail a rollout step using health-gated canary controls
 
 * `--promote-to-percent <PERCENT>` — Explicit target traffic percentage; required for healthy steps and forbidden otherwise
 * `--governance-tx-hash <HASH>` — Governance transaction hash linked to this rollout action
+* `--api-token-file <PATH>` — Read x-api-token from a private file of at most 65536 bytes. Supply visible ASCII without spaces and at most one final LF
 * `--torii-url <URL>` — Torii base URL to execute a deterministic IVM rollout against authoritative control-plane APIs
 * `--api-token <TOKEN>` — Optional API token sent as `x-api-token` when mutating live control-plane APIs
 * `--timeout-secs <SECS>` — HTTP timeout for Torii mutation requests
@@ -13221,7 +15398,7 @@ Advance or fail a rollout step using health-gated canary controls
 
 Soracloud model-training and model-registry helpers
 
-**Usage:** `iroha soracloud model <COMMAND>`
+**Usage:** `iroha soracloud model [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -13523,7 +15700,7 @@ Query SoraFS-backed uploaded-model storage and registry status
 
 Inert Hugging Face source metadata and shared storage-lease helpers
 
-**Usage:** `iroha soracloud hf <COMMAND>`
+**Usage:** `iroha soracloud hf [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -13649,7 +15826,7 @@ Renew an immutable source's expired or drained shared storage-lease window
 
 Persistent Soracloud agent/apartment helpers
 
-**Usage:** `iroha soracloud agent <COMMAND>`
+**Usage:** `iroha soracloud agent [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -13672,14 +15849,12 @@ Persistent Soracloud agent/apartment helpers
 
 Register a persistent AI apartment manifest in the live control plane
 
-**Usage:** `iroha soracloud agent deploy [OPTIONS]`
+**Usage:** `iroha soracloud agent deploy [OPTIONS] --manifest <PATH>`
 
 ###### **Options:**
 
 * `--manifest <PATH>` — Path to an `AgentApartmentManifestV1` JSON document
-
-  Default value: `fixtures/soracloud/agent_apartment_manifest_v1.json`
-* `--lease-ticks <TICKS>` — Lease length, measured in deterministic control-plane sequence ticks
+* `--lease-blocks <BLOCKS>` — Lease length, measured in committed blocks
 
   Default value: `120`
 * `--autonomy-budget-units <UNITS>` — Initial autonomy execution budget units
@@ -13702,7 +15877,7 @@ Renew an apartment lease in the live control plane
 ###### **Options:**
 
 * `--apartment-name <NAME>` — Apartment name to renew
-* `--lease-ticks <TICKS>` — Lease extension ticks
+* `--lease-blocks <BLOCKS>` — Lease extension, measured in committed blocks
 
   Default value: `120`
 * `--torii-url <URL>` — Torii base URL for authoritative `agent/lease/renew`
@@ -13902,13 +16077,13 @@ Show autonomous-run policy state for an apartment
 
 SORA Cross-Chain Protocol reads, transfers and proofs
 
-**Usage:** `iroha sccp <COMMAND>`
+**Usage:** `iroha sccp [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
 * `info` — Show the Taira identity, SCCP parameters and native finality metadata
 * `routes` — List the routes with their revisions, escrows and liabilities
-* `reconcile` — Inspect held revisions or prove an authenticated forged destination mint
+* `reconcile` — Inspect holds, prove a forged mint or prepare a rotation proof or voluntary contribution
 * `fast-pause` — Inspect standing pause panels, retained rounds and current eligibility availability
 * `evidence` — Build, submit and inspect original-root forgery evidence
 * `monitor` — Compare bounded pinned destination observations and build original-root evidence
@@ -13924,6 +16099,7 @@ SORA Cross-Chain Protocol reads, transfers and proofs
 * `committee` — Show a committee generation (the current one by default)
 * `finality` — Fetch an original native finality certificate at a height or the durable tip
 * `rotations` — Fetch the catch-up rotation chain from a generation
+* `export-cut` — Save the current certified World cut that the authenticated commands take as input
 * `control` — Apply a certified destination control
 * `deployment` — Verify a registered deployment against the independently authenticated route
 * `finalize` — Mint a certified outbound message on its EVM or TON destination
@@ -13940,7 +16116,7 @@ SORA Cross-Chain Protocol reads, transfers and proofs
 
 Show the Taira identity, SCCP parameters and native finality metadata
 
-**Usage:** `iroha sccp info`
+**Usage:** `iroha sccp info [OPTIONS]`
 
 
 
@@ -13948,20 +16124,22 @@ Show the Taira identity, SCCP parameters and native finality metadata
 
 List the routes with their revisions, escrows and liabilities
 
-**Usage:** `iroha sccp routes`
+**Usage:** `iroha sccp routes [OPTIONS]`
 
 
 
 ## `iroha sccp reconcile`
 
-Inspect held revisions or prove an authenticated forged destination mint
+Inspect holds, prove a forged mint or prepare a rotation proof or voluntary contribution
 
-**Usage:** `iroha sccp reconcile <COMMAND>`
+**Usage:** `iroha sccp reconcile [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
 * `status` — Show effective holds, the proof window, forged supply and fixed payout rate
 * `prove-mint` — Submit an authenticated destination finalization proof within an open window
+* `prove-rotation` — Print an unsigned ProveSccpRotationV1. Never sign, submit or lift a hold
+* `fund` — Print an unsigned FundSccpReconciliationV1. Never sign or submit
 
 
 
@@ -13987,13 +16165,60 @@ Show effective holds, the proof window, forged supply and fixed payout rate
 
 Submit an authenticated destination finalization proof within an open window
 
-**Usage:** `iroha sccp reconcile prove-mint --network <NETWORK> --revision <REVISION> --proof <PROOF>`
+**Usage:** `iroha sccp reconcile prove-mint [OPTIONS] --network <NETWORK> --revision <REVISION> --proof <PROOF>`
 
 ###### **Options:**
 
-* `--network <NETWORK>` — Destination network (`ethereum-mainnet`, `bsc-mainnet`, `ton-mainnet`)
+* `--network <NETWORK>` — Destination network (`ethereum-mainnet`, `bsc-mainnet`, `ton-mainnet`, `ton-testnet`, `ton-testnet-kusd`)
 * `--revision <REVISION>` — Quarantined destination revision with an open reconciliation window
 * `--proof <PROOF>` — Norito JSON `SccpForgedMintProofV1` file with source proof and canonical payload preimage
+
+
+
+## `iroha sccp reconcile prove-rotation`
+
+Print an unsigned ProveSccpRotationV1. Never sign, submit or lift a hold.
+
+Verify a finalized checkpoint and rotation against one registered deployment and the original native handoff. Parliament separately reviews history before release. Use --emit-instructions for an unsigned instruction array instead of the typed value.
+
+**Usage:** `iroha sccp reconcile prove-rotation [OPTIONS] --signed-genesis <SIGNED_GENESIS> --genesis-manifest <GENESIS_MANIFEST> --genesis-public-key <GENESIS_PUBLIC_KEY> --genesis-hash <GENESIS_HASH> --at-height <AT_HEIGHT> --world-snapshot <WORLD_SNAPSHOT> --world-schema-hash <WORLD_SCHEMA_HASH> --network <NETWORK> --revision <REVISION> --proof <PROOF> --handoff <HANDOFF>`
+
+###### **Options:**
+
+* `--signed-genesis <SIGNED_GENESIS>` — Canonical signed genesis retained independently of Torii discovery
+* `--genesis-manifest <GENESIS_MANIFEST>` — Original manifest checked against the signed genesis semantics
+* `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
+* `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
+* `--at-height <AT_HEIGHT>` — Explicit applied height of the complete snapshot (at least 2). Resume transaction confirmation with a selected cut at or after its committed height
+* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame at that native cut, as saved by `iroha sccp export-cut`
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor. Known native anchors qualify the release's baseline/Ironwood family; foreign anchors remain exact. Finality binds the height
+* `--network <NETWORK>` — Destination network (ethereum-mainnet, bsc-mainnet, ton-mainnet or ton-testnet)
+* `--revision <REVISION>` — Exact registered destination revision
+* `--proof <PROOF>` — Canonical binary Norito SccpSourceProofV1 frame. Select Rotation on EVM or the rotated external message on TON immediately after the installing checkpoint
+* `--handoff <HANDOFF>` — Norito JSON SccpRotationV1 with the native certificate and successor keys
+
+
+
+## `iroha sccp reconcile fund`
+
+Print an unsigned FundSccpReconciliationV1. Never sign or submit.
+
+Signing and submitting separately debits the signer's balance of the route's asset for this quarantine. A voluntary contribution creates no repayment or refund right. Core checks the current quote and payer at execution. Use --emit-instructions for an unsigned array.
+
+**Usage:** `iroha sccp reconcile fund [OPTIONS] --signed-genesis <SIGNED_GENESIS> --genesis-manifest <GENESIS_MANIFEST> --genesis-public-key <GENESIS_PUBLIC_KEY> --genesis-hash <GENESIS_HASH> --at-height <AT_HEIGHT> --world-snapshot <WORLD_SNAPSHOT> --world-schema-hash <WORLD_SCHEMA_HASH> --network <NETWORK> --revision <REVISION> --amount <XOR>`
+
+###### **Options:**
+
+* `--signed-genesis <SIGNED_GENESIS>` — Canonical signed genesis retained independently of Torii discovery
+* `--genesis-manifest <GENESIS_MANIFEST>` — Original manifest checked against the signed genesis semantics
+* `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
+* `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
+* `--at-height <AT_HEIGHT>` — Explicit applied height of the complete snapshot (at least 2). Resume transaction confirmation with a selected cut at or after its committed height
+* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame at that native cut, as saved by `iroha sccp export-cut`
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor. Known native anchors qualify the release's baseline/Ironwood family; foreign anchors remain exact. Finality binds the height
+* `--network <NETWORK>` — Destination network (ethereum-mainnet, bsc-mainnet, ton-mainnet or ton-testnet)
+* `--revision <REVISION>` — Exact registered destination revision
+* `--amount <XOR>` — Exact positive decimal XOR contribution (at most nine significant fractional digits)
 
 
 
@@ -14001,7 +16226,7 @@ Submit an authenticated destination finalization proof within an open window
 
 Inspect standing pause panels, retained rounds and current eligibility availability
 
-**Usage:** `iroha sccp fast-pause <COMMAND>`
+**Usage:** `iroha sccp fast-pause [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -14016,7 +16241,7 @@ Inspect standing pause panels, retained rounds and current eligibility availabil
 
 Show the original draw, recorded acceptances and current seat availability
 
-**Usage:** `iroha sccp fast-pause panel`
+**Usage:** `iroha sccp fast-pause panel [OPTIONS]`
 
 
 
@@ -14024,7 +16249,7 @@ Show the original draw, recorded acceptances and current seat availability
 
 Accept the explicitly selected standing panel as a drawn member
 
-**Usage:** `iroha sccp fast-pause accept --panel-seq <PANEL_SEQ>`
+**Usage:** `iroha sccp fast-pause accept [OPTIONS] --panel-seq <PANEL_SEQ>`
 
 ###### **Options:**
 
@@ -14036,11 +16261,11 @@ Accept the explicitly selected standing panel as a drawn member
 
 Endorse one explicitly selected current panel and `FastHold` head
 
-**Usage:** `iroha sccp fast-pause endorse --network <NETWORK> --panel-id <PANEL_ID> --head <HEAD> --incident-digest <INCIDENT_DIGEST>`
+**Usage:** `iroha sccp fast-pause endorse [OPTIONS] --network <NETWORK> --panel-id <PANEL_ID> --head <HEAD> --incident-digest <INCIDENT_DIGEST>`
 
 ###### **Options:**
 
-* `--network <NETWORK>` — External network: ethereum-mainnet, bsc-mainnet or ton-mainnet
+* `--network <NETWORK>` — External network: ethereum-mainnet, bsc-mainnet, ton-mainnet, ton-testnet or ton-testnet-kusd
 * `--panel-id <PANEL_ID>` — Primary or backup panel identity, as 32-byte hexadecimal
 * `--head <HEAD>` — Current `FastHold` subject revision shown by `governance revisions` (initially zero)
 * `--incident-digest <INCIDENT_DIGEST>` — Nonzero 32-byte hexadecimal digest identifying the public incident
@@ -14051,7 +16276,7 @@ Endorse one explicitly selected current panel and `FastHold` head
 
 Show retained rounds, active hold parts, suspensions and panel observations
 
-**Usage:** `iroha sccp fast-pause status`
+**Usage:** `iroha sccp fast-pause status [OPTIONS]`
 
 
 
@@ -14059,7 +16284,7 @@ Show retained rounds, active hold parts, suspensions and panel observations
 
 Build, submit and inspect original-root forgery evidence
 
-**Usage:** `iroha sccp evidence <COMMAND>`
+**Usage:** `iroha sccp evidence [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -14074,7 +16299,7 @@ Build, submit and inspect original-root forgery evidence
 
 Verify a destination certificate against an original native cut and build a candidate
 
-**Usage:** `iroha sccp evidence build --signed-genesis <SIGNED_GENESIS> --genesis-manifest <GENESIS_MANIFEST> --genesis-public-key <GENESIS_PUBLIC_KEY> --genesis-hash <GENESIS_HASH> --at-height <AT_HEIGHT> --world-snapshot <WORLD_SNAPSHOT> --world-schema-hash <WORLD_SCHEMA_HASH> --certificate <CERTIFICATE>`
+**Usage:** `iroha sccp evidence build [OPTIONS] --signed-genesis <SIGNED_GENESIS> --genesis-manifest <GENESIS_MANIFEST> --genesis-public-key <GENESIS_PUBLIC_KEY> --genesis-hash <GENESIS_HASH> --at-height <AT_HEIGHT> --world-snapshot <WORLD_SNAPSHOT> --world-schema-hash <WORLD_SCHEMA_HASH> --certificate <CERTIFICATE>`
 
 ###### **Options:**
 
@@ -14083,8 +16308,8 @@ Verify a destination certificate against an original native cut and build a cand
 * `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
 * `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
 * `--at-height <AT_HEIGHT>` — Explicit applied height of the complete snapshot (at least 2). Resume transaction confirmation with a selected cut at or after its committed height
-* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame exported at that native cut
-* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Native registry schema hash independently selected with the release that produced the snapshot
+* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame at that native cut, as saved by `iroha sccp export-cut`
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor. Known native anchors qualify the release's baseline/Ironwood family; foreign anchors remain exact. Finality binds the height
 * `--certificate <CERTIFICATE>` — Norito JSON `SubmitSccpForgeryEvidenceV1`; any supplied anchor is replaced from the node
 
 
@@ -14102,12 +16327,12 @@ Recheck and durably submit an original-root evidence candidate
 * `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
 * `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
 * `--at-height <AT_HEIGHT>` — Explicit applied height of the complete snapshot (at least 2). Resume transaction confirmation with a selected cut at or after its committed height
-* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame exported at that native cut
-* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Native registry schema hash independently selected with the release that produced the snapshot
-* `--candidate <CANDIDATE>` — Norito JSON output of evidence build or monitor
+* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame at that native cut, as saved by `iroha sccp export-cut`
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor. Known native anchors qualify the release's baseline/Ironwood family; foreign anchors remain exact. Finality binds the height
+* `--candidate <CANDIDATE>` — One evidence build result or one object from a monitor report's candidates array (Norito JSON, at most 32 KiB)
 * `--flow-id <FLOW_ID>` — Stable 32-byte flow id. Reuse it after a crash; choose another only for a new transfer
 * `--rebroadcast` — Reconcile first, then rebroadcast only identical retained signed bytes if still unknown
-* `--retry` — Prepare a new attempt only after the retained attempt has an authenticated terminal result
+* `--retry` — Prepare a new attempt only after the retained attempt has a terminal result
 
 
 
@@ -14129,7 +16354,7 @@ Read one committed record or a bounded page of original evidence statuses
 
 Read an original completed-chunk anchor witness
 
-**Usage:** `iroha sccp evidence anchor <HEIGHT>`
+**Usage:** `iroha sccp evidence anchor [OPTIONS] <HEIGHT>`
 
 ###### **Arguments:**
 
@@ -14150,11 +16375,11 @@ Compare bounded pinned destination observations and build original-root evidence
 * `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
 * `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
 * `--at-height <AT_HEIGHT>` — Explicit applied height of the complete snapshot (at least 2). Resume transaction confirmation with a selected cut at or after its committed height
-* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame exported at that native cut
-* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Native registry schema hash independently selected with the release that produced the snapshot
+* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame at that native cut, as saved by `iroha sccp export-cut`
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor. Known native anchors qualify the release's baseline/Ironwood family; foreign anchors remain exact. Finality binds the height
 * `--network <NETWORK>` — Restrict configured pinned deployments to one external network
 * `--revision <REVISION>` — Restrict to one revision; requires network
-* `--evm-cursor <EVM_CURSOR>` — Exclusive EVM discovery cursor `BLOCK:LOG_INDEX`; requires one exact revision
+* `--evm-cursor <EVM_CURSOR>` — EVM `next_evm` string (exclusive `BLOCK:LOG_INDEX` or receipt continuation)
 * `--ton-cursor <TON_CURSOR>` — Next older TON transaction cursor LT:HASH; requires one exact revision
 
 
@@ -14172,8 +16397,8 @@ Record an outbound transfer from the configured account and print its record
 * `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
 * `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
 * `--at-height <AT_HEIGHT>` — Explicit applied height of the complete snapshot (at least 2). Resume transaction confirmation with a selected cut at or after its committed height
-* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame exported at that native cut
-* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Native registry schema hash independently selected with the release that produced the snapshot
+* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame at that native cut, as saved by `iroha sccp export-cut`
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor. Known native anchors qualify the release's baseline/Ironwood family; foreign anchors remain exact. Finality binds the height
 * `--rpc-url <RPC_URL>` — EVM JSON-RPC endpoint or TON liteserver list for the registered destination
 
   Default value: ``
@@ -14182,10 +16407,10 @@ Record an outbound transfer from the configured account and print its record
   Default value: `60000`
 * `--flow-id <FLOW_ID>` — Stable 32-byte flow id. Reuse it after a crash; choose another only for a new transfer
 * `--rebroadcast` — Reconcile first, then rebroadcast only identical retained signed bytes if still unknown
-* `--retry` — Prepare a new attempt only after the retained attempt has an authenticated terminal result
-* `--network <NETWORK>` — External target network (`ethereum-mainnet`, `bsc-mainnet`, `ton-mainnet`)
-* `--amount <AMOUNT>` — XOR amount, for example `1.5`
-* `--recipient <RECIPIENT>` — Recipient on the target: `0x`-hex (EVM, 20 bytes; mixed case must pass EIP-55), or a TON raw `0:<64 hex>` or user-friendly address (checksum, mainnet flags and workchain 0 checked)
+* `--retry` — Prepare a new attempt only after the retained attempt has a terminal result
+* `--network <NETWORK>` — External target network (`ethereum-mainnet`, `bsc-mainnet`, `ton-mainnet`, `ton-testnet`, `ton-testnet-kusd`). The network selects the asset: KUSD on the last, XOR on the others
+* `--amount <AMOUNT>` — Amount of the route's asset, for example `1.5`
+* `--recipient <RECIPIENT>` — Recipient on the target: `0x`-hex (EVM, 20 bytes; mixed case must pass EIP-55), or a TON raw `0:<64 hex>` or user-friendly address (checksum, profile-appropriate flags and workchain 0 checked)
 * `--revision <REVISION>` — Route revision to record on; defaults to the route's `Bidirectional` revision
 
 
@@ -14203,12 +16428,12 @@ Burn destination tokens for a canonical Taira recipient
 * `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
 * `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
 * `--at-height <AT_HEIGHT>` — Explicit applied height of the complete snapshot (at least 2). Resume transaction confirmation with a selected cut at or after its committed height
-* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame exported at that native cut
-* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Native registry schema hash independently selected with the release that produced the snapshot
+* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame at that native cut, as saved by `iroha sccp export-cut`
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor. Known native anchors qualify the release's baseline/Ironwood family; foreign anchors remain exact. Finality binds the height
 * `--network <NETWORK>` — Source destination network
 * `--revision <REVISION>` — Exact source revision
 * `--recipient <RECIPIENT>` — Canonical Taira recipient; defaults to the configured account
-* `--amount <AMOUNT>` — Positive XOR amount in decimal units
+* `--amount <AMOUNT>` — Positive amount of the route's asset in decimal units
 * `--rpc-url <RPC_URL>` — External-chain endpoint
 
   Default value: ``
@@ -14216,7 +16441,7 @@ Burn destination tokens for a canonical Taira recipient
 * `--ton-wallet <TON_WALLET>` — TON fee payer's deployed v5r1 wallet address
 * `--flow-id <FLOW_ID>` — Stable 32-byte flow id. Reuse it after a crash; choose another only for a new transfer
 * `--rebroadcast` — Reconcile first, then rebroadcast only identical retained signed bytes if still unknown
-* `--retry` — Prepare a new attempt only after the retained attempt has an authenticated terminal result
+* `--retry` — Prepare a new attempt only after the retained attempt has a terminal result
 
 
 
@@ -14233,12 +16458,12 @@ Retry an admitted inbound settlement
 * `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
 * `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
 * `--at-height <AT_HEIGHT>` — Explicit applied height of the complete snapshot (at least 2). Resume transaction confirmation with a selected cut at or after its committed height
-* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame exported at that native cut
-* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Native registry schema hash independently selected with the release that produced the snapshot
+* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame at that native cut, as saved by `iroha sccp export-cut`
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor. Known native anchors qualify the release's baseline/Ironwood family; foreign anchors remain exact. Finality binds the height
 * `--message-id <MESSAGE_ID>` — Inbound message identity
 * `--flow-id <FLOW_ID>` — Stable 32-byte flow id. Reuse it after a crash; choose another only for a new transfer
 * `--rebroadcast` — Reconcile first, then rebroadcast only identical retained signed bytes if still unknown
-* `--retry` — Prepare a new attempt only after the retained attempt has an authenticated terminal result
+* `--retry` — Prepare a new attempt only after the retained attempt has a terminal result
 
 
 
@@ -14252,14 +16477,14 @@ Permanently void an expired or frozen outbound message
 
 * `--flow-id <FLOW_ID>` — Stable 32-byte flow id. Reuse it after a crash; choose another only for a new transfer
 * `--rebroadcast` — Reconcile first, then rebroadcast only identical retained signed bytes if still unknown
-* `--retry` — Prepare a new attempt only after the retained attempt has an authenticated terminal result
+* `--retry` — Prepare a new attempt only after the retained attempt has a terminal result
 * `--signed-genesis <SIGNED_GENESIS>` — Canonical signed genesis retained independently of Torii discovery
 * `--genesis-manifest <GENESIS_MANIFEST>` — Original manifest checked against the signed genesis semantics
 * `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
 * `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
 * `--at-height <AT_HEIGHT>` — Explicit applied height of the complete snapshot (at least 2). Resume transaction confirmation with a selected cut at or after its committed height
-* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame exported at that native cut
-* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Native registry schema hash independently selected with the release that produced the snapshot
+* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame at that native cut, as saved by `iroha sccp export-cut`
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor. Known native anchors qualify the release's baseline/Ironwood family; foreign anchors remain exact. Finality binds the height
 * `--message-id <MESSAGE_ID>` — Message id (32-byte hex)
 * `--rpc-url <RPC_URL>` — JSON-RPC endpoint (EVM), or comma-separated liteservers (TON; empty for the compiled list)
 
@@ -14288,8 +16513,8 @@ Prove a destination void or retry its Taira refund
 * `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
 * `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
 * `--at-height <AT_HEIGHT>` — Explicit applied height of the complete snapshot (at least 2). Resume transaction confirmation with a selected cut at or after its committed height
-* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame exported at that native cut
-* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Native registry schema hash independently selected with the release that produced the snapshot
+* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame at that native cut, as saved by `iroha sccp export-cut`
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor. Known native anchors qualify the release's baseline/Ironwood family; foreign anchors remain exact. Finality binds the height
 * `--message-id <MESSAGE_ID>` — Original outbound message identity
 * `--tx-hash <TX_HASH>` — Destination transaction hash; TON uses lt:hash
 * `--event-index <EVENT_INDEX>` — Event position within the transaction (receipt log or TON external message)
@@ -14301,7 +16526,7 @@ Prove a destination void or retry its Taira refund
 * `--beacon-url <BEACON_URL>` — Ethereum beacon API for the original active profile
 * `--flow-id <FLOW_ID>` — Stable 32-byte flow id. Reuse it after a crash; choose another only for a new transfer
 * `--rebroadcast` — Reconcile first, then rebroadcast only identical retained signed bytes if still unknown
-* `--retry` — Prepare a new attempt only after the retained attempt has an authenticated terminal result
+* `--retry` — Prepare a new attempt only after the retained attempt has a terminal result
 
 
 
@@ -14318,8 +16543,11 @@ Fund an existing TON recovery operation without replaying the original transfer
 * `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
 * `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
 * `--at-height <AT_HEIGHT>` — Explicit applied height of the complete snapshot (at least 2). Resume transaction confirmation with a selected cut at or after its committed height
-* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame exported at that native cut
-* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Native registry schema hash independently selected with the release that produced the snapshot
+* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame at that native cut, as saved by `iroha sccp export-cut`
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor. Known native anchors qualify the release's baseline/Ironwood family; foreign anchors remain exact. Finality binds the height
+* `--network <NETWORK>` — TON profile of the original recovery operation
+
+  Default value: `ton-mainnet`
 * `--revision <REVISION>` — Original TON route revision
 * `--operation-id <OPERATION_ID>` — Immutable operation id from the minter's retained recovery book
 * `--rpc-url <RPC_URL>` — TON liteserver list
@@ -14329,7 +16557,7 @@ Fund an existing TON recovery operation without replaying the original transfer
 * `--ton-wallet <TON_WALLET>` — Deployed basechain v5r1 fee payer
 * `--flow-id <FLOW_ID>` — Stable 32-byte flow id. Reuse it after a crash; choose another only for a new transfer
 * `--rebroadcast` — Reconcile first, then rebroadcast only identical retained signed bytes if still unknown
-* `--retry` — Prepare a new attempt only after the retained attempt has an authenticated terminal result
+* `--retry` — Prepare a new attempt only after the retained attempt has a terminal result
 
 
 
@@ -14337,7 +16565,7 @@ Fund an existing TON recovery operation without replaying the original transfer
 
 Show the status of one message id (outbound, inbound or unknown)
 
-**Usage:** `iroha sccp status --message-id <MESSAGE_ID>`
+**Usage:** `iroha sccp status [OPTIONS] --message-id <MESSAGE_ID>`
 
 ###### **Options:**
 
@@ -14418,11 +16646,29 @@ Fetch the catch-up rotation chain from a generation
 
 
 
+## `iroha sccp export-cut`
+
+Save the current certified World cut that the authenticated commands take as input
+
+**Usage:** `iroha sccp export-cut [OPTIONS] --signed-genesis <SIGNED_GENESIS> --genesis-manifest <GENESIS_MANIFEST> --genesis-public-key <GENESIS_PUBLIC_KEY> --genesis-hash <GENESIS_HASH> --world-schema-hash <WORLD_SCHEMA_HASH> --observed-height <OBSERVED_HEIGHT> --output <OUTPUT>`
+
+###### **Options:**
+
+* `--signed-genesis <SIGNED_GENESIS>` — Canonical signed genesis retained independently of Torii discovery
+* `--genesis-manifest <GENESIS_MANIFEST>` — Original manifest checked against the signed genesis semantics
+* `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
+* `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor, as in `--world-schema-hash` elsewhere
+* `--observed-height <OBSERVED_HEIGHT>` — Certified height read from other validators. The cut must be at this height or at most 64 blocks above it
+* `--output <OUTPUT>` — New owner-only file for the canonical snapshot frame
+
+
+
 ## `iroha sccp control`
 
 Apply a certified destination control
 
-**Usage:** `iroha sccp control <COMMAND>`
+**Usage:** `iroha sccp control [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -14441,14 +16687,14 @@ Verify and apply a complete control; defaults to the newest observed control
 
 * `--flow-id <FLOW_ID>` — Stable 32-byte flow id. Reuse it after a crash; choose another only for a new transfer
 * `--rebroadcast` — Reconcile first, then rebroadcast only identical retained signed bytes if still unknown
-* `--retry` — Prepare a new attempt only after the retained attempt has an authenticated terminal result
+* `--retry` — Prepare a new attempt only after the retained attempt has a terminal result
 * `--signed-genesis <SIGNED_GENESIS>` — Canonical signed genesis retained independently of Torii discovery
 * `--genesis-manifest <GENESIS_MANIFEST>` — Original manifest checked against the signed genesis semantics
 * `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
 * `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
 * `--at-height <AT_HEIGHT>` — Explicit applied height of the complete snapshot (at least 2). Resume transaction confirmation with a selected cut at or after its committed height
-* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame exported at that native cut
-* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Native registry schema hash independently selected with the release that produced the snapshot
+* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame at that native cut, as saved by `iroha sccp export-cut`
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor. Known native anchors qualify the release's baseline/Ironwood family; foreign anchors remain exact. Finality binds the height
 * `--network <NETWORK>` — External network profile
 * `--revision <REVISION>` — Exact registered revision
 * `--rpc-url <RPC_URL>` — EVM JSON-RPC endpoint or TON liteserver list
@@ -14476,8 +16722,8 @@ Compare the original native control with the destination's applied pause state
 * `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
 * `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
 * `--at-height <AT_HEIGHT>` — Explicit applied height of the complete snapshot (at least 2). Resume transaction confirmation with a selected cut at or after its committed height
-* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame exported at that native cut
-* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Native registry schema hash independently selected with the release that produced the snapshot
+* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame at that native cut, as saved by `iroha sccp export-cut`
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor. Known native anchors qualify the release's baseline/Ironwood family; foreign anchors remain exact. Finality binds the height
 * `--network <NETWORK>` — External network profile
 * `--revision <REVISION>` — Exact registered revision
 * `--rpc-url <RPC_URL>` — EVM JSON-RPC endpoint or TON liteserver list
@@ -14490,7 +16736,7 @@ Compare the original native control with the destination's applied pause state
 
 Verify a registered deployment against the independently authenticated route
 
-**Usage:** `iroha sccp deployment <COMMAND>`
+**Usage:** `iroha sccp deployment [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -14511,8 +16757,8 @@ Recompute the registered address and inspect the destination's identity and code
 * `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
 * `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
 * `--at-height <AT_HEIGHT>` — Explicit applied height of the complete snapshot (at least 2). Resume transaction confirmation with a selected cut at or after its committed height
-* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame exported at that native cut
-* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Native registry schema hash independently selected with the release that produced the snapshot
+* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame at that native cut, as saved by `iroha sccp export-cut`
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor. Known native anchors qualify the release's baseline/Ironwood family; foreign anchors remain exact. Finality binds the height
 * `--network <NETWORK>` — External network profile
 * `--revision <REVISION>` — Exact revision selected from the proposal or authenticated registry
 * `--actions <ACTIONS>` — Bounded JSON array of proposed SCCP actions, including this `RegisterRoute`
@@ -14534,14 +16780,14 @@ Mint a certified outbound message on its EVM or TON destination
 
 * `--flow-id <FLOW_ID>` — Stable 32-byte flow id. Reuse it after a crash; choose another only for a new transfer
 * `--rebroadcast` — Reconcile first, then rebroadcast only identical retained signed bytes if still unknown
-* `--retry` — Prepare a new attempt only after the retained attempt has an authenticated terminal result
+* `--retry` — Prepare a new attempt only after the retained attempt has a terminal result
 * `--signed-genesis <SIGNED_GENESIS>` — Canonical signed genesis retained independently of Torii discovery
 * `--genesis-manifest <GENESIS_MANIFEST>` — Original manifest checked against the signed genesis semantics
 * `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
 * `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
 * `--at-height <AT_HEIGHT>` — Explicit applied height of the complete snapshot (at least 2). Resume transaction confirmation with a selected cut at or after its committed height
-* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame exported at that native cut
-* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Native registry schema hash independently selected with the release that produced the snapshot
+* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame at that native cut, as saved by `iroha sccp export-cut`
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor. Known native anchors qualify the release's baseline/Ironwood family; foreign anchors remain exact. Finality binds the height
 * `--message-id <MESSAGE_ID>` — Message id (32-byte hex)
 * `--rpc-url <RPC_URL>` — JSON-RPC endpoint (EVM), or comma-separated liteservers (TON; empty for the compiled list)
 
@@ -14566,14 +16812,14 @@ Advance an EVM or TON committee by at most sixteen generations; rerun after conf
 
 * `--flow-id <FLOW_ID>` — Stable 32-byte flow id. Reuse it after a crash; choose another only for a new transfer
 * `--rebroadcast` — Reconcile first, then rebroadcast only identical retained signed bytes if still unknown
-* `--retry` — Prepare a new attempt only after the retained attempt has an authenticated terminal result
+* `--retry` — Prepare a new attempt only after the retained attempt has a terminal result
 * `--signed-genesis <SIGNED_GENESIS>` — Canonical signed genesis retained independently of Torii discovery
 * `--genesis-manifest <GENESIS_MANIFEST>` — Original manifest checked against the signed genesis semantics
 * `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
 * `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
 * `--at-height <AT_HEIGHT>` — Explicit applied height of the complete snapshot (at least 2). Resume transaction confirmation with a selected cut at or after its committed height
-* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame exported at that native cut
-* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Native registry schema hash independently selected with the release that produced the snapshot
+* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame at that native cut, as saved by `iroha sccp export-cut`
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor. Known native anchors qualify the release's baseline/Ironwood family; foreign anchors remain exact. Finality binds the height
 * `--network <NETWORK>` — External network of the deployment
 * `--revision <REVISION>` — Route revision of the deployment; defaults to the route's live revision
 * `--rpc-url <RPC_URL>` — JSON-RPC endpoint (EVM), or comma-separated liteservers (TON; empty for the compiled list)
@@ -14588,7 +16834,7 @@ Advance an EVM or TON committee by at most sixteen generations; rerun after conf
 
 SCCP proposals to the SORA Parliament
 
-**Usage:** `iroha sccp governance <COMMAND>`
+**Usage:** `iroha sccp governance [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -14617,7 +16863,7 @@ Propose SCCP actions to the Parliament against Taira's current revisions
 
 Show a proposal body, current-revision verdict, deployment checks and attempts
 
-**Usage:** `iroha sccp governance show <CONTENT_ID>`
+**Usage:** `iroha sccp governance show [OPTIONS] <CONTENT_ID>`
 
 ###### **Arguments:**
 
@@ -14629,7 +16875,7 @@ Show a proposal body, current-revision verdict, deployment checks and attempts
 
 Show governance readiness from the current committed state
 
-**Usage:** `iroha sccp governance readiness`
+**Usage:** `iroha sccp governance readiness [OPTIONS]`
 
 
 
@@ -14637,7 +16883,7 @@ Show governance readiness from the current committed state
 
 Show Taira's nonzero per-subject governance revisions
 
-**Usage:** `iroha sccp governance revisions`
+**Usage:** `iroha sccp governance revisions [OPTIONS]`
 
 
 
@@ -14671,17 +16917,17 @@ Deploy an EVM or TON destination pinned to a Taira generation and print its `Reg
 
 * `--flow-id <FLOW_ID>` — Stable 32-byte flow id. Reuse it after a crash; choose another only for a new transfer
 * `--rebroadcast` — Reconcile first, then rebroadcast only identical retained signed bytes if still unknown
-* `--retry` — Prepare a new attempt only after the retained attempt has an authenticated terminal result
+* `--retry` — Prepare a new attempt only after the retained attempt has a terminal result
 * `--signed-genesis <SIGNED_GENESIS>` — Canonical signed genesis retained independently of Torii discovery
 * `--genesis-manifest <GENESIS_MANIFEST>` — Original manifest checked against the signed genesis semantics
 * `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
 * `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
 * `--at-height <AT_HEIGHT>` — Explicit applied height of the complete snapshot (at least 2). Resume transaction confirmation with a selected cut at or after its committed height
-* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame exported at that native cut
-* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Native registry schema hash independently selected with the release that produced the snapshot
-* `--network <NETWORK>` — Destination network (`ethereum-mainnet`, `bsc-mainnet`, `ton-mainnet`)
+* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame at that native cut, as saved by `iroha sccp export-cut`
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor. Known native anchors qualify the release's baseline/Ironwood family; foreign anchors remain exact. Finality binds the height
+* `--network <NETWORK>` — Destination network (`ethereum-mainnet`, `bsc-mainnet`, `ton-mainnet`, `ton-testnet`)
 * `--revision <REVISION>` — Route revision the deployment serves (the route's next revision)
-* `--max-supply <MAX_SUPPLY>` — Supply cap in XOR
+* `--max-supply <MAX_SUPPLY>` — Supply cap in the route's asset
 * `--generation <GENERATION>` — Taira committee generation to pin; the current one when absent
 * `--creation-bytecode <CREATION_BYTECODE>` — EVM: creation bytecode from `scripts/contract_artifact_corridor.py build` (hex text); it must match the locked artifact
 * `--ton-build-dir <TON_BUILD_DIR>` — TON: the Acton build directory holding `SccpTairaXorMinter.json`, `SccpTairaXorWallet.json` and `SccpConsumedBucket.json`
@@ -14689,7 +16935,7 @@ Deploy an EVM or TON destination pinned to a Taira generation and print its `Reg
 
   Default value: ``
 * `--key-file <KEY_FILE>` — Owner-only key file of the deploying account (secp256k1; TON: the Ed25519 seed of the wallet)
-* `--ton-wallet <TON_WALLET>` — TON: the raw `0:<hex>` address of the deployed `v5r1` wallet the key file controls. It funds the minter with `MINTER_FLOOR` at mainnet storage prices plus 25% and initialization headroom
+* `--ton-wallet <TON_WALLET>` — TON: the raw `0:<hex>` address of the deployed `v5r1` wallet the key file controls. It funds the minter with `MINTER_FLOOR` at the selected network's current `ConfigParam 18` storage prices plus 25% and initialization headroom
 
 
 
@@ -14703,16 +16949,17 @@ Prove an Ethereum or BSC (`transferToTaira`) or TON (`sccp_burn_to_taira`) burn 
 
 * `--flow-id <FLOW_ID>` — Stable 32-byte flow id. Reuse it after a crash; choose another only for a new transfer
 * `--rebroadcast` — Reconcile first, then rebroadcast only identical retained signed bytes if still unknown
-* `--retry` — Prepare a new attempt only after the retained attempt has an authenticated terminal result
+* `--retry` — Prepare a new attempt only after the retained attempt has a terminal result
 * `--signed-genesis <SIGNED_GENESIS>` — Canonical signed genesis retained independently of Torii discovery
 * `--genesis-manifest <GENESIS_MANIFEST>` — Original manifest checked against the signed genesis semantics
 * `--genesis-public-key <GENESIS_PUBLIC_KEY>` — Independently retained genesis verification key
 * `--genesis-hash <GENESIS_HASH>` — Independently retained canonical genesis hash
 * `--at-height <AT_HEIGHT>` — Explicit applied height of the complete snapshot (at least 2). Resume transaction confirmation with a selected cut at or after its committed height
-* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame exported at that native cut
-* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Native registry schema hash independently selected with the release that produced the snapshot
-* `--network <NETWORK>` — Source network (`ethereum-mainnet`, `bsc-mainnet`, `ton-mainnet`)
+* `--world-snapshot <WORLD_SNAPSHOT>` — Complete canonical `WorldStateSnapshotV1` frame at that native cut, as saved by `iroha sccp export-cut`
+* `--world-schema-hash <WORLD_SCHEMA_HASH>` — Independently selected installation schema anchor. Known native anchors qualify the release's baseline/Ironwood family; foreign anchors remain exact. Finality binds the height
+* `--network <NETWORK>` — Source network (`ethereum-mainnet`, `bsc-mainnet`, `ton-mainnet`, `ton-testnet`)
 * `--tx-hash <TX_HASH>` — Burn transaction: EVM `transferToTaira` tx hash, or TON `<lt>:<hash>` of the minter transaction that emitted `sccp_transfer_to_taira`
+* `--log-index <LOG_INDEX>` — Position of the burn's `SccpTransferToTaira` log among the logs of an EVM transaction that has more than one
 * `--rpc-url <RPC_URL>` — Comma-separated source endpoints (EVM) or liteservers (TON); omit for the configured list
 
   Default value: ``
@@ -14729,7 +16976,7 @@ Prove an Ethereum or BSC (`transferToTaira`) or TON (`sccp_burn_to_taira`) burn 
 
 Advance Taira's Ethereum, BSC or TON light client toward the latest finality, one bounded step per run
 
-**Usage:** `iroha sccp light-client <COMMAND>`
+**Usage:** `iroha sccp light-client [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -14760,7 +17007,7 @@ Advance toward finalized source state by one bounded step
 
 ###### **Options:**
 
-* `--network <NETWORK>` — Source network (`ethereum-mainnet`, `bsc-mainnet`, `ton-mainnet`)
+* `--network <NETWORK>` — Source network (`ethereum-mainnet`, `bsc-mainnet`, `ton-mainnet`, `ton-testnet`)
 * `--rpc-url <RPC_URL>` — Comma-separated source endpoints (EVM) or liteservers (TON); omit for the configured list
 
   Default value: ``
@@ -14789,7 +17036,7 @@ Prove an older EVM header range against an exact retained checkpoint
 
 Build or independently verify a Parliament initialization action
 
-**Usage:** `iroha sccp light-client bootstrap <COMMAND>`
+**Usage:** `iroha sccp light-client bootstrap [OPTIONS] <COMMAND>`
 
 ###### **Subcommands:**
 
@@ -14806,7 +17053,7 @@ Build an initialization action from finalized source state
 
 ###### **Options:**
 
-* `--network <NETWORK>` — Source network (`ethereum-mainnet`, `bsc-mainnet`, `ton-mainnet`)
+* `--network <NETWORK>` — Source network (`ethereum-mainnet`, `bsc-mainnet`, `ton-mainnet`, `ton-testnet`)
 * `--rpc-url <RPC_URL>` — Comma-separated source endpoints (EVM) or liteservers (TON); omit for the configured list
 
   Default value: ``
@@ -14819,7 +17066,7 @@ Build an initialization action from finalized source state
 
 Verify exactly the initialization actions in a JSON action file
 
-**Usage:** `iroha sccp light-client bootstrap verify --actions <ACTIONS>`
+**Usage:** `iroha sccp light-client bootstrap verify [OPTIONS] --actions <ACTIONS>`
 
 ###### **Options:**
 
@@ -14831,18 +17078,9 @@ Verify exactly the initialization actions in a JSON action file
 
 Build the Parliament `ActivateLightClientProfile` action of a profile version compiled into this release
 
-**Usage:** `iroha sccp lc-profile --network <NETWORK>`
+**Usage:** `iroha sccp lc-profile [OPTIONS] --network <NETWORK>`
 
 ###### **Options:**
 
-* `--network <NETWORK>` — Source network (`ethereum-mainnet`, `bsc-mainnet`, `ton-mainnet`)
+* `--network <NETWORK>` — Source network (`ethereum-mainnet`, `bsc-mainnet`, `ton-mainnet`, `ton-testnet`)
 * `--version <VERSION>` — Compiled profile version to activate (default: the newest compiled version)
-
-
-
-<hr/>
-
-<small><i>
-    This document was generated automatically by
-    <a href="https://crates.io/crates/clap-markdown"><code>clap-markdown</code></a>.
-</i></small>

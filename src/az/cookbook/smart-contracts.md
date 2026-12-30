@@ -1,209 +1,201 @@
 ---
 translation_locale: az
 translation_source: /cookbook/smart-contracts.md
-translation_source_hash: fcbaa0ffefcab6f06a7df590eee032dedbcc18e64e587368691fd3921c1e4336
+translation_source_hash: 5b4d56ca11a4ffaa0c552294912bc69e1d6020f7f58a18abdc4bd8c2907e5db4
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
-# Ağıllı müqavilə yaradın və yerləşdirin {#build-and-deploy-a-smart-contract}
+
+# Smart müqavilənin yığılması və yerləşdirilməsi {#build-and-deploy-a-smart-contract}
 
 ## Nəticə {#outcome}
 
-Kotodama V1 müqaviləsini yoxlayın və kompilyasiya edin, onun ictimai view funksiyasını lokal olaraq işə salın, yoxlanılmış IVM artefaktını açıq şəkildə seçilmiş və səlahiyyətli hesab tərəfindən ödənilən ödəniş haqları ilə yerləşdirin və yerləşdirilmiş view funksiyasını Torii vasitəsilə oxuyun.
+Kiçik Kotodama müqaviləsi yazın, onu kompüterinizdə sınaqdan keçirin, lokal şəbəkəyə yerləşdirin və çağırın. Müqavilə salamlamaları reyestrin vəziyyətində sayır.
 
-## Tələb olunan əvvəlcədən şərtlər {#prerequisites}
+## İlkin şərtlər {#prerequisites}
 
-- `c8c872461e92f04325c350cdd952f4276e96f9dc`, Rust və Cargo-da protokolun yekunlaşdırılması zamanı Iroha mənbə kodunun işlək nüsxəsi.
-- Cari `iroha` CLI və `musubi` (işçi nüsxədə `cargo run -p musubi --` kimi işə salın), həmçinin [Taira-ya qoşulun](./connect-to-taira.md) səhifəsindən maliyyələşdirilmiş Taira müştərisi.
-- `IROHA_CONFIG` daxilində mütləq yol. Musubi-nin şəbəkə bağlantısı bu müştəri faylına istinadı saxlayır və yerləşdirməni onun hesab açarı ilə imzalayır.
-- Alias səlahiyyəti. İcraçı müqavilənin dəqiq aliası və ya onun ana əhatəsi üçün `CanManageAccountAlias` tələb edir: `name::domain.dataspace` üçün sahib domen, `name::dataspace` üçün isə məlumat məkanı. Qeydiyyatdan keçmiş hesablara ayrıca kod qeydiyyatı icazəsi lazım deyil, qorunan ad sahələri isə əlavə olaraq şəbəkənin idarəetmə iş axınını tələb edir. Nümunələr `cookbook_tuple::universal` istifadə edir; Taira-da onu sahib olduğunuz domendəki alias ilə əvəz edin və ya genezisi alias əhatəsini verən yaradılmış lokal şəbəkədə yerləşdirin.
+- `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76` kommitində Iroha mənbə kodunun işçi nüsxəsi və `PATH` dəyişənində eyni yığmadan olan `kagami`, `iroha3d` və `iroha`. [Iroha-nın quraşdırılması](/az/get-started/install-iroha.md) səhifəsinə baxın.
+- Eyni səhifədəki `koto` kompilyatoru.
+- `jq`.
 
-```bash
-IROHA_SOURCE=/absolute/path/to/iroha
-IROHA_CONFIG=/absolute/path/to/taira.client.toml
-test -f "$IROHA_CONFIG"
-```
+Vəsaiti olan hesaba ehtiyacınız yoxdur. Yerləşdirmə zamanı `kagami` vəsaiti olan tərtibatçı hesabı ilə lokal şəbəkə yaradır.
+
+İş bu alətlər arasında bölünür:
+
+| Alət | Nə üçün istifadə olunur |
+| --- | --- |
+| `koto` | ayrıca Kotodama fayllarını yoxlamaq, sınaqdan keçirmək, formatlaşdırmaq və kompilyasiya etmək |
+| `kagami contract` | lokal şəbəkədə müqavilələri yerləşdirmək və çağırmaq |
+| `musubi` | müqaviləni paket kimi idarə etmək və Taira-ya və ya başqa şəbəkəyə yerləşdirmək |
+| `iroha contract` | baytkodu lokal olaraq sazlamaq və istənilən şəbəkədə müqavilələri oxumaq |
 
 ## Addımlar {#steps}
 
-### 1. Məlum-olar yaxşı Kotodama V1 müqaviləni kopyalayın {#_1-copy-a-known-good-kotodama-v1-contract}
+### 1. Müqaviləni yazın {#_1-write-the-contract}
 
-Pinlənmiş Iroha çekaut daxilində işləyin və mənbə və alət dəstinin eyni protokol yekunlaşmasında qalması üçün tərtibçinin cüt-təkrarlanan qaytarış nümunəsini kopyalayın.
+Git repozitoriyanızda qovluq yaradın və bu faylı `contracts/hello.ko` adı ilə saxlayın. Bu, Iroha repozitoriyasındakı [`hello` nümunəsidir](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/examples/hello/hello.ko):
 
-```bash
-cd "$IROHA_SOURCE"
-mkdir -p ./contracts ./build
-cp ./crates/kotodama_lang/src/samples/tuple_return_demo.ko \
-  ./contracts/tuple_return_demo.ko
-```
+```kotodama file=contracts/hello.ko
+seiyaku Hello {
+    state int greetings;
 
-Tam mənbə kodu kiçikdir: bir şəxsi köməkçi `fn` və hər çağırana açıq şəkildə icazə verən bir ictimai, yalnız oxunan `view fn`:
-
-```kotodama
-seiyaku TupleReturnDemo {
-    fn pair(int a, int b) -> (int, int) {
-        let t = (a, b);
-        return t;
+    // Runs once after deployment, before any other entrypoint can be called.
+    hajimari() {
+        greetings = 0;
     }
 
-    view fn compute() authorize(anyone) -> (int, int) {
-        let p = pair(a: 3, b: 5);
-        return (p.0, p.1);
+    kotoage fn greet() authorize(anyone) -> int {
+        debug::info("Hello from Kotodama");
+        greetings = greetings + 1;
+        return greetings;
+    }
+
+    view fn count() authorize(anyone) -> int {
+        return greetings;
     }
 }
 ```
 
-Kotodama Iroha Virtual Maşını və onun cari ABI-ini hədəfləyir. Bu, WASM və ya EVM mənbə dili deyil.
+| Açar söz | Mənası |
+| --- | --- |
+| `seiyaku` | müqavilə |
+| `state` | reyestrin çağırışlar arasında saxladığı dəyər |
+| `hajimari` | ilkin vəziyyəti təyin edən funksiya; bir dəfə icra olunur |
+| `kotoage fn` | tranzaksiyanın çağırdığı açıq funksiya; vəziyyəti dəyişə bilər |
+| `view fn` | yalnız vəziyyəti oxuyan açıq funksiya; tranzaksiya tələb etmir |
+| `authorize(anyone)` | funksiyanı kimin çağıra biləcəyi; hər açıq funksiya bunu göstərməlidir |
 
-### 2. Artefakti yoxlayın, yaradın və təsdiqləyin {#_2-check-build-and-verify-the-artifact}
+Kotodama, Iroha virtual maşını (IVM) üçün baytkoda kompilyasiya olunur. O, WASM və ya EVM mənbə dili deyil.
 
-```bash
-cargo run -p kotodama_toolchain --bin koto -- \
-  check ./contracts/tuple_return_demo.ko
+### 2. Müqaviləni sınaqdan keçirin {#_2-test-it}
 
-cargo run -p kotodama_toolchain --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  ./contracts/tuple_return_demo.ko
+Testlər müqavilənin adını göstərən ayrıca modulda yerləşir. Bu faylı `tests/hello.test.ko` adı ilə saxlayın:
 
-cargo run -p kotodama_toolchain --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  --verify \
-  ./contracts/tuple_return_demo.ko
+```kotodama file=tests/hello.test.ko test
+module HelloTests {
+    koto_test { target: "../contracts/hello.ko" }
+
+    fixture accounts {
+        actor("alice");
+        grant_seiyaku_lifecycle_permission("alice", "hajimari");
+    }
+
+    #[test(fixture = "accounts")]
+    fn greet_counts_up() {
+        test::invoke_kotoage_as(actor: "alice", kotoage: "hajimari", arguments: {});
+        test::invoke_kotoage_as(actor: "alice", kotoage: "greet", arguments: {});
+        let counted = test::invoke_kotoage(kotoage: "count", arguments: {});
+        test::assert_eq(actual: counted, expected: 1);
+    }
+}
 ```
 
-Birinci quruluş artefaktı və təsdiqlənmiş yan yük maşınlarını yayımlayır. İkincisi yalnız oxuma rejimində `--verify` işləyir və mövcud çıxışlardan hər hansı biri cari mənbə ilə tam uyğun deyilsə, uğursuz olur. `.to` faylını və onun texniki manifestini bir baxılmış quruluş çıxışı kimi nəzərdən keçirin.
-
-### 3. Baytkodu yerli olaraq işə salın {#_3-run-the-bytecode-locally}
-
-`compute` ictimai, yalnız oxunan `view fn` funksiyasıdır. Onu `debug-view` ilə işə salın; o, kompilyasiya olunmuş baytkodu əməliyyat təqdim etmədən və onun üçün ödəniş etmədən istəyə bağlı sınaq verilənləri üzərində lokal olaraq icra edir.
+Müqaviləni yoxlayın, sonra testi icra edin. Test kompilyasiya edilmiş müqaviləni şəbəkə olmadan lokal IVM-də icra edir:
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract debug-view \
-  --code-file ./build/tuple_return_demo.to \
-  --entrypoint compute \
-  > ./build/local-view.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/local-view.json
+koto check contracts/hello.ko
+koto test tests/hello.test.ko
 ```
 
-Kotodama tam ədədlər JSON sətrlər kimi göstərilir, buna görə dekodlanmış tuple `["3", "5"]` olur.
+### 3. Baytkodu kompilyasiya edin və yoxlayın {#_3-compile-and-inspect-the-bytecode}
 
-### 4. Yoxlanılmış artefaktı Musubi ilə yerləşdirin {#_4-deploy-the-verified-artifact-with-musubi}
-
-`iroha contract` müqavilələri yoxlayır, onların view funksiyalarını işə salır və sazlayır, lakin onları yerləşdirmir, buna görə Taira-da yerləşdirmələr Musubi vasitəsilə aparılır. Onun yerləşdirmə xidməti baytkod hissələrini yükləyir, yoxlanılmış manifesti qeydiyyatdan keçirir və bir `CommitContractDeployment` əməliyyatı təqdim edir. O, hər əməliyyat üçün ödəniş qiyməti təxminini alır, seçilmiş ödəyicini, sponsor reviziyasını və ya qaz həddini dəyişən təxmini rədd edir və əvvəlcədən qurulmuş artefaktı yalnız kilidlənmiş paket qurması onun kod və ABI heşlərini təkrar əldə etdikdən sonra yerləşdirir. Kagami ilə idarə olunan lokal şəbəkədə isə bunun əvəzinə `kagami contract deploy` `./build/tuple_return_demo.to` faylını `--alias cookbook_tuple::universal --json` ilə yerləşdirir; onun qəbzi `.receipt` altındadır, `kagami context show` isə `IROHA_CONFIG` kimi istifadə ediləcək müştəri konfiqurasiyasını çap edir.
+`kagami contract deploy` sizin üçün kompilyasiya edir. Dəqiq artefaktı nəzərdən keçirmək və ya bir giriş nöqtəsini sazlayıcıda icra etmək istədikdə faylı özünüz yığın:
 
 ```bash
-cat > ./contracts/Musubi.toml <<'TOML'
-manifest-version = 1
+mkdir -p build
+koto build contracts/hello.ko \
+  --out build/hello.to \
+  --manifest-out build/hello.manifest.json
 
-[package]
-namespace = "local"
-name = "cookbook-tuple"
-version = "0.1.0"
-edition = "1"
-abi-version = 1
-
-[[contract]]
-name = "tuple_return_demo"
-path = "tuple_return_demo.ko"
-TOML
-
-cargo run -p musubi -- --manifest-path ./contracts/Musubi.toml check
-
-cargo run -p musubi -- --manifest-path ./contracts/Musubi.toml \
-  network configure taira \
-  --config "$IROHA_CONFIG" \
-  --fee-payer authority \
-  --contract tuple_return_demo \
-  --alias cookbook_tuple::universal
-
-cargo run -p musubi -- --manifest-path ./contracts/Musubi.toml --format json \
-  deploy --network taira \
-  --contract tuple_return_demo \
-  --artifact ./build/tuple_return_demo.to \
-  --artifact-manifest ./build/tuple_return_demo.manifest.json \
-  > ./build/deployment.json
-
-jq '.data.receipt | {contract_address, code_hash, stored_artifact_matches}' \
-  ./build/deployment.json
+jq . build/hello.manifest.json
 ```
 
-Bağlantı `--fee-payer authority` istifadə edir; Musubi imzalamadan əvvəl dəqiq haqqı Taira-nın ödəniş aktivində hesablayıb göstərir. Qaytarılan tutulma aktivini cari testnet maliyyələşdirmə xidməti siyasətinin dərc etdiyi aktivlə müqayisə edin. Müqavilə çağırışları ödəniş seçimini yalnız tipli canlı təxmin vasitəsilə qəbul edir; `gas_asset_id` əməliyyat metadatası ilk buraxılış müqaviləsinin hissəsi deyil.
+`.to` faylı baytkoddur. Manifest giriş nöqtələrini, onların arqumentlərini və onları kimin çağıra biləcəyini sadalayır. Sonradan hər iki faylın hələ də mənbə koduna uyğun olduğunu təsdiqləmək üçün əmri `--verify` ilə təkrarlayın; o, heç nə yazmır.
 
-### 5. Yerləşdirilmiş view funksiyasını oxuyun {#_5-read-the-deployed-view}
-
-`contract view` yalnız oxunan giriş nöqtəsini Torii üzərində əməliyyat və ödəniş haqqı olmadan icra edir. View funksiyasının əməliyyat forması yoxdur: Torii öz çağırış marşrutlarında view seçicisini rədd edir.
+### 4. Müqaviləni lokal şəbəkəyə yerləşdirin {#_4-deploy-it-to-a-local-network}
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract view \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  > ./build/deployed-view.json
+kagami localnet up
+kagami contract deploy contracts/hello.ko --json > build/deployment.json
 
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/deployed-view.json
+jq '{alias: .receipt.contract_alias, address: .receipt.contract_address}' \
+  build/deployment.json
 ```
 
-Elan edilmiş icazələri və `hajimari` aktivləşdirmə qarmağı olan, vəziyyəti dəyişən müqavilə üçün [Musubi Kotodama paketləri](/az/guide/tutorials/musubi.md#bind-a-network-and-deploy) bələdçisinə əməl edin. Həmin iş axını vəziyyəti dəyişən giriş nöqtəsini çağırmazdan əvvəl məhz lazım olan nüsxə icazəsini verir.
+`deploy` mənbə kodunu kompilyasiya edir, baytkodu yükləyir, manifesti qeydiyyatdan keçirir və müqavilə nüsxəsini yaradır. O, hər tranzaksiyanı kompüterinizdə imzalayır və Applied olana qədər gözləyir. Müqavilə `Hello::universal` ləqəbini alır: bu, onun `universal` məlumat məkanındakı adıdır.
 
-## Yoxla {#verify}
+Yerləşdirmə yarıda dayanarsa, `kagami contract saved` onun jurnalını göstərir. Eyni imzalanmış tranzaksiyalarla davam etmək üçün `kagami contract deploy --resume <JOURNAL>` əmrini icra edin.
 
-Aliası həll edin, Torii-nin yerləşdirilmiş view üçün bildirdiyi kod heşi ilə zəncirdəki manifesti əldə edin və eyni view funksiyasını kanonik ünvanla işə salın:
+### 5. Müqaviləni ilkin vəziyyətə gətirin və çağırın {#_5-initialize-and-call-it}
+
+Yerləşdirmə `hajimari` funksiyasını icra etmir. Siz onu icra edənə qədər müqavilə bütün digər çağırışları rədd edir:
 
 ```bash
-CONTRACT_ADDRESS="$({
-  jq -er '.data.receipt.contract_address' ./build/deployment.json
-})"
-CODE_HASH="$({ jq -er '.code_hash_hex' ./build/local-view.json; })"
-DEPLOYED_CODE_HASH="$({
-  jq -er '.code_hash_hex' ./build/deployed-view.json
-})"
-test "$DEPLOYED_CODE_HASH" = "$CODE_HASH"
-
-RESOLVED_ADDRESS="$({
-  iroha --config "$IROHA_CONFIG" --machine \
-    contract alias resolve cookbook_tuple::universal |
-    jq -er '.contract_address'
-})"
-test "$RESOLVED_ADDRESS" = "$CONTRACT_ADDRESS"
-
-iroha --config "$IROHA_CONFIG" contract manifest get \
-  --dataspace-id 0 \
-  --code-hash "$CODE_HASH" \
-  --out ./build/on-chain-manifest.json
-
-iroha --config "$IROHA_CONFIG" --machine contract view \
-  --contract-address "$CONTRACT_ADDRESS" \
-  --entrypoint compute \
-  > ./build/address-view.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/address-view.json
+kagami contract call Hello::universal --entrypoint hajimari
+kagami contract call Hello::universal --entrypoint greet --readback count
 ```
 
-Yerləşdirmə yalnız yerləşdirmə qəbzi saxlanılan artefaktı yoxlanılmış kimi göstərdikdə, alias qaytarılan ünvana həll olunduqda, manifest eyni kod heşi altında oxuna bildikdə və lokal və Torii view funksiyaları `["3", "5"]` qaytardıqda tamamlanmış sayılır.
+Hər çağırış komissiya ödəyən tranzaksiyadır. `--max-fee` ödəməyə razı olduğunuz ən böyük məbləği təyin edir; standart dəyər şəbəkənin komissiya aktivinin 1000 vahididir. `--readback` çağırış Applied olduqdan sonra oxuma funksiyasını icra edir və nəticəsini ekrana çıxarır.
 
-## Problemlərin aradan qaldırılması {#troubleshooting}
+Arqumentləri bir JSON obyekti kimi ötürün. `int` dəyərlərini onluq sətirlərlə yazın, məsələn, `--args '{"step":"2"}'`.
 
+### 6. Müqaviləni Taira-ya yerləşdirin {#_6-deploy-to-taira}
+
+`kagami` öz şəbəkələrinizi idarə edir. Taira üçün müqaviləni Musubi paketinə yerləşdirin; paket onu pulqabına və sahib olduğunuz domendəki müqavilə ləqəbinə bağlayır:
+
+```bash
+musubi new coffee-club
+cd coffee-club
+musubi test
+
+musubi wallet create
+musubi wallet fund
+musubi wallet namespace '<YOUR_DOMAIN>.universal'
+musubi network configure taira --wallet default \
+  --contract coffee-club --alias 'coffee::<YOUR_DOMAIN>.universal'
+musubi deploy --activate
+```
+
+Vəsaiti olan adi hesab yerləşdirmə apara bilər; operatorun icazə verməsi lazım deyil. Domen üçün illik icarə haqqı ödənilir, ona görə də təxmini oxuyun. Çağırışlar, oxuma funksiyaları və yeniləmələr üçün [Musubi paketləri](/az/guide/tutorials/musubi.md) səhifəsinə baxın.
+
+## Yoxlama {#verify}
+
+Sayğacı tranzaksiya olmadan oxuyun:
+
+```bash
+kagami contract view Hello::universal --entrypoint count
+```
+
+Bir salamlamadan sonra nəticə `"1"` olur. Sonra eyni müqaviləni istənilən şəbəkə və istənilən müştəri konfiqurasiyası ilə işləyən `iroha` CLI vasitəsilə oxuyun:
+
+```bash
+CONFIG="$(kagami context show --json | jq -er .client_config)"
+
+iroha --config "$CONFIG" contract alias resolve Hello::universal
+iroha --config "$CONFIG" contract view \
+  --contract-alias Hello::universal \
+  --entrypoint count
+```
+
+Ləqəb `build/deployment.json` faylındakı ünvana yönəlməlidir. Şəbəkəni `kagami localnet down` ilə dayandırın; reyestr saxlanılır.
+
+## Problemlərin həlli {#troubleshooting}
+
+- `koto` hər kompilyator xətası ilə birlikdə kod bildirir. `koto explain <CODE>` onun nə demək olduğunu və necə düzəldildiyini göstərir.
+- İlkin vəziyyət təyin edilməzdən əvvəl çağırışın rədd edilməsi `hajimari` funksiyasının icra olunmadığını bildirir. Dəqiq əmr yerləşdirmənin çıxışında göstərilir.
+- Giriş nöqtəsi `authorize(Increment)` kimi icazə elan etdikdə icazəsi olmayan çağıran rədd edilir. Müqavilənin sahibi bu icazəni `CanUseContractPermission` ilə verir; [Smart müqavilələr](/az/blockchain/smart-contracts.md) səhifəsinə baxın.
+- Aktivləri köçürən və ya reyestrin digər obyektlərini dəyişən müqavilə öz hesabı kimi fəaliyyət göstərir. Lazım olan icazələri və balansları çağırana deyil, həmin hesaba verin.
+- `kagami` və `iroha3d` eyni yığmadan olmalıdır. Yenidən yığmadan sonra `localnet up` saxlanılmış reyestri rədd edirsə, `kagami localnet reset local` əmrini icra edin.
 - `deployment authority lacks CanManageAccountAlias` və ya icraçının `authority is not permitted to manage contract alias` xətası hesabın həmin aliası bağlaya bilməyəcəyini bildirir. Sahib olduğunuz domendəki aliasdan istifadə edin və ya həmin əhatənin sahibindən dəqiq alias icazəsini, yaxud onun domen və ya məlumat məkanı icazəsini alın; lokal şəbəkədə onu genezisdə verin.
-- Qorunan ad sahəsi rəddi aliasın ad sahəsinin idarəetmə altında olduğunu bildirir. Təsdiqləyici hesab ID-lərinin sadalanması təsdiq sübutu deyil; həmin ad sahəsi üçün şəbəkənin idarəetmə iş axınından (`iroha app gov deploy propose`) istifadə edin və ya ondan kənarda alias seçin.
 - Manifest və ya ABI uyğunsuzluğu baytkodun, manifestin və şəbəkə qovşağının proqram icra mühitinin eyni artefaktı təsvir etmədiyini bildirir. Sabitlənmiş mənbə kodu reviziyasında yenidən qurun, sonra qurmanı `--verify` ilə təkrar işə salın.
-- `fee quote changed ... gas bound` tələb olunan yazılmış niyyət və canlı təklifin uyğun gəlmədiyini göstərir. İmzalanmış əməliyyatı dəyişdirmək yerine yenidən yoxlayın.
-- Yarımçıq qalmış yerləşdirmə imzalanmış planını jurnalda saxlayır. Yeni plan imzalamaq əvəzinə onu `musubi deploy --resume <JOURNAL>` ilə bərpa edin.
-- `is read-only and cannot be invoked as a transaction` və ya `is not a kotoage or lifecycle entrypoint` `compute` funksiyasının çağırış əmrinə göndərildiyini bildirir. Bu nümunə `view fn` elan edir, ona görə lokalda `debug-view`, Torii-də isə `view` işlədin.
-- Müqavilə çağırışları müsbət tipli əməliyyat icra xərci limiti tələb edir. Birinci buraxılış texniki çağırış müqaviləsi üst səviyyə əməliyyat icra xərci və ya ödəniş-aktiv metadatasını rədd edir.
+- Şəbəkə ad məkanını qoruya bilər. Oradakı müqavilələr razılıq verilmiş idarəetmə təklifi ilə yerləşdirilir, birbaşa yerləşdirmə isə rədd edilir.
 
-## Mənbə və əlaqəli sənədlər {#source-and-related-docs}
+## Mənbə kodu və əlaqəli sənədlər {#source-and-related-docs}
 
-- [Sabitlənmiş mənbə kodu reviziyasında Kotodama V1 əmrinin implementasiyası](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_toolchain/src/bin/koto.rs)
-- [Sabitlənmiş mənbə kodu versiyasında tuple qaytaran mənbə nümunəsi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_lang/src/samples/tuple_return_demo.ko)
-- Sabitlənmiş mənbə kodu reviziyasında [Musubi yerləşdirmə əmri](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/musubi/src/command_deploy.rs) və [daxili müqavilə yerləşdirmə xidməti](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_contract_deploy/src/lib.rs)
-- [Sabitlənmiş mənbə kodu reviziyasında müqavilə inteqrasiya testləri](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/contracts.rs)
-- [Ağıllı müqavilələr](/az/blockchain/smart-contracts.md)
-- [CLI istinad](/az/get-started/operate-iroha-via-cli.md)
+- [Bərkidilmiş kommitdə müqavilə nümunələri](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/examples/README.md)
+- [Bərkidilmiş kommitdə Kotodama alətlər dəstinin əmri](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/kotodama_toolchain/src/bin/koto.rs)
+- [Bərkidilmiş kommitdə Kagami bələdçisi](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_kagami/README.md)
+- [Bərkidilmiş kommitdə müqavilənin yerləşdirilməsi spesifikasiyası](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/contract_deployment.md)
+- [Bərkidilmiş kommitdə müqavilələrin inteqrasiya testləri](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/contracts.rs)
+- [Smart müqavilələr](/az/blockchain/smart-contracts.md)
+- [CLI üzrə istinad](/az/get-started/operate-iroha-via-cli.md)

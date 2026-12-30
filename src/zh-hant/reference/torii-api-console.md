@@ -3,30 +3,30 @@ translation_locale: zh-hant
 translation_source: /reference/torii-api-console.md
 translation_source_hash: a277d8c03a3909eb80d124f0bfed7b78e7c3ed886e443c72effe007d454718bf
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 
 aside: false
 pageClass: torii-api-console-page
 ---
 
-# Torii API 控制檯 {#torii-api-console}
+# Torii API 主控台 {#torii-api-console}
 
-使用從執行 Torii 端點的直播 OpenAPI 文件來檢查路線,傳送測試請求,複製 curl 指令並生成客戶端程式碼.
+使用執行中的 Torii 端點所提供的即時 OpenAPI 文件，檢視路由、傳送測試請求、複製 curl 命令並產生用戶端程式碼。
 
 <ToriiApiConsole />
 
-## 要求 {#requirements}
+## 需求 {#requirements}
 
-- Torii 端點必須暴露`/openapi.json`.
-- 瀏覽器測試需要 CORS 才能允許此文件的來源.
-- 瀏覽器必須能夠直接到達端點.
-- 程式碼生成需要 Node.js, pnpm,以及 OpenAPI 發電機的Java執行階段.
+- Torii 端點必須公開 `/openapi.json`。
+- 瀏覽器測試需要 CORS 允許此文件網站的來源。
+- 瀏覽器必須能夠直接連線至該端點。
+- 產生程式碼需要 Node.js、pnpm，以及供 OpenAPI Generator 使用的 Java 執行環境。
 
-預設的控制檯為 `https://taira.sora.org`. 地方發展通常與 `http://127.0.0.1:8080` 當你跑步時 Torii 在你的機器上.
+主控台預設使用 `https://taira.sora.org`。當您在自己的機器上執行 Torii 時，本機開發通常可以使用 `http://127.0.0.1:8080`。
 
-## 首先試看 Taira {#try-taira-first}
+## 先試用 Taira {#try-taira-first}
 
-在生成客戶端之前,請檢查公開 OpenAPI 檔案是否可以從您的機器中訪問:
+產生用戶端之前，請檢查是否可以從您的機器連線至公開的 OpenAPI 文件：
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json -o /tmp/taira-openapi.json
@@ -34,15 +34,15 @@ jq '{title: .info.title, version: .info.version, paths: (.paths | length)}' \
   /tmp/taira-openapi.json
 ```
 
-然後將 `https://taira.sora.org/openapi.json` 貼上到控制檯中,然後嘗試閱讀式路線,如`GET /status`, `GET /v1/domains`或 `GET /v1/assets/definitions`.為您的執行環境中的秘密載入的 SDK 或 CLI 客戶端儲存簽署的交易和私鑰流動.
+然後將 `https://taira.sora.org/openapi.json` 貼到主控台，並嘗試唯讀路由，例如 `GET /status`、`GET /v1/domains` 或 `GET /v1/assets/definitions`。需要已簽署交易與私鑰的流程，請留給會從執行階段環境載入機密資訊的 SDK 或 CLI 用戶端。
 
-## 產生的客戶 {#generated-clients}
+## 產生的用戶端 {#generated-clients}
 
-生成器命令使用控制檯載入的同一個直播 OpenAPI 文件.這對於 JSON 操作員,探索者,應用程式和遠端測量路線來說有用.
+產生器命令使用與主控台所載入相同的即時 OpenAPI 文件。它適用於 JSON 的維運、區塊瀏覽器、應用程式與遙測路由。
 
-對於簽署的賬本交易,簽署的查詢和 Norito-原生有效載荷,更喜歡官方的 Iroha SDKs. OpenAPI 客戶端不為您組裝簽名,管理帳戶金鑰或編碼 Norito 交易機構.
+對於已簽署的帳本交易、已簽署的查詢與 Norito 原生酬載，請優先使用官方的 Iroha SDK。OpenAPI 用戶端不會為您組合簽章、管理帳戶金鑰或編碼 Norito 交易本文。
 
-要檢查每個由 OpenAPI 發電機支援的發電器,執行:
+若要檢視 OpenAPI Generator 支援的每個產生器，請執行：
 
 ```bash
 pnpm dlx @openapitools/openapi-generator-cli list

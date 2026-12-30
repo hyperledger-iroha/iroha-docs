@@ -1,32 +1,37 @@
 ---
 translation_locale: hy
 translation_source: /reference/genesis.md
-translation_source_hash: dda17468f39573a1fcf43474351bd01c4fea38e8b603fd4d8b21780b273c8649
+translation_source_hash: 05bed3791b963e6f4c0cf2968e34cabc5a52d7c8b9d8b63d7c1fb303e9f59953
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
-# Գենեզիսի հղում {#genesis-reference}
 
-Ընթացքում Iroha 3 աշխատանքի ընթացք, ա `genesis.json` մանիֆեստը նկարագրում է առաջինը գործարքներ և պարամետրեր, որոնք կկիրառվեն ցանցի գործարկման ժամանակ:
+# Գենեզիսի տեղեկատու {#genesis-reference}
 
-Ստորագրված արտեֆակտը, որը բաժանվում է հանգույցներին, ա Norito- կոդավորված `.nrt` ֆայլ արտադրված է `kagami genesis sign`.
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
-## Հիմնական դաշտերը {#main-fields}
+Iroha 3-ի ընթացիկ գործընթացում `genesis.json` մանիֆեստը նկարագրում է առաջին գործարքներն ու պարամետրերը, որոնք կկիրառվեն ցանցի գործարկման ժամանակ։
 
-Գենեզիսի մանիֆեստը կարող է սահմանել.
+Հանգույցներին տարածվող ստորագրված արտեֆակտը Norito-ով կոդավորված `.nrt` ֆայլ է, որն ստեղծում է `kagami genesis sign`-ը։
 
-- `chain` շղթայի նույնացուցիչի համար
-- `chain_discriminant`՝ մանիֆեստում հաշիվների բառացի ներկայացումները կոդավորող I105 ցանցային նախածանցի համար
-- `executor` կամընտիր կատարողի արդիականացման բայթկոդի ուղու համար
-- `ivm_dir` համար IVM գրադարաններ, որոնք օգտագործվում են գործարկիչների և արդիականացման միջոցով
-- `consensus_mode` մանիֆեստի կողմից գովազդվող սկզբնական ռեժիմի համար
-- `wire_protocol_version`՝ առաջին թողարկման կոնսենսուսի փոխանցման արձանագրության տարբերակի համար
-- `consensus_fingerprint`՝ կոնսենսուսի պարամետրերի ընտրովի տիպավորված մատնահետքի համար, որը JSON մանիֆեստները բացահայտ նշում են
-- `transactions` պատվիրված պարամետրերի թարմացումների, հրահանգների, գործարկիչների և տոպոլոգիայի համար
-- `sumeragi_context`՝ ստորագրված Sumeragi բարձրության համատեքստի պարամետրերի համար
-- `crypto_admission_policy`՝ շղթայի թույլատրած ստորագրման և կառավարիչի ճշգրիտ ալգորիթմների համար, որոնք թվարկված են `allowed_algorithms`-ում
+Այս էջը թվարկում է մանիֆեստի դաշտերը և ցույց տալիս, թե ինչպես ձեռքով գեներացնել, ստորագրել և տարածել գենեզիսի բլոկը։ Մշակման ցանցի համար այս ամենը ձեր փոխարեն անում է `kagami localnet up`-ը։ Առանձին համակարգիչներում աշխատող վալիդատորների համար օգտագործեք `kagami node init` և `kagami network create`, ինչպես նկարագրված է [գենեզիսի ուղեցույցում](/hy/guide/configure/genesis.md)։
 
-Շրջանակներում `transactions`, տոպոլոգիայի գրառումները զույգ հանգույցների ID-ներ և PoPs միասին:
+## Հիմնական դաշտեր {#main-fields}
+
+Գենեզիսի մանիֆեստը կարող է սահմանել՝
+
+- `chain`՝ շղթայի նույնացուցչի համար
+- `chain_discriminant`՝ մանիֆեստի հաշիվների ID-ների [ցանցային I105 նախածանցի](/hy/reference/i105.md) համար
+- `executor`՝ կատարիչի թարմացման բայթկոդի ոչ պարտադիր ուղու համար
+- `ivm_dir`՝ տրիգերների և թարմացումների օգտագործած IVM գրադարանների համար
+- `consensus_mode`՝ ցանցի օգտագործած կոնսենսուսի ռեժիմի համար՝ `Permissioned` կամ `Npos`
+- `wire_protocol_version`՝ կոնսենսուսի արձանագրության տարբերակի համար, որը `1` է
+- `consensus_fingerprint`՝ կոնսենսուսի պարամետրերի ոչ պարտադիր մատնահետքի համար
+- `sumeragi_context`՝ կոնսենսուսի այն կարգավորումների համար, որոնք պետք է նույնը լինեն բոլոր հանգույցներում, օրինակ՝ տվյալների հասանելիության դասավորությունը և քաղաքականությունների հեշերը
+- `transactions`՝ պարամետրերի կարգավորված թարմացումների, հրահանգների, տրիգերների և տոպոլոգիայի համար
+- `crypto_admission_policy`՝ հաշիվների համար թույլատրված ստորագրման ալգորիթմների համար. այս դաշտը պարտադիր է
+
+`transactions`-ում տոպոլոգիայի գրառումները հանգույցների ID-ները զուգակցում են դրանց PoPs-ների հետ՝
 
 ```json
 {
@@ -35,28 +40,36 @@ translation_engine: nllb-200-ct2+reviewed-delta
 }
 ```
 
-## Ստեղծեք մանիֆեստ {#generate-a-manifest}
+PoP-ը կամ տիրապետման ապացույցը ցույց է տալիս, որ հանգույցն ունի իր վալիդատորի ինքնության գաղտնի բանալին։ Մանիֆեստը խմբագրելու ընթացքում այն կարող է բացակայել, բայց ստորագրելուց առաջ պետք է առկա լինի։ Տոպոլոգիան պետք է պարունակի ճիշտ `3f + 1` վալիդատոր՝ 4-ից 31։
 
-Ձևանմուշ ստեղծելու համար օգտագործեք Kagami։ Յուրաքանչյուր թույլատրված ալգորիթմի համար կրկնեք `--allowed-signing`-ը՝ աճող կանոնական հերթականությամբ․ Kagami-ն բաց թողնված ալգորիթմները չի լրացնում․
+## Մանիֆեստի գեներացում {#generate-a-manifest}
+
+Ձևանմուշ գեներացնելու համար օգտագործեք Kagami-ն՝
 
 ```bash
-cargo run -p iroha_kagami -- genesis generate \
+# List the --allowed-signing values in this order:
+# ed25519, secp256k1, bls_normal, bls_small, ml-dsa
+kagami genesis generate \
   --chain-id <CHAIN_ID> \
   --consensus-mode npos \
   --ivm-dir defaults \
-  --genesis-public-key <PUBLIC_KEY> \
   --allowed-signing ed25519 \
-  --allowed-signing bls_normal > genesis.json
+  --allowed-signing secp256k1 \
+  --allowed-signing bls_normal \
+  --allowed-signing ml-dsa \
+  --genesis-public-key <PUBLIC_KEY> > genesis.json
 ```
+
+Քաղաքականության յուրաքանչյուր ալգորիթմի համար կրկնեք `--allowed-signing`-ը։ Kagami-ն չի ավելացնում այն, ինչ բաց եք թողել։ Հայտնի ցանցի շղթայի ID-ն, բլոկների ժամանակային կարգավորումները և կոնսենսուսի ռեժիմն ընտրելու համար `--profile`-ն օգտագործեք `iroha3-dev`, `iroha3-taira` կամ `iroha3-nexus` արժեքով։
 
 Հանրային SORA Nexus տվյալների տարածքի համար ակնկալվող կոնսենսուսի ռեժիմը `npos` է։ Այլ Iroha 3 տեղակայումները կարող են օգտագործել թույլտվությամբ ռեժիմ կամ NPoS՝ ըստ թիրախ պրոֆիլի։
 
-## Ստորագրեք Մանիֆեստը {#sign-the-manifest}
+## Մանիֆեստի ստորագրում {#sign-the-manifest}
 
-Խմբագրելուց և վավերացնելուց հետո JSON, ստորագրեք այն deployable-ում `.nrt` բլոկ:
+JSON-ը խմբագրելուց և վավերացնելուց հետո ստորագրեք այն՝ ստանալով տեղակայման պատրաստ `.nrt` բլոկ՝
 
 ```bash
-cargo run -p iroha_kagami -- genesis sign genesis.json \
+kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
   --out-file genesis.signed.nrt \
   --expected-hash-out genesis.expected_hash
@@ -64,9 +77,11 @@ cargo run -p iroha_kagami -- genesis sign genesis.json \
 
 `kagami genesis sign`-ը գենեզիսի բանալիների զույգը ստանում է սեփականատիրոջ կողմից պահվող, մեկ հղումով սովորական ֆայլում գտնվող մասնավոր բանալուց և ստեղծում տեղակայվող ստորագրված բլոկը։ Փոխանցեք `--expected-public-key`՝ պահանջելու, որ այն համապատասխանի հրապարակված գենեզիսի հանրային բանալուն։ Ֆայլը պետք է պարունակի մեկ կանոնական մասնավոր բանալու մուլտիհեշ, որին հաջորդում է նոր տող. Kagami-ն մերժում է սիմվոլիկ հղումները և `0600`-ից տարբեր ռեժիմները։ Հում մասնավոր բանալիները հրամանի տողում չեն ընդունվում։ Արդյունքն այն ֆայլն է, որին հանգույցները պետք է հղում կատարեն իրենց կարգավորումից։
 
-## Կարգավորել `iroha3d` {#configure-iroha3d}
+`genesis.expected_hash`-ը պարունակում է ցանցի ID-ն՝ ստորագրված գենեզիսի բլոկի ստուգված հեշը։ Այն հանգույցների օպերատորներին և կլիենտների օգտատերերին ուղարկեք իրենց վստահելի կապուղով։ Դրա միջոցով նրանցից յուրաքանչյուրը կարող է հաստատել, որ գենեզիսի բլոկը պատկանում է նախատեսված ցանցին։
 
-Ծառայությանը նշեք ստորագրված ծագման բլոկը և դրա սպասվող հեշն ամրագրող ֆայլը։ Այդ ֆայլը գրում է `kagami genesis sign --expected-hash-out`-ը, իսկ հանգույցն այն պահանջում է առաջին և կրկնակի մեկնարկների ժամանակ․
+## `iroha3d`-ի կազմաձևում {#configure-iroha3d}
+
+Դեմոնին նշեք գենեզիսի ստորագրված բլոկը՝
 
 ```toml
 [genesis]
@@ -75,12 +90,19 @@ public_key = "<PUBLIC_KEY>"
 expected_hash_file = "genesis.expected_hash"
 ```
 
-## Առնչվող գործիքներ {#related-tools}
+Ակնկալվող հեշը պարտադիր է, նույնիսկ երբ հանգույցն ունի ստորագրված ֆայլը։ Սահմանեք կա՛մ `expected_hash_file`, կա՛մ `expected_hash`։ Կլիենտները նույն ֆայլն օգտագործում են որպես իրենց `network_id_file`։
 
-- `kagami genesis validate`
-- `kagami genesis normalize`
-- `kagami genesis embed-pop`
-- `kagami localnet generate`
-- `cargo xtask kagami-profiles`
+## Հարակից գործիքներ {#related-tools}
 
-Գեներատորի իրականացման և հրամանի մանրամասների համար տե՛ս [Kagami README](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_kagami/README.md).
+| Հրաման | Նպատակ |
+| ---------------------------------- | --------------------------------------------------------------------------- |
+| `kagami genesis validate` | Մանիֆեստի ստուգում և անվավեր նույնացուցիչների մասին հաղորդում |
+| `kagami genesis validate-prepared` | Մանիֆեստի, ստորագրված բլոկի, ստորագրողի և ցանցի ID-ի փոխադարձ համապատասխանության ստուգում |
+| `kagami genesis normalize` | Մանիֆեստի ընդլայնում և վերջնական դասավորված գործարքների ցուցադրում |
+| `kagami genesis embed-pop` | Տիրապետման ապացույցների ավելացում մանիֆեստին |
+| `kagami genesis materialize` | Սկզբնական ձևանմուշի լրացում այն ակտիվով, որը NPoS վալիդատորները դնում են որպես սթեյք |
+| `kagami verify` | Մանիֆեստի ստուգում ըստ անվանված պրոֆիլի |
+| `kagami localnet generate` | Ստորագրված գենեզիսով ամբողջական տեղային հավաքածուի գեներացում |
+| `cargo xtask kagami-profiles` | Անվանված պրոֆիլների հավաքածուների գեներացում |
+
+Գեներատորի իրականացման և հրամանների մանրամասների համար տե՛ս [Kagami README](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_kagami/README.md) ֆայլը։

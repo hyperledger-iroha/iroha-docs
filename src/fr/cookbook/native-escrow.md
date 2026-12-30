@@ -1,36 +1,38 @@
 ---
 translation_locale: fr
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: 32c7d3bd7e2dd991028562313309ddb2a5b620e2d54d16de571a9f7041a064ea
+translation_source_hash: 35364aa01ed8ab70a5a59da244701d31ff440d3958d2c4e47eac88957f8dbb05
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+claude-opus-5-5
 ---
-# Compte séquestre d'actif natif {#native-asset-escrow}
+
+# Séquestre natif d’actifs {#native-asset-escrow}
 
 ## Résultat {#outcome}
 
-Choisissez entre un séquestre de marché et un verrouillage d'actif destiné, exécutez le cycle de vie actuel typé avec Rust ou Python, liez chaque tentative de verrouillage au montant restant que vous avez réellement observé, et compilez la surface de séquestre native Kotodama à partir de JavaScript.
+Choisissez entre un séquestre de place de marché et un verrou d’actifs lié à une destination, exécutez le cycle de vie typé actuel en Rust ou en Python, liez chaque nouvelle tentative sur un verrou au montant restant que vous avez réellement observé et compilez depuis JavaScript l’interface de séquestre native de Kotodama.
 
 ## Prérequis {#prerequisites}
 
-- Une définition d'actif numérique et un ouvreur/vendeur qui possède une quantité suffisante.
-- Clients financés, à clé unique I105 pour chaque partie qui soumet une étape. Utilisez une intention `fee_payment` en direct payée par l'autorité dont l'actif de frais correspond à celui que publie la politique actuelle du service de financement du testnet Taira ; n'intégrez pas d'ID d'actif provenant de la documentation.
-- Le Rust ou Python actuel SDK du commit `c8c872461e92f04325c350cdd952f4276e96f9dc` de Iroha.
-- Pour l'exemple de compilateur JavaScript, Node.js 24 plus un paquet `@iroha/iroha-js` construit localement et son `iroha_js_host` natif ; suivez le [JavaScript SDK configuration de source-build](/fr/guide/tutorials/javascript.md#build-from-source). Les constructions pour navigateur doivent fournir `compilerUrl` au lieu de charger l'hôte natif.
-- Taira doit admettre le transfert d'actifs et les instructions de séquestre. Les propriétaires d'actifs peuvent utiliser le cycle de vie ordinaire lorsque leur politique d'actifs le permet ; résoudre un litige nécessite l'autorisation globale `CanResolveEscrowDispute`. Utilisez un réseau local généré lorsque le principal d'autorisation du réseau public nécessaire est absent.
+- Une définition d’actif numérique et un initiateur ou vendeur qui en possède une quantité suffisante.
+- Un compte I105 approvisionné, à clé unique, pour chaque partie qui soumet une étape. Chaque partie paie les frais de réseau de ses propres transactions.
+- Le SDK Rust ou Python actuel, issu du commit Iroha `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76`.
+- Pour l’exemple du compilateur JavaScript, Node.js 24 ainsi qu’un paquet `@iroha/iroha-js` compilé localement et son `iroha_js_host` natif ; suivez la [compilation du SDK JavaScript depuis les sources](/fr/guide/tutorials/javascript.md#build-from-source). Les builds pour navigateur doivent fournir `compilerUrl` au lieu de charger le module natif.
+- Un réseau local généré avec [Lancer Iroha](/fr/get-started/launch-iroha.md), ou un autre réseau sur lequel les parties détiennent l’actif. Les propriétaires d’actifs peuvent utiliser le cycle de vie ordinaire lorsque la politique de leur actif l’autorise. La résolution d’un litige exige la permission globale `CanResolveEscrowDispute`.
 
-Les modèles d'entiercement du marché concernent le vendeur, l'acheteur, le paiement hors chaîne et la libération. Les verrous génériques désignent une destination et, éventuellement, un ordre d'autorisation de libération distinct ; ils prennent en charge le tirage partiel, l'annulation et l'expiration.
+Le séquestre de place de marché modélise le vendeur, l’acheteur, le paiement hors chaîne et la libération. Les verrous génériques désignent une destination et, éventuellement, une autorité de libération distincte ; ils prennent en charge le tirage partiel, l’annulation et l’expiration.
 
 ## Étapes {#steps}
 
-### 1. Complétez un dépôt fiduciaire sur le marché avec Rust {#_1-complete-a-marketplace-escrow-with-rust}
+### 1. Mener à bien un séquestre de place de marché avec Rust {#_1-complete-a-marketplace-escrow-with-rust}
 
-Cette fonction reçoit des identifiants et des clients de type réel. Elle ouvre 40 unités, permet à l'acheteur d'accepter et de marquer le paiement hors chaîne, puis permet au vendeur de libérer la garde. Chaque soumission nomme le payeur des frais principaux d'autorisation via `FeePaymentIntent`.
+Cette fonction reçoit de vrais ID typés et de vrais clients. Elle ouvre un séquestre de 40 unités, laisse l’acheteur l’accepter et signaler le paiement hors chaîne, puis laisse le vendeur libérer la garde. Chaque soumission désigne l’autorité comme payeur des frais au moyen de `FeePaymentIntent`, et `submit` rend la main une fois que la transaction est Applied.
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
     blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -40,7 +42,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -71,11 +72,28 @@ fn complete_marketplace_escrow(
 }
 ```
 
-Le compte de garde est géré par grand livre. L'octroi d'un jeton de transfert d'actif normal ne rend pas la garde active susceptible d'être vidée en dehors du cycle de vie de l'entiercement.
+`EscrowId::new(Hash::new("your-offer-name"))` dérive un ID de séquestre à partir d’un nom. Le compte de garde est géré par le registre. L’octroi d’une permission ordinaire de transfert d’actif ne permet pas de vider une garde active en dehors du cycle de vie du séquestre.
 
-### 2. Ouvrir et dessiner partiellement une serrure générique avec Python {#_2-open-and-partially-draw-a-generic-lock-with-python}
+### 2. Créer un verrou générique et effectuer un tirage partiel avec Python {#_2-open-and-partially-draw-a-generic-lock-with-python}
 
-Le principal d'autorisation de libération interroge l'enregistrement natif signé avant de procéder au prélèvement. La transmission de ce `remaining_amount` exact offre une concurrence optimiste : une demande parallèle obsolète est rejetée au lieu de débiter la garde deux fois. `client` est un `ToriiClient` créé avec `local_signing_context=LocalSigningContext(network_id)` et le `chain_discriminant` du réseau ; les assistants de transaction tirent l'identité du réseau de ce contexte, et les requêtes signées la reçoivent sous la forme `network_id`.
+L’autorité de libération interroge l’enregistrement natif signé avant d’effectuer un tirage. Passer ce `remaining_amount` exact assure un contrôle de concurrence optimiste : une demande parallèle périmée est rejetée au lieu de débiter la garde deux fois.
+
+Créez le client pour un seul réseau exact, comme dans le [tutoriel Python](/fr/guide/tutorials/python.md) :
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+La fonction reçoit ce client, les ID de compte des parties et les octets bruts de leurs clés privées. Le SDK dérive l’ID de séquestre du registre en hachant le texte `escrow_id`.
 
 ```python
 import secrets
@@ -93,21 +111,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
-    network_id = client.local_signing_context.network_id
 
     client.open_asset_lock_and_wait(
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -119,14 +135,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
-        authority=release_authority,
         network_id=network_id,
+        authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -134,8 +149,8 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
-        authority=release_authority,
         network_id=network_id,
+        authority=release_authority,
         private_key=release_private_key,
     )
 
@@ -146,9 +161,11 @@ def open_and_draw_lock(
     return escrow_id, after
 ```
 
-Le Python SDK peut interroger automatiquement lorsque `expected_remaining_amount` est omis, mais transmettre la valeur observée rend la précondition économique signée visible dans le code de l'application.
+Le compte signataire paie les frais, sauf si vous passez un `fee_payment`.
 
-Pour les flux de verrouillage Rust, les constructeurs actuels nécessitent également la quantité observée :
+Le SDK Python peut effectuer la requête automatiquement lorsque `expected_remaining_amount` est omis, mais passer la valeur observée rend la condition économique signée visible dans le code de l’application.
+
+Pour les parcours de verrou en Rust, les constructeurs actuels exigent aussi le montant observé :
 
 ```rust
 let before = opener
@@ -172,13 +189,13 @@ opener.submit(
 )?;
 ```
 
-`DrawdownAssetLock::new` prend le verrou, le montant et le montant restant observé ; `CancelAssetLock::new` prend le verrou et le montant restant observé. Le grand livre rejette l'une ou l'autre instruction si le montant restant a changé entre-temps.
+`DrawdownAssetLock::new` prend trois valeurs ; `CancelAssetLock::new` en prend deux. Les deux rejettent la demande lorsque le verrou détient un montant différent.
 
-### 3. Compiler la surface séquestre Kotodama à partir de JavaScript {#_3-compile-the-kotodama-escrow-surface-from-javascript}
+### 3. Compiler l’interface de séquestre Kotodama depuis JavaScript {#_3-compile-the-kotodama-escrow-surface-from-javascript}
 
 JavaScript n'a pas besoin d'inventer des instructions natives non typées. Le compilateur actuel expose les fonctions intégrées de séquestre du registre de la blockchain à Kotodama ; le déploiement suit ensuite [Créer et déployer un contrat intelligent](./smart-contracts.md). Le point d'entrée `open_offer` est `authorize(Admin)` ; l'exécuteur exige donc que son appelant détienne `CanUseContractPermission` pour l'adresse déployée et `permission: "Admin"`.
 
-Enregistrez ceci sous `native_escrow.ko` :
+Enregistrez ceci sous le nom `native_escrow.ko` :
 
 ```kotodama
 seiyaku NativeEscrowAitai {
@@ -202,7 +219,7 @@ seiyaku NativeEscrowAitai {
 }
 ```
 
-Enregistrez ce qui suit sous `compile-native-escrow.mjs` et utilisez-le pour compiler exactement cette source à partir de Node.js :
+Enregistrez le code suivant sous le nom `compile-native-escrow.mjs` et utilisez-le pour compiler ces sources exactes depuis Node.js :
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -222,7 +239,7 @@ console.log({
 })
 ```
 
-Exécutez-le depuis l'environnement de paquet construit à partir des sources décrit dans les prérequis :
+Exécutez-le depuis l’environnement du paquet compilé à partir des sources, décrit dans les prérequis :
 
 ```bash
 node ./compile-native-escrow.mjs
@@ -230,36 +247,36 @@ node ./compile-native-escrow.mjs
 
 ## Vérifier {#verify}
 
-Pour le séquestre du marché, interrogez `FindAssetEscrowById` et les avoirs des deux parties après la libération. L'enregistrement doit être `Released`, nommer l'acheteur acceptant, et ne montrer aucune garde restante. Pour le verrou Python ci-dessus, conservez l'ID retourné et répétez la requête signée :
+Pour le séquestre de place de marché, interrogez `FindAssetEscrowById` et les avoirs des deux parties dans l’actif après la libération. L’enregistrement doit être `Released`, désigner l’acheteur qui a accepté et ne montrer aucune garde restante. Pour le verrou Python ci-dessus, conservez l’ID renvoyé et répétez la requête signée :
 
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
-    network_id=client.local_signing_context.network_id,
     private_key=release_private_key,
 )
 assert escrow_status(record) == "Locked"
 assert Decimal(str(record["remaining_amount"])) == Decimal("6")
 ```
 
-Interrogez également la détention d'actifs de la destination et confirmez qu'elle a augmenté de quatre unités. Un enregistrement de résultats du protocole de transaction sans l'enregistrement de séquestre et l'état postérieur de la destination constitue une vérification incomplète.
+Interrogez aussi l’avoir de la destination dans l’actif et confirmez qu’il a augmenté de quatre unités. Un reçu de transaction sans l’enregistrement de séquestre ni l’état final de la destination constitue une vérification incomplète.
 
 ## Dépannage {#troubleshooting}
 
-- `Not permitted` lors de l'ouverture signifie généralement que le principal d'autorisation ne peut pas transférer l'actif sélectionné en garde. La résolution des litiges dispose d'un portail global distinct `CanResolveEscrowDispute`.
+- `Not permitted` à l’ouverture signifie généralement que l’autorité ne peut pas transférer l’actif sélectionné vers la garde. La résolution des litiges est soumise à la permission globale distincte `CanResolveEscrowDispute`.
 - `asset lock remaining amount changed since the drawdown was prepared` (ou `...since the cancellation was prepared`) est un conflit de concurrence optimiste. Interrogez à nouveau l'enregistrement, décidez si l'autre retrait/annulation était intentionnel, et signez une nouvelle instruction uniquement si le nouvel état est acceptable.
-- Seul le principal d'autorisation de libération configuré peut lever un verrou de confiance. La destination ne peut pas le libérer simplement parce qu'elle recevra les fonds.
-- La publication sur la place de marché n'est valide qu'après l'acceptation et l'état de paiement envoyé ; l'annulation est limitée aux états précédents du cycle de vie.
-- L'expiration utilise le temps du registre blockchain autoritaire. Ne considérez pas un délai du réveil local comme une preuve que `ExpireAssetLock` passera.
-- Un échec de paiement appartient à la partie soumettant cette étape du cycle de vie. Acheteur de fonds, vendeur/initié et principal d'autorisation de libération indépendamment sur Taira.
+- Seule l’autorité de libération configurée peut effectuer un tirage sur un verrou de confiance. La destination ne peut pas le libérer au seul motif qu’elle recevra les fonds.
+- La libération d’un séquestre de place de marché n’est valide qu’après l’acceptation et le passage à l’état de paiement envoyé ; l’annulation est limitée aux états antérieurs du cycle de vie.
+- L’expiration utilise l’heure du registre, qui fait autorité. Ne considérez pas un délai mesuré avec l’heure système locale comme la preuve que `ExpireAssetLock` réussira.
+- Un échec lié aux frais concerne la partie qui soumet cette étape du cycle de vie. Approvisionnez séparément l’acheteur, le vendeur ou initiateur et l’autorité de libération.
 
-## Source et documents connexes {#source-and-related-docs}
+## Sources et documentation connexe {#source-and-related-docs}
 
-- [Modèle d'instruction de séquestre natif à l'engagement épinglé](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/isi/escrow.rs)
-- [Tests d'intégration de séquestre natif au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/native_escrow.rs)
-- [Python méthodes client d'entiercement au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/python/iroha_python/src/iroha_python/client.py)
-- [Kotodama exemple d'entiercement natif au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_lang/src/samples/native_escrow.ko)
-- [Séquestre d'actifs natifs](/fr/blockchain/escrow.md)
+- [Modèle d’instructions du séquestre natif au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_data_model/src/isi/escrow.rs)
+- [Tests d’intégration du séquestre natif au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/native_escrow.rs)
+- [Méthodes de séquestre du client Python au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/python/iroha_python/src/iroha_python/client.py)
+- [Exemple Kotodama de séquestre natif au commit épinglé](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [Séquestre natif d’actifs](/fr/blockchain/escrow.md)
 - [Actifs fongibles](./fungible-assets.md)
-- [Autorisations et rôles](./permissions-and-roles.md)
+- [Permissions et rôles](./permissions-and-roles.md)

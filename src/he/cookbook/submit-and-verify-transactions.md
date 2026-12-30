@@ -1,47 +1,57 @@
 ---
 translation_locale: he
 translation_source: /cookbook/submit-and-verify-transactions.md
-translation_source_hash: de608ef52ad3a999c0e253e6683e454f8f66f399a690dce4c2185c79d02334cd
+translation_source_hash: 271660a3ff1cbecd2c53fd4416b21718addc1c11accd0d33f488bfd71be7f98c
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5
+translation_engine: nllb-200-ct2+claude-opus-5-6+claude-opus-5-5
 ---
+
 # שליחת עסקאות ואימותן {#submit-and-verify-transactions}
 
 ## תוצאה {#outcome}
 
-בצעו בדיקה מקדימה לעסקת Taira, קבלו הצעת מחיר מדויקת לעמלה, חתמו עליה ושלחו אותה, המתינו לסופיות במצב Applied, ואמתו לפי הגיבוב את העסקה שקובעה.
+בצעו בדיקה מוקדמת של עסקה ב-Taira, קבלו אומדן עמלה מדויק, חתמו על העסקה ושלחו אותה, המתינו לסופיות במצב Applied, ואמתו לפי הגיבוב את העסקה שאושרה סופית.
 
-## תנאים מוקדמים {#prerequisites}
+<FlowScene name="feeQuote">
 
-- קובץ `taira.client.toml` של חשבון ממומן, `taira-faucet-policy.json` ו־`TAIRA_ACCOUNT_ID` שנוצרו באמצעות [חיבור ל־Taira](./connect-to-taira.md). פעולות כתיבה משתמשות ב־`--fee-payer authority`; ה־CLI מקבל הצעת עמלה מדויקת, בנכס העמלה של Taira, לפני החתימה.
-- ה־CLI העדכני של `iroha` ו־`jq`.
-- חותם Taira חד־פעמי. אל תשתמשו מחדש במפתח שלו או בפקודות כתיבה אלה ב־Minamoto.
+1. הלקוח שולח את העסקה הלא חתומה אל Torii ומבקש אומדן עמלה.
+2. Torii מחזיר את העמלה המדויקת.
+3. הלקוח מוסיף את האומדן לעסקה וחותם עליה.
+4. הלקוח שולח את העסקה החתומה פעם אחת.
+5. המאמתים מאשרים אותה סופית בבלוק.
+6. הלקוח מבקש את הסטטוס עד שמתקבל `Applied`.
+
+</FlowScene>
+
+## דרישות מוקדמות {#prerequisites}
+
+- קובץ `taira.client.toml` של חשבון שיש בו יתרה ו-`TAIRA_ACCOUNT_ID`, שניהם מתוך [התחברות ל-Taira](./connect-to-taira.md).
+- ה-CLI הנוכחי `iroha` ו-`jq`.
+- חותם זמני ב-Taira. אל תשתמשו במפתח שלו או בפקודות הכתיבה האלה ב-Minamoto.
 
 ## שלבים {#steps}
 
-### 1. בדקו מראש את נקודת הקצה, חשבון הסמכות ויתרת העמלה {#_1-preflight-the-endpoint-authority-and-fee-balance}
+### 1. בדיקה מקדימה של נקודת הקצה, החשבון החותם ויתרת העמלות {#_1-preflight-the-endpoint-authority-and-fee-balance}
 
-קראו תחילה את תמונת המצב של התור, ולאחר מכן הוכיחו שיתרת העמלה של הסמכות גלויה. קראו את ה־ID של הגדרת הנכס בפורמט Base58 ממדיניות ה־faucet שמתכון החיבור שמר.
+קראו קודם את תמונת המצב של התור, ואז הוכיחו שיתרת העמלה של החשבון החותם נראית.
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, queue_size, txs_approved, txs_rejected}'
 
-TAIRA_FEE_ASSET="$(jq -er '.asset_definition_id' taira-faucet-policy.json)"
-
 iroha --config ./taira.client.toml account get \
   --id "$TAIRA_ACCOUNT_ID"
 
 iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
+  --definition-alias xor#universal \
   --account "$TAIRA_ACCOUNT_ID"
 ```
 
-עצרו אם החשבון או יתרת העמלה חסרים. גם הוראה תקינה אינה יכולה לעבור את בדיקת העמלה כאשר חשבון הסמכות שלה אינו יכול לשלם.
+עצרו אם החשבון או יתרת העמלה חסרים. הוראה תקינה אינה יכולה לעבור את בדיקת העמלה בקליטה כשהחשבון החותם שלה אינו יכול לשלם.
 
-### 2. קבלו הצעת מחיר, חתמו ושלחו פעם אחת {#_2-quote-sign-and-submit-once}
+### 2. חישוב אומדן, חתימה ושליחה פעם אחת {#_2-quote-sign-and-submit-once}
 
-ה־CLI שולח את המטען המדויק שטרם נחתם לקבלת הצעת מחיר לעמלה, קושר לעסקה את כוונת התשלום שהתקבלה, חותם ושולח. מצב JSON מחזיר יחד את גיבוב העסקה, העסקה החתומה והצעת המחיר שהתקבלה.
+ה-CLI שולח את המטען המדויק והלא חתום כדי לקבל אומדן עמלה, קושר לעסקה את הצהרת הכוונה לתשלום שהתקבלה, חותם ושולח. מצב JSON מחזיר יחד את גיבוב העסקה, את העסקה החתומה ואת האומדן שהתקבל.
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -54,11 +64,11 @@ jq '{hash, fee_quote}' taira-submission.json
 TAIRA_TX_HASH="$(jq -er '.hash' taira-submission.json)"
 ```
 
-אל תשתמשו ב־`--no-wait` במתכון הזה. הפקודה ממתינה לאישור לפני שהיא כותבת קבלה המעידה על הצלחה.
+אל תשתמשו ב-`--no-wait` במתכון הזה. הפקודה ממתינה לאישור לפני שהיא כותבת קבלה מוצלחת.
 
-### 3. המתינו למצב סופי בשרשרת העיבוד {#_3-wait-for-terminal-pipeline-state}
+### 3. המתנה למצב עיבוד סופי {#_3-wait-for-terminal-pipeline-state}
 
-השתמשו בפונקציית העזר לסטטוס בעלת הטיפוס במקום להסיק הצלחה מקבלת HTTP או מקבלה לתור. עם `--wait`, ה־CLI בודק שוב ושוב את הסטטוס הגלובלי המדויק ומצליח רק בסופיות `Applied` שנקבעה על פי המצב.
+השתמשו בכלי העזר לסטטוס עם טיפוסים, במקום להסיק הצלחה מקבלת בקשת HTTP או מקליטה לתור. עם `--wait`, הפקודה שואלת את הרשת כולה ומצליחה רק כשהעסקה במצב Applied.
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -72,11 +82,11 @@ iroha --config ./taira.client.toml \
 jq . taira-final-status.json
 ```
 
-`Rejected` ו־`Expired` הם כישלונות סופיים, ולא מצבי הצלחה שאפשר לנסות שוב. תעדו את הסיבה להם לפני שינוי העסקה או בנייתה מחדש.
+`Rejected` ו-`Expired` הם כשלים סופיים, לא מצבי הצלחה שאפשר לנסות שוב. תעדו את הסיבה שלהם לפני שאתם משנים את העסקה או בונים אותה מחדש.
 
-### 4. קראו את העסקה המאוחסנת {#_4-read-the-stored-transaction}
+### 4. קריאת העסקה השמורה {#_4-read-the-stored-transaction}
 
-מצב שרשרת העיבוד מציין אם העיבוד הסתיים. שאילתה על העסקה מאמתת שהעסקה שהתקבלה מאוחסנת תחת אותו גיבוב.
+סטטוס העיבוד עונה על השאלה אם העיבוד הסתיים. שאילתה על העסקה מוודאת שהעסקה שנקלטה שמורה תחת אותו גיבוב.
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -87,7 +97,7 @@ iroha --config ./taira.client.toml \
 jq . taira-transaction.json
 ```
 
-הסייר הוא ממשק תצפית נוסף לקריאה בלבד. הוא עשוי לפגר לזמן קצר אחרי סופיות שרשרת העיבוד.
+הסייר הוא תצוגה שנייה, לקריאה בלבד, של אותה עסקה. הוא כותב את הגיבוב באותיות גדולות עם סכום ביקורת, בתור `hash:<HEX>#<CHECKSUM>`.
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
@@ -95,7 +105,17 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{hash, block, status, authority, executable}'
 ```
 
-עבור הוראה המשנה מצב, סיימו בשאילתה על העצם שהשתנה. המתכונים [מטא־נתונים](./metadata.md), [נכסים בני־חליפין](./fungible-assets.md) ו־[NFTs](./nfts.md) כוללים קריאות של המצב לאחר הפעולה.
+כדי לשלוח הוראות משלכם, הזרימו מערך JSON שלהן אל `tx stdin`. כל פקודת כתיבה של ה-CLI מדפיסה את ההוראות שלה במקום לשלוח אותן כשמוסיפים `--emit-instructions`, ו-`--stdin-instructions` מציב את ההוראות שהוזרמו לפני ההוראות של הפקודה עצמה. הדוגמה הזאת שולחת שתי הוראות בעסקה אטומית אחת:
+
+```bash
+iroha --config ./taira.client.toml --emit-instructions \
+  tx ping --msg 'first' \
+  | iroha --config ./taira.client.toml --machine \
+    --stdin-instructions --fee-payer authority \
+    tx ping --msg 'second'
+```
+
+אחרי הוראה שמשנה מצב, סיימו בשאילתה על האובייקט ששונה. המתכונים [מטא-נתונים](./metadata.md), [נכסים חליפיים](./fungible-assets.md) ו-[NFT](./nfts.md) כוללים את הקריאות האלה של המצב אחרי הפעולה.
 
 ## אימות {#verify}
 
@@ -112,21 +132,22 @@ curl -fsS -H 'Accept: application/json' \
       and .status == "Committed"'
 ```
 
-שמרו את קבלת השליחה ואת המצב הסופי כראיות בדיקה. הם מכילים מידע ציבורי על העסקה, ולא את מפתח החתימה.
+שמרו את קבלת השליחה ואת הסטטוס הסופי כראיות של הבדיקה. הם מכילים חומר ציבורי של העסקה, לא את מפתח החתימה.
 
 ## פתרון בעיות {#troubleshooting}
 
-- HTTP `202` או מצב של כניסה לתור מוכיחים רק שהעסקה התקבלה לטיפול. המשיכו לבדוק את המצב באמצעות הממשק בעל הטיפוס המוגדר, עד Applied, Rejected, Expired או פקיעת מגבלת הזמן.
-- אם השליחה חורגת ממגבלת הזמן לאחר שהחזירה גיבוב, בצעו שאילתה על אותו גיבוב לפני בניית עסקה אחרת. שליחה חוזרת ללא בדיקה יוצרת מטען חדש עם הצעת מחיר וחתימה חדשות.
-- הצעת עמלה עלולה להידחות לפני החתימה. בדקו את `--fee-payer authority`, את יתרת הסמכות, את ה־`chain` וה־`network_id` שהוגדרו, וש־`--metadata` אינו מכיל מפתח עמלה כגון `gas_asset_id`.
-- `Rejected` מציין בדרך כלל בעיה באימות הוראות, בהרשאות, בעמלות או במצב מיושן. זו ראיה מקובעת לביצוע שנכשל, ואין לסווג אותה מחדש כניסיון חוזר של שכבת התעבורה.
-- תגובת `404` מהסייר מיד לאחר Applied יכולה לנבוע מעיכוב באינדוקס. נסו שוב את הקריאה; אל תשלחו מחדש את העסקה.
-- אם הוראה מורשית פועלת ברשת מקומית שנוצרה אך Taira דוחה אותה, השיגו את הרשאת Taira המדויקת או הקצאה של מרחב שמות שנקבעה בממשל. התוצאה המקומית אינה מעניקה סמכות ברשת הציבורית.
+- HTTP `202` או סטטוס של המתנה בתור מוכיחים קליטה בלבד. המשיכו לבדוק שוב ושוב את הסטטוס עם הטיפוס עד Applied, Rejected, Expired או עד פסק הזמן שנקבע.
+- אם השליחה מגיעה לפסק זמן אחרי שהוחזר גיבוב, הריצו שאילתה על הגיבוב הזה לפני שאתם בונים עסקה נוספת. שליחה חוזרת בלי בדיקה יוצרת מטען חדש, עם אומדן חדש וחתימה חדשה.
+- תשלום שאסור לשלוח פעמיים, חתמו עליו באמצעות `tx prepare --journal <DIR> < instructions.json`, ואז שלחו אותו באמצעות `tx submit --journal <DIR>`. אחרי הפרעה, `tx resume` עוקבת אחרי אותה עסקה חתומה ולעולם אינה שולחת עסקה חדשה.
+- אומדן עמלה יכול להידחות לפני החתימה. בדקו את `--fee-payer authority`, את יתרת ה-XOR של החשבון החותם ואת מזהה הרשת.
+- `Rejected` מצביע בדרך כלל על בעיה באימות ההוראות, בהרשאות או בעמלות, או על מצב לא מעודכן. זוהי ראיה שאושרה סופית להרצה שנכשלה, ואין לסווג אותה מחדש כניסיון חוזר של התעבורה.
+- תגובת `404` מן הסייר מיד אחרי Applied יכולה לנבוע מכך שהצומת שהגעתם אליו מפגר בבלוק אחד. נסו שוב את הקריאה; אל תשלחו מחדש את העסקה.
+- אם הוראה מיוחסת עובדת ברשת מקומית שנוצרה בכלי אבל Taira דוחה אותה, השיגו את ההרשאה המדויקת ב-Taira או את הקצאת מרחב השמות שבשליטת הממשל. התוצאה המקומית אינה מעניקה סמכות ברשת הציבורית.
 
-## מקור ותיעוד קשור {#source-and-related-docs}
+## קוד המקור ומסמכים קשורים {#source-and-related-docs}
 
-- [מימוש שליחת העסקאות והצעות המחיר לעמלה בקומיט המקובע](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/main_shared.rs)
-- [מימוש ובדיקות של אישור עסקאות ב־commit המקובע](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha/src/client.rs)
+- [מימוש שליחת העסקאות ואומדן העמלה בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/main_shared.rs)
+- [המימוש והבדיקות של אישור עסקאות בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/src/client.rs)
 - [עסקאות](/he/blockchain/transactions.md)
-- [מדריך CLI](/he/get-started/operate-iroha-via-cli.md)
-- [נקודות קצה Torii ](/he/reference/torii-endpoints.md)
+- [מדריך ה-CLI](/he/get-started/operate-iroha-via-cli.md)
+- [נקודות הקצה של Torii](/he/reference/torii-endpoints.md)

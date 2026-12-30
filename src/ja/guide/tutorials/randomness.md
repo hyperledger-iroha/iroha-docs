@@ -1,10 +1,11 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/randomness.md
-translation_source_hash: e520302a5eed5a43d390ace1400841f3a4bb650a6005a8cb340f8c204e3a4d9a
+translation_source_hash: 056f36e3ff888d9d6d5547e560d76421d109e6b1c42ea29f0bb070c073363183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Kotodama における決定性とランダム性 {#determinism-and-randomness-in-kotodama}
 
 すべてのバリデータは、トランザクションとコミット済みの状態から同じ結果を計算しなければなりません。コントラクトは、ローカルの時計、オペレーティングシステムの乱数生成器、ネットワークの応答、ハードウェア固有の結果をコンセンサスの入力として使うことはできません。
@@ -290,4 +291,4 @@ module CommitRevealTests {
 
 参加者は、他の選択を見た後で自分の公開を控えることができます。公開を組み合わせるアプリケーションには、明示的な期限、公開がない場合のルール、そしてプロトコルが必要とする経済的なペナルティが必要です。コミット・リビールだけでは、このインセンティブの問題は解決しません。
 
-言語とテストの基本的な構文については、[Kotodama ツアー](./kotodama.md)を参照してください。同じコントラクトとテストは、固定されたコミットの [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.ko) と [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.test.ko) として管理されています。
+言語とテストの基本的な構文については、[Kotodama ツアー](./kotodama.md)を参照してください。同じコントラクトとテストは、固定されたコミットの [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.ko) と [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.test.ko) として管理されています。

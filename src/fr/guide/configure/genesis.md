@@ -1,13 +1,16 @@
 ---
 translation_locale: fr
 translation_source: /guide/configure/genesis.md
-translation_source_hash: 2a4a43b6ac873cc0c860631e307e52b047ba6a08691bf3e4c5872cc22c81a0bd
+translation_source_hash: 1734b399bf8a913716168f6b88b3e2976190488ed2cdce247b7ce89a6f9a1ec0
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
-# genèse de la blockchain {#genesis}
 
-La genèse de la blockchain définit l'état initial de la chaîne. La source modifiable est un manifeste technique JSON, et un nœud Iroha 3 consomme un fichier de transaction signé Norito.
+# Genèse {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/fr/reference/binaries.md)
+
+La genèse définit l’état initial de la chaîne. La source modifiable est un manifeste JSON, et un nœud Iroha 3 utilise un fichier Norito signé. Le hash du bloc de ce fichier signé est l’ID de réseau ; deux réseaux dont les fichiers de genèse diffèrent sont donc des réseaux différents, même s’ils utilisent le même ID de chaîne.
 
 ::: details Modèle source de genèse par défaut (defaults/genesis.template.json)
 
@@ -17,43 +20,75 @@ La genèse de la blockchain définit l'état initial de la chaîne. La source mo
 
 ## Fichiers {#files}
 
-Le dépôt amont fournit un modèle source par défaut dans `defaults/genesis.template.json`. Ce modèle est incomplet : il ne peut être validé, signé ou utilisé par un nœud tant que `kagami genesis materialize` ne l'a pas transformé en manifeste. Les réseaux générés par Kagami écrivent leur propre manifeste et leur transaction signée dans le répertoire de sortie :
+Le dépôt en amont fournit un modèle source incomplet dans `defaults/genesis.template.json`. Un fichier `.template.json` ne peut être ni validé, ni signé, ni utilisé par un nœud. Les réseaux générés par Kagami écrivent un manifeste complet et le fichier signé dans le répertoire de sortie :
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-Le `README.md` généré dans ce répertoire enregistre les fichiers exacts et les commandes de lancement pour le profil sélectionné.
+`kagami localnet generate` et `kagami network create` écrivent tous deux les fichiers suivants :
 
-## Configuration du pair réseau {#peer-configuration}
+| Fichier | Contenu | Qui en a besoin |
+| -------------------------- | ------------------------------------------------------- | --------------------------------------- |
+| `genesis.json` | Manifeste modifiable | La personne qui crée le réseau |
+| `genesis.signed.nrt` | Bloc de genèse signé | Chaque nœud |
+| `genesis.expected_hash` | ID de réseau, sur une ligne | Chaque nœud et chaque client |
+| `genesis.public_key` | Clé qui vérifie la signature de la genèse | Chaque nœud, via `[genesis]` |
+| `nexus-amx-context.v1.bin` | Réglages SORA Nexus couverts par la signature | Chaque nœud, pour des messages d’erreur lisibles |
+| `genesis.private_key` | Clé de signature, dans `secrets/` pour `network create` | Personne d’autre que le créateur ; à garder hors ligne |
 
-Les pairs indiquent la transaction de genèse signée dans la section `[genesis]` de `config.toml` et fixent son empreinte attendue dans un fichier distinct :
+Le `README.md` généré dans ce répertoire indique les fichiers exacts et les commandes de lancement du profil sélectionné.
+
+## Configuration du pair {#peer-configuration}
+
+Les pairs indiquent le fichier de genèse signé dans la section `[genesis]`. Pour un réseau créé avec `kagami network create`, cette section se trouve dans le fichier partagé `network.toml` :
 
 ```toml
 [genesis]
-file = "./genesis.signed.nrt"
-public_key = "ed0120..."
-expected_hash_file = "./genesis.expected_hash"
+file = "genesis.signed.nrt"
+public_key = "GENESIS_PUBLIC_KEY"
+expected_hash_file = "genesis.expected_hash"
 ```
 
-Tous les pairs du réseau doivent s'accorder sur la transaction de genèse signée et la clé publique de genèse. Chaque démarrage, initial ou redémarrage, nécessite l'empreinte attendue : configurez exactement l'un des deux, `expected_hash_file` ou `expected_hash` en ligne. `kagami genesis sign --expected-hash-out` écrit le fichier.
+Utilisez `expected_hash = "hash:..."` pour écrire la valeur dans le fichier lui-même. Un nœud qui a le mauvais fichier de genèse refuse de démarrer.
 
-## Signature de la genèse {#signing-genesis}
+Tous les pairs du réseau doivent s’accorder sur le fichier de genèse signé, son hash attendu et la clé publique de genèse.
 
-Si vous modifiez manuellement un manifeste, validez-le et signez-le avant de démarrer les pairs :
+## Ce que la genèse fixe {#what-genesis-fixes}
+
+La genèse s’exécute une seule fois, comme bloc 1. Elle contient :
+
+- l’ID de chaîne et le mode de consensus, `permissioned` ou `npos`
+- les premiers validateurs, avec une preuve de possession pour chaque clé
+- la cadence des blocs, qui ne peut plus changer ensuite
+- les premiers comptes, actifs, permissions et paramètres de la chaîne
+- un engagement sur les réglages de consensus des configurations `nexus`, `gov` et `oracle` de chaque nœud
+
+La liste des validateurs doit contenir exactement `3f + 1` pairs, de 4 à 31. Voir [Configuration et gestion](/fr/guide/configure/overview.md) pour savoir comment un nœud vérifie son propre fichier par rapport à la genèse signée.
+
+## Signer la genèse {#signing-genesis}
+
+Si vous modifiez un manifeste à la main, validez-le et signez-le avant de démarrer les pairs :
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+mkdir ./signed
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
-  --out-file ./genesis.signed.nrt \
-  --expected-hash-out ./genesis.expected_hash
+  --config ./peer0.toml \
+  --out-file ./signed/genesis.signed.nrt \
+  --expected-hash-out ./signed/genesis.expected_hash \
+  --nexus-context-output ./signed/nexus-amx-context.v1.bin
 ```
 
-`GENESIS_PRIVATE_KEY_FILE` doit être un fichier ordinaire à lien unique, appartenant à l’utilisateur et de mode `0600`, contenant un seul multihash canonique de clé privée suivi d’un saut de ligne. Kagami rejette les liens symboliques et n’accepte jamais de clé privée brute de genèse sur la ligne de commande.
+`--config` désigne le fichier de nœud d’un validateur, accessible uniquement à son propriétaire. Passez cette option pour que la signature couvre les réglages utilisés par vos nœuds. Le fichier ne doit pas utiliser `extends`. Écrivez dans un nouveau répertoire, car Kagami refuse de remplacer un `genesis.expected_hash` qui contient un autre ID. Copiez les trois fichiers de sortie sur chaque nœud, et donnez `genesis.expected_hash` aux clients. Chaque signature comporte une heure de création ; signer de nouveau le même manifeste crée donc un nouvel ID de réseau.
 
-Chaque genèse signée, en mode permissionné ou NPoS, doit inclure une topologie d'exactement `3f + 1` validateurs avec une preuve de possession BLS pour chaque validateur. Les commandes Kagami `localnet generate`, `wizard` et `sora-network generate` gèrent automatiquement ces détails.
+`GENESIS_PRIVATE_KEY_FILE` doit être un fichier ordinaire détenu par son propriétaire, en mode `0600`, doté d’un seul lien et contenant un seul multihash canonique de clé privée suivi d’un saut de ligne final. Kagami rejette les liens symboliques et n’accepte jamais de clé privée de genèse brute sur la ligne de commande.
 
-## Nouvelle validation de la genèse {#recommitting-genesis}
+Dans les deux modes de consensus, le manifeste doit énumérer les validateurs avec une preuve de possession pour chaque clé. `kagami localnet generate` et `kagami network create` gèrent ces détails automatiquement.
 
-Un nouveau réseau démarre à partir de sa genèse signée. Pour tester une autre genèse dans un réseau local jetable, arrêtez les pairs, supprimez leur répertoire d’état généré et redémarrez avec la nouvelle genèse signée. Un réseau en fonctionnement ne doit jamais remplacer sa genèse pour effectuer une mise à niveau. Les modifications des définitions du protocole exigent des transitions de sélection régies par la gouvernance et une qualification couvrant les définitions et obligations sélectionnées.
+## Finaliser une nouvelle genèse {#recommitting-genesis}
+
+Un pair ne finalise la genèse que lorsque son stockage est vide. Pour tester une nouvelle genèse, arrêtez les pairs et générez un nouveau réseau local dans un répertoire vierge. Ne supprimez pas seulement le répertoire d’état : un validateur généré ne peut déclarer qu’une seule fois que sa clé est nouvelle, et il refuse ensuite de démarrer avec un historique vide.
+
+Vous ne pouvez pas remplacer la genèse d’un réseau en fonctionnement. Une genèse signée différente définit un réseau différent, dont les nœuds rejettent les blocs et les connexions de l’ancien réseau.

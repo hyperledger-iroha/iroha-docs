@@ -1,29 +1,41 @@
 ---
 translation_locale: my
 translation_source: /cookbook/query-ledger-state.md
-translation_source_hash: ba85c3fafc4604691dc4fc52cacd37f919c3b86c798bd9a5ac238109318fdb05
+translation_source_hash: 88b8693100b5164545ccffbe13b50c99aa4700837ce29da4b4b25b846b793965
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra+claude-opus-5-6+claude-opus-5-5
 ---
-# လယ်ဂျာအခြေအနေကို Query လုပ်ခြင်း {#query-ledger-state}
 
-## ရလဒ် {#outcome}
+# လယ်ဂျာအခြေအနေ ဖတ်ခြင်း {#query-ledger-state}
 
-Taira JSON အရင်းအမြစ်များကို ဖတ်ပြီး project လုပ်ပါ။ ထို့နောက် HTTP မှတစ်ဆင့်၊ CLI မှနှင့် SDKs မှ Torii collection query များကို filter များ၊ sorting၊ server ဘက်ခြမ်း projection၊ aggregate များ၊ စာမျက်နှာ ကန့်သတ်ချက်များနှင့် opaque `next_cursor` ဆက်လက်ဖတ်ရှုမှုတို့ဖြင့် အသုံးပြုပါ။ Transaction မှတ်တမ်းနှင့် Explorer feed များကိုလည်း စာမျက်နှာအလိုက် ဖတ်ရှုမည်ဖြစ်ပြီး filter၊ sort သို့မဟုတ် project မလုပ်ပေးသော လက်မှတ်ထိုးထားသည့် typed query များကို စာရင်းပြုစုရန် မသုံးပါ။
+## ရရှိမည့်ရလဒ် {#outcome}
 
-## လိုအပ်ချက်များ {#prerequisites}
+စစ်ထုတ်ကိန်းများ၊ အစဉ်လိုက်စီခြင်း၊ အကွက်ရွေးချယ်ခြင်းနှင့် စာမျက်နှာခွဲခြင်းတို့ကို သုံး၍ ဒိုမိန်းများ၊ အကောင့်များ၊ ပိုင်ဆိုင်မှုများ၊ NFT များနှင့် ထရန်ဇက်ရှင်များကို ဖတ်ပါ။ HTTP မှတစ်ဆင့်ဖြစ်စေ၊ CLI နှင့် Rust တို့တွင်ဖြစ်စေ ဒေတာဖတ်ရန် တောင်းဆိုချက်ရေးသည့် ဘာသာစကားတစ်မျိုးတည်းကို သုံးပြီး မှတ်တမ်းတစ်ခုချင်းကို လက်မှတ်ပါ တောင်းဆိုချက်ဖြင့် ဖတ်ရမည်။
 
-- `curl`, `jq`, Node.js 24 နှင့် လျှပ်စစ် current `iroha` CLI တို့ကို တင်ပြထားသည်။
-- ဖတ်လို့သာရတဲ့ Taira ဝင်ခွင့်။
-- CLI ဥပမာများအတွက် Taira သို့မဟုတ် ဖန်တီးထားသော ဒေသတွင်းကွန်ရက်တစ်ခုအတွက် client ၏ config တစ်ခု။
-- Rust နမူနာမှာ ပရိုဂျက်တစ်ခုဟာ ရည်မှန်းချက်ကွန်ရက်နဲ့အတူတူ Iroha အရင်းအမြစ် ပြင်ဆင်မှုကို ချိတ်ဆက်ထားတာပါ။
+## ကြိုတင်လိုအပ်ချက်များ {#prerequisites}
+
+- `curl`၊ `jq`၊ Node.js 24 နှင့် လက်ရှိ `iroha` CLI။
+- Taira သို့ ဖတ်ရန်သက်သက် ဝင်ရောက်ခွင့်။
+- CLI နှင့် Rust နမူနာများအတွက် Taira သို့မဟုတ် ထုတ်လုပ်ထားသော [စက်တွင်းကွန်ရက်](/my/get-started/launch-iroha.md) အတွက် ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက်။
+- Rust နမူနာအတွက် ချိတ်ဆက်မည့် ကွန်ရက်က သုံးသည့် Iroha မူရင်းကုဒ်ဗားရှင်းကိုပင် အတိအကျ သုံးရန် သတ်မှတ်ထားသော ပရောဂျက်တစ်ခု။
 - SDK ဥပမာများအတွက် ထို revision မှ `@iroha/iroha-js` သို့မဟုတ် `iroha_python`။
 
-## ခြေလှမ်း {#steps}
+## အဆင့်များ {#steps}
 
-### (၁) အများပြည်သူ Taira အရင်းအမြစ်တစ်ခုမှ စာမျက်နှာတစ်မျက်နှာ {#_1-page-through-a-public-taira-resource}
+### 1. Taira ရှိ အများသုံးဒေတာကို စာမျက်နှာအလိုက် ဖတ်ခြင်း {#_1-page-through-a-public-taira-resource}
 
-Resource routes တွေဟာ dashboard နဲ့ smoke checks အတွက် အသုံးဝင်ပါတယ်။ JSON ကို မေးကြည့်ပါ၊ စာမျက်နှာတိုင်းကို ချိတ်ဆက်ပြီး တုံ့ပြန်မှုကို စစ်ဆေးပြီးတဲ့နောက်မှာ application က လိုအပ်တဲ့ field တွေပဲ project လုပ်ပါ။
+ဒေတာအစုတိုင်းက အောက်ပါထိန်းချုပ်ချက်များကို လက်ခံသည်။
+
+| ထိန်းချုပ်ချက် | နမူနာ | အဓိပ္ပာယ် |
+| --- | --- | --- |
+| `filter` | `owned_by = "<ACCOUNT_ID>"` | ရွေးယူမည့် အတန်းများအတွက် စည်းကမ်းချက်ကို SQL ၏ `WHERE` အပိုဒ်ကဲ့သို့ ရေးသည် |
+| `sort` | `-quantity,id` | အစဉ်စီရန် ကီးများ။ `-` က ကြီးစဉ်ငယ်လိုက်ဟု ဆိုလိုသည် |
+| `select` | `id,name` | ပြန်ပေးရမည့် အကွက်များ |
+| `limit` | `50` | တစ်မျက်နှာလျှင် အတန်းအရေအတွက်။ မူလသတ်မှတ်ချက်မှာ 100 ဖြစ်ပြီး နုဒ်များက မူလသတ်မှတ်ချက်အရ 500 အထိ ခွင့်ပြုသည် |
+| `cursor` | ယခင် `next_cursor` | စာမျက်နှာတစ်ခုပြီးသည့်နေရာမှ ဆက်ဖတ်ရန် |
+| `include_total` | `true` | ကိုက်ညီသည့် အတန်းအရေအတွက် အတိအကျကိုပါ ပြန်ပေးရန် |
+
+စာမျက်နှာတစ်ခုတွင် `items` နှင့် `next_cursor` ပါသည်။ `next_cursor` က `null` ဖြစ်သည်အထိ စာမျက်နှာများကို ဖတ်ပါ။ စာမျက်နှာတွင် အတန်းနည်းနည်းသာ ပါလျှင်ဖြစ်စေ၊ လုံးဝအလွတ်ဖြစ်လျှင်ပင်ဖြစ်စေ ဆက်ဖတ်ရန် နေရာညွှန်တန်ဖိုး ပါနိုင်သေးသည်။
 
 ::: code-group
 
@@ -31,6 +43,7 @@ Resource routes တွေဟာ dashboard နဲ့ smoke checks အတွက်
 curl -fsS -H 'Accept: application/json' --get \
   https://taira.sora.org/v1/domains \
   --data-urlencode 'sort=id' \
+  --data-urlencode 'select=id,owned_by' \
   --data-urlencode 'limit=5' \
   --data-urlencode 'include_total=true' \
   | jq '{total, next_cursor, ids: [.items[].id]}'
@@ -38,142 +51,139 @@ curl -fsS -H 'Accept: application/json' --get \
 
 ```js [Node.js]
 const root = 'https://taira.sora.org'
-const seen = new Set()
-let cursor = null
 
-do {
-  const url = new URL('/v1/domains', root)
-  url.search = new URLSearchParams({
-    sort: 'id',
-    limit: '5',
-    ...(cursor ? { cursor } : {}),
-  })
+async function* domains() {
+  let cursor = null
+  do {
+    const url = new URL('/v1/domains', root)
+    url.search = new URLSearchParams({
+      sort: 'id',
+      select: 'id',
+      limit: '50',
+      ...(cursor ? { cursor } : {}),
+    })
 
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-  })
-  if (!response.ok)
-    throw new Error(`Taira returned HTTP ${response.status}`)
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok)
+      throw new Error(`Taira returned HTTP ${response.status}`)
 
-  const page = await response.json()
-  for (const domain of page.items) {
-    if (seen.has(domain.id)) throw new Error(`duplicate ${domain.id}`)
-    seen.add(domain.id)
-    console.log(domain.id)
-  }
-  cursor = page.next_cursor
-} while (cursor)
+    const page = await response.json()
+    yield* page.items
+    cursor = page.next_cursor
+  } while (cursor)
+}
+
+for await (const domain of domains()) console.log(domain.id)
 ```
 
 :::
 
-ဤ HTTP မျက်နှာပြင်သည် `limit` နှင့် opaque `next_cursor` ဖြင့် စာမျက်နှာခွဲသည်။ ၎င်းကို `null` ဖြစ်သည်အထိ မပြောင်းလဲဘဲ `cursor` အဖြစ် ပြန်ပို့ပါ။ `total` သည် သင် `include_total=true` ကို တောင်းဆိုမှသာ ပေါ်လာပြီး ၎င်းအတွက် full scan တစ်ခု ကုန်ကျသည်။
+စုစုပေါင်းတွက်ရန် ဒေတာအားလုံးကို စစ်ဖတ်ရသဖြင့် ဖော်ပြမည့်အခါမှသာ တောင်းပါ။
 
-### (၂) CLI ဖြင့် collection တစ်ခုကို filter လုပ်ပါ {#_2-filter-a-collection-with-the-cli}
-
-CLI သည် filter၊ projection နှင့် စာမျက်နှာအရွယ်အစားကို collection endpoint သို့ ပေးပို့ပြီး စာမျက်နှာတစ်ခု `{items, next_cursor}` ကို ထုတ်ပြသည်။ `next_cursor` ကို `null` ဖြစ်သည်အထိ ဆက်လိုက်ရန် `--all` ကို ထည့်ပါ။
+ရှည်လျားသည့် စစ်ထုတ်ကိန်းများကို `POST` ကိုယ်ထည်တွင် ထည့်ခြင်းက ပိုသင့်တော်သည်။ `POST` ဖြင့် အတန်းများကို အုပ်စုခွဲပြီး တစ်စုချင်းစီ၏ စုစုပေါင်းကိုလည်း တွက်နိုင်သည်။ အောက်ပါနမူနာက ပိုင်ရှင်တစ်ဦးစီ၏ ဒိုမိန်းအရေအတွက်ကို ရေတွက်သည်။
 
 ```bash
-DOMAIN_FILTER='id = "universal.universal"'
-
-iroha --config ./localnet/client.toml \
-  ledger domain list \
-  --filter "$DOMAIN_FILTER" \
-  --select id \
-  --limit 1
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "aggregate": {
+      "group_by": ["owned_by"],
+      "metrics": [{"alias": "domains", "fn": "count"}]
+    },
+    "sort": ["-domains"],
+    "limit": 5
+  }' \
+  https://taira.sora.org/v1/domains/query | jq '.items'
 ```
 
-Filtering သည် စာမျက်နှာခွဲခြင်းမတိုင်မီ ဖြစ်ပေါ်သည်။ collection တစ်ခုစီသည် ၎င်း၏ ကိုယ်ပိုင် field များကိုသာ လက်ခံသည်။ မသိသော field တစ်ခုသည် ဘာနှင့်မျှ မကိုက်ညီခြင်းအစား `invalid_filter` ကို ပြန်ပေးသည်။
+Function များမှာ `count`၊ `sum`၊ `min`၊ `max`၊ `avg` နှင့် `distinct_count` တို့ ဖြစ်သည်။ Aggregate တစ်ခုသည် `group_by` field အများဆုံး 8 ခုနှင့် metric 16 ခုကို လက်ခံသည်။ Aggregate များနှင့် `include_total` သည် ကိုက်ညီသော set အပြည့်အစုံကို scan လုပ်သောကြောင့် လိုအပ်မှသာ တောင်းဆိုပါ။ `total` နှင့် `count` တို့သည် အတိအကျ ဖြစ်သည်။ `avg` သည် ဒဿမ ခြောက်နေရာ သို့မဟုတ် ပေါင်းလဒ်၏ scale အနက် ပိုကြီးသည့်အတိုင်း သုညဘက်သို့ ဖြတ်၍ အနီးစပ်ဆုံးတန်ဖိုး ယူသည်။
 
-Filter များကို SQL `WHERE` clause ကဲ့သို့ ဖတ်ရှုနိုင်သည်:
+`POST …/query` သည် တူညီသော ထိန်းချုပ်မှုများကို JSON object တစ်ခုအဖြစ် လက်ခံသည်။ ၎င်း၏ `filter` သည် ပရိုဂရမ်များ တည်ဆောက်သည့် JSON ပုံစံကိုလည်း သုံးနိုင်သည်- `op` (`and`၊ `or`၊ `not`၊ `eq`၊ `ne`၊ `lt`၊ `lte`၊ `gt`၊ `gte`၊ `in`၊ `nin`၊ `exists` သို့မဟုတ် `is_null`) နှင့် `args` ပါသော node များ။ JSON ပုံစံရှိ ဒဿမကိန်းများသည် `"10.5"` ကဲ့သို့ အတိအကျ string များ ဖြစ်သည်။
 
-```text
-quantity >= 10.5 and status in ["active", "paused"]
-owned_by = "<I105_ACCOUNT>" or not exists(metadata.archived)
-metadata.`display-name` is not null
+### 2. CLI ဖြင့် စစ်ထုတ်ပြီး တစ်သုတ်စီ စုခြင်း {#_2-filter-and-batch-with-the-cli}
+
+CLI ရှိ `list` ကွန်မန်းများက ထိုထိန်းချုပ်ချက်များကိုပင် ရွေးချယ်စရာများအဖြစ် လက်ခံသည်။
+
+```bash
+iroha --config ./localnet/client.toml \
+  ledger domain list --filter 'id = "universal.universal"'
+
+iroha --config ./localnet/client.toml \
+  ledger asset holders --definition-alias xor#universal \
+  --filter 'quantity >= 10.5' --sort -quantity --limit 10
 ```
 
 နှိုင်းယှဉ်မှုများမှာ `=`၊ `!=`၊ `<`၊ `<=`၊ `>`၊ `>=`၊ `in [...]` နှင့် `not in [...]` တို့ ဖြစ်သည်။ `exists(field)`၊ `field is null` နှင့် `field is not null` တို့သည် field ရှိ၊ မရှိကို စစ်ဆေးသည်။ ၎င်းတို့ကို `and`၊ `or`၊ `not` နှင့် ကွင်းများဖြင့် ပေါင်းစပ်ပါ။ `metadata.<key>` သည် metadata entry တစ်ခုကို ညွှန်းသည်။ `display-name` ကဲ့သို့ identifier မဟုတ်သော path အပိုင်းကို backtick များဖြင့် ဝန်းရံပါ။ ဒဿမကိန်းများသည် အတိအကျဖြစ်သောကြောင့် `10.5` နှင့် `"10.5"` သည် တူညီသော literal ဖြစ်သည်။ `!=` နှင့် `not in` တို့သည် ထို field မပါသော row များနှင့်လည်း ကိုက်ညီသည်။
 
-`ledger asset list`၊ `tx list` နှင့် `explorer` command များအပါအဝင် collection `list` command တိုင်းသည် တူညီသော flag များကို လက်ခံသည်- `--filter` (alias `--where`)၊ `--sort`၊ `--select`၊ `--limit`၊ `--cursor`၊ `--all` နှင့် `--include-total`။ `-o jsonl` ဖြင့် `--all` သည် စာမျက်နှာများ ရောက်ရှိလာသည်နှင့်အမျှ တစ်ကြောင်းလျှင် row တစ်ခုစီ ထုတ်ပြသည်:
+`--all` က နေရာညွှန်တန်ဖိုးတိုင်းအတိုင်း ဆက်ဖတ်သည်။ `-o jsonl` ဖြင့် သုံးလျှင် စာမျက်နှာများ ရောက်လာသည်နှင့် တစ်ကြောင်းလျှင် တစ်တန်းစီ ရေးထုတ်သည်။
 
 ```bash
-iroha --config ./localnet/client.toml -o jsonl ledger asset list --all
+iroha --config ./localnet/client.toml -o jsonl account list --all
 ```
 
-### 3. တည်ငြိမ်သော Metadata ကီးဖြင့် စီပါ {#_3-sort-by-a-stable-metadata-key}
+### 3. မက်တာဒေတာဖြင့် စစ်ထုတ်ပြီး အကွက်များ ရွေးခြင်း {#_3-filter-by-metadata-and-select-fields}
+
+`metadata.<key>` က မက်တာဒေတာတစ်ခုကို ညွှန်းသည်။ ယင်းကို အခြေခံ၍ စစ်ထုတ်ပါ၊ အစဉ်စီပါ သို့မဟုတ် ယင်းတန်ဖိုးကို ပြန်ပေးပါ။ ရိုးရိုးအမှတ်အသား မဟုတ်သည့် ကီးကို နောက်ပြန်မျက်တောင်အတွင်း ထည့်ရေးပါ။
+
+```bash
+iroha --config ./localnet/client.toml account list \
+  --filter 'exists(metadata.cookbook_profile)' \
+  --select id,metadata.cookbook_profile
+
+iroha --config ./localnet/client.toml account list \
+  --filter 'metadata.`ui-order` > 1' --sort 'metadata.`ui-order`'
+```
 
 collection ၏ စီရန် key များသည် ကြေညာထားသော field များနှင့် `metadata.<key>` ကို လက်ခံသည်။ ကြီးစဉ်ငယ်လိုက်စီရန် key ၏ ရှေ့တွင် `-` ကို ထည့်ပါ။ key မပါသော row များသည် ငယ်စဉ်ကြီးလိုက် အစီအစဉ်တွင် အရင်ဆုံးနေရာယူပြီး တူညီနေသည့် row များသည် row ၏ အထောက်အထားအတိုင်း စီသောကြောင့် collection တစ်ခုလုံးတွင် တသမတ်တည်း ဖြည့်သွင်းထားသော key ကို အသုံးပြုပါ။
 
-```bash
-iroha --config ./localnet/client.toml \
-  --machine \
-  account list \
-  --sort metadata.key \
-  --limit 10 \
-  | jq '[.items[] | {id, metadata}]'
-```
+### 4. Rust မှ စာမျက်နှာခွဲဖတ်ခြင်း {#_4-page-from-rust}
 
-`--select` သည် server ဘက်ခြမ်း projection ဖြစ်သည်- `--select id,metadata` သည် ထို field များကိုသာ ပြန်ပေးပြီး မသိသော field တစ်ခုသည် `invalid_select` ကို ပြန်ပေးသည်။ ရွေးချယ်ထားသော field တစ်ခုစီသည် row အပြည့်အစုံမှ ၎င်း၏ JSON path ကို ထိန်းထားသောကြောင့် ပိုင်ဆိုင်မှု သတ်မှတ်ချက်များပေါ်ရှိ `select=id,alias_binding.status` သည် `{"id": …, "alias_binding": {"status": …}}` ကို ထုတ်ပေးပြီး row တွင် မပါသော field အတွက် `null` ကို ပေးသည်။ လက်မှတ်ထိုးထားသော typed query များသည် item အပြည့်အစုံကို အမြဲပြန်ပေးသောကြောင့် ၎င်းတို့၏ ရလဒ်များကို အထက်ပါအတိုင်း `jq` သို့မဟုတ် JavaScript ဖြင့် client ဘက်တွင် project လုပ်ပါ။
-
-### (၄) Rust iterator ကို opaque cursors တွေကို လိုက်ပါအောင်လုပ်ပါ။ {#_4-let-the-rust-iterator-follow-opaque-cursors}
-
-`limit` သည် စာမျက်နှာအရွယ်အစားကို သတ်မှတ်သည်။ `list` က ပြန်ပေးသော iterator သည် လက်ရှိစာမျက်နှာကို အသုံးပြုပြီးမှသာ server ၏ `next_cursor` ဖြင့် နောက်စာမျက်နှာကို တောင်းဆိုပြီး `take` သည် logical ရလဒ်ကို ကန့်သတ်သည်။ ဤနေရာတွင် `client` သည် `iroha::blocking::Client` ဖြစ်သည်။
+Rust ကလိုင်းယင့်က ဒေတာအမျိုးအစား သတ်မှတ်ထားသော အစိတ်အပိုင်းများဖြင့် အလားတူ ဒေတာဖတ်ရန် တောင်းဆိုချက်ကို တည်ဆောက်သည်။ `list_page` က စာမျက်နှာတစ်ခုကို ဖတ်ပြီး `list` က လိုအပ်ချိန်တွင် နောက်ထပ်စာမျက်နှာများကို ရယူပေးသည့် အစဉ်လိုက်ဖတ်ကိရိယာကို ပြန်ပေးသည်။
 
 ```rust
-use iroha::collections::{Collection, ListQuery, SortKey};
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
+};
 
-let query = ListQuery::new().sort_by(SortKey::asc("id")).limit(5);
+let client = Client::new(config)?;
 
-for definition in client.list(Collection::AssetDefinitions, query).take(25) {
-    let definition = definition?;
-    println!("{:?} {:?}", definition.get("id"), definition.get("name"));
+// Asset definitions owned by this account, by id, 25 per page
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+let first_page = client.list_page(&Collection::AssetDefinitions, &query)?;
+println!(
+    "{} definitions on the first page; more pages: {}",
+    first_page.items.len(),
+    first_page.has_more()
+);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
 }
 ```
 
-`client.list_page(&collection, &query)` သည် ၎င်း၏ `next_cursor` ပါသော စာမျက်နှာတစ်ခုကို ပြန်ပေးသည်။ `iroha::collections` သည် Torii ၏ မျှဝေသုံး query ဘာသာစကားကို ပြန်လည်ထုတ်ပေးထားသောကြောင့် `field("owned_by").eq("<I105_ACCOUNT>") & field("metadata.tier").is_not_null()` ဟု တည်ဆောက်ထားသော filter သည် Torii က parse လုပ်သည့်အတိုင်း အတိအကျ ပြသပြီး စစ်ဆေးအတည်ပြုသည်။ Async `iroha::client::Client` တွင် တူညီသော method များ ရှိပြီး ၎င်း၏ `list` သည် `TryStreamExt::try_next` ဖြင့် ဖတ်ရသော stream တစ်ခုကို ပြန်ပေးသည်။
-
 `next_cursor` သည် ၎င်း၏ collection၊ path၊ filter၊ sort နှင့် aggregate တို့နှင့် ချိတ်ဆက်ထားသော opaque keyset နေရာတစ်ခု ဖြစ်သည်။ ၎င်းကို ဘယ်သောအခါမျှ parse မလုပ်ပါနှင့်၊ ကိုယ်တိုင် မဖန်တီးပါနှင့်။ မတူသော filter သို့မဟုတ် sort ဖြင့် ပြန်မသုံးပါနှင့်။ Torii သည် ထိုသို့ပြုလုပ်မှုကို `invalid_cursor` ဖြင့် ပယ်ချသည်။ `limit`၊ `select` နှင့် `include_total` တို့သည် စာမျက်နှာများကြား ပြောင်းလဲနိုင်သည်။ စာမျက်နှာများကြား ထည့်သွင်းခြင်း သို့မဟုတ် ဖယ်ရှားခြင်းခံရသော row များကြောင့် နောက်စာမျက်နှာတွင် မသက်ဆိုင်သော row များ ထပ်ပေါ်ခြင်း သို့မဟုတ် ကျော်သွားခြင်း ဘယ်သောအခါမျှ မဖြစ်ပါ။
 
-### 5. JSON query ပို့ပြီး row များကို aggregate လုပ်ခြင်း {#_5-send-a-json-query-and-aggregate-rows}
+### 5. လက်မှတ်ပါ ဒေတာဖတ်ရန် တောင်းဆိုချက်ဖြင့် မှတ်တမ်းတစ်ခု ဖတ်ခြင်း {#_5-read-one-record-with-a-signed-query}
 
-`POST …/query` သည် တူညီသော ထိန်းချုပ်မှုများကို JSON object တစ်ခုအဖြစ် လက်ခံသည်။ ၎င်း၏ `filter` သည် ပရိုဂရမ်များ တည်ဆောက်သည့် JSON ပုံစံကိုလည်း သုံးနိုင်သည်- `op` (`and`၊ `or`၊ `not`၊ `eq`၊ `ne`၊ `lt`၊ `lte`၊ `gt`၊ `gte`၊ `in`၊ `nin`၊ `exists` သို့မဟုတ် `is_null`) နှင့် `args` ပါသော node များ။ JSON ပုံစံရှိ ဒဿမကိန်းများသည် `"10.5"` ကဲ့သို့ အတိအကျ string များ ဖြစ်သည်။
-
-```bash
-curl -fsS https://taira.sora.org/v1/assets/definitions/query \
-  -H 'Content-Type: application/json' \
-  -H 'Accept: application/json' \
-  -d '{
-        "filter": {"op": "eq", "args": ["owned_by", "<I105_ACCOUNT>"]},
-        "sort": ["-id"],
-        "select": ["id", "alias_binding.alias"],
-        "limit": 20
-      }' \
-  | jq '{items, next_cursor}'
-```
-
-`POST` သာ `aggregate` ကို လက်ခံသည်။ ၎င်းသည် filter လုပ်ထားသော row များကို အုပ်စုဖွဲ့ပြီး `select` နှင့် တွဲသုံး၍ မရပါ။ `having` သည် အုပ်စုများကို filter လုပ်ပြီး `sort` သည် group field များနှင့် metric alias များကို သုံးနိုင်သည်:
+`account get` နှင့် `ledger asset get` ကဲ့သို့သော ကွန်မန်းများက မှတ်တမ်းတစ်ခုအတွက် လက်မှတ်ပါ ဒေတာဖတ်ရန် တောင်းဆိုချက်ကို ပို့သည်။ `ledger query stdin` က ကွန်ရက်ပါရာမီတာများ ဖတ်ရန်ကဲ့သို့ ပံ့ပိုးထားသည့် မည်သည့်တောင်းဆိုချက်ကိုမဆို JSON အဖြစ် ပို့သည်။
 
 ```bash
-curl -fsS "https://taira.sora.org/v1/assets/${DEFINITION_ID:?Set DEFINITION_ID to a Base58 asset definition ID}/holders/query" \
-  -H 'Content-Type: application/json' \
-  -H 'Accept: application/json' \
-  -d '{
-        "filter": "quantity > 0",
-        "aggregate": {
-          "group_by": ["scope"],
-          "metrics": [
-            {"alias": "holders", "fn": "count"},
-            {"alias": "supply", "fn": "sum", "field": "quantity"}
-          ],
-          "having": "holders >= 10"
-        },
-        "sort": ["-supply"]
-      }' \
-  | jq '.items'
+printf '%s\n' '{"singular":{"type":"FindParameters"}}' \
+  | iroha --config ./localnet/client.toml ledger query stdin
 ```
 
-Function များမှာ `count`၊ `sum`၊ `min`၊ `max`၊ `avg` နှင့် `distinct_count` တို့ ဖြစ်သည်။ Aggregate တစ်ခုသည် `group_by` field အများဆုံး 8 ခုနှင့် metric 16 ခုကို လက်ခံသည်။ Aggregate များနှင့် `include_total` သည် ကိုက်ညီသော set အပြည့်အစုံကို scan လုပ်သောကြောင့် လိုအပ်မှသာ တောင်းဆိုပါ။ `total` နှင့် `count` တို့သည် အတိအကျ ဖြစ်သည်။ `avg` သည် ဒဿမ ခြောက်နေရာ သို့မဟုတ် ပေါင်းလဒ်၏ scale အနက် ပိုကြီးသည့်အတိုင်း သုညဘက်သို့ ဖြတ်၍ အနီးစပ်ဆုံးတန်ဖိုး ယူသည်။
+လက်မှတ်ပါသဖြင့် ကွန်ရက်က သင့်အကောင့်သာ ဖတ်ခွင့်ရှိသည့် ဒေတာကို ပြန်ပေးနိုင်သည်။ [ဒေတာဖတ်ရန် တောင်းဆိုချက်ဆိုင်ရာ ကိုးကားချက်](/my/reference/queries.md) တွင် တောင်းဆိုချက်အမျိုးအစားများကို ဖော်ပြထားသည်။
 
 ### 6. Transaction မှတ်တမ်းကို စာမျက်နှာအလိုက် ဖတ်ရှုခြင်း {#_6-page-through-transaction-history}
 
@@ -196,7 +206,7 @@ Transaction row များတွင် `block_height` နှင့် `block_i
 
 ### 7. Explorer feed များကို ဖတ်ခြင်း {#_7-read-explorer-feeds}
 
-Explorer feed များသည် `filter`၊ `select`၊ `limit` နှင့် `cursor` တို့ဖြင့် `GET /v1/explorer/{collection}` နှင့် `POST /v1/explorer/{collection}/query` ကို သုံးသည်။ Feed များမှာ `accounts`၊ `domains`၊ `asset-definitions`၊ `assets`၊ `nfts`၊ `rwas`၊ `blocks`၊ `transactions`၊ `transactions/latest`၊ `instructions` နှင့် `instructions/latest` တို့ ဖြစ်သည်။ ၎င်းတို့သည် ပုံသေ server အစီအစဉ်ကို ထိန်းထားပြီး စိတ်ကြိုက် sorting၊ `include_total=true` နှင့် aggregation ကို ပယ်ချကာ ပုံသေအားဖြင့် စာမျက်နှာတစ်ခုလျှင် row 25 ခု၊ အများဆုံး 100 ခု ပြန်ပေးသည်။ Filter လုပ်ထားသော စာမျက်နှာတစ်ခုသည် ဆက်လက်ဖတ်ရှုမှုတစ်ခုနှင့်အတူ ဗလာဖြစ်နိုင်ပြီး cursor သည် filter အပြည့်အစုံနှင့် ခေါ်ဆိုသူ၏ မြင်နိုင်ခွင့်ကို ချိတ်ဆက်ထားသည်။
+Explorer feed များသည် `filter`၊ `select`၊ `limit` နှင့် `cursor` တို့ဖြင့် `GET /v1/explorer/{collection}` နှင့် `POST /v1/explorer/{collection}/query` ကို သုံးသည်။ Feed များမှာ `accounts`၊ `domains`၊ `asset-definitions`၊ `assets`၊ `nfts`၊ `rwas`၊ `blocks`၊ `transactions`၊ `transactions/latest`၊ `instructions` နှင့် `instructions/latest` တို့ ဖြစ်သည်။ ၎င်းတို့သည် ပုံသေ server အစီအစဉ်ကို ထိန်းထားပြီး စိတ်ကြိုက် sorting၊ `include_total=true` နှင့် aggregation ကို ပယ်ချကာ ပုံသေအားဖြင့် စာမျက်နှာတစ်ခုလျှင် row 25 ခု၊ အများဆုံး 100 ခု သို့မဟုတ် `blocks` အတွက် အများဆုံး 1,000 ခု ပြန်ပေးသည်။ Filter လုပ်ထားသော စာမျက်နှာတစ်ခုသည် ဆက်လက်ဖတ်ရှုမှုတစ်ခုနှင့်အတူ ဗလာဖြစ်နိုင်ပြီး cursor သည် filter အပြည့်အစုံနှင့် ခေါ်ဆိုသူ၏ မြင်နိုင်ခွင့်ကို ချိတ်ဆက်ထားသည်။
 
 အကောင့်များပေါ်ရှိ `domain` ကဲ့သို့ အဖွဲ့ဝင်ဖြစ်မှု selector များသည် filter အတွက်သာ ဖြစ်ပြီး အပြင်ဘက် conjunction အတွင်း string ညီမျှမှုတစ်ခုတည်းကို လက်ခံသည်:
 
@@ -207,7 +217,7 @@ iroha --config ./localnet/client.toml \
   --limit 25
 ```
 
-[Endpoint အကိုးအကား](/my/reference/torii-endpoints.md#collection-queries) တွင် feed တစ်ခုစီ၏ အဖွဲ့ဝင်ဖြစ်မှု selector များကို ဖော်ပြထားသည်။
+[Endpoint အကိုးအကား](/my/reference/torii-endpoints.md#ledger-visibility-and-explorer-cursors) တွင် feed တစ်ခုစီ၏ အဖွဲ့ဝင်ဖြစ်မှု selector များကို ဖော်ပြထားသည်။
 
 ### 8. SDK မှ ခွင့်ပြုချက်များ၊ subscription များနှင့် manifest များကို ဖတ်ခြင်း {#_8-read-permissions-subscriptions-and-manifests-from-an-sdk}
 
@@ -247,42 +257,40 @@ with ToriiClient("https://taira.sora.org", chain_discriminant=369) as client:
 
 :::
 
-## စစ်ဆေးပါ {#verify}
+## စစ်ဆေးအတည်ပြုခြင်း {#verify}
 
-အတိအကျ domain filter က `universal.universal` ကိုသာ ပြန်ပို့သင့်ပါတယ်။ အောင်မြင်တဲ့ CLI ထွက်ပေါက်ကိုပဲ ရေတွက်တာထက် ရလဒ်ကို စစ်ဆေးပါ။
+ဒိုမိန်းအတိအကျဖြင့် စစ်ထုတ်ကိန်းက `universal.universal` ကိုသာ ပြန်ပေးသင့်သည်။ CLI အောင်မြင်စွာ အဆုံးသတ်ရုံဖြင့် မဆုံးဖြတ်ဘဲ ရလဒ်ကို စစ်ဆေးပါ။
 
 ```bash
 iroha --config ./localnet/client.toml \
   --machine \
-  ledger domain list --filter "$DOMAIN_FILTER" --select id --limit 1 \
-  | jq -e '[.items[].id] == ["universal.universal"]'
+  ledger domain list --filter 'id = "universal.universal"' \
+  | jq -e '(.items | length) == 1 and .items[0].id == "universal.universal"'
 ```
 
-စာမျက်နှာခွဲထားသော application query များအတွက် ID များသည် စာမျက်နှာများအကြား ထပ်မနေကြောင်း၊ တောင်းဆိုထားသော logical ကန့်သတ်ချက်ကို ဘယ်သောအခါမျှ မကျော်လွန်ကြောင်းနှင့် ငြင်းပယ်ခံရသော cursor သည် မှတ်တမ်းတင်ထားသော checkpoint မှ ပြန်လည်စတင်ကြောင်းကိုလည်း စမ်းသပ်ပါ။
+စာမျက်နှာခွဲသည့် အက်ပ်၏ ဒေတာဖတ်ရန် တောင်းဆိုချက်များအတွက် စာမျက်နှာများကြား ID မထပ်ကြောင်းနှင့် `next_cursor` က `null` ဖြစ်လျှင် သင့်ကုဒ်က ရပ်ကြောင်းကိုလည်း စမ်းသပ်ပါ။
 
-## ပြဿနာဖြေရှင်းခြင်း {#troubleshooting}
+## ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting}
 
-- singular query သည် iterable filter, sorting, pagination သို့မဟုတ် fetch parameters ကိုလက်မခံပါ။ ထိုထိန်းချုပ်ချက်များလိုအပ်ပါက သက်ဆိုင်ရာစာရင်းမေးမြန်းမှုကိုအသုံးပြုပါ။
-- `limit` သည် စုစုပေါင်းရလဒ် မဟုတ်ဘဲ စာမျက်နှာအရွယ်အစား ဖြစ်သည်- အနည်းဆုံး 1 နှင့် အများဆုံး node ၏ `torii.app_api_max_list_limit` (မူလတန်ဖိုး 500) အထိ ဖြစ်သည်။ Torii ၏ မူလတန်ဖိုးမှာ 100 ဖြစ်သည်။ ထပ်မံဖတ်ရှုရန် `next_cursor`၊ `--all` သို့မဟုတ် SDK iterator ကို လိုက်ပါ။
-- `invalid_cursor` ဆိုသည်မှာ cursor ပုံစံမမှန်ခြင်း သို့မဟုတ် အခြား collection၊ path၊ filter၊ sort သို့မဟုတ် aggregate နှင့် သက်ဆိုင်ခြင်း ဖြစ်သည်။ Query ကို ပြန်စပါ။ Opaque တန်ဖိုးကို ပြုပြင်ရန် မကြိုးစားပါနှင့်။
-- ရွေးချယ်မှုတင်းကျပ်သော filter တစ်ခုသည် null မဟုတ်သော `next_cursor` ပါရှိသည့် တိုတောင်းသော သို့မဟုတ် ဗလာစာမျက်နှာကို ပြန်ပေးနိုင်သည်။ ၎င်းသည် `null` ဖြစ်သည်အထိ ဆက်လိုက်ပါ။
+- `400 invalid_query` က လက်ခံသည့် ပါရာမီတာအမည်များကို စာရင်းပြသည်။ ထိန်းချုပ်ချက်တစ်ခုစီ တစ်ကြိမ်သာ ပါနိုင်သည်။
+- `400 invalid_filter` က ရေးထုံးအမှားရှိသည့် ကော်လံကို ပြသည်။ အကွက်အမည်ကို မသိလျှင် အနီးစပ်ဆုံး အကွက်အမည်ကို ပြသည်။ ရှဲလ်တွင် စစ်ထုတ်ကိန်းတစ်ခုလုံးကို မျက်တောင်တစ်ထပ်အတွင်း ထည့်ပါ။
+- `400 invalid_cursor` ဆိုလျှင် စာမျက်နှာတစ်ခုနှင့်တစ်ခုကြား စစ်ထုတ်ကိန်း၊ အစဉ်စီပုံ သို့မဟုတ် လမ်းကြောင်း ပြောင်းသွားသည်။ ပထမစာမျက်နှာမှ ပြန်စပါ။ `limit` နှင့် `select` ကိုမူ ပြောင်းနိုင်သည်။
 - `--filter` နှင့် HTTP `filter` parameter တို့သည် `id = "universal.universal"` သို့မဟုတ် `exists(metadata.tier)` ကဲ့သို့ Torii ၏ စာသားသဒ္ဒါကို လက်ခံသည်။ JSON predicate object သည် filter စာသား မဟုတ်သောကြောင့် မမှန်ကန်သော `filter` အဖြစ် မအောင်မြင်ပါ။ `POST …/query` body တစ်ခုသာ JSON ပုံစံကို လက်ခံသည်။
-- `(column 17)` ကဲ့သို့ နေရာပါသော `invalid_filter` သည် syntax အမှားကို ညွှန်ပြသည်။ `&&`၊ `||` နှင့် `!` အစား `and`၊ `or` နှင့် `not` ကို သုံးပါ။ စာသားတန်ဖိုးများကို double quote များဖြင့် ဝန်းရံပြီး `display-name` ကဲ့သို့ path အပိုင်းများကို backtick များဖြင့် ဝန်းရံပါ။
-- မသိသော collection field တစ်ခုအတွက် `details.expected` သည် လက်ခံသော field များကို ဖော်ပြပြီး `details.hint` ပါရှိပါက ဆင်တူသော အမည် သို့မဟုတ် `metadata.<key>` path တစ်ခုကို အကြံပြုသည်။ မသိသော parameter သို့မဟုတ် body အဖွဲ့ဝင်အတွက် `invalid_query` သည် လက်ခံသော အမည်များကို ဖော်ပြသည်။ CLI သည် ဤအရိပ်အမြွက်များကို ထုတ်ပြပြီး မမှန်ကန်သော flag များနှင့် Torii ၏ `invalid_*` ပယ်ချမှုများအတွက် `4` အခြေအနေဖြင့် ထွက်သည်။
+- `signed_query_shape_not_admitted` ဆိုလျှင် လက်မှတ်ပါ ဒေတာဖတ်ရန် တောင်းဆိုချက်ဖြင့် စာရင်းတောင်းထားသည်။ ဒေတာအစုဆိုင်ရာ ကွန်မန်းကို ပြောင်းသုံးပါ။ လက်မှတ်ပါ တောင်းဆိုချက်များတွင် မှတ်တမ်းတစ်ခုချင်း ဖတ်သည့်အမျိုးအစားများနှင့် ID စာရင်းအပြည့်အစုံ အနည်းငယ်ကို လက်ခံသည်။
 - `query_scan_limit_exceeded` သည် row၊ group နှင့် ကွဲပြားသောတန်ဖိုး ကန့်သတ်ချက်များနှင့် ဘေးကင်းသော ဆက်လက်ဖတ်ရှုမှုကို မထုတ်ပေးနိုင်သော မှတ်တမ်း scan များကို ခြုံငုံသည်။ ဥပမာ မှတ်တမ်း collection များပေါ်တွင် `block_height` ကန့်သတ်ချက်များဖြင့် filter ကို ကျဉ်းမြောင်းစေပါ။ `query_capacity_exceeded` ဆိုသည်မှာ ဖတ်ရှုမှုသည် ခွင့်ပြုထားသော byte ဘတ်ဂျက်ကို ကျော်လွန်သွားခြင်း ဖြစ်နိုင်သည်။ ပိုသေးငယ်သော စာမျက်နှာ သို့မဟုတ် ရွေးချယ်မှုပိုတင်းကျပ်သော query ကို သုံးပါ။
 - Row များတွင် field အသစ်များ ပါလာနိုင်သည်။ သင့် client မသိသော field များကို လျစ်လျူရှုပါ။
-- ကျယ်ပြန့်ပြီး အကန့်အသတ်မဲ့သော query များသည် peer ၏ အလုပ်နှင့် client ၏ memory ကို တိုးစေသည်။ အသုံးပြုသူနှင့် သင့်လျော်သော logical ကန့်သတ်ချက်နှင့် စာမျက်နှာအရွယ်အစားကို သတ်မှတ်ပါ။
-- လက်မှတ်ထိုးထားသော `/v1/query` သည် စာရင်းပြုစုရေး API မဟုတ်ပါ။ ၎င်းသည် singular query များနှင့် filter မပါသော iterable စတင်မှုအနည်းငယ်ကို လက်ခံပြီး `FindDomains` သို့မဟုတ် `FindAssetDefinitions` ကဲ့သို့သော အခြား query များကို `signed_query_shape_not_admitted` ဖြင့် ငြင်းပယ်သည်။ collection endpoint များ၊ CLI `list` command များနှင့် SDK collection reader များသည် filter၊ sort နှင့် cursor သဒ္ဒါ တစ်ခုတည်းကို မျှဝေအသုံးပြုသည်။
+- အများသုံးနုဒ်က လက်မှတ်မပါသည့် တောင်းဆိုချက်အတွက် အများမြင်နိုင်သည့် ဒေတာကိုသာ ပြန်ပေးသည်။ အတန်းတစ်ခု မတွေ့ခြင်းသည် အော့ဘ်ဂျက် မရှိ၍မဟုတ်ဘဲ မြင်ခွင့်ဆိုင်ရာ စည်းမျဉ်းကြောင့် ဖြစ်နိုင်သည်။
 
-## အရင်းအမြစ်နှင့် ဆက်စပ်သော စာတမ်းများ {#source-and-related-docs}
+## မူရင်းကုဒ်နှင့် ဆက်စပ်စာရွက်စာတမ်းများ {#source-and-related-docs}
 
-- [ပုံသေသတ်မှတ်ထားသော commit ရှိ Torii collection query သတ်မှတ်ချက်](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md)
-- [ပုံသေသတ်မှတ်ထားသော commit ရှိ မျှဝေသုံး query ဘာသာစကား](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii_shared/src/list_query/mod.rs)
-- [ပုံသေသတ်မှတ်ထားသော commit ရှိ CLI collection flag များ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/collection_list.rs)
-- [ပုံသေသတ်မှတ်ထားသော commit ရှိ Rust collection ဖတ်ရှုမှုများနှင့် cursor iterator](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha/src/collections.rs)
-- [ပုံသေသတ်မှတ်ထားသော commit ရှိ လက်မှတ်ထိုးထားသော query ဝင်ခွင့်](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/query_json.md)
-- [Query များ](/my/blockchain/queries.md)
-- [မေးမြန်းချက် အကိုးအကား](/my/reference/queries.md)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ ဒေတာအစုမှ ဒေတာဖတ်ရန် တောင်းဆိုချက်ဆိုင်ရာ သတ်မှတ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/torii/collection_queries.md)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ လက်မှတ်ပါ ဒေတာဖတ်ရန် တောင်းဆိုချက်၏ JSON ပုံစံ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/query_json.md)
+- [ပုံသေသတ်မှတ်ထားသော commit ရှိ မျှဝေသုံး query ဘာသာစကား](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii_shared/src/list_query/mod.rs)
+- [ပုံသေသတ်မှတ်ထားသော commit ရှိ CLI collection flag များ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/collection_list.rs)
+- [ပုံသေသတ်မှတ်ထားသော commit ရှိ Rust collection ဖတ်ရှုမှုများနှင့် cursor iterator](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/src/collections.rs)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ Rust ဖြင့် ဒေတာအစုမှ ဒေတာဖတ်ရန် တောင်းဆိုချက် နမူနာ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/examples/tutorial.rs)
+- [ဒေတာဖတ်ရန် တောင်းဆိုချက်များ](/my/blockchain/queries.md)
+- [ဒေတာဖတ်ရန် တောင်းဆိုချက်ဆိုင်ရာ ကိုးကားချက်](/my/reference/queries.md)
 - [Torii collection endpoint များ](/my/reference/torii-endpoints.md#collection-queries)
 - [Stream ဖြစ်ရပ်များ](/my/cookbook/stream-events.md)
 - [JavaScript နှင့် TypeScript](/my/guide/tutorials/javascript.md)

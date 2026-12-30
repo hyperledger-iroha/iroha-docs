@@ -1,13 +1,16 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/domains.md
-translation_source_hash: 26e8efe6c728d0f819b12e7d8257777d3d4ea272f42fabf8aec727467146500f
+translation_source_hash: 6c0e5978c44bf2f61651a499dc7294d38eb513e87188c3455d46659bd89af565
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
+
 # النطاقات {#domains}
 
-النطاقات مساحات أسماء مسماة ومسجلة في `World`. في نموذج بيانات Iroha 3 الحالي، يُؤهّل النطاق بمساحة البيانات التي ينتمي إليها، ولذلك يكون المعرّف المعياري كما يلي:
+[`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
+
+النطاقات مساحات أسماء لها أسماؤها ومسجّلة في `World`. ويكتمل اسم النطاق بمساحة البيانات الأم، لذا يكون المعرّف المعياري:
 
 ```text
 domain.dataspace
@@ -15,42 +18,55 @@ domain.dataspace
 
 مثلًا، يحدد `payments.universal` نطاق `payments` داخل مساحة البيانات `universal`.
 
-## هيكل {#structure}
+يمكن لكل من مصرفين أن يمتلك نطاقًا مستقلًا في مساحة بيانات واحدة، وينطبق الأمر نفسه على الفروع. ويمكن لبرنامج مكافآت مشترك أن يعهد بإدارة نطاقه إلى حساب واحد. حدّد الحساب المرتبط بكل اسم مستعار على حدة. فتطابق الأسماء المحلية وحده لا يثبت أنها تشير إلى الحساب نفسه.
 
-يحتوي `Domain` المسجل على:
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
+
+## البنية {#structure}
+
+يحتوي `Domain` المسجّل على:
 
 - `id`: `DomainId` المؤهَّل بمساحة البيانات
-- `logo`: `SoraFS` URI اختياري لشعار النطاق
-- `metadata`: بيانات وصفية عشوائية على شكل مفتاح-قيمة
-- `owned_by`: الحساب الذي يملك النطاق، عادةً الحساب الذي سجله
+- `logo`: عنوان URI اختياري من `SoraFS` لشعار النطاق
+- `metadata`: بيانات وصفية حرة على شكل مفاتيح وقيم
+- `owned_by`: الحساب الذي يملك النطاق، وهو عادةً الحساب الذي سجّله
 
-حِمل البوتستراب المستخدم لتجسيد النطاق هو `NewDomain`. يحمل `id` و `logo` الاختياري و `metadata` الأولي. بيئة تنفيذ البرامج تملأ `owned_by` من جهة التفويض. العملاء العاديون لا يرسلون هذا الحِمل مباشرة.
+حمولة التهيئة المستخدمة لإنشاء نطاق هي `NewDomain`. وهي تحمل `id` و`logo` الاختياري و`metadata` الأولية. وتملأ بيئة التشغيل `owned_by` من حساب التفويض. ولا يرسل العملاء العاديون هذه الحمولة مباشرةً.
 
 ## التسجيل {#registration}
 
-إنشاء النطاق العادي يستخدم تدفق إعداد الاسم المستعار التصريحي. هذا يحافظ على عقد الإيجار SNS، وإمكانات المالك، وحماية التحقق من رسوم السعر، وصف النطاق في معاملة ذرية واحدة `EnsureAlias`. `Register::Domain` يظل سطحًا للنشوء/التمهيد، و `ledger domain` الأمر ليس لديه `register` أمر فرعي.
+يستخدم إنشاء النطاقات العادي التدفق التصريحي لإعداد الأسماء المستعارة. وهذا يُبقي إيجار SNS وصلاحيات المالك وقيد التقدير وسجل النطاق في معاملة `EnsureAlias` ذرية واحدة. ولا تعمل `Register::Domain` إلا في كتلة التكوين، ولا يتضمن الأمر `ledger domain` الأمر الفرعي `register`.
 
-أنشئ نية `AliasSetupPlanRequestV1` خالية من الأسرار مع SDK أو خدمة الإعداد، ثم اجعل CLI يخطط لها مقابل الحالة الحية ويقدّم هذا الخطة بالضبط:
+أنشئ قصد `AliasSetupPlanRequestV1` خاليًا من الأسرار باستخدام SDK أو خدمة إعداد الحسابات، ثم اجعل CLI تضع خطته على الحالة الحية وترسل تلك الخطة نفسها:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-تحدد النية `payments.universal` والمعرّف الرقمي لمساحة بياناته والمالك بمعرّف I105 المعياري ومدة الحصول على الإيجار وشرط التحقق من السياسة الحالية وتسعير الدفع. نقطة نهاية المخطط هي `POST /v1/aliases/setup/plan`؛ وترتبط الخطة التي يعيدها بالسلسلة وجهة التفويض والحالة والموعد النهائي. تظل إزالة النطاق تتم باستخدام [`Unregister`](/ar/blockchain/instructions.md#un-register).
+يحدد القصد `payments.universal`، والمعرّف العددي لمساحة بياناته، ومالكه المعياري بصيغة I105، ومدة الإيجار المطلوبة، والقيد الحالي لتقدير السياسة والدفع. ونقطة نهاية أداة التخطيط هي `POST /v1/aliases/setup/plan`؛ والخطة التي تُرجعها مرتبطة بالشبكة وحساب التفويض والحالة والموعد النهائي. وتظل إزالة النطاق تستخدم [`Unregister`](/ar/blockchain/instructions.md#un-register).
 
-إنشاء أو إزالة نطاق يتطلب إذن إدارة النطاق المناسب بموجب مدقق بيئة تنفيذ البرامج النشطة. يمكن تحديث بيانات وصف المجال مع [`SetKeyValue` و `RemoveKeyValue`](/ar/blockchain/instructions.md#setkeyvalue-removekeyvalue) عندما يكون للجهة المخوَّلة إذن لتعديل هذا النطاق.
+يستطيع مالك النطاق إزالة النطاق، ونقله إلى حساب آخر، وتسجيل تعريفات الأصول ورموز NFT فيه. وتحتاج الحسابات الأخرى إلى [رمز إذن](/ar/reference/permissions.md)، مثل `CanUnregisterDomain`. ويمكن تحديث البيانات الوصفية للنطاق باستخدام [`SetKeyValue` و`RemoveKeyValue`](/ar/blockchain/instructions.md#setkeyvalue-removekeyvalue) من قبل المالك أو حساب يملك `CanModifyDomainMetadata`.
 
-## شغّل سير العمل هذا على Taira {#try-it-on-taira}
+## التجربة على Taira {#try-it-on-taira}
 
-قُم بإدراج النطاقات المرئية حالياً على شبكة الاختبار العامة Taira:
+اعرض النطاقات الظاهرة حاليًا على شبكة الاختبار العامة Taira:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
@@ -68,7 +84,7 @@ curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
 
 استخدم الأمر الأول عندما يحتاج التطبيق إلى التحقق مما إذا كان النطاق موجودًا. استخدم كتالوج مسارات التنفيذ لفحص مسارات التنفيذ المرتبطة بمساحة البيانات، بما في ذلك رؤية كل مسار تنفيذ سواء كانت عامة أو مقيدة وحالة مزامنته بالنسبة إلى مسار التنفيذ الأساسي.
 
-إعداد النطاق عملية كتابة تدفع رسومًا. قبل تجربتها على Taira، موّل الموقّع باتباع تدفق خدمة التمويل التجريبي ذي مرحلة الإعداد في [الحصول على XOR التجريبي على Taira](/ar/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)، ثم طبّق الخطة مع تحديد دافع الرسوم صراحة. تعرض CLI الرسوم الدقيقة قبل التوقيع:
+إعداد النطاق عملية كتابة تُدفع عنها رسوم. وقبل تجربتها على Taira، موّل الموقّع من الصنبور كما هو موضح في [الحصول على XOR للاختبار على Taira](/ar/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira):
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -80,15 +96,15 @@ iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-domain.plan.json
 ```
 
-ابنِ نيةً لاسم نطاق فريد على تشغيلات الشبكة الاختبارية المتكررة، واستخدم سياسة Taira الحالية وحارس التحقق من سعر الرسوم لأصل الرسوم. لا تُعد استخدام خطة أُنتجت للشبكة المحلية أو Minamoto.
+في عمليات التشغيل المتكررة على شبكة الاختبار، ابنِ القصد لاسم نطاق فريد، واستخدم السياسة الحالية لـ Taira وقيد التقدير لأصل الرسوم فيها. ولا تُعِد استخدام خطة أُنتجت لشبكة محلية أو لـ Minamoto.
 
 ## العلاقة بالكيانات الأخرى {#relationship-to-other-entities}
 
-تجمع النطاقات كائنات دفتر الأستاذ الموزع وتوفر مساحة أسماء للبيانات الخاصة بالنطاق. تستخدم تعريفات الأصول معرفات مؤهلة بالنطاقات، ويمكن للاستفسارات سرد النطاقات أو ابحث عن الكائنات المقيّدة بنطاق. الحسابات نفسها ليس لها نطاق في نموذج البيانات الحالي، لكن الحسابات يمكن أن تملك نطاقات وتمتلك أصولاً تُعرف تعريفاتها ضمن النطاقات.
+تجمع النطاقات كائنات دفتر الأستاذ وتوفّر مساحة أسماء للبيانات الواقعة ضمن نطاق. ويمكن أن ينتمي تعريف الأصل إلى نطاق، وتحتوي معرّفات NFT وRWA على نطاق، ويمكن للاستعلامات سرد النطاقات أو العثور على الكائنات الواقعة ضمن نطاق. ولا تحتوي معرّفات الحسابات على نطاق، لكن يمكن للحسابات امتلاك نطاقات وحمل أصول تقع تعريفاتها ضمن نطاقات.
 
 انظر أيضًا:
 
 - [العالم](/ar/blockchain/world.md)
 - [الأصول](/ar/blockchain/assets.md)
 - [البيانات الوصفية](/ar/blockchain/metadata.md)
-- [قواعد التسمية](/ar/reference/naming.md)
+- [اصطلاحات التسمية](/ar/reference/naming.md)

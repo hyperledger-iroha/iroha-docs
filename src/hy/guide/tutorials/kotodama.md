@@ -1,10 +1,11 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
+translation_source_hash: 83878998fdefbaba16d090eb6d1e0549824f3b3c041b9fc9c4afc61bfb45cda0
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # Kotodama լեզվի ակնարկ {#kotodama-language-tour}
 
 Kotodama-ն `.ko` սկզբնական կոդը կոմպիլյացնում է `.to` բայթկոդի՝ Iroha-ի վիրտուալ մեքենայի (IVM) համար։ `seiyaku`-ն տեղակայված պայմանագիր է՝ անվանված հանրային մուտքի կետերով, կայուն վիճակով և բացահայտ հասանելիության կանոններով։ `module`-ը պարունակում է վերաօգտագործելի սկզբնական հայտարարություններ, որոնք փաթեթը կարող է արտահանել։
@@ -61,7 +62,7 @@ koto doc --builtins
 
 Լռելյայն կառուցման պրոֆիլը `dev`-ն է, և ելքերը գրվում են `target/kotodama/dev`-ի ներքո՝ `counter.to`, `counter.manifest.json` և հեշով բանալիավորված ուղեկցող ֆայլեր, որոնք ներառում են սկզբնական կոդի քարտեզը։ `.to` արտեֆակտը կապում է այն ինտերֆեյսը, որը հանգույցն ընդունում է։ Դրա մանիֆեստը և սկզբնական կոդի քարտեզը թույլ են տալիս գործիքներին կոդավորել կանչերը և բացատրել ձախողումները հենց այդ արտեֆակտի նկատմամբ։
 
-Տեղակայված օրինակը մնում է սպասման մեջ, մինչև դրա `hajimari` կեռիկն ավարտվի․ կեռիկը գործարկող հաշվին դրա համար անհրաժեշտ է տեղակայված պայմանագրի հասցեով և կեռիկի ճշգրիտ սելեկտորով սահմանափակված [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) թույլտվությունը։ Օրինակի ընթացիկ հաշիվ-սեփականատերը կարող է `Increment`-ը շնորհել որպես `CanUseContractPermission` տեղակայված հասցեի համար այն հաշիվներին, որոնք կարող են կանչել `increment`։ Այս կերպ շնորհված թույլտվության կրողը նույնպես կարող է այն շնորհել այլ հաշվի։ Ցանկացած ոք կարող է կանչել `current`, քանի որ դրա հայտարարությունը բացահայտորեն նշում է `authorize(anyone)`։ Մեկ տեղակայված հասցեի համար շնորհումը չի բացում մեկ այլ հասցե, նույնիսկ եթե երկուսն էլ գործարկում են նույնական բայթկոդ։
+Տեղակայված օրինակը մնում է սպասման մեջ, մինչև դրա `hajimari` կեռիկն ավարտվի․ կեռիկը գործարկող հաշվին դրա համար անհրաժեշտ է տեղակայված պայմանագրի հասցեով և կեռիկի ճշգրիտ սելեկտորով սահմանափակված [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs) թույլտվությունը։ Օրինակի ընթացիկ հաշիվ-սեփականատերը կարող է `Increment`-ը շնորհել որպես `CanUseContractPermission` տեղակայված հասցեի համար այն հաշիվներին, որոնք կարող են կանչել `increment`։ Այս կերպ շնորհված թույլտվության կրողը նույնպես կարող է այն շնորհել այլ հաշվի։ Ցանկացած ոք կարող է կանչել `current`, քանի որ դրա հայտարարությունը բացահայտորեն նշում է `authorize(anyone)`։ Մեկ տեղակայված հասցեի համար շնորհումը չի բացում մեկ այլ հասցե, նույնիսկ եթե երկուսն էլ գործարկում են նույնական բայթկոդ։
 
 ## Բրենդային հիմնաբառերը {#the-branded-keywords}
 
@@ -223,7 +224,7 @@ koto test trace counter.test.ko
 | `grant_seiyaku_permission(account, permission)` | Շնորհել թիրախային օրինակի մեկ հայտարարված թույլտվություն։ |
 | `grant_seiyaku_lifecycle_permission(account, hook)` | Շնորհել հասանելիություն կյանքի ցիկլի մեկ հայտարարված կեռիկին։ |
 | `grant_seiyaku_effect_permission(permission)` | Տալ թիրախային պայմանագրի սուբյեկտին մատյանային թույլտվություն։ |
-| `grant_seiyaku_transfer_effect_permission(account, asset_definition, dataspace)` | Թույլ տալ թիրախային սուբյեկտին փոխանցել այդ սահմանված ակտիվի մնացորդը։ |
+| `grant_seiyaku_transfer_effect_permission(account, asset_definition[, dataspace])` | Թույլ տալ թիրախային սուբյեկտին փոխանցել այդ ակտիվի մնացորդը. գլոբալ մնացորդի համար `dataspace`-ը բաց թողեք։ |
 | `state_set(path, value)` | Նախապես ավելացնել մեկ կոդավորված կայուն արժեք թիրախային օրինակի ներքո։ |
 | `upgrade_from("previous.to")` | Վավերացնել նախապես ավելացված նախորդ վիճակը և ընթացիկ թիրախը նախապատրաստել որպես փոխարինող կոդ։ |
 | `vrf_epoch_seed(epoch, seed)` | Սահմանել մեկ ճշգրիտ դարաշրջանի 32-բայթանոց VRF սերմը․ սերմ չստացած դարաշրջանները մնում են բացակա։ |
@@ -243,4 +244,4 @@ koto build --upgrade-from previous.to counter.ko
 
 Գործարկման ժամանակի խափանումները կրում են խափանման փակ տեսակ, կոդի հեշ, մուտքի կետի ինքնություն և կատարման դիրք։ Համապատասխան սկզբնական կոդի քարտեզը հրահանգի շեղումը համադրում է սկզբնական կոդին։ Ներդրված ձախողումները պահպանում են սկզբնաղբյուր պայմանագրի դիրքը։ Հավելվածի անվանական մերժումները մնում են VM խափանումներից առանձին։
 
-Նորմատիվ տեղեկատուն ամրագրված [Kotodama V1 լեզվի սպեցիֆիկացիան](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kotodama_grammar.md) է․ `koto --help`-ը և `koto <command> --help`-ը թվարկում են բոլոր ընտրանքները։ Շարունակեք [Musubi փաթեթներով](./musubi.md), [դետերմինիզմի և պատահականության ուղեցույցով](./randomness.md) և [խելացի պայմանագրի կյանքի ցիկլով](../../blockchain/smart-contracts.md)։
+Նորմատիվ տեղեկատուն ամրագրված [Kotodama V1 լեզվի սպեցիֆիկացիան](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/kotodama_grammar.md) է․ `koto --help`-ը և `koto <command> --help`-ը թվարկում են բոլոր ընտրանքները։ Շարունակեք [Musubi փաթեթներով](./musubi.md), [դետերմինիզմի և պատահականության ուղեցույցով](./randomness.md) և [խելացի պայմանագրի կյանքի ցիկլով](../../blockchain/smart-contracts.md)։

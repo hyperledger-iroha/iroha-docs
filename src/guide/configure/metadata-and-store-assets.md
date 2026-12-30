@@ -42,7 +42,7 @@ reference on-chain, such as:
 - a SoraFS path or manifest reference
 - a compact commitment used by an application proof
 
-This keeps the WSV small while still allowing applications to verify that
+This keeps the world state view (WSV) small while still allowing applications to verify that
 the off-chain payload matches the on-chain reference.
 
 ## Choosing a Location

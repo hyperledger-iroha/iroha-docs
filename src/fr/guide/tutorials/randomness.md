@@ -1,10 +1,11 @@
 ---
 translation_locale: fr
 translation_source: /guide/tutorials/randomness.md
-translation_source_hash: e520302a5eed5a43d390ace1400841f3a4bb650a6005a8cb340f8c204e3a4d9a
+translation_source_hash: 056f36e3ff888d9d6d5547e560d76421d109e6b1c42ea29f0bb070c073363183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Déterminisme et aléa dans Kotodama {#determinism-and-randomness-in-kotodama}
 
 Chaque validateur doit calculer le même résultat à partir d'une transaction et de l'état validé. Un contrat ne peut pas utiliser une horloge locale, le générateur aléatoire du système d'exploitation, une réponse réseau ou un résultat propre au matériel comme entrée du consensus.
@@ -290,4 +291,4 @@ module CommitRevealTests {
 
 Les participants peuvent retenir leurs révélations après avoir vu les autres choix. Les applications qui combinent des révélations ont besoin d'une échéance explicite, d'une règle pour les révélations manquantes et de toute pénalité économique exigée par leur protocole. Le schéma engagement–révélation ne résout pas à lui seul ce problème d'incitation.
 
-Pour la syntaxe de base du langage et des tests, consultez la [visite guidée de Kotodama](./kotodama.md). Le même contrat et le même test sont suivis au commit épinglé sous les noms [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.ko) et [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.test.ko).
+Pour la syntaxe de base du langage et des tests, consultez la [visite guidée de Kotodama](./kotodama.md). Le même contrat et le même test sont suivis au commit épinglé sous les noms [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.ko) et [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.test.ko).

@@ -1,30 +1,30 @@
 ---
 translation_locale: ur
 translation_source: /cookbook/connect-to-taira.md
-translation_source_hash: 31555f0c56bddb8892d09af250cef732a2dfdd39564c83de8b344200157751b9
+translation_source_hash: 4dc9144ca0046407c8e073092b21e5333246491d360aba19497993affb507d66
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex+claude-opus-5-5
 ---
-# Taira سے رابطہ کریں {#connect-to-taira}
+
+# Taira سے جڑیں {#connect-to-taira}
 
 ## نتیجہ {#outcome}
 
-Taira تک رسائی کی تصدیق کریں، مقامی کلائنٹ کی ترتیب سے معیاری I105 اکاؤنٹ ID اخذ کریں، دستخط کنندہ کو ٹیسٹ نیٹ XOR دیں اور فیس کی عین رقم معلوم کر کے ایک آزمائشی ٹرانزیکشن بھیجیں۔ یہ طریقہ Minamoto پر کبھی کوئی تبدیلی نہیں لکھتا۔
+تصدیق کریں کہ Taira تک رسائی ممکن ہے، مقامی کلائنٹ کنفیگریشن سے کینونیکل I105 اکاؤنٹ آئی ڈی اخذ کریں، دستخط کنندہ کے اکاؤنٹ میں ٹیسٹ نیٹ XOR ڈالیں، اور فیس کے تخمینے والی ایک آزمائشی ٹرانزیکشن جمع کرائیں۔ یہ عملی مثال Minamoto پر کبھی کچھ نہیں لکھتی۔
 
-## لازمی شرائط {#prerequisites}
+## پیشگی ضروریات {#prerequisites}
 
-- `curl` ، `jq`، Python 3.11 یا بعد میں، اور موجودہ `iroha` اور `kagami` بائنری.
-- Taira سلسلہ، عین `network_id`، اختتامی نقطہ، اکاؤنٹ پروفائل اور ایک مخصوص ٹیسٹ نیٹ کلید کے ساتھ تخلیق کردہ `taira.client.toml`۔ [ایک Taira کلائنٹ ترتیب بنائیں](/ur/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) پر عمل کریں اور فائل کو ماخذ کنٹرول سے باہر رکھیں۔
-- فوسیٹ جرنل کے لیے ایک قابل تحریر ورکنگ ڈائریکٹری: `iroha taira account faucet prepare` نجی طور پر `./taira-faucet` بناتا ہے اور کسی موجودہ ڈائریکٹری کو تبدیل کرنے سے انکار کرتا ہے۔
+- `curl`، `jq`، اور [Iroha 3 انسٹال کریں](/ur/get-started/install-iroha.md) والی `iroha` اور `kagami` بائنریز۔
+- ایک `taira.client.toml`، جو Taira کی چین، نیٹ ورک آئی ڈی، اینڈ پوائنٹ، اکاؤنٹ پروفائل اور صرف ٹیسٹ نیٹ کے لیے مخصوص کلید سے بنائی گئی ہو۔ [Taira کلائنٹ کنفیگریشن بنائیں](/ur/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) پر عمل کریں، اور فائل اور اس کی کلید کو سورس کنٹرول سے باہر رکھیں۔
 
-## قدم {#steps}
+## مراحل {#steps}
 
-### 1۔ تیاری سے زندگی کو الگ کرنا {#_1-separate-liveness-from-readiness}
+### 1. نوڈ کے چلنے اور اس کے تیار ہونے میں فرق کریں {#_1-separate-liveness-from-readiness}
 
-`/livez`، `/health` اور `/readyz` سادہ متن والے پروب ہیں؛ `/status` JSON واپس کرتا ہے۔ ایک چلتا ہوا نوڈ جائز طور پر `/readyz` سے `503` واپس کر سکتا ہے جب اتفاق رائے میں داخلہ یا کوئی اور مطلوبہ ذیلی نظام دستیاب نہ ہو۔
+`/livez` اور `/readyz` سادہ متن والی جانچیں ہیں، اور `/status` JSON واپس کرتا ہے۔ چلتا ہوا نوڈ جب ابھی اتفاقِ رائے میں حصہ نہ لے سکتا ہو تو `/readyz` سے `503` واپس کرنا معمول کی بات ہے۔
 
 ```bash
-curl -fsS -H 'Accept: text/plain' https://taira.sora.org/livez
+curl -fsS https://taira.sora.org/livez
 
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
@@ -35,28 +35,22 @@ curl -sS -H 'Accept: text/plain, application/json' \
 
 صرف اس بات کا فیصلہ کرنے کے لئے `/livez` استعمال کریں کہ آیا عمل جواب دیتا ہے۔ ٹریفک کے داخلے کے لیے `/readyz` کا استعمال کریں۔ اس کا `503` ایک `service_unavailable` خرابی لفافہ ہے جس میں رکاوٹ کی کوئی تفصیلات نہیں ہوتیں، اس لیے اسے بندش سمجھنے سے پہلے نیچے دی گئی تشخیص چلائیں۔
 
-### 2۔ عوامی تشخیص کی کارروائی {#_2-run-the-public-diagnostics}
+### 2. عوامی تشخیص چلائیں {#_2-run-the-public-diagnostics}
 
-یہ چیک صرف پڑھنے کے لئے ہے اور دستخط کنفیگریشن کو لوڈ نہیں کرتا:
+یہ جانچ صرف پڑھتی ہے اور دستخط کنندہ کی کنفیگریشن لوڈ نہیں کرتی:
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-جب ڈاکٹر سخت DNS ، TLS، سلسلہ، یا اختتام پوائنٹ کی خرابی کی اطلاع دیتا ہے تو لکھنا جاری نہ رکھیں. ایک بھرپور عوامی قطار عارضی ہے؛ انتظار کریں اور محدود پالیسی کے ساتھ دوبارہ کوشش کریں۔
+جب ڈاکٹر DNS، TLS، چین یا اینڈ پوائنٹ کی حتمی ناکامی بتائے تو تحریری کارروائی کی طرف نہ بڑھیں۔ بھری ہوئی عوامی قطار عارضی ہوتی ہے؛ انتظار کریں اور ایک محدود پالیسی کے ساتھ دوبارہ کوشش کریں۔
 
-### 3۔ Taira اکاؤنٹ ID بغیر کسی راز کی چھپی ہوئی {#_3-derive-the-taira-account-id-without-printing-a-secret}
+### 3. خفیہ کلید دکھائے بغیر Taira اکاؤنٹ آئی ڈی اخذ کریں {#_3-derive-the-taira-account-id-without-printing-a-secret}
 
-صرف ترتیب سے عوامی کلید کو پڑھیں، پھر اسے Taira I105 پروفائل کے ساتھ انکوڈ کریں۔ اکاؤنٹ ID میں کوئی ڈومین نہیں ہوتا؛ `[account].profile` صرف اس کا نیٹ ورک سابقہ منتخب کرتا ہے۔
+کنفیگریشن سے صرف عوامی کلید پڑھیں، پھر اسے Taira کے I105 پروفائل سے انکوڈ کریں۔ اکاؤنٹ آئی ڈی میں ڈومین شامل نہیں ہوتا۔
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -64,53 +58,45 @@ export TAIRA_ACCOUNT_ID="$(
 printf '%s\n' "$TAIRA_ACCOUNT_ID"
 ```
 
-آؤٹ پٹ ایک ڈومین لیس کینونیکل I105 ایڈریس ہے۔ `wallet@payments.universal` جیسے نام مستعار ہیں اور سخت اکاؤنٹ فیلڈز میں استعمال ہونے سے پہلے ان کا حل کرنا ضروری ہے۔
+آؤٹ پٹ ڈومین کے بغیر ایک کینونیکل I105 ایڈریس ہے۔ `wallet@payments.universal` جیسے نام عرفی نام ہیں اور اکاؤنٹ کے سخت فیلڈز میں استعمال سے پہلے ان سے اکاؤنٹ آئی ڈی معلوم کرنا ضروری ہے۔
 
-### موجودہ Taira فیس اثاثہ کا دعویٰ کرنا۔ {#_4-claim-the-current-taira-fee-asset}
+### 4. ٹیسٹ نیٹ XOR حاصل کریں {#_4-claim-testnet-xor}
+
+Taira فیس XOR (`xor#universal`) میں وصول کرتا ہے۔ فاسیٹ کی پالیسی پڑھیں، دستخط شدہ کلیم تیار کریں، اور اسے جمع کرائیں۔ اگر آپ کا اکاؤنٹ موجود نہ ہو تو فاسیٹ اسے بناتا ہے اور کلیم کی فیس بھی ادا کرتا ہے۔
 
 فوسیٹ پالیسی موجودہ فیس اثاثہ تعریف کا نام بتاتی ہے۔ کسی دوسرے نیٹ ورک یا پرانے رن سے ID کاپی کرنے کے بجائے اس کا Base58 ID رکھیں۔ پالیسی غیر دستخط شدہ دریافتی ڈیٹا ہے، اس لیے آٹومیشن کو ہر جواب پر بھروسہ کرنے کے بجائے متوقع جاری کنندہ، اثاثہ تعریف اور مقدار کو مقرر کرنا چاہیے۔
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
-  https://taira.sora.org/v1/accounts/faucet/policy \
-  | tee taira-faucet-policy.json
-
-export TAIRA_FEE_ASSET="$(
-  jq -er '.asset_definition_id' taira-faucet-policy.json
-)"
+  https://taira.sora.org/v1/accounts/faucet/policy > taira-faucet-policy.json
+jq '{authority, authority_public_key, asset_definition_id, amount}' \
+  taira-faucet-policy.json
 
 iroha --config ./taira.client.toml --fee-payer authority \
   taira account faucet prepare \
-  --journal ./taira-faucet \
-  --issuer "$(jq -er '.authority' taira-faucet-policy.json)" \
-  --asset-definition "$TAIRA_FEE_ASSET" \
-  --amount "$(jq -er '.amount' taira-faucet-policy.json)"
+  --issuer "$(jq -er .authority taira-faucet-policy.json)" \
+  --issuer-public-key "$(jq -er .authority_public_key taira-faucet-policy.json)" \
+  --asset-definition "$(jq -er .asset_definition_id taira-faucet-policy.json)" \
+  --amount "$(jq -er .amount taira-faucet-policy.json)" \
+  --journal ./taira-faucet-journal
 
 iroha --config ./taira.client.toml \
-  taira account faucet submit --journal ./taira-faucet
+  taira account faucet submit --journal ./taira-faucet-journal
 ```
 
-`prepare` کام کا ثبوت حل کرتا ہے اور عین دستخط شدہ ٹرانزیکشن محفوظ کرتا ہے؛ `submit` اسے ایک بار بھیجتا ہے اور اس کے لاگو ہونے کے بعد واپس آتا ہے۔ اگر `submit` `Pending` رپورٹ کرے یا اس کا وقت ختم ہو جائے تو ایک اور دعویٰ تیار کرنے کے بجائے اسی ترتیب اور جرنل کے ساتھ `taira account faucet resume` چلائیں۔ پھر زیادہ سے زیادہ ایک منٹ کے لئے بیلنس کا سروے کریں۔
+`prepare` فاسیٹ کی پروف آف ورک پہیلی حل کرتا ہے اور دستخط شدہ کلیم ایک نئی ڈائریکٹری میں محفوظ کرتا ہے۔ `submit` اسے بھیجتا ہے اور نتیجے کا انتظار کرتا ہے۔ پھر بیلنس پڑھیں:
 
 ```bash
-funded=false
-for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  if iroha --config ./taira.client.toml ledger asset get \
-    --definition "$TAIRA_FEE_ASSET" \
-    --account "$TAIRA_ACCOUNT_ID"; then
-    funded=true
-    break
-  fi
-  sleep 5
-done
-test "$funded" = true
+iroha --config ./taira.client.toml ledger asset get \
+  --definition-alias xor#universal \
+  --account "$TAIRA_ACCOUNT_ID"
 ```
 
-ہر Taira تحریر کے لیے `--fee-payer authority` استعمال کریں۔ یہ انتخاب دستخط سے بندھا ہوا ہے، اور CLI دستخط سے پہلے Taira کے فیس اثاثے میں عین فیس کی کوٹیشن دیتا ہے۔
+`musubi wallet create` اور اس کے بعد `musubi wallet fund` یہی کام دو کمانڈز میں کرتے ہیں، ایسی کلید کے ساتھ جس کا انتظام Musubi کرتا ہے۔
 
 ## تصدیق کریں {#verify}
 
-لاگ ان کی ہدایات جمع کروائیں ، JSON رسید کو برقرار رکھیں ، اور لاگو ہونے والی فائنلٹی کا انتظار کریں۔ `--no-wait` جاری کرنے سے ابتدائی جمع کروانے کی تصدیق کے منتظر بھی ہوتا ہے۔ صریح حیثیت پڑھنے سے پائپ لائن کی حتمی حالت ثابت ہوتی ہے۔
+ایک لاگ انسٹرکشن جمع کرائیں، JSON رسید محفوظ رکھیں، اور Applied حتمیت کا انتظار کریں۔ `--fee-payer authority` کا واضح انتخاب اس مواد کا حصہ ہے جس پر آپ دستخط کرتے ہیں، اور CLI دستخط سے پہلے فیس کا عین تخمینہ حاصل کرتا ہے۔ `--no-wait` نہ دینے سے جمع کرانے والی کمانڈ تصدیق کا انتظار کرتی ہے؛ اسٹیٹس کو واضح طور پر پڑھنے سے پائپ لائن کی حتمی حالت ثابت ہوتی ہے۔
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -130,21 +116,22 @@ iroha --config ./taira.client.toml \
   --timeout-ms 60000
 ```
 
-آخری کمانڈ صرف اس وقت کامیاب ہوتی ہے جب عین عالمی حیثیت حالت سے طے شدہ `Applied` حتمیت رپورٹ کرے۔ ٹیسٹ کے ثبوت میں ہیش رکھیں؛ کبھی بھی نجی کلید یا کلائنٹ کی مکمل ترتیب کو اس کے ساتھ ذخیرہ نہ کریں۔
+آخری کمانڈ صرف اس وقت کامیاب ہوتی ہے جب ٹرانزیکشن اختتامی حالت `Applied` تک پہنچ جائے۔ ہیش کو ٹیسٹ کے شواہد میں رکھیں؛ نجی کلید یا مکمل کلائنٹ کنفیگریشن اس کے ساتھ کبھی محفوظ نہ کریں۔
 
-## خرابی کا سراغ لگانا {#troubleshooting}
+## مسائل کا حل {#troubleshooting}
 
 - `/livez`، `/health` اور `/readyz` صرف JSON مانگنے پر `406` واپس کرتے ہیں کیونکہ وہ `text/plain` میں جواب دیتے ہیں۔ اوپر دکھائے گئے `Accept` ہیڈرز بھیجیں۔
-- `/readyz` `service_unavailable` خرابی لفافے کے ساتھ `503` واپس کر سکتا ہے، یہاں تک کہ جب `/livez` اور `/status` کام کر رہے ہوں۔ تیاری کا انتظار کریں یا `iroha taira doctor` چلائیں؛ چابیاں دوبارہ بنانے سے نوڈ کی تیاری تبدیل نہیں ہوگی۔
+- ممکن ہے کہ `/readyz` جواب میں `503` دے جبکہ `/livez` اور `/status` کام کر رہے ہوں۔ نوڈ کا انتظار کریں؛ کلیدیں دوبارہ بنانے سے اس کی تیاری نہیں بدلے گی۔
 - `submit` کے دوران فوسیٹ کا `502` یا ٹائم آؤٹ دعوے کا نتیجہ نامعلوم چھوڑ دیتا ہے: ایک اور دعویٰ تیار کرنے کے بجائے اسی ترتیب اور جرنل کے ساتھ `taira account faucet resume` چلائیں۔ کام کے ثبوت کا پرانا اینکر `prepare` کو ناکام کر دیتا ہے؛ نئی جرنل ڈائریکٹری میں دوبارہ تیار کریں۔
-- I105 پریفیکس کی خرابی کا مطلب ہے کہ عوامی کلید کو غلط پروفائل کے ساتھ کوڈ کیا گیا تھا۔ دوبارہ چلائیں `iroha tools address convert --profile taira`۔
+- نیٹ ورک آئی ڈی کی خرابی کا مطلب ہے کہ Taira ری سیٹ ہوا ہے یا کنفیگریشن کسی اور نیٹ ورک کی ہے۔ `network_id` کا موازنہ آپریٹر کی شائع کردہ قدر سے کریں۔
+- I105 پریفکس کی خرابی کا مطلب ہے کہ عوامی کلید غلط پروفائل کے ساتھ انکوڈ ہوئی تھی۔ `iroha tools address convert --profile taira` دوبارہ چلائیں۔
 - فیس کوٹیشن کے مسترد ہونے کا مطلب عام طور پر یہ ہوتا ہے کہ اتھارٹی کو فنڈ نہیں دیا گیا یا ترتیب شدہ `network_id` Taira کا نہیں ہے۔ غائب `--fee-payer`، یا `--metadata` میں `gas_asset_id` جیسی فیس کلید، کوٹیشن سے پہلے ہی مقامی طور پر ناکام ہو جاتی ہے۔
-- اس کینری کے کامیاب ہونے کے بعد بھی رجسٹریشن ، مائننگ ، یا ناموں کی جگہ کا انتظام مسترد کیا جاسکتا ہے۔ ان کارروائیوں کو الگ سے رن ٹائم اجازتیں درکار ہوتی ہیں۔ جب Taira تک رسائی نہیں دی گئی ہے تو پیدا کردہ مقامی نیٹ ورک پر ان کا تجربہ کریں۔
+- اس آزمائش کی کامیابی کے بعد بھی رجسٹریشن، اجرا یا نیم اسپیس کا انتظام رد ہو سکتا ہے۔ ان آپریشنز کے لیے رن ٹائم کی الگ اجازتیں درکار ہیں؛ جب Taira پر رسائی نہ ملی ہو تو انہیں تیار کردہ مقامی نیٹ ورک پر آزمائیں۔
 
 ## ماخذ اور متعلقہ دستاویزات {#source-and-related-docs}
 
-- مقررہ commit پر [Taira CLI تشخیص اور کینری ماخذ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/taira.rs) اور [فوسیٹ کمانڈز](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/taira_onboarding.rs)
-- [واضح طور پر فیس کا انتخاب اور مقررہ کمیٹ ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/main_shared.rs) میں جمع کرانے کا ذریعہ CLI
-- [Taira اکاؤنٹ اور فوسیٹ گائیڈ](/ur/get-started/sora-nexus-dataspaces.md)
-- [کلائنٹ کی ترتیب](/ur/guide/configure/client-configuration.md)
-- [لین دین](/ur/blockchain/transactions.md)
+- مقررہ commit پر [Taira CLI تشخیص اور کینری ماخذ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/taira.rs) اور [فوسیٹ کمانڈز](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/taira_onboarding.rs)
+- [پن شدہ کمٹ پر فیس کے واضح انتخاب اور CLI سے جمع کرانے کا سورس](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/main_shared.rs)
+- [Taira کے اکاؤنٹ اور فاسیٹ کی رہنما](/ur/get-started/sora-nexus-dataspaces.md)
+- [کلائنٹ کنفیگریشن](/ur/guide/configure/client-configuration.md)
+- [ٹرانزیکشنز](/ur/blockchain/transactions.md)

@@ -1,13 +1,16 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/domains.md
-translation_source_hash: 26e8efe6c728d0f819b12e7d8257777d3d4ea272f42fabf8aec727467146500f
+translation_source_hash: 6c0e5978c44bf2f61651a499dc7294d38eb513e87188c3455d46659bd89af565
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
-# 域名 {#domains}
 
-域是在 `World` 中注册的具名命名空间。在当前 Iroha 3 数据模型中，域由其所属数据空间限定，因此规范标识符为：
+# 域 {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hans/reference/binaries.md)
+
+域是在 `World` 中注册的命名空间。域由其父数据空间限定，因此规范标识符为：
 
 ```text
 domain.dataspace
@@ -15,42 +18,55 @@ domain.dataspace
 
 例如，`payments.universal` 表示 `universal` 数据空间中的 `payments` 域。
 
+在同一个数据空间内，两家银行可以分别拥有自己的域，各分支机构也可以这样做。联合奖励计划可以指定一个账户管理共享域。请分别解析每个别名。仅凭本地名称相同，无法确定它们是否指向同一个账户。
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
+
 ## 结构 {#structure}
 
-已注册的 `Domain` 包含:
+已注册的 `Domain` 包含：
 
 - `id`：由数据空间限定的 `DomainId`
-- `logo`:域名标志的可选标志`SoraFS` URI
-- `metadata`:任意的关键值元数据
-- `owned_by`:域名所有权的账户,通常是注册该域名的帐户
+- `logo`：域徽标的可选 `SoraFS` URI
+- `metadata`：任意键值元数据
+- `owned_by`：拥有该域的账户，通常是注册该域的账户
 
-启动带有效载荷用于实现域名是 `NewDomain`.它携带`id`,可选 `logo`和初始 `metadata`.运行时从授权主体填写`owned_by`.普通客户不会直接提交这种有效载荷.
+用于实际创建域的引导载荷是 `NewDomain`。它携带 `id`、可选的 `logo` 和初始 `metadata`。运行时根据授权账户填写 `owned_by`。普通客户端不会直接提交此载荷。
 
-## 登记 {#registration}
+## 注册 {#registration}
 
-通常的域名创建使用声明别名设置流程.这将 SNS 租协议,所有者功能,报价保护和域名行保持在一个原子 `EnsureAlias`交易中.`Register::Domain`仍然是创世/bootstrap表面,并且`ledger domain`命令没有`register`子命令.
+普通的域创建使用声明式别名设置流程。该流程将 SNS 租约、所有者能力、报价保护和域记录放在同一笔原子 `EnsureAlias` 交易中。`Register::Domain` 仅在创世区块中有效，并且 `ledger domain` 命令没有 `register` 子命令。
 
-通过 SDK 或登录服务创建一个无秘密的 `AliasSetupPlanRequestV1` 意图,然后让 CLI 与现实状态进行计划,并提交那个准确的计划:
+使用 SDK 或接入服务创建一个不含机密信息的 `AliasSetupPlanRequestV1` 意图，然后让 CLI 根据实时状态对其进行规划，并提交该确切计划：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-意图指定 `payments.universal`、其数据空间的数字标识、采用规范 I105 标识的所有者、租约获取期限，以及当前策略和支付报价的校验条件。规划端点为 `POST /v1/aliases/setup/plan`；返回的计划绑定具体链、授权主体、状态和截止时间。删除域仍使用 [`Unregister`](/zh-hans/blockchain/instructions.md#un-register)。
+意图指明 `payments.universal`、其数字形式的数据空间、规范的 I105 所有者、租约获取期限，以及当前的策略和付款报价保护。规划器端点是 `POST /v1/aliases/setup/plan`；它返回的计划与网络、授权账户、状态和截止时间绑定。移除域仍使用 [`Unregister`](/zh-hans/blockchain/instructions.md#un-register)。
 
-创建或删除域名需要在主动运行时验证器下获得适当的域管理权限. 当权限主体有权修改该域名时,域名元数据可以通过 [`SetKeyValue`和 `RemoveKeyValue`](/zh-hans/blockchain/instructions.md#setkeyvalue-removekeyvalue)更新.
+域所有者可以移除域、将其转移给另一个账户，以及在其中注册资产定义和 NFT。其他账户需要[权限令牌](/zh-hans/reference/permissions.md)，例如 `CanUnregisterDomain`。域元数据可以由所有者或持有 `CanModifyDomainMetadata` 的账户通过 [`SetKeyValue` 和 `RemoveKeyValue`](/zh-hans/blockchain/instructions.md#setkeyvalue-removekeyvalue) 更新。
 
-## 在 Taira 试看. {#try-it-on-taira}
+## 在 Taira 上试用 {#try-it-on-taira}
 
-列出目前在公共测试网 Taira 上可见的域名:
+列出公共 Taira 测试网上当前可见的域：
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
@@ -68,7 +84,7 @@ curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
 
 当应用程序需要检查域是否存在时，请使用第一个命令。使用执行通道目录检查与数据空间关联的执行通道，包括每个执行通道的公开或受限可见性以及相对于核心执行通道的同步状态。
 
-域设置是一项需要付费的写入操作。在 Taira 上尝试之前，先按[在 Taira 获取测试网 XOR](/zh-hans/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)中带有准备步骤的水龙头流程为签名账户提供资金，然后明确指定费用支付方并应用计划。CLI 会在签名前给出准确的费用报价：
+设置域是需要支付费用的写入操作。在 Taira 上尝试之前，按照[在 Taira 上获取测试网 XOR](/zh-hans/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) 中的说明，通过水龙头为签名者充值：
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -80,15 +96,15 @@ iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-domain.plan.json
 ```
 
-在重复测试网络运行中建立一个独特域名的意图,并使用 Taira 的当前政策和费用资产报价保护.不要再利用为 localnet 或 Minamoto 制作的计划.
+在测试网上重复运行时，每次都使用不重复的域名称构建意图，并使用 Taira 当前的策略和费用资产报价保护。不要重复使用为本地网络或 Minamoto 生成的计划。
 
 ## 与其他实体的关系 {#relationship-to-other-entities}
 
-域名集成账本对象,为域名扩展的数据提供一个名称空间.资产定义使用域名合格标识符,查询可以列出域名或找到在当前数据模型中,帐户本身是无域的,但账户可以拥有域和持有其定义在域下存在的资产.
+域对账本对象进行分组，并为域范围内的数据提供命名空间。资产定义可以属于某个域，NFT 和 RWA 标识符包含域，查询可以列出域，也可以查找属于某个域的对象。账户标识符不包含域，但账户可以拥有域，也可以持有定义位于某个域之下的资产。
 
-此外,请参见:
+相关内容：
 
 - [世界](/zh-hans/blockchain/world.md)
 - [资产](/zh-hans/blockchain/assets.md)
-- [超值数据](/zh-hans/blockchain/metadata.md)
+- [元数据](/zh-hans/blockchain/metadata.md)
 - [命名规则](/zh-hans/reference/naming.md)

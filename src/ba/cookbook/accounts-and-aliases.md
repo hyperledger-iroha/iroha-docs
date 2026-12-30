@@ -1,52 +1,46 @@
 ---
 translation_locale: ba
 translation_source: /cookbook/accounts-and-aliases.md
-translation_source_hash: e500328ac93578b9af21b6ef3d01e13e051b1d9a0f6050293e65650da66fbbbb
+translation_source_hash: cb08d5d300af9c9335687282b6334ffc94bd6eff0722613d9a596a73f7b01101
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5+reviewed-supplemental-naming-link
+translation_engine: nllb-200-ct2+gpt-6.3-astra+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
-# Иҫәптәр һәм исемдәр {#accounts-and-aliases}
+
+# Аккаунттар һәм псевдонимдар {#accounts-and-aliases}
 
 ## Һөҙөмтә {#outcome}
 
-Доменға бәйләнмәгән каноник I105 иҫәп IDs һәм уларға айырым теркәлгән, кеше уҡый алырлыҡ `treasury@payments.universal` кеүек өҫтәмә исемдәр менән хәүефһеҙ эшләргә өйрәнегеҙ. Һеҙ Taira иҫәптәрен ҡараясаҡһығыҙ, үҙегеҙҙең каноник ID-ны сығарасаҡһығыҙ һәм маршрут контексын иҫәптең кемлегенән айырып, өҫтәмә исем буйынса иҫәпте табасаҡһығыҙ.
+Доменһыҙ каноник I105 аккаунт ID һәм уларға айырым бәйләнгән, кеше уҡый алған `treasury@payments.universal` кеүек псевдонимдар менән хәүефһеҙ эшләргә өйрәнегеҙ. Һеҙ Taira аккаунттарын ҡарап сығырһығыҙ, үҙегеҙҙең каноник ID-ны иҫәпләп сығарырһығыҙ һәм псевдонимдар буйынса аккаунттарҙы табырһығыҙ. Локаль селтәрҙә шулай уҡ икенсе аккаунтты теркәрһегеҙ һәм үҙегеҙҙекенә псевдоним бирерһегеҙ.
 
-## Шарттар {#prerequisites}
+## Алдан үтәлергә тейешле шарттар {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 йәки унан һуңғы, һәм ток `iroha` CLI.
-- [тан `taira.client.toml` үҙ иҫәбенә инспектирование ваҡытында Taira](./connect-to-taira.md) менән бәйләнеше.
-- Taira faucet аша йәки селтәрҙең идара ителгән инеү юлы аша иҫәп яҙмаһын тәьмин итеү алдан иҫәп-хисапҡа ярашлы уҡыу уңышлы булыр тип көтөлә.
+- `curl`, `jq`, Python 3.11 йәки яңыраҡ версияһы һәм `iroha` CLI-ының ағымдағы версияһы.
+- Үҙ аккаунтығыҙҙы тикшергәндә — [Taira-ға тоташыу](./connect-to-taira.md) бүлегендә булдырылған `taira.client.toml` файлы.
+- Айырым аккаунт буйынса уҡыу һорауы уңышлы үтәлһен өсөн, тәүҙә Taira-ның токендар таратыу хеҙмәте аша йәки селтәр менән идара итеү ҡағиҙәләрендә ҡаралған тәртиптә аккаунт булдырырға кәрәк.
+- Яҙыу аҙымдары өсөн [Iroha-ны эшләтеп ебәреү](/ba/get-started/launch-iroha.md) бүлегендәге локаль селтәр һәм `kagami` менән `musubi` башҡарылма файлдары.
 
 ## Аҙымдар {#steps}
 
-### 1. Taira-ла каноник иҫәп яҙмаларын тикшерегеҙ {#_1-inspect-canonical-accounts-on-taira}
+### 1. Taira-ла каноник аккаунттарҙы ҡарау {#_1-inspect-canonical-accounts-on-taira}
 
-Асыҡ иҫәптәр исемлеге һәр ваҡыт каноник I105 ID-ларын ҡайтара. Төп ҡушамат мотлаҡ түгел; уны күреү өсөн `aliases` яланын һорағыҙ.
+Аккаунттарҙың асыҡ исемлеге һәр ваҡыт каноник I105 ID ҡайтара. Псевдонимдар мотлаҡ түгел. Уларҙы `select` ярҙамында һорағыҙ:
 
 ```bash
-curl -fsS -H 'Accept: application/json' --get \
-  https://taira.sora.org/v1/accounts \
-  --data-urlencode 'limit=5' \
-  --data-urlencode 'select=id,aliases' \
+curl -fsS -H 'Accept: application/json' \
+  'https://taira.sora.org/v1/accounts?select=id,aliases&limit=5' \
   | jq -r '.items[]
     | [.id, (first(.aliases[]? | select(.is_primary) | .alias) // "-")]
     | @tsv'
 ```
 
-ID исемлеге `.id` ҡағиҙәле иҫәп-хисап майҙансыҡтары өсөн файҙаланыла. уға домен ҡушмағыҙ. `.aliases[].alias` атамаһы ҡулланыусыға ҡараған эҙләү асҡысы, башҡа каноник билдә түгел.
+`.id` ҡырындағы ID аккаунт форматына ҡәтғи талаптар ҡуйылған ҡырҙар өсөн ярай. Уға домен өҫтәмәгеҙ. Псевдоним — ҡулланыусыға эҙләү өсөн тәғәйенләнгән асҡыс, ул икенсе каноник идентификатор түгел.
 
-### 2. Taira I105 ID {#_2-derive-and-normalize-your-taira-i105-id}
+### 2. Taira өсөн I105 ID-һын сығарыу һәм нормалләштереү {#_2-derive-and-normalize-your-taira-i105-id}
 
-Тик урындағы конфигурациянан асыҡ асҡысты уҡығыҙ. Бер үк асыҡ асҡыс төрлө-төрлө йәмәғәт селтәре профилдәре өсөн башҡаса кодлана, шуға күрә `taira` һайлағыҙ.
+Локаль конфигурациянан асыҡ асҡысты ғына уҡығыҙ. Бер үк асыҡ асҡыс төрлө асыҡ селтәр профилдәрендә төрлөсә кодлана, шуға күрә `taira` профилен аныҡ күрһәтегеҙ.
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -56,11 +50,11 @@ printf '%s\n' "$TAIRA_ACCOUNT_ID" \
   | iroha tools address normalize --profile taira
 ```
 
-Нормальләштерелгән ҡиммәт `TAIRA_ACCOUNT_ID` менән бер тигеҙ булырға тейеш. `[account].profile` көйләүе I105 селтәр префиксын ғына һайлай; домендар ҡушаматтарға ҡарай, иҫәп ID-һына бер ҡасан да ҡарамай.
+Нормалләштерелгән ҡиммәт `TAIRA_ACCOUNT_ID` менән бер үк булырға тейеш. ID — асыҡ асҡысҡа бәйле криптографик бәйләү ҡиммәте. Ул аккаунтты билдәләй, әммә асҡысты асмай.
 
-### 3. Иҫәп яҙмаһын һәм уның активтарын ҡарау {#_3-read-the-account-and-its-assets}
+### 3. Аккаунтты һәм уның активтарын уҡыу {#_3-read-the-account-and-its-assets}
 
-Иҫәпкә резерв индерелгәндән һуң, уны туранан-тура һорағыҙ һәм сикләнгән активтар битен исемлеккә килтерегеҙ. URL - уны һуҡмаҡҡа ҡулланыр алдынан I105 ҡиммәтен кодлау.
+Аккаунт булдырылғас, уның тураһындағы мәғлүмәтте туранан-тура һорағыҙ һәм активтар исемлегенең күләме сикләнгән бер битен сығарығыҙ. I105 ҡиммәтен юлда ҡулланыр алдынан URL форматына ярашлы кодлағыҙ.
 
 ```bash
 iroha --config ./taira.client.toml account get \
@@ -72,11 +66,13 @@ ENCODED_ACCOUNT_ID="$(
 )"
 
 curl -fsS -H 'Accept: application/json' \
-  "https://taira.sora.org/v1/accounts/$ENCODED_ACCOUNT_ID/assets?limit=10&include_total=true" \
-  | jq '{total, items}'
+  "https://taira.sora.org/v1/accounts/$ENCODED_ACCOUNT_ID/assets?limit=10" \
+  | jq '{items, next_cursor}'
 ```
 
-### 4. Иҫәпкә бәйләнгән ҡушаматтарҙы эҙләгеҙ. {#_4-look-up-aliases-bound-to-the-account}
+Һуңғы биттә `next_cursor` ҡиммәте — `null`. Башҡа осраҡтарҙа уны киләһе һорауҙа `cursor` итеп тапшырығыҙ.
+
+### 4. Аккаунтҡа бәйләнгән псевдонимдарҙы табыу {#_4-look-up-aliases-bound-to-the-account}
 
 Кире рельсер бер үк каноник иҫәпте ҡабул итә ID. асыҡ мәғлүмәти майҙансыҡ һыҙыҡтарын үтенес ҡултамғаһы башлыҡтарыһыҙ уҡырға мөмкин; сикләнгән мәғлүмәт майҙансыҡтары рөхсәт ителгән имзалы һорау талап итә.
 
@@ -92,7 +88,7 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{account_id, total, items}'
 ```
 
-`total: 0` — дөрөҫ һөҙөмтә: иҫәптең өҫтәмә исеме булмаҫҡа ла мөмкин. Бәйләнеш теркәлһә, тулы өҫтәмә исем буйынса иҫәпте табығыҙ һәм яуаптағы ID-ны сағыштырығыҙ:
+`total: 0` — дөрөҫ һөҙөмтә, сөнки аккаунттың псевдонимы булыуы мотлаҡ түгел. Бәйләнеш булһа, тулы псевдонимды теүәл күрһәтеп, уға ярашлы аккаунтты табығыҙ һәм ҡайтарылған аккаунт ID-һын сағыштырығыҙ:
 
 ```bash
 ALIAS_WAS_RESOLVED=false
@@ -112,29 +108,97 @@ else
 fi
 ```
 
-::: warning Рөхсәт сиктәре
+### 5. Локаль селтәрҙә аккаунтты теркәү {#_5-register-an-account-on-a-local-network}
 
-Taira faucet үҙенән һораусы иҫәпте булдыра ала, ләкин был иҫәптәрҙе теркәү йәки ҡушаматтар менән идара итеү буйынса дөйөм вәкәләт бирмәй. Икенсе иҫәпте теркәү өсөн әүҙем башҡарыусы (executor) ҡарамағында `CanRegisterAccount` кәрәк. Иҫәп ҡушаматтары өсөн ғәҙәттә шулай уҡ әүҙем SNS ҡуртымы һәм тейешле ҡушамат рөхсәттәре кәрәк. Идара ителгән ҡушылыу/ҡушамат планлаштырыусыһын ҡулланығыҙ йәки теркәүҙе генерацияланған локаль селтәрҙә һынап ҡарағыҙ.
-
-:::
-
-Урындағы селтәрҙә, хәүефһеҙ ҡултамғалар менән тәьмин итеү этабы яңы каноник `NEW_ACCOUNT_ID` экспорты үткәндән һуң, теркәү йөҙө түбәндәгесә:
+Kagami яңы асҡыстар менән клиент конфигурациялары булдыра ала. Түбәндәге команда `alice` өсөн `./localnet/clients/alice.toml` файлында шундай конфигурация булдыра. Һөҙөмтә яҙыласаҡ каталог яңы йәки буш булырға тейеш, шуға күрә һуңынан башҡа конфигурациялар булдырғанда `--out-dir` өсөн бүтән каталог күрһәтегеҙ:
 
 ```bash
+kagami advanced client-configs \
+  --base-config ./localnet/client.toml --names alice
+
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/clients/alice.toml)"
+ALICE="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
 iroha --config ./localnet/client.toml \
   --machine \
   --fee-payer authority \
-  account register --id "$NEW_ACCOUNT_ID"
+  account register --id "$ALICE"
 
-iroha --config ./localnet/client.toml account get \
-  --id "$NEW_ACCOUNT_ID"
+iroha --config ./localnet/client.toml account get --id "$ALICE"
 ```
 
-Документация йәки ҡушымталар репозиторийынан ситтә тейешле шәхси асҡысты булдырыу һәм һаҡлау. ID контролер асҡысын ташлау файҙаланыуға яраҡһыҙ иҫәпте барлыҡҡа килтерә.
+`753` — булдырылған локаль селтәрҙең адрес префиксы. Йәшерен асҡысы юйылған ID-ны теркәһәгеҙ, аккаунтты ҡулланып булмаясаҡ, шуға күрә `alice.toml` файлын башҡа локаль асҡыстарығыҙ менән бергә һаҡлағыҙ.
+
+### 6. Локаль селтәрҙә псевдонимды аккаунтҡа бәйләү {#_6-bind-an-alias-on-a-local-network}
+
+Псевдоним да, домен кеүек үк, ҡуртымға алынған исем. Тәүҙә псевдоним өсөн домен алығыҙ:
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+Шунан клиент аккаунты өсөн `treasury@docs.universal` псевдонимын тасуирлағыҙ. Хаҡты сикләү шарты ҡуртым хаҡының иң юғары күләмен билдәләй һәм һеҙ ҡабул иткән хаҡ сәйәсәтен күрһәтә:
+
+```bash
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)"
+OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+curl -fsS -H 'Accept: application/json' \
+  http://127.0.0.1:8080/v1/sns/policies/4097 > alias-policy.json
+
+jq --arg owner "$OWNER" \
+  --argjson until "$(( ($(date +%s) + 600) * 1000 ))" '{
+    schema_version: 1,
+    intents: [{
+      intent: {kind: "account_alias", intent: {
+        alias: {
+          canonical_name: {
+            label: "treasury", domain: "docs", dataspace: "universal"
+          },
+          dataspace_id: 0
+        },
+        target_account: $owner,
+        provision: {kind: "existing", value: null},
+        role: {kind: "primary", value: null}
+      }},
+      acquisition: {term_years: 1, pricing_class_hint: null},
+      quote_guard: {
+        expected_policy_version: .policy_version,
+        expected_payment_asset: .payment_asset_id,
+        max_amount: "1",
+        valid_until_ms: $until
+      }
+    }]
+  }' alias-policy.json > alias.intent.json
+```
+
+`4097` — аккаунт псевдонимдары өсөн хаҡ сәйәсәтенең ID-һы. Үҙгәреште планлаштырығыҙ, алдан иҫәпләнгән ҡуртым хаҡын ҡарағыҙ һәм планды бер минут эсендә ҡулланығыҙ:
+
+```bash
+iroha --config ./localnet/client.toml app alias setup plan \
+  --intent-file ./alias.intent.json --plan-file ./alias.plan.json
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app alias setup apply --plan-file ./alias.plan.json
+
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{"alias":"treasury@docs.universal"}' \
+  http://127.0.0.1:8080/v1/aliases/resolve | jq '{alias, account_id}'
+```
+
+Псевдоним буйынса табылған `account_id` — `OWNER` ҡиммәте.
+
+::: warning Рөхсәт сиктәре
+
+Taira-ның һынау токендарын таратыу хеҙмәте мөрәжәғәт итеүсенең аккаунтын булдыра ала, әммә был уға дөйөм тәртиптә аккаунттарҙы теркәү йәки псевдонимдар менән идара итеү вәкәләтен бирмәй. Башҡа аккаунтты теркәү өсөн `CanRegisterAccount` рөхсәте талап ителеүе мөмкин. Псевдоним өсөн шулай уҡ ғәмәлдәге ҡуртым һәм уның домены йәки мәғлүмәт киңлеге менән идара итеү вәкәләте кәрәк.
+
+:::
 
 ## Тикшереү {#verify}
 
-асыҡ асҡыстың конфигурацияһын иҫбатларға, I105 кодлаштырыу, һәм ҡушамат тоташтырыусы бөтә converge бер канон иҫәбенә ID:
+Конфигурациялағы асыҡ асҡыс, уның I105 кодировкаһы һәм псевдоним бәйләнеше бер үк каноник аккаунт ID-һын биргәнен иҫбатлағыҙ:
 
 ```bash
 NORMALIZED_ACCOUNT_ID="$(
@@ -148,22 +212,22 @@ if test "${ALIAS_WAS_RESOLVED:-false}" = true; then
 fi
 ```
 
-Канон иҫәбен һаҡлау IDs. Ҡулланығыҙ каноник IDs ҡултамғалар, рөхсәттәре һәм транзакция күрһәтмәләре өсөн. ғариза сигендә ҡушамат. Канон иҫәбен һаҡлағыҙ ID операция өсөн ҡулланыла.
+Аккаунттарҙың каноник ID ҡиммәттәрен һаҡлағыҙ. Ҡултамғалар, рөхсәттәр һәм транзакция инструкциялары өсөн каноник ID ҡулланығыҙ. Псевдонимға ярашлы аккаунтты ҡушымтаға мәғлүмәт ингән саҡта уҡ табығыҙ. Ғәмәлде башҡарғанда ҡулланылған каноник аккаунт ID-һын һаҡлап ҡалығыҙ.
 
 ## Проблемаларҙы хәл итеү {#troubleshooting}
 
-- Анализлау йәки префикс хатаһы, ғәҙәттә, адрес башҡа селтәр профиле өсөн кодланған тигәнде аңлата. `--profile taira` менән нормализациялау һәм тап килмәгән осраҡтарҙы кире ҡағыу.
-- `202` faucetнан һуң `404` иҫәбенә таралыу ваҡыты кисектерелергә мөмкин. Яҙыу ебәрер алдынан иҫәбенә йәки финансланған активҡа тикшереү үткәрегеҙ.
-- `total: 0` реверс-резолюторҙан күренеп торған ҡушамат бәйләнмәгән тигәнде аңлата; ул иҫәб буйынса эҙләүҙә уңышһыҙлыҡ булмаясаҡ.
+- Синтаксик анализ йәки префикс хатаһы ғәҙәттә адрестың башҡа селтәр профиле өсөн кодланғанын аңлата. Адресты `--profile taira` ярҙамында нормалләштерегеҙ һәм тап килмәгән ҡиммәттәрҙе кире ҡағығыҙ.
+- Аккаунт өсөн `404` яуабы был аккаунттың әлегә булмауын аңлата. Яҙыу һорауын ебәрер алдынан таратыу хеҙмәтенән токендар алыуҙы тамамлағыҙ.
+- Аккаунт буйынса псевдонимдарҙы эҙләгәндә `total: 0` яуабы килһә, аккаунтҡа һеҙгә күренгән бер псевдоним да бәйләнмәгән. Был аккаунтты эҙләү хатаһы түгел.
 - `401` йәки `403` ҡушамат маршруты сикләнгән мәғлүмәт киңлеге йәки дөрөҫ хәл итеү рөхсәте етерлек булмаған күрһәткән. Яуызлыҡ өсөн киң префикс эҙләмәгеҙ.
-- Уҡырға яраҡлы `name@domain.dataspace` ҡиммәттәре һәр ерҙә ҡабул ителмәй каноник I105 ID Тәүҙә уны хәл итергә кәрәк.
-- Әгәр урындағы иҫәбенә теркәү уңышҡа өлгәшә, әммә Taira уны кире ҡаҡһа, айырма - рөхсәт. `CanRegisterAccount`; иҫәпте алмаштырмағыҙ ID раҫлауҙы ситләтеү өсөн.
+- Кеше уҡый алған `name@domain.dataspace` ҡиммәте каноник I105 ID-һы талап ителгән бөтә урында ла ҡабул ителмәй. Тәүҙә уға ярашлы аккаунтты табығыҙ.
+- Аккаунт локаль селтәрҙә теркәлһә, ә Taira теркәүҙе кире ҡаҡһа, айырма вәкәләттәрҙә. `CanRegisterAccount` рөхсәтен алығыҙ. Тикшереүҙе урап үтеү өсөн аккаунт ID-һын үҙгәртмәгеҙ.
 
-## Сығанаҡ һәм уның менән бәйле документтар {#source-and-related-docs}
+## Сығанаҡ код һәм бәйле документтар {#source-and-related-docs}
 
-- [Ҡатнашылған commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/account/address.rs)-ла Canonical account адресын тормошҡа ашырыу
-- Ҡуйылған commit-тағы [Torii-ҙың иҫәп API нөктәләре өсөн тиҙ тикшереү һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii/tests/accounts_endpoints.rs) һәм [ҡушамат маршруттары һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii/src/tests/lib_tests/part_2.rs)
-- [Иҫәпкә алыуҙар](/ba/blockchain/accounts.md)
-- [Мәғлүмәт моделе исемдәре](/ba/blockchain/data-model.md#aliases)
-- [Исемдәр биреү конвенциялары](/ba/reference/naming.md)
-- [Разрешение токендары](/ba/reference/permissions.md)
+- [Беркетелгән коммитта аккаунттың каноник адресын эшкәртеү коды](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_data_model/src/account/address.rs)
+- Ҡуйылған commit-тағы [Torii-ҙың иҫәп API нөктәләре өсөн тиҙ тикшереү һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii/tests/accounts_endpoints.rs) һәм [ҡушамат маршруттары һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii/src/tests/lib_tests/part_2.rs)
+- [Аккаунттар](/ba/blockchain/accounts.md)
+- [Мәғлүмәттәр моделендәге псевдонимдар](/ba/blockchain/data-model.md#aliases)
+- [Исем биреү ҡағиҙәләре](/ba/reference/naming.md)
+- [Рөхсәт токендары](/ba/reference/permissions.md)

@@ -1,13 +1,16 @@
 ---
 translation_locale: ar
 translation_source: /guide/configure/genesis.md
-translation_source_hash: 2a4a43b6ac873cc0c860631e307e52b047ba6a08691bf3e4c5872cc22c81a0bd
+translation_source_hash: 1734b399bf8a913716168f6b88b3e2976190488ed2cdce247b7ce89a6f9a1ec0
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
-# الكتلة الأولى في سلسلة الكتل {#genesis}
 
-يحدد أصل البلوكتشين الحالة الأولية للسلسلة. المصدر القابل للتحرير هو بيان فني JSON، ويستهلك العقدة Iroha 3 ملف معاملة موقع Norito.
+# كتلة التكوين {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
+
+تعرّف كتلة التكوين الحالة الأولية للسلسلة. والمصدر القابل للتحرير هو ملف بيان JSON، وتستهلك عقدة Iroha 3 ملف Norito موقّعًا. وقيمة تجزئة الكتلة في ذلك الملف الموقّع هي معرّف الشبكة، لذلك تكون الشبكتان اللتان لهما ملفا تكوين مختلفان شبكتين مختلفتين حتى إن استخدمتا معرّف السلسلة نفسه.
 
 ::: details قالب المصدر الافتراضي للتكوين الأولي (defaults/genesis.template.json)
 
@@ -15,45 +18,77 @@ translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-so
 
 :::
 
-## ملفات {#files}
+## الملفات {#files}
 
-يوفر المستودع الأصلي قالب مصدر افتراضيًا في `defaults/genesis.template.json`. القالب غير مكتمل، ولا يمكن التحقق منه أو توقيعه أو استخدامه في عقدة حتى يحوّله `kagami genesis materialize` إلى بيان. تكتب الشبكات المولّدة بواسطة Kagami بيانها الخاص ومعاملتها الموقّعة في دليل الإخراج:
+يتضمن المستودع الأصلي قالب مصدر غير مكتمل في `defaults/genesis.template.json`. ولا يمكن التحقق من صحة ملف `.template.json` ولا توقيعه ولا استخدامه في عقدة. أما الشبكات التي يولّدها Kagami فتكتب ملف بيان كاملًا والملف الموقّع في مجلد الإخراج:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-يسجل `README.md` الذي تم إنشاؤه في ذلك الدليل الملفات الدقيقة وأوامر التشغيل للملف التعريفي المحدد.
+يكتب كل من `kagami localnet generate` و`kagami network create` هذه الملفات:
 
-## تكوين نظير الشبكة {#peer-configuration}
+| الملف | المحتوى | من يحتاج إليه |
+| -------------------------- | ------------------------------------------------------- | --------------------------------------- |
+| `genesis.json` | ملف بيان قابل للتحرير | الشخص الذي ينشئ الشبكة |
+| `genesis.signed.nrt` | كتلة التكوين الموقّعة | كل عقدة |
+| `genesis.expected_hash` | معرّف الشبكة، في سطر واحد | كل عقدة وكل عميل |
+| `genesis.public_key` | المفتاح الذي يتحقق من توقيع كتلة التكوين | كل عقدة، عبر `[genesis]` |
+| `nexus-amx-context.v1.bin` | إعدادات SORA Nexus التي يشملها التوقيع | كل عقدة، لرسائل خطأ مقروءة |
+| `genesis.private_key` | مفتاح التوقيع، في `secrets/` مع `network create` | لا أحد سوى المنشئ؛ أبقِه غير متصل بأي شبكة |
 
-تشير الأقران إلى معاملة التكوين الأولي الموقّعة في قسم `[genesis]` من `config.toml`، وتثبّت تجزئتها المتوقعة في ملف منفصل:
+يسجّل ملف `README.md` المولَّد في ذلك المجلد الملفات وأوامر التشغيل الدقيقة لملف التعريف المختار.
+
+## إعدادات النظير {#peer-configuration}
+
+يشير النظراء إلى ملف التكوين الموقّع في القسم `[genesis]`. وفي شبكة أُنشئت باستخدام `kagami network create`، يوجد هذا القسم في الملف المشترك `network.toml`:
 
 ```toml
 [genesis]
-file = "./genesis.signed.nrt"
-public_key = "ed0120..."
-expected_hash_file = "./genesis.expected_hash"
+file = "genesis.signed.nrt"
+public_key = "GENESIS_PUBLIC_KEY"
+expected_hash_file = "genesis.expected_hash"
 ```
 
-يجب أن تتفق جميع الأقران في الشبكة على معاملة التكوين الأولي الموقّعة ومفتاحها العام. يحتاج كل تشغيل، سواء كان بدءًا جديدًا أو إعادة تشغيل، إلى التجزئة المتوقعة: اضبط واحدًا فقط من `expected_hash_file` أو `expected_hash` المضمّن. ويكتب `kagami genesis sign --expected-hash-out` الملف.
+استخدم `expected_hash = "hash:..."` لكتابة القيمة في الملف نفسه. وترفض العقدة التي لديها ملف تكوين خاطئ بدء التشغيل.
 
-## توقيع جينيسيس البلوكشين {#signing-genesis}
+يجب أن يتفق كل النظراء في الشبكة على ملف التكوين الموقّع، وقيمة تجزئته المتوقعة، والمفتاح العام لكتلة التكوين.
 
-إذا قمت بتحرير بيان تقني يدويًا، تحقق منه ووقعه قبل بدء أقران الشبكة:
+## ما تثبّته كتلة التكوين {#what-genesis-fixes}
+
+تُنفَّذ كتلة التكوين مرة واحدة، بوصفها الكتلة 1. وهي تحتوي على:
+
+- معرّف السلسلة ونمط الإجماع، `permissioned` أو `npos`
+- المدققين الأوائل، مع إثبات حيازة لكل مفتاح
+- وتيرة الكتل، التي لا يمكن تغييرها لاحقًا
+- الحسابات والأصول والأذونات والمعلمات الأولى المسجّلة على السلسلة
+- التزام تشفيري بإعدادات الإجماع في أقسام `nexus` و`gov` و`oracle` من إعدادات كل عقدة
+
+يجب أن تحتوي قائمة المدققين على `3f + 1` من النظراء بالضبط، من 4 إلى 31. راجع [الإعدادات والإدارة](/ar/guide/configure/overview.md) لمعرفة كيف تقارن العقدة ملفها بكتلة التكوين الموقّعة.
+
+## توقيع كتلة التكوين {#signing-genesis}
+
+إذا عدّلت ملف بيان يدويًا، فتحقق من صحته ووقّعه قبل بدء النظراء:
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+mkdir ./signed
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
-  --out-file ./genesis.signed.nrt \
-  --expected-hash-out ./genesis.expected_hash
+  --config ./peer0.toml \
+  --out-file ./signed/genesis.signed.nrt \
+  --expected-hash-out ./signed/genesis.expected_hash \
+  --nexus-context-output ./signed/nexus-amx-context.v1.bin
 ```
 
-`GENESIS_PRIVATE_KEY_FILE` يجب أن يكون ملفًا عاديًا برابط واحد مملوكًا للمالك `0600` يحتوي على مفتاح خاص متعدد التجزئة واحد وفقًا للبروتوكول وسطر جديد نهائي. Kagami يرفض الروابط الرمزية ولا يقبل أبدًا مفتاح الجيل الأول للبلوكتشين على سطر الأوامر.
+يسمّي `--config` ملف عقدة لمدقق واحد لا يقرؤه إلا مالكه. مرّره كي يشمل التوقيع الإعدادات التي تستخدمها عقدك. ويجب ألا يستخدم الملف `extends`. واكتب في مجلد جديد، لأن Kagami يرفض استبدال ملف `genesis.expected_hash` يحمل معرّفًا مختلفًا. انسخ ملفات الإخراج الثلاثة كلها إلى كل عقدة، وأعطِ العملاء الملف `genesis.expected_hash`. ويحمل كل توقيع وقت إنشاء، لذلك يؤدي توقيع ملف البيان نفسه مرة أخرى إلى إنشاء معرّف شبكة جديد.
 
-يجب أن يتضمن كل تكوين أولي موقّع، سواء كان مرخّصًا أو NPoS، طوبولوجيا مدققين بعدد `3f + 1` بالضبط مع إثبات حيازة BLS لكل مدقق. تتولى أوامر Kagami، وهي `localnet generate` و`wizard` و`sora-network generate`، هذه التفاصيل تلقائيًا.
+يجب أن يكون `GENESIS_PRIVATE_KEY_FILE` ملفًا عاديًا يملكه المشغّل، بصلاحيات `0600` وله رابط واحد، ويحتوي على مفتاح خاص معياري واحد بصيغة multihash وسطر جديد في النهاية. ويرفض Kagami الروابط الرمزية، ولا يقبل أبدًا مفتاحًا خاصًا خامًا لكتلة التكوين في سطر الأوامر.
 
-## إعادة الالتزام ببلوكتشين البداية {#recommitting-genesis}
+في نمطَي الإجماع كليهما، يجب أن يسرد ملف البيان المدققين مع إثبات حيازة لكل مفتاح. ويتولى `kagami localnet generate` و`kagami network create` هذه التفاصيل تلقائيًا.
 
-تبدأ الشبكة الجديدة من كتلة التكوين الموقعة الخاصة بها. لاختبار كتلة تكوين مختلفة في شبكة محلية مؤقتة، أوقف النظراء واحذف دليل الحالة الذي أنشؤوه، ثم ابدأ من كتلة التكوين الموقعة الجديدة. يجب ألا تستبدل شبكة قيد التشغيل كتلة التكوين أبدًا بوصف ذلك آلية للترقية. تتطلب تغييرات تعريفات البروتوكول انتقالات في الاختيار تعتمدها الحوكمة وتأهيلًا للتعريفات والالتزامات المختارة.
+## إعادة اعتماد كتلة التكوين {#recommitting-genesis}
+
+لا يعتمد النظير كتلة التكوين إلا عندما يكون تخزينه فارغًا. ولاختبار كتلة تكوين جديدة، أوقف النظراء وولّد شبكة محلية جديدة في مجلد جديد. ولا تحذف مجلد الحالة وحده: فالمدقق المولّد لا يستطيع أن يقرّ بأن مفتاحه جديد إلا مرة واحدة، ويرفض بعد ذلك بدء التشغيل بسجل كتل فارغ.
+
+لا يمكنك استبدال كتلة التكوين على شبكة قيد التشغيل. فكتلة تكوين موقّعة مختلفة تعني شبكة مختلفة، وترفض عقدها كتل الشبكة القديمة واتصالاتها.

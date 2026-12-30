@@ -1,34 +1,37 @@
 ---
 translation_locale: az
 translation_source: /guide/security/public-key-cryptography.md
-translation_source_hash: 3d317c00e75525d70f6cb9ef7f8eeec6911e2f124af8052cd2fc719b264d43f9
+translation_source_hash: c1cb678143fd2ccb8acb38549dfa34d3f09156bc99a11ee41dffef10849f585b
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: claude-opus-5-6
 ---
-# İctimai Açar Kriptoqrafiyası {#public-key-cryptography}
 
-İctimai açar kriptoqrafiyası əlaqəli ictimai açar və şəxsi açardan istifadə edir. İctimai açar paylaşa bilər. Şəxsi açar səlahiyyət sahibi tərəfindən idarə olunmalıdır. Təhlükəsizlik dəstəklənən alqoritmdən istifadə etməyə, açarları etibarlı təsadüfi üsulla yaratmağa və şəxsi açarı qorumağa bağlıdır.
+# Açıq açar kriptoqrafiyası {#public-key-cryptography}
 
-## Rəqəmsal İmzalar {#digital-signatures}
+Açıq açar kriptoqrafiyası bir-biri ilə əlaqəli açıq açardan və şəxsi açardan istifadə edir. Açıq açarı paylaşmaq olar. Şəxsi açar səlahiyyətli hesabın sahibinin nəzarətində qalmalıdır. Təhlükəsizlik dəstəklənən alqoritmdən istifadə etməkdən, açarları təhlükəsiz təsadüfilik ilə yaratmaqdan və şəxsi açarı qorumaqdan asılıdır.
 
-Kriptoqrafik imzalayan şəxsi açarla rəqəmsal imza yaradır. Yoxlayıcı imzanı uyğun açıq açarla yoxlayır.
+## Rəqəmsal imzalar {#digital-signatures}
 
-Etibarlı bir imza göstərir ki, imzalanmış baytlar dəyişdirilməyib və şəxsi açarın sahibi onları təsdiqləyib. Bu öz-özlüyündə bir şəxsi müəyyən etmir. Şəxsiyyət, açıq açar və ya hesab nəzarətçisinin necə qeydiyyata alındığına və idarə olunduğuna bağlıdır.
+İmzalayan şəxsi açarla rəqəmsal imza yaradır. Yoxlayan tərəf imzanı uyğun açıq açarla yoxlayır.
 
-İmzalar bütövlük və səlahiyyət sübutu təmin edir. Onlar imzalanmış məzmunu şifrələmir.
+Etibarlı imza göstərir ki, imzalanmış baytlar dəyişdirilməyib və şəxsi açarın sahibi onlara razılıq verib. O, özlüyündə şəxsin kimliyini müəyyən etmir. Kimlik açıq açarın və ya hesab kontrollerinin necə qeydiyyatdan keçirildiyindən və idarə olunduğundan asılıdır.
 
-## İctimai Açar Şifrələməsi {#public-key-encryption}
+İmzalar bütövlüyü və avtorizasiyanı təsdiqləyən dəlil verir. Onlar imzalanmış məzmunu şifrələmir.
 
-Bəzi açıq açar sxemləri məlumatları alıcının açıq açarı üçün şifrələyir. Alıcı həmin məlumatları uyğun şəxsi açar ilə deşifrə edir. Şifrələmə və imzalar ayrı əməliyyatlardır və fərqli açarlardan və ya alqoritmlardan istifadə edə bilər.
+Iroha bir neçə imza alqoritmini, o cümlədən Ed25519, secp256k1 və ML-DSA-65 alqoritmlərini dəstəkləyir. ML-DSA-65 kvant kompüterlərinin hücumlarına davam gətirmək üçün hazırlanıb. Hesabların hansı alqoritmlərdən istifadə edə biləcəyinə hər şəbəkə özü qərar verir. [Alqoritmlər](./generating-cryptographic-keys.md#algorithms) bölməsinə baxın.
 
-Iroha əməliyyatın imzalanması açıq blokçeyn dəftər məlumatlarını gizli etmir. Göndərmə məzmununun məxfi qalması lazım olduqda yerləşdirmənin təsdiqlənmiş məxfilik mexanizmindən istifadə edin.
+## Açıq açarla şifrələmə {#public-key-encryption}
 
-## Müştəri Tərəfdəki Açarlar {#keys-on-the-client-side}
+Bəzi açıq açar sxemləri məlumatları alıcının açıq açarı ilə şifrələyir. Alıcı həmin məlumatların şifrəsini uyğun şəxsi açarla açır. Şifrələmə və imzalama ayrı əməliyyatlardır və fərqli açarlardan və ya alqoritmlərdən istifadə edə bilər.
 
-Hər bir əməliyyat konfiqurasiya olunmuş hesab-nəzarətçi siyasətinə uyğun olmalıdır. Sadə bir hesab bir imza açarından istifadə edə bilər. İdarə olunan bir hesab daha mürəkkəb bir nəzarətçi siyasətindən istifadə edə bilər.
+Iroha tranzaksiyasının imzalanması ictimai reyestrdəki məlumatları konfidensial etmir. Məzmun məxfi qalmalıdırsa, yerləşdirmə üçün təsdiqlənmiş konfidensiallıq mexanizmindən istifadə edin.
 
-Müştəri proqram təminatı şəxsi açarları və digər idarəetmə materiallarını qorumalıdır. Sadə mətnli müştəri konfiqurasiyası yalnız yerli inkişaf və nəzarət olunan testlər üçün uyğundur. İstehsal inteqrasiyaları gizli menecer, aparat dəstəyi ilə açar saxlama, izolyasiya edilmiş imzalama xidməti və ya digər audit edilmiş imzalama sərhədindən istifadə etməlidir.
+## Müştəri tərəfindəki açarlar {#keys-on-the-client-side}
 
-Müxtəlif mühitlər və məqsədlər üçün ayrı açarlardan istifadə edin. Bir açarın təkrar istifadəsi bu istifadələri əlaqələndirir və ifşanın təsirini artırır.
+Hər tranzaksiya hesab kontrolleri üçün təyin edilmiş siyasətin tələblərini ödəməlidir. Sadə hesab bir imza açarından istifadə edə bilər. İdarəetməyə tabe olan hesab daha mürəkkəb kontroller siyasətindən istifadə edə bilər.
 
-Baxın [Kriptoqrafik Açarların Yaradılması](./generating-cryptographic-keys.md), [Kriptoqrafik Açarların Saxlanması](./storing-cryptographic-keys.md) və [Əməliyyat Təhlükəsizliyi](./operational-security.md).
+Müştəri proqramı şəxsi açarları və kontrollerin digər materialını qorumalıdır. Açıq mətnli müştəri konfiqurasiyası yalnız lokal inkişaf və nəzarətli testlər üçün uyğundur. Real istismar inteqrasiyaları məxfi dəyərlər menecerindən, aparatla qorunan açar anbarından, təcrid olunmuş imzalama xidmətindən və ya auditdən keçmiş başqa imzalama sərhədindən istifadə etməlidir.
+
+Ayrı mühitlər və məqsədlər üçün ayrı açarlardan istifadə edin. Bir açarın təkrar istifadəsi bu istifadə hallarını bir-biri ilə əlaqələndirir və ifşanın təsirini artırır.
+
+[Kriptoqrafik açarların yaradılması](./generating-cryptographic-keys.md), [Kriptoqrafik açarların saxlanması](./storing-cryptographic-keys.md) və [İstismar təhlükəsizliyi](./operational-security.md) səhifələrinə baxın.

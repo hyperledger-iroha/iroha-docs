@@ -1,19 +1,26 @@
 ---
 translation_locale: pt
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: 846370e45fe0e0d605016d6722b1d50c39981f954c7d9040b87fc385eb12ac68
+translation_source_hash: df4940ea13eb53b7eb98ac6edc7d327635f2f49ca6147cfbed99bfffb0a9f6d6
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
+
 # `iroha3d` CLI {#iroha3d-cli}
 
-`iroha3d` é o daemon padrão de par de rede Iroha 3. O pacote Cargo é chamado `irohad`, então execute o binário a partir de uma cópia de trabalho do código-fonte com:
+[`iroha` · `iroha3d` · `kagami`](/pt/reference/binaries.md)
+
+`iroha3d` é o daemon de nó padrão do Iroha 3. O pacote Cargo se chama `irohad`; portanto, invoque o binário a partir de um checkout do código-fonte com:
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+cargo run --locked -p irohad --bin iroha3d -- --config path/to/config.toml
+# With the built binary on your PATH:
+iroha3d --config path/to/config.toml
 ```
 
-Para a testnet pública Taira, a imagem de lançamento usa `iroha3d_taira`. Ela aceita a mesma CLI, mas também aplica o perfil canônico da Taira para cadeia, validador, armazenamento e assinante do ambiente de execução. Valide uma configuração da Taira sem abrir as credenciais desse ambiente da seguinte forma:
+Esta página lista as opções que os operadores usam para iniciar, verificar e recuperar um nó.
+
+Para a rede de testes pública Taira, a imagem da versão usa `iroha3d_taira`. Ele aceita a mesma CLI, mas também impõe o perfil canônico de cadeia, de validador, de armazenamento e de signatário do ambiente de execução da Taira. Valide uma configuração da Taira sem abrir as credenciais do ambiente de execução desta forma:
 
 ```shell
 iroha3d_taira --sora \
@@ -25,93 +32,99 @@ Use a versão do perfil canônico do Taira preenchida pelo operador; o modelo in
 
 ## `--config` {#arg-config}
 
-- Tipo: caminho do arquivo
-- Apelido: `-c`
+- **Tipo:** caminho de arquivo
+- **Alias:** `-c`
 
-Caminho para o [configuração de par de rede](/pt/reference/peer-config/index.md).
+Caminho da [configuração do nó](/pt/reference/peer-config/index.md).
 
 ## `--genesis-manifest-json` {#arg-genesis-manifest-json}
 
-- Tipo: caminho do arquivo
+- **Tipo:** caminho de arquivo
 
-Manifesto técnico opcional de gênese de blockchain JSON usado para validação de consenso.
+Manifesto de gênesis opcional em JSON, usado para a validação do consenso.
 
 ## `--check-config` {#arg-check-config}
 
-Valide a configuração resolvida e o material gênese disponível da blockchain, então saia sem vincular os sockets de rede.
+Valida a configuração resolvida e o material de gênesis disponível e, em seguida, encerra sem vincular sockets de rede. O daemon exibe `Ready` quando a configuração e o gênesis são válidos, ou `Pending` quando a configuração é válida, mas o bloco gênesis não está disponível localmente. Assim como em uma inicialização real, uma identidade ausente de transporte SoraNet ou de streaming é criada antes.
 
-## `--json` {#arg-json}
-
-- **Tipo:** flag
-- **Exige:** `--check-config`
-
-Imprime os valores de compatibilidade desta compilação e da configuração como um único objeto JSON Norito, em vez da linha `Ready` ou `Pending`.
+Adicione `--json` para exibir os valores de compatibilidade do build e da configuração como um único objeto JSON.
 
 ## `--check-storage` {#arg-check-storage}
 
 - **Tipo:** flag
 - **Conflita com:** `--check-config`
 
-Inspeciona o armazenamento Kura e o snapshot mais recente do nó parado, em modo somente leitura, com os decodificadores desta compilação; imprime o resultado como um único objeto JSON Norito e encerra com código diferente de zero em caso de falha. A verificação adquire o bloqueio da raiz do armazenamento Kura e, portanto, recusa um armazenamento em uso por um nó em execução. Nunca altera o armazenamento nem abre segredos exclusivos do ambiente de execução.
+Lê o armazenamento de blocos de um nó parado sem alterá-lo, exibe o bloco armazenado mais recente como um único objeto JSON e encerra com erro quando um bloco não pode ser lido. A verificação recusa um armazenamento em uso por um nó em execução.
 
 ## `--check-replay` {#arg-check-replay}
 
 - **Tipo:** flag
 - **Conflita com:** `--check-config`, `--check-storage`
 
-Reexecuta uma cópia do armazenamento do nó parado com esta compilação e imprime o resultado como um único objeto JSON Norito. O comando copia os blocos para um diretório temporário, restaura ali o snapshot mais recente ou reexecuta a gênese assinada, e reexecuta todos os blocos posteriores. Encerra com código diferente de zero quando um bloco não reproduz seu resultado certificado ou quando falta o corpo de um bloco necessário; nunca grava no armazenamento original nem abre segredos exclusivos do ambiente de execução.
-
-## `--require-genesis-inrou-deployment-authority` {#arg-require-genesis-inrou-deployment-authority}
-
-- **Tipo:** ID de conta
-- **Exige:** `--check-config`
-
-Durante a validação offline, exige que esta conta registrada mantenha a autoridade de implantação do SoraCloud após a execução da gênese assinada exata.
+Copia o armazenamento de um nó parado para um diretório temporário, restaura ali o snapshot mais recente e executa novamente todos os blocos posteriores. O comando exibe o resultado como um único objeto JSON e encerra com erro quando um bloco não reproduz seu resultado certificado. Execute-o com um novo build do `iroha3d` antes de atualizar um nó.
 
 ## `--sumeragi-assert-fresh-key` {#arg-sumeragi-assert-fresh-key}
 
 - **Tipo:** flag
 
-Afirma, apenas nesta inicialização, que as chaves de consenso do nó nunca assinaram nesta cadeia. Sumeragi mantém um registro de segurança por chave e, sem esse registro, não assina nada até obter prova de que ele não foi perdido. Passe esta flag uma única vez, na primeira inicialização de uma chave nova, e nunca após perda de dados.
+Declara que as chaves de consenso deste nó nunca assinaram para esta cadeia. O Sumeragi mantém um registro de segurança para cada chave e não assina nada até saber que o registro não foi perdido. Passe esta opção uma única vez, na primeira inicialização de uma chave nova. Nunca a passe depois de uma perda de dados.
+
+## `--sumeragi-storage-restored` {#arg-sumeragi-storage-restored}
+
+- **Tipo:** flag
+- **Conflita com:** `--sumeragi-assert-fresh-key` e as opções de verificação
+
+Põe de lado os registros de segurança restaurados, para que o nó confira seu histórico com outros validadores antes de assinar. Passe esta opção uma única vez depois de restaurar ou clonar uma imagem de disco que contenha os registros, ou quando não tiver certeza. Restaure no máximo `f` validadores de um comitê de `3f + 1` por vez.
+
+## Checkpoints do ambiente de execução {#runtime-checkpoints}
+
+Um pacote de checkpoint permite que um novo nó comece a partir de um estado recente em vez de executar a cadeia inteira.
+
+- `--receive-runtime-checkpoint-from <URL>` baixa um pacote do endereço Torii de outro nó, verifica-o e reexecuta o bloco seguinte em uma cópia.
+- `--runtime-checkpoint-output <NEW_DIRECTORY>` seleciona um novo diretório privado para o pacote.
+- `--runtime-checkpoint-api-token-file <PRIVATE_FILE>` fornece o token de API quando o outro nó exige um.
+- `--check-replay --export-runtime-checkpoint <HEIGHT>` cria um pacote a partir de um checkpoint que este nó reteve.
+
+Esses comandos não iniciam o nó.
 
 ## `--trace-config` {#arg-trace-config}
 
-- Tipo: bandeira
-- Ambiente: `TRACE_CONFIG`
+- **Tipo:** flag
+- **Variável de ambiente:** `TRACE_CONFIG`
 
-Ative os registros de rastreamento enquanto as camadas de configuração são lidas e analisadas.
+Habilita logs de rastreamento enquanto as camadas de configuração são lidas e analisadas.
 
 ## `--config-blake3` {#arg-config-blake3}
 
-- Tipo: valor de resumo criptográfico hexadecimal de 64 dígitos BLAKE3
-- Requer: `--config`
+- **Tipo:** digest BLAKE3 hexadecimal de 64 dígitos
+- **Exige:** `--config`
 
-Exigir que os bytes do arquivo de configuração correspondam ao valor de resumo criptográfico fornecido. Um arquivo vinculado à integridade deve ser achatado; ele não pode conter `extends`.
+Exige que os bytes do arquivo de configuração correspondam ao digest fornecido. Um arquivo com integridade vinculada deve estar consolidado em um único arquivo; ele não pode conter `extends`.
 
 ## `--terminal-colors` {#arg-terminal-colors}
 
-- Tipo: Booleano, passado como `--terminal-colors=true` ou `--terminal-colors=false`
-- Padrão: detecção de capacidade do terminal
-- Ambiente: `TERMINAL_COLORS`
+- **Tipo:** booleano, passado como `--terminal-colors=true` ou `--terminal-colors=false`
+- **Padrão:** detecção dos recursos do terminal
+- **Variável de ambiente:** `TERMINAL_COLORS`
 
-Controlar a saída de cor ANSI.
+Controla a saída com cores ANSI.
 
 ## `--language` {#arg-language}
 
-- Tipo: string
+- **Tipo:** string
 
-Substitua o idioma do sistema usado para mensagens do daemon.
+Substitui o idioma do sistema usado nas mensagens do daemon.
 
 ## `--sora` {#arg-sora}
 
-- Tipo: bandeira
-- Ambiente: `IROHA_SORA_PROFILE`
+- **Tipo:** flag
+- **Variável de ambiente:** `IROHA_SORA_PROFILE`
 
-Habilita o perfil SORA Nexus usado pelo SoraFS, pelo handshake do SoraNet e pelo consenso com múltiplas faixas de execução. O inicializador do Taira é sempre invocado com esta flag.
+Habilita o perfil SORA Nexus usado pelo SoraFS, pelo handshake da SoraNet e pelo consenso com várias pistas. Uma topologia do SORA Nexus que você configurar explicitamente é mantida. O inicializador da Taira é sempre invocado com esta opção.
 
-## FastPQ substituições {#fastpq-overrides}
+## Substituições da configuração do FastPQ {#fastpq-overrides}
 
-`--fastpq-execution-mode <MODE>` e `--fastpq-poseidon-mode <MODE>` aceitam apenas `cpu` ou `gpu`. As opções restantes substituem os rótulos de telemetria:
+`--fastpq-execution-mode <MODE>` e `--fastpq-poseidon-mode <MODE>` aceitam somente `cpu` ou `gpu`. As demais opções substituem rótulos de telemetria:
 
 - `--fastpq-device-class <LABEL>`
 - `--fastpq-chip-family <LABEL>`
@@ -127,10 +140,37 @@ iroha3d --fastpq-execution-mode gpu \
   --fastpq-gpu-kind integrated
 ```
 
+## Exportações e ensaios offline {#offline-exports-and-rehearsals}
+
+Estas opções atendem a operadores de rede e auditores. Nenhuma delas inicia o nó. Exceto onde a tabela indicar o contrário, elas são executadas com `--check-replay`, que trabalha em uma cópia do armazenamento de um nó parado.
+
+| Opção | Resultado |
+| --- | --- |
+| `--export-taira-history` | o índice de reexecução da Taira e os blocos originais, em um novo diretório privado |
+| `--attest-runtime-floor <HEIGHT>` | uma declaração assinada sobre um checkpoint retido; é uma ação separada e não pode ser executada com `--check-replay` |
+| `--rehearse-sorafs-repair`, `--repair-execution-time-ms` | a execução de uma transação assinada de reparo do SoraFS sobre o estado temporário |
+| `--rehearse-taira-activation`, `--rehearse-taira-sponsor-stage`, `--rehearse-taira-keyed-state` | a execução de mudanças agendadas da Taira sobre o estado temporário, com chaves descartáveis |
+| `--recover-stock-row`, `--stock-row-output` | a prova pública de uma sessão Stock |
+| `--runtime-addition-review-request`, `--runtime-addition-review-output` | um pacote de inspeção para uma atualização de autoridade do SoraFS |
+| `--world-payout-export-request`, `--world-payout-export-output` | um registro de taxa existente com as provas de estado e de finalidade que o sustentam |
+| `--ironwood-context-export-request`, `--ironwood-context-export-output` | os registros de estado originais do Ironwood, somente para o operador |
+| `--fee-evidence-anchor-range`, `--fee-evidence-anchor`, `--fee-evidence-anchor-sha256`, `--fee-evidence-output` | uma âncora de confiança ou uma prova feita a partir de registros de taxas certificados |
+| `--require-genesis-inrou-deployment-authority <ACCOUNT_ID>` | com `--check-config`, a verificação de que a conta pode implantar serviços do SoraCloud depois do gênesis |
+
+Um ensaio descarta suas mudanças. Ele não assina nenhum bloco e não publica nada.
+
 ## Ajuda gerada {#generated-help}
 
-O resumo das opções acima segue as definições dos argumentos de `iroha3d` no commit fixado do Iroha. Para inspecionar a ajuda exata do seu checkout, execute:
+Esta é a ajuda completa do build fixado do `iroha3d`:
+
+::: details `iroha3d --help`
+
+<!--@include: @/snippets/iroha3d-help.md-->
+
+:::
+
+Para consultar a ajuda do seu próprio checkout, execute:
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

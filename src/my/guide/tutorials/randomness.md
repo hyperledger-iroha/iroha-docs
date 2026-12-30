@@ -1,10 +1,11 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/randomness.md
-translation_source_hash: e520302a5eed5a43d390ace1400841f3a4bb650a6005a8cb340f8c204e3a4d9a
+translation_source_hash: 056f36e3ff888d9d6d5547e560d76421d109e6b1c42ea29f0bb070c073363183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Kotodama တွင် Determinism နှင့် ကျပန်းဖြစ်မှု {#determinism-and-randomness-in-kotodama}
 
 Validator တိုင်းသည် transaction တစ်ခုနှင့် commit လုပ်ထားသော အခြေအနေမှ တူညီသော ရလဒ်ကို တွက်ချက်ရမည်။ စာချုပ်တစ်ခုသည် ဒေသတွင်း နာရီ၊ operating system ၏ ကျပန်းဂဏန်းထုတ်စနစ်၊ ကွန်ရက်တုံ့ပြန်မှု သို့မဟုတ် hardware အလိုက် ကွဲပြားသော ရလဒ်ကို consensus input အဖြစ် မသုံးနိုင်ပါ။
@@ -290,4 +291,4 @@ module CommitRevealTests {
 
 ပါဝင်သူများသည် အခြားရွေးချယ်မှုများကို မြင်ပြီးနောက် ၎င်းတို့၏ ထုတ်ဖော်မှုများကို ထိန်းထားနိုင်သည်။ ထုတ်ဖော်မှုများကို ပေါင်းစပ်သော အက်ပ်များသည် အတိအလင်း နောက်ဆုံးသတ်မှတ်ချိန်၊ ထုတ်ဖော်မှု မရှိခြင်းဆိုင်ရာ စည်းမျဉ်းနှင့် ၎င်းတို့၏ protocol လိုအပ်သော စီးပွားရေး ပြစ်ဒဏ် မှန်သမျှ လိုအပ်သည်။ Commit–reveal တစ်ခုတည်းဖြင့် ထိုမက်လုံးပြဿနာကို မဖြေရှင်းနိုင်ပါ။
 
-ဘာသာစကားနှင့် စမ်းသပ်မှု syntax အခြေခံများအတွက် [Kotodama လမ်းညွှန်ခရီး](./kotodama.md) ကို ကြည့်ပါ။ တူညီသော စာချုပ်နှင့် စမ်းသပ်မှုကို သတ်မှတ်ထားသော commit တွင် [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.ko) နှင့် [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.test.ko) အဖြစ် ခြေရာခံထားသည်။
+ဘာသာစကားနှင့် စမ်းသပ်မှု syntax အခြေခံများအတွက် [Kotodama လမ်းညွှန်ခရီး](./kotodama.md) ကို ကြည့်ပါ။ တူညီသော စာချုပ်နှင့် စမ်းသပ်မှုကို သတ်မှတ်ထားသော commit တွင် [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.ko) နှင့် [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.test.ko) အဖြစ် ခြေရာခံထားသည်။

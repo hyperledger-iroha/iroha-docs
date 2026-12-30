@@ -1,10 +1,11 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
+translation_source_hash: 83878998fdefbaba16d090eb6d1e0549824f3b3c041b9fc9c4afc61bfb45cda0
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # Kotodama ဘာသာစကား လမ်းညွှန်ခရီး {#kotodama-language-tour}
 
 Kotodama သည် `.ko` source ကို Iroha Virtual Machine (IVM) အတွက် `.to` bytecode အဖြစ် compile လုပ်သည်။ `seiyaku` ဆိုသည်မှာ အမည်ပေးထားသော အများသုံး entrypoint များ၊ ရေရှည်တည်တံ့သော state နှင့် အတိအလင်း ဝင်ရောက်ခွင့် စည်းမျဉ်းများ ပါရှိသည့် ဖြန့်ချိထားသော စာချုပ်ဖြစ်သည်။ `module` တွင် package တစ်ခုက export လုပ်နိုင်သော ပြန်လည်အသုံးပြုနိုင်သည့် source ကြေညာချက်များ ပါဝင်သည်။
@@ -61,7 +62,7 @@ koto doc --builtins
 
 ပုံသေ build ၏ profile မှာ `dev` ဖြစ်ပြီး output များသည် `target/kotodama/dev` အောက်သို့ ရောက်သည်- `counter.to`၊ `counter.manifest.json` နှင့် source map ပါဝင်သော ဟက်ရှ်ကီးဖြင့် အမည်ပေးထားသည့် sidecar ဖိုင်များ။ `.to` artifact သည် နိုဒ်က လက်ခံသော interface ကို ချိတ်ဆက်သည်။ ၎င်း၏ manifest နှင့် source map တို့သည် ကိရိယာများအား ထို artifact အတိအကျအပေါ် ခေါ်ဆိုမှုများကို ကုဒ်သွင်းရန်နှင့် မအောင်မြင်မှုများကို ရှင်းပြရန် ခွင့်ပြုသည်။
 
-ဖြန့်ချိထားသော စာချုပ်မိတ္တူ သည် ၎င်း၏ `hajimari` အစပြုလုပ်ဆောင်ချက် ပြီးဆုံးသည်အထိ စောင့်ဆိုင်းဆဲ အခြေအနေတွင် ရှိနေသည်။ ထိုလုပ်ဆောင်ချက် ကို လုပ်ဆောင်သော အကောင့်သည် ဖြန့်ချိထားသော စာချုပ်လိပ်စာနှင့် ထိုလုပ်ဆောင်ချက်၏ အတိအကျ သတ်မှတ်ထားသော ရွေးချယ်အမည်အတွက် [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) ခွင့်ပြုချက် လိုအပ်သည်။ စာချုပ်မိတ္တူ ၏ လက်ရှိ အကောင့်ပိုင်ရှင်သည် `increment` ကို ခေါ်နိုင်သော အကောင့်များထံ ဖြန့်ချိထားသော လိပ်စာအတွက် `Increment` ကို `CanUseContractPermission` အဖြစ် ပေးအပ်နိုင်သည်။ ထိုသို့ ပေးအပ်ထားသည့် ခွင့်ပြုချက်ကို ကိုင်ဆောင်သူကလည်း ၎င်းကို အခြားအကောင့်သို့ လွှဲအပ်နိုင်သည်။ `current` ၏ ကြေညာချက်တွင် `authorize(anyone)` ဟု အတိအလင်း ဖော်ပြထားသောကြောင့် မည်သူမဆို ၎င်းကို ခေါ်နိုင်သည်။ ဖြန့်ချိထားသော လိပ်စာတစ်ခုအတွက် ပေးအပ်ချက်သည် ဘိုက်ကုဒ် တူညီစွာ လည်ပတ်နေသော်လည်း အခြားလိပ်စာကို မဖွင့်ပေးပါ။
+ဖြန့်ချိထားသော စာချုပ်မိတ္တူ သည် ၎င်း၏ `hajimari` အစပြုလုပ်ဆောင်ချက် ပြီးဆုံးသည်အထိ စောင့်ဆိုင်းဆဲ အခြေအနေတွင် ရှိနေသည်။ ထိုလုပ်ဆောင်ချက် ကို လုပ်ဆောင်သော အကောင့်သည် ဖြန့်ချိထားသော စာချုပ်လိပ်စာနှင့် ထိုလုပ်ဆောင်ချက်၏ အတိအကျ သတ်မှတ်ထားသော ရွေးချယ်အမည်အတွက် [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs) ခွင့်ပြုချက် လိုအပ်သည်။ စာချုပ်မိတ္တူ ၏ လက်ရှိ အကောင့်ပိုင်ရှင်သည် `increment` ကို ခေါ်နိုင်သော အကောင့်များထံ ဖြန့်ချိထားသော လိပ်စာအတွက် `Increment` ကို `CanUseContractPermission` အဖြစ် ပေးအပ်နိုင်သည်။ ထိုသို့ ပေးအပ်ထားသည့် ခွင့်ပြုချက်ကို ကိုင်ဆောင်သူကလည်း ၎င်းကို အခြားအကောင့်သို့ လွှဲအပ်နိုင်သည်။ `current` ၏ ကြေညာချက်တွင် `authorize(anyone)` ဟု အတိအလင်း ဖော်ပြထားသောကြောင့် မည်သူမဆို ၎င်းကို ခေါ်နိုင်သည်။ ဖြန့်ချိထားသော လိပ်စာတစ်ခုအတွက် ပေးအပ်ချက်သည် ဘိုက်ကုဒ် တူညီစွာ လည်ပတ်နေသော်လည်း အခြားလိပ်စာကို မဖွင့်ပေးပါ။
 
 ## တံဆိပ်တပ်ထားတဲ့ စကားလုံးများ {#the-branded-keywords}
 
@@ -223,7 +224,7 @@ koto test trace counter.test.ko
 | `grant_seiyaku_permission(account, permission)` | Target instance ၏ ကြေညာထားသော ခွင့်ပြုချက်တစ်ခုကို ပေးအပ်သည်။ |
 | `grant_seiyaku_lifecycle_permission(account, hook)` | ကြေညာထားသော သက်တမ်းစက်ဝန်း hook တစ်ခုသို့ ဝင်ရောက်ခွင့် ပေးအပ်သည်။ |
 | `grant_seiyaku_effect_permission(permission)` | Target စာချုပ် subject အား လယ်ဂျာ ခွင့်ပြုချက်တစ်ခု ပေးသည်။ |
-| `grant_seiyaku_transfer_effect_permission(account, asset_definition, dataspace)` | Target subject အား ထိုနယ်ပယ်သတ်မှတ်ထားသော ပိုင်ဆိုင်မှု လက်ကျန်ကို လွှဲပြောင်းခွင့်ပြုသည်။ |
+| `grant_seiyaku_transfer_effect_permission(account, asset_definition[, dataspace])` | Target subject အား ထိုပိုင်ဆိုင်မှု လက်ကျန်ကို လွှဲပြောင်းခွင့်ပြုသည်။ ကွန်ရက်တစ်ခုလုံးသုံး လက်ကျန်အတွက် `dataspace` ကို ချန်ထားပါ။ |
 | `state_set(path, value)` | Target instance အောက်တွင် ကုဒ်သွင်းထားသော ရေရှည်တည်တံ့သည့် တန်ဖိုးတစ်ခုကို ကြိုတင်ထည့်သွင်းသည်။ |
 | `upgrade_from("previous.to")` | ကြိုတင်ထည့်သွင်းထားသော ယခင် state ကို စစ်ဆေးပြီး လက်ရှိ target ကို အစားထိုးကုဒ်အဖြစ် အဆင့်သင့်ပြင်ဆင်သည်။ |
 | `vrf_epoch_seed(epoch, seed)` | Epoch အတိအကျ တစ်ခု၏ 32-byte VRF seed ကို ထည့်သွင်းသည်။ Seed မထည့်ထားသော epoch များ မရှိဘဲ ကျန်ရစ်သည်။ |
@@ -243,4 +244,4 @@ Compiler သည် စစ်ဆေးတွေ့ရှိချက် ကုဒ
 
 Runtime ၏ fault များတွင် ပိတ်ထားသော fault အမျိုးအစား၊ ကုဒ်ဟက်ရှ်၊ entrypoint အထောက်အထားနှင့် လုပ်ဆောင်မှု နေရာ ပါဝင်သည်။ ကိုက်ညီသော source map သည် ညွှန်ကြားချက် offset ကို source သို့ ဖြေရှင်းပေးသည်။ Nested မအောင်မြင်မှုများသည် မူလစတင်သော စာချုပ်၏ တည်နေရာကို ထိန်းထားသည်။ Nominal အက်ပ် ပယ်ချမှုများသည် VM fault များနှင့် သီးခြား ရှိနေသည်။
 
-စံသတ်မှတ်ချက် ရည်ညွှန်းချက်မှာ သတ်မှတ်ထားသော [Kotodama V1 ဘာသာစကား သတ်မှတ်ချက်](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kotodama_grammar.md) ဖြစ်သည်။ `koto --help` နှင့် `koto <command> --help` တို့သည် option တိုင်းကို ဖော်ပြသည်။ [Musubi ပက်ကေ့ချ်များ](./musubi.md)၊ [Determinism နှင့် ကျပန်းဖြစ်မှု သင်ခန်းစာ](./randomness.md) နှင့် [စမတ်စာချုပ် သက်တမ်းစက်ဝန်း](../../blockchain/smart-contracts.md) ဖြင့် ဆက်လက်လေ့လာပါ။
+စံသတ်မှတ်ချက် ရည်ညွှန်းချက်မှာ သတ်မှတ်ထားသော [Kotodama V1 ဘာသာစကား သတ်မှတ်ချက်](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/kotodama_grammar.md) ဖြစ်သည်။ `koto --help` နှင့် `koto <command> --help` တို့သည် option တိုင်းကို ဖော်ပြသည်။ [Musubi ပက်ကေ့ချ်များ](./musubi.md)၊ [Determinism နှင့် ကျပန်းဖြစ်မှု သင်ခန်းစာ](./randomness.md) နှင့် [စမတ်စာချုပ် သက်တမ်းစက်ဝန်း](../../blockchain/smart-contracts.md) ဖြင့် ဆက်လက်လေ့လာပါ။

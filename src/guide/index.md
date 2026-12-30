@@ -5,6 +5,8 @@ Iroha. Start with the SDK tutorials for a first client, then move to the
 best practices and operator references before deploying against a shared
 network.
 
+[Build an application](/guide/applications.md)
+
 ## Sections
 
 | Section                                                      | Use it for                                                                                                                  |

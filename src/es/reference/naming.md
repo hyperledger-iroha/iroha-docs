@@ -1,27 +1,52 @@
 ---
 translation_locale: es
 translation_source: /reference/naming.md
-translation_source_hash: 15d095e674edf780c5859abe6f4615d53338e3304e8eedfa494017911204d4b6
+translation_source_hash: 85cec4577e63b6c2cfcf7e4fe72c7cc31905c42b9d5ba033a2353da50e7858d6
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
-# Convenciones de nomenclatura {#naming-conventions}
 
-Cuando estés nombrando cuentas, dominios o activos, debes tener en cuenta las siguientes convenciones utilizadas en Iroha:
+# Convenciones de nombres {#naming-conventions}
 
-1. Hay una serie de separadores reservados que se utilizan para tipos específicos de construcciones:
+Las cuentas, los dominios, los activos y otros objetos siguen las mismas reglas de nombres. En esta página se enumeran los caracteres que puede contener un nombre y se muestra cómo se combinan los nombres para formar alias e identificadores.
 
-   - `@` está reservado para alias de cuentas y formas de cuenta/clave pública con alcance
-   - `#` está reservado para alias de definición de activos y literales de saldo de activos
-   - `::` está reservado para alias de contrato
-   - `.` está reservado para la calificación de dominio y espacio de datos
-   - `$` está reservado para identificadores de NFT como `name$domain.dataspace`
+## Reglas para un nombre {#rules-for-a-name}
 
-2. Un nombre no debe estar vacío, debe estar en forma Unicode NFC, ocupar como máximo 255 bytes UTF-8 y no contener espacios en blanco, caracteres de control ni caracteres de control bidireccional.
+Un nombre debe:
+
+- contener al menos 1 byte y como máximo 255 bytes de UTF-8
+- no contener espacios en blanco, caracteres de control ni caracteres que cambien la dirección del texto
+- no contener ninguno de los caracteres reservados `@`, `#` y `$`
+- estar ya en la forma compuesta de Unicode, NFC. Iroha rechaza `e` seguida de un acento combinante y acepta el carácter único `é`. No convierte el texto por ti.
+
+Los nombres distinguen entre mayúsculas y minúsculas.
+
+Las etiquetas de dominio y de espacio de datos tienen reglas más estrictas. Cada etiqueta tiene de 1 a 63 caracteres, usa minúsculas y solo contiene letras ASCII, dígitos, guiones y guiones bajos. Convierte antes los nombres internacionales a su forma `xn--`.
+
+## Separadores {#separators}
+
+Los separadores unen nombres para formar un identificador más largo:
+
+| Separador | Uso | Forma | Ejemplo |
+| --------- | ---------------------------------- | -------------------------------------------------------------------------- | ----------------------------------- |
+| `.` | Dominio en un espacio de datos | `domain.dataspace` | `wonderland.universal` |
+| `@` | Alias de cuenta | `name@dataspace` o `name@domain.dataspace` | `alice@wonderland.universal` |
+| `#` | Alias de definición de activo | `name#dataspace` o `name#domain.dataspace` | `usd#wonderland.universal` |
+| `#` | Saldo de un activo en una cuenta | `definition#account`, al que se añade `#dataspace:<id>` si el saldo es de un espacio de datos | Consulta [Activos](/es/blockchain/assets.md) |
+| `$` | NFT | `name$domain.dataspace` | `ticket$wonderland.universal` |
+| `$` | Lote de un activo del mundo real | `hash$domain.dataspace` | Consulta [RWA](/es/blockchain/rwas.md) |
+| `::` | Alias de contrato | `name::dataspace` o `name::domain.dataspace` | `router::dex.universal` |
+
+Un alias es una etiqueta legible que apunta a un objeto. La etiqueta puede pasar a otro objeto, pero el ID canónico no puede cambiar:
+
+- Un ID de cuenta es una [dirección I105](./i105.md), no un nombre.
+- Un ID de definición de activo es una cadena Base58.
+
+Guarda el ID canónico cuando un pago o un permiso dependa de él, y vuelve a resolver el alias cada vez que lo recibas de una persona.
 
 ## Pruébalo en Taira {#try-it-on-taira}
 
-Resuelve un alias de activo público en su ID de definición de activo canónico:
+Resuelve un alias público de activo en su ID canónico de definición de activo:
 
 ```bash
 curl -fsS https://taira.sora.org/v1/assets/aliases/resolve \
@@ -30,11 +55,11 @@ curl -fsS https://taira.sora.org/v1/assets/aliases/resolve \
   | jq '{alias, asset_definition_id, asset_name, status: .alias_binding.status}'
 ```
 
-Compárelo con la lista de definición de activos:
+Compáralo con la lista de definiciones de activo:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=20' \
   | jq -r '.items[] | select(.alias != null) | [.alias, .id, .name] | @tsv'
 ```
 
-El carácter `#` separa un alias de activo del contexto del dominio. Manténgalo fuera de los nombres simples a menos que esté escribiendo intencionalmente un alias de activo o un literal de saldo de activo.
+El primer comando devuelve un error si Taira no tiene ningún activo con ese alias. Elige un alias de la segunda lista e inténtalo de nuevo.

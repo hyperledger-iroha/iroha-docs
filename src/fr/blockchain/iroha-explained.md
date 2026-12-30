@@ -1,80 +1,97 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: 16acd0a607bbec336ff336363478a3a0deeb24ad9a2ad59e753c9f65134b061f
+translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
-# Iroha Expliqué {#iroha-explained}
 
-Iroha 3 est la plateforme Hyperledger Iroha de première version. Le même noyau prend en charge les réseaux auto-hébergés et le modèle d'exécution SORA Nexus pour les espaces de données et le routage multi-voies.
+# Présentation d’Iroha {#iroha-explained}
 
-## Blocs de construction de base {#core-building-blocks}
+Iroha 3 est la première version publiée de la plateforme Hyperledger Iroha. Le même noyau prend en charge les réseaux que vous hébergez vous-même et le modèle d’exécution SORA Nexus, avec ses espaces de données et son routage sur plusieurs voies.
 
-- `iroha3d` exécute des pairs réseau
-- Torii est la passerelle client et opérateur
-- Sumeragi gère le consensus
-- Norito est le [format binaire canonique](/fr/reference/norito.md)
-- IVM exécute des contrats intelligents portables et du bytecode
-- Kotodama compile des contrats `.ko` de haut niveau en bytecode `.to` IVM
-- Kagami prépare des clés, la genèse de la blockchain, des profils et des réseaux locaux
-- SORA Nexus les plans de service ajoutent Soracloud, Inrou, SoraNet, SoraFS, et SoraDNS pour l'hébergement d'applications, le transport privé, le stockage et la nomination
+Iroha tient un registre partagé de comptes, d’actifs et d’autres objets. Les clients le modifient avec des transactions signées, et un groupe de validateurs se met d’accord sur chaque modification. Cette page nomme les composants principaux, suit une transaction à travers eux et montre comment le registre est divisé en espaces de données.
 
-## Modèle d'exécution {#execution-model}
+## Éléments de base {#core-building-blocks}
 
-Chaque changement de l'état du monde se produit toujours par le biais de transactions. Les transactions contiennent des instructions ou du bytecode IVM, et Torii est le principal moyen pour les clients de les soumettre ou d'en observer les effets.
+- **`iroha3d`** fait fonctionner les pairs
+- **Torii** est la passerelle des clients et des opérateurs
+- **Sumeragi** assure le consensus
+- **Norito** est le [format binaire canonique](/fr/reference/norito.md)
+- **IVM** exécute les contrats intelligents portables et le bytecode
+- **Kotodama** compile les contrats `.ko` de haut niveau en bytecode IVM `.to`
+- **Kagami** prépare les clés, la genèse, les profils et les réseaux locaux
+- **Les plans de services SORA Nexus** ajoutent Soracloud, Inrou, SoraNet, SoraFS et SoraDNS pour l’hébergement d’applications, le transport confidentiel, le stockage et le nommage
 
-- les espaces de données fournissent des environnements pour les données institutionnelles, l’autorité, les politiques et les applications
-- les voies apportent des capacités de routage et de certification au sein de ces environnements
-- une racine d’espace de données signée indépendamment possède son propre état et sa finalité locale
+## Modèle d’exécution {#execution-model}
 
-## Espaces de données et racines d’exécution {#multi-dataspace-architecture}
+Toute modification de l’état mondial passe par des transactions. Les transactions contiennent des instructions, des appels de contrat ou du bytecode IVM, et Torii est le principal moyen pour les clients de les soumettre ou d’observer leurs effets.
 
-Une entrée au catalogue des espaces de données définit un environnement et son identité. Cette entrée seule n’établit pas une racine d’exécution indépendante. Les voies publiques certifient des lots de transactions destinés à être exécutés par la chaîne globale ; une racine d’espace de données signée indépendamment possède son propre état, son comité et sa finalité locale.
+<FlowScene name="transaction">
 
-`DataSpaceCatalog` définit les espaces de données, tandis que `LaneCatalog` définit les voies. Chaque voie référence exactement un espace de données par `dataspace_id` ; un espace de données peut contenir plusieurs voies. `DataSpaceId` et `LaneId` sont des identités distinctes, et un alias de voie ne crée pas un autre espace de données.
+1. Un client signe une transaction et l’envoie à Torii sur n’importe quel pair.
+2. Le pair la vérifie, la place dans sa file d’attente et la partage avec les autres pairs.
+3. Le leader Sumeragi en cours la place dans un bloc et envoie ce bloc aux autres validateurs. Chacun exécute le bloc et vote pour le résultat qu’il a calculé.
+4. Lorsqu’un quorum est d’accord, le bloc est définitif. Chaque pair le stocke dans Kura et met à jour son état mondial.
+5. Le client apprend le résultat par le statut de la transaction ou par un événement.
+
+</FlowScene>
+
+Une transaction s’applique entièrement ou pas du tout. Si une instruction échoue, la transaction est rejetée et aucune de ses instructions ne prend effet.
+
+- Les espaces de données séparent les noms, les soldes et les politiques au sein d’un même modèle de registre
+- Les voies certifient les transactions en parallèle avant que la chaîne globale ne les exécute
+- Le routage détermine la voie et l’espace de données qui traitent une transaction
+
+## Architecture à plusieurs espaces de données {#multi-dataspace-architecture}
+
+Un espace de données est un environnement doté de ses propres noms, soldes, permissions et politiques. La plupart des espaces de données vivent à l’intérieur de la chaîne globale : ils partagent un même `World`, et chaque validateur global exécute leurs transactions. Un espace de données peut aussi être une chaîne indépendante, avec sa propre genèse signée, ses propres validateurs et son propre état mondial. [Voies et espaces de données](/fr/blockchain/lanes-and-dataspaces.md) compare les deux.
 
 Lors de l'exécution du logiciel, un espace de données est représenté par un `DataSpaceId` numérique et des métadonnées du catalogue. `DataSpaceId::UNIVERSAL` est réservé en tant que `0` ; le catalogue par défaut contient l'espace de données `universal`. Chaque espace de données configuré possède :
 
-- un identifiant numérique unique
+- un ID numérique unique
 - un alias unique tel que `universal` ou un nom institutionnel explicitement enregistré
-- une description optionnelle pour les surfaces de l'opérateur
-- une valeur non nulle `fault_tolerance` utilisée pour dimensionner les comités de relais
+- une description facultative pour les interfaces des opérateurs
+- une valeur `fault_tolerance` non nulle, qui sert à dimensionner les comités de l’espace de données et de relais
 
-Les voies sont les ressources de routage et de certification liées à ces espaces de données. Une entrée de voie contient un `LaneId`, le `DataSpaceId` qu’elle dessert, un alias, une visibilité (`public` ou `restricted`), un profil de stockage (`full_replica`, `commitment_only` ou `split_replica`), un schéma de preuve et, facultativement, des métadonnées de gouvernance, de règlement et d’ordonnancement. L’environnement d’exécution déduit de ce catalogue la géométrie de stockage de chaque voie, notamment les noms de segments Kura et les préfixes de clés déterministes.
+`DataSpaceCatalog` définit les espaces de données, tandis que `LaneCatalog` définit les voies. Chaque voie référence exactement un espace de données par `dataspace_id` ; un espace de données peut contenir plusieurs voies. `DataSpaceId` et `LaneId` sont des identités distinctes, et un alias de voie ne crée pas un autre espace de données.
 
-Le chemin de routage est :
+La configuration du nœud contient aussi un catalogue de voies. Une entrée de voie comporte un `LaneId`, le `DataSpaceId` qu’elle dessert, un alias, une visibilité (`public` ou `restricted`), un profil de stockage (`full_replica`, `commitment_only` ou `split_replica`), un schéma de preuve et des métadonnées facultatives de gouvernance, de règlement et d’ordonnancement. Une entrée de catalogue définit la politique applicable à une catégorie de travaux. Elle ne démarre pas de voie de certification distincte : il faut pour cela le paramètre `sumeragi_lane_policy`, inscrit sur la chaîne.
 
-1. La configuration construit des `DataSpaceCatalog`, `LaneCatalog` et `LaneRoutingPolicy` validés. Le routage SORA Nexus est obligatoire. Sur la racine globale, plusieurs espaces de données, plusieurs voies ou un routage non standard exigent le profil SORA Nexus (`--sora`) et NPoS ; une racine d’espace de données signée indépendamment fonctionne en mode Permissioned.
-2. La file d’attente des transactions détermine un `RoutingPlan` à partir de la transaction et de l’état validé. Chaque route de coordinateur ou de participant contient un ID de voie et un ID d’espace de données ; les plans AMX natifs conservent l’ensemble complet des participants.
+Le routage suit ce chemin :
+
+1. La configuration construit un `DataSpaceCatalog`, un `LaneCatalog` et une `LaneRoutingPolicy` validés.
+2. La file d’attente des transactions demande au routeur de voies actif une `RoutingDecision` qui contient un ID de voie et un ID d’espace de données.
 3. Pour l’exécution globale, les lots complets du plan de contrôle et les coordinateurs entre espaces de données utilisent la voie `0`. Les cibles précises non universelles d’instruction ou d’adresse de contrat sélectionnent une voie fixe admise, avec l’espace de données et le comité correspondants, avant l’application des règles de compte ou d’étiquette d’instruction. Les autres opérations suivent les règles explicites validées et le partitionnement par défaut ; les cibles universelles précises restent sur les voies universelles.
-4. Chaque route est vérifiée par rapport aux catalogues et à l’état actif des voies. Les IDs inconnus et les incompatibilités entre voie et espace de données sont rejetés ; une cible privée indisponible ne peut pas se rabattre sur l’exécution universelle. Plusieurs cibles d’espaces de données peuvent produire un plan AMX natif. La métadonnée de transaction `amx_policy` définie à `reject_cross_dataspace` rejette les plans entre espaces de données. Un plan de routage seul n’autorise ni n’achève un règlement entre racines indépendantes.
-5. La télémétrie rend l’affectation observable sous forme d’activité et de travail en attente par voie dans l’instantané des voies de `/status` (`teu_lane_commit`).
+4. La route résolue est vérifiée par rapport aux deux catalogues. Les voies inconnues, les espaces de données inconnus et les discordances entre voie et espace de données sont des erreurs de routage déterministes. Une transaction qui touche deux espaces de données différents est rejetée avant d’entrer dans la file d’attente. Utilisez pour cela un [protocole atomique entre espaces de données](/fr/blockchain/lanes-and-dataspaces.md#atomic-transactions-across-data-spaces).
+5. La télémétrie garde cette affectation visible sous forme d’activité et de transactions en attente par voie et par espace de données.
 
-Les identifiants d’objets sont donc essentiels. Les domaines incluent l’alias d’espace de données dans leur ID, par exemple `payments.universal`, afin de permettre le routage des écritures portant sur un domaine. Les comptes restent canoniques et sans domaine : le même compte peut être lié à différents périmètres applicatifs sans changer son `AccountId`. Les définitions d’actifs peuvent porter une projection de domaine ou d’espace de données, permettant aux opérations sur les actifs d’hériter de la bonne route d’espace de données.
+C’est pourquoi les identifiants d’objets sont importants. L’ID d’un domaine contient l’alias de l’espace de données, par exemple `payments.universal`, ce qui permet de router les écritures propres au domaine. Les comptes restent canoniques et sans domaine ; un même compte peut donc être lié à différents périmètres applicatifs sans que son `AccountId` change. Une définition d’actif peut avoir un domaine propriétaire ou un espace de données d’attache, ce qui permet aux opérations sur l’actif d’hériter de la bonne route d’espace de données.
 
-Sans les paramètres spécifiques à SORA Nexus, le nœud utilise une seule voie et l’espace de données `universal`. Le profil SORA Nexus fourni remplace cette configuration par un catalogue de trois voies : `core` pour la voie publique universelle, `governance` pour le trafic de gouvernance et `zk` pour les pièces jointes à divulgation nulle de connaissance et le trafic de déploiement de contrats.
+Par défaut, le nœud utilise une seule voie dans `universal`. Le profil SORA fourni, que `iroha3d --sora` sélectionne, définit trois voies dans ce même espace de données (`DataSpaceId::UNIVERSAL == 0`) :
 
-Les trois voies fournies sont publiques et référencent le même espace de données `universal`. Elles séparent les catégories de charge de travail :
-
-| Espace de données | Voie | Raison d’être |
-| ------------ | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `universal` | `core` | Trafic ordinaire du registre public et routage par défaut. |
-| `universal` | `governance` | Gouvernance publique et trafic de SORA Parliament. |
-| `universal` | `zk` | Trafic public de pièces jointes à divulgation nulle de connaissance et de déploiement de contrats. |
+| Voie | ID | Visibilité de la voie | Charge de travail |
+| --- | --- | --- | --- |
+| `core` | 0 | `public` | Trafic ordinaire du registre et routage par défaut. |
+| `governance` | 1 | `public` | Instructions de gouvernance. |
+| `zk` | 2 | `public` | Pièces jointes à divulgation nulle de connaissance et déploiement de contrats. |
 
 `DataSpaceId::UNIVERSAL == 0` est la valeur de base réservée. Les noms `governance` et `zk` ci-dessus désignent des voies et non des espaces de données distincts. Des frontières institutionnelles différentes nécessitent des entrées explicites d’espaces de données ; une exécution indépendante nécessite en outre une racine authentifiée indépendamment.
 
-Ces relations sont fixées, à la révision épinglée, par les [constructeurs de profils](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_config/src/parameters/actual.rs), [l’implémentation des voies](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/sumeragi/lanes/mod.rs) et [le contrat des racines indépendantes](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/sumeragi.md).
+Toutes les voies d’un espace de données ont la même visibilité, et `universal` est toujours public. Les transactions destinées à un espace de données `restricted` ne sont partagées qu’avec les pairs autorisés à les recevoir. La visibilité à elle seule ne rend pas les données confidentielles.
 
-Sumeragi utilise toujours la disponibilité des charges utiles RS16 signées et la récupération des corps certifiés. Ces chemins font partie du protocole de consensus Iroha 3 et ne peuvent pas être désactivés par un profil de déploiement.
+Ces relations sont fixées, à la révision épinglée, par les [constructeurs de profils](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_config/src/parameters/actual.rs), [l’implémentation des voies](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/sumeragi/lanes/mod.rs) et [le contrat des racines indépendantes](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi.md).
 
-Le comportement d'exécution du logiciel provient des fichiers de configuration et des paramètres en chaîne. Les variables d'environnement ne sont pas des commutateurs de fonctionnalités en production.
+Sumeragi utilise toujours la disponibilité des données. Elle fait partie du protocole de consensus d’Iroha 3 et aucun profil de déploiement ne peut la désactiver.
 
-## Lire ensuite {#read-next}
+Le comportement à l’exécution provient des fichiers de configuration et des paramètres sur la chaîne. Les variables d’environnement ne servent pas à activer des fonctions en production.
 
-- [Services de SORA Nexus](/fr/blockchain/sora-nexus-services.md)
+## À lire ensuite {#read-next}
+
+- [Consensus](/fr/blockchain/consensus.md)
+- [Voies et espaces de données](/fr/blockchain/lanes-and-dataspaces.md)
+- [Services SORA Nexus](/fr/blockchain/sora-nexus-services.md)
 - [Lancer Iroha 3](/fr/get-started/launch-iroha.md)
-- [Monde, WSV, et stockage Kura](/fr/blockchain/world.md)
-- [référence de genèse de la blockchain](/fr/reference/genesis.md)
-- [Torii API points de terminaison](/fr/reference/torii-endpoints.md)
+- [Monde, WSV et stockage Kura](/fr/blockchain/world.md)
+- [Référence de la genèse](/fr/reference/genesis.md)
+- [Points de terminaison Torii](/fr/reference/torii-endpoints.md)

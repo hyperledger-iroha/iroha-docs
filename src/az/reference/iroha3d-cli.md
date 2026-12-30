@@ -1,19 +1,26 @@
 ---
 translation_locale: az
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: 846370e45fe0e0d605016d6722b1d50c39981f954c7d9040b87fc385eb12ac68
+translation_source_hash: df4940ea13eb53b7eb98ac6edc7d327635f2f49ca6147cfbed99bfffb0a9f6d6
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
+
 # `iroha3d` CLI {#iroha3d-cli}
 
-`iroha3d` standart Iroha 3 şəbəkə iştirakçısı demonudur. Cargo paketi `irohad` adlanır; buna görə ikili faylı mənbə kodu iş nüsxəsindən belə başladın:
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
+
+`iroha3d` Iroha 3-ün standart qovşaq proqramıdır. Cargo paketi `irohad` adlanır, ona görə də icra faylını mənbə kodunun işçi nüsxəsindən belə çağırın:
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+cargo run --locked -p irohad --bin iroha3d -- --config path/to/config.toml
+# With the built binary on your PATH:
+iroha3d --config path/to/config.toml
 ```
 
-İctimai Taira testnet üçün buraxılış görüntüsü `iroha3d_taira` istifadə edir. O, eyni CLI-ü qəbul edir, lakin əlavə olaraq tək protokol-standartını tətbiq edir Taira zəncir, doğrulayıcı, yaddaş və iş vaxtı- imzalayan profili. Proqram icrası mühitinin etimadnamələrini açmadan Taira konfiqurasiyasını belə yoxlayın:
+Bu səhifədə operatorların qovşağı işə salmaq, yoxlamaq və bərpa etmək üçün istifadə etdiyi seçimlər sadalanır.
+
+Taira ictimai test şəbəkəsi üçün buraxılış imici `iroha3d_taira` proqramından istifadə edir. O, eyni CLI-ni qəbul edir, lakin əlavə olaraq Taira-nın kanonik zəncir, validatorlar, yaddaş və icra zamanı imzalayan profilini məcburi yoxlayır. Taira konfiqurasiyasını icra zamanı istifadə olunan giriş məlumatlarını açmadan belə yoxlayın:
 
 ```shell
 iroha3d_taira --sora \
@@ -25,93 +32,99 @@ Kanonik Taira profilinin operator tərəfindən hazırlanmış formasından isti
 
 ## `--config` {#arg-config}
 
-- Növ: fayl yolu
-- Ləqəb: `-c`
+- **Tip:** fayl yolu
+- **Qısa ad:** `-c`
 
-[şəbəkə tərəfdaşının konfiqurasiyası](/az/reference/peer-config/index.md) üçün yol.
+[Qovşaq konfiqurasiyasının](/az/reference/peer-config/index.md) yolu.
 
 ## `--genesis-manifest-json` {#arg-genesis-manifest-json}
 
-- Növ: fayl yolu
+- **Tip:** fayl yolu
 
-Konsensusun təsdiqi üçün istifadə olunan könüllü blokzincir genesis texniki manifesti JSON.
+Konsensusun yoxlanması üçün istifadə olunan istəyə bağlı genezis manifesti JSON faylı.
 
 ## `--check-config` {#arg-check-config}
 
-Həll olunmuş konfiqurasiyanı və mövcud blokçeyn başlanğıc materialını yoxlayın, sonra şəbəkə soketlərinə bağlanmadan çıxın.
+Yekun konfiqurasiyanı və mövcud genezis materialını yoxlayır, sonra şəbəkə soketlərinə bağlanmadan işini bitirir. Konfiqurasiya və genezis etibarlı olduqda qovşaq proqramı `Ready`, konfiqurasiya etibarlı olduqda, lakin genezis bloku lokal olaraq mövcud olmadıqda isə `Pending` yazır. Həqiqi işəsalmada olduğu kimi, çatışmayan SoraNet nəqliyyat və ya axın yayımı kimliyi əvvəlcə yaradılır.
 
-## `--json` {#arg-json}
-
-- **Növ:** bayraq
-- **Tələb edir:** `--check-config`
-
-Bu yığımın və konfiqurasiyanın uyğunluq qiymətlərini `Ready` və ya `Pending` sətri əvəzinə bir Norito JSON obyekti kimi çıxarır.
+Yığmanın və konfiqurasiyanın uyğunluq dəyərlərini bir JSON obyekti kimi çap etmək üçün `--json` əlavə edin.
 
 ## `--check-storage` {#arg-check-storage}
 
-- **Növ:** bayraq
-- **Birgə istifadə edilmir:** `--check-config`
+- **Tip:** bayraq
+- **Birlikdə istifadə edilə bilməz:** `--check-config`
 
-Dayandırılmış qovşağın Kura anbarını və ən yeni anlıq görüntüsünü bu yığımın dekoderləri ilə yalnız oxuma rejimində yoxlayır, nəticəni bir Norito JSON obyekti kimi çıxarır və uğursuzluqda sıfırdan fərqli çıxış kodu qaytarır. Yoxlama Kura anbar kökünün kilidini alır, buna görə işləyən qovşağın sahib olduğu anbarı rədd edir. Anbarı heç vaxt dəyişmir və yalnız icra zamanı istifadə olunan sirləri açmır.
+Dayandırılmış qovşağın blok yaddaşını dəyişmədən oxuyur, saxlanılan ən yeni bloku bir JSON obyekti kimi çap edir və hansısa blok oxuna bilmədikdə xəta ilə işini bitirir. Yoxlama işləyən qovşağa məxsus yaddaşı qəbul etmir.
 
 ## `--check-replay` {#arg-check-replay}
 
-- **Növ:** bayraq
-- **Birgə istifadə edilmir:** `--check-config`, `--check-storage`
+- **Tip:** bayraq
+- **Birlikdə istifadə edilə bilməz:** `--check-config`, `--check-storage`
 
-Dayandırılmış qovşağın anbarının nüsxəsini bu yığımla yenidən icra edir və nəticəni bir Norito JSON obyekti kimi çıxarır. Əmr blokları müvəqqəti qovluğa köçürür, orada ən yeni anlıq görüntünü bərpa edir və ya imzalanmış genezisi yenidən icra edir, sonra bütün sonrakı blokları yenidən icra edir. Blok sertifikatlaşdırılmış nəticəsini təkrar yaratmadıqda və ya tələb olunan blok gövdəsi çatışmadıqda sıfırdan fərqli çıxış kodu qaytarır; anbara heç vaxt yazmır və yalnız icra zamanı istifadə olunan sirləri açmır.
-
-## `--require-genesis-inrou-deployment-authority` {#arg-require-genesis-inrou-deployment-authority}
-
-- **Növ:** hesab ID-si
-- **Tələb edir:** `--check-config`
-
-Oflayn yoxlama zamanı dəqiq imzalanmış genezis icra olunduqdan sonra bu qeydiyyatdan keçmiş hesabın SoraCloud yerləşdirmə səlahiyyətini saxlamasını tələb edir.
+Dayandırılmış qovşağın yaddaşını müvəqqəti qovluğa kopyalayır, orada ən yeni anlıq görüntünü bərpa edir və sonrakı hər bloku yenidən icra edir. Əmr nəticəni bir JSON obyekti kimi çap edir və hansısa blok öz sertifikatlaşdırılmış nəticəsini təkrarlamadıqda xəta ilə işini bitirir. Qovşağı yeniləməzdən əvvəl onu yeni `iroha3d` yığması ilə işə salın.
 
 ## `--sumeragi-assert-fresh-key` {#arg-sumeragi-assert-fresh-key}
 
-- **Növ:** bayraq
+- **Tip:** bayraq
 
-Yalnız bu başlanğıc üçün qovşağın konsensus açarlarının bu zəncirdə əvvəllər heç imza atmadığını təsdiq edir. Sumeragi hər açar üçün təhlükəsizlik qeydi saxlayır; belə qeyd olmadıqda, qeydin itirilmədiyinə dair sübut əldə edənədək heç nə imzalamır. Bu bayrağı yeni açarın ilk işə salınmasında bir dəfə ötürün və məlumat itkisindən sonra heç vaxt ötürməyin.
+Bu qovşağın konsensus açarlarının bu zəncir üçün heç vaxt imza qoymadığını bəyan edir. Sumeragi hər açar üçün təhlükəsizlik qeydi saxlayır və bu qeydin itirilmədiyini bilənə qədər heç nə imzalamır. Bu seçimdən bir dəfə, yeni açarın ilk işə salınmasında istifadə edin. Verilənlər itdikdən sonra ondan heç vaxt istifadə etməyin.
+
+## `--sumeragi-storage-restored` {#arg-sumeragi-storage-restored}
+
+- **Tip:** bayraq
+- **Birlikdə istifadə edilə bilməz:** `--sumeragi-assert-fresh-key` və yoxlama seçimləri
+
+Bərpa edilmiş təhlükəsizlik qeydlərini kənara qoyur ki, qovşaq imza qoymazdan əvvəl öz tarixçəsini digər validatorlarla yoxlasın. Bu qeydlərin olduğu disk surətini bərpa etdikdən və ya klonladıqdan sonra, yaxud əmin olmadıqda bu seçimdən bir dəfə istifadə edin. `3f + 1` validatordan ibarət komitədə eyni vaxtda ən çoxu `f` üzvü bərpa edin.
+
+## İcra mühitinin nəzarət nöqtələri {#runtime-checkpoints}
+
+Nəzarət nöqtəsi paketi yeni qovşağa bütün zənciri icra etmək əvəzinə yaxın keçmişdəki vəziyyətdən başlamağa imkan verir.
+
+- `--receive-runtime-checkpoint-from <URL>` paketi başqa qovşağın Torii ünvanından endirir, yoxlayır və növbəti bloku surət üzərində təkrar icra edir.
+- `--runtime-checkpoint-output <NEW_DIRECTORY>` paket üçün yeni özəl qovluq seçir.
+- `--runtime-checkpoint-api-token-file <PRIVATE_FILE>` digər qovşaq tələb etdikdə API tokenini verir.
+- `--check-replay --export-runtime-checkpoint <HEIGHT>` bu qovşağın saxladığı nəzarət nöqtəsindən paket yaradır.
+
+Bu əmrlər qovşağı işə salmır.
 
 ## `--trace-config` {#arg-trace-config}
 
-- Növ: bayraq
-- Mühit: `TRACE_CONFIG`
+- **Tip:** bayraq
+- **Mühit dəyişəni:** `TRACE_CONFIG`
 
-Konfiqurasiya təbəqələri oxunub təhlil edilərkən iz yazılarını aktiv edin.
+Konfiqurasiya qatları oxunub təhlil edilərkən izləmə loqlarını aktivləşdirir.
 
 ## `--config-blake3` {#arg-config-blake3}
 
-- Növ: 64-rəqəmli onaltılıq BLAKE3 kriptoqrafik xülasə dəyəri
-- Tələb olunur: `--config`
+- **Tip:** 64 rəqəmli onaltılıq BLAKE3 daycesti
+- **Tələb edir:** `--config`
 
-Konfiqurasiya faylının baytlarının verilmiş kriptoqrafik diqest dəyəri ilə uyğun olmasını tələb edin. Bütövlüyə bağlı fayl düzləşdirilməlidir; o, `extends` ehtiva edə bilməz.
+Konfiqurasiya faylının baytlarının verilmiş daycestə uyğun olmasını tələb edir. Bütövlüyü daycestə bağlanan fayl vahid fayl olmalıdır; onda `extends` ola bilməz.
 
 ## `--terminal-colors` {#arg-terminal-colors}
 
-- Növ: Boolean, `--terminal-colors=true` və ya `--terminal-colors=false` kimi ötürülür
-- Defolt: terminalların imkanlarını aşkar etmək
-- Mühit: `TERMINAL_COLORS`
+- **Tip:** məntiqi dəyər; `--terminal-colors=true` və ya `--terminal-colors=false` kimi ötürülür
+- **Standart dəyər:** terminalın imkanlarının aşkarlanması
+- **Mühit dəyişəni:** `TERMINAL_COLORS`
 
-ANSI-rəngli çıxışı idarə edin.
+ANSI rəngli çıxışı idarə edir.
 
 ## `--language` {#arg-language}
 
-- Növ: mətn
+- **Tip:** sətir
 
-Daemon mesajları üçün istifadə olunan sistemi dilini dəyişdirin.
+Qovşaq proqramının mesajları üçün istifadə olunan sistem dilini əvəz edir.
 
 ## `--sora` {#arg-sora}
 
-- Növ: bayraq
-- Mühit: `IROHA_SORA_PROFILE`
+- **Tip:** bayraq
+- **Mühit dəyişəni:** `IROHA_SORA_PROFILE`
 
-SoraFS, SoraNet əl sıxması və çoxzolaqlı konsensusun istifadə etdiyi SORA Nexus profilini aktivləşdirir. Taira başlatma proqramı həmişə bu bayraqla çağırılır.
+SoraFS, SoraNet əlaqə razılaşdırması və çoxzolaqlı konsensus tərəfindən istifadə olunan SORA Nexus profilini aktivləşdirir. Açıq şəkildə konfiqurasiya etdiyiniz SORA Nexus topologiyası saxlanılır. Taira-nı işə salan proqram həmişə bu seçimlə çağırılır.
 
-## FastPQ ləğv edir {#fastpq-overrides}
+## FastPQ ayarlarının əvəzlənməsi {#fastpq-overrides}
 
-`--fastpq-execution-mode <MODE>` və `--fastpq-poseidon-mode <MODE>` yalnız `cpu` və ya `gpu` qəbul edir. Qalan seçimlər telemetriya etiketlərini üstələyir:
+`--fastpq-execution-mode <MODE>` və `--fastpq-poseidon-mode <MODE>` yalnız `cpu` və ya `gpu` qəbul edir. Qalan seçimlər telemetriya etiketlərini əvəz edir:
 
 - `--fastpq-device-class <LABEL>`
 - `--fastpq-chip-family <LABEL>`
@@ -127,10 +140,37 @@ iroha3d --fastpq-execution-mode gpu \
   --fastpq-gpu-kind integrated
 ```
 
-## Yaradılmış kömək {#generated-help}
+## Oflayn ixraclar və sınaq icraları {#offline-exports-and-rehearsals}
 
-Yuxarıdakı seçim xülasəsi sabitlənmiş Iroha commit-indəki `iroha3d` arqument təriflərinə əsaslanır. Öz mənbə nüsxəniz üçün dəqiq kömək mətnini yoxlamaq üçün bunu işlədin:
+Bu seçimlər şəbəkə operatorları və auditorlar üçündür. Onların heç biri qovşağı işə salmır. Cədvəldə başqa cür göstərilməyibsə, onlar dayandırılmış qovşağın yaddaşının surəti üzərində işləyən `--check-replay` ilə birlikdə icra olunur.
+
+| Seçim | Nəticə |
+| --- | --- |
+| `--export-taira-history` | yeni özəl qovluqda Taira təkrar icra indeksi və ilkin bloklar |
+| `--attest-runtime-floor <HEIGHT>` | saxlanılan nəzarət nöqtəsi haqqında bir imzalanmış bəyanat; bu, ayrıca əməliyyatdır və `--check-replay` ilə birlikdə icra edilə bilməz |
+| `--rehearse-sorafs-repair`, `--repair-execution-time-ms` | imzalanmış SoraFS bərpa tranzaksiyasını müvəqqəti vəziyyət üzərində icra edir |
+| `--rehearse-taira-activation`, `--rehearse-taira-sponsor-stage`, `--rehearse-taira-keyed-state` | planlaşdırılmış Taira dəyişikliklərini birdəfəlik açarlarla müvəqqəti vəziyyət üzərində icra edir |
+| `--recover-stock-row`, `--stock-row-output` | bir Stock sessiyasının açıq sübutu |
+| `--runtime-addition-review-request`, `--runtime-addition-review-output` | SoraFS-in səlahiyyətli hesablarının yenilənməsi üçün yoxlama paketi |
+| `--world-payout-export-request`, `--world-payout-export-output` | mövcud komissiya qeydi və onu təsdiq edən vəziyyət və yekunluq sübutları |
+| `--ironwood-context-export-request`, `--ironwood-context-export-output` | ilkin Ironwood vəziyyət qeydləri, yalnız operator üçün |
+| `--fee-evidence-anchor-range`, `--fee-evidence-anchor`, `--fee-evidence-anchor-sha256`, `--fee-evidence-output` | sertifikatlaşdırılmış komissiya qeydlərindən yaradılan etibar dayağı və ya sübut |
+| `--require-genesis-inrou-deployment-authority <ACCOUNT_ID>` | `--check-config` ilə birlikdə hesabın genezisdən sonra SoraCloud xidmətlərini yerləşdirə bildiyini yoxlayır |
+
+Sınaq icrası öz dəyişikliklərini atır. O, heç bir bloku imzalamır və heç nə dərc etmir.
+
+## Avtomatik yaradılan kömək mətni {#generated-help}
+
+Versiyası bərkidilmiş `iroha3d` yığmasının tam yardım mətni belədir:
+
+::: details `iroha3d --help`
+
+<!--@include: @/snippets/iroha3d-help.md-->
+
+:::
+
+Öz işçi nüsxənizin yardım mətninə baxmaq üçün bu əmri icra edin:
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

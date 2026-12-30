@@ -1,33 +1,35 @@
 ---
 translation_locale: zh-hans
 translation_source: /cookbook/triggers.md
-translation_source_hash: 946309958fe4e23a7454206b1eb4557f8e853171ce4e04d5373cb36f46b13970
+translation_source_hash: b4574cd0a71332f561282b920749adf6d0ffce75192fca91780a319a9c4ca550
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5
+translation_engine: nllb-200-ct2+claude-opus-5-6+claude-opus-5-5
 ---
+
 # 触发器 {#triggers}
 
 ## 结果 {#outcome}
 
-在 Taira 上注册一个有限的随机调用触发器,一次执行它,等待应用最终性,并确认其成功完成从提交区块历史.
+将一个小程序存储在账本上，稍后运行它。你将注册一个最多可运行三次的触发器，执行一次，等待 Applied 最终状态，并从已提交的区块历史记录中确认其成功完成。
 
-## 预先条件 {#prerequisites}
+## 前提条件 {#prerequisites}
 
-- 来自 [连接到 Taira](./connect-to-taira.md) 的已注资签名者、`taira.client.toml` 和 `TAIRA_ACCOUNT_ID`。写入使用 `--fee-payer authority`；CLI 会在签名前给出以 Taira 费用资产计价的确切费用报价。
-- Taira 允许注册`TAIRA_ACCOUNT_ID`的触发器,并执行所产生的触发器.相关代币是`CanRegisterTrigger`由 `authority`和`CanExecuteTrigger`由 `trigger`进行的.
-- 如果这些授权无法获得,请使用生成的本地网络及其管理员客户端. 触发器授权主体还需要执行触发器将执行的指令所要求的所有许可.
+- 按照[启动 Iroha](/zh-hans/get-started/launch-iroha.md) 生成的本地网络（包含 `./localnet/client.toml`），以及当前的 `iroha` CLI。
+- 网络的运维密钥，用于读取完成历史记录。生成的网络将其存储在 `./localnet/runtime/operator-signer.key` 中。
+
+账户无需特殊权限即可注册、运行和移除自己的触发器。要在 Taira 上运行本示例，使用 `taira.client.toml`，并按照第 3 步所述读取完成结果。
 
 ```bash
-CONFIG=./taira.client.toml
+CONFIG=./localnet/client.toml
+OPERATOR_KEY="$PWD/localnet/runtime/operator-signer.key"
 TRIGGER_ID=cookbook_by_call_log
-test -n "$TAIRA_ACCOUNT_ID"
 ```
 
 ## 步骤 {#steps}
 
-### 1. 登记一个以指令支持的触发器 {#_1-register-an-instruction-backed-trigger}
+### 1. 注册基于指令的触发器 {#_1-register-an-instruction-backed-trigger}
 
-`--instructions-stdin` 接受 `--emit-instructions` 所打印的 JSON 指令数组。`tx ping` 会发出一个 `Log` 指令，让此示例专注于触发器授权，而不是第二个账本对象的权限。
+触发器包含一个操作、一个说明何时运行的过滤器、一个重复次数和一个授权账户。`--emit-instructions` 会输出命令的指令而不提交，因此可以将任何 CLI 写入用作该操作。一条日志消息可以使本示例保持简短：
 
 ```bash
 iroha --config "$CONFIG" --emit-instructions \
@@ -38,36 +40,43 @@ iroha --config "$CONFIG" --emit-instructions \
     --id "$TRIGGER_ID" \
     --instructions-stdin \
     --repeats 3 \
-    --authority "$TAIRA_ACCOUNT_ID" \
     --filter execute
 ```
 
-触发器最多可以运行三次. 它的声明授权主体,而不是执行它的调用者,授权了操作内部的指示.
+`--filter execute` 创建只在有人调用时才运行的触发器。其他过滤器包括 `time`（用于开始时间和可选周期）和 `data`（用于账本事件，例如账户或资产的变更）。
 
-### 2. 在执行前检查声明 {#_2-inspect-the-declaration-before-execution}
+触发器的授权账户为操作中的指令提供授权。除非传入 `--authority`，否则它就是签名者。
+
+### 2. 执行前检查声明 {#_2-inspect-the-declaration-before-execution}
 
 ```bash
-iroha --config "$CONFIG" trigger get --id "$TRIGGER_ID"
 iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
 在支付另一笔费用之前，确认 I105 授权主体、执行过滤器、剩余的重复次数，以及 `executable` 中编码的单一指令。
 
-### 3. 执行并等待两层 {#_3-execute-and-wait-for-both-layers}
+### 3. 执行并等待两层结果 {#_3-execute-and-wait-for-both-layers}
 
-执行交易和触发行动有明确的证据. `--wait`等待应用交易最终结局; `--trace`还报告了运行完成诊断.
+交易和触发器操作有各自的结果。`--wait` 会等待交易变为 Applied。`--trace` 还会从区块历史记录中读取触发器的完成情况，这需要运维密钥：
 
 ```bash
 iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
   --fee-payer authority \
-  trigger execute \
+  trigger execute "$TRIGGER_ID" \
   --wait \
   --trace \
-  --timeout-ms 60000 \
-  "$TRIGGER_ID"
+  --timeout-ms 60000
 ```
 
-Rust 客户端会构建相同的两个带类型指令。这里的 `authority` 是一个 `AccountId`，而 `client` 是一个以该账户身份签名的 `iroha::blocking::Client`；`submit` 会等待 Applied 最终性：
+如果你不是该网络的运维人员，省略密钥和 `--trace`。在执行触发器之前，在第二个终端中启动以下命令：
+
+```bash
+iroha --config "$CONFIG" trigger completed watch \
+  --id "$TRIGGER_ID" --limit 1 --timeout-ms 60000
+```
+
+Rust 客户端构建同样的两条带类型的指令。此处的 `client` 是以 `authority` 中的 `AccountId` 身份签名的 `iroha::blocking::Client`：
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -83,16 +92,21 @@ let action = Action::new(
 )?;
 let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-client.submit(Register::trigger(Trigger::new(trigger_id.clone(), action)), fee.clone())?;
+client.submit(
+    Register::trigger(Trigger::new(trigger_id.clone(), action)),
+    fee.clone(),
+)?;
 client.submit(ExecuteTrigger::new(trigger_id), fee)?;
 ```
 
 ## 验证 {#verify}
 
-扫描已提交的区块历史记录以查看完成和检查减少重复数量:
+从已提交的区块历史记录中读取完成结果，并检查减少后的重复次数：
 
 ```bash
-iroha --config "$CONFIG" trigger completed list \
+iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
+  trigger completed list \
   --id "$TRIGGER_ID" \
   --outcome success \
   --limit 5
@@ -100,21 +114,28 @@ iroha --config "$CONFIG" trigger completed list \
 iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-至少一个完成必须报告成功.触发器必须保持活跃,剩下两个执行.没有成功完成触发器的成功提交并不是充分的验证.
+至少一次完成必须报告成功。触发器必须保持活动状态，并剩余两次执行。如果提交成功，但触发器没有成功完成，则不足以作为验证。
 
-## 解决问题 {#troubleshooting}
+完成后移除触发器：
 
-- 被拒绝注册意味着签署者缺乏 `CanRegisterTrigger` 声明的授权主体机构.执行需要单独设定范围的 `CanExecuteTrigger`代币.
-- 一个交易可以到达应用程序,而触发动作报告失败.阅读完成结果和错误;然后检查触发授权主体的许可证每个嵌入式指令.
-- `Trigger with id … not found`可能意味着注册交易被拒绝,或者用于执行的不同 Torii/链配置.
-- 当重复达到零时, 造更多的重复是另一项特权写入.不要默默地把这个操作指南改为无限的触发器.
-- 为了清理, `trigger unregister --id "$TRIGGER_ID"`需要 `CanUnregisterTrigger`用于该触发器加上明确的费用选择.
+```bash
+iroha --config "$CONFIG" --fee-payer authority \
+  trigger unregister --id "$TRIGGER_ID"
+```
 
-## 来源及相关文件 {#source-and-related-docs}
+## 故障排除 {#troubleshooting}
 
-- [在固定 commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/triggers/by_call_trigger.rs)上进行的随机调用触发器集成测试
-- [在固定的 commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/events_and_triggers.rs)上进行事件和触发集成测试
-- [在固定 commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)中执行触发器指令
+- `Can't register trigger owned by another account` 表示 `--authority` 指定了签名者以外的账户。这需要针对指定账户的 `CanRegisterTrigger`。其他账户需要 `CanExecuteTrigger` 才能运行你的触发器，需要 `CanUnregisterTrigger` 才能移除它。
+- 交易可能达到 Applied，而触发器操作报告失败。读取完成结果和错误；然后检查触发器的授权账户是否拥有每条内嵌指令所需的权限。
+- 找不到触发器，表示注册被拒绝，或者你使用的是另一个网络。
+- 有关运维权限的错误表示密钥文件缺失、其路径不是绝对路径，或节点不接受该密钥。
+- 重复次数降为零时，网络会移除该触发器。在此之前，使用 `trigger mint --id "$TRIGGER_ID" --repetitions 3` 增加次数，或者重新注册触发器。
+
+## 源码与相关文档 {#source-and-related-docs}
+
+- [固定提交版本中按调用触发的触发器集成测试](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/triggers/by_call_trigger.rs)
+- [固定提交版本中的事件和触发器集成测试](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/events_and_triggers.rs)
+- [固定提交版本中的触发器指令执行](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
 - [触发器](/zh-hans/blockchain/triggers.md)
-- [触发器的示例](/zh-hans/blockchain/trigger-examples.md)
+- [触发器示例](/zh-hans/blockchain/trigger-examples.md)
 - [事件](./stream-events.md)

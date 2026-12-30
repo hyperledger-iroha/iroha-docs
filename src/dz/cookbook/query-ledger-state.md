@@ -1,29 +1,41 @@
 ---
 translation_locale: dz
 translation_source: /cookbook/query-ledger-state.md
-translation_source_hash: ba85c3fafc4604691dc4fc52cacd37f919c3b86c798bd9a5ac238109318fdb05
+translation_source_hash: 88b8693100b5164545ccffbe13b50c99aa4700837ce29da4b4b25b846b793965
 translation_status: machine-validated
-translation_engine: human-reviewed+claude-opus-5-5+reviewed-delta
+translation_engine: reviewed-delta+gpt-6.3-astra+claude-opus-5-6+human-reviewed+claude-opus-5-5
 ---
-# གནད་དོན་ཁག་གི་ཐོ་ཡིག་ {#query-ledger-state}
 
-## གྲུབ་འབྲས་ {#outcome}
+# རྩིས་དེབ་ཀྱི་གནས་སྟངས་འདྲི་དཔྱད་འབད་ནི {#query-ledger-state}
 
-Taira JSON ཐོན་ཁུངས་ཚུ་ ལྷག་ཞིནམ་ལས་ ས་སྒོ་གདམ་ཁ་རྐྱབ། དེ་ལས་ Torii བསྡུ་ཚོགས་འདྲི་དཔྱད་ཚུ་ HTTP བརྒྱུད་དེ་ CLI དང་ SDKs ལས་ ཚགས་མ་ དབྱེ་སེལ་ ཞབས་ཏོག་བྱིན་མིའི་ཕྱོགས་ཀྱི་ ས་སྒོ་གདམ་ཁ་ བསྡོམས་འབྲས་ ཤོག་ལེབ་ཚད་བཀག་ དེ་ལས་ ནང་དོན་མི་མངོན་པའི་ `next_cursor` འཕྲོ་མཐུད་ཚུ་དང་གཅིག་ཁར་ ལག་ལེན་འཐབ། ཁྱོད་ཀྱིས་ ཚོང་འབྲེལ་ལོ་རྒྱུས་དང་ Explorer གསར་འཕྲིན་ཚུ་ཡང་ ཤོག་ལེབ་རེ་རེ་བཞིན་ ལྷག་ཞིནམ་ལས་ ཐོ་ཡིག་ཚུ་ ཚགས་མ་ དབྱེ་སེལ་ ཡང་ན་ ས་སྒོ་གདམ་ཁ་ མི་འབད་མི་ མིང་རྟགས་བཀོད་ཡོད་པའི་ དབྱེ་བ་ཅན་གྱི་ འདྲི་དཔྱད་ཚུ་ལས་ སོ་སོ་སྦེ་ བཞག།
+## གྲུབ་འབྲས {#outcome}
 
-## དགོས་མཁོ་ཚུ་ {#prerequisites}
+ཚགས་མ་རྐྱབ་ནི་དང་ གོ་རིམ་སྒྲིག་ནི་ ས་སྒོ་གདམ་ནི་དང་ཤོག་ལེབ་སྦེ་དབྱེ་ནི་ལག་ལེན་འཐབ་སྟེ་ མངའ་ཁོངས་དང་ རྩིས་ཐོ་ རྒྱུ་དངོས་ NFT དང་ཚོང་འབྲེལ་ཚུ་ལྷག། ཁྱོད་ཀྱིས་ HTTP ཐོག་ལས་དང་ CLI དང་ Rust ནང་འདྲི་དཔྱད་སྐད་ཡིག་གཅིག་ར་ལག་ལེན་འཐབ་ནི་དང་ མིང་རྟགས་ཅན་གྱི་འདྲི་དཔྱད་ཐོག་ལས་ཐོ་རེ་རེ་སྦེ་ལྷག་ནི་ཨིན།
 
-- `curl`, `jq`, Node.js 24,དང་ ད་ལྟོ་ `iroha` CLI འདི་ཚུ་ཨིན།
-- ཀློག་ཐངས་རྐྱངམ་ཅིག་ Taira ཐོབ་ཚུགསཔ་ཨིན།
-- CLI དཔེ་ཚུ་གི་དོན་ལུ་ Taira ཡང་ན་ བཟོ་བཏོན་འབད་ཡོད་པའི་ ས་གནས་དྲ་རྒྱ་ཅིག་གི་ ཞབས་ཏོག་ལེན་མིའི་རིམ་སྒྲིག་ཅིག།
-- Rust གི་དཔེ་མཚོན་ནང་ལུ་ ལས་འགུལ་ཅིག་གིས་ དམིགས་གཏད་ཐོ་བཀོད་འབད་ཡོད་པའི་དྲ་ལམ་དང་འདྲཝ་སྦེ་ Iroha གི་འབྱུང་ཁུངས་བསྐྱར་བཅོས་འབད་ཡོདཔ་ཨིན།
+## སྔོན་དགོས {#prerequisites}
+
+- `curl`, `jq`, Node.js 24 དང་ད་ལྟོའི་ `iroha` CLI།
+- Taira ལུ་ལྷག་ནི་རྐྱངམ་ཅིག་གི་འཛུལ་སྤྱོད།
+- CLI དང་ Rust དཔེ་ཚུ་ལུ་ Taira ཡང་ན་བཟོ་ཡོད་མི་ [ས་གནས་ཡོངས་འབྲེལ](/dz/get-started/launch-iroha.md) གྱི་ཞབས་ཏོག་ལེན་མིའི་རིམ་སྒྲིག་ཅིག།
+- Rust གི་དཔེ་ལུ་ དམིགས་གཏད་ཡོངས་འབྲེལ་དང་ Iroha འབྱུང་ཁུངས་ཀོཌི་གི་ཐོན་རིམ་ཅོག་འཐདཔ་གུ་གཏན་འཁེལ་བཟོ་མི་ལས་འགུལ་ཅིག།
 - SDK དཔེ་ཚུ་གི་དོན་ལུ་ བསྐྱར་ཞིབ་ཐོན་རིམ་དེ་ལས་ `@iroha/iroha-js` ཡང་ན་ `iroha_python`།
 
-## རིམ་པ་ཚུ་ {#steps}
+## རིམ་པ་ཚུ {#steps}
 
-### Taira ཐོན་ཁུངས་ནང་ལས་ ཤོག་ལེབ་ཅིག་བཏོན་གནང་། {#_1-page-through-a-public-taira-resource}
+### 1. Taira གི་མི་མང་ཐོན་ཁུངས་ཅིག་ཤོག་ལེབ་རེ་སྦེ་ལྷག། {#_1-page-through-a-public-taira-resource}
 
-ཐོན་ཁུངས་ལམ་ཚུ་ ཌེཤ་བོརཌ་དང་ ཐ་མག་བརྟག་དཔྱད་ཀྱི་དོན་ལུ་ ཕན་ཐོགས་ཅན་ཨིན། JSON འདྲི་ཞིནམ་ལས་ ཤོག་ལེབ་རེ་རེ་ལུ་བསྡམ་བཞག་ཞིནམ་ལས་ ལན་ཞིབ་དཔྱད་འབད་བའི་ཤུལ་ལས་ གློག་རིམ་ལུ་དགོ་པའི་ས་སྒོ་ཚུ་རྐྱངམ་ཅིག་ལས་འགུལ་འབད།
+བསྡུ་གསོག་ག་ར་གིས་ཚད་འཛིན་གཅིག་པ་ངོས་ལེན་འབདཝ་ཨིན།
+
+| ཚད་འཛིན | དཔེ | གོ་དོན |
+| --- | --- | --- |
+| `filter` | `owned_by = "<ACCOUNT_ID>"` | བཞག་ནིའི་གྲལ་ཐིག་ཚུ་ SQL གི་ `WHERE` ཚིག་ཚན་བཟུམ་སྦེ་བྲིས་ཡོདཔ |
+| `sort` | `-quantity,id` | གོ་རིམ་སྒྲིག་ནིའི་ལྡེ་མིག་ཚུ་ `-` གིས་མཐོ་ས་ལས་དམའ་ས་ལུ་མཚོནམ་ཨིན |
+| `select` | `id,name` | སླར་ལོག་བྱིན་ནིའི་ས་སྒོ་ཚུ |
+| `limit` | `50` | ཤོག་ལེབ་རེའི་གྲལ་ཐིག་གྲངས་ སྔོན་སྒྲིག་ 100 ཨིནམ་དང་མཐུད་མཚམས་ཚུ་གིས་སྔོན་སྒྲིག་ལུ་ 500 ཚུན་བཅུགཔ་ཨིན |
+| `cursor` | ཧེ་མའི་ `next_cursor` | ཤོག་ལེབ་ཅིག་གི་ཤུལ་ལས་འཕྲོ་མཐུད་ནི |
+| `include_total` | `true` | མཐུན་མི་གྲལ་ཐིག་གི་གྱངས་ཁ་ཏག་ཏག་ཡང་སླར་ལོག་བྱིན་ནི |
+
+ཤོག་ལེབ་ཅིག་ནང་ `items` དང་ `next_cursor` ཡོད། `next_cursor` དེ་ `null` མ་འགྱོ་ཚུན་ཤོག་ལེབ་ཚུ་ལྷག། ཤོག་ལེབ་ཐུང་ཀུ་ཡང་ན་སྟོངམ་ཨིན་རུང་འོད་རྟགས་འོང་སྲིད།
 
 ::: code-group
 
@@ -31,6 +43,7 @@ Taira JSON ཐོན་ཁུངས་ཚུ་ ལྷག་ཞིནམ་ལ�
 curl -fsS -H 'Accept: application/json' --get \
   https://taira.sora.org/v1/domains \
   --data-urlencode 'sort=id' \
+  --data-urlencode 'select=id,owned_by' \
   --data-urlencode 'limit=5' \
   --data-urlencode 'include_total=true' \
   | jq '{total, next_cursor, ids: [.items[].id]}'
@@ -38,142 +51,139 @@ curl -fsS -H 'Accept: application/json' --get \
 
 ```js [Node.js]
 const root = 'https://taira.sora.org'
-const seen = new Set()
-let cursor = null
 
-do {
-  const url = new URL('/v1/domains', root)
-  url.search = new URLSearchParams({
-    sort: 'id',
-    limit: '5',
-    ...(cursor ? { cursor } : {}),
-  })
+async function* domains() {
+  let cursor = null
+  do {
+    const url = new URL('/v1/domains', root)
+    url.search = new URLSearchParams({
+      sort: 'id',
+      select: 'id',
+      limit: '50',
+      ...(cursor ? { cursor } : {}),
+    })
 
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-  })
-  if (!response.ok)
-    throw new Error(`Taira returned HTTP ${response.status}`)
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok)
+      throw new Error(`Taira returned HTTP ${response.status}`)
 
-  const page = await response.json()
-  for (const domain of page.items) {
-    if (seen.has(domain.id)) throw new Error(`duplicate ${domain.id}`)
-    seen.add(domain.id)
-    console.log(domain.id)
-  }
-  cursor = page.next_cursor
-} while (cursor)
+    const page = await response.json()
+    yield* page.items
+    cursor = page.next_cursor
+  } while (cursor)
+}
+
+for await (const domain of domains()) console.log(domain.id)
 ```
 
 :::
 
-HTTP ཁ་ཐོག་འདི་གིས་ `limit` དང་ ནང་དོན་མི་མངོན་པའི་ `next_cursor` གིས་ ཤོག་ལེབ་སོ་སོར་ ཕྱེཝ་ཨིན། དེ་ `null` མ་འགྱུར་ཚུན་ མ་བསྒྱུར་བར་ `cursor` སྦེ་ ལོག་གཏང་། `total` འདི་ ཁྱོད་ཀྱིས་ `include_total=true` ཞུ་བའི་སྐབས་རྐྱངམ་ཅིག་ འབྱུངམ་ཨིན། དེ་ལུ་ ཐོ་ཡིག་ཆ་ཚང་ བཤེར་ནི་ དགོཔ་ཨིན།
+བསྡོམས་བཏོན་ནི་ལུ་ག་ར་ཞིབ་ལྟ་འབད་དགོཔ་ལས་ སྟོན་ནི་ཨིནམ་ད་རྐྱངམ་ཅིག་ཞུ།
 
-### 2. CLI གིས་ བསྡུ་ཚོགས་ཅིག་ ཚགས་མ་བཙུགས {#_2-filter-a-collection-with-the-cli}
-
-CLI གིས་ ཚགས་མ་དང་ ས་སྒོ་གདམ་འཐུ་ དེ་ལས་ ཤོག་ལེབ་ཀྱི་ཚད་ཚུ་ བསྡུ་ཚོགས་ཀྱི་ མཐའ་མཇུག་ས་ཚིགས་ལུ་ གཏང་ཞིནམ་ལས་ ཤོག་ལེབ་གཅིག་ `{items, next_cursor}` གསལ་སྟོནམ་ཨིན། `next_cursor` འདི་ `null` མ་འགྱུར་ཚུན་ ཤུལ་བཟུང་ནི་ལུ་ `--all` ཁ་སྐོང་བརྐྱབ།
+ཚགས་མ་རིངམ་ཚུ་ `POST` ནང་དོན་ནང་བཙུགསཔ་ད་འཐུསཔ་ཨིན། `POST` གིས་གྲལ་ཐིག་ཚུ་སྡེ་ཚན་སྦེ་དབྱེ་སྟེ་སྡེ་ཚན་རེའི་བསྡོམས་ཡང་བཏོན་ཚུགས། འདི་གིས་ཇོ་བདག་རེ་རེའི་མངའ་ཁོངས་ཚུ་གྱངས་ཁ་རྐྱབ་ཨིན།
 
 ```bash
-DOMAIN_FILTER='id = "universal.universal"'
-
-iroha --config ./localnet/client.toml \
-  ledger domain list \
-  --filter "$DOMAIN_FILTER" \
-  --select id \
-  --limit 1
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "aggregate": {
+      "group_by": ["owned_by"],
+      "metrics": [{"alias": "domains", "fn": "count"}]
+    },
+    "sort": ["-domains"],
+    "limit": 5
+  }' \
+  https://taira.sora.org/v1/domains/query | jq '.items'
 ```
 
-ཚགས་མ་བཙུགས་ནི་འདི་ ཤོག་ལེབ་སོ་སོར་ཕྱེ་བའི་ཧེ་མ་ འབྱུངམ་ཨིན། བསྡུ་ཚོགས་རེ་རེ་གིས་ རང་གི་ས་སྒོ་ཚུ་རྐྱངམ་ཅིག་ ངོས་ལེན་འབདཝ་ཨིན། མ་ཤེས་པའི་ས་སྒོ་ཅིག་གིས་ ག་ནི་ཡང་ མཐུན་སྒྲིག་མ་འབད་ནིའི་ཚབ་ལུ་ `invalid_filter` ལོག་བྱིནམ་ཨིན།
+ལས་འགན་ཚུ་ `count`, `sum`, `min`, `max`, `avg` དང་ `distinct_count` ཨིན། བསྡོམས་འབྲས་ཅིག་གིས་ `group_by` ས་སྒོ་ མང་མཐའ་ 8 དང་ ཚད་འཇལ་ 16 ལེནམ་ཨིན། བསྡོམས་འབྲས་ཚུ་དང་ `include_total` གིས་ མཐུན་སྒྲིག་ཚན་ཆ་ཚང་ ཞིབ་ལྟ་འབདཝ་ལས་ དགོ་པའི་སྐབས་རྐྱངམ་ཅིག་ ཞུ། `total` དང་ `count` ངེས་བདེན་ཨིན། `avg` གིས་ བཅུ་ཚག་གནས་ས་དྲུག་ ཡང་ན་ བསྡོམས་ཀྱི་ ཚད་གཞི་ གང་ཆེ་བ་ནང་ ཀླད་ཀོར་ཕྱོགས་ལུ་ ཉེ་བསྡོམས་འབདཝ་ཨིན།
 
-ཚགས་མ་ཚུ་ SQL `WHERE` ཚིག་ཚན་བཟུམ་སྦེ་ ལྷག་ཚུགས:
+`POST …/query` གིས་ ཚད་འཛིན་གཅིག་པ་ཚུ་ JSON དངོས་པོ་སྦེ་ ལེནམ་ཨིན། དེའི་ `filter` གིས་ ལས་རིམ་ཚུ་གིས་ བཟོ་མི་ JSON བཟོ་རྣམ་ཡང་ ལག་ལེན་འཐབ་ཚུགས། `op` (`and`, `or`, `not`, `eq`, `ne`, `lt`, `lte`, `gt`, `gte`, `in`, `nin`, `exists` ཡང་ན་ `is_null`) དང་ `args` ཡོད་པའི་ ཡལ་གའི་ས་ཚིགས་ཚུ། JSON བཟོ་རྣམ་ནང་གི་ བཅུ་ཚག་ཨང་ཚུ་ `"10.5"` བཟུམ་གྱི་ ངེས་བདེན་ཡིག་རྒྱུན་ཚུ་ཨིན།
 
-```text
-quantity >= 10.5 and status in ["active", "paused"]
-owned_by = "<I105_ACCOUNT>" or not exists(metadata.archived)
-metadata.`display-name` is not null
+### 2. CLI གིས་ཚགས་མ་རྐྱབ་ནི་དང་སྡེ་ཚན་བཟོ་ནི {#_2-filter-and-batch-with-the-cli}
+
+CLI གི་ `list` བརྡ་བཀོད་ཚུ་གིས་ཚད་འཛིན་དེ་ཚུ་ར་གདམ་ཁ་སྦེ་ལེནམ་ཨིན།
+
+```bash
+iroha --config ./localnet/client.toml \
+  ledger domain list --filter 'id = "universal.universal"'
+
+iroha --config ./localnet/client.toml \
+  ledger asset holders --definition-alias xor#universal \
+  --filter 'quantity >= 10.5' --sort -quantity --limit 10
 ```
 
 ག་བསྡུར་ཚུ་ `=`, `!=`, `<`, `<=`, `>`, `>=`, `in [...]` དང་ `not in [...]` ཨིན། `exists(field)`, `field is null` དང་ `field is not null` གིས་ཡོད་མེད་བརྟགཔ་ཨིན། དེ་ཚུ་ `and`, `or`, `not` དང་གུག་ཤད་ཀྱིས་མཉམ་སྡེབ་འབད། `metadata.<key>` གིས་མེ་ཊ་ཌེ་ཊའི་ཐོ་བཀོད་གཅིག་སྟོནམ་ཨིན། `display-name` བཟུམ་གྱི་ངོས་འཛིན་མིང་མེན་པའི་འགྲུལ་ལམ་ཆ་ཤས་འདི་རྒྱབ་ཕྱོགས་འཁྱོག་རྟགས་གཉིས་ཀྱི་བར་ན་བཙུགས། བཅུ་ཚག་ཨང་ཚུ་ངེས་ཏིག་ཨིནམ་ལས་ `10.5` དང་ `"10.5"` གཉིས་ཀྱིས་ཨང་གྲངས་ཀྱི་གནས་གོང་གཅིག་པ་སྟོནམ་ཨིན། `!=` དང་ `not in` ལུ་ས་སྒོ་དེ་མེད་པའི་གྲལ་རིམ་ཚུ་ཡང་མཐུནམ་ཨིན།
 
-`ledger asset list`, `tx list` དང་ `explorer` བཀའ་རྒྱ་ཚུ་བརྩིས་ཏེ་ བསྡུ་ཚོགས་ཀྱི་ `list` བཀའ་རྒྱ་ག་ར་གིས་གདམ་ཁ་གཅིག་པ་ལེནམ་ཨིན། དེ་ཚུ་ `--filter` (མིང་གཞན་ `--where`), `--sort`, `--select`, `--limit`, `--cursor`, `--all` དང་ `--include-total` ཨིན། `-o jsonl` དང་གཅིག་ཁར་ `--all` གིས་ཤོག་ལེབ་ལྷོདཔ་ད་གྲལ་ཐིག་རེ་ལུ་གྲལ་རིམ་རེ་སྟོནམ་ཨིན:
+`--all` གིས་འོད་རྟགས་རེ་རེ་དང་བསྟུན་ཏེ་འཕྲོ་མཐུདཔ་ཨིན། `-o jsonl` དང་གཅིག་ཁར་ཤོག་ལེབ་ཚུ་ལྷོདཔ་ཅིག་ཕྱིར་འདོན་གྱི་གྲལ་རེ་ལུ་གྲལ་ཐིག་རེ་བཏོནམ་ཨིན།
 
 ```bash
-iroha --config ./localnet/client.toml -o jsonl ledger asset list --all
+iroha --config ./localnet/client.toml -o jsonl account list --all
 ```
 
-### 3. གནས་བརྟན་གནས་བརྡའི་ལྡེ་མིག་ཐོག་ལས་དབྱེ་ཞིབ་འབད་ནི་ {#_3-sort-by-a-stable-metadata-key}
+### 3. མེ་ཊ་ཌེ་ཊ་ལྟར་ཚགས་མ་རྐྱབ་སྟེ་ས་སྒོ་གདམ་ནི {#_3-filter-by-metadata-and-select-fields}
+
+`metadata.<key>` གིས་མེ་ཊ་ཌེ་ཊ་ཐོ་བཀོད་གཅིག་ལུ་གཏདཔ་ཨིན། དེ་ལྟར་ཚགས་མ་རྐྱབ་ གོ་རིམ་སྒྲིག་ ཡང་ན་དེ་སླར་ལོག་བྱིན། ངོ་རྟགས་སྤྱིར་བཏང་མེན་མི་ལྡེ་མིག་དེ་རྒྱབ་འདྲེན་རྟགས་ནང་བཙུགས།
+
+```bash
+iroha --config ./localnet/client.toml account list \
+  --filter 'exists(metadata.cookbook_profile)' \
+  --select id,metadata.cookbook_profile
+
+iroha --config ./localnet/client.toml account list \
+  --filter 'metadata.`ui-order` > 1' --sort 'metadata.`ui-order`'
+```
 
 བསྡུ་ཚོགས་ཀྱི་ གོ་རིམ་ལྡེ་མིག་ཚུ་གིས་ གསལ་བསྒྲགས་འབད་ཡོད་པའི་ ས་སྒོ་ཚུ་དང་ `metadata.<key>` ངོས་ལེན་འབདཝ་ཨིན། མར་འབབ་གོ་རིམ་གྱི་དོན་ལུ་ ལྡེ་མིག་གི་ཧེ་མ་ `-` བཙུགས། ལྡེ་མིག་མེད་པའི་ གྲལ་ཐིག་ཚུ་ ཡར་འཕར་གོ་རིམ་ནང་ དང་པ་ལུ་ འོངམ་ཨིན། གནས་གོང་འདྲ་མཉམ་ཡོད་པ་ཚུ་ གྲལ་ཐིག་གི་ངོ་རྟགས་ལུ་ བརྟེན་ཏེ་ གོ་རིམ་སྒྲིགཔ་ཨིན། དེ་འབདཝ་ལས་ བསྡུ་ཚོགས་ཆ་མཉམ་ནང་ རྒྱུན་མཐུད་སྦེ་ ཡོད་པའི་ ལྡེ་མིག་ཅིག་ ལག་ལེན་འཐབ།
 
-```bash
-iroha --config ./localnet/client.toml \
-  --machine \
-  account list \
-  --sort metadata.key \
-  --limit 10 \
-  | jq '[.items[] | {id, metadata}]'
-```
+### 4. Rust ནང་ལས་ཤོག་ལེབ་སྦེ་དབྱེ་ནི {#_4-page-from-rust}
 
-`--select` འདི་ ཞབས་ཏོག་བྱིན་མིའི་ཕྱོགས་ཀྱི་ ས་སྒོ་གདམ་ཁ་ཅིག་ཨིན། `--select id,metadata` གིས་ ས་སྒོ་དེ་ཚུ་རྐྱངམ་ཅིག་ སླར་ལོག་འབདཝ་ཨིནམ་དང་ ངོ་མ་ཤེས་པའི་ ས་སྒོ་ཅིག་གིས་ `invalid_select` སླར་ལོག་འབདཝ་ཨིན། གདམ་ཁ་རྐྱབ་ཡོད་པའི་ ས་སྒོ་རེ་རེ་གིས་ གྲལ་རིམ་ཆ་ཚང་ལས་ དེའི་ JSON འགྲུལ་ལམ་ བཞགཔ་ཨིན། དེ་འབདཝ་ལས་ རྒྱུ་དངོས་ངེས་ཚིག་ཚུ་གུ་ `select=id,alias_binding.status` གིས་ `{"id": …, "alias_binding": {"status": …}}` བཏོནམ་ཨིནམ་དང་ གྲལ་རིམ་ལུ་ མེད་པའི་ ས་སྒོ་གི་དོན་ལུ་ `null` ཨིན། མིང་རྟགས་བཀོད་ཡོད་པའི་ དབྱེ་བ་ཅན་གྱི་ འདྲི་དཔྱད་ཚུ་གིས་ ཨ་རྟག་ར་ དངོས་པོ་ཧྲིལ་བུ་ཚུ་ སླར་ལོག་འབདཝ་ལས་ དེ་ཚུའི་ གྲུབ་འབྲས་ཚུ་ གོང་ལུ་བཟུམ་ `jq` ཡང་ན་ JavaScript གིས་ མཁོ་མངགས་གློག་རིམ་གྱི་ཕྱོགས་ལུ་ ས་སྒོ་གདམ་ཁ་རྐྱབ།
-
-### 4. Rust བསྐྱར་རྒྱུག་གིས་གསང་བའི་འདྲེན་རྟགས་ཚུ་རྟིང་བདའ་ནི་ {#_4-let-the-rust-iterator-follow-opaque-cursors}
-
-`limit` གིས་ ཤོག་ལེབ་ཀྱི་ཚད་ གཞི་སྒྲིག་འབདཝ་ཨིན། `list` གིས་ ལོག་བྱིན་མི་ བསྐྱར་རྒྱུག་པ་འདི་གིས་ ད་ལྟོའི་ཤོག་ལེབ་ ལག་ལེན་འཐབ་ཚར་བའི་ཤུལ་ལས་རྐྱངམ་ཅིག་ ཞབས་ཏོག་སྤྲོད་མིའི་ `next_cursor` གིས་ ཤོག་ལེབ་ཤུལ་མ་ ཞུཝ་ཨིན། `take` གིས་ གཏན་ཚིག་ཅན་གྱི་གྲུབ་འབྲས་ ཚད་བཀག་འབདཝ་ཨིན། ནཱ་ལུ་ `client` འདི་ `iroha::blocking::Client` ཅིག་ཨིན།
+Rust ཞབས་ཏོག་ལེན་མི་གིས་རིགས་ངེས་ཅན་གྱི་ཆ་ཤས་ཚུ་ལས་འདྲི་དཔྱད་དེ་ར་བཟོཝ་ཨིན། `list_page` གིས་ཤོག་ལེབ་གཅིག་ལྷགཔ་དང་ `list` གིས་དགོཔ་ད་ཤོག་ལེབ་ཤུལ་མམ་ཚུ་ལེན་མི་བསྐྱར་ཟློས་ཆས་ཅིག་སླར་ལོག་བྱིནམ་ཨིན།
 
 ```rust
-use iroha::collections::{Collection, ListQuery, SortKey};
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
+};
 
-let query = ListQuery::new().sort_by(SortKey::asc("id")).limit(5);
+let client = Client::new(config)?;
 
-for definition in client.list(Collection::AssetDefinitions, query).take(25) {
-    let definition = definition?;
-    println!("{:?} {:?}", definition.get("id"), definition.get("name"));
+// Asset definitions owned by this account, by id, 25 per page
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+let first_page = client.list_page(&Collection::AssetDefinitions, &query)?;
+println!(
+    "{} definitions on the first page; more pages: {}",
+    first_page.items.len(),
+    first_page.has_more()
+);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
 }
 ```
 
-`client.list_page(&collection, &query)` གིས་ཤོག་ལེབ་གཅིག་དང་དེའི་ `next_cursor` ལོག་བྱིནམ་ཨིན། `iroha::collections` གིས་ Torii གི་ཐུན་མོང་འདྲི་དཔྱད་སྐད་ཡིག་ལོག་ཕྱིར་འདྲེན་འབདཝ་ཨིན། དེ་འབདཝ་ལས་ `field("owned_by").eq("<I105_ACCOUNT>") & field("metadata.tier").is_not_null()` སྦེ་བཟོ་མི་ཚགས་མ་དེ་ Torii གིས་དབྱེ་དཔྱད་འབད་དོ་བཟུམ་སྦེ་ར་བཏོན་ཏེ་བདེན་དཔྱད་འབདཝ་ཨིན། ལན་ལུ་སྒུག་པའི་རིང་ལཱ་གཞན་མི་བཀག་མི་ `iroha::client::Client` ལུ་ཐབས་ལམ་གཅིག་པ་ཚུ་ཡོད། དེའི་ `list` གིས་ `TryStreamExt::try_next` གིས་ལྷག་ཚུགས་པའི་རྒྱུན་ཐིག་ཅིག་ལོག་བྱིནམ་ཨིན།
-
 `next_cursor` ཟེར་མི་འདི་ དེའི་ བསྡུ་ཚོགས་ འགྲུལ་ལམ་ ཚགས་མ་ གོ་རིམ་ དེ་ལས་ བསྡོམས་འབྲས་ཚུ་ལུ་ བཅིངས་ཏེ་ཡོད་པའི་ ནང་དོན་མི་མངོན་པའི་ ལྡེ་མིག་ཚན་གྱི་ གནས་ས་ཅིག་ཨིན། དེ་ ནམ་ཡང་ དབྱེ་དཔྱད་ ཡང་ན་ རང་བཟོ་ མ་འབད། ཚགས་མ་ ཡང་ན་ གོ་རིམ་ སོ་སོ་ཅིག་དང་གཅིག་ཁར་ ལོག་ལག་ལེན་ མ་འཐབ། Torii གིས་ དེ་ `invalid_cursor` གིས་ ངོས་ལེན་མི་འབད། `limit`, `select` དང་ `include_total` ཚུ་ ཤོག་ལེབ་ཚུ་གི་བར་ན་ བསྒྱུར་ཆོག། ཤོག་ལེབ་ཚུ་གི་བར་ན་ བཙུགས་མི་ ཡང་ན་ བཏོན་མི་ གྲལ་རིམ་ཚུ་གིས་ ཤུལ་མའི་ཤོག་ལེབ་ཅིག་ནང་ འབྲེལ་མེད་གྲལ་རིམ་ཚུ་ ལོག་སྟོན་ ཡང་ན་ གོམ་འགྱོ་ ནམ་ཡང་ བཅུག་མི་བཏུབ།
 
-### 5. JSON འདྲི་དཔྱད་ཅིག་ གཏང་སྟེ་ གྲལ་རིམ་ཚུ་ བསྡོམས {#_5-send-a-json-query-and-aggregate-rows}
+### 5. མིང་རྟགས་ཅན་གྱི་འདྲི་དཔྱད་ཐོག་ལས་ཐོ་གཅིག་ལྷག་ནི {#_5-read-one-record-with-a-signed-query}
 
-`POST …/query` གིས་ ཚད་འཛིན་གཅིག་པ་ཚུ་ JSON དངོས་པོ་སྦེ་ ལེནམ་ཨིན། དེའི་ `filter` གིས་ ལས་རིམ་ཚུ་གིས་ བཟོ་མི་ JSON བཟོ་རྣམ་ཡང་ ལག་ལེན་འཐབ་ཚུགས། `op` (`and`, `or`, `not`, `eq`, `ne`, `lt`, `lte`, `gt`, `gte`, `in`, `nin`, `exists` ཡང་ན་ `is_null`) དང་ `args` ཡོད་པའི་ ཡལ་གའི་ས་ཚིགས་ཚུ། JSON བཟོ་རྣམ་ནང་གི་ བཅུ་ཚག་ཨང་ཚུ་ `"10.5"` བཟུམ་གྱི་ ངེས་བདེན་ཡིག་རྒྱུན་ཚུ་ཨིན།
-
-```bash
-curl -fsS https://taira.sora.org/v1/assets/definitions/query \
-  -H 'Content-Type: application/json' \
-  -H 'Accept: application/json' \
-  -d '{
-        "filter": {"op": "eq", "args": ["owned_by", "<I105_ACCOUNT>"]},
-        "sort": ["-id"],
-        "select": ["id", "alias_binding.alias"],
-        "limit": 20
-      }' \
-  | jq '{items, next_cursor}'
-```
-
-`aggregate` འདི་ `POST` རྐྱངམ་ཅིག་གིས་ ངོས་ལེན་འབདཝ་ཨིན། དེ་གིས་ ཚགས་མ་བཙུགས་ཡོད་པའི་ གྲལ་རིམ་ཚུ་ སྡེ་ཚན་བཟོཝ་ཨིནམ་དང་ `select` དང་ མཉམ་སྡེབ་འབད་མི་ཚུགས། `having` གིས་ སྡེ་ཚན་ཚུ་ ཚགས་མ་བཟོཝ་ཨིནམ་དང་ `sort` གིས་ སྡེ་ཚན་ས་སྒོ་དང་ ཚད་འཇལ་མིང་གཞན་ཚུ་ ལག་ལེན་འཐབ་ཚུགས:
+`account get` དང་ `ledger asset get` བཟུམ་གྱི་བརྡ་བཀོད་ཚུ་གིས་ཐོ་གཅིག་ལུ་མིང་རྟགས་ཅན་གྱི་འདྲི་དཔྱད་གཏངམ་ཨིན། `ledger query stdin` གིས་ཡོངས་འབྲེལ་གྱི་ཚད་བཟུང་བཟུམ་གྱི་རྒྱབ་སྐྱོར་ཡོད་པའི་འདྲི་དཔྱད་ག་འདི་ཡང་ JSON སྦེ་གཏངམ་ཨིན།
 
 ```bash
-curl -fsS "https://taira.sora.org/v1/assets/${DEFINITION_ID:?Set DEFINITION_ID to a Base58 asset definition ID}/holders/query" \
-  -H 'Content-Type: application/json' \
-  -H 'Accept: application/json' \
-  -d '{
-        "filter": "quantity > 0",
-        "aggregate": {
-          "group_by": ["scope"],
-          "metrics": [
-            {"alias": "holders", "fn": "count"},
-            {"alias": "supply", "fn": "sum", "field": "quantity"}
-          ],
-          "having": "holders >= 10"
-        },
-        "sort": ["-supply"]
-      }' \
-  | jq '.items'
+printf '%s\n' '{"singular":{"type":"FindParameters"}}' \
+  | iroha --config ./localnet/client.toml ledger query stdin
 ```
 
-ལས་འགན་ཚུ་ `count`, `sum`, `min`, `max`, `avg` དང་ `distinct_count` ཨིན། བསྡོམས་འབྲས་ཅིག་གིས་ `group_by` ས་སྒོ་ མང་མཐའ་ 8 དང་ ཚད་འཇལ་ 16 ལེནམ་ཨིན། བསྡོམས་འབྲས་ཚུ་དང་ `include_total` གིས་ མཐུན་སྒྲིག་ཚན་ཆ་ཚང་ ཞིབ་ལྟ་འབདཝ་ལས་ དགོ་པའི་སྐབས་རྐྱངམ་ཅིག་ ཞུ། `total` དང་ `count` ངེས་བདེན་ཨིན། `avg` གིས་ བཅུ་ཚག་གནས་ས་དྲུག་ ཡང་ན་ བསྡོམས་ཀྱི་ ཚད་གཞི་ གང་ཆེ་བ་ནང་ ཀླད་ཀོར་ཕྱོགས་ལུ་ ཉེ་བསྡོམས་འབདཝ་ཨིན།
+མིང་རྟགས་ཀྱིས་ཡོངས་འབྲེལ་ལུ་ཁྱོད་ཀྱི་རྩིས་ཐོ་གིས་རྐྱངམ་ཅིག་ལྷག་ཆོག་མི་གནད་སྡུད་སླར་ལོག་བྱིན་བཅུགཔ་ཨིན། [འདྲི་དཔྱད་གཞི་བསྟུན](/dz/reference/queries.md) ནང་འདྲི་དཔྱད་རིགས་ཚུ་གི་ཐོ་ཡོད།
 
 ### 6. ཚོང་འབྲེལ་ལོ་རྒྱུས་ ཤོག་ལེབ་རེ་རེ་བཞིན་ ལྷག {#_6-page-through-transaction-history}
 
@@ -196,7 +206,7 @@ iroha --config ./localnet/client.toml \
 
 ### 7. Explorer གསར་འཕྲིན་ཚུ་ ལྷག {#_7-read-explorer-feeds}
 
-Explorer གསར་འཕྲིན་ཚུ་གིས་ `filter`, `select`, `limit` དང་ `cursor` དང་གཅིག་ཁར་ `GET /v1/explorer/{collection}` དང་ `POST /v1/explorer/{collection}/query` ལག་ལེན་འཐབ་ཨིན། གསར་འཕྲིན་ཚུ་ `accounts`, `domains`, `asset-definitions`, `assets`, `nfts`, `rwas`, `blocks`, `transactions`, `transactions/latest`, `instructions` དང་ `instructions/latest` ཨིན། དེ་ཚུ་གིས་ ཞབས་ཏོག་བྱིན་མིའི་ གོ་རིམ་གཏན་འཁེལ་ཅན་ བཞགཔ་ཨིནམ་དང་ རང་བཟོའི་ དབྱེ་སེལ་ `include_total=true` དང་ བསྡོམས་འབྲས་ཚུ་ ངོས་ལེན་མི་འབད། སྔོན་སྒྲིག་ཐོག་ལས་ ཤོག་ལེབ་རེ་ལུ་ གྲལ་རིམ་ 25 དང་ མང་མཐའ་ 100 ཨིན། ཚགས་མ་བཙུགས་ཡོད་པའི་ ཤོག་ལེབ་ཅིག་ འཕྲོ་མཐུད་དང་གཅིག་ཁར་ སྟོངམ་ ཨིན་ཚུགས། འོད་རྟགས་ཀྱིས་ ཚགས་མ་ཆ་ཚང་དང་ འབོ་མི་གི་ མཐོང་ཚུགས་པ་ འབྲེལ་མཐུད་འབདཝ་ཨིན།
+Explorer གསར་འཕྲིན་ཚུ་གིས་ `filter`, `select`, `limit` དང་ `cursor` དང་གཅིག་ཁར་ `GET /v1/explorer/{collection}` དང་ `POST /v1/explorer/{collection}/query` ལག་ལེན་འཐབ་ཨིན། གསར་འཕྲིན་ཚུ་ `accounts`, `domains`, `asset-definitions`, `assets`, `nfts`, `rwas`, `blocks`, `transactions`, `transactions/latest`, `instructions` དང་ `instructions/latest` ཨིན། དེ་ཚུ་གིས་ ཞབས་ཏོག་བྱིན་མིའི་ གོ་རིམ་གཏན་འཁེལ་ཅན་ བཞགཔ་ཨིནམ་དང་ རང་བཟོའི་ དབྱེ་སེལ་ `include_total=true` དང་ བསྡོམས་འབྲས་ཚུ་ ངོས་ལེན་མི་འབད། སྔོན་སྒྲིག་ཐོག་ལས་ ཤོག་ལེབ་རེ་ལུ་ གྲལ་རིམ་ 25 དང་ མང་མཐའ་ 100 ཡང་ན་ `blocks` ལུ་ 1,000 ཨིན། ཚགས་མ་བཙུགས་ཡོད་པའི་ ཤོག་ལེབ་ཅིག་ འཕྲོ་མཐུད་དང་གཅིག་ཁར་ སྟོངམ་ ཨིན་ཚུགས། འོད་རྟགས་ཀྱིས་ ཚགས་མ་ཆ་ཚང་དང་ འབོ་མི་གི་ མཐོང་ཚུགས་པ་ འབྲེལ་མཐུད་འབདཝ་ཨིན།
 
 རྩིས་ཐོ་ཚུ་གི་ `domain` བཟུམ་གྱི་གཏོགས་ས་གདམ་བྱེད་ཚུ་ཚགས་མ་ནང་རྐྱངམ་ཅིག་ལག་ལེན་འཐབ་ཆོག། ཕྱི་རིམ་གྱི་མཉམ་སྦྲེལ་ནང་ གདམ་བྱེད་དེ་ཡིག་རྒྱུན་ཅིག་དང་འདྲ་མཉམ་ཨིན་མེན་བལྟ་མི་ཆ་རྐྱེན་གཅིག་བཀོད་དགོ:
 
@@ -207,7 +217,7 @@ iroha --config ./localnet/client.toml \
   --limit 25
 ```
 
-[མཐའ་མཚམས་གཞི་བསྟུན་](/dz/reference/torii-endpoints.md#collection-queries) ནང་གསར་འཕྲིན་རེ་རེའི་གཏོགས་ས་གདམ་བྱེད་ཚུ་ཐོ་བཀོད་འབད་དེ་ཡོད།
+[མཐའ་མཚམས་གཞི་བསྟུན་](/dz/reference/torii-endpoints.md#ledger-visibility-and-explorer-cursors) ནང་གསར་འཕྲིན་རེ་རེའི་གཏོགས་ས་གདམ་བྱེད་ཚུ་ཐོ་བཀོད་འབད་དེ་ཡོད།
 
 ### 8. SDK ཅིག་ལས་ གནང་བ་ མཁོ་མངགས་ དེ་ལས་ གསལ་སྟོན་ཡིག་ཆ་ཚུ་ ལྷག {#_8-read-permissions-subscriptions-and-manifests-from-an-sdk}
 
@@ -247,42 +257,40 @@ with ToriiClient("https://taira.sora.org", chain_discriminant=369) as client:
 
 :::
 
-## བརྟག་དཔྱད་འབད་ {#verify}
+## བདེན་དཔྱད་འབད་ནི {#verify}
 
-མངའ་ཁོངས་ཚགས་མ་ངོ་མ་འདི་ `universal.universal` རྐྱངམ་ཅིག་སླར་ལོག་འབད་དགོ། མཐར་འཁྱོལ་ཅན་གྱི་ CLI ཕྱིར་ཐོན་རྐྱངམ་ཅིག་རྩིས་རྐྱབ་ནི་ལས་ གྲུབ་འབྲས་བདེན་དཔྱད་འབད།
+མངའ་ཁོངས་ཏག་ཏག་ཚགས་མ་རྐྱབ་ད་ `universal.universal` རྐྱངམ་ཅིག་ལོག་ཐོབ་དགོ། CLI མཐར་འཁྱོལ་ཏེ་ཕྱིར་འཐོན་མི་རྐྱངམ་ཅིག་ལུ་མ་བརྟེན་པར་གྲུབ་འབྲས་ཞིབ་དཔྱད་འབད།
 
 ```bash
 iroha --config ./localnet/client.toml \
   --machine \
-  ledger domain list --filter "$DOMAIN_FILTER" --select id --limit 1 \
-  | jq -e '[.items[].id] == ["universal.universal"]'
+  ledger domain list --filter 'id = "universal.universal"' \
+  | jq -e '(.items | length) == 1 and .items[0].id == "universal.universal"'
 ```
 
-ཤོག་ལེབ་སོ་སོར་ཕྱེ་མི་ གློག་རིམ་དྲི་དཔྱད་ཚུ་གི་དོན་ལུ་ ཤོག་ལེབ་ཚུ་ནང་ ID ཚུ་ ལོག་སྟེ་ མ་འབྱུངམ་དང་ ཞུ་ཡོད་པའི་ གཏན་ཚིག་ཅན་གྱི་ཚད་བཀག་ ནམ་ཡང་ མ་བརྒལཝ་ དེ་ལས་ བཀག་ཆ་འབད་ཡོད་པའི་ འོད་རྟགས་ཅིག་ ཡིག་ཐོག་བཀོད་ཡོད་པའི་ ཞིབ་དཔྱད་ས་ཚིགས་ལས་ ལོག་འགོ་བཙུགསཔ་ཚུ་ཡང་ བརྟག་དཔྱད་འབད།
+ཤོག་ལེབ་སྦེ་དབྱེ་མི་གློག་རིམ་གྱི་འདྲི་དཔྱད་ཚུ་ལུ་ ཤོག་ལེབ་སོ་སོ་ནང་ ID ལོག་ཅི་ལོག་ཅི་མི་འོངམ་དང་ `next_cursor` དེ་ `null` འགྱོཝ་ད་ཁྱོད་ཀྱི་ཀོཌི་བཀགཔ་ཨིནམ་ཡང་བརྟག་དཔྱད་འབད།
 
-## དཀའ་ངལ་སེལ་ཐབས། {#troubleshooting}
+## དཀའ་ངལ་སེལ་ནི {#troubleshooting}
 
-- ཨང་གཅིག་གི་དྲི་བཀོད་འདི་ བསྐྱར་ཞིབ་འབད་ཚུགས་མི་ ཕུལ་ཊར་, དབྱེ་རིམ་སྒྲིག་འབད་ནི་, ཤོག་ལེབ་བཟོ་ནི་ ཡང་ན་ ཕབ་ལེན་འབད་བཏུབ་པའི་ གནས་ཚད་ཚུ་ཆ་མ་བཞགཔ་ཨིན། འདི་ཚུ་གི་དོན་ལུ་ དགོས་མཁོ་ཡོད་པའི་སྐབས་ལུ་ འོས་འབབ་ཅན་གྱི་ཐོ་ཡིག་གི་དྲི་བཀོད་ལག་ལེན་འཐབ་དགོ།
-- `limit` འདི་ ཤོག་ལེབ་ཀྱི་ཚད་ཨིན་ གྲུབ་འབྲས་ཡོངས་བསྡོམས་མེན། དེ་ ཉུང་ཤོས་ 1 དང་ མཐོ་ཤོས་ མཐུད་མཚམས་ཀྱི་ `torii.app_api_max_list_limit` (སྔོན་སྒྲིག་ 500) ཨིན། Torii གི་སྔོན་སྒྲིག་འདི་ 100 ཨིན། ཧེང་བཀལ་ལྷག་ནི་ལུ་ `next_cursor`, `--all`, ཡང་ན་ SDK བསྐྱར་རྒྱུག་པ་ ཤུལ་བཟུང་།
-- `invalid_cursor` ཟེར་མི་འདི་གིས་ འོད་རྟགས་འདི་ བཟོ་རྣམ་མ་ཚང་བ་ ཡང་ན་ བསྡུ་ཚོགས་ འགྲུལ་ལམ་ ཚགས་མ་ གོ་རིམ་ ཡང་ན་ བསྡོམས་འབྲས་ སོ་སོ་ཅིག་ལུ་ གཏོགསཔ་སྦེ་ སྟོནམ་ཨིན། འདྲི་དཔྱད་འདི་ ལོག་འགོ་བཙུགས། ནང་དོན་མི་མངོན་པའི་ གནས་གོང་འདི་ ནོར་བཅོས་འབད་ནི་ལུ་ དཔའ་མ་བཅམ།
-- གདམ་ཁ་དམ་དྲག་ཅན་གྱི་ ཚགས་མ་ཅིག་གིས་ `next_cursor` null མེན་པའི་ ཤོག་ལེབ་ཐུང་ཀུ་ ཡང་ན་ སྟོངམ་ཅིག་ ལོག་བྱིན་ཚུགས། དེ་ `null` མ་འགྱུར་ཚུན་ ཤུལ་བཟུང་སྟེ་ འཕྲོ་མཐུད་འབད།
+- `400 invalid_query` གིས་ངོས་ལེན་འབད་མི་ཚད་བཟུང་གི་མིང་ཚུ་སྟོནམ་ཨིན། ཚད་འཛིན་རེ་ཐེངས་གཅིག་རྐྱངམ་ཅིག་བཙུགས་ཆོག།
+- `400 invalid_filter` གིས་ཚིག་སྦྱོར་འཛོལ་བ་འཐོན་སའི་ཀེར་ཐིག་ཡང་ན་ ས་སྒོ་ངོ་མ་ཤེས་པ་ཅིན་ཆ་འདྲ་ཤོས་ཀྱི་ས་སྒོའི་མིང་སྟོནམ་ཨིན། ཤེལ་ནང་ཚགས་མ་ཧྲིལ་བུམ་འདྲེན་རྟགས་རྐྱང་པའི་ནང་བཙུགས།
+- `400 invalid_cursor` ཟེར་མི་འདི་ཤོག་ལེབ་ཀྱི་བར་ན་ཚགས་མ་དང་གོ་རིམ་ཡང་ན་འགྲུལ་ལམ་བསྒྱུར་ཡོདཔ་ཨིན། ཤོག་ལེབ་དང་པ་ལས་ལོག་འགོ་བཙུགས། `limit` དང་ `select` བསྒྱུར་ཆོག།
 - `--filter` དང་ HTTP `filter` ཚད་གཞི་གིས་ Torii གི་ ཡིག་འབྲུའི་ བརྡ་སྤྲོད་ ལེནམ་ཨིན། དཔེར་ན་ `id = "universal.universal"` ཡང་ན་ `exists(metadata.tier)`། JSON ཆ་རྐྱེན་དངོས་པོ་ཅིག་ ཚགས་མའི་ ཡིག་འབྲུ་མེན་ནི་དང་ ནུས་མེད་ `filter` སྦེ་ འཐུས་ཤོར་འབྱུངམ་ཨིན། JSON བཟོ་རྣམ་འདི་ `POST …/query` གི་ ནང་དོན་རྐྱངམ་ཅིག་གིས་ ངོས་ལེན་འབདཝ་ཨིན།
-- `(column 17)` བཟུམ་གྱི་ གནས་ས་ཡོད་པའི་ `invalid_filter` གིས་ བརྗོད་སྒྲིག་འཛོལ་བ་ཅིག་ སྟོནམ་ཨིན། `&&`, `||` དང་ `!` གི་ཚབ་ལུ་ `and`, `or` དང་ `not` ལག་ལེན་འཐབ། ཡིག་འབྲུའི་ གནས་གོང་ཚུ་ ལུང་འདྲེན་གྱི་རྟགས་གཉིས་ཀྱི་བར་ན་ བཙུགས། `display-name` བཟུམ་གྱི་ འགྲུལ་ལམ་ཆ་ཤས་ཚུ་ རྒྱབ་ཕྱོགས་འཁྱོག་རྟགས་ཚུ་གིས་ བསྐོར།
-- བསྡུ་ཚོགས་ས་སྒོ་ངོ་མ་ཤེས་པ་ཅིན་ `details.expected` གིས་ངོས་ལེན་འབད་མི་ས་སྒོ་ཚུ་སྟོནམ་ཨིན། `details.hint` ཡོད་པ་ཅིན་ མིང་འདྲ་བ་ ཡང་ན་ `metadata.<key>` འགྲུལ་ལམ་ཅིག་གྲོས་འདེབས་འབདཝ་ཨིན། ཚད་གཞི་ཅིག་ ཡང་ན་ཞུ་བའི་ནང་དོན་གྱི་ས་སྒོ་ཅིག་ངོ་མ་ཤེས་པ་ཅིན་ `invalid_query` གིས་ངོས་ལེན་འབད་མི་མིང་ཚུ་སྟོནམ་ཨིན། CLI གིས་བརྡ་སྟོན་དེ་ཚུ་སྟོན་ཏེ་ གདམ་ཁ་ནུས་མེད་ཨིན་པ་ ཡང་ན་ Torii གིས་ `invalid_*` གི་ཐོག་ལས་ངོས་ལེན་མ་འབད་བ་ཅིན་ གནས་ཚད་ `4` གིས་ཕྱིར་ཐོནམ་ཨིན།
+- `signed_query_shape_not_admitted` ཟེར་མི་འདི་མིང་རྟགས་ཅན་གྱི་འདྲི་དཔྱད་ཀྱིས་ཐོ་ཡིག་ཅིག་ཞུ་ཡོདཔ་ཨིན། དེ་གི་ཚབ་ལུ་བསྡུ་གསོག་བརྡ་བཀོད་ཅིག་ལག་ལེན་འཐབ། མིང་རྟགས་ཅན་གྱི་འདྲི་དཔྱད་ཀྱིས་ཐོ་རྐྱང་པའི་རིགས་དང་ ID ཐོ་ཡིག་ཆ་ཚང་དག་པ་ཅིག་ངོས་ལེན་འབདཝ་ཨིན།
 - `query_scan_limit_exceeded` ནང་ གྲལ་རིམ་ སྡེ་ཚན་ དེ་ལས་ སོ་སོའི་གནས་གོང་ཚད་བཀག་ཚུ་དང་ ཉེན་སྲུང་ཅན་གྱི་ འཕྲོ་མཐུད་ བཟོ་མ་ཚུགས་པའི་ ལོ་རྒྱུས་ཞིབ་ལྟ་ཚུ་ ཚུདཔ་ཨིན། ཚགས་མ་འདི་ དམ་དྲགས་བཟོ། དཔེར་ན་ ལོ་རྒྱུས་བསྡུ་ཚོགས་ཚུ་གུ་ `block_height` མཚམས་ཚུ་གིས། `query_capacity_exceeded` གིས་ ལྷག་ནི་འདི་གིས་ ངོས་ལེན་འབད་ཡོད་པའི་ བཱའིཊི་གྱངས་ཁའི་ཚད་ལས་ བརྒལ་ཡོདཔ་སྟོན་ཚུགས། ཤོག་ལེབ་ཆུང་བ་ ཡང་ན་ གྲལ་རིམ་ཉུང་སུ་དང་མཐུན་མི་ འདྲི་དཔྱད་ཅིག་ ལག་ལེན་འཐབ།
 - གྲལ་རིམ་ཚུ་ལུ་ ས་སྒོ་གསརཔ་ ཁ་སྐོང་འབྱུང་ཚུགས། ཁྱོད་ཀྱི་ མཁོ་མངགས་གློག་རིམ་གྱིས་ ངོ་མ་ཤེས་པའི་ ས་སྒོ་ཚུ་ སྣང་མེད་བཞག།
-- ཚད་བཀག་མེད་པའི་ ཁྱབ་ཚད་རྒྱ་ཆེ་བའི་ དྲི་དཔྱད་ཚུ་གིས་ མཉམ་རོགས་ཀྱི་ལཱ་དང་ ཞབས་ཏོག་ལེན་མིའི་ དྲན་ཚད་ ཡར་སེང་འབདཝ་ཨིན། ལག་ལེན་འཐབ་མི་ལུ་ འོས་འབབ་ཅན་གྱི་ གཏན་ཚིག་ཅན་གྱི་ཚད་བཀག་དང་ ཤོག་ལེབ་ཀྱི་ཚད་ཅིག་ གཞི་སྒྲིག་འབད།
-- མིང་རྟགས་བཀོད་ཡོད་པའི་ `/v1/query` འདི་ ཐོ་ཡིག་བཏོན་ནིའི་ API མེན། དེ་གིས་ རྐྱང་པའི་དྲི་དཔྱད་ཚུ་དང་ ཚགས་མ་མེད་པའི་ བསྐྱར་རྒྱུག་འགོ་བཙུགས་ ཉུང་ཤས་ཅིག་ ངོས་ལེན་འབདཝ་ཨིན། `FindDomains` ཡང་ན་ `FindAssetDefinitions` བཟུམ་གྱི་ གཞན་ཚུ་ `signed_query_shape_not_admitted` གིས་ བཀག་ཆ་འབདཝ་ཨིན། བསྡུ་ཚོགས་ཀྱི་ མཐའ་མཇུག་ས་ཚིགས་ཚུ་དང་ CLI `list` བཀའ་རྒྱ་ཚུ་ དེ་ལས་ SDK བསྡུ་ཚོགས་ལྷག་མི་ཚུ་གིས་ ཚགས་མ་ གོ་རིམ་ དེ་ལས་ འོད་རྟགས་ཀྱི་ བརྡ་སྤྲོད་ གཅིག་པ་ མཉམ་སྤྱོད་འབདཝ་ཨིན།
+- མི་མང་མཐུད་མཚམས་ཀྱིས་མིང་རྟགས་མ་བཀོད་པའི་ཞུ་བ་ལུ་མི་མང་གནད་སྡུད་རྐྱངམ་ཅིག་སླར་ལོག་བྱིནམ་ཨིན། གྲལ་ཐིག་ཅིག་མ་མཐོང་མི་དེ་དངོས་པོ་མེདཔ་ལས་མེན་པར་མཐོང་ཆོག་མི་ཆོག་གི་ལམ་ལུགས་ལས་བརྟེན་འོང་སྲིད།
 
-## གཞི་རྟེན་དང་འབྲེལ་བའི་ཡིག་ཆ་ཚུ་ {#source-and-related-docs}
+## འབྱུང་ཁུངས་དང་འབྲེལ་ཡོད་ཡིག་ཆ་ཚུ {#source-and-related-docs}
 
-- [གཏན་སྦྱར་ཡོད་པའི་ Git commit ནང་གི་ Torii བསྡུ་ཚོགས་དྲི་དཔྱད་ཀྱི་ གན་རྒྱ་](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md)
-- [གཏན་སྦྱར་ཡོད་པའི་ ཀོ་མིཊ་ནང་གི་ བགོ་བཤའ་ཅན་གྱི་ འདྲི་དཔྱད་སྐད་ཡིག་](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii_shared/src/list_query/mod.rs)
-- [གཏན་སྦྱར་ཡོད་པའི་ ཀོ་མིཊ་ནང་གི་ CLI བསྡུ་ཚོགས་ གདམ་ཁ་ཚུ་](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/collection_list.rs)
-- [གཏན་སྦྱར་ཡོད་པའི་ Git commit ནང་གི་ Rust བསྡུ་ཚོགས་ལྷག་ནི་དང་ འོད་རྟགས་བསྐྱར་རྒྱུག་པ་](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha/src/collections.rs)
-- [གཏན་སྦྱར་ཡོད་པའི་ Git commit ནང་གི་ མིང་རྟགས་བཀོད་ཡོད་པའི་ དྲི་དཔྱད་ཀྱི་ ངོས་ལེན་](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/query_json.md)
-- [དྲི་བཀོད་ཚུ་](/dz/blockchain/queries.md)
-- [དྲི་བཀོད་གི་ཁ་བྱང་](/dz/reference/queries.md)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་བསྡུ་གསོག་འདྲི་དཔྱད་ཀྱི་ཁྱད་ཚད](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/torii/collection_queries.md)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་མིང་རྟགས་ཅན་གྱི་འདྲི་དཔྱད་ JSON](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/query_json.md)
+- [གཏན་སྦྱར་ཡོད་པའི་ ཀོ་མིཊ་ནང་གི་ བགོ་བཤའ་ཅན་གྱི་ འདྲི་དཔྱད་སྐད་ཡིག་](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii_shared/src/list_query/mod.rs)
+- [གཏན་སྦྱར་ཡོད་པའི་ ཀོ་མིཊ་ནང་གི་ CLI བསྡུ་ཚོགས་ གདམ་ཁ་ཚུ་](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/collection_list.rs)
+- [གཏན་སྦྱར་ཡོད་པའི་ Git commit ནང་གི་ Rust བསྡུ་ཚོགས་ལྷག་ནི་དང་ འོད་རྟགས་བསྐྱར་རྒྱུག་པ་](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/src/collections.rs)
+- [གཏན་འཁེལ་བཟོ་མི་ཀོ་མིཊི་གུའི་ Rust བསྡུ་གསོག་འདྲི་དཔྱད་དཔེ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/examples/tutorial.rs)
+- [འདྲི་དཔྱད་ཚུ](/dz/blockchain/queries.md)
+- [འདྲི་དཔྱད་ཀྱི་གཞི་བསྟུན](/dz/reference/queries.md)
 - [Torii བསྡུ་ཚོགས་ མཐའ་མཚམས་ཚུ་](/dz/reference/torii-endpoints.md#collection-queries)
 - [རྒྱུན་འགྲུལ་གྱི་བྱུང་རྐྱེན་](/dz/cookbook/stream-events.md)
 - [JavaScript དང་ TypeScript](/dz/guide/tutorials/javascript.md)

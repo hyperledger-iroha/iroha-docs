@@ -7,14 +7,15 @@ test('keeps Shiki token markup and code examples literal', async () => {
   const md = await createMarkdownRenderer(process.cwd())
   try {
     const source = ['```js', 'const html = "<img src=x onerror=alert(1)> & {{ value }}";', '```'].join('\n')
-    // Compare against the input from this render. Shiki can time out on a
-    // cold grammar and assign different token colors on a second render.
+    // Compare the exact markup passed to the plugin. Two Shiki passes can
+    // assign different colours when tokenization hits its time limit.
     const renderFence = md.renderer.rules.fence.bind(md.renderer.rules)
     let original = ''
     md.renderer.rules.fence = (...args) => {
       original = renderFence(...args)
       return original
     }
+
     md.use(staticCodeFences)
     const compact = md.render(source)
     const highlighted = /<pre\b[^>]*>(<code\b[^>]*>[\s\S]*?<\/code>)<\/pre>/u.exec(original)![1]

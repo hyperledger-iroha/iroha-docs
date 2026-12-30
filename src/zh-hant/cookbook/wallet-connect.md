@@ -1,55 +1,156 @@
 ---
 translation_locale: zh-hant
 translation_source: /cookbook/wallet-connect.md
-translation_source_hash: 6bcb87693d4a4cdf45662029dd455c15d3a7a1d4a1e1586e92317ca91b587390
+translation_source_hash: ea74d9d033c8653711570016dfea030084ea872fe6db24f210128e3b32101ce7
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
-# 錢包連線:批准資產轉移 {#wallet-connect-approve-an-asset-transfer}
 
-## 結果 {#outcome}
+# 錢包連線（Wallet Connect）：核准資產移轉 {#wallet-connect-approve-an-asset-transfer}
 
-在瀏覽器中建立 Iroha Connect 會話，取得一個 I105 錢包身分的密碼學批准，請該錢包簽署 Torii 提供的確切未簽署資產轉移有效載荷，提交分離式簽名，然後等待 Applied 最終性。
+## 成果 {#outcome}
 
-## 預先條件 {#prerequisites}
+Iroha Connect 讓應用程式可以要求錢包提供簽章，而完全不必持有錢包的金鑰。您將從 Node.js 開啟 Connect 工作階段、配對錢包、要求錢包簽署一筆 XOR 移轉、送出已簽署的交易，並等待達到 Applied 的最終性。接著，將同一流程分拆到瀏覽器頁面與其伺服器。
 
-- 使用 `@iroha/iroha-js`和 HTTPS 的瀏覽器應用程式.
-- 一個實作 Iroha Connect v1、控制單金鑰 Ed25519 I105 帳戶，並授予 `sign_transaction` 和 `sign_raw` 方法的錢包。
-- 目前的 Taira 網路 ID、錢包已登記的小寫 Ed25519 公鑰十六進位值、一項自有的可轉移資產，以及規範的 I105 目的地。
-- 目前 Taira 水龍頭政策公布的費用資產 ID。範例會依據該 ID 驗證即時費用報價；它從不嵌入複製來的資產識別碼。
-- 所選的 Torii 必須啟用 Connect。在顯示 QR 碼或深層連結之前，請從公開的帳戶功能資訊中讀取網路 ID：
+應用程式與錢包透過 Torii 交換端對端加密的訊框。Torii 會中繼這些訊框，但無法讀取交易或簽章。
 
-```bash
-curl -fsS \
-  -H 'Accept: application/json' \
-  https://taira.sora.org/v1/accounts/capabilities |
-  jq -er '.network_id'
-```
+<FlowScene name="walletConnect">
 
-Torii 不公開匿名的 Connect 狀態：`GET /v1/connect/status` 只會向持有某個會話管理權杖的一方回報該會話，而彙總狀態需要營運者簽名。當節點停用 Connect 時，`registerConnectSession` 會以 HTTP `503` 和代碼 `connect_disabled` 失敗（若建置版本未包含 Connect 則為 `404`），範例也不會顯示 QR 碼或深層連結；請使用已啟用 Connect 的產生式本地網路。一般的資產轉移還需要錢包擁有足夠的可轉移數量和費用餘額。
+1. 應用程式在 Torii 上開啟工作階段，並顯示連結或 QR 碼。
+2. 錢包開啟連結並加入工作階段。
+3. 應用程式以加密訊息傳送交易。
+4. 錢包顯示交易，由使用者核准。金鑰絕不會離開錢包。
+5. 簽章傳回應用程式。
+6. 應用程式檢查簽章並送出交易。
+
+</FlowScene>
+
+## 先決條件 {#prerequisites}
+
+- [啟動 Iroha](/zh-hant/get-started/launch-iroha.md) 中產生的本機網路，包含 `./localnet/client.toml`，且 Torii 位於 `http://127.0.0.1:8080`。Connect 預設為啟用（`connect.enabled`）。
+- Node.js 24，以及在本機建置且包含原生主機模組的 `@iroha/iroha-js` 套件。請依照 [JavaScript SDK 原始碼建置設定](/zh-hant/guide/tutorials/javascript.md#build-from-source)操作。
+- Iroha 原始碼簽出目錄與 Rust 工具鏈，用於執行範例錢包。
+- `iroha` 與 `kagami` 二進位檔。
 
 ## 步驟 {#steps}
 
-### 1. 提供一個錢包啟動控制項 {#_1-provide-one-wallet-launch-control}
+### 1. 撰寫應用程式 {#_1-write-the-application}
 
-下面的 JavaScript 在申請頁面中預計這一元素:
-
-```html
-<a id="wallet-connect" hidden>Open this request in my Iroha wallet</a>
-```
-
-在其他裝置上的錢包中,輸出 URI 與 QR 程式碼相同的程式碼. URI 持有了錢包測量式繼電符號,因此不要將其放入分析,日誌,推器或崩盤報告中.
-
-### 2. 建立,批准,簽署和提交 {#_2-create-approve-sign-and-submit}
-
-這個瀏覽器模組從您的應用程式狀態中接受具體值。第一個 `POST /v1/assets/transfer` 省略簽署欄位，並返回已報價的費用意圖和未簽署的交易有效載荷。第二個只在相同的轉移請求中加入錢包的公鑰和分離式簽名。Torii 要求兩個請求都帶有規範的帳戶簽名，因此該模組會讓錢包透過 `createConnectCanonicalRequestAuth` 簽署它們。
+`NexusAppClient` 負責處理工作階段、交易與送出作業。將下列內容儲存為 `wallet-transfer.mjs`：
 
 ```js
-import { buildCanonicalJsonRequest } from '@iroha/iroha-js/canonical-request'
+import { NetworkId } from '@iroha/iroha-js'
+import { deleteConnectSession } from '@iroha/iroha-js/connect-browser'
+import { NexusAppClient } from '@iroha/iroha-js/nexus-app'
+
+const baseUrl = 'http://127.0.0.1:8080'
+const xor = '6TEAJqbb8oEPmLncoNiMRbLEK6tw'
+
+const client = new NexusAppClient({
+  networkId: NetworkId.parse(process.env.NETWORK_ID),
+  chainDiscriminant: 753,
+  baseUrl,
+  node: baseUrl,
+  appMeta: { name: 'Iroha cookbook transfer' },
+  permissions: { methods: ['sign_transaction'] },
+  allowInsecure: true, // plain HTTP and WebSocket, for a local network only
+})
+
+const session = await client.startConnect()
+let approval
+try {
+  console.log('Open in the wallet:\n' + session.walletLaunchUri)
+
+  approval = await client.awaitApproval(session)
+  console.log('Paired account:', approval.accountId)
+
+  const receipt = await client.transferWithWallet(approval.session, {
+    sourceAssetId: `${xor}#${approval.accountId}`,
+    destinationAccountId: process.env.DESTINATION_ACCOUNT,
+    quantity: '5',
+    feePayment: {
+      payer: 'authority',
+      chargeLimits: [
+        { kind: 'nexus', assetDefinitionId: xor, maxAmount: '0.05' },
+      ],
+    },
+  })
+  console.log('Transaction:', receipt.signedTransactionHashHex)
+  console.log('Status:', receipt.status.status.kind)
+} finally {
+  await approval?.session.appSession?.close('request finished')
+  await deleteConnectSession(baseUrl, session.sid, {
+    tokenManagement: session.tokenManagement,
+  })
+}
+```
+
+`awaitApproval` 會檢查簽署核准的金鑰是否控制所核准的帳戶。`transferWithWallet` 會建構交易、將其傳送至錢包、驗證回傳的簽章、送出，並等待 `Applied`。
+
+`chargeLimits` 是錢包同意支付的上限。該限額是已簽署交易的一部分。Iroha 只會扣除實際費用，並在費用高於限額時拒絕交易。
+
+### 2. 啟動工作階段 {#_2-start-the-session}
+
+建立用來接收移轉的帳戶：
+
+```bash
+kagami advanced client-configs --base-config ./localnet/client.toml \
+  --out-dir ./localnet/wallet-accounts --names alice
+```
+
+設定變數並啟動應用程式：
+
+```bash
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/wallet-accounts/alice.toml)"
+export DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+export NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
+
+node wallet-transfer.mjs
+```
+
+指令碼會印出 `iroha://connect` URI 並等待。實際的應用程式會將此 URI 顯示為 QR 碼；若錢包位於同一部裝置，則顯示為連結。該 URI 帶有錢包的中繼權杖，因此不得讓其出現在分析資料、日誌、參照來源與當機報告中。閒置的工作階段會在五分鐘後到期。
+
+### 3. 使用範例錢包核准 {#_3-approve-with-the-example-wallet}
+
+Iroha 原始碼包含一個小型的命令列錢包。它會核准所有請求而不詢問，因此只能在本機網路上使用。
+
+在第二個終端機中，前往 Iroha 原始碼簽出目錄。將 `LOCALNET` 設為所產生網路的絕對路徑，並將 `WALLET_URI` 設為印出的 URI：
+
+```bash
+LOCALNET='/absolute/path/to/localnet'
+WALLET_URI='iroha://connect?...'
+
+uri_param() {
+  node -p 'new URL(process.argv[1]).searchParams.get(process.argv[2])' \
+    "$WALLET_URI" "$1"
+}
+kagami keys --algorithm ed25519 --out-dir ./connect-signing-key
+
+IROHA_CONNECT_ACCOUNT_PRIVATE_KEY="$(awk -F'"' '/^private_key/ {print $2}' "$LOCALNET/client.toml")" \
+IROHA_CONNECT_SIGNING_PRIVATE_KEY="$(cat ./connect-signing-key/private.key)" \
+IROHA_CONNECT_SIGNING_KEY_GENERATION=1 \
+cargo run -p iroha_torii_shared --features connect --example connect_wallet -- \
+  --node "$(uri_param node)" \
+  --sid "$(uri_param sid)" \
+  --network-id "$(uri_param network_id)" \
+  --app-pk "$(uri_param app_pk)" \
+  --nonce "$(uri_param nonce)" \
+  --token "$(uri_param token)" \
+  --relay "$(uri_param relay)" \
+  --action ok
+```
+
+錢包會解碼交易酬載，並以該網路的用戶端帳戶簽署其雜湊。應用程式隨後會印出交易雜湊與 `Applied`。若要查看拒絕的流程，請啟動新的工作階段並傳入 `--action reject`。之後再次執行時應略過 `kagami keys`，因為它需要新的目錄。
+
+第二把金鑰是帳戶的鏈下簽署金鑰。錢包會將其用於 `sign_raw` 請求，絕不會用於交易，因此應用程式無法透過原始請求取得交易簽章。此範例不會傳送原始請求，但範例錢包需要該變數。
+
+### 4. 從瀏覽器頁面配對 {#_4-pair-from-a-browser-page}
+
+瀏覽器可以維持 Connect 工作階段，但無法建構資產移轉：解碼帳戶 ID 需要原生主機模組。應將交易保留在您的伺服器上，並讓頁面與錢包配對：
+
+```js
 import {
-  NetworkId,
   createConnectAppSession,
-  createConnectCanonicalRequestAuth,
   createConnectSessionPreview,
   deleteConnectSession,
   registerConnectSession,
@@ -57,185 +158,42 @@ import {
 } from '@iroha/iroha-js/connect-browser'
 import { ToriiBrowserClient } from '@iroha/iroha-js/torii-browser'
 
-const baseUrl = 'https://taira.sora.org'
-const wait = (milliseconds) =>
-  new Promise((resolve) => setTimeout(resolve, milliseconds))
-
-const decodeBase64 = (value) =>
-  Uint8Array.from(atob(value), (character) => character.charCodeAt(0))
-const encodeBase64 = (bytes) =>
-  btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
-
-async function postSignedJson(path, body, auth, networkId) {
-  const request = await buildCanonicalJsonRequest({
-    nativeIdentity: auth.nativeIdentity,
-    accountId: auth.authAccountId,
-    networkId,
-    method: 'POST',
-    path,
-    baseUrl,
-    body,
-    sign: auth.sign,
-  })
-  const response = await fetch(`${baseUrl}${path}`, {
-    method: request.method,
-    headers: request.headers,
-    body: request.body,
-  })
-  if (!response.ok) {
-    throw new Error(
-      `${path}: HTTP ${response.status}: ${await response.text()}`,
-    )
-  }
-  return response.json()
-}
-
-async function waitForApplied(transactionHash) {
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    const url = new URL('/v1/pipeline/transactions/status', baseUrl)
-    url.searchParams.set('hash', transactionHash)
-    const response = await fetch(url, {
-      headers: { Accept: 'application/json' },
-    })
-    if (response.status === 404) {
-      await wait(1_000)
-      continue
-    }
-    if (!response.ok) {
-      throw new Error(`pipeline status: HTTP ${response.status}`)
-    }
-    const status = await response.json()
-    const kind = status.status?.kind
-    if (kind === 'Applied') return status
-    if (kind === 'Rejected' || kind === 'Expired') {
-      throw new Error(`${kind}: ${JSON.stringify(status.status)}`)
-    }
-    await wait(1_000)
-  }
-  throw new Error('transaction did not reach Applied within 60 seconds')
-}
-
-export async function transferWithWallet({
-  networkIdLiteral,
-  authority,
-  publicKeyHex,
-  assetDefinitionId,
-  destination,
-  amount,
-  faucetFeeAssetDefinitionId,
+export async function signWithWallet({
+  baseUrl,
+  networkId,
+  launchLink,
+  prepare,
+  submit,
 }) {
-  if (!/^[0-9a-f]{64}$/.test(publicKeyHex)) {
-    throw new Error('publicKeyHex must be 32-byte lower-case Ed25519 hex')
-  }
-  const networkId = NetworkId.parse(networkIdLiteral)
   const torii = new ToriiBrowserClient(baseUrl, { networkId })
-
-  const preview = createConnectSessionPreview({
-    networkId,
+  const preview = createConnectSessionPreview({ networkId, node: baseUrl })
+  const relay = await registerConnectSession(baseUrl, preview, {
     node: baseUrl,
   })
-  const relay = await registerConnectSession(
+  const session = createConnectAppSession({
     baseUrl,
     preview,
-    {
-      node: baseUrl,
-    },
-  )
-  let connect
+    session: relay,
+    appMeta: { name: 'Iroha cookbook transfer', url: location.origin },
+    permissions: { methods: ['sign_transaction'] },
+    inspectAccountIdentity: (accountId, options) =>
+      torii.inspectAccountIdentity(accountId, options),
+  })
 
   try {
-    connect = createConnectAppSession({
-      baseUrl,
-      preview,
-      session: relay,
-      inspectAccountIdentity: (accountId, options) =>
-        torii.inspectAccountIdentity(accountId, options),
-      permissions: {
-        methods: ['sign_transaction', 'sign_raw'],
-        resources: [assetDefinitionId],
-      },
-      appMeta: { name: 'Iroha cookbook transfer' },
+    launchLink.href = relay.wallet_uri
+    launchLink.hidden = false
+
+    const approval = await session.waitForApproval()
+    const payload = await prepare(approval.accountId)
+    const signature = await session.signTransaction(payload)
+    return await submit({
+      accountId: approval.accountId,
+      signingPublicKey: toHex(approval.signingPublicKey),
+      signature: toHex(signature),
     })
-
-    const launch = document.querySelector('#wallet-connect')
-    if (!(launch instanceof HTMLAnchorElement)) {
-      throw new Error('missing #wallet-connect anchor')
-    }
-    launch.href = relay.wallet_uri
-    launch.hidden = false
-
-    const approval = await connect.waitForApproval()
-    if (approval.accountId !== authority) {
-      throw new Error('wallet approved a different I105 account')
-    }
-    if (toHex(approval.signingPublicKey) !== publicKeyHex) {
-      throw new Error('enrolled public key does not control authority')
-    }
-    const auth = await createConnectCanonicalRequestAuth(connect)
-
-    const transfer = {
-      authority,
-      asset_definition_id: assetDefinitionId,
-      asset_balance_scope: 'global',
-      amount,
-      destination,
-      fee_payment: {
-        payer: 'authority',
-        value: { charge_limits: [], gas_limit: null },
-      },
-      creation_time_ms: Date.now(),
-      transaction_ttl_ms: 120_000,
-      memo: 'iroha-cookbook-wallet-connect',
-    }
-
-    const prepared = await postSignedJson(
-      '/v1/assets/transfer',
-      transfer,
-      auth,
-      networkId,
-    )
-    if (!prepared.ok || prepared.submitted) {
-      throw new Error('Torii did not return an unsigned transaction payload')
-    }
-    const limits = prepared.intent.fee_payment.value.charge_limits
-    if (
-      limits.some(
-        (limit) =>
-          limit.asset_definition_id !== faucetFeeAssetDefinitionId,
-      )
-    ) {
-      throw new Error(
-        'live fee quote uses an asset other than the faucet policy asset',
-      )
-    }
-
-    const signature = await connect.signTransaction(
-      decodeBase64(prepared.transaction_payload_b64),
-    )
-    if (signature.length !== 64) {
-      throw new Error('wallet returned a non-Ed25519 signature length')
-    }
-
-    const submitted = await postSignedJson(
-      '/v1/assets/transfer',
-      {
-        ...transfer,
-        public_key_hex: publicKeyHex,
-        signature_base64: encodeBase64(signature),
-      },
-      auth,
-      networkId,
-    )
-    if (!submitted.ok || !submitted.submitted) {
-      throw new Error('signed transfer was not accepted')
-    }
-
-    return {
-      transactionHash: submitted.transaction_hash_hex,
-      pipelineStatus: await waitForApplied(submitted.transaction_hash_hex),
-    }
   } finally {
-    connect?.close('application finished request')
+    await session.close('request finished')
     await deleteConnectSession(baseUrl, relay.sid, {
       tokenManagement: relay.token_management,
     })
@@ -243,11 +201,35 @@ export async function transferWithWallet({
 }
 ```
 
-保持 `token_app`, `token_management`, 和 `token_relay` 在應用程式記憶體中,只有錢包啟動 URI 連線認可由帳戶身份簽署; X25519 `walletPublicKey` 在批准中,有一個暫時的運輸金鑰,而不是帳戶的Ed25519簽字金鑰.
+`networkId` 是 `NetworkId`，`launchLink` 是您頁面中的錨點元素，而 `prepare` 與 `submit` 會呼叫您自己伺服器的兩個端點。`prepare` 會以 `Uint8Array` 回傳酬載。在伺服器上，請使用步驟 1 中的 `client`：
 
-### 3. 在錢包實現中使用 Rust 框架型別 {#_3-use-the-rust-frame-types-in-a-wallet-implementation}
+```js
+export function prepareTransfer({ accountId, destination, quantity, feePayment }) {
+  return client.buildTransferDraft({
+    authority: accountId,
+    sourceAssetId: `${xor}#${accountId}`,
+    destinationAccountId: destination,
+    quantity,
+    feePayment,
+  })
+}
 
-Rust 協議表面只能在錢包解碼請求交易,顯示其確切的意圖,應用政策,並使用批准帳戶金鑰簽署後封閉簽名.該輔助器接受驗證的簽名;它不會製造一個:
+export function submitTransfer(draft, { signingPublicKey, signature }) {
+  return client.finalizeAndSubmit(
+    draft.signable,
+    Buffer.from(signature, 'hex'),
+    { signingPublicKey: Buffer.from(signingPublicKey, 'hex') },
+  )
+}
+```
+
+將 `draft.signable.payloadBytes` 傳送至頁面，並將草稿保留在伺服器上。如果金鑰不控制該帳戶，或簽章與酬載不符，`finalizeAndSubmit` 會予以拒絕。
+
+頁面與 Torii 都必須使用 HTTPS，而且 Torii 必須在 `torii.cors.allowed_origins` 中列出該頁面的來源，並設定 `torii.cors.enabled = true`。原始碼樹也提供現成的配對按鈕與對話方塊 [`@iroha/connect-widget`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/javascript/iroha_connect_widget/README.md)。
+
+### 5. 在錢包實作中使用 Rust 訊框型別 {#_5-use-the-rust-frame-types-in-a-wallet-implementation}
+
+只有在錢包解碼所請求的交易、顯示其確切意圖、套用政策，並以經核准的帳戶金鑰簽署之後，Rust 協定介面才能密封簽章。此輔助函式接受該份通過驗證的簽章，而不會憑空產生簽章：
 
 ```rust
 use iroha_crypto::{Algorithm, Signature};
@@ -275,39 +257,41 @@ fn seal_wallet_signature(
 }
 ```
 
-儲存庫中的 `connect_app` 和 `connect_wallet` 範例是協定示範：應用程式會將包含權杖的錢包 URI 列印到標準輸出，而錢包則以命令列參數接收其權杖，並在不解碼也不顯示的情況下簽署所請求的位元組。僅將它們用於研究訊框，切勿作為 Taira 錢包實作。
+`connect_app` 與 `connect_wallet` 範例示範雙方各自的完整訊框順序。它們會印出協定細節，且不會詢問使用者，因此只能用來研究訊框與進行本機測試，絕不可作為公開網路的錢包。
 
 ## 驗證 {#verify}
 
-儲存返回的雜湊,透過公共持有端點確認目的地的後狀態:
+以印出的雜湊查詢交易，然後讀取目的帳戶的餘額：
 
 ```bash
-HOLDER_FILTER="account_id = \"$DESTINATION_ACCOUNT\" and scope = \"global\""
-curl -fsS -G \
-  -H 'Accept: application/json' \
-  "https://taira.sora.org/v1/assets/$ASSET_DEFINITION_ID/holders" \
-  --data-urlencode "filter=$HOLDER_FILTER" |
-  jq .
+TRANSACTION_HASH='the printed transaction hash'
+
+iroha --config ./localnet/client.toml tx get --hash "$TRANSACTION_HASH"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal \
+  --account "$DESTINATION_ACCOUNT"
 ```
 
-驗證只有當 JavaScript 等待輔助程式對提交的交易雜湊觀察到 `Applied`,而目的地持有者反映了轉移時才會取得成功.僅接受或批准 HTTP 錢包並不是賬本的最終性.
+只有當應用程式針對所送出的雜湊回報 `Applied`，且目的帳戶餘額包含該筆移轉時，驗證才算成功。單憑錢包核准或 HTTP 已接受，並不代表達到帳本最終性。
 
-## 解決問題 {#troubleshooting}
+## 疑難排解 {#troubleshooting}
 
-- `registerConnectSession` 返回帶有代碼 `connect_disabled` 的 `503` 或 `404`，表示無法在該節點上建立中繼會話。請切換到已啟用的本地網路；不要退而自行傳送應用程式權杖或管理權杖。
-- `USER_DENIED`是一個錢包的決定. 儲存它作為終端使用者結果,而不是開啟反覆批准提示.
-- 批准帳戶不一致或無效的批准簽名必須結束會議. 在身份繫結失敗後,永遠不要要求錢包簽名.
-- `public_key_hex does not control authority`指註冊資料和批准的 I105 身份異議.在此領域不能使用短暫的錢包運輸金鑰.
-- 分離式簽名被拒絕，通常表示請求欄位或即時費用報價在準備與提交之間發生了變化。請建立新的請求；切勿移植舊的簽名。
-- 對已接受簽署要求的精確重放具有冪等性。在將逾時視為重新開始的理由之前，請查詢其傳回的交易雜湊。
+- 建立工作階段時出現 `404` 或 `503`，表示此節點不會中繼 Connect 工作階段。請使用 `connect.enabled = true` 的節點；不要自行將應用程式權杖或管理權杖帶到錢包。
+- `Connect WebSocket requires wss://` 表示 Torii 使用純 HTTP。只有在本機網路上才能設定 `allowInsecure`。
+- 核准遭拒絕是使用者的決定。應將其視為最終結果，而不要重複開啟核准提示。
+- `approval_account_mismatch` 表示錢包的簽署金鑰並不控制其所指明的帳戶。關閉工作階段，且不要要求簽章。
+- 如果費用錯誤指出已簽署的意圖缺少收費限額，或計算出的費用超過已簽署的上限，表示 `chargeLimits` 過小或指定了另一種資產。請建構新的交易；舊簽章不涵蓋新的限額。
+- 如果 `NexusAppError` 的 `submissionState` 設為 `unknown` 或 `submitted`，對應的交易可能已獲 Torii 接受。重新開始之前，先查詢 `signedTransactionHashHex`。
 
-## 來源及相關檔案 {#source-and-related-docs}
+## 來源與相關文件 {#source-and-related-docs}
 
-- [瀏覽器連線的實現在固定提交](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/javascript/iroha_js/src/connect.browser.js)
-- [瀏覽器連線測試在固定提交](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/javascript/iroha_js/test/connect.browser.test.js)
-- [Rust 應用程式框架的示例在固定提交上](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii_shared/examples/connect_app.rs)
-- [Rust 錢包框架的示例在固定提交](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii_shared/examples/connect_wallet.rs)
-- [固定 Torii OpenAPI 方案](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/artifacts/openapi/torii.json)
+- [固定提交中的 SORA Nexus 應用程式用戶端](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/javascript/iroha_js/src/nexusApp.js)
+- [固定提交中的瀏覽器 Connect 實作](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/javascript/iroha_js/src/connect.browser.js)
+- [固定提交中的瀏覽器 Connect 測試](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/javascript/iroha_js/test/connect.browser.test.js)
+- [固定提交中的 Rust 應用程式訊框範例](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii_shared/examples/connect_app.rs)
+- [固定提交中的 Rust 錢包訊框範例](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii_shared/examples/connect_wallet.rs)
+- [固定提交中的帳戶簽署金鑰](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/account_signing_keys.md)
 - [SORA Nexus 服務](/zh-hant/blockchain/sora-nexus-services.md)
-- [性資產](./fungible-assets.md)
-- [提交和核實交易](./submit-and-verify-transactions.md)
+- [同質化資產](./fungible-assets.md)
+- [送出並驗證交易](./submit-and-verify-transactions.md)

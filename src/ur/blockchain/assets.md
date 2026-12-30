@@ -1,68 +1,78 @@
 ---
 translation_locale: ur
 translation_source: /blockchain/assets.md
-translation_source_hash: f5f0eb99e76287db695cc21b8580fd2a9b4dc2a989237c1a1d3d7333c14561ce
+translation_source_hash: 73db4701d40157a7c651713ef9989cc2085db98b3b08d832f4b87ce58482eb9d
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
-# اثاثہ جات {#assets}
 
-Iroha اثاثہ ایک اکاؤنٹ کے زیر انتظام عددی بیلنس ہے۔ ہر ٹھوس بیلنس `AssetDefinition` کی طرف اشارہ کرتا ہے ، اور تعریف بیان کرتی ہے کہ اس اثاثے کا نام کس طرح رکھا جاسکتا ہے ، پیسایا جاسکتا ہے، ظاہر کیا جاسکتا ہے اور تقسیم کیا جا سکتا ہے۔
+# اثاثے {#assets}
 
-## اثاثہ کی تعریف {#asset-definition}
+Iroha کا اثاثہ ایک عددی بیلنس ہے جو کسی اکاؤنٹ کے پاس ہوتا ہے۔ ہر مخصوص بیلنس کسی `AssetDefinition` کی طرف اشارہ کرتا ہے، اور تعریف بتاتی ہے کہ اس اثاثے کا نام کیسے رکھا جا سکتا ہے، اسے کیسے جاری کیا جا سکتا ہے، کیسے دکھایا جا سکتا ہے اور کیسے تقسیم کیا جا سکتا ہے۔
 
-ایک `AssetDefinition` میں شامل ہیں:
+## اثاثے کی تعریف {#asset-definition}
 
-- `id`: کینیکل اثاثہ کی تعریف کا پتہ
-- `name`: انسان کے پڑھنے کے قابل ڈسپلے کا نام
-- `description`: اختیاری طور پر انسانی پڑھنے کے قابل تفصیل
-- `alias`: `<name>#<domain>.<dataspace>` یا `<name>#<dataspace>` فارم میں اختیاری عرفی نام
-- `spec`: رقم کی درستگی اور بیلنس کے لئے پابندیاں
-- `mintable`: منتاگیت کی پالیسی
+`AssetDefinition` میں یہ چیزیں ہوتی ہیں:
+
+- `id`: اثاثے کی تعریف کا کینونیکل ایڈریس
+- `name`: دکھانے کے لیے پڑھنے میں آسان نام
+- `description`: پڑھنے میں آسان اختیاری تفصیل
+- `alias`: اختیاری عرفی نام، `<name>#<domain>.<dataspace>` یا `<name>#<dataspace>` کی شکل میں
+- `spec`: بیلنس کی عددی درستی اور پابندیاں
+- `mintable`: اجرا کی اہلیت کی پالیسی
 - `logo`: اختیاری `SoraFS` URI
-- `metadata`: تعمیری کلیدی قدر میٹا ڈیٹا۔
+- `metadata`: کلید اور قدر کے جوڑوں کی صورت میں کوئی بھی میٹا ڈیٹا
 - `balance_scope_policy`: آیا بیلنس عالمی ہیں یا کسی ڈیٹا اسپیس تک محدود
-- `owning_domain`: ڈومین کی ملکیت والی تعریف کا مالک ڈومین؛ کسی ڈیٹا اسپیس میں براہِ راست رجسٹر کی گئی تعریفوں کے لیے موجود نہیں ہوتا
-- `owned_by`: وہ اکاؤنٹ جس نے اس تعریف کو رجسٹر کیا یا اس کا مالک ہے۔
-- `total_quantity`: جاری کردہ کل مقدار
-- `confidential_policy`: حفاظتی اثاثوں کے آپریشنز کی پالیسی
+- `owning_domain`: وہ ڈومین جس سے تعریف کا تعلق ہے، اگر کوئی ہو
+- `owned_by`: وہ اکاؤنٹ جس نے تعریف رجسٹر کی یا جو اس کا مالک ہے
+- `total_quantity`: جاری کی گئی کل مقدار
+- `confidential_policy`: اثاثے کے شیلڈڈ آپریشنز کی پالیسی
 
-اثاثہ کی تعریف IDs کینیکل غیر شفاف پتوں ہیں۔ جب کسی ڈومین اور نام سے ایک تعریف بنائی جاتی ہے تو ، Iroha اس ڈومین / نام پروجیکشن کو UX اور استفسارات کے ل keep رکھ سکتا ہے ، لیکن کینیکل ٹیکسٹ فارم پیدا کردہ پتہ ہے۔
+اثاثوں کی تعریفوں کی آئی ڈیز کینونیکل غیر شفاف ایڈریسز ہیں۔ جب کوئی تعریف ڈومین اور نام سے بنائی جائے تو Iroha UX اور کوئریز کے لیے ڈومین/نام کی وہ پروجیکشن محفوظ رکھ سکتا ہے، لیکن کینونیکل متنی شکل تیار کردہ ایڈریس ہی ہے۔
 
-## اثاثہ جات کا بیلنس {#asset-balance}
+## اثاثے کا بیلنس {#asset-balance}
 
-ایک `Asset` میں شامل ہیں:
+`Asset` میں یہ چیزیں ہوتی ہیں:
 
-- `id`: ایک `AssetId`، جس میں اثاثہ کی تعریف، ہولڈر اکاؤنٹ اور اختیاری بیلنس کے دائرہ کار کو یکجا کیا جاتا ہے۔
-- `value`: ایک `Quantity` بیلنس
+- `id`: ایک `AssetId`، جو اثاثے کی تعریف، بیلنس رکھنے والے اکاؤنٹ، اور بیلنس کے اختیاری دائرے کو یکجا کرتی ہے
+- `value`: `Quantity` بیلنس، جو منفی نہیں ہو سکتا
 
 اثاثہ رکھنے والے کا اکاؤنٹ کینونیکل اور ڈومین سے آزاد ہے۔ اثاثے کی تعریف کو ڈیٹا اسپیس سے مکمل طور پر متعین ڈومین، مثلاً `payments.universal`، کے تحت پیش کیا جا سکتا ہے۔
 
-## مائنٹیبلٹی {#mintability}
+اثاثے کی تعریف کا ابتدائی مالک وہ اکاؤنٹ ہوتا ہے جو اسے رجسٹر کرتا ہے۔ جینیسس بلاک بناتے وقت تعریف کی ملکیت خزانے کو اور ڈومین کی ملکیت ایک امین کو دیں۔ جینیسس کے بعد بھی اجرا کا اختیار خزانے کے پاس رہتا ہے۔ ڈومین کی ملکیت منتقل کرنے سے نہ تو نئے یونٹ بنانے کا حق ملتا ہے اور نہ ہی صارفین کے اکاؤنٹس میں موجود رقوم منتقل ہوتی ہیں۔
 
-اثاثوں کی تعریفیں ان منتاbility طریقوں کی حمایت کرتے ہیں:
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
-|موڈ|معنی |
+## اجرا کی اہلیت {#mintability}
+
+اثاثوں کی تعریفیں اجرا کی اہلیت کے یہ موڈز سپورٹ کرتی ہیں:
+
+| موڈ | مطلب |
 | ------------ | ----------------------------------------------------------------- |
-|`Infinitely` |لچکدار سپلائی۔ اثاثہ بار بار جھاڑنا اور جلا دیا جا سکتا ہے۔ |
-|`Once` |فکسڈ سپلائی ٹوکن۔ اسے ایک بار مائنٹ کیا جاسکتا ہے اور پھر جلا دیا جاسکتا ہے۔ |
-|`Not` |فکسڈ سپلائی ٹوکن جو جلایا جا سکتا ہے لیکن دوبارہ minted نہیں کر سکتے. |
-|`Limited(n)` |اس پالیسی کے تحت محدود تعداد میں اضافی آپریشنز میں نئے اثاثوں کی اکائیوں کو جاری کیا جا سکتا ہے۔ |
+| `Infinitely` | لچکدار کل رسد۔ اثاثہ بار بار جاری اور تلف کیا جا سکتا ہے۔ |
+| `Once` | مقررہ کل رسد والا ٹوکن۔ اسے ایک بار جاری اور پھر تلف کیا جا سکتا ہے۔ |
+| `Not` | مقررہ کل رسد والا ٹوکن، جسے تلف کیا جا سکتا ہے مگر دوبارہ جاری نہیں کیا جا سکتا۔ |
+| `Limited(n)` | پالیسی مزید محدود تعداد کے آپریشنز میں اثاثے کی نئی اکائیاں جاری کرنے کی اجازت دیتی ہے۔ |
 
-عام لچکدار اثاثوں کے لیے `Infinitely` اور فکسڈ سپلائی یا محدود سپلائی والے اثاثوں کیلئے `Once` یا `Limited(n)` کا استعمال کریں۔ جب تک کہ اثاثہ کی فراہمی پہلے ہی قائم نہ ہو، `Not` کو ابتدائی پالیسی کے طور پر استعمال نہ کریں۔
+عام لچکدار اثاثوں کے لیے `Infinitely` استعمال کریں، اور مقررہ یا محدود کل رسد والے اثاثوں کے لیے `Once` یا `Limited(n)`۔ `Not` کو ابتدائی پالیسی کے طور پر استعمال نہ کریں، سوائے اس کے کہ اثاثے کی کل رسد پہلے سے قائم ہو۔
 
 ## بیلنس کا دائرہ کار {#balance-scope}
 
-`balance_scope_policy` کنٹرول کرتا ہے کہ کس طرح بیلنسوں کو بلٹ کیا جاتا ہے:
+`balance_scope_policy` طے کرتی ہے کہ بیلنس کن الگ خانوں میں رکھے جاتے ہیں:
 
-- `Global`: ہر اکاؤنٹ اور اثاثہ کی تعریف کے مطابق ایک بیلنس بالٹ
+- `Global`: ہر اکاؤنٹ اور اثاثے کی تعریف کے لیے بیلنس کا ایک خانہ
 - `DataspaceRestricted`: بیلنس ڈیٹا اسپیس کے سیاق کے مطابق الگ حصوں میں تقسیم ہوتے ہیں
 
 ڈیٹا اسپیس تک محدود بیلنس اس وقت مفید ہیں جب اثاثے کی ایک ہی تعریف متعدد SORA Nexus ڈیٹا اسپیسز میں استعمال ہو لیکن بیلنس الگ رہنے چاہییں۔
 
 ## Taira پر آزمائیں {#try-it-on-taira}
 
-یہ صرف پڑھنے کے لئے کالز عوامی Taira ٹیسٹ نیٹ پر حقیقی اثاثوں کی تعریفیں دکھاتے ہیں:
+صرف پڑھنے والی یہ کالز عوامی Taira ٹیسٹ نیٹ پر اثاثوں کی حقیقی تعریفیں دکھاتی ہیں:
 
 ```bash
 TAIRA_ROOT=https://taira.sora.org
@@ -71,7 +81,7 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=10" \
   | jq -r '.items[] | [.id, .name, .mintable, .total_quantity] | @tsv'
 ```
 
-موجودہ Taira XOR فیس اثاثہ کی تعریف تلاش کریں:
+Taira پر XOR فیس کے اثاثے کی موجودہ تعریف تلاش کریں:
 
 ```bash
 curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
@@ -80,7 +90,7 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
     | {id, name, total_quantity, mintable, confidential_policy: .confidential_policy.mode}'
 ```
 
-ایسی تعریفیں تلاش کریں جن میں میٹا ڈیٹا شامل ہو:
+ایسی تعریفیں تلاش کریں جن میں میٹا ڈیٹا موجود ہو:
 
 ```bash
 curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
@@ -102,20 +112,33 @@ iroha --config ./taira.client.toml --fee-payer authority \
   --quantity 1
 ```
 
-## ہدایات {#instructions}
+## انسٹرکشنز {#instructions}
 
-اثاثوں کو Iroha خصوصی ہدایات کے ساتھ رجسٹر کیا جا سکتا ہے، مائنڈ، جلایا اور منتقل کیا جاسکتا ہے:
+Iroha کی خصوصی انسٹرکشنز سے اثاثے رجسٹر، جاری، تلف اور منتقل کیے جا سکتے ہیں:
 
 - [`Register` اور `Unregister`](/ur/blockchain/instructions.md#un-register)
 - [`Mint` اور `Burn`](/ur/blockchain/instructions.md#mint-burn)
 - [`Transfer`](/ur/blockchain/instructions.md#transfer)
 - [`SetKeyValue` اور `RemoveKeyValue`](/ur/blockchain/instructions.md#setkeyvalue-removekeyvalue)
 
-یہ بھی ملاحظہ کریں:
+ڈیفالٹ کے طور پر یہ قواعد لاگو ہوتے ہیں:
 
-- [CLI گائیڈ](/ur/get-started/operate-iroha-via-cli.md)
+| کارروائی | کون کر سکتا ہے | دوسرے اکاؤنٹس کے لیے اجازت کے ٹوکن |
+| --- | --- | --- |
+| ڈومین میں تعریف رجسٹر کرنا | ڈومین کا مالک | کوئی نہیں |
+| جاری کرنا | تعریف کا مالک | `CanMintAssetWithDefinition`، `CanMintAssetToAccount` |
+| تلف کرنا | بیلنس رکھنے والا یا تعریف کا مالک | `CanBurnAsset`، `CanBurnAssetWithDefinition` |
+| بیلنس منتقل کرنا | بیلنس رکھنے والا | `CanTransferAsset`، `CanTransferAssetWithDefinition` |
+
+تعریف کا مالک اکاؤنٹس پر پابندیاں بھی لگا سکتا ہے: منتقلیاں روک سکتا ہے، کسی مدت میں باہر جانے والی رقم کی حد مقرر کر سکتا ہے، یا بیلنس کی حد مقرر کر سکتا ہے۔ [اثاثوں کی منتقلی کے کنٹرولز](/ur/blockchain/financial-instruments.md#asset-transfer-controls) دیکھیں۔
+
+یہ بھی دیکھیں:
+
+- [CLI رہنما](/ur/get-started/operate-iroha-via-cli.md)
 - [Rust ٹیوٹوریل](/ur/guide/tutorials/rust.md)
 - [Python ٹیوٹوریل](/ur/guide/tutorials/python.md)
-- [JavaScript/TypeScript ٹیوٹوریل ](/ur/guide/tutorials/javascript.md)
+- [JavaScript/TypeScript ٹیوٹوریل](/ur/guide/tutorials/javascript.md)
 - [ڈیٹا ماڈل](/ur/blockchain/data-model.md)
-- [NFTs](/ur/blockchain/nfts.md)
+- [NFT](/ur/blockchain/nfts.md)
+- [اثاثوں کا بلٹ اِن ایسکرو](/ur/blockchain/escrow.md)
+- [مالیاتی انسٹرومنٹس](/ur/blockchain/financial-instruments.md)

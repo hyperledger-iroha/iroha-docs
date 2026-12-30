@@ -1,85 +1,88 @@
 ---
 translation_locale: hy
 translation_source: /cookbook/permissions-and-roles.md
-translation_source_hash: 40fe8b19344d8eff66b178dc8576e2e049fef50bd3212fbddc5c0d5f7f37fa03
+translation_source_hash: 9008fda63969030764f8c3b4cb217396613ecb9d444f1bed78ea037c77b85a08
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5
+translation_engine: nllb-200-ct2+claude-opus-5-6+claude-opus-5-5
 ---
-# թույլտվությունները եւ դերը {#permissions-and-roles}
 
-## Արդյունքը {#outcome}
+# Թույլտվություններ և դերեր {#permissions-and-roles}
 
-Ստեղծեք դերակատարություն, որը թույլ է տալիս մեկ հաշիվին թարմացնել մի կոնկրետ հաշիվի մետադատները, այն նշանակել պատվիրատուին, ապացուցել պատվիրված գրումը եւ ցուցադրել համապատասխան տիպավորված Rust հրահանգները:
+## Արդյունք {#outcome}
 
-## Նախադրյալներ {#prerequisites}
+Թույլ տվեք երկրորդ հաշվին թարմացնել ձեր հաշվի մետատվյալները և ուրիշ ոչինչ։ Ուղղակիորեն կտրամադրեք սահմանափակ շրջանակով մեկ թույլտվություն, կհամոզվեք, որ պատվիրակված գրելու գործողությունն աշխատում է, և հետ կկանչեք թույլտվությունը։ Այնուհետև նույն թույլտվությունը կներառեք բազմակի օգտագործման դերում։
 
-- Ֆինանսավորված Taira հաճախորդ՝ [Միացում Taira-ին](./connect-to-taira.md) էջից։
-- `TARGET_ACCOUNT` եւ `DELEGATE_ACCOUNT` սահմանված են քանոնիկ I105 հաշվին IDs:
-- Ստորագրող հաշիվը պետք է ունենա `CanManageRoles` և պետք է կարողանա պատվիրակել շրջանակով սահմանափակված թույլտվությունը: այն կա՛մ ինքն է `TARGET_ACCOUNT`-ը, կա՛մ այդ հաշվի համար արդեն ունի `CanModifyAccountMetadata`։ Taira-ում սա թույլտվությամբ պաշտպանված վարչական գործողություն է։ Ստեղծված տեղական ցանցի հաճախորդը չունի `CanManageRoles`, ուստի բաղադրատոմսին անհրաժեշտ է ցանց, որի ծագման բլոկը շնորհում է այն։
+## Նախապայմաններ {#prerequisites}
 
-```bash
-CONFIG=./taira.client.toml
-ROLE_ID=cookbook_metadata_editors
-test -n "$TARGET_ACCOUNT"
-test -n "$DELEGATE_ACCOUNT"
-```
+- Գեներացված տեղային ցանց [Iroha-ի գործարկում](/hy/get-started/launch-iroha.md) էջից՝ `./localnet/client.toml`-ով, ինչպես նաև `iroha` և `kagami` երկուական ֆայլերը։
+- `jq`.
+- Դերի քայլերի համար՝ ստորագրող, որն ունի `CanManageRoles`։ Այս թույլտվությունը տրամադրում է գենեզիսը. գեներացված տեղային ցանցն այն չի ներառում։ Տե՛ս [Գենեզիսի կազմաձևում](/hy/guide/configure/genesis.md)։
 
-Օգտագործեք պատվիրվածի համար երկրորդ հաճախորդի կարգավորումը գրելու ապացուցման ժամանակ.
+Ձեր տրամադրած հասանելիությունը վերաբերում է ցանցի կլիենտի հաշվին։ Ստեղծեք լիազորված հաշիվը և միջնորդավճարների համար դրան որոշակի XOR ուղարկեք։ Փոխանցումը նաև գրանցում է հաշիվը՝
 
 ```bash
-DELEGATE_CONFIG=./taira.delegate.toml
+CONFIG=./localnet/client.toml
+TARGET_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")"
+TARGET_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$TARGET_KEY")"
+
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir ./localnet/permission-accounts --names delegate
+DELEGATE_CONFIG=./localnet/permission-accounts/delegate.toml
+DELEGATE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$DELEGATE_CONFIG")"
+DELEGATE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$DELEGATE_KEY")"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger asset transfer --definition-alias xor#universal \
+  --account "$TARGET_ACCOUNT" --to "$DELEGATE_ACCOUNT" --quantity 100
 ```
 
 ## Քայլեր {#steps}
 
-### 1. Գրանցեք դատարկ դեր: {#_1-register-an-empty-role}
+### 1. Մեկ հաշվով սահմանափակված թույլտվության տրամադրում {#_1-grant-a-permission-scoped-to-one-account}
 
-Վիճակը փոփոխող յուրաքանչյուր CLI հրաման բացահայտորեն նշում է վճարողին։ CLI-ն ստորագրելուց առաջ ստանում է ճշգրիտ վճարային առաջարկ Taira-ի վճարային ակտիվով։
-
-```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  ledger role register --id "$ROLE_ID"
-```
-
-### 2. Թիրախային հաշիվին ավելացրեք սահմանված թույլտվություն {#_2-add-a-permission-scoped-to-the-target-account}
-
-Թույլտվության տոքերները մուտքագրվում են JSON օբյեկտներ: Պահեք հաշիվը `payload` ՝ որպես I105 ID; այս խիստ դաշտում անանունը չի գործում:
+Թույլտվության թոքենները տիպավորված JSON օբյեկտներ են։ Հաշիվը `payload`-ի ներսում պահեք որպես I105 ID. այս խիստ դաշտում այլանունը վավեր չէ։
 
 ```bash
 jq -cn --arg account "$TARGET_ACCOUNT" \
-  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' |
-  iroha --config "$CONFIG" \
-    --fee-payer authority \
-    ledger role permission grant --id "$ROLE_ID"
+  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' \
+  > can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission grant --id "$DELEGATE_ACCOUNT" < can-edit-target.json
 ```
 
-### 3. Պատվիրեք դերը պատվիրակին {#_3-assign-the-role-to-the-delegate}
+Հաշիվը վերահսկում է իր սեփական մետատվյալները, ուստի կարող է այս թույլտվությունը տալ այլ հաշվի՝ առանց որևէ ադմինիստրատորի։
+
+### 2. Պատվիրակված թույլտվության օգտագործում {#_2-exercise-the-delegated-permission}
+
+Գրելու գործողության համար օգտագործեք լիազորված ներկայացուցչի ստորագրողին և միջնորդավճարի մնացորդը։ JSON արժեքները կարդացվում են ստանդարտ մուտքից։
 
 ```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  account role grant \
-  --id "$DELEGATE_ACCOUNT" \
-  --role "$ROLE_ID"
-```
-
-Դերերը և դրանց նշանակումները ժամկետ չունեն։ Հստակորեն հետ կանչեք դրանք, երբ մուտքն այլևս անհրաժեշտ չէ։
-
-### 4. Օգտագործիր պատվիրված թույլտվությունը {#_4-exercise-the-delegated-permission}
-
-Գրելու համար օգտագործեք պատվիրակվածի ստորագրողը եւ վճարային մնացորդը: JSON արժեքները ընթերցվում են ստանդարտ մուտք գործելուց:
-
-```bash
-printf '"delegated"\n' |
-  iroha --config "$DELEGATE_CONFIG" \
-    --fee-payer authority \
+printf '"delegated"' |
+  iroha --config "$DELEGATE_CONFIG" --fee-payer authority \
     account meta set \
     --id "$TARGET_ACCOUNT" \
     --key cookbook_access
 ```
 
-Նույն մոդելը հասանելի է Rust հաճախորդներին։ Այստեղ `client`-ը `iroha::blocking::Client` է, որը ստորագրում է որպես `registrar_account`, որն էլ դառնում է դերի սկզբնական սեփականատերը, ճիշտ ինչպես CLI-ի հոսքում։ Հաշվի բոլոր երեք փոփոխականներն արդեն վերլուծված `AccountId` արժեքներ են:
+### 3. Թույլտվության ներառում դերում {#_3-put-the-permission-in-a-role}
+
+Դերը թույլտվությունների անվանված հավաքածու է։ Օգտագործեք այն, երբ մի քանի հաշվի նույն հասանելիությունն է անհրաժեշտ։ Ստորագրողին անհրաժեշտ է `CanManageRoles`։ `ledger role register`-ը ստեղծում է դատարկ դեր և այն հատկացնում ստորագրողին, իսկ հաջորդ հրամաններն ավելացնում են թույլտվությունը և դերը հատկացնում լիազորված հաշվին՝
+
+```bash
+ROLE_ID=cookbook_metadata_editors
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role register --id "$ROLE_ID"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role permission grant --id "$ROLE_ID" < can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account role grant --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+Նույն մոդելը հասանելի է Rust կլիենտներին։ Այստեղ `client`-ը `iroha::blocking::Client` է, որը ստորագրում է որպես `registrar_account`. այդ հաշիվը դառնում է դերի սկզբնական սեփականատերը, ինչպես CLI-ի դեպքում։ Հաշիվների երեք փոփոխականներն էլ արդեն վերլուծված `AccountId` արժեքներ են՝
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -101,37 +104,62 @@ client.submit_all::<InstructionBox>(
 )?;
 ```
 
-## Փորձարկել {#verify}
+### 4. Հասանելիության հետկանչ {#_4-revoke-the-access}
 
-Կարդացեք պատվիրակի գործող թույլտվությունները, որոնք ներառում են նաև դերերի միջոցով շնորհվածները, ապա կարդացեք պատվիրակի գրած ճշգրիտ արժեքը:
+Թույլտվությունները և դերերը ժամկետ չունեն։ Հետ կանչեք դրանք, երբ հասանելիությունն այլևս անհրաժեշտ չէ՝
 
 ```bash
-iroha --config "$CONFIG" --machine account permission list \
-  --id "$DELEGATE_ACCOUNT" --all \
-  | jq -e --arg account "$TARGET_ACCOUNT" \
-    '.items | any(.name == "CanModifyAccountMetadata"
-      and .payload.account == $account)'
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission revoke --id "$DELEGATE_ACCOUNT" < can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account role revoke --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+Բաց թողեք երկրորդ հրամանը, եթե դերը չեք ստեղծել։
+
+## Ստուգում {#verify}
+
+2-րդ քայլից հետո կարդացեք թույլտվությունը և լիազորված հաշվի գրած ճշգրիտ արժեքը՝
+
+```bash
+iroha --config "$CONFIG" account permission list --id "$DELEGATE_ACCOUNT"
 
 iroha --config "$CONFIG" account meta get \
   --id "$TARGET_ACCOUNT" \
   --key cookbook_access
 ```
 
-Պատվիրակի գործող թույլտվությունները պետք է պարունակեն `TARGET_ACCOUNT`-ով սահմանափակված `CanModifyAccountMetadata`, իսկ մետատվյալների ընթերցումը պետք է վերադարձնի `"delegated"`։ Torii-ն մերժում է դերերի ցուցակները ստորագրված հարցումներով, ուստի նշանակման ստուգումը գործող թույլտվությունների ցուցակն է։
+Թույլտվությունների ցանկը պետք է պարունակի `TARGET_ACCOUNT`-ով սահմանափակված `CanModifyAccountMetadata`, իսկ մետատվյալների ընթերցումը պետք է վերադարձնի `"delegated"`։
+
+3-րդ քայլից հետո կարդացեք հատկացման երկու կողմերը՝
+
+```bash
+iroha --config "$CONFIG" account role list --id "$DELEGATE_ACCOUNT"
+
+iroha --config "$CONFIG" --machine account permission list \
+  --id "$DELEGATE_ACCOUNT" --all \
+  | jq -e --arg account "$TARGET_ACCOUNT" \
+    '.items | any(.name == "CanModifyAccountMetadata"
+      and .payload.account == $account)'
+```
+
+4-րդ քայլից հետո կրկնեք 2-րդ քայլի գրելու գործողությունը։ Ցանցը պետք է մերժի այն։
 
 ## Խնդիրների լուծում {#troubleshooting}
 
-- Դերը գրանցելիս, խմբագրելիս կամ նշանակելիս `Not permitted` սխալը նշանակում է, որ ստորագրողը չունի Taira-ում պահանջվող լիազորությունը։ Մի՛ փոխարինեք շրջանակով սահմանափակված տոկենը գլոբալով; պահանջեք ճշգրիտ շնորհումը։
-- Օգտակար բեռի վերլուծման սխալը սովորաբար նշանակում է `account` տեղադրվել է կողքին `payload`, alias-ը մատակարարվել է փոխարեն I105 ID, կամ JSON արժեքը երկու անգամ մեջբերվել է:
-- Վճարի մերժումը վերաբերում է այն ստորագրողին, որը ներկայացնում է տվյալ քայլը։ Կառավարչին և պատվիրակին ֆինանսավորեք առանձին՝ այն վճարային ակտիվով, որը նշված է յուրաքանչյուր վճարային առաջարկում։
-- Հաջողակ դերի շնորհումը չի գերազանցում իր տոքերներում կոդավորված տարածքը: Այս դերը կարող է փոփոխել միայն թույլտվության օգտակար բեռնվածքում նշված հաշիվը:
+- `Can't register role` նշանակում է, որ ստորագրողը չունի `CanManageRoles`։ Սահմանափակ շրջանակով թույլտվությունը մի փոխարինեք ավելի լայնով. խնդրեք ցանցի օպերատորին տրամադրել այն։
+- Եթե թույլտվությունը տրամադրելիս ստանում եք դրա անունը պարունակող սխալ, ուրեմն ստորագրողը չի վերահսկում թույլտվության բովանդակության մեջ նշված օբյեկտը։ Այն կարող է փոխանցել միայն թիրախային հաշիվը կամ այդ թույլտվությունն արդեն ունեցող հաշիվը։
+- Բովանդակության վերլուծության սխալը սովորաբար նշանակում է, որ `account`-ը դրվել է `payload`-ի կողքին, I105 ID-ի փոխարեն տրվել է այլանուն կամ JSON արժեքը երկու անգամ է չակերտվել։
+- Միջնորդավճարի պատճառով մերժումը վերաբերում է տվյալ քայլն ուղարկող ստորագրողին։ Կառավարողի և լիազորված հաշվի միջոցները համալրեք առանձին-առանձին։
+- Այլ հաշվի դերերը կամ թույլտվությունները կարդալու համար անհրաժեշտ է այդ հաշվի `CanReadAccountData` կամ `CanReadAllLedgerData`։
 - Մաքրելու համար գործարկեք `account role revoke`, ապա `ledger role permission revoke` և վերջում `ledger role unregister`; յուրաքանչյուրը առանձին գրառում է և պետք է ներառի `--fee-payer authority`։
 
-## Աղբյուրը եւ դրա հետ կապված փաստաթղթերը {#source-and-related-docs}
+## Սկզբնական կոդ և հարակից փաստաթղթեր {#source-and-related-docs}
 
-- [Դասերի ինտեգրման փորձարկումներ փակված commit-ում ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/roles.rs)
-- [Թույլտվությունների ինտեգրման փորձարկումները փակված commit վրա ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/permissions.rs)
-- [Մուտքագրված թույլտվությունների տվյալների մոդելը փաթեթավորված կոմիտեում](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs)
-- [թույլտվություններ եւ դերակատարություններ](/hy/blockchain/permissions.md)
-- [թույլտվության նշանների հղում](/hy/reference/permissions.md)
-- [Մետադատա](./metadata.md)
+- [Դերերի ինտեգրացիոն թեստերը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/roles.rs)
+- [Թույլտվությունների ինտեգրացիոն թեստերը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/permissions.rs)
+- [Ներկառուցված թույլտվությունների տվյալների մոդելը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs)
+- [Թույլտվություններ և դերեր](/hy/blockchain/permissions.md)
+- [Թույլտվության թոքենների տեղեկատու](/hy/reference/permissions.md)
+- [Մետատվյալներ](./metadata.md)

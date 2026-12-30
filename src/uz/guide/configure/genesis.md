@@ -1,13 +1,16 @@
 ---
 translation_locale: uz
 translation_source: /guide/configure/genesis.md
-translation_source_hash: 2a4a43b6ac873cc0c860631e307e52b047ba6a08691bf3e4c5872cc22c81a0bd
+translation_source_hash: 1734b399bf8a913716168f6b88b3e2976190488ed2cdce247b7ce89a6f9a1ec0
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
-# blokcheyn janesis {#genesis}
 
-blockchain genesis boshlang'ich zanjir holatini belgilaydi. Tahrir qilinadigan manba JSON manifest bo'lib, va Iroha 3 tugun imzolangan Norito tranzaksiya faylini ishlatadi.
+# Genezis {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
+
+Genezis zanjirning boshlang‘ich holatini belgilaydi. Tahrirlanadigan manba — JSON manifesti, Iroha 3 tuguni esa imzolangan Norito faylidan foydalanadi. Shu imzolangan fayldagi blokning xeshi tarmoq identifikatoridir, shuning uchun genezis fayllari har xil bo‘lgan ikki tarmoq bir xil zanjir identifikatoridan foydalansa ham, turli tarmoqlardir.
 
 ::: details Standart genezis manba shabloni (defaults/genesis.template.json)
 
@@ -17,43 +20,75 @@ blockchain genesis boshlang'ich zanjir holatini belgilaydi. Tahrir qilinadigan m
 
 ## Fayllar {#files}
 
-Asosiy repozitoriy `defaults/genesis.template.json`da standart manba shablonini yetkazadi. Shablon to‘liq emas: `kagami genesis materialize` uni manifestga aylantirmaguncha uni tekshirish, imzolash yoki tugunda ishlatish mumkin emas. Kagami yaratgan tarmoqlar o‘z manifesti va imzolangan tranzaksiyasini chiqish katalogiga yozadi:
+Asosiy repozitoriyda `defaults/genesis.template.json` da to‘liq bo‘lmagan manba shabloni bor. `.template.json` faylini tekshirish, imzolash yoki tugunda ishlatish mumkin emas. Kagami yaratgan tarmoqlar to‘liq manifestni va imzolangan faylni chiqish katalogiga yozadi:
 
 ```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-Ushbu katalogda yaratilgan `README.md` tanlangan profil uchun aniq fayllar va ishga tushirish buyruqlarini yozadi.
+`kagami localnet generate` ham, `kagami network create` ham quyidagi fayllarni yozadi:
 
-## tarmoq tengdoshini sozlash {#peer-configuration}
+| Fayl | Mazmuni | Kimga kerak |
+| -------------------------- | ------------------------------------------------------- | --------------------------------------- |
+| `genesis.json` | Tahrirlanadigan manifest | Tarmoqni yaratadigan shaxsga |
+| `genesis.signed.nrt` | Imzolangan genezis bloki | Har bir tugunga |
+| `genesis.expected_hash` | Bitta qatordagi tarmoq identifikatori | Har bir tugunga va har bir mijozga |
+| `genesis.public_key` | Genezis imzosini tekshiradigan kalit | Har bir tugunga, `[genesis]` orqali |
+| `nexus-amx-context.v1.bin` | Imzo qamrab oladigan SORA Nexus sozlamalari | Har bir tugunga, tushunarli xato xabarlari uchun |
+| `genesis.private_key` | Imzolash kaliti; `network create` uchun `secrets/` ichida | Yaratuvchidan boshqa hech kimga; uni oflayn saqlang |
 
-Tengdoshlar `config.toml`ning `[genesis]` bo‘limida imzolangan genesis tranzaksiyasiga ishora qiladi va uning kutilgan xeshini alohida faylda belgilaydi:
+Shu katalogda yaratilgan `README.md` tanlangan profil uchun aniq fayllar va ishga tushirish buyruqlarini qayd etadi.
+
+## Tugun konfiguratsiyasi {#peer-configuration}
+
+Tugunlar imzolangan genezis faylini `[genesis]` bo‘limida ko‘rsatadi. `kagami network create` bilan yaratilgan tarmoqda bu bo‘lim umumiy `network.toml` ichida:
 
 ```toml
 [genesis]
-file = "./genesis.signed.nrt"
-public_key = "ed0120..."
-expected_hash_file = "./genesis.expected_hash"
+file = "genesis.signed.nrt"
+public_key = "GENESIS_PUBLIC_KEY"
+expected_hash_file = "genesis.expected_hash"
 ```
 
-Tarmoqdagi barcha tengdoshlar imzolangan genezis tranzaksiyasi va genezis ochiq kaliti bo‘yicha kelishishi kerak. Har bir ishga tushirish — birinchi marta bo‘ladimi yoki qayta ishga tushirishmi — kutilgan xeshni talab qiladi: `expected_hash_file` yoki konfiguratsiyaga bevosita yozilgan `expected_hash` dan aynan bittasini sozlang. Faylni `kagami genesis sign --expected-hash-out` yozadi.
+Qiymatni faylning o‘ziga yozish uchun `expected_hash = "hash:..."` dan foydalaning. Genezis fayli noto‘g‘ri bo‘lgan tugun ishga tushishni rad etadi.
 
-## Blokcheynning dastlabki imzolanishi {#signing-genesis}
+Tarmoqdagi barcha tugunlarda imzolangan genezis fayli, uning kutilgan xeshi va genezis ochiq kaliti bir xil bo‘lishi shart.
+
+## Genezis nimalarni belgilab qo‘yadi {#what-genesis-fixes}
+
+Genezis bir marta, 1-blok sifatida bajariladi. Unda quyidagilar bor:
+
+- zanjir identifikatori va konsensus rejimi: `permissioned` yoki `npos`
+- birinchi validatorlar, har bir kalit uchun egalik isboti bilan
+- keyinchalik o‘zgartirib bo‘lmaydigan bloklar oralig‘i
+- birinchi hisoblar, aktivlar, ruxsatlar va zanjirdagi parametrlar
+- har bir tugunning `nexus`, `gov` va `oracle` konfiguratsiyasidagi konsensus sozlamalariga kommitment
+
+Validatorlar ro‘yxatida aynan `3f + 1` tugun, 4 tadan 31 tagacha bo‘lishi shart. Tugun o‘z faylini imzolangan genezis bilan qanday solishtirishi [Konfiguratsiya va boshqarish](/uz/guide/configure/overview.md) sahifasida tushuntirilgan.
+
+## Genezisni imzolash {#signing-genesis}
 
 Manifestni qo‘lda tahrirlasangiz, tugunlarni ishga tushirishdan oldin uni tekshiring va imzolang:
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+mkdir ./signed
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
-  --out-file ./genesis.signed.nrt \
-  --expected-hash-out ./genesis.expected_hash
+  --config ./peer0.toml \
+  --out-file ./signed/genesis.signed.nrt \
+  --expected-hash-out ./signed/genesis.expected_hash \
+  --nexus-context-output ./signed/nexus-amx-context.v1.bin
 ```
 
-`GENESIS_PRIVATE_KEY_FILE` egasi tomonidan ushlab turiladigan moda-`0600`, bitta protokol-standart xususiy kalitli multihash va yakuniy yangi qatorni o‘z ichiga olgan bitta ulanadigan oddiy fayl bo‘lishi kerak. Kagami ramziy havolalarni rad etadi va buyruq satrida xom blokcheyn boshlang‘ich xususiy kalitni hech qachon qabul qilmaydi.
+`--config` bitta validatorning faqat egasi o‘qiy oladigan tugun faylini ko‘rsatadi. Imzo tugunlaringiz ishlatadigan sozlamalarni qamrab olishi uchun uni bering. Faylda `extends` bo‘lmasligi shart. Yangi katalogga yozing, chunki Kagami boshqa identifikator saqlangan `genesis.expected_hash` ni almashtirishni rad etadi. Uchala chiqish faylini har bir tugunga nusxalang, `genesis.expected_hash` ni esa mijozlarga bering. Har bir imzoda yaratilish vaqti bor, shuning uchun o‘sha manifestni qayta imzolash yangi tarmoq identifikatorini hosil qiladi.
 
-Ruxsatli yoki NPoS bo‘lishidan qat’i nazar, har bir imzolangan genezis har bir validator uchun BLS egalik isboti bilan aniq `3f + 1` validator topologiyasini o‘z ichiga olishi shart. Kagami ning `localnet generate`, `wizard` va `sora-network generate` buyruqlari bu tafsilotlarni avtomatik boshqaradi.
+`GENESIS_PRIVATE_KEY_FILE` egasiga tegishli, `0600` rejimidagi, bitta qattiq havolali oddiy fayl bo‘lishi hamda unda bitta kanonik maxfiy kalit multihash qiymati va oxirida yangi satr belgisi bo‘lishi shart. Kagami ramziy havolalarni rad etadi va xom genezis maxfiy kalitini buyruqlar satrida hech qachon qabul qilmaydi.
 
-## Blokcheyn asosini qayta tasdiqlash {#recommitting-genesis}
+Ikkala konsensus rejimida ham manifestda validatorlar har bir kalitning egalik isboti bilan ko‘rsatilishi shart. `kagami localnet generate` va `kagami network create` bu tafsilotlarni avtomatik bajaradi.
 
-Yangi tarmoq o‘zining imzolangan genezisidan boshlanadi. Vaqtinchalik mahalliy tarmoqda boshqa genezisni sinash uchun tugunlarni to‘xtating, ularning yaratilgan holat katalogini o‘chiring va yangi imzolangan genezisdan ishga tushiring. Ishlayotgan tarmoqda yangilash usuli sifatida genezisni hech qachon almashtirmaslik kerak. Protokol ta’riflarini o‘zgartirish uchun boshqaruv qoidalariga muvofiq tanlov o‘tishlari hamda tanlangan ta’riflar va majburiyatlarning yaroqliligini tekshirish talab etiladi.
+## Genezisni qayta yakunlash {#recommitting-genesis}
+
+Tugun genezisni faqat uning ombori bo‘sh bo‘lganda yakunlaydi. Yangi genezisni sinash uchun tugunlarni to‘xtating va yangi katalogda yangi mahalliy tarmoq yarating. Faqat holat katalogini o‘chirmang: yaratilgan validator o‘z kaliti yangi ekanini faqat bir marta tasdiqlay oladi va shundan keyin bo‘sh tarix bilan ishga tushishni rad etadi.
+
+Ishlab turgan tarmoqda genezisni almashtirib bo‘lmaydi. Boshqa imzolangan genezis — bu boshqa tarmoq va uning tugunlari eski tarmoq bloklari hamda ulanishlarini rad etadi.

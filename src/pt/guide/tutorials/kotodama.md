@@ -1,10 +1,11 @@
 ---
 translation_locale: pt
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
+translation_source_hash: 83878998fdefbaba16d090eb6d1e0549824f3b3c041b9fc9c4afc61bfb45cda0
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # Percurso pela linguagem Kotodama {#kotodama-language-tour}
 
 O Kotodama compila código-fonte `.ko` em bytecode `.to` para a Máquina Virtual do Iroha (IVM). Um `seiyaku` é um contrato implantado com pontos de entrada públicos nomeados, estado durável e regras de acesso explícitas. Um `module` contém declarações de código-fonte reutilizáveis que um pacote pode exportar.
@@ -61,7 +62,7 @@ koto doc --builtins
 
 O perfil de compilação padrão é `dev`, e as saídas ficam em `target/kotodama/dev`: `counter.to`, `counter.manifest.json` e arquivos auxiliares indexados por hash que incluem o mapa de código-fonte. O artefato `.to` vincula a interface que o nó admite. Seu manifesto e seu mapa de código-fonte permitem que as ferramentas codifiquem chamadas e expliquem falhas em relação a esse artefato exato.
 
-A instância implantada permanece pendente até que seu gancho `hajimari` seja concluído; a conta que executa o gancho precisa, para isso, da permissão [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) para o endereço implantado e o seletor exato do gancho. A conta proprietária atual da instância pode conceder `Increment` como `CanUseContractPermission` para o endereço implantado às contas que possam chamar `increment`. Quem já detém essa mesma permissão também pode delegá-la. Qualquer pessoa pode invocar `current`, porque sua declaração diz explicitamente `authorize(anyone)`. Uma concessão para um endereço implantado não abre outro endereço, mesmo que ambos executem bytecode idêntico.
+A instância implantada permanece pendente até que seu gancho `hajimari` seja concluído; a conta que executa o gancho precisa, para isso, da permissão [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs) para o endereço implantado e o seletor exato do gancho. A conta proprietária atual da instância pode conceder `Increment` como `CanUseContractPermission` para o endereço implantado às contas que possam chamar `increment`. Quem já detém essa mesma permissão também pode delegá-la. Qualquer pessoa pode invocar `current`, porque sua declaração diz explicitamente `authorize(anyone)`. Uma concessão para um endereço implantado não abre outro endereço, mesmo que ambos executem bytecode idêntico.
 
 ## As palavras-chave da marca {#the-branded-keywords}
 
@@ -223,7 +224,7 @@ Os controles do ambiente de teste são:
 |`grant_seiyaku_permission(account, permission)` |Conceder uma permissão declarada da instância-alvo. |
 |`grant_seiyaku_lifecycle_permission(account, hook)` |Conceder acesso a um gancho de ciclo de vida declarado. |
 |`grant_seiyaku_effect_permission(permission)` |Dar ao sujeito do contrato-alvo uma permissão do livro-razão. |
-|`grant_seiyaku_transfer_effect_permission(account, asset_definition, dataspace)` |Permitir que o sujeito-alvo transfira esse saldo de ativo com escopo definido. |
+| `grant_seiyaku_transfer_effect_permission(account, asset_definition[, dataspace])` | Permitir que o sujeito-alvo transfira esse saldo de ativo; omita `dataspace` para o saldo global. |
 |`state_set(path, value)` |Semear um valor durável codificado na instância-alvo. |
 |`upgrade_from("previous.to")` |Validar o estado anterior semeado e preparar o alvo atual como código de substituição. |
 | `vrf_epoch_seed(epoch, seed)` | Semear a semente VRF de 32 bytes de uma época exata; épocas sem semente permanecem ausentes. |
@@ -243,4 +244,4 @@ O compilador informa um código de diagnóstico com seu intervalo no código-fon
 
 As falhas em tempo de execução trazem um tipo de falha fechado, o hash de código, a identidade do ponto de entrada e a posição de execução. Um mapa de código-fonte correspondente resolve um deslocamento de instrução para o código-fonte. As falhas aninhadas mantêm a localização do contrato de origem. As rejeições nominais da aplicação permanecem separadas das falhas da VM.
 
-A referência normativa é a [especificação da linguagem Kotodama V1](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kotodama_grammar.md) fixada; `koto --help` e `koto <command> --help` listam todas as opções. Continue com os [pacotes do Musubi](./musubi.md), o [tutorial de determinismo e aleatoriedade](./randomness.md) e o [ciclo de vida de contratos inteligentes](../../blockchain/smart-contracts.md).
+A referência normativa é a [especificação da linguagem Kotodama V1](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/kotodama_grammar.md) fixada; `koto --help` e `koto <command> --help` listam todas as opções. Continue com os [pacotes do Musubi](./musubi.md), o [tutorial de determinismo e aleatoriedade](./randomness.md) e o [ciclo de vida de contratos inteligentes](../../blockchain/smart-contracts.md).

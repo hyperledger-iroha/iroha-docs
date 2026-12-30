@@ -1,55 +1,69 @@
 ---
 translation_locale: am
 translation_source: /get-started/index.md
-translation_source_hash: cfd90fff9b7d2c4d217a09ba12b1d140d5b9fa1fdd20718e9c620187c68626dc
+translation_source_hash: 6a3778c30ee276414f4d53da4fce8974a982c09cdded392fca98bf5452df97a4
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+gpt-6.3-astra+reviewed-supplemental-naming-link
 ---
+
 # Iroha 3 {#iroha-3}
 
-Iroha 3 የመጀመሪያው የተለቀቀው Hyperledger Iroha መድረክ ነው።. በራስ የሚስተናገዱ አውታረ መረቦችን እና ባለብዙ-ዳታ ቦታ SORA Nexus የማሰማራት ሞዴልን ከአንድ ዲተርሚኒስቲክ ኮድ ቤዝ ይደግፋል።
+Iroha 3 መለያዎችንና ንብረቶችን ለመመዝገብ፣ በግልጽ በተሰጡ ፈቃዶች መሠረት ለማስተላለፍና ስማርት ውሎችን ለማስኬድ የሚያገለግል የብሎክቼይን መድረክ ነው። በራስዎ የሚያስተናግዱትን አውታረ መረብም ሆነ በውሂብ ቦታዎች የተከፋፈለውን የSORA Nexus አውታረ መረብ የሚያስኬደው ይኸው ሶፍትዌር ነው።
 
-በከፍተኛ ደረጃ Iroha 3 ያጣምራል -
+በአጠቃላይ Iroha 3 የሚከተሉትን ያጣምራል፦
 
-- ዲተርሚኒስቲክ አፈፃፀም እና ማከማቻ
-- የ Iroha ቨርቹዋል ማሽን (IVM) ለተንቀሳቃሽ ስማርት ኮንትራቶች
-- Norito እንደ ነጠላ ፕሮቶኮል-መደበኛ ተከታታይ ቅርጸት
-- Torii ለደንበኛ፣ ኦፕሬተር እና መተግበሪያ ፊት ለፊት APIs
-- Sumeragi ከግዴታ የውሂብ ተገኝነት እና አስተማማኝ ስርጭት ጋር መግባባት
-- ጎራ አልባ ነጠላ ፕሮቶኮል-መደበኛ መለያዎች በተናጠል የታሰሩ በሰው ሊነበቡ የሚችሉ ተለዋጭ ስሞች
+- ለተመሳሳይ ግብዓት ሁልጊዜ ተመሳሳይ ውጤት የሚሰጡ የአፈጻጸምና የማከማቻ ሥርዓቶች
+- በተለያዩ ሥርዓቶች ላይ ለሚሠሩ ስማርት ውሎች የሚያገለግለው Iroha Virtual Machine (IVM)
+- በአውታረ መረብ ላይ ውሂብ ለማስተላለፍ መደበኛ ቅርጸት የሆነው Norito
+- ለደንበኞች፣ ለኦፕሬተሮችና ለመተግበሪያዎች API የሚያቀርበው Torii
+- Sumeragi፣ የባይዛንታይን ብልሽቶችን ተቋቁሞ በብሎኮች ላይ የመጨረሻ ውሳኔ የሚሰጥ የስምምነት ፕሮቶኮል
+- ጎራ የሌላቸውና ሰው በቀላሉ የሚያነባቸው ተለዋጭ ስሞች በተናጠል የሚያያዙላቸው መደበኛ መለያዎች
 
-## ፈጣን ጅምር {#quickstart}
+## ፈጣን መነሻ {#quickstart}
 
-ከባዶ እየጀመርክ ከሆነ እነዚህን ገጾች በቅደም ተከተል ተከተል
+የሚፈልጉትን ውጤት ይምረጡ. በአሳሹ ውስጥ መጀመር እና መሳሪያዎቹን በኋላ መጫን ይችላሉ.
 
-1. [Iroha 3 ን ጫን](/am/get-started/install-iroha.md)
-2. [አስጀምር Iroha 3](/am/get-started/launch-iroha.md)
-3. [Iroha 3 በ CLI በኩል ያሂዱ](/am/get-started/operate-iroha-via-cli.md)
-4. [ከ SORA Nexus የውሂብ ቦታዎች ጋር ይገናኙ](/am/get-started/sora-nexus-dataspaces.md)
-5. [የግል የውሂብ ቦታ ክፍያዎችን ስፖንሰር ያድርጉ](/am/get-started/private-dataspace-fee-sponsor.md)
+<StartPaths />
 
-## SDKs {#sdks}
+### መሳሪያዎቹን ለራስዎ አውታረ መረብ ይጫኑ {#install-the-tools-for-your-own-network}
 
-በዚህ ጣቢያ ላይ የተመዘገቡት የአሁኑ SDK የመግቢያ ነጥቦች -
+1. [Iroha 3 መጫን](/am/get-started/install-iroha.md)
+2. [Iroha 3 ማስጀመር](/am/get-started/launch-iroha.md)
+3. [Iroha 3 በCLI ማስኬድ](/am/get-started/operate-iroha-via-cli.md)
+
+ከዚያም ስለ ንብረቶች፣ NFT፣ ፈቃዶች፣ ቀስቅሴዎች፣ ባለብዙ ፊርማ መለያዎች፣ ውሎችና የኪስ ቦርሳዎች የተዘጋጁ አጫጭርና ውጤታቸውን ማረጋገጥ የሚችሉባቸውን ምሳሌዎች በ[ኮድ ምሳሌዎች መመሪያው](/am/cookbook/) ይመልከቱ።
+
+- [መተግበሪያ ይገንቡ](/am/guide/applications.md)
+- [መላ መፈለግ](/am/help/overview.md)
+
+### አማራጭ የአውታረ መረብ ባህሪያት {#optional-network-features}
+
+- [ከ SORA Nexus የውሂብ ቦታዎች ጋር ይገናኙ](/am/get-started/sora-nexus-dataspaces.md)
+- [የግል የውሂብ ቦታ ክፍያዎችን ስፖንሰር ያድርጉ](/am/get-started/private-dataspace-fee-sponsor.md)
+
+## SDK {#sdks}
+
+በዚህ ጣቢያ የተገለጹት የአሁኑ የSDK መግቢያ ነጥቦች እነዚህ ናቸው፦
 
 - [Rust](/am/guide/tutorials/rust.md)
 - [Python](/am/guide/tutorials/python.md)
 - [JavaScript / TypeScript](/am/guide/tutorials/javascript.md)
-- [Kotlin፣ Android እና ጃቫ](/am/guide/tutorials/kotlin-java.md)
+- [Kotlin፣ Android እና Java](/am/guide/tutorials/kotlin-java.md)
 - [Swift እና iOS](/am/guide/tutorials/swift.md)
+- [C# እና .NET](/am/guide/tutorials/csharp.md)
 
-## የኦፕሬተር ማጣቀሻዎች {#operator-references}
+## ለኦፕሬተሮች የሚሆኑ ማጣቀሻዎች {#operator-references}
 
-አውታረ መረብን በሚያሄዱበት ጊዜ ብዙ ጊዜ የሚጠቀሙባቸው ገፆች -
+አውታረ መረብ ሲያስኬዱ በብዛት የሚጠቀሙባቸው ገጾች እነዚህ ናቸው፦
 
-- [ከ Iroha ሁለትዮሽ ጋር በመስራት ላይ](/am/reference/binaries.md)
-- [የብሎክቼይን ጀነሲስ ማጣቀሻ](/am/reference/genesis.md)
-- [Torii API የመጨረሻ ነጥቦች](/am/reference/torii-endpoints.md)
+- [የIroha ሁለትዮሽ ፋይሎችን መጠቀም](/am/reference/binaries.md)
+- [የጀነሲስ ማጣቀሻ](/am/reference/genesis.md)
+- [የTorii የግንኙነት ነጥቦች](/am/reference/torii-endpoints.md)
 - [ከ SORA Nexus የውሂብ ቦታዎች ጋር ይገናኙ](/am/get-started/sora-nexus-dataspaces.md)
 - [የግል የውሂብ ቦታ ክፍያዎችን ስፖንሰር ያድርጉ](/am/get-started/private-dataspace-fee-sponsor.md)
-- [የተኳኋኝነት ማትሪክስ](/am/reference/compatibility-matrix.md)
+- [የተኳኋኝነት ሰንጠረዥ](/am/reference/compatibility-matrix.md)
 
-## ተጨማሪ እወቅ {#learn-more}
+## ተጨማሪ ለማወቅ {#learn-more}
 
-- [Iroha ምንጭ ማከማቻ](https://github.com/hyperledger-iroha/iroha)
-- [የሰነድ ምንጭ ማከማቻ](https://github.com/hyperledger-iroha/iroha-docs)
+- [የIroha ምንጭ ኮድ ማከማቻ](https://github.com/hyperledger-iroha/iroha)
+- [የሰነዶቹ ምንጭ ኮድ ማከማቻ](https://github.com/hyperledger-iroha/iroha-docs)

@@ -1,10 +1,11 @@
 ---
 translation_locale: mn
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
+translation_source_hash: 83878998fdefbaba16d090eb6d1e0549824f3b3c041b9fc9c4afc61bfb45cda0
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # Kotodama хэлтэй танилцах аялал {#kotodama-language-tour}
 
 Kotodama нь `.ko` эх кодыг Iroha-ийн виртуал машинд (IVM) зориулсан `.to` байткод болгон хөрвүүлнэ. `seiyaku` нь нэрлэсэн нийтийн оролтын цэгүүд, байнгын төлөв болон тодорхой хандалтын дүрэмтэй байршуулсан гэрээ юм. `module` нь багцын экспортлож болох, дахин ашиглах боломжтой эх кодын зарлалуудыг агуулна.
@@ -61,7 +62,7 @@ koto doc --builtins
 
 Анхдагч бүтээлтийн профайл нь `dev` бөгөөд гаралтууд `target/kotodama/dev` дор бичигдэнэ: `counter.to`, `counter.manifest.json` болон эх кодын зураглалыг агуулсан, хэшээр түлхүүрлэсэн туслах файлууд. `.to` артефакт нь зангилааны хүлээн авдаг интерфейсийг холбоно. Түүний манифест болон эх кодын зураглал нь хэрэгслүүдэд яг тэр артефактын дагуу дуудлагыг кодлох, алдааг тайлбарлах боломж олгоно.
 
-Байршуулсан жишээ нь `hajimari` дэгээ дуусах хүртэл хүлээгдэж буй төлөвт үлдэнэ; дэгээг ажиллуулах дансанд байршуулсан гэрээний хаяг болон дэгээний яг тухайн сонгогчид хамаарах [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) зөвшөөрөл хэрэгтэй. Жишээний одоогийн эзэмшигч данс `increment`-г дуудаж болох дансуудад байршуулсан хаягт зориулсан `Increment`-г `CanUseContractPermission` хэлбэрээр олгож болно. Энэ зөвшөөрлийг авсан данс мөн өөр дансанд уг зөвшөөрлийг олгож болно. `current`-г хэн ч дуудаж болно, учир нь түүний зарлалд `authorize(anyone)` гэж илэрхий заасан байдаг. Нэг байршуулсан хаягт олгосон зөвшөөрөл нь хоёулаа ижил байткод ажиллуулдаг байсан ч өөр хаягийг нээхгүй.
+Байршуулсан жишээ нь `hajimari` дэгээ дуусах хүртэл хүлээгдэж буй төлөвт үлдэнэ; дэгээг ажиллуулах дансанд байршуулсан гэрээний хаяг болон дэгээний яг тухайн сонгогчид хамаарах [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs) зөвшөөрөл хэрэгтэй. Жишээний одоогийн эзэмшигч данс `increment`-г дуудаж болох дансуудад байршуулсан хаягт зориулсан `Increment`-г `CanUseContractPermission` хэлбэрээр олгож болно. Энэ зөвшөөрлийг авсан данс мөн өөр дансанд уг зөвшөөрлийг олгож болно. `current`-г хэн ч дуудаж болно, учир нь түүний зарлалд `authorize(anyone)` гэж илэрхий заасан байдаг. Нэг байршуулсан хаягт олгосон зөвшөөрөл нь хоёулаа ижил байткод ажиллуулдаг байсан ч өөр хаягийг нээхгүй.
 
 ## Брэндийн түлхүүр үгс {#the-branded-keywords}
 
@@ -223,7 +224,7 @@ koto test trace counter.test.ko
 | `grant_seiyaku_permission(account, permission)` | Зорилтот жишээний зарласан нэг зөвшөөрлийг олгох. |
 | `grant_seiyaku_lifecycle_permission(account, hook)` | Зарласан нэг амьдралын мөчлөгийн дэгээнд хандах эрх олгох. |
 | `grant_seiyaku_effect_permission(permission)` | Зорилтот гэрээний субъектэд бүртгэлийн зөвшөөрөл өгөх. |
-| `grant_seiyaku_transfer_effect_permission(account, asset_definition, dataspace)` | Зорилтот субъектэд тухайн хүрээний хөрөнгийн үлдэгдлийг шилжүүлэхийг зөвшөөрөх. |
+| `grant_seiyaku_transfer_effect_permission(account, asset_definition[, dataspace])` | Зорилтот субъектэд тухайн хөрөнгийн үлдэгдлийг шилжүүлэхийг зөвшөөрөх; глобал үлдэгдлийн хувьд `dataspace`-ийг орхино. |
 | `state_set(path, value)` | Зорилтот жишээний дор кодлогдсон нэг байнгын утгыг анхны өгөгдөл болгон бичих. |
 | `upgrade_from("previous.to")` | Анхны өгөгдөл болгон бичсэн өмнөх төлөвийг шалгаж, одоогийн зорилтыг орлох код болгон бэлтгэх. |
 | `vrf_epoch_seed(epoch, seed)` | Яг нэг эпохын 32 байтын VRF үрийг тохируулах; үр тохируулаагүй эпохууд байхгүй хэвээр үлдэнэ. |
@@ -243,4 +244,4 @@ koto build --upgrade-from previous.to counter.ko
 
 Гүйцэтгэлийн үеийн алдаанууд хаалттай алдааны төрөл, кодын хэш, оролтын цэгийн таних тэмдэг болон гүйцэтгэлийн байрлалыг агуулна. Тохирох эх кодын зураглал зааврын шилжилтийг эх код руу буулгана. Дотоод алдаанууд эх үүсвэр болсон гэрээний байршлыг хадгална. Номинал аппликейшний татгалзлууд VM-ийн алдаанаас тусдаа хэвээр байна.
 
-Норматив лавлагаа нь тогтоосон [Kotodama V1 хэлний тодорхойлолт](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kotodama_grammar.md) юм; `koto --help` болон `koto <command> --help` нь бүх сонголтыг жагсаана. [Musubi багцууд](./musubi.md), [детерминизм ба санамсаргүй байдлын заавар](./randomness.md) болон [ухаалаг гэрээний амьдралын мөчлөг](../../blockchain/smart-contracts.md)-өөр үргэлжлүүлнэ үү.
+Норматив лавлагаа нь тогтоосон [Kotodama V1 хэлний тодорхойлолт](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/kotodama_grammar.md) юм; `koto --help` болон `koto <command> --help` нь бүх сонголтыг жагсаана. [Musubi багцууд](./musubi.md), [детерминизм ба санамсаргүй байдлын заавар](./randomness.md) болон [ухаалаг гэрээний амьдралын мөчлөг](../../blockchain/smart-contracts.md)-өөр үргэлжлүүлнэ үү.

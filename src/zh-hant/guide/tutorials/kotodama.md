@@ -1,10 +1,11 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
+translation_source_hash: 83878998fdefbaba16d090eb6d1e0549824f3b3c041b9fc9c4afc61bfb45cda0
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # Kotodama 語言之旅 {#kotodama-language-tour}
 
 Kotodama 將 `.ko` 原始碼編譯為面向 Iroha 虛擬機器（IVM）的 `.to` 位元組碼。`seiyaku` 是一個已部署的合約，具有命名的公共入口點、持久狀態和明確的存取規則。`module` 包含可重複使用的原始碼宣告，套件可以將其匯出。
@@ -61,7 +62,7 @@ koto doc --builtins
 
 預設建置設定為 `dev`，輸出位於 `target/kotodama/dev` 下：`counter.to`、`counter.manifest.json`，以及包含原始碼對應在內的、以雜湊為鍵的附屬檔案。`.to` 製品繫結節點所接納的介面。其清單和原始碼對應使工具能夠針對該確切製品編碼呼叫並解釋失敗原因。
 
-已部署的實例在其 `hajimari` 鉤子完成之前一直處於待定狀態；執行該鉤子的帳戶需要適用於部署地址及該鉤子確切選擇器的 [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) 權限。實例的目前帳戶所有者可以針對已部署地址，將 `Increment` 作為 `CanUseContractPermission` 授予可以呼叫 `increment` 的帳戶。已取得這項授權的帳戶也可以將它授予其他帳戶。任何人都可以呼叫 `current`，因為其宣告明確寫有 `authorize(anyone)`。針對一個已部署地址的授權不會開放另一個地址，即使兩者執行完全相同的位元組碼。
+已部署的實例在其 `hajimari` 鉤子完成之前一直處於待定狀態；執行該鉤子的帳戶需要適用於部署地址及該鉤子確切選擇器的 [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs) 權限。實例的目前帳戶所有者可以針對已部署地址，將 `Increment` 作為 `CanUseContractPermission` 授予可以呼叫 `increment` 的帳戶。已取得這項授權的帳戶也可以將它授予其他帳戶。任何人都可以呼叫 `current`，因為其宣告明確寫有 `authorize(anyone)`。針對一個已部署地址的授權不會開放另一個地址，即使兩者執行完全相同的位元組碼。
 
 ## 品牌關鍵字 {#the-branded-keywords}
 
@@ -223,7 +224,7 @@ koto test trace counter.test.ko
 | `grant_seiyaku_permission(account, permission)` | 授予目標實例的一項已宣告權限。 |
 | `grant_seiyaku_lifecycle_permission(account, hook)` | 授予對一個已宣告生命週期鉤子的存取權限。 |
 | `grant_seiyaku_effect_permission(permission)` | 向目標合約主體授予一項帳本權限。 |
-| `grant_seiyaku_transfer_effect_permission(account, asset_definition, dataspace)` | 允許目標主體轉移該限定範圍內的資產餘額。 |
+| `grant_seiyaku_transfer_effect_permission(account, asset_definition[, dataspace])` | 允許目標主體轉移該資產餘額；若為全域餘額，請省略 `dataspace`。 |
 | `state_set(path, value)` | 在目標實例下預置一個已編碼的持久值。 |
 | `upgrade_from("previous.to")` | 驗證預置的先前狀態，並將目前目標暫存為替換程式碼。 |
 | `vrf_epoch_seed(epoch, seed)` | 為一個確切紀元預置 32 位元組的 VRF 種子；未預置的紀元保持缺失。 |
@@ -243,4 +244,4 @@ koto build --upgrade-from previous.to counter.ko
 
 執行階段故障帶有封閉的故障型別、程式碼雜湊、入口點身份和執行位置。匹配的原始碼對應會將指令偏移解析到原始碼。巢狀失敗會保留發起合約的位置。名義應用拒絕與 VM 故障保持區分。
 
-規範性參考是固定版本的 [Kotodama V1 語言規範](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kotodama_grammar.md)；`koto --help` 和 `koto <command> --help` 會列出所有選項。接下來請繼續閱讀 [Musubi 套件](./musubi.md)、[確定性與隨機性教學](./randomness.md)和[智慧合約生命週期](../../blockchain/smart-contracts.md)。
+規範性參考是固定版本的 [Kotodama V1 語言規範](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/kotodama_grammar.md)；`koto --help` 和 `koto <command> --help` 會列出所有選項。接下來請繼續閱讀 [Musubi 套件](./musubi.md)、[確定性與隨機性教學](./randomness.md)和[智慧合約生命週期](../../blockchain/smart-contracts.md)。

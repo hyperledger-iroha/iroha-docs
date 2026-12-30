@@ -1,25 +1,28 @@
 ---
 translation_locale: am
 translation_source: /cookbook/stream-events.md
-translation_source_hash: d6202b208288688cdfd927491d6670f094f631ccaecd7ff62858a94267c5306a
+translation_source_hash: ecd697400440062362cbb28fcb835002b6e092ed5c25f6729bf007b6f4c9f237
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5
+translation_engine: bing-translator-llm+gpt-6.3-astra+claude-opus-5-6+claude-opus-5-5
 ---
-# ክስተቶችን በዥረት ይልቁ {#stream-events}
+
+# ክስተቶችን በዥረት መቀበል {#stream-events}
 
 ## ውጤት {#outcome}
 
-በአገልጋይ በተላኩ ክስተቶች (SSE) ላይ የቀጥታ Taira ሶፍትዌር የስራ ሂደት ክስተቶችን ይጠቀሙ፣ ከታሰረ ጀርባ ጋር እንደገና ይገናኙ እና ዘላቂ ሁኔታን ያድሱ ተተኪው ዥረት ከተከፈተ በኋላ. የ API የመጨረሻ ነጥብ ምንም የመልሶ ማጫወት ጠቋሚ ስለሌለው ክስተቶችን ከሙሉ ታሪክ ይልቅ እንደ ማሳወቂያ ይያዙት።
+የTaira ተከታታይ የሥራ ሂደት ክስተቶችን ሲከሰቱ አገልጋዩ በሚልካቸው ክስተቶች (SSE) አማካይነት ይቀበሉ። ግንኙነት ሲቋረጥ የመጠበቂያ ጊዜውን እስከተወሰነ ገደብ እየጨመሩ ዳግም ይገናኙ። ተተኪው ዥረት ከተከፈተ በኋላ በቋሚነት የተቀመጠውን ሁኔታ ያድሱ። የተከታታይ የሥራ ሂደቱ ክስተቶች በግብይቶችና በብሎኮች ላይ የሚደርሰውን ያሳውቃሉ። የግንኙነት ነጥቡ ያለፉ ክስተቶችን እንደገና ለመላክ የሚያገለግል የቦታ ጠቋሚ ስለሌለው ክስተቶቹን እንደ ማሳወቂያ ይውሰዷቸው። ሙሉ ታሪክ አያሳዩም።
 
 ## ቅድመ ሁኔታዎች {#prerequisites}
 
-- `curl` ለህዝብ የመጀመሪያ የስራ ሙከራ።
-- Node.js 24 ለ JavaScript ሸማች።
-- ምንም ምስጠራ ፈራሚ አያስፈልግም። `https://taira.sora.org/v1/events/sse` ይፋዊ፣ ተነባቢ-ብቻ ዥረት ነው; ይህ የተግባር መመሪያ ምንም Minamoto ወይም Taira አይጽፍም.
+- ይፋዊው አገልግሎት መሥራቱን በአጭሩ ለመፈተሽ `curl`።
+- ለJavaScript ተቀባዩ Node.js 24።
+- ፈራሚ አያስፈልግም። `https://taira.sora.org/v1/events/sse` ለንባብ ብቻ የሚያገለግል ይፋዊ ዥረት ነው። ይህ የኮድ ምሳሌ በMinamoto ላይም ሆነ በTaira ላይ ምንም አይጽፍም። ማንነቱን ሳይገልጽ የተመዘገበ ደንበኛ ከይፋዊ የውሂብ ቦታዎች የሚመጡ ክስተቶችን ያያል።
 
-## እርምጃዎች {#steps}
+በምትኩ የአካባቢ አውታረ መረብ ለመከታተል `http://127.0.0.1:8080` ይጠቀሙ።
 
-### 1. የ SSE ምላሽን ያረጋግጡ {#_1-confirm-the-sse-response}
+## ደረጃዎች {#steps}
+
+### 1. የSSE ምላሹን ያረጋግጡ {#_1-confirm-the-sse-response}
 
 የክስተት ዥረቱን ከ JSON ተተኪ አማራጭ ጋር ይጠይቁ፦ Torii `text/event-stream`ን በዥረት ያስተላልፋል፣ እና ውድቅ የተደረገ ጥያቄን፣ ለምሳሌ ልክ ያልሆነ ማጣሪያን፣ እንደ JSON ስህተት ሪፖርት ያደርጋል። curl ቋት አጠቃቀምን አሰናክል። ትዕዛዙ ከ20 ሰከንድ በኋላ ያበቃል። Torii ከ15 የስራ-ፈት ሰከንዶች በኋላ የልብ ምት አስተያየት ይልካል፣ ስለዚህ በጸጥታ ጊዜ የልብ ምት አስተያየቶችን ብቻ መቀበል ልክ ነው።
 
@@ -29,11 +32,36 @@ curl -sS -N --max-time 20 \
   https://taira.sora.org/v1/events/sse
 ```
 
-`Last-Event-ID` አይላኩ። Torii SSE API የመጨረሻ ነጥብ የቀጥታ ደጋፊ ዥረት እንጂ የድጋሚ አጫውት ምዝግብ ማስታወሻ አይደለም፣ እና የድጋሚ አጫውት ጥያቄዎችን ውድቅ ያደርጋል።
+`Last-Event-ID` አይላኩ። የTorii SSE የግንኙነት ነጥብ ክስተቶችን ሲከሰቱ ለብዙ ተቀባዮች የሚያሰራጭ ዥረት ነው። ያለፉ ክስተቶችን እንደገና ለመላክ የሚያገለግል የክንውን መዝገብ ስላልሆነ እንደገና የመላክ ጥያቄዎችን ውድቅ ያደርጋል።
 
-### 2. የተጣራ JavaScript ሸማች ያክሉ {#_2-add-a-filtered-javascript-consumer}
+እያንዳንዱ የ`data` መስመር አንድ የJSON ኦብጀክት ነው። የ`category` እሴት `Pipeline`፣ `Data` ወይም `Other` ሲሆን `event` የክስተቱን ዓይነት ይገልጻል፦
 
-የሚከተለውን እንደ `stream-taira.mjs` ያስቀምጡ። በአውታረ መረብ ላይ የሚተላለፈውን የመልዕክት ቅርጸት ለማሳየት Fetch APIን በቀጥታ ይጠቀማል። የ`filter` መጠይቅ መለኪያ የጸደቁ የግብይት ክስተቶችን ለመምረጥ የ Torii የጽሑፍ ማጣሪያ ሰዋሰውን ይጠቀማል፣ እና ተንታኙ ያለ ድጋሚ አጫውት ጠቋሚ SSE ፍሬሞችን ይጠቀማል።
+```json
+{"category":"Pipeline","event":"Transaction","hash":"<HASH>","lane_id":0,"dataspace_id":0,"block_height":42,"status":"Approved"}
+```
+
+የሚቀበሏቸውን ክስተቶች ለመቀነስ `filter` ይጨምሩ። አጻጻፉ ከ[ስብስብ የንባብ ጥያቄዎች](./query-ledger-state.md) ጋር ተመሳሳይ ነው፦
+
+```bash
+curl -sS -N --max-time 60 --get \
+  -H 'Accept: text/event-stream, application/json' \
+  --data-urlencode 'filter=tx_status in ["Approved", "Rejected"]' \
+  https://taira.sora.org/v1/events/sse
+```
+
+| የማጣሪያ መስክ | እሴቶች |
+| --- | --- |
+| `tx_status` | `Queued`, `Expired`, `Approved`, `Rejected` |
+| `block_status` | `Created`, `Approved`, `Rejected`, `Committed`, `Applied` |
+| `tx_hash`፣ `tx_block_height`፣ `tx_lane_id`፣ `tx_dataspace_id` | አንድ ግብይት፣ ብሎክ፣ መስመር ወይም የውሂብ ቦታ |
+| `block_height` | የብሎክ ቁጥር |
+| `proof_backend`፣ `proof_call_hash`፣ `proof_envelope_hash` | የማስረጃ ማረጋገጫ ክስተቶች |
+
+`=` እና `in [...]` በ`and` እና `or` አገናኝተው ይጠቀሙ። `not` የሚሠራው ከ`tx_status = ...` ወይም ከ`block_status = ...` ጋር ብቻ ነው፣ `is null` ደግሞ ከ`tx_block_height` ጋር ብቻ። ሌላ ማንኛውም ነገር `invalid_filter` ስህተት ያስከትላል።
+
+### 2. ክስተቶችን አጣርቶ የሚቀበል የJavaScript ፕሮግራም ያክሉ {#_2-add-a-filtered-javascript-consumer}
+
+የሚከተለውን ኮድ በ`stream-taira.mjs` ስም ያስቀምጡ። Fetch በቀጥታ ስለሚጠቀም ተጨማሪ ጥቅሎች አያስፈልጉትም። ማጣሪያው የጸደቁ ግብይቶችን ክስተቶች ይመርጣል። ተንታኙ ያለፉ ክስተቶችን እንደገና ለመቀበል የሚያገለግል የቦታ ጠቋሚ ሳይጠቀም የSSE ፍሬሞችን ያነባል።
 
 ```js
 const baseUrl = 'https://taira.sora.org'
@@ -72,7 +100,7 @@ async function* streamOnce() {
   if (
     !response.headers.get('content-type')?.startsWith('text/event-stream')
   ) {
-    throw new Error('Taira did not negotiate an event-stream response')
+    throw new Error('Torii did not return an event stream')
   }
   if (!response.body) throw new Error('SSE response has no body')
 
@@ -150,21 +178,44 @@ async function follow() {
 await follow()
 ```
 
-በ Taira ላይ ቢያንስ አንድ ግብይት `Approved` እስኪደርስ ድረስ ያሂዱት።
+በTaira ላይ ቢያንስ አንድ ግብይት ወደ `Approved` ሁኔታ እስኪደርስ ድረስ ያስኪዱት፦
 
 ```bash
 node ./stream-taira.mjs
 ```
 
-SSE የልብ ምት አስተያየቶች ስራ ፈት ግንኙነቶችን በህይወት ያቆዩታል ነገር ግን የብሎክቼይን መዝገብ ማዘዣን አያቋቁሙም። ትዕዛዝ ወይም ሙሉነት አስፈላጊ በሚሆንበት ጊዜ የብሎክ ቁመቶችን፣ የግብይት ምስጠራ ሃሽዎችን እና የብሎክቼይን መዝገብ መጠይቆችን ይጠቀሙ።
+ግንኙነቱ እንደቀጠለ የሚያሳዩ የSSE አስተያየቶች ውሂብ በማይተላለፍበት ጊዜ ግንኙነቱ እንዳይቋረጥ ያደርጋሉ። በመዝገቡ ላይ ያለውን ቅደም ተከተል ግን አያረጋግጡም። ቅደም ተከተሉ ወይም የውሂቡ ሙሉነት አስፈላጊ ሲሆን የብሎክ ከፍታዎችን፣ የግብይት ሃሾችንና የመዝገብ የንባብ ጥያቄዎችን ይጠቀሙ።
 
-የቅርብ ጊዜው-25 አሳሽ ጥያቄ የህዝብ ምርመራ ብቻ ነው። የምርት ሸማች `reconcile()`ን ለረጅም ጊዜ የሚቆይ የመተግበሪያ ሀብቶቹ እና ለፍተሻ ኬላው በቂ የሆነ የመልሶ ማግኛ መጠይቆችን መተካት ወይም ማራዘም አለበት። የታሰረው የጊዜ ነጥብ የውሂብ እይታ ብቻውን ምንም አይነት ክስተት እንዳላመለጠ ማረጋገጥ አይችልም።
+የቅርብ ጊዜዎቹን 25 ግብይቶች ለማግኘት ለመዝገብ አሳሹ የሚቀርበው ጥያቄ ለይፋዊ ምርመራ ብቻ ያገለግላል። ለተጨባጭ ሥራ የሚውል ተቀባይ `reconcile()`-ን መተካት ወይም ማስፋት አለበት። ለዚህም በቋሚነት የተከማቹ የመተግበሪያውን ሀብቶች የሚያነቡ ጥያቄዎችንና እስከ ፍተሻ ነጥቡ ድረስ ያለውን ውሂብ መልሶ ለማግኘት የሚበቃ ክልል መጠቀም አለበት። ወሰን ያለው የአንድ ጊዜ ሁኔታ ቅጂ ብቻውን ምንም ክስተት እንዳላመለጠ ሊያረጋግጥ አይችልም።
 
-ከ`@iroha/iroha-js` የሚገኘው `ToriiClient.streamEvents({ filter })` ተመሳሳዩን ዥረት ያነባል፦ `field('tx_status').eq('Approved')`ን ወይም ከላይ ያለውን የጽሑፍ ማጣሪያ ያስተላልፉ። ዥረቱ ከማብቃቱ በፊት የመጨረሻውን `stream_error` ፍሬም ያቀርባል፣ ስለዚህ ከላይ ያሉት የዳግም ግንኙነት እና የማስታረቅ ደንቦች አሁንም ተፈጻሚ ናቸው።
+### 3. የደንበኛ ላይብረሪ ወይም CLI ይጠቀሙ {#_3-use-a-client-library-or-the-cli}
 
-## አረጋግጥ {#verify}
+JavaScript SDK ፍሬሞቹን ይተነትንልዎታል። `stream_error`ን የማስተናገድና ዳግም የመገናኘት ሥራ ግን አሁንም የእርስዎ ኮድ ኃላፊነት ነው፦
 
-በአንድ ተርሚናል ውስጥ JavaScript ሸማቾችን ያሂዱ። በሌላ ውስጥ፣ የህዝብ ግብይት ነጥብ-በ-ጊዜ ውሂብ እይታን ያንብቡ -
+```js
+import { ToriiClient, field } from '@iroha/iroha-js'
+
+const torii = new ToriiClient('https://taira.sora.org')
+
+for await (const event of torii.streamEvents({
+  filter: field('tx_status').eq('Approved'),
+})) {
+  if (event.event === 'stream_error') break
+  console.log(event.data.hash, event.data.status)
+}
+```
+
+CLI በማንኛውም የደንበኛ ውቅር እነዚሁን ክስተቶች ይከታተላል፦
+
+```bash
+iroha --config ./taira.client.toml ledger events --timeout 30s transaction
+```
+
+እያንዳንዱን ክስተት የNorito ኮድ በያዘ የBase64 ጽሑፍ መልክ ስለሚያትም የNorito ኮድ ለሚፈቱ መሣሪያዎች ይመቻል። ክስተቶችን በJSON ቅርጽ ለማንበብ ሲፈልጉ የSSE መስመር ይጠቀሙ።
+
+## ማረጋገጥ {#verify}
+
+በአንድ ተርሚናል የJavaScript ተቀባዩን ያስኪዱ። በሌላ ተርሚናል የግብይቶቹን ይፋዊ የአንድ ጊዜ ሁኔታ ቅጂ ያንብቡ፦
 
 ```bash
 curl -fsS \
@@ -173,22 +224,24 @@ curl -fsS \
   jq .
 ```
 
-ለሚያስቡት ለእያንዳንዱ የግብይት ክስተት፣ ምስጠራ ሃሽ በጊዜ ውሂብ እይታ ውስጥ ያግኙት ወይም በቀጥታ ይጠይቁት። የታሰረው ገጽ የቆዩ ግብይቶችን መተው ይችላል። ከዚያ ያቁሙ እና ሸማቹን እንደገና ያስጀምሩት የክስተት መታወቂያ ሳያቀርቡ እንደገና መገናኘት አለበት እና ተተኪው ዥረት ከተከፈተ በኋላ አዲስ ምርመራ ማተም አለበት።
+የሚከታተሉትን የእያንዳንዱን የግብይት ክስተት ሃሽ በአንድ ጊዜ ሁኔታ ቅጂው ውስጥ ይፈልጉ ወይም በቀጥታ የንባብ ጥያቄ ያቅርቡ። የገጹ መጠን የተገደበ ስለሆነ የቆዩ ግብይቶች ላይካተቱ ይችላሉ። ከዚያ ተቀባዩን ያቁሙና እንደገና ያስጀምሩ። የክስተት ID ሳያቀርብ እንደገና መገናኘትና ተተኪው ዥረት ከተከፈተ በኋላ አዲስ የምርመራ ውጤት ማተም አለበት።
 
-## መላ ፍለጋ {#troubleshooting}
+## ችግሮችን መፍታት {#troubleshooting}
 
-- ከልብ ምት አስተያየቶች ጋር ግንኙነት ግን ምንም የውሂብ ክስተቶች ጤናማ አይደሉም; የተመረጠው የሶፍትዌር ማቀነባበሪያ የስራ ፍሰት ሁኔታ በቀላሉ ጸጥ ያለ ሊሆን ይችላል።
-- `400` ከኮድ `invalid_filter` ጋር ማለት `filter` የ Torii የጽሑፍ ሰዋሰውን አይከተልም ወይም የክስተት ዥረቶች የማይደግፉትን መስክ ይሰይማል ማለት ነው። የክስተት ዥረቶች በ`tx_status`፣ `tx_hash`፣ `tx_block_height`፣ `tx_lane_id`፣ `tx_dataspace_id`፣ `block_status`፣ `block_height`፣ `proof_backend`፣ `proof_call_hash` እና `proof_envelope_hash` ላይ ያጣራሉ።
+- ግንኙነቱ እንደቀጠለ የሚያሳዩ አስተያየቶች እየደረሱ የውሂብ ክስተቶች ባይደርሱም ግንኙነቱ ጤናማ ነው። ለተመረጠው የተከታታይ የሥራ ሂደት ሁኔታ ለጊዜው ምንም ክስተት ላይኖር ይችላል።
+- `400` ከ`invalid_filter` ጋር ከተመለሰ ማጣሪያው የክስተት ዥረቶች የማይደግፉትን መስክ፣ እሴት ወይም የክዋኔ ምልክት ጠቅሷል።
+- `400` ከ`stream_resume_unsupported` ጋር ከተመለሰ ደንበኛው `Last-Event-ID` ልኳል። የአሳሹ `EventSource` ክላስ ይህን የሚያደርገው አገልጋዩ የክስተት ID ሲልክ ብቻ ነው። Torii እነዚህን አይልክም።
 - የ`stream_error` ክስተት አገልጋዩ መዘግየት ወይም ዥረቱን የሚያበቃ ሌላ ሁኔታ ማግኘቱን ያሳያል። Torii ያንን ክስተት አንድ ጊዜ ይልካል እና ዥረቱን ይዘጋዋል፤ ተተኪ ዥረት ይክፈቱ፣ ከዚያም ያስታርቁ።
-- Torii ባያደርግም ፕሮክሲ SSE ን ማቋረጥ ይችላል። በተኪው ውስጥ የምላሽ ማቋት እና መጭመቅን ያሰናክሉ እና `curl -N` በምርመራ ውስጥ ያስቀምጡ።
-- የሚቀጥለው ክስተት የቀደመውን ይከተላል ብለው በማሰብ የግንኙነት ማቋረጥ ክፍተትን በጭራሽ አይሙሉ። የ API የመጨረሻ ነጥብ ምንም መልሶ ማጫወት ጠቋሚ የለውም; በምትኩ የአሁኑን የብሎክቼይን መዝገብ ሁኔታ ይጠይቁ።
+- Torii የSSE ውሂብን ሳያቆይ ቢልክም ተኪ አገልጋይ ለጊዜው አከማችቶ ሊያቆየው ይችላል። በተኪ አገልጋዩ ላይ ምላሾችን አከማችቶ ማቆየትንና ማመቅን ያሰናክሉ፣ ለምርመራም `curl -N` መጠቀምዎን ይቀጥሉ።
+- ግንኙነት ከተቋረጠ በኋላ ቀጣዩ ክስተት ከቀደመው ጋር ተከታታይ ነው፣ በመካከላቸውም ምንም አላመለጠኝም ብለው ፈጽሞ አይገምቱ። የግንኙነት ነጥቡ ያለፉ ክስተቶችን እንደገና ለመላክ የሚያገለግል የቦታ ጠቋሚ ስለሌለው ይልቁንስ የመዝገቡን ወቅታዊ ሁኔታ በንባብ ጥያቄ ያግኙ።
 
-## ምንጭ እና ተዛማጅ ሰነዶች {#source-and-related-docs}
+## የምንጭ ኮድና ተዛማጅ ሰነዶች {#source-and-related-docs}
 
-- [JavaScript በተሰካው የምንጭ-ኮድ ክለሳ ላይ የዥረት አሰራር](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/javascript/iroha_js/recipes/streaming.mjs)
-- [SSE በተሰካው የምንጭ-ኮድ ክለሳ ላይ የውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/events/sse_smoke.rs)
-- [Torii የማጣሪያ ጽሑፍ ሰዋሰው በተሰካው የምንጭ-ኮድ ክለሳ ላይ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii_shared/src/list_query/text.rs)
-- [Torii በተሰካው የምንጭ-ኮድ ክለሳ ላይ የክስተት ማዘዋወር](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii/src/routing.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የJavaScript የዥረት የኮድ ምሳሌ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/javascript/iroha_js/recipes/streaming.mjs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት የSSE የውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/events/sse_smoke.rs)
+- [Torii የማጣሪያ ጽሑፍ ሰዋሰው በተሰካው የምንጭ-ኮድ ክለሳ ላይ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii_shared/src/list_query/text.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የዥረት ዝርዝር መግለጫ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/torii/streaming.md)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የTorii ክስተቶችን ወደ መስመሮች የመምራት ኮድ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii/src/routing.rs)
 - [ክስተቶች](/am/blockchain/events.md)
-- [Torii API የመጨረሻ ነጥቦች](/am/reference/torii-endpoints.md)
-- [መጠይቅ blockchain መዝገብ ሁኔታ](./query-ledger-state.md)
+- [የTorii የግንኙነት ነጥቦች](/am/reference/torii-endpoints.md)
+- [የመዝገቡን ሁኔታ መጠየቅ](./query-ledger-state.md)

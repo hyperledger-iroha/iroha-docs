@@ -1,10 +1,11 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/staking-rewards.md
-translation_source_hash: a5cfb9a0f9b4911348d2f3b293a47d2f582b375d6c3682b635f94b480893cd04
+translation_source_hash: d4630f9a80485c498524ec05311769980fa62e9892d61d497d703823c2d1eaae
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # ステーキング報酬 {#staking-rewards}
 
 SORA Nexus は、資金が確保されたバリデータ報酬を、そのバリデータに委任したアカウントへ自動的に分配します。バリデータや財務担当者が受取人一覧を提出する必要はありません。
@@ -21,11 +22,9 @@ SORA Nexus は、資金が確保されたバリデータ報酬を、そのバリ
 
 ## 報酬の分配方法 {#how-rewards-are-divided}
 
-コミッションはゼロです。バリデータの説明用メタデータでコミッションを設定することはできません。
-
-適格ステークが一定で、バリデータ自身が `20`、委任者 A が `30`、委任者 B が `50` の場合、`100` XOR の報酬は、それぞれ `20`、`30`、`50` XOR に分配されます。
-
 同一のステーク構成を持つ連続サービスブロックを一つのグループにまとめます。バリデータの総報酬を最小単位で `G`、総サービス回数を `T` とすると、累積サービス回数 `P` から `C` までのグループは `floor(G*C/T) - floor(G*P/T)` を受け取ります。
+
+各グループから、まずバリデーターのコミッションが支払われます。残りが、そのグループで分配される金額です。コミッションは、バリデーターが登録時に設定します。例については、[報酬](/ja/blockchain/staking.md#rewards)を参照してください。
 
 各グループ内では正確なステーク数量に比例して分配します。余った最小単位は小数部分の剰余が大きい順に割り当て、同率の場合は標準のアカウント順で決定します。すべての最小単位が保存されます。
 
@@ -49,4 +48,4 @@ SORA Nexus は、資金が確保されたバリデータ報酬を、そのバリ
 
 その月の参照が除去されるのは、原資の確保と報酬計上がすべて完了し、永続化されたウォレット決済記録により、その月へ後から手数料が計上されないと確認できた後だけです。アーカイブを利用できない場合は処理を待機させ、残高や請求を部分的に変更しません。記録済みの報酬受給権に有効期限はありません。
 
-実際のマルチピアネットワーク上での、自動の入金変換と複数の委任者による署名付き請求の適格性確認は、固定された候補版ではまだ完了していません。固定された[パブリックレーンのステーキング仕様](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/nexus_public_lanes.md)と[報酬計上の実装](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/validation_fee_rewards.rs)を参照してください。
+実際のマルチピアネットワーク上での、自動の入金変換と複数の委任者による署名付き請求の適格性確認は、固定された候補版ではまだ完了していません。固定された[パブリックレーンのステーキング仕様](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/nexus_public_lanes.md)と[報酬計上の実装](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/validation_fee_rewards.rs)を参照してください。

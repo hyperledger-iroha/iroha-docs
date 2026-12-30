@@ -1,69 +1,72 @@
 ---
 translation_locale: ka
 translation_source: /cookbook/nfts.md
-translation_source_hash: 7d7a1ba8ff8678f420a6237bd0d074d2d197bf4349989c0c55f05e9769d15da7
+translation_source_hash: 500114598aa1575c4b15ea2b8963ae796a7ee104997e4d267d41e8cf4bc89fc2
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
-# NFTs {#nfts}
 
-## შედეგები {#outcome}
+# NFT {#nfts}
 
-ინსპექტირება Taira NFT დაფიქსირება, შემდეგ რეგისტრაცია, განახლება, გადაცემა და მოთხოვნა უნიკალური NFT გენერირებულ ადგილობრივ ქსელში. სამუშაო მიმდინარეობა იყენებს სრულად კვალიფიციურ `name$domain.dataspace` NFT იდენტიფიკაცია და კანონიკური I105 მფლობელის პირადობის მოწმობა.
+## შედეგი {#outcome}
+
+დაათვალიერეთ NFT მდგომარეობა Taira-ზე, შემდეგ გენერირებულ ლოკალურ ქსელში დაარეგისტრირეთ, განაახლეთ, გადაეცით და მოითხოვეთ უნიკალური NFT. პროცესი სრულად დაზუსტებულ `name$domain.dataspace` ფორმის NFT ID-სა და მფლობელების კანონიკურ I105 ID-ებს იყენებს.
 
 ## წინაპირობები {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 ან უფრო გვიან და მიმდინარე `iroha` CLI.
-- მხოლოდ წაკითხვის საშუალებით Taira.
-- ჩაწერისთვის: ლოკალური ქსელი ბრძანებით `kagami localnet generate --peers 4 --out-dir ./localnet`, `./localnet/client.toml`-ითა და Torii-ით მისამართზე `http://127.0.0.1:8080`, ასევე NFT დომენი, რომელსაც მისი ხელმომწერი ფლობს (იხილეთ მე-2 ნაბიჯი).
+- `curl`, `jq` და ბინარული ფაილების `iroha`, `kagami` და `musubi` მიმდინარე ვერსიები.
+- Taira-ზე მხოლოდ წაკითხვის წვდომა.
+- ჩაწერებისთვის — გენერირებული ლოკალური ქსელი გვერდიდან [Iroha-ს გაშვება](/ka/get-started/launch-iroha.md), ფაილით `./localnet/client.toml` და Torii-ით მისამართზე `http://127.0.0.1:8080`.
 
 ## ნაბიჯები {#steps}
 
-### 1. შეამოწმეთ საზოგადოებრივი Taira კოლექცია. {#_1-inspect-the-public-taira-collection}
+### 1. Taira-ს საჯარო კოლექციის დათვალიერება {#_1-inspect-the-public-taira-collection}
 
-ცარიელი გვერდი წარმატებული წაკითხვაა: ეს ნიშნავს, რომ მოთხოვნილ გვერდზე NFTs ხილული არ არის.
+ცარიელი გვერდი წარმატებული წაკითხვაა: ის ნიშნავს, რომ მოთხოვნილ გვერდზე ხილული NFT არ არის.
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/nfts?limit=5&include_total=true' \
-  | jq '{total, nfts: [.items[] | {id, owned_by, metadata}]}'
+  'https://taira.sora.org/v1/nfts?limit=5' \
+  | jq '{nfts: [.items[] | {id, owned_by, metadata}], next_cursor}'
 ```
 
-NFTs უნიკალური ჩანაწერებია და არა რიცხვითი ბალანსები. მათ აქვთ ID, ერთი მფლობელი და კომპაქტური შიგთავსის რუკა, რომელსაც Torii-ის კოლექციის მწკრივები აბრუნებს როგორც `metadata`, ხოლო `ledger nft get` — როგორც `content`.
+NFT უნიკალური ჩანაწერებია და არა რიცხვითი ბალანსები. თითოეულს აქვს ID, ერთი მფლობელი და JSON მნიშვნელობების კომპაქტური ასახვა. კოლექცია ამ ასახვას `metadata`-ს უწოდებს; NFT ჩანაწერი და `iroha` CLI კი — `content`-ს.
 
-### 2. მომზადეთ ადგილობრივი მფლობელის პირადობის მოწმობა {#_2-prepare-local-owner-ids}
+### 2. ლოკალური მფლობელების ID-ების მომზადება {#_2-prepare-local-owner-ids}
 
-ჩაწერის მაგალითს სჭირდება დომენი, რომელსაც ხელმომწერი ანგარიში ფლობს, ან მასზე `CanRegisterNft` ნებართვის მინიჭება. გენერირებული ლოკალური ქსელი თავისი კლიენტისთვის აპლიკაციის დომენს არ არეგისტრირებს, ხოლო დომენის პირდაპირი რეგისტრაცია გენეზისისთვისაა დაცული, ამიტომ `NFT_DOMAIN`-ს მიანიჭეთ `name.dataspace` დომენი, რომელსაც თქვენი ხელმომწერი მართავს. გამოიყვანეთ კონფიგურირებული უფლებამოსილი ანგარიში მისი პირადი გასაღების გამჟღავნების გარეშე, შემდეგ კი გადაცემის დანიშნულებად აირჩიეთ სხვა რეგისტრირებული ანგარიში.
+NFT დომენს ეკუთვნის და ამ დომენის მფლობელს მასში NFT-ის რეგისტრაცია შეუძლია. შეიძინეთ დომენი ლოკალური კლიენტის ანგარიშისთვის:
 
 ```bash
-LOCAL_ROOT='http://127.0.0.1:8080'
-LOCAL_CONFIG='./localnet/client.toml'
-test -n "$NFT_DOMAIN"
-NFT_ID="cookbook_badge\$$NFT_DOMAIN"
-
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-CURRENT_OWNER="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
-
-NEW_OWNER="$(
-  curl -fsS -H 'Accept: application/json' "$LOCAL_ROOT/v1/accounts?limit=20" \
-    | jq -er --arg owner "$CURRENT_OWNER" \
-      '[.items[].id | select(. != $owner)][0]'
-)"
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
 ```
 
-`$` გამყოფი NFT-ის ტექსტური ფორმის ნაწილია. ID-ში შეინარჩუნეთ სრული `name.dataspace` დომენი.
+კლიენტის ანგარიშის ID ისე გამოიყვანეთ, რომ მისი პირადი გასაღები არ გაამჟღავნოთ, შემდეგ კი შექმენით მეორე ანგარიში, რომელიც მიიღებს NFT-ს:
 
-### 3. რეგისტრაცია NFT საწყისი შინაარსის {#_3-register-the-nft-with-initial-content}
+```bash
+LOCAL_CONFIG='./localnet/client.toml'
+NFT_ID='cookbook_badge$docs.universal'
 
-CLI კითხულობს საწყის JSON ობიექტს სტანდარტული შესასვლელიდან. მიმდინარე ნებართვის პრინციპული ხდება მფლობელი.
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+CURRENT_OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/nft-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/nft-accounts/alice.toml)"
+NEW_OWNER="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
+iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account register --id "$NEW_OWNER"
+```
+
+თუ ამ ქსელში სხვა მაგალითი უკვე შეასრულეთ, გამოტოვეთ ბრძანებები `musubi`, `kagami` და `account register` და მხოლოდ ცვლადები დააყენეთ.
+
+გამყოფი `$` NFT-ის ტექსტურ ფორმას ეკუთვნის. შეინარჩუნეთ დომენისა და მონაცემთა სივრცის სრული სუფიქსი `docs.universal`.
+
+### 3. NFT-ის რეგისტრაცია საწყისი შიგთავსით {#_3-register-the-nft-with-initial-content}
+
+CLI საწყის JSON ობიექტს სტანდარტული შესავლიდან კითხულობს. მფლობელი მიმდინარე უფლებამოსილი ანგარიში ხდება.
 
 ```bash
 printf '%s\n' \
@@ -73,12 +76,12 @@ printf '%s\n' \
       ledger nft register --id "$NFT_ID"
 ```
 
-### 4. განახლება შინაარსის რუკა {#_4-update-the-content-map}
+### 4. შიგთავსის ასახვის განახლება {#_4-update-the-content-map}
 
-მეტამონაცემების ღირებულებები არის JSON. საკვანძო ჩასმის დაყენება ან ამ ერთი მითითების შეცვლა; ეს არ შეიცავს მთლიანად NFT რეკორდს.
+მეტამონაცემების მნიშვნელობები JSON-ია. გასაღების ჩაწერა მხოლოდ ამ ერთ ელემენტს ამატებს ან ცვლის; ის მთლიან NFT ჩანაწერს არ ცვლის.
 
 ```bash
-printf '%s\n' '{"color":"blue","version":1}' \
+printf '%s' '{"color":"blue","version":1}' \
   | iroha --config "$LOCAL_CONFIG" \
       --machine --fee-payer authority \
       ledger nft meta set --id "$NFT_ID" --key traits
@@ -87,9 +90,9 @@ iroha --config "$LOCAL_CONFIG" ledger nft meta get \
   --id "$NFT_ID" --key traits
 ```
 
-### 5. საკუთრების გადაცემა {#_5-transfer-ownership}
+### 5. მფლობელობის გადაცემა {#_5-transfer-ownership}
 
-მიაწოდეთ ორივე კანონიკური I105 ანგარიშის ID. ალიასი სახელი უნდა გადაწყდეს, სანამ ის გამოიყენება როგორც `--from` ან `--to`.
+მიუთითეთ ანგარიშების ორივე კანონიკური I105 ID. ფსევდონიმის ID `--from`-ში ან `--to`-ში გამოყენებამდე უნდა დაადგინოთ.
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -100,23 +103,28 @@ iroha --config "$LOCAL_CONFIG" \
   --to "$NEW_OWNER"
 ```
 
-::: warning ნებართვის საზღვარი
+::: warning უფლებების საზღვარი
 
-Taira-ზე ყოველი ჩაწერა იყენებს `--fee-payer authority`-ს; CLI ხელმოწერამდე იღებს ზუსტი საფასურის შეფასებას Taira-ს საფასურის აქტივში. რეგისტრაციას, გადაცემას, წაშლასა და მეტამონაცემების განახლებას ამოწმებს აქტიური შესრულების გარემო (`CanRegisterNft`, `CanTransferNft`, `CanUnregisterNft` და `CanModifyNftMetadata` ნაგულისხმევი ნებართვების ზედაპირში). გამოიყენეთ დომენი, რომელსაც თქვენი ანგარიში ფლობს, ან დომენი, რომლისთვისაც მას ეს ნებართვები აქვს მინიჭებული.
+იგივე ბრძანებები მუშაობს Taira-ზე, თუ გამოიყენებთ `taira.client.toml`-სა და დომენს, რომელიც თქვენს ანგარიშს იქ იჯარით აქვს აღებული. ანგარიშს, რომელიც არ ფლობს დომენს ან NFT-ს, ზუსტი უფლება სჭირდება: `CanRegisterNft`, `CanTransferNft`, `CanUnregisterNft` ან `CanModifyNftMetadata`.
 
 :::
 
-ხელშეკრულების საკუთრებაში არსებული სამუშაო პროცესებისთვის, Kotodama გამოხატავს NFT ტიპირებულ ჰოსტი ფუნქციის მოწოდებებს. შემდეგი არის ზუსტი სიცოცხლის ციკლის ტესტის არტეფაქტი, რომელიც შედგენილია და შესრულებულია ჩაკეტილი IVM დოკუმენტაციის ტესტით:
+### 6. NFT-ის გამოყენება კონტრაქტში {#_6-use-nfts-in-a-contract}
+
+იმ პროცესებისთვის, რომლებსაც კონტრაქტი მართავს, Kotodama ჰოსტის ტიპიზებულ NFT გამოძახებებს იძლევა. ეს მაგალითი NFT-ს არეგისტრირებს, გადასცემს, მის შიგთავსს აახლებს და შლის:
 
 ```kotodama
-// Mint an NFT, transfer it, update metadata, and burn it using typed IDs.
 seiyaku NftFlow {
     permission NftAuthority;
     kotoage fn nft_issue_and_transfer() authorize(NftAuthority) {
-        let owner = AccountId::parse("sorauﾛ1PﾉｳﾇmEｴWｵebHﾑ6ﾔﾙｲヰiwuCWErJ7uｽoPGｱﾔnjﾑKﾋTCW2PV");
+        let owner = AccountId::parse(
+            "soraQｺUS3ｷaaｶヰﾛRkﾃgyYﾚMQｱFQ3ｶﾚﾁbPKﾔﾁﾕuﾕ98FJFｾzｽﾍﾙr4jWNKヰHｦfAﾒvgDDU8SJ",
+        );
         let nft = NftId::parse("n0$wonderland.universal");
         ledger::nft::mint(nft: nft, owner: owner);
-        let to = AccountId::parse("sorauﾛ1NfｷgﾉﾓﾉBｦKﾌﾘﾒoﾇﾂﾛrG81ﾋjWﾎﾕVncwﾌSｱ3pﾘﾋﾉhUS9Q76");
+        let to = AccountId::parse(
+            "soraQﾌaHｲﾇｷﾀZQMｻDA6aﾔｸ7ｹｾBCBwL87ﾂﾋyﾙ8vDﾚAmrbXP4QﾙｻSｹｦﾗxﾅS56rVb7KCP25P",
+        );
         ledger::nft::transfer(source: owner, nft: nft, destination: to);
         ledger::nft::set_metadata(
             nft: nft,
@@ -128,39 +136,44 @@ seiyaku NftFlow {
 }
 ```
 
-ორი ფიქსირებული I105 ღირებულება არის წინსასვლელი საცდელი არტეფაქტები; საცდელმა მგზავრმა რეგისტრაციაში ჩაიდინა დანიშნულების ადგილი შესრულებამდე. ისინი არ არიან `CURRENT_OWNER` და `NEW_OWNER` CLI გადაადგილების შემდეგ. აპლიკაციის ხელშეკრულებისათვის, მიაწოდეთ მისი ფაქტობრივი კანონიკური ანგარიშები, შემდეგ შეადგინეთ, ტესტირდით, განახორციელეთ და მოითხოვეთ იგი [ჭკვიანი ხელშეკრულებები](./smart-contracts.md)-ის მეშვეობით. არ წარუდგინოთ გადაუმოწმებელი ბაიტების კოდი Taira-ზე და გახსოვდეთ, რომ ხელშეკარგვის შესრულება ჯერ კიდევ გადის პროგრამული უზრუნველყოფის გარემოს ავტორიზაციას.
+ანგარიშების ორი ფიქსირებული ID სატესტო მნიშვნელობებია. ეს არ არის CLI-ს ნაბიჯებიდან ცნობილი `CURRENT_OWNER` და `NEW_OWNER`. აპლიკაციის კონტრაქტში ანგარიშები არგუმენტებად მიიღეთ, შემდეგ კონტრაქტის კომპილაცია, ტესტირება, განთავსება და გამოძახება შეასრულეთ გვერდის [სმარტ-კონტრაქტები](./smart-contracts.md) მიხედვით. კონტრაქტი რეესტრში საკუთარი ანგარიშით მოქმედებს, ამიტომ ამ ანგარიშს დომენსა და NFT-ზე უფლებამოსილება სჭირდება.
 
 ## შემოწმება {#verify}
 
-წაიკითხეთ NFT უშუალოდ და ადასტურეთ, რომ მისი მფლობელი შეიცვალა, სანამ მისი შინაარსი დარჩებოდა მიბმული:
+წაიკითხეთ NFT პირდაპირ და დარწმუნდით, რომ მისი მფლობელი შეიცვალა, შიგთავსი კი მასთან დარჩა:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" --machine ledger nft get --id "$NFT_ID" \
-  | tee cookbook-nft.json
+  > cookbook-nft.json
 
 jq -e --arg owner "$NEW_OWNER" \
   '.owned_by == $owner and .content.traits.version == 1' \
   cookbook-nft.json
 ```
 
-CLI თავად NFT-ის ჩანაწერს ბეჭდავს. გადამწყვეტი ინვარიანტებია `id`, `owned_by` და `content`.
+ანგარიშის კუთვნილი ყველა NFT-ის საპოვნელად გაფილტრეთ კოლექცია:
+
+```bash
+iroha --config "$LOCAL_CONFIG" ledger nft list \
+  --filter "owned_by = \"$NEW_OWNER\""
+```
 
 ## პრობლემების აღმოფხვრა {#troubleshooting}
 
-- `name$domain` ზოგიერთ პარსერში შეიძლება გათვალისწინებული იყოს საყოველთაო მონაცემთა სივრცეში, მაგრამ სამზარეულოს წიგნებისა და აპლიკაციების ID-ებს უნდა გამოიყენონ ნიშანი `name$domain.dataspace`.
-- იგივე NFT ID-ის განმეორებითი რეგისტრაცია უარყოფითია. გამოიყენეთ ახალი ლოკალური ქსელი ან აირჩიეთ სტაბილური ახალი ID განსხვავებული ჩანაწერისთვის.
-- მეტამონაცემები შეღება უნდა იყოს მოქმედი JSON სტანდარტული შეღება. გარსი სტრიქონი გარეშე JSON ციტირება არ არის მეტამონაცემები მნიშვნელობა.
+- NFT ID ყოველთვის სრული ფორმით დაწერეთ: `name$domain.dataspace`. გარსში (shell) ის ერთმაგ ბრჭყალებში ჩასვით, რომ `$` არ გაიშალოს.
+- ერთი და იმავე NFT ID-ის განმეორებითი რეგისტრაცია უარიყოფა. გამოიყენეთ ახალი ლოკალური ქსელი ან სხვა ჩანაწერისთვის ახალი მუდმივი ID აირჩიეთ.
+- მეტამონაცემები სტანდარტულ შესავალზე სწორი JSON უნდა იყოს. ბრძანების გარსის (shell) სტრიქონი JSON-ის ბრჭყალების გარეშე მეტამონაცემების მნიშვნელობა არ არის.
 - გადაცემას, რომელსაც ხელს აწერს მიმდინარე მფლობელისგან განსხვავებული ანგარიში, სჭირდება NFT-ის დომენის ფლობა ან ზუსტი `CanTransferNft` ნებართვის მინიჭება; `--from`-ის შეცვლა ხელმომწერს არ ცვლის.
 - გადაცემა მხოლოდ `owned_by`-ს ცვლის. მეტამონაცემების განახლება და რეგისტრაციის გაუქმება რჩება დომენის მფლობელთან ან ანგარიშთან, რომელსაც ამ NFT-ისთვის აქვს `CanModifyNftMetadata` ან `CanUnregisterNft`; ახალ მფლობელს შეუძლია მისი შემდგომი გადაცემა.
-- Taira შეიძლება დაბრუნდეს ცარიელი NFT კოლექცია. არ განიხილოს `items: []` როგორც მტკიცებულება, რომ NFT ინსტრუქციები არ არის ხელმისაწვდომი.
+- Taira-მ შეიძლება NFT-ის ცარიელი კოლექცია დააბრუნოს. `items: []` ნუ მიგაჩნიათ იმის მტკიცებულებად, რომ NFT ინსტრუქციები მიუწვდომელია.
 
-## წყარო და შესაბამისი დოკუმენტები {#source-and-related-docs}
+## წყარო და დაკავშირებული დოკუმენტები {#source-and-related-docs}
 
-- [NFT ინტეგრაციის ტესტები ჩაკეტილი წყარო კოდის რევიზიისას](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/nft.rs)
-- [Kotodama NFT მასპინძლის ტექნიკური მოწოდების ტესტები ჩაკეტილი წყარო კოდის რევიზიის დროს](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
-- [ზუსტი Kotodama NFT სიცოცხლის ციკლის გამოცდის არტეფაქტი ჩაკეტილი წყარო კოდის რევიზიის დროს](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/12_nft_flow.ko)
-- [Kotodama-ს დოკუმენტაციის მაგალითების ტესტები დამაგრებული წყარო კოდის რევიზიისას](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/tests/kotodama_documentation_examples.rs)
-- [NFTs](/ka/blockchain/nfts.md)
+- [NFT-ის ინტეგრაციული ტესტები დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/nft.rs)
+- [Kotodama-დან NFT ჰოსტის გამოძახებების ტესტები დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
+- [Kotodama-ს NFT სასიცოცხლო ციკლის ზუსტი სატესტო მონაცემები დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/12_nft_flow.ko)
+- [Kotodama-ს დოკუმენტაციის მაგალითების ტესტები დამაგრებული წყარო კოდის რევიზიისას](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/tests/kotodama_documentation_examples.rs)
+- [NFT](/ka/blockchain/nfts.md)
 - [მეტამონაცემები](/ka/blockchain/metadata.md)
 - [ინსტრუქციები](/ka/blockchain/instructions.md)
-- [ნებართვის ტოკენები](/ka/reference/permissions.md)
+- [უფლებების ტოკენები](/ka/reference/permissions.md)

@@ -1,85 +1,228 @@
 ---
 translation_locale: ba
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: cd12f15f31a0d0fa7b98d3cc20d5f62f9174b184b6ebf81452a56e7d409e8caa
+translation_source_hash: fee40b11d34a1fcf7754cbe18363844cfe32c3653db466aa236f1518efc958ec
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra
 ---
+
 # Rust {#rust}
 
-Rust ғәмәлгә ашырыу төп эш урындарында йәшәй һәм Iroha 3 код базаһы менән эшләүҙең иң тура ысулы булып ҡала.
+[Күсермәне башҡарыу](/ba/guide/tutorials/index.md#run-the-transfer)
 
-## Нимәгә өлгәшәһең ? {#what-you-get}
+[`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
-Хәҙерге ваҡытта өҫкө ағымы һаҡлағыста:
+Rust SDK — `iroha` крейты. Ул төйөндөң үҙендә ҡулланылған мәғлүмәт типтарын ҡуллана. Уның ярҙамында Rust ҡушымтаһынан реестр торошон уҡығыҙ, транзакциялар төҙөп, уларға ҡул ҡуйығыҙ, тулыһынса раҫланыуын көтөгөҙ һәм ваҡиғалар ағымын ҡабул итегеҙ.
 
-- `iroha` Rust client crate-ы
-- `iroha` CLI иң тулы референс клиенты булараҡ
-- SDK ҡатламында ҡулланылған уртаҡ мәғлүмәт моделе, криптовалюта һәм Norito һандар
+## Нимәләр инә {#what-you-get}
 
-## Тейешле башланғыс {#recommended-starting-point}
+Төп репозиторийҙа әлеге ваҡытта түбәндәгеләр бар:
 
-Проекттың хәҙерге торошо өсөн CLI шиғыры һәм эш урыны үҙе менән башларға кәрәк:
+- Rust өсөн асинхрон һәм блоклаусы клиенттарҙы үҙ эсенә алған `iroha` клиент крейты
+- `iroha` CLI — ошо крейт нигеҙендә төҙөлгән тулы ҡушымта
+- SDK ҡатламы ҡулланған уртаҡ мәғлүмәттәр моделе, криптография һәм Norito крейттары
+
+## Нимәнән башларға {#recommended-starting-point}
+
+Эш киңлеген клонлағыҙ, селтәрегеҙҙә ҡулланылған коммитҡа күсегеҙ һәм CLI-ҙы йыйығыҙ. Репозиторийҙа Rust ҡоралдары йыйылмаһының версияһы `rust-toolchain.toml` файлында беркетелгән:
 
 ```bash
 git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
-cargo build --workspace
+git checkout --detach ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76
+cargo build --locked --release -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
-Референс клиентын теркәлгән дефолт клиент конфигурацияһы менән эшләтегеҙ:
+Шунан [локаль селтәр әҙерләгеҙ](/ba/guide/tutorials/index.md#prepare-a-local-network) һәм булдырылған клиент конфигурацияһын ҡулланып, уның домендары исемлеген сығарығыҙ:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-## Taira Тик уҡырға ғына {#try-taira-read-only}
+## Taira-ны уҡыу режимында һынап ҡарау {#try-taira-read-only}
 
-Шул уҡ эш урындары контролендә, асыҡ диагностика ярҙамсыһы Taira һынап ҡарағыҙ:
+Шул уҡ эш киңлегенең күсермәһендә асыҡ Taira селтәренең диагностика өсөн ярҙамсы ҡоралын эшләтеп ҡарағыҙ:
 
 ```bash
-cargo run --bin iroha -- taira doctor \
+iroha taira doctor \
   --public-root https://taira.sora.org \
   --json
 ```
 
-Маршрут кимәлендәге тикшереүҙәр өсөн Torii туранан-тура JSON API менән ҡулланығыҙ:
+Айырым маршруттарҙы тикшереү өсөн туранан-тура Torii JSON API интерфейсын ҡулланығыҙ:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
 
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
-  | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
+  | jq -r '.items[] | [.id, .name, .mintable] | @tsv'
 ```
 
 `taira.client.toml` булдырғандан һуң, шул уҡ бинар файл `iroha taira account` ярҙамында иҫәпте теркәй һәм уға аҡса күсерә ала, шулай уҡ Taira селтәренә ғәҙәти ҡул ҡуйылған реестр командаларын ебәрә ала. Уларҙы ғәҙәти берәмек һынауҙарынан айырым тотоғоҙ, сөнки улар һынау аҡсаһы биреү хеҙмәте аша аҡсаландырылған иҫәпте һәм эшләп торған һынау селтәрен талап итә.
 
-## Rust Client Crate-ын ҡулланыу {#using-the-rust-client-crate}
+## Rust клиенты крейтын ҡулланыу {#using-the-rust-client-crate}
 
-Сеть ҡулланылған Iroha Git версияһын биҙәгеҙ:
+Селтәрегеҙ ҡулланған Iroha репозиторийының Git коммитын нығытығыҙ:
 
 ```toml
 [dependencies]
-iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_COMMIT>", package = "iroha" }
+iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76", package = "iroha" }
+eyre = "0.6"
 ```
 
-Әгәр һеҙгә Rust өҫкө йөҙҙәрҙең ғәмәлдә нисек ҡулланылыуының иң тулы миҫалдары кәрәк икән, тикшерегеҙ:
+Локаль эш күсермәһе өсөн `iroha = { path = "/path/to/iroha/crates/iroha" }` тип күрһәтегеҙ.
 
+Түбәндәге миҫалдарҙа `iroha::blocking` модулындағы блоклаусы клиент ҡулланыла. Асинхрон ҡушымтала `iroha::client::Client::builder(config).build()?` ҡулланығыҙ һәм селтәр аша саҡырыуҙарға `.await` өҫтәгеҙ. Блоклаусы клиентты асинхрон башҡарыу мөхитендә саҡырһағыҙ, ул хата ҡайтара.
+
+### Тоташыу {#connect}
+
+```rust
+use iroha::{blocking::Client, config::Config};
+
+let config = Config::load_file("localnet/client.toml")?;
+let client = Client::new(config)?;
+
+let status = client.status().get()?;
+println!("{} peers, {} blocks", status.peers, status.blocks);
+```
+
+Конфигурация файлында Torii-ҙың URL адресы, селтәрҙең ID-һы, аккаунт һәм уның йәшерен асҡысы күрһәтелә. Клиент һәр транзакцияға ошо асҡыс менән ҡул ҡуя.
+
+Яңы асҡыс өсөн аккаунт ID-һын булдырыу юлы:
+
+```rust
+use iroha::{
+    crypto::{Algorithm, KeyPair},
+    data_model::prelude::AccountId,
+};
+
+let key_pair = KeyPair::try_random_with_algorithm(Algorithm::Ed25519)?;
+let new_account = AccountId::new(key_pair.public_key().clone());
+```
+
+`KeyPair::try_random()` ML-DSA-65 асҡысын булдыра.
+
+### Уҡыу {#read}
+
+```rust
+use iroha::{
+    collections::{Collection, ListQuery, field},
+    data_model::prelude::AssetDefinitionId,
+};
+
+let me = client.client().account().clone();
+let xor: AssetDefinitionId = "6TEAJqbb8oEPmLncoNiMRbLEK6tw".parse()?;
+
+let query = ListQuery::new()
+    .filter(field("asset").eq(xor.to_string()))
+    .limit(10);
+for balance in client.list(Collection::AccountAssets(me.clone()), query) {
+    println!("{:?}", balance?.get("quantity"));
+}
+```
+
+Цикл сираттағы биткә еткәс, `list` шул битте һорай. `list_page` бер битте уҡый. `Collection` һәр исемлектең атамаһын билдәләй, мәҫәлән, `Domains`, `Accounts`, `AssetDefinitions`, `Nfts` һәм `Transactions`.
+
+### Ебәреү һәм раҫлау {#submit-and-confirm}
+
+```rust
+use iroha::data_model::{
+    prelude::{AccountId, AssetId, Transfer},
+    transaction::FeePaymentIntent,
+};
+
+let recipient = AccountId::parse_encoded(&std::env::var("IROHA_RECIPIENT")?)?;
+let transfer = Transfer::asset_quantity(AssetId::new(xor, me), 1_u32, recipient);
+
+let hash = client.submit(transfer, FeePaymentIntent::authority(Vec::new(), None))?;
+println!("Applied: {hash}");
+```
+
+Комиссия аргументы түләүҙе ҡул ҡуйған аккаунт башҡарыуын күрһәтә. `submit` транзакцияны төҙөй, Torii-ҙан комиссияның теүәл күләмен һорай, ҡайтарылған сиктәрҙе өҫтәй, транзакцияға ҡул ҡуя, уны ебәрә һәм статусы `Applied` булғансы көтә. `submit_all` бер нисә инструкцияны бер транзакцияға берләштерә.
+
+Ебәрер алдынан хешты һаҡлау өсөн шул уҡ аҙымдарҙы үҙегеҙ башҡарығыҙ:
+
+```rust
+use iroha::{
+    client::{AccountTransactionDraft, FeeQuoteRequest},
+    data_model::prelude::InstructionBox,
+};
+
+let account = client.account_client();
+let instructions: Vec<InstructionBox> = vec![transfer.into()];
+let mut payload = account.prepare_transaction(AccountTransactionDraft::new(
+    instructions,
+    FeePaymentIntent::authority(Vec::new(), None),
+    Default::default(),
+))?;
+let quote = client.quote_fees(FeeQuoteRequest::AccountSignature { payload: &payload })?;
+payload.fee_payment = quote.intent;
+
+let transaction = account.sign_transaction(payload)?;
+println!("Submitting {}", transaction.hash());
+client.submit_transaction_and_wait(&transaction)?;
+```
+
+### Ваҡиғаларҙы ағым аша алыу {#stream-events}
+
+::: warning
+Транзакцияны ебәрер алдынан ағымды асығыҙ. Ул реаль ваҡытта ғына эшләй, үҙенән-үҙе яңынан тоташмай һәм үткән ваҡиғаларҙы ҡабат ебәрмәй. Бәйләнеш өҙөлгәндән һуң транзакцияның статусын уҡығыҙ.
+:::
+
+```rust
+use iroha::{
+    blocking::AccountClient,
+    data_model::events::{
+        EventBox,
+        pipeline::{PipelineEventBox, TransactionEventFilter},
+    },
+};
+use std::time::Duration;
+
+let events = AccountClient::from_client(client.account_client().clone())?;
+let mut stream = events
+    .events()
+    .subscribe([TransactionEventFilter::default().for_hash(transaction.hash())])?;
+
+while let Some(event) = stream.recv(Some(Duration::from_secs(60)))? {
+    if let EventBox::Pipeline(PipelineEventBox::Transaction(event)) = event {
+        println!("{:?}", event.status());
+    }
+}
+```
+
+`account.blocks().subscribe(height)` ағым аша тулы блоктарҙы ебәрә. Аккаунтҡа `CanReadAllLedgerData` рөхсәте кәрәк.
+
+### Хаталарҙы эшкәртеү {#handle-errors}
+
+Уҡыу һәм ағым менән эшләү методтары `iroha::Error` хатаһын ҡайтара:
+
+| Вариант | Мәғәнәһе |
+| --- | --- |
+| `Api` | Torii һорауҙы кире ҡаҡты. `code()` хата кодын ҡайтара. |
+| `InvalidListQuery` | Уҡыу һорауы дөрөҫ түгел. SDK уны ебәрмәне. |
+| `Http` | Яуапта хата статусы бар, әммә структураланған хата юҡ. |
+| `Transport`, `Timeout` | Һорау үтәлмәне йәки уны үтәүгә артыҡ күп ваҡыт китте. |
+| `StreamClosed`, `StreamProtocol` | Ваҡиғалар ағымы хата менән тамамланды. |
+
+`submit` методы `eyre::Report` ҡайтара. Сәбәбен асыҡлау өсөн уны аныҡ типҡа килтерегеҙ. `TransactionRejectionReason` кире ҡағыу сәбәбен һаҡлай. `TransactionDispatchOutcomeUnknownError` транзакцияның әле уңышлы тамамланыуы мөмкин тигәнде аңлата. Уның хешын тикшерегеҙ һәм яңы транзакция ебәрмәгеҙ.
+
+## Башҡа миҫалдарҙы ҡайҙан табырға {#find-more-examples}
+
+Rust интерфейстарын ғәмәлдә нисек ҡулланғандарын белеү өсөн түбәндәгеләрҙе ҡарағыҙ:
+
+- [`crates/iroha/README.md`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/README.md)
+- [`crates/iroha/examples/tutorial.rs`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/examples/tutorial.rs)
 - `crates/iroha_cli`
-- `crates/iroha/README.md`
-- `crates/iroha_cli/README.md`
+
+Крейт шулай уҡ йәшерен иҫәпләшеүҙәрҙе, өҙөклөктән һуң да һаҡланған түләү операцияларын, түләү өсөн QR-кодтарҙы, Musubi пакеттарына уҡыу һорауҙарын һәм [Kaigi аша шылтыратыуҙарҙы](/ba/guide/tutorials/kaigi.md) хуплай.
 
 Реестр идара иткән эскроу эш ағымдары өсөн [протоколға индерелгән актив эскроуын](/ba/blockchain/escrow.md#rust-sdk) ҡарағыҙ. Rust мәғлүмәттәр моделендә әлеге ваҡытта баҙар эскроуы, дөйөм актив бикләүҙәре, шартлы эскроу, һорауҙар һәм ваҡиғалар өсөн иң тулы типлы ҡаплау бар.
 
-Һеҙ урындағы CLI ярҙам snapshot менән регенерациялау мөмкин:
+CLI буйынса тулы белешмәне файлға яҙыу өсөн түбәндәге команданы үтәгеҙ:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > iroha-cli.md
 ```
-
-## Иҫкәрмәләр {#notes}
-
-- CLI әлеге ваҡытта үҙаллы crate документтары менән сағыштырғанда яҡшыраҡ яҡлау бирә.
-- Операторҙар стилендәге ағымдар өсөн CLI документацияһы иң заманса сығанаҡ булып тора.

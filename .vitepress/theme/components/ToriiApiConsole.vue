@@ -1,14 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useData } from 'vitepress'
+import { TORII_LABELS } from './torii-labels'
+import { generatorCommand, generatorTargets } from './torii-generator'
 
 type CheckState = 'idle' | 'checking' | 'ok' | 'error'
-
-interface GeneratorTarget {
-  id: string
-  label: string
-  output: string
-}
 
 interface OpenApiDocument {
   paths?: Record<string, unknown>
@@ -26,47 +22,17 @@ const LEGACY_DEFAULT_TORII_URLS = new Set(['http://127.0.0.1:8080', 'http://loca
 
 const STORAGE_KEY = 'iroha-docs-torii-url'
 
-const generatorTargets: GeneratorTarget[] = [
-  {
-    id: 'typescript-fetch',
-    label: 'TypeScript fetch',
-    output: './iroha-torii-typescript',
-  },
-  {
-    id: 'python',
-    label: 'Python',
-    output: './iroha-torii-python',
-  },
-  {
-    id: 'rust',
-    label: 'Rust',
-    output: './iroha-torii-rust',
-  },
-  {
-    id: 'kotlin',
-    label: 'Kotlin',
-    output: './iroha-torii-kotlin',
-  },
-  {
-    id: 'java',
-    label: 'Java',
-    output: './iroha-torii-java',
-  },
-  {
-    id: 'swift5',
-    label: 'Swift',
-    output: './iroha-torii-swift',
-  },
-]
-
-const { isDark } = useData()
+const { isDark, localeIndex } = useData()
+const labels = computed(() => TORII_LABELS[localeIndex.value] ?? TORII_LABELS.root)
 
 const rapidocLoaded = ref(false)
 const viewerSpecUrl = ref('')
 const baseUrlInput = ref(getInitialToriiUrl())
 const selectedGenerator = ref(generatorTargets[0].id)
 const checkState = ref<CheckState>('idle')
-const statusMessage = ref('Load a running Torii endpoint to inspect and test its live OpenAPI routes.')
+const checkedUrl = ref('')
+const routeCount = ref(0)
+const httpError = ref<number>()
 const copiedLabel = ref('')
 const viewerKey = ref(0)
 
@@ -78,27 +44,7 @@ const selectedTarget = computed(() => {
   return generatorTargets.find((target) => target.id === selectedGenerator.value) ?? generatorTargets[0]
 })
 
-const generatorCommand = computed(() => {
-  const target = selectedTarget.value
-
-  return [
-    `export TORII_URL=${pendingBaseUrl.value}`,
-    "node --input-type=module <<'EOF' > iroha-torii.openapi.json",
-    'const toriiUrl = process.env.TORII_URL',
-    'const response = await fetch(`${toriiUrl}/openapi.json`)',
-    'if (!response.ok) throw new Error(`HTTP ${response.status}`)',
-    'const spec = await response.json()',
-    "spec.servers = [{ url: toriiUrl, description: 'Selected Torii endpoint' }]",
-    'console.log(JSON.stringify(spec, null, 2))',
-    'EOF',
-    '',
-    'pnpm dlx @openapitools/openapi-generator-cli generate',
-    '  -i iroha-torii.openapi.json \\',
-    `  -g ${target.id} \\`,
-    `  -o ${target.output}`,
-  ].join('\n')
-})
-
+const command = computed(() => generatorCommand(pendingBaseUrl.value, selectedTarget.value))
 const rapidocTheme = computed(() => (isDark.value ? 'dark' : 'light'))
 const rapidocBgColor = computed(() => (isDark.value ? '#161618' : '#ffffff'))
 const rapidocTextColor = computed(() => (isDark.value ? '#e4e4e7' : '#1f2328'))
@@ -110,6 +56,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  clearTimeout(copiedTimer)
   revokeViewerSpecUrl()
 })
 
@@ -146,28 +93,22 @@ async function loadSpec(): Promise<void> {
   const baseUrl = pendingBaseUrl.value
 
   checkState.value = 'checking'
-  statusMessage.value = `Loading ${baseUrl}/openapi.json...`
+  checkedUrl.value = baseUrl
+  httpError.value = undefined
+  revokeViewerSpecUrl()
 
   try {
     const document = await fetchOpenApiDocument(baseUrl)
-    const routeCount = document.paths ? Object.keys(document.paths).length : 0
-    const routeLabel = routeCount === 1 ? 'route' : 'routes'
+    routeCount.value = document.paths ? Object.keys(document.paths).length : 0
 
     baseUrlInput.value = baseUrl
     setViewerSpecDocument(document, baseUrl)
     checkState.value = 'ok'
-    statusMessage.value = `Loaded ${routeCount} OpenAPI ${routeLabel} from ${baseUrl}.`
     viewerKey.value += 1
     persistBaseUrl(baseUrl)
-  } catch (error) {
+  } catch {
     checkState.value = 'error'
-    statusMessage.value =
-      error instanceof Error ? error.message : 'Unable to load the OpenAPI document from this Torii endpoint.'
   }
-}
-
-async function checkEndpoint(): Promise<void> {
-  await loadSpec()
 }
 
 async function fetchOpenApiDocument(baseUrl: string): Promise<OpenApiDocument> {
@@ -178,7 +119,8 @@ async function fetchOpenApiDocument(baseUrl: string): Promise<OpenApiDocument> {
   })
 
   if (!response.ok) {
-    throw new Error(`OpenAPI request failed with HTTP ${response.status}`)
+    httpError.value = response.status
+    throw new Error(labels.value.error)
   }
 
   return (await response.json()) as OpenApiDocument
@@ -197,7 +139,7 @@ function setViewerSpecDocument(document: OpenApiDocument, baseUrl: string): void
 function normalizeSpecServers(document: OpenApiDocument, baseUrl: string): OpenApiDocument {
   const normalizedDocument = structuredClone(document) as OpenApiDocument
   const selectedServer: OpenApiServer = {
-    description: 'Selected Torii endpoint',
+    description: labels.value.endpoint,
     url: baseUrl,
   }
 
@@ -228,19 +170,17 @@ function revokeViewerSpecUrl(): void {
   viewerSpecUrl.value = ''
 }
 
-async function copyText(value: string, label: string): Promise<void> {
-  if (typeof navigator === 'undefined' || !navigator.clipboard) {
-    copiedLabel.value = 'Clipboard is not available in this browser.'
-    return
+async function copyCommand(): Promise<void> {
+  clearTimeout(copiedTimer)
+  try {
+    await navigator.clipboard.writeText(command.value)
+    copiedLabel.value = labels.value.copied
+    copiedTimer = setTimeout(() => {
+      copiedLabel.value = ''
+    }, 2400)
+  } catch {
+    copiedLabel.value = labels.value.copyError
   }
-
-  await navigator.clipboard.writeText(value)
-  copiedLabel.value = `${label} copied.`
-
-  if (copiedTimer) clearTimeout(copiedTimer)
-  copiedTimer = setTimeout(() => {
-    copiedLabel.value = ''
-  }, 2400)
 }
 </script>
 
@@ -254,27 +194,25 @@ async function copyText(value: string, label: string): Promise<void> {
         class="torii-api-console__field"
         for="torii-api-base-url"
       >
-        <span>Torii endpoint</span>
+        <span>{{ labels.endpoint }}</span>
         <input
           id="torii-api-base-url"
           v-model="baseUrlInput"
           autocomplete="url"
+          dir="ltr"
           inputmode="url"
+          :disabled="checkState === 'checking'"
           spellcheck="false"
           type="text"
         >
       </label>
 
       <div class="torii-api-console__actions">
-        <button type="submit">
-          Load
-        </button>
         <button
-          type="button"
+          type="submit"
           :disabled="checkState === 'checking'"
-          @click="checkEndpoint"
         >
-          {{ checkState === 'checking' ? 'Loading...' : 'Check' }}
+          {{ checkState === 'checking' ? labels.loading : labels.load }}
         </button>
       </div>
     </form>
@@ -284,7 +222,17 @@ async function copyText(value: string, label: string): Promise<void> {
       :class="`torii-api-console__status--${checkState}`"
       aria-live="polite"
     >
-      {{ statusMessage }}
+      <template v-if="checkState === 'ok'">
+        {{ labels.routes }} · {{ routeCount }}
+      </template>
+      <template v-else-if="checkState === 'error'">
+        {{ labels.error }}
+        <bdi v-if="httpError">HTTP {{ httpError }}</bdi>
+      </template>
+      <template v-else>
+        {{ labels.loading }}
+      </template>
+      <bdi v-if="checkedUrl"> · {{ checkedUrl }}/openapi.json</bdi>
     </p>
 
     <section class="torii-api-console__codegen">
@@ -293,7 +241,7 @@ async function copyText(value: string, label: string): Promise<void> {
           class="torii-api-console__select"
           for="torii-api-generator"
         >
-          <span>Generate client</span>
+          <span>{{ labels.generator }}</span>
           <select
             id="torii-api-generator"
             v-model="selectedGenerator"
@@ -310,22 +258,20 @@ async function copyText(value: string, label: string): Promise<void> {
 
         <button
           type="button"
-          @click="copyText(generatorCommand, 'Generator command')"
+          @click="copyCommand"
         >
-          Copy command
+          {{ labels.copy }}
         </button>
       </div>
 
-      <pre><code>{{ generatorCommand }}</code></pre>
+      <pre dir="ltr"><code>{{ command }}</code></pre>
 
       <p class="torii-api-console__hint">
-        Generated OpenAPI clients are best for JSON operator and app routes. Use the Iroha SDKs for signed ledger
-        transactions, signed queries, and Norito-native payloads.
+        {{ labels.hint }}
       </p>
     </section>
 
     <p
-      v-if="copiedLabel"
       class="torii-api-console__copied"
       aria-live="polite"
     >
@@ -333,7 +279,10 @@ async function copyText(value: string, label: string): Promise<void> {
     </p>
 
     <ClientOnly>
-      <div class="torii-api-console__viewer">
+      <div
+        v-if="checkState === 'ok'"
+        class="torii-api-console__viewer"
+      >
         <rapi-doc
           v-if="rapidocLoaded && viewerSpecUrl"
           :key="`${viewerKey}-${rapidocTheme}`"
@@ -364,7 +313,7 @@ async function copyText(value: string, label: string): Promise<void> {
           v-else
           class="torii-api-console__loading"
         >
-          Loading API console...
+          {{ labels.loading }}
         </div>
       </div>
     </ClientOnly>
@@ -374,6 +323,7 @@ async function copyText(value: string, label: string): Promise<void> {
 <style scoped lang="scss">
 .torii-api-console {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   margin: 24px 0;
 }
@@ -430,6 +380,7 @@ async function copyText(value: string, label: string): Promise<void> {
 
 .torii-api-console__codegen-header {
   justify-content: space-between;
+  flex-wrap: wrap;
 }
 
 .torii-api-console button {
@@ -438,7 +389,7 @@ async function copyText(value: string, label: string): Promise<void> {
   font-size: 0.9rem;
   font-weight: 700;
   color: #ffffff;
-  white-space: nowrap;
+  white-space: normal;
   cursor: pointer;
   background: var(--vp-c-brand-2);
   border: 0;
@@ -458,6 +409,7 @@ async function copyText(value: string, label: string): Promise<void> {
 .torii-api-console__hint,
 .torii-api-console__copied {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: 0.9rem;
   line-height: 1.6;
   color: var(--vp-c-text-2);

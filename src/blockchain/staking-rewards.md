@@ -14,11 +14,9 @@ An amount requested for unbonding stops earning in that request's committed bloc
 
 ## How rewards are divided
 
-Commission is zero. Descriptive validator metadata cannot impose a commission.
-
-With constant eligible stakes of `20` for the validator, `30` for one nominator and `50` for another, a reward of `100` XOR allocates `20`, `30` and `50` XOR respectively.
-
 Consecutive service blocks with identical stakes form a group. For a validator's gross reward `G` in minor units and total service count `T`, a group spanning cumulative service counts `P` through `C` receives `floor(G*C/T) - floor(G*P/T)`.
+
+The validator's commission is paid first from each group. The rest is the amount that the group divides. The validator sets the commission when it registers. See [Rewards](/blockchain/staking.md#rewards) for an example.
 
 Each group divides its amount proportionally using exact stake quantities. Remaining minor units go to the largest fractional remainders, with canonical account order resolving ties. Every minor unit is preserved.
 
@@ -42,4 +40,4 @@ Sealed exposure pages and reward receipts stay in the authenticated original blo
 
 The remaining month references are retired only after all funding and accrual finish and durable wallet settlement proves that no later fee credit can arrive for that month. If the archive is unavailable, processing waits without partially changing balances or claims. Recorded reward entitlements do not expire.
 
-Qualification of automatic funded conversion and signed claims by several nominators on a real multi-peer network remains open in the pinned candidate. See the pinned [public lane staking specification](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/nexus_public_lanes.md) and [reward accrual implementation](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/validation_fee_rewards.rs).
+Qualification of automatic funded conversion and signed claims by several nominators on a real multi-peer network remains open in the pinned candidate. See the pinned [public lane staking specification](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/nexus_public_lanes.md) and [reward accrual implementation](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/validation_fee_rewards.rs).

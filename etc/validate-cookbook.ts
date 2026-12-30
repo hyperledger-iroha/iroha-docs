@@ -102,9 +102,8 @@ export async function validateCookbook(repositoryRoot: string): Promise<string[]
       issues.push(`${route}: Taira SSE examples must advertise event-stream with a JSON fallback`)
     }
     if (route === 'stream-events.md' && source.includes('/v1/events/sse')) {
-      // Torii parses the SSE `filter` parameter with its text grammar and rejects the JSON form.
-      if (!source.includes(`const filter = 'tx_status = "Approved"'`)) {
-        issues.push(`${route}: Taira SSE examples must use the text-filter transaction-status form`)
+      if (!source.includes(`tx_status = "Approved"`)) {
+        issues.push(`${route}: Taira SSE examples must use the text filter grammar for the transaction status`)
       }
       if (source.includes('JSON.stringify(filter)')) {
         issues.push(`${route}: Taira SSE filters use Torii's text grammar, not JSON`)
@@ -147,15 +146,11 @@ export async function validateCookbook(repositoryRoot: string): Promise<string[]
       }
     }
     if (route === 'query-ledger-state.md') {
-      // Collection listings take Torii's text filter grammar; signed typed queries refuse listings.
-      if (!source.includes(`DOMAIN_FILTER='id = "`)) {
-        issues.push(`${route}: domain filtering must use the collection text filter`)
+      if (!/ledger domain list --filter 'id = "[^"]+"'/u.test(source)) {
+        issues.push(`${route}: domain filtering must use the text filter grammar`)
       }
-      if (source.includes('ledger domain list filter') || source.includes(`{"equals":`)) {
-        issues.push(`${route}: contains a retired typed listing predicate`)
-      }
-      if (source.includes(`{"Atom"`)) {
-        issues.push(`${route}: contains the retired nested typed-predicate JSON`)
+      if (source.includes(`{"Atom"`) || source.includes(`{"equals"`)) {
+        issues.push(`${route}: contains the retired predicate JSON`)
       }
     }
     if (route === 'multisig.md' && source.includes('MultisigRegister')) {

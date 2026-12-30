@@ -1,19 +1,26 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: 846370e45fe0e0d605016d6722b1d50c39981f954c7d9040b87fc385eb12ac68
+translation_source_hash: df4940ea13eb53b7eb98ac6edc7d327635f2f49ca6147cfbed99bfffb0a9f6d6
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # `iroha3d` CLI {#iroha3d-cli}
 
-`iroha3d`是標準的 Iroha 3 對等節點守護程式.Cargo 軟體套件名稱為 `irohad`,所以從源支付中呼叫二進位制:
+[`iroha` · `iroha3d` · `kagami`](/zh-hant/reference/binaries.md)
+
+`iroha3d` 是標準的 Iroha 3 對等節點常駐程式。其 Cargo 套件名稱為 `irohad`，因此請在簽出的原始碼中以下列方式叫用此二進位檔：
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+cargo run --locked -p irohad --bin iroha3d -- --config path/to/config.toml
+# With the built binary on your PATH:
+iroha3d --config path/to/config.toml
 ```
 
-對於公眾 Taira 測試網,釋放圖片使用`iroha3d_taira`. 它接受相同的 CLI. 此外,它還執行了規範的 Taira 鏈,驗證器組,儲存設定和執行時簽名金鑰. 驗證一個 Taira 配置,不開啟執行階段憑證如下:
+本頁列出維運人員用來啟動、檢查與復原節點的選項。
+
+對於公開的 Taira 測試網，發行映像檔使用 `iroha3d_taira`。它接受相同的 CLI，但會額外強制執行規範的 Taira 鏈、驗證節點、儲存與執行階段簽署者設定檔。若要在不開啟執行階段認證資訊的情況下驗證 Taira 設定，請執行：
 
 ```shell
 iroha3d_taira --sora \
@@ -25,99 +32,105 @@ iroha3d_taira --sora \
 
 ## `--config` {#arg-config}
 
-- 型別:檔案路徑
-- 姓名: `-c`
+- **型別**：檔案路徑
+- **別名**：`-c`
 
-進入 [對等節點配置的路徑](/zh-hant/reference/peer-config/index.md).
+[對等節點設定](/zh-hant/reference/peer-config/index.md)的路徑。
 
 ## `--genesis-manifest-json` {#arg-genesis-manifest-json}
 
-- 型別:檔案路徑
+- **型別**：檔案路徑
 
-選擇性創世表 JSON 用於共識驗證.
+用於共識驗證的選用創世資訊清單 JSON。
 
 ## `--check-config` {#arg-check-config}
 
-驗證已解決的配置和可用的創世材料,然後無需繫結網路插座退出.
+驗證解析後的設定與可用的創世資料，然後在不繫結網路通訊端的情況下結束。當設定與創世區塊皆有效時，常駐程式會印出 `Ready`；當設定有效但本機沒有創世區塊時，則印出 `Pending`。與實際啟動時相同，如果缺少 SoraNet 傳輸身分或串流身分，會先建立該身分。
 
-## `--json` {#arg-json}
-
-- **類型：** 開關選項
-- **需要：** `--check-config`
-
-將此編譯版本與設定的相容性值輸出為單一 Norito JSON 物件，取代 `Ready` 或 `Pending` 文字列。
+加上 `--json`，即可將建置版本與設定的相容性值印成單一 JSON 物件。
 
 ## `--check-storage` {#arg-check-storage}
 
-- **類型：** 開關選項
-- **不可同時使用：** `--check-config`
+- **型別**：旗標
+- **不得併用**：`--check-config`
 
-以此編譯版本的解碼器，唯讀檢查已停止節點的 Kura 儲存與最新快照，將結果輸出為單一 Norito JSON 物件，並在失敗時以非零代碼結束。此檢查會取得 Kura 儲存根鎖，因此會拒絕正在執行的節點持有的儲存。它不會修改儲存，也不會開啟僅供執行時使用的機密。
+在不變更內容的情況下讀取已停止節點的區塊儲存，將最新的已儲存區塊印成單一 JSON 物件，並在無法讀取某個區塊時以錯誤結束。如果儲存區由執行中的節點持有，此檢查會拒絕執行。
 
 ## `--check-replay` {#arg-check-replay}
 
-- **類型：** 開關選項
-- **不可同時使用：** `--check-config`、`--check-storage`
+- **型別**：旗標
+- **不得併用**：`--check-config`、`--check-storage`
 
-使用此編譯版本重播已停止節點的儲存副本，並將結果輸出為單一 Norito JSON 物件。命令會將區塊複製到暫存目錄，在該處還原最新快照或重新執行簽署的創世資料，再重新執行所有後續區塊。若區塊無法重現其已認證結果，或缺少必要的區塊主體，命令會以非零代碼結束；它不會寫入原儲存，也不會開啟僅供執行時使用的機密。
-
-## `--require-genesis-inrou-deployment-authority` {#arg-require-genesis-inrou-deployment-authority}
-
-- **類型：** 帳戶 ID
-- **需要：** `--check-config`
-
-在離線驗證期間，要求此已註冊帳戶在執行確切的簽署創世資料後，仍保有 SoraCloud 部署權限。
+將已停止節點的儲存區複製到暫存目錄，在其中還原最新的快照，並重新執行其後的每個區塊。此命令會將結果印成單一 JSON 物件，並在某個區塊無法重現其已認證的結果時以錯誤結束。升級節點之前，請以新的 `iroha3d` 建置版本執行此命令。
 
 ## `--sumeragi-assert-fresh-key` {#arg-sumeragi-assert-fresh-key}
 
-- **類型：** 開關選項
+- **型別**：旗標
 
-僅在這次開機時聲明：節點的共識金鑰從未為此鏈簽署。Sumeragi 為每把金鑰保留安全記錄；若記錄不存在，在能證明該記錄並未遺失之前，它不會簽署任何內容。此選項只能在新金鑰第一次開機時傳入一次，資料遺失後絕不可使用。
+聲明此節點的共識金鑰從未為此鏈簽署過。Sumeragi 會為每把金鑰保存一份安全記錄，在確定該記錄沒有遺失之前，不會簽署任何內容。僅在新金鑰首次啟動時傳入此旗標一次。資料遺失之後，切勿傳入此旗標。
+
+## `--sumeragi-storage-restored` {#arg-sumeragi-storage-restored}
+
+- **型別**：旗標
+- **不得併用**：`--sumeragi-assert-fresh-key` 與各檢查選項
+
+將還原的安全記錄擱置一旁，讓節點在簽署之前先與其他驗證節點核對自己的歷史。在還原或複製包含這些記錄的磁碟映像之後，或在您不確定時，請傳入此旗標一次。對於 `3f + 1` 的委員會，每次最多還原 `f` 個驗證節點。
+
+## 執行階段檢查點 {#runtime-checkpoints}
+
+檢查點套件讓新節點從近期的狀態啟動，而不必執行整條鏈。
+
+- `--receive-runtime-checkpoint-from <URL>` 會從另一個節點的 Torii 位址下載套件、加以驗證，並在副本上重放下一個區塊。
+- `--runtime-checkpoint-output <NEW_DIRECTORY>` 選擇用於存放套件的新私有目錄。
+- `--runtime-checkpoint-api-token-file <PRIVATE_FILE>` 會在另一個節點要求 API 權杖時提供該權杖。
+- `--check-replay --export-runtime-checkpoint <HEIGHT>` 會從此節點保留的檢查點建立套件。
+
+這些命令不會啟動節點。
 
 ## `--trace-config` {#arg-trace-config}
 
-- 型別:旗
-- 環境: `TRACE_CONFIG`
+- **型別**：旗標
+- **環境變數**：`TRACE_CONFIG`
 
-在配置層被讀取和解析時,啟用追蹤日誌.
+在讀取與剖析各設定層時啟用追蹤日誌。
 
 ## `--config-blake3` {#arg-config-blake3}
 
-- 型別:64位的六位數摘要 BLAKE3
-- 要求: `--config`
+- **型別**：64 位數的十六進位 BLAKE3 摘要
+- **需要**：`--config`
 
-要求配置檔案位元組匹配所提供的摘要. 一個完整性繫結的檔案必須是平坦的;它不能包含 `extends`.
+要求設定檔的位元組與所提供的摘要相符。繫結完整性的檔案必須是扁平化的，不能包含 `extends`。
 
 ## `--terminal-colors` {#arg-terminal-colors}
 
-- 型別:布林式,透過 `--terminal-colors=true`或 `--terminal-colors=false`
-- 預設:終端能力檢測
-- 環境: `TERMINAL_COLORS`
+- **型別**：布林值，以 `--terminal-colors=true` 或 `--terminal-colors=false` 傳入
+- **預設**：偵測終端機能力
+- **環境變數**：`TERMINAL_COLORS`
 
-控制 ANSI 顏色輸出.
+控制帶有 ANSI 色彩的輸出。
 
 ## `--language` {#arg-language}
 
-- 型別:串
+- **型別**：字串
 
-覆寫守護程式訊息所使用的系統語言。
+覆寫常駐程式訊息所使用的系統語言。
 
 ## `--sora` {#arg-sora}
 
-- 型別:旗
-- 環境: `IROHA_SORA_PROFILE`
+- **型別**：旗標
+- **環境變數**：`IROHA_SORA_PROFILE`
 
-啟用 SoraFS、SoraNet 交握與多通道共識所用的 SORA Nexus 設定檔。Taira 啟動器每次都會帶上此選項。
+啟用供 SoraFS、SoraNet 交握與多通道共識使用的 SORA Nexus 設定檔。您明確設定的 SORA Nexus 拓撲會予以保留。Taira 啟動程式一律會以此旗標叫用。
 
-## FastPQ 覆蓋範圍 {#fastpq-overrides}
+## FastPQ 覆寫設定 {#fastpq-overrides}
 
-`--fastpq-execution-mode <MODE>`和 `--fastpq-poseidon-mode <MODE>`只接受`cpu`或 `gpu`.其餘的選項取消了遠端測量標籤:
+`--fastpq-execution-mode <MODE>` 與 `--fastpq-poseidon-mode <MODE>` 只接受 `cpu` 或 `gpu`。其餘選項會覆寫遙測標籤：
 
 - `--fastpq-device-class <LABEL>`
 - `--fastpq-chip-family <LABEL>`
 - `--fastpq-gpu-kind <LABEL>`
 
-例如:
+例如：
 
 ```shell
 iroha3d --fastpq-execution-mode gpu \
@@ -127,10 +140,37 @@ iroha3d --fastpq-execution-mode gpu \
   --fastpq-gpu-kind integrated
 ```
 
-## 產生的幫助 {#generated-help}
+## 離線匯出與演練 {#offline-exports-and-rehearsals}
 
-上述選項摘要依據固定 Iroha 提交版本中的 `iroha3d` 引數定義。若要檢視您目前原始碼工作副本的確切說明，請執行：
+這些選項供網路維運人員與稽核者使用。它們都不會啟動節點。除非表格另有說明，否則這些選項須搭配 `--check-replay` 執行，後者會在已停止節點之儲存區的副本上運作。
+
+| 選項 | 結果 |
+| --- | --- |
+| `--export-taira-history` | Taira 重放索引與原始區塊，存放於新的私有目錄 |
+| `--attest-runtime-floor <HEIGHT>` | 一份關於所保留檢查點的已簽署聲明；這是獨立的動作，無法與 `--check-replay` 一起執行 |
+| `--rehearse-sorafs-repair`、`--repair-execution-time-ms` | 在暫時狀態上執行已簽署的 SoraFS 修復交易 |
+| `--rehearse-taira-activation`、`--rehearse-taira-sponsor-stage`、`--rehearse-taira-keyed-state` | 使用用後即棄的金鑰，在暫時狀態上執行已排定的 Taira 變更 |
+| `--recover-stock-row`、`--stock-row-output` | 單一 Stock 工作階段的公開證明 |
+| `--runtime-addition-review-request`、`--runtime-addition-review-output` | 用於 SoraFS 授權主體升級的檢查套件 |
+| `--world-payout-export-request`、`--world-payout-export-output` | 現有的費用記錄，以及佐證該記錄的狀態證明與最終性證明 |
+| `--ironwood-context-export-request`、`--ironwood-context-export-output` | 原始的 Ironwood 狀態記錄，僅供維運人員使用 |
+| `--fee-evidence-anchor-range`、`--fee-evidence-anchor`、`--fee-evidence-anchor-sha256`、`--fee-evidence-output` | 由已認證的費用記錄產生的信任錨點或證明 |
+| `--require-genesis-inrou-deployment-authority <ACCOUNT_ID>` | 搭配 `--check-config` 使用時，檢查該帳戶在創世之後能否部署 SoraCloud 服務 |
+
+演練會捨棄其變更。它不會簽署任何區塊，也不會發布任何內容。
+
+## 產生的說明 {#generated-help}
+
+以下是固定版本 `iroha3d` 建置的完整說明：
+
+::: details `iroha3d --help`
+
+<!--@include: @/snippets/iroha3d-help.md-->
+
+:::
+
+若要檢視您自己的簽出目錄所對應的說明，請執行：
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

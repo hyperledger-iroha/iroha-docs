@@ -1,73 +1,107 @@
 ---
 translation_locale: mn
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 0319ca32083ddaab430eae8342aa5d667ca3f78154ee0278fde54f1e71c05e9d
+translation_source_hash: 9c589fef462b564540b59427aaaeffe205d86b8c082ee52c32399cae098f6fc0
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
-# Суурилуулна уу Iroha 3 {#install-iroha-3}
 
-Энэ хуудас нь `hyperledger-iroha/iroha` ажлын орчныг ашиглан Iroha 3 хэрэгслийн багц ба бинаруудыг одоогийн суулгах ажлын урсгалыг хамардаг.
+# Iroha 3 суулгах {#install-iroha-3}
 
-Хост дээр шууд суулгах бол доорх Rust зааврыг дагана. Docker ашиглан дөрвөн баталгаажуулагч ажиллуулах бол [Iroha 3-ыг эхлүүлэх](/mn/get-started/launch-iroha.md) заавраас эхэлнэ.
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
 
-## 1. Урьдач нөхцөл {#_1-prerequisites}
+Энэ хуудсанд Iroha 3-ын хэрэгслийн багц болон бинар файлуудыг үндсэн `hyperledger-iroha/iroha` нэгдсэн төслөөс (workspace) суулгах одоогийн дарааллыг тайлбарлана.
 
-Эдгээрийг эхлээд суулгана уу:
+Хост дээр шууд суулгах бол доорх Rust зааврыг дагана. Docker ашиглан дөрвөн баталгаажуулагч ажиллуулах бол [Iroha 3-ыг эхлүүлэх](/mn/get-started/launch-iroha.md#docker-kit) заавраас эхэлнэ.
 
-- [rustup](https://www.rust-lang.org/tools/install), тэгэхээр холбоотой `rust-toolchain.toml` хэрэгслийн сүлжээ (`1.99.1`) автоматаар суурилагдсан байна
+## 1. Урьдчилсан шаардлага {#_1-prerequisites}
+
+Эхлээд дараах зүйлсийг суулгана уу:
+
+- [rustup](https://www.rust-lang.org/tools/install); энэ нь `rust-toolchain.toml`-д бэхэлсэн хэрэгслийн багцыг (`1.99.1`) автоматаар суулгана
 - `git`
-- сонголтоор, орон нутгийн олон түншийн хурдан эхлүүлэхэд Docker болон Docker Compose
+- нэмэлтээр, контейнержсэн дотоод сүлжээнд зориулж Linux дээр Compose v2-той Docker
+- нэмэлтээр, хувь нэмэр оруулагчийн шалгалтад зориулж Python 3.11 буюу түүнээс шинэ хувилбар болон [ripgrep](https://github.com/BurntSushi/ripgrep)
 
-## 2. Ажлын орчныг хуулбарлах {#_2-clone-the-workspace}
+## 2. Нэгдсэн төслийг (workspace) хуулбарлах {#_2-clone-the-workspace}
 
 ```bash
 git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
+git checkout --detach ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76
 ```
 
-## 3. Ажлын орчныг байгуулах {#_3-build-the-workspace}
+Дутуу байгаа зүйлсийг суулгах командынх нь хамт жагсаахын тулд эх кодын хуулбар дотор `make doctor` ажиллуулна уу.
 
-Бүх зүйлийг барь
+### Nix хөгжүүлэлтийн нэмэлт орчин {#optional-nix-development-shell}
+
+Nix ашигладаг бол кодын сангийн үндсэн хавтсаас орчныг нээнэ үү. Fenix нь Rust-ийн тогтвортой хувилбарыг өгдөг бөгөөд энэ нь `rust-toolchain.toml` дотор заасан хувилбараас ялгаатай байж болно. Энэ тушаал `flake.lock` файлыг өөрчлөхгүй тул хувилбар нь тогтоогдоогүй хамаарлууд ажиллуулах бүрд өөрчлөгдөж болно.
 
 ```bash
-cargo build --workspace
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
 ```
 
-Жижиг оператор төвтэй хувилбарын хувьд зөвхөн гол бинаруудыг эвлүүлнэ үү:
+Хэрэгсэл нэмэхийн тулд [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/flake.nix#L261-L281) дотроос `devShells.default` хэсгийг олоорой. `nativeBuildInputs` жагсаалтад `pkg-config` мөрийн дараа тусдаа мөрөнд `jq` гэж бичнэ үү. `exit` тушаалыг ажиллуулаад орчныг дахин нээж, `jq --version` тушаалаар хувилбарыг шалгана уу.
+
+## 3. Нэгдсэн төслийг (workspace) бүтээх {#_3-build-the-workspace}
+
+Дэмон, командын мөрийн клиент, сүлжээний хэрэгслийг хамтад нь бүтээж, `PATH`-даа нэмнэ үү:
 
 ```bash
-cargo build --release \
+cargo build --locked -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/debug:$PATH"
+```
+
+`kagami` хажууд нь байгаа `iroha3d`-г эхлүүлж, шалгадаг тул хоёуланг нь нэг эх кодын хуулбараас бүтээнэ үү.
+
+Гэрээний багцад зориулж Kotodama хэрэгслүүдийг мөн бүтээнэ үү:
+
+```bash
+cargo build --locked -p musubi -p kotodama_toolchain
+```
+
+Оновчилсон бинар файл авахын тулд `--release` нэмж, `target/release`-г ашиглана уу:
+
+```bash
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
 ```
 
-Үр дүнд гарсан хоёртын файлууд `target/debug/` эсвэл `target/release/` дээр бичигдэнэ.
+Үүссэн бинар файлууд `target/debug/` эсвэл `target/release/`-д бичигдэнэ.
 
-## 4. Суулгасан хэрэгслүүдийг баталгаажуулна уу {#_4-verify-the-installed-tools}
+`cargo build --workspace` бүх крейтийг эмхэтгэх бөгөөд 20 орчим минут зарцуулна. Энэ нь зөвхөн Iroha-г өөрийг нь хөгжүүлэхэд хэрэгтэй.
+
+## 4. Суулгасан хэрэгслүүдийг шалгах {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
+iroha tools version
 ```
 
-Та ерөнхийдөө ашиглах дөрвөн хоёртын файл нь:
+Ихэвчлэн ашиглах бинар файлууд:
 
-- `iroha3d` стандарт сүлжээний хамтрагч дэвлийн хувьд
-- `iroha3d_taira` ганц протокол-стандарт Taira баталгаажуулагч эхлүүлэгчийн хувьд
-- Torii болон операторын төгсгөлийн цэгт CLI-ээр хандахад `iroha`
-- `kagami` түлхүүрүүд, блокчэйн үүсгэл техникийн нотолгоо, болон локалнет профайлд зориулсан
+| Бинар файл | Юунд ашиглах |
+| --- | --- |
+| `iroha3d` | пир ажиллуулах |
+| `iroha3d_taira` | тогтмол сүлжээний бүтэцтэй Taira баталгаажуулагч ажиллуулах |
+| `iroha` | бүртгэлийг унших, гүйлгээ илгээх, операторын төгсгөлийн цэгүүдийг лавлах |
+| `kagami` | дотоод сүлжээ эхлүүлэх, гэрээ байршуулах, түлхүүр болон генезис үүсгэх |
+| `musubi` | Kotodama гэрээний багцыг бүтээх, турших, байршуулах, дуудах |
+| `koto` | бие даасан Kotodama эх файлыг шалгах, эмхэтгэх, турших, форматлах |
 
-## 5. Сонголтоор Localnet ба Docker Зам {#_5-optional-localnet-and-docker-path}
+## 5. Дотоод сүлжээ ба Docker ашиглах нэмэлт арга {#_5-optional-localnet-and-docker-path}
 
-Одоогийн эх сурвалжаар дэмжигдсэн локалнет урсгалыг Kagami үүсгэж байна. Энэ нь сүлжээний түншийн тохиргоонууд, блокчейн генерацын бүтээлүүд, клиент тохиргоо, туслах скриптүүд, болон шалгасан кодтой таарах үүрэгтэй Compose файлыг бичдэг:
+Kagami нь татаж авсан эх кодтой таарах дотоод сүлжээ үүсгэнэ:
 
-- Kagami өөрөө эхлүүлж, хянадаг удирдлагатай дотоод сүлжээнд `kagami localnet up`
-- дотоод зангилааг шууд ажиллуулах скриптүүдэд `kagami localnet generate`
-- `kagami docker` нь Docker Compose -аас localnet директороос үүсгээгдсэн
+- `kagami localnet up` дөрвөн баталгаажуулагчтай сүлжээг эхлүүлж, удирдана
+- `kagami localnet generate` пирийн тохиргоо, гарын үсэгтэй генезис, клиентийн тохиргоо, эхлүүлэх ба зогсоох скриптүүдийг сонгосон хавтсанд бичнэ
+- `kagami docker` үүсгэсэн хавтаст зориулж Docker Compose файл бичнэ
 
-[Эхлүүлэх Iroha 3](/mn/get-started/launch-iroha.md) хэсгийг үргэлжлүүлнэ үү.
+Цааш [Iroha 3-ыг эхлүүлэх](/mn/get-started/launch-iroha.md) хуудсаар үргэлжлүүлнэ үү.

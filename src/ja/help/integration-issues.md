@@ -1,31 +1,48 @@
 ---
 translation_locale: ja
 translation_source: /help/integration-issues.md
-translation_source_hash: 2146a236adb3a3b3b896a1992daeecf6713988183ca53e4412f9b616ed2e9085
+translation_source_hash: 64c69b60c2c638813de354f7dea848895260e8ba914c49cf3d68884a2a4359ed
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+codex
 ---
-# 統合の問題のトラブルシューティング {#troubleshooting-integration-issues}
 
-このセクションでは、Iroha 3 統合のトラブルシューティングのヒントを提供します。ここに記載されていない問題が発生した場合は、[テレグラム](https://t.me/hyperledgeriroha)を通じてお問い合わせください。
+# 統合に関する問題のトラブルシューティング {#troubleshooting-integration-issues}
 
-## クライアントが接続できません {#client-cannot-connect}
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
-クライアントの設定がネットワークピアの Torii アドレスを指していることを確認してください:
+[トランザクションが進まない](./overview.md#transaction-stuck) · [残高が変わらない](./overview.md#balance-unchanged) · [Taira のフォーセットで入金できない](./overview.md#faucet-failed)
+
+## クライアントが接続できない {#client-cannot-connect}
+
+クライアント設定が、ピアの Torii アドレスを指していることを確認します：
 
 ```toml
 torii_url = "http://127.0.0.1:8080/"
 ```
 
-CLI チェックの場合、同じファイルを明示的に渡してください:
+CLI で確認する場合は、同じファイルを明示的に渡します：
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-ネットワークピアが Docker または Kubernetes で実行されている場合、クライアントプロセスから到達可能なホストまたはサービスのアドレスを使用してください。コンテナ内の `127.0.0.1` はホストマシンではありません。
+ピアを Docker または Kubernetes で実行している場合は、クライアントのプロセスから到達できるホストまたはサービスのアドレスを使用してください。コンテナ内の `127.0.0.1` は、ホストマシンではありません。
 
-公開用の Taira テストの場合、署名されていない API エンドポイントプローブから始めてください:
+::: details 簡単な確認 · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+`/livez` は、プロセスが応答するかどうかの判断にのみ使用してください。トラフィックの受け入れ判断には `/readyz` を使用します。応答は、`Ready`、または理由を示さない `service_unavailable` エラーを伴う `503` です。`503` が返された場合は、`/status` とピアのログを確認してください。
+
+:::
+
+公開 Taira のテストでは、まず署名なしのエンドポイントプローブを実行してください：
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -35,45 +52,52 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
   | jq -r '.items[].id'
 ```
 
-これらのコマンドが `502`、TLS、DNS、またはタイムアウトエラーで失敗する場合は、ネットワークの到達可能性を修正するか、アカウントキーやトランザクションペイロードをデバッグする前にパブリックテストネットの API エンドポイントを待ってください。
+これらのコマンドが `502`、TLS、DNS、またはタイムアウトのエラーで失敗する場合は、アカウント鍵やトランザクションペイロードをデバッグする前に、ネットワークの到達可能性を修正するか、公開テストネットのエンドポイントが復旧するのを待ってください。
 
-## 取引は拒否されます {#transactions-are-rejected}
+**確認する**
 
-ほとんどの取引の失敗は、本人確認または認証の不一致によって引き起こされます：
+アプリの実行環境から確認します。URL を修正し、`Ready` を待って SDK で再度読み取ります。
 
-- クライアント設定のアカウント公開鍵が、署名に使用された秘密鍵と一致しません
-- そのアカウントはブロックチェーンのジェネシスまたは以前のトランザクションによって登録されていません
-- そのアカウントには、ソフトウェアランタイムバリデーターが必要とする権限トークンまたは役割がありません
+## トランザクションが拒否される {#transactions-are-rejected}
+
+トランザクションの失敗の多くは、ID または認可の不一致が原因です：
+
+- クライアントが別のネットワークの `chain` または `network_id` を使用している（新しいローカルネットワークを生成した後など）
+- アカウントが、ジェネシスでも以前のトランザクションでも登録されていない
+- エグゼキューターが必要とする権限トークンまたはロールがアカウントにない
+- アカウントがトランザクション手数料を支払えない
 - ドメイン ID に、`domain.dataspace` のようなデータスペースによる修飾がない
 
-エラーを読みやすくするために、CLI コマンドをデバッグする際は `--output-format text` を使用してください:
+[トランザクションが拒否される](./overview.md#transaction-rejected)
+
+## クエリが空の結果を返す {#queries-return-empty-results}
+
+クエリの結果が空でも、クエリが失敗したとは限りません。次の点を確認してください：
+
+- オブジェクトを作成するはずのトランザクションがコミットされている
+- 照会したドメイン ID、資産定義 ID、またはアカウント ID が正規のものである
+- ページネーションやフィルターによって、想定した行が除外されていない
+- クライアントが、別のローカルネットワークではなく、意図したネットワークに接続している
+
+ドメインを確認する場合は、最も範囲の広いクエリから始めます：
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-## クエリは空の結果を返します {#queries-return-empty-results}
+[残高が変わらない](./overview.md#balance-unchanged)
 
-空のクエリ結果は、クエリが失敗したことを必ずしも意味するわけではありません。確認してください:
+## イベントやブロックのストリームが途中で止まる {#event-or-block-streams-stop-early}
 
-- オブジェクトを作成すべき取引が完了した
-- 照会されたドメイン、資産定義、またはアカウントIDは正準です
-- ページネーションやフィルターが、期待される行を除外していません
-- クライアントは別のローカルネットではなく、意図したネットワークに接続されています
-
-ドメインチェックの場合は、最も広いクエリから始めます:
+ブロックとイベントストリームの例は、Torii のストリーミングエンドポイントを使用します。ピアが引き続き稼働していることを確認してから、タイムアウトを指定してテストします:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events --timeout 30s block
 ```
 
-## イベントまたはブロックストリームが早期に停止する {#event-or-block-streams-stop-early}
+`--timeout` は、イベントがまだ届いている場合でも、指定した時間が経過すると購読全体を終了します。`ledger blocks` には、`CanReadAllLedgerData` 権限を持つアカウントが必要です。生成されたローカルネットワークのクライアントはこの権限を持っています。
 
-ブロックとイベントストリームの例は、Torii のストリーミング API エンドポイントを使用します。ピアが引き続き稼働していることを確認してから、タイムアウトを指定してテストします:
+[イベントやブロックのストリームが途中で止まる](./overview.md#event-stream)
 
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
-```
-
-HTTP 統合については、現在の [Torii API エンドポイント参照](/ja/reference/torii-endpoints.md) と API エンドポイントパスを比較してください。
+HTTP 連携では、エンドポイントのパスを現在の [Torii エンドポイントリファレンス](/ja/reference/torii-endpoints.md)と比較してください。

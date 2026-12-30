@@ -1,19 +1,24 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import path from 'node:path'
+import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { LinkOtherFile, LinkSelfAnchor, assertUrlWithinPublicPath, parseLink, scan } from './validate-links'
 
 describe('Parse link', () => {
-  test.each(['/', '/iroha-docs/'])('Check downloadable files at base %s', async (publicPath) => {
-    const root = await mkdtemp(path.join(tmpdir(), 'iroha-docs-links-'))
+  test.each(['/', '/iroha-docs/'])('checks downloads under %s without parsing them as HTML', async (publicPath) => {
+    const root = await mkdtemp(join(tmpdir(), 'iroha-links-'))
     try {
-      const asset = path.join(root, 'example.zip')
-      await writeFile(path.join(root, 'index.html'), `<a href="${publicPath}example.zip">Download</a>`)
-      await writeFile(asset, Buffer.from([0, 255, 128]))
-      expect((await scan({ root, publicPath })).size).toBe(0)
-      await rm(asset)
-      expect((await scan({ root, publicPath })).size).toBe(1)
+      const index = join(root, 'index.html')
+      const names = ['transfer.zip', 'applications.mjs', 'empty.zip', 'missing.mjs']
+      await writeFile(index, names.map((file) => `<a href="${publicPath}${file}">download</a>`).join(''))
+      await writeFile(join(root, 'transfer.zip'), Buffer.from([0x50, 0x4b]))
+      await writeFile(join(root, 'applications.mjs'), 'console.log(1)')
+      await writeFile(join(root, 'empty.zip'), '')
+      const issues = await scan({ root, publicPath })
+      expect(issues.get(index)).toEqual([
+        { type: 'missing-other-file', file: join(root, 'empty.zip') },
+        { type: 'missing-other-file', file: join(root, 'missing.mjs') },
+      ])
     } finally {
       await rm(root, { recursive: true, force: true })
     }

@@ -1,29 +1,41 @@
 ---
 translation_locale: uz
 translation_source: /cookbook/query-ledger-state.md
-translation_source_hash: ba85c3fafc4604691dc4fc52cacd37f919c3b86c798bd9a5ac238109318fdb05
+translation_source_hash: 88b8693100b5164545ccffbe13b50c99aa4700837ce29da4b4b25b846b793965
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+claude-opus-5-5
 ---
+
 # Reyestr holatini so‘rash {#query-ledger-state}
 
 ## Natija {#outcome}
 
-Taira JSON resurslarini o‘qing va proyeksiya qiling, so‘ng HTTP orqali, CLI dan va SDKs dan Torii to‘plam so‘rovlaridan filtrlar, saralash, server tomonidagi proyeksiya, agregatlar, sahifa chegaralari va shaffof bo‘lmagan `next_cursor` davomi bilan foydalaning. Shuningdek, tranzaksiyalar tarixi va Explorer lentalarini sahifalab ko‘rasiz hamda ro‘yxatlarni imzolangan tiplashtirilgan so‘rovlar orqali olmaysiz, chunki ular ro‘yxatlarni filtrlamaydi, saralamaydi va proyeksiya qilmaydi.
+Domenlar, hisoblar, aktivlar, NFT va tranzaksiyalarni filtrlar, saralash, maydon tanlash va sahifalash bilan o‘qing. Siz bir xil so‘rov tilidan HTTP orqali, CLI vositasida va Rust tilida foydalanasiz hamda yakka yozuvlarni imzolangan so‘rov bilan o‘qiysiz.
 
-## Oldingi talablar {#prerequisites}
+## Dastlabki talablar {#prerequisites}
 
-- `curl`, `jq`, Node.js 24, va joriy `iroha` CLI.
-- Taira’ga faqat o‘qish huquqi bilan kirish.
-- CLI misollari uchun Taira yoki yaratilgan mahalliy tarmoq uchun mijoz sozlamasi.
-- Rust misolida, maqsad tarmog‘i bilan bir xil Iroha manbaaviy versiyaga bog‘langan loyiha.
+- `curl`, `jq`, Node.js 24 va joriy `iroha` CLI vositasi.
+- Taira tarmog‘iga faqat o‘qish uchun kirish.
+- CLI va Rust misollari uchun Taira yoki yaratilgan [mahalliy tarmoqning](/uz/get-started/launch-iroha.md) mijoz konfiguratsiyasi.
+- Rust misoli uchun maqsadli tarmoq bilan bir xil Iroha manba kodi reviziyasiga qat’iy bog‘langan loyiha.
 - SDK misollari uchun o‘sha versiyadagi `@iroha/iroha-js` yoki `iroha_python`.
 
 ## Qadamlar {#steps}
 
-### 1. Ommaviy Taira manbani ko'zdan kechirish {#_1-page-through-a-public-taira-resource}
+### 1. Ommaviy Taira resursini sahifalab o‘qish {#_1-page-through-a-public-taira-resource}
 
-Resurs marshrutlari dashboardlar va shuningdek tezkor tekshiruvlar uchun foydalidir. JSON ni so'rang, har bir sahifaga bog'lang va javobni tekshirgandan so'ng faqatgina ilova uchun kerak bo'lgan maydonlarni loyihalang.
+Har bir to‘plam bir xil boshqaruv parametrlarini qabul qiladi:
+
+| Parametr | Misol | Ma’nosi |
+| --- | --- | --- |
+| `filter` | `owned_by = "<ACCOUNT_ID>"` | saqlab qolinadigan qatorlar; SQL `WHERE` bandi kabi yoziladi |
+| `sort` | `-quantity,id` | saralash kalitlari; `-` kamayish tartibini bildiradi |
+| `select` | `id,name` | qaytariladigan maydonlar |
+| `limit` | `50` | sahifadagi qatorlar soni; standart qiymat 100, tugunlar standart holatda 500 tagacha ruxsat beradi |
+| `cursor` | oldingi `next_cursor` | sahifadan keyin davom ettirish |
+| `include_total` | `true` | mos keladigan qatorlarning aniq sonini ham qaytarish |
+
+Sahifada `items` va `next_cursor` bo‘ladi. `next_cursor` qiymati `null` bo‘lguncha sahifalarni o‘qing. Sahifa qisqa yoki hatto bo‘sh bo‘lib, baribir kursorga ega bo‘lishi mumkin.
 
 ::: code-group
 
@@ -31,6 +43,7 @@ Resurs marshrutlari dashboardlar va shuningdek tezkor tekshiruvlar uchun foydali
 curl -fsS -H 'Accept: application/json' --get \
   https://taira.sora.org/v1/domains \
   --data-urlencode 'sort=id' \
+  --data-urlencode 'select=id,owned_by' \
   --data-urlencode 'limit=5' \
   --data-urlencode 'include_total=true' \
   | jq '{total, next_cursor, ids: [.items[].id]}'
@@ -38,142 +51,139 @@ curl -fsS -H 'Accept: application/json' --get \
 
 ```js [Node.js]
 const root = 'https://taira.sora.org'
-const seen = new Set()
-let cursor = null
 
-do {
-  const url = new URL('/v1/domains', root)
-  url.search = new URLSearchParams({
-    sort: 'id',
-    limit: '5',
-    ...(cursor ? { cursor } : {}),
-  })
+async function* domains() {
+  let cursor = null
+  do {
+    const url = new URL('/v1/domains', root)
+    url.search = new URLSearchParams({
+      sort: 'id',
+      select: 'id',
+      limit: '50',
+      ...(cursor ? { cursor } : {}),
+    })
 
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-  })
-  if (!response.ok)
-    throw new Error(`Taira returned HTTP ${response.status}`)
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok)
+      throw new Error(`Taira returned HTTP ${response.status}`)
 
-  const page = await response.json()
-  for (const domain of page.items) {
-    if (seen.has(domain.id)) throw new Error(`duplicate ${domain.id}`)
-    seen.add(domain.id)
-    console.log(domain.id)
-  }
-  cursor = page.next_cursor
-} while (cursor)
+    const page = await response.json()
+    yield* page.items
+    cursor = page.next_cursor
+  } while (cursor)
+}
+
+for await (const domain of domains()) console.log(domain.id)
 ```
 
 :::
 
-Bu HTTP interfeysi `limit` va shaffof bo‘lmagan `next_cursor` bilan sahifalaydi; uni `null` bo‘lguncha o‘zgartirmasdan `cursor` sifatida qaytarib yuboring. `total` faqat `include_total=true` ni so‘raganingizda paydo bo‘ladi va bu to‘liq skanerlashni talab qiladi.
+Umumiy sonni hisoblash to‘liq skanerlashni talab qiladi, shuning uchun uni faqat ko‘rsatadigan bo‘lsangiz so‘rang.
 
-### 2. CLI yordamida to‘plamni filtrlash {#_2-filter-a-collection-with-the-cli}
-
-CLI filtr, proyeksiya va sahifa hajmini to‘plamning so‘nggi nuqtasiga yuboradi va bitta sahifani, `{items, next_cursor}` ni chiqaradi. `next_cursor` ni `null` bo‘lguncha kuzatish uchun `--all` ni qo‘shing.
+Uzun filtrlarni `POST` so‘rovi tanasida yuborish qulayroq. `POST` qatorlarni guruhlashi va har bir guruh bo‘yicha jami qiymatlarni hisoblashi ham mumkin. Quyidagi misol har bir egaga tegishli domenlarni sanaydi:
 
 ```bash
-DOMAIN_FILTER='id = "universal.universal"'
-
-iroha --config ./localnet/client.toml \
-  ledger domain list \
-  --filter "$DOMAIN_FILTER" \
-  --select id \
-  --limit 1
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "aggregate": {
+      "group_by": ["owned_by"],
+      "metrics": [{"alias": "domains", "fn": "count"}]
+    },
+    "sort": ["-domains"],
+    "limit": 5
+  }' \
+  https://taira.sora.org/v1/domains/query | jq '.items'
 ```
 
-Filtrlash sahifalashdan oldin sodir bo‘ladi. Har bir to‘plam faqat o‘z maydonlarini qabul qiladi; noma’lum maydon hech narsaga mos kelmaslik o‘rniga `invalid_filter` qaytaradi.
+Funksiyalar: `count`, `sum`, `min`, `max`, `avg` va `distinct_count`. Agregat ko‘pi bilan 8 ta `group_by` maydoni va 16 ta metrikani qabul qiladi. Agregatlar va `include_total` mos keladigan barcha qatorlarni skanerlaydi, shuning uchun ularni faqat kerak bo‘lganda so‘rang. `total` va `count` aniq; `avg` olti kasr xonasi yoki yig‘indi masshtabidan qaysi biri katta bo‘lsa, o‘sha aniqlikda nol tomon yaxlitlanadi.
 
-Filtrlar SQL `WHERE` ifodasi kabi o‘qiladi:
+`POST …/query` xuddi shu boshqaruv parametrlarini JSON obyekti sifatida qabul qiladi. Uning `filter` maydoni dasturlar tuzadigan JSON shaklidan ham foydalanishi mumkin: `op` (`and`, `or`, `not`, `eq`, `ne`, `lt`, `lte`, `gt`, `gte`, `in`, `nin`, `exists` yoki `is_null`) va `args` ga ega tugunlar. JSON shaklidagi o‘nli sonlar `"10.5"` kabi aniq satrlardir.
 
-```text
-quantity >= 10.5 and status in ["active", "paused"]
-owned_by = "<I105_ACCOUNT>" or not exists(metadata.archived)
-metadata.`display-name` is not null
+### 2. CLI bilan filtrlash va paketlash {#_2-filter-and-batch-with-the-cli}
+
+CLI `list` buyruqlari xuddi shu boshqaruvlarni parametr sifatida oladi:
+
+```bash
+iroha --config ./localnet/client.toml \
+  ledger domain list --filter 'id = "universal.universal"'
+
+iroha --config ./localnet/client.toml \
+  ledger asset holders --definition-alias xor#universal \
+  --filter 'quantity >= 10.5' --sort -quantity --limit 10
 ```
 
 Taqqoslash operatorlari: `=`, `!=`, `<`, `<=`, `>`, `>=`, `in [...]` va `not in [...]`; `exists(field)`, `field is null` va `field is not null` maydon mavjudligini tekshiradi. Ularni `and`, `or`, `not` va qavslar bilan birlashtiring. `metadata.<key>` bitta metama’lumot yozuviga murojaat qiladi; identifikator bo‘lmagan yo‘l segmentini, masalan `display-name` ni, teskari apostroflar ichiga oling. O‘nli sonlar aniq, shuning uchun `10.5` va `"10.5"` bir xil literaldir. `!=` va `not in` shu maydonga ega bo‘lmagan qatorlarga ham mos keladi.
 
-Har bir to‘plam `list` buyrug‘i, jumladan `ledger asset list`, `tx list` va `explorer` buyruqlari, bir xil bayroqlarni qabul qiladi: `--filter` (taxallusi `--where`), `--sort`, `--select`, `--limit`, `--cursor`, `--all` va `--include-total`. `-o jsonl` bilan `--all` sahifalar kelishi bilan har bir qatorni alohida satrga chiqaradi:
+`--all` barcha kursorlar bo‘ylab oxirigacha o‘qiydi. `-o jsonl` bilan u sahifalar kelishi bilan har bir qatorni alohida satrga chiqaradi:
 
 ```bash
-iroha --config ./localnet/client.toml -o jsonl ledger asset list --all
+iroha --config ./localnet/client.toml -o jsonl account list --all
 ```
 
-### 3. Barqaror metadata kaliti bo‘yicha saralash {#_3-sort-by-a-stable-metadata-key}
+### 3. Metama’lumotlar bo‘yicha filtrlash va maydonlarni tanlash {#_3-filter-by-metadata-and-select-fields}
+
+`metadata.<key>` bitta metama’lumot yozuviga murojaat qiladi. U bo‘yicha filtrlang, saralang yoki uni natijada qaytaring. Oddiy identifikator bo‘lmagan kalitni teskari apostroflar ichiga oling:
+
+```bash
+iroha --config ./localnet/client.toml account list \
+  --filter 'exists(metadata.cookbook_profile)' \
+  --select id,metadata.cookbook_profile
+
+iroha --config ./localnet/client.toml account list \
+  --filter 'metadata.`ui-order` > 1' --sort 'metadata.`ui-order`'
+```
 
 To‘plamni saralash kalitlari e’lon qilingan maydonlarni va `metadata.<key>` ni qabul qiladi; kamayish tartibi uchun kalit oldiga `-` qo‘ying. O‘sish tartibida kalitga ega bo‘lmagan qatorlar birinchi keladi, teng qiymatlar esa qator identifikatori bo‘yicha tartiblanadi, shuning uchun butun to‘plamda izchil to‘ldirilgan kalitdan foydalaning.
 
-```bash
-iroha --config ./localnet/client.toml \
-  --machine \
-  account list \
-  --sort metadata.key \
-  --limit 10 \
-  | jq '[.items[] | {id, metadata}]'
-```
+### 4. Rust tilida sahifalash {#_4-page-from-rust}
 
-`--select` — server tomonidagi proyeksiya: `--select id,metadata` faqat shu maydonlarni qaytaradi, noma’lum maydon esa `invalid_select` qaytaradi. Har bir tanlangan maydon to‘liq qatordagi JSON yo‘lini saqlaydi, shuning uchun aktiv ta’riflarida `select=id,alias_binding.status` `{"id": …, "alias_binding": {"status": …}}` ni beradi, qatorda bo‘lmagan maydon uchun esa `null` qaytariladi. Imzolangan tiplashtirilgan so‘rovlar har doim to‘liq elementlarni qaytaradi, shuning uchun ularning natijalarini yuqoridagidek mijoz tomonida `jq` yoki JavaScript bilan proyeksiya qiling.
-
-### 4. Rust iteratordan shaffof bo‘lmagan kursorlarni kuzatishini ruxsat bering {#_4-let-the-rust-iterator-follow-opaque-cursors}
-
-`limit` sahifa hajmini belgilaydi. `list` qaytargan iterator keyingi sahifani serverning `next_cursor` qiymati bilan faqat joriy sahifa to‘liq o‘qilgandan keyin so‘raydi, `take` esa mantiqiy natijani cheklaydi. Bu yerda `client` — `iroha::blocking::Client`.
+Rust mijozi xuddi shu so‘rovni tiplangan qismlardan tuzadi. `list_page` bitta sahifani o‘qiydi, `list` esa keyingi sahifalarni kerak bo‘lganda oladigan iterator qaytaradi:
 
 ```rust
-use iroha::collections::{Collection, ListQuery, SortKey};
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
+};
 
-let query = ListQuery::new().sort_by(SortKey::asc("id")).limit(5);
+let client = Client::new(config)?;
 
-for definition in client.list(Collection::AssetDefinitions, query).take(25) {
-    let definition = definition?;
-    println!("{:?} {:?}", definition.get("id"), definition.get("name"));
+// Asset definitions owned by this account, by id, 25 per page
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+let first_page = client.list_page(&Collection::AssetDefinitions, &query)?;
+println!(
+    "{} definitions on the first page; more pages: {}",
+    first_page.items.len(),
+    first_page.has_more()
+);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
 }
 ```
 
-`client.list_page(&collection, &query)` bitta sahifani uning `next_cursor` qiymati bilan qaytaradi. `iroha::collections` Torii ning umumiy so‘rov tilini qayta eksport qiladi, shuning uchun `field("owned_by").eq("<I105_ACCOUNT>") & field("metadata.tier").is_not_null()` ko‘rinishida tuzilgan filtr Torii uni qanday tahlil qilsa, aynan shunday ko‘rsatiladi va tekshiriladi. Asinxron `iroha::client::Client` da ham xuddi shu metodlar bor; uning `list` metodi `TryStreamExt::try_next` bilan o‘qiladigan oqim qaytaradi.
-
 `next_cursor` — o‘z to‘plami, yo‘li, filtri, saralashi va agregatiga bog‘langan, kalitlar to‘plami bo‘yicha shaffof bo‘lmagan pozitsiya. Uni hech qachon tahlil qilmang yoki o‘zingiz yasamang va boshqa filtr yoki saralash bilan qayta ishlatmang; Torii buni `invalid_cursor` bilan rad etadi. `limit`, `select` va `include_total` sahifalar orasida o‘zgarishi mumkin. Sahifalar orasida qo‘shilgan yoki o‘chirilgan qatorlar hech qachon keyingi sahifada aloqasiz qatorlarning takrorlanishiga yoki tushib qolishiga olib kelmaydi.
 
-### 5. JSON so‘rov yuboring va qatorlarni agregatlang {#_5-send-a-json-query-and-aggregate-rows}
+### 5. Imzolangan so‘rov bilan bitta yozuvni o‘qish {#_5-read-one-record-with-a-signed-query}
 
-`POST …/query` xuddi shu boshqaruv parametrlarini JSON obyekti sifatida qabul qiladi. Uning `filter` maydoni dasturlar tuzadigan JSON shaklidan ham foydalanishi mumkin: `op` (`and`, `or`, `not`, `eq`, `ne`, `lt`, `lte`, `gt`, `gte`, `in`, `nin`, `exists` yoki `is_null`) va `args` ga ega tugunlar. JSON shaklidagi o‘nli sonlar `"10.5"` kabi aniq satrlardir.
-
-```bash
-curl -fsS https://taira.sora.org/v1/assets/definitions/query \
-  -H 'Content-Type: application/json' \
-  -H 'Accept: application/json' \
-  -d '{
-        "filter": {"op": "eq", "args": ["owned_by", "<I105_ACCOUNT>"]},
-        "sort": ["-id"],
-        "select": ["id", "alias_binding.alias"],
-        "limit": 20
-      }' \
-  | jq '{items, next_cursor}'
-```
-
-`aggregate` ni faqat `POST` qabul qiladi; u filtrlangan qatorlarni guruhlaydi va `select` bilan birga ishlatilmaydi. `having` guruhlarni filtrlaydi, `sort` esa guruh maydonlari va metrika taxalluslaridan foydalanishi mumkin:
+`account get` va `ledger asset get` kabi buyruqlar bitta yozuv uchun imzolangan so‘rov yuboradi. `ledger query stdin` qo‘llab-quvvatlanadigan istalgan so‘rovni JSON ko‘rinishida yuboradi, masalan, tarmoq parametrlari uchun:
 
 ```bash
-curl -fsS "https://taira.sora.org/v1/assets/${DEFINITION_ID:?Set DEFINITION_ID to a Base58 asset definition ID}/holders/query" \
-  -H 'Content-Type: application/json' \
-  -H 'Accept: application/json' \
-  -d '{
-        "filter": "quantity > 0",
-        "aggregate": {
-          "group_by": ["scope"],
-          "metrics": [
-            {"alias": "holders", "fn": "count"},
-            {"alias": "supply", "fn": "sum", "field": "quantity"}
-          ],
-          "having": "holders >= 10"
-        },
-        "sort": ["-supply"]
-      }' \
-  | jq '.items'
+printf '%s\n' '{"singular":{"type":"FindParameters"}}' \
+  | iroha --config ./localnet/client.toml ledger query stdin
 ```
 
-Funksiyalar: `count`, `sum`, `min`, `max`, `avg` va `distinct_count`. Agregat ko‘pi bilan 8 ta `group_by` maydoni va 16 ta metrikani qabul qiladi. Agregatlar va `include_total` mos keladigan barcha qatorlarni skanerlaydi, shuning uchun ularni faqat kerak bo‘lganda so‘rang. `total` va `count` aniq; `avg` olti kasr xonasi yoki yig‘indi masshtabidan qaysi biri katta bo‘lsa, o‘sha aniqlikda nol tomon yaxlitlanadi.
+Imzo tufayli tarmoq faqat hisobingiz o‘qiy oladigan ma’lumotlarni qaytarishi mumkin. So‘rov turlari [so‘rovlar ma’lumotnomasida](/uz/reference/queries.md) sanab o‘tilgan.
 
 ### 6. Tranzaksiyalar tarixini sahifalab ko‘ring {#_6-page-through-transaction-history}
 
@@ -196,7 +206,7 @@ Tranzaksiya qatorlarida `block_height` va `block_index` bor. Ro‘yxat maydoni u
 
 ### 7. Explorer lentalarini o‘qing {#_7-read-explorer-feeds}
 
-Explorer lentalari `filter`, `select`, `limit` va `cursor` bilan `GET /v1/explorer/{collection}` va `POST /v1/explorer/{collection}/query` dan foydalanadi. Lentalar: `accounts`, `domains`, `asset-definitions`, `assets`, `nfts`, `rwas`, `blocks`, `transactions`, `transactions/latest`, `instructions` va `instructions/latest`. Ular serverning qat’iy tartibini saqlaydi, maxsus saralash, `include_total=true` va agregatsiyani rad etadi hamda sukut bo‘yicha sahifada 25 qator, ko‘pi bilan 100 qator qaytaradi. Filtrlangan sahifa davom kursori bilan birga bo‘sh bo‘lishi mumkin, kursor esa to‘liq filtrni va chaqiruvchining ko‘rinish doirasini bog‘laydi.
+Explorer lentalari `filter`, `select`, `limit` va `cursor` bilan `GET /v1/explorer/{collection}` va `POST /v1/explorer/{collection}/query` dan foydalanadi. Lentalar: `accounts`, `domains`, `asset-definitions`, `assets`, `nfts`, `rwas`, `blocks`, `transactions`, `transactions/latest`, `instructions` va `instructions/latest`. Ular serverning qat’iy tartibini saqlaydi, maxsus saralash, `include_total=true` va agregatsiyani rad etadi hamda sukut bo‘yicha sahifada 25 qator, ko‘pi bilan 100 qator, `blocks` uchun esa 1,000 qator qaytaradi. Filtrlangan sahifa davom kursori bilan birga bo‘sh bo‘lishi mumkin, kursor esa to‘liq filtrni va chaqiruvchining ko‘rinish doirasini bog‘laydi.
 
 Hisoblardagi `domain` kabi a’zolik selektorlari faqat filtrda ishlatiladi va tashqi kon’yunksiyada bitta satr tengligini qabul qiladi:
 
@@ -207,7 +217,7 @@ iroha --config ./localnet/client.toml \
   --limit 25
 ```
 
-[Oxirgi nuqtalar ma’lumotnomasi](/uz/reference/torii-endpoints.md#collection-queries) har bir lentaning a’zolik selektorlarini sanab o‘tadi.
+[Oxirgi nuqtalar ma’lumotnomasi](/uz/reference/torii-endpoints.md#ledger-visibility-and-explorer-cursors) har bir lentaning a’zolik selektorlarini sanab o‘tadi.
 
 ### 8. SDK orqali ruxsatlar, obunalar va manifestlarni o‘qing {#_8-read-permissions-subscriptions-and-manifests-from-an-sdk}
 
@@ -249,40 +259,38 @@ with ToriiClient("https://taira.sora.org", chain_discriminant=369) as client:
 
 ## Tekshirish {#verify}
 
-Aniq domen filtri faqat `universal.universal` ni qaytarishi kerak. Faqat muvaffaqiyatli CLI chiqishini hisoblash o‘rniga natijani tekshiring:
+Aniq domen filtri faqat `universal.universal` ni qaytarishi kerak. Faqat CLI muvaffaqiyatli tugaganiga tayanmasdan, natijani tekshiring:
 
 ```bash
 iroha --config ./localnet/client.toml \
   --machine \
-  ledger domain list --filter "$DOMAIN_FILTER" --select id --limit 1 \
-  | jq -e '[.items[].id] == ["universal.universal"]'
+  ledger domain list --filter 'id = "universal.universal"' \
+  | jq -e '(.items | length) == 1 and .items[0].id == "universal.universal"'
 ```
 
-Sahifalangan ilova so‘rovlari uchun ID-lar sahifalar bo‘ylab takrorlanmasligini, so‘ralgan mantiqiy chegaradan hech qachon oshib ketilmasligini va rad etilgan kursor hujjatlashtirilgan nazorat nuqtasidan qayta boshlanishini ham sinab ko‘ring.
+Sahifalanadigan ilova so‘rovlarida identifikatorlar sahifalar orasida takrorlanmasligini va `next_cursor` qiymati `null` bo‘lganda kodingiz to‘xtashini ham sinang.
 
 ## Muammolarni bartaraf etish {#troubleshooting}
 
-- Yagona so'rov iterable filtr, tartiblash, sahifalash yoki olish parametrlarini qabul qilmaydi. Ushbu boshqaruvlar kerak bo'lganda mos keluvchi ro'yxat so'rovidan foydalaning.
-- `limit` — umumiy natija emas, sahifa hajmi: kamida 1 va ko‘pi bilan tugunning `torii.app_api_max_list_limit` qiymati (standart 500); Torii standarti 100. Ko‘proq o‘qish uchun `next_cursor`, `--all` yoki SDK iteratoriga amal qiling.
-- `invalid_cursor` kursor noto‘g‘ri shakllanganini yoki boshqa to‘plam, yo‘l, filtr, saralash yoki agregatga tegishli ekanini anglatadi. So‘rovni qayta boshlang; shaffof bo‘lmagan qiymatni tuzatishga urinmang.
-- Kam qatorga mos keladigan filtr null bo‘lmagan `next_cursor` bilan qisqa yoki bo‘sh sahifa qaytarishi mumkin. U `null` bo‘lguncha unga amal qilishda davom eting.
+- `400 invalid_query` qabul qilinadigan parametr nomlarini sanab beradi. Har bir parametr faqat bir marta kelishi mumkin.
+- `400 invalid_filter` sintaktik xato ustunini yoki maydon noma’lum bo‘lsa, unga eng yaqin maydon nomini ko‘rsatadi. Buyruq qobig‘ida butun filtrni bittalik qo‘shtirnoqqa oling.
+- `400 invalid_cursor` filtr, saralash yoki yo‘l sahifalar orasida o‘zgarganini bildiradi. Birinchi sahifadan qayta boshlang. `limit` va `select` o‘zgarishi mumkin.
 - `--filter` va HTTP `filter` parametri Torii ning matnli grammatikasini qabul qiladi, masalan `id = "universal.universal"` yoki `exists(metadata.tier)`. JSON predikat obyekti filtr matni emas va yaroqsiz `filter` sifatida xato beradi; JSON shaklini faqat `POST …/query` tanasi qabul qiladi.
-- `(column 17)` kabi joylashuv ko‘rsatilgan `invalid_filter` sintaksis xatosiga ishora qiladi. `&&`, `||` va `!` o‘rniga `and`, `or` va `not` dan foydalaning, matnli qiymatlarni qo‘shtirnoqqa oling va `display-name` kabi yo‘l segmentlarini teskari apostroflar ichiga oling.
-- Noma’lum to‘plam maydoni uchun `details.expected` qabul qilinadigan maydonlarni sanab o‘tadi, `details.hint` esa, mavjud bo‘lsa, o‘xshash nom yoki `metadata.<key>` yo‘lini taklif qiladi. Noma’lum parametr yoki tana a’zosi uchun `invalid_query` qabul qilinadigan nomlarni sanab o‘tadi. CLI bu maslahatlarni chiqaradi va yaroqsiz bayroqlar hamda Torii ning `invalid_*` rad javoblari uchun `4` holati bilan yakunlanadi.
+- `signed_query_shape_not_admitted` imzolangan so‘rov ro‘yxat so‘raganini bildiradi. O‘rniga to‘plam buyrug‘idan foydalaning. Imzolangan so‘rovlar yakka yozuv turlarini va bir nechta to‘liq identifikatorlar ro‘yxatini qabul qiladi.
 - `query_scan_limit_exceeded` qator, guruh va noyob qiymatlar chegaralarini hamda xavfsiz davomni bera olmaydigan tarix skanerlarini qamrab oladi. Filtrni toraytiring, masalan tarix to‘plamlarida `block_height` chegaralari bilan. `query_capacity_exceeded` o‘qish ruxsat etilgan bayt budjetidan oshganini anglatishi mumkin; kichikroq sahifa yoki tanlovchanroq so‘rovdan foydalaning.
 - Qatorlarga yangi maydonlar qo‘shilishi mumkin; mijozingiz bilmaydigan maydonlarni e’tiborsiz qoldiring.
-- Keng, chegaralanmagan so‘rovlar tugun ishini va mijoz xotirasi sarfini oshiradi. Mantiqiy chegara va iste’molchiga mos sahifa hajmini belgilang.
-- Imzolangan `/v1/query` ro‘yxat olish API-si emas. U yakka so‘rovlarni va filtrlanmagan bir nechta iteratsiyali boshlang‘ich so‘rovlarni qabul qiladi, boshqalarini, masalan `FindDomains` yoki `FindAssetDefinitions` ni, `signed_query_shape_not_admitted` bilan rad etadi. To‘plamlarning so‘nggi nuqtalari, CLI `list` buyruqlari va SDK to‘plam o‘quvchilari yagona filtr, saralash va kursor grammatikasidan foydalanadi.
+- Ommaviy tugun imzolanmagan so‘rovga faqat ochiq ma’lumotlarni qaytaradi. Qator yo‘q bo‘lsa, obyekt mavjud emasligi emas, balki ko‘rinish qoidasi sabab bo‘lishi mumkin.
 
 ## Manba va tegishli hujjatlar {#source-and-related-docs}
 
-- [Mahkamlangan commitdagi Torii to‘plam so‘rovlari kelishuvi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md)
-- [Mahkamlangan commitdagi umumiy so‘rov tili](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii_shared/src/list_query/mod.rs)
-- [Mahkamlangan commitdagi CLI to‘plam bayroqlari](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/collection_list.rs)
-- [Mahkamlangan commitdagi Rust to‘plam o‘qishlari va kursor iteratori](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha/src/collections.rs)
-- [Mahkamlangan commitdagi imzolangan so‘rovlarni qabul qilish](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/query_json.md)
-- [So'rovlar](/uz/blockchain/queries.md)
-- [So‘rov havolasi](/uz/reference/queries.md)
+- [Qat’iy belgilangan kommitdagi to‘plam so‘rovlari spetsifikatsiyasi](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/torii/collection_queries.md)
+- [Qat’iy belgilangan kommitdagi imzolangan so‘rov JSON sxemasi](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/query_json.md)
+- [Mahkamlangan commitdagi umumiy so‘rov tili](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii_shared/src/list_query/mod.rs)
+- [Mahkamlangan commitdagi CLI to‘plam bayroqlari](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/collection_list.rs)
+- [Mahkamlangan commitdagi Rust to‘plam o‘qishlari va kursor iteratori](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/src/collections.rs)
+- [Qat’iy belgilangan kommitdagi Rust to‘plam so‘rovi misoli](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/examples/tutorial.rs)
+- [So‘rovlar](/uz/blockchain/queries.md)
+- [So‘rovlar ma’lumotnomasi](/uz/reference/queries.md)
 - [Torii to‘plam oxirgi nuqtalari](/uz/reference/torii-endpoints.md#collection-queries)
 - [Hodisalarni oqimda olish](/uz/cookbook/stream-events.md)
 - [JavaScript va TypeScript](/uz/guide/tutorials/javascript.md)

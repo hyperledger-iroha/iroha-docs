@@ -1,10 +1,11 @@
 ---
 translation_locale: kk
 translation_source: /guide/tutorials/randomness.md
-translation_source_hash: e520302a5eed5a43d390ace1400841f3a4bb650a6005a8cb340f8c204e3a4d9a
+translation_source_hash: 056f36e3ff888d9d6d5547e560d76421d109e6b1c42ea29f0bb070c073363183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Kotodama тіліндегі детерминизм және кездейсоқтық {#determinism-and-randomness-in-kotodama}
 
 Әрбір валидатор транзакция мен бекітілген күйден бірдей нәтиже есептеуі керек. Келісімшарт жергілікті сағатты, операциялық жүйенің кездейсоқ сандар генераторын, желі жауабын немесе аппаратқа тән нәтижені консенсус кірісі ретінде пайдалана алмайды.
@@ -290,4 +291,4 @@ module CommitRevealTests {
 
 Қатысушылар басқа таңдауларды көргеннен кейін өз ашуларын ұстап қалуы мүмкін. Ашуларды біріктіретін қолданбаларға анық мерзім, ашпау жағдайына арналған ереже және олардың хаттамасы талап ететін кез келген экономикалық айыппұл қажет. Бекіту–ашу схемасының өзі бұл ынталандыру мәселесін шешпейді.
 
-Тілдің негізгі синтаксисі мен тест синтаксисі үшін [Kotodama шолуын](./kotodama.md) қараңыз. Дәл осы келісімшарт пен тест бекітілген коммитте [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.ko) және [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.test.ko) ретінде қадағаланады.
+Тілдің негізгі синтаксисі мен тест синтаксисі үшін [Kotodama шолуын](./kotodama.md) қараңыз. Дәл осы келісімшарт пен тест бекітілген коммитте [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.ko) және [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.test.ko) ретінде қадағаланады.

@@ -1,60 +1,68 @@
 ---
 translation_locale: am
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: b7398892f6e6bd50c1d961c31110bb41d652bb0e4c72fa4d91e47a4847485d41
+translation_source_hash: db27ebb5b45b64258ef64bfbd303100b5660f532cc1ff0ca06ce1569cf1168bb
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra
 ---
-# Iroha 3 በ CLI በኩል ያሂዱ {#operate-iroha-3-via-cli}
 
-የ`iroha` ሁለትዮሽ ለ Iroha 3 የትእዛዝ መስመር ደንበኛ ነው። የብሎክቼይን መዝገብ ሁኔታን ለመጠየቅ፣ ግብይቶችን ለማስገባት እና ኦፕሬተርን የመጨረሻ ነጥቦችን ለመመርመር ይጠቀሙበት።
+# Iroha 3 በCLI ማስኬድ {#operate-iroha-3-via-cli}
+
+የ`iroha` ሁለትዮሽ ፋይል የIroha 3 የትእዛዝ መስመር ደንበኛ ነው። የመዝገቡን ሁኔታ ለማንበብ ጥያቄ ለማቅረብ፣ ግብይቶችን ለማስገባትና የኦፕሬተር የግንኙነት ነጥቦችን ለመፈተሽ ይጠቀሙበት።
 
 ## 1. ቅድመ ሁኔታዎች {#_1-prerequisites}
 
-በሰነዱ በተገለጸው የምንጭ ክለሳ ላይ ካለ የ[Iroha](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc) ምንጭ ኮድ ቅጂ፣ አራት አቻዎች ያሉት የአካባቢ አውታረ መረብ ያመንጩ እና ያስጀምሩ፦
+መጀመሪያ የአካባቢ አውታረ መረብ ያስጀምሩ፦
+
+- [Iroha 3 ማስጀመር](./launch-iroha.md)
+
+ከታች ያሉት ምሳሌዎች `iroha` በ`PATH` ላይ እንደሚገኝ ይገምታሉ። በ[Iroha 3 ማስጀመር](./launch-iroha.md) ለፈጠሩት የአካባቢ አውታረ መረብ የመነጨውን የደንበኛ ውቅር ይጠቀማሉ፦
 
 ```bash
-cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
-cargo run --locked --bin kagami -- localnet generate --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
-bash ./localnet/start.sh
+./localnet/client.toml
 ```
 
-ከዚህ በታች ያሉት ምሳሌዎች የተፈጠረውን የደንበኛ ውቅሩን `./localnet/client.toml` ይጠቀማሉ።
+## 2. መሠረታዊ የCLI ቅንብር {#_2-basic-cli-setup}
 
-## 2. መሰረታዊ CLI ማዋቀር {#_2-basic-cli-setup}
-
-የከፍተኛ ደረጃ እገዛን አሳይ
+የዋናውን ትእዛዝ የእገዛ ጽሑፍ ያሳዩ፦
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --help
 ```
 
-CLI በእነዚህ ከፍተኛ ደረጃ የትዕዛዝ ቡድኖች የተደራጀ ነው -
+እያንዳንዱ ቡድንና ትእዛዝ የራሱ የእገዛ መረጃ አለው። ለምሳሌ `iroha ledger asset --help` ያስኪዱ። CLI በሚከተሉት ዋና ዋና የትእዛዝ ቡድኖች ተደራጅቷል፦
 
-- `account` ለመለያ ንባቦችና ለውጦች
-- `explorer` ለአሳሽ ፍሰቶች፣ ከጋራ ማጣሪያዎችና ገጽ ክፍፍል ጋር
-- `tx` ለግብይት ሁኔታና ረዳቶች
-- `ledger` በብሎክቼይን መዝገብ ላይ ለማንበብ እና ለመጻፍ
-- `trigger` ለትሪገር ንባብ፣ ለውጥና አፈጻጸም
-- `ops` ለኦፕሬተር ምርመራ
-- `app` ለመተግበሪያ API ረዳቶች
-- `contract` ለኮንትራት ጥሪዎች፣ እይታዎችና አካባቢያዊ ስህተት ማረም፤ በ`kagami contract deploy` ወይም `musubi deploy` ያሰማሩ
-- `tools` ለምርመራ እና ለገንቢ መገልገያዎች
-- `dataspace` የውሂብ ቦታ ትርጉም ለማቀድ፣ ለመተግበርና ለመመርመር
-- `taira` ለTaira ምርመራዎችና ለመለያ ማስገባት
-- `offline` ከመስመር ውጭ ለሚሠሩ ኢንኮደሮች፣ ሪፖርቶችና ምርመራዎች
-- `soracloud` ለSoracloud የመተግበሪያ መድረክ ረዳቶች
-- `sccp` ለSORA Cross-Chain Protocol ንባቦች፣ ዝውውሮችና ማስረጃዎች
+| ቡድን | አገልግሎት |
+| --- | --- |
+| `account` | መለያዎችና የእነሱ ሜታዳታ፣ ሚናዎች፣ ፈቃዶችና ታሪክ |
+| `ledger` | ጎራዎች፣ ንብረቶች፣ NFT፣ ሚናዎች፣ ግቤቶች፣ ባለብዙ ፊርማ መለያዎች፣ ብሎኮችና ክስተቶች |
+| `tx` | የግብይት ሁኔታ፣ ጥቅሎችና የግብይት አጋዥ መሣሪያዎች |
+| `explorer` | ማጣሪያና ውጤቶችን በገጽ የመከፋፈል አማራጭ ያላቸው የመዝገብ አሳሽ የመረጃ ፍሰቶች |
+| `trigger` | ቀስቅሴዎችን መመዝገብ፣ መፈተሽና ማስኬድ |
+| `contract` | የውል ኮድ፣ ተለዋጭ ስሞች፣ ጥሪዎች፣ ለንባብ ብቻ የሚያገለግሉ ተግባራትና በአካባቢው ስህተቶችን ፈልጎ ማረም |
+| `app` | እንደ ተለዋጭ ስም ማዋቀርና አስተዳደር ያሉ ተግባራትን የሚያግዙ የመተግበሪያ API መሣሪያዎች |
+| `dataspace` | የውሂብ ቦታ መግለጫን ማቀድ፣ መተግበርና መፈተሽ |
+| `ops` | የኦፕሬተር ችግር መለያ ፍተሻዎች |
+| `taira` | የTaira የሙከራ መረብ ችግር መለያ ፍተሻዎች፣ የሙከራ ቶከን ማከፋፈያና አዲስ ተጠቃሚዎችን ማስጀመር |
+| `tools` | የአድራሻ ቅርጸት መቀየሪያ፣ ለቁልፎች የሚያገለግሉ አጋዥ መሣሪያዎችና ሌሎች የገንቢ መሣሪያዎች |
+| `offline`፣ `soracloud`፣ `sccp` | ከመስመር ውጭ የሚሠሩ ወደ ኮድ መቀየሪያዎችና ሪፖርቶች፣ የSoraCloud መተግበሪያ አገልግሎቶች፣ በሰንሰለቶች መካከል የሚካሄዱ የSORA ዝውውሮችና ማስረጃዎች |
 
-ግብይት የሚልክ እያንዳንዱ ትዕዛዝ እንደ `--fee-payer authority` ያለ በግልጽ የተጠቀሰ ከፋይ ይፈልጋል፤ CLI ከመፈረም በፊት ትክክለኛውን ክፍያ ያስላል።
+ለሁሉም ቡድኖች የሚሠሩ አማራጮችን ከቡድኑ ስም በፊት ያስቀምጡ፦
 
-በሰው ሊነበብ ለሚችል ኦፕሬተር ውፅዓት `--output-format text` እና `--machine` ለጥብቅ አውቶሜሽን ሁነታ ይጠቀሙ።
+| አማራጭ | ውጤት |
+| --- | --- |
+| `--config <PATH>` | የደንበኛውን ውቅር ይመርጣል |
+| `--fee-payer authority` | የግብይቱን የአገልግሎት ክፍያ የሚከፍለው ፈራሚው መለያ ነው። ለሚገባ እያንዳንዱ ግብይት ከፋዩ በግልጽ መጠቀስ አለበት |
+| `--output-format text` ወይም `json` | የውጤቱን ቅርጸት ይመርጣል። ነባሪው በተርሚናል ላይ ጽሑፍ፣ ወደ ሌላ ትእዛዝ ሲተላለፍ ደግሞ JSON ነው |
+| `--machine` | ጥብቅ የአውቶሜሽን ሁነታ። ውጤቱ JSON ነው፣ መጠባበቂያ ውቅር አይጠቀምም |
 
-## 3. ይፋዊውን ይሞክሩ Taira Testnet {#_3-try-the-public-taira-testnet}
+በምትኩ ስፖንሰር እንዲከፍል `--fee-payer sponsor`ን ከስፖንሰሩ `--fee-program` እና `--fee-program-revision` ጋር ይጠቀሙ።
 
-የአካባቢ አውታረ መረብ አቻ ከማስኬድዎ በፊት ወይም ምስጠራ ፈራሚ ከመፍጠርዎ በፊት ተነባቢ-ብቻ Taira ቼኮችን መሞከር ይችላሉ። እነዚህ ትዕዛዞች ይፋዊ Torii JSON መንገዶችን ይጠቀማሉ እና ቴስትኔት XOR አያወጡም።
+## 3. ይፋዊውን የTaira የሙከራ መረብ ይሞክሩ {#_3-try-the-public-taira-testnet}
 
-Taira ሁኔታን ያረጋግጡ -
+የአካባቢ አቻ ከማስኬድዎ ወይም ፈራሚ ከመፍጠርዎ በፊት በTaira ላይ ለንባብ ብቻ የሆኑ ፍተሻዎችን መሞከር ይችላሉ። እነዚህ ትእዛዞች ይፋዊ የTorii JSON መስመሮችን ይጠቀማሉ፣ የሙከራ መረብ XOR አያስወጡም።
+
+የTaira ሁኔታን ይፈትሹ፦
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -68,130 +76,156 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=10' \
   | jq -r '.items[].id'
 ```
 
-ጥቂት የንብረት ትርጓሜዎችን እና የአሁኑን አቅርቦታቸውን ይዘርዝሩ -
+ጥቂት የንብረት ዓይነት መግለጫዎችንና በአሁኑ ጊዜ በስርጭት ላይ ያለውን የእያንዳንዱን መጠን ይዘርዝሩ፦
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=10' \
   | jq -r '.items[] | [.id, .name, .mintable, .total_quantity] | @tsv'
 ```
 
-የአሁኑ `iroha` ሁለትዮሽ ካለዎት የ Taira የምርመራ አጋዥን ያሂዱ -
+የአሁኑ የ`iroha` ሁለትዮሽ ፋይል ካለዎት የTaira ችግር መመርመሪያ አጋዥ ፕሮግራምን ያስኪዱ፦
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-የተፈረሙ ትዕዛዞችን ለመሞከር ሲዘጋጁ ብቻ `taira.client.toml` ይፍጠሩ። ለውቅር፣ ለፋውሴትና ለመሠረታዊ ሙከራ ሂደት [ከSORA Nexus የውሂብ ቦታዎች ጋር ይገናኙ](/am/get-started/sora-nexus-dataspaces.md) ይመልከቱ። መለያው በፋውሴት የክፍያ ንብረት እስኪሞላ ድረስ በTaira ላይ ሁኔታን የሚቀይሩ ትዕዛዞችን አያስኪዱ።
+`taira.client.toml`ን የሚፈጥሩት የተፈረሙ ትእዛዞችን ለመሞከር ሲዘጋጁ ብቻ ይሁን። ለውቅሩ [ከSORA Nexus የውሂብ ቦታዎች ጋር መገናኘት](/am/get-started/sora-nexus-dataspaces.md) የሚለውን፣ ለሙከራ ቶከን ማከፋፈያው ደግሞ [በTaira ላይ የሙከራ መረብ XOR ማግኘት](/am/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) የሚለውን ይመልከቱ። ማከፋፈያው ለመለያው ገንዘብ እስኪያስገባ ድረስ በTaira ላይ የመጻፍ ትእዛዞችን አያስኪዱ።
 
-ክፍያ ለሚፈልግ ማንኛውም የTaira CLI ምሳሌ በ[በTaira ላይ የሙከራ አውታረ መረብ XOR ማግኘት](/am/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) ያለውን ቀድሞ የማዘጋጀት ፋውሴት ሂደት ተጠቅመው ፈራሚውን ይሙሉ፣ ከዚያም ቀሪ ሒሳቡን ያረጋግጡ:
+ቀሪ ሒሳቡ ከታየ በኋላ አነስተኛ ግብይት ይላኩ፦
 
 ```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET="$(
-  curl -fsS https://taira.sora.org/v1/accounts/faucet/policy \
-    | jq -er '.asset_definition_id'
-)"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
+iroha --config ./taira.client.toml --fee-payer authority \
+  tx ping --msg "hello from taira"
 ```
 
-የፋውሴት መንገድ `502` ከመለሰ ይጠብቁና እንደገና ይሞክሩ። ይህ የክፍት ሙከራ አውታረ መረቡ የተገኝነት ችግር ነው፣ የመለያ ቁልፎችን እንደገና ለማመንጨት ምልክት አይደለም።
+## 4. መሠረታዊ የመዝገብ ትእዛዞች {#_4-basic-ledger-commands}
 
-ቀሪ ሒሳቡ ከታየ በኋላ ሁኔታን የሚቀይሩ ክዋኔዎችን በ`--fee-payer authority` ይላኩ። CLI ከመፈረም በፊት ትክክለኛውን ክፍያ በTaira የክፍያ ንብረት ያስላል:
+ሁሉንም ጎራዎች ይዘርዝሩ፦
 
 ```bash
-iroha --config ./taira.client.toml \
-  --fee-payer authority \
-  tx ping --msg "hello from faucet-funded taira"
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
-## 4. መሰረታዊ የብሎክቼይን መዝገብ ትዕዛዞች {#_4-basic-ledger-commands}
-
-ሁሉንም ጎራዎች ይዘርዝሩ
+ዝርዝር የሚያሳዩ ትእዛዞች ሁሉ `--filter`፣ `--sort`፣ `--select`፣ `--limit` እና `--cursor` የሚሉትን አማራጮች ይጋራሉ። ለምሳሌ ከንብረት ዓይነት መግለጫዎች ሁለት መስኮችን ብቻ ያሳዩ፦
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml \
+  ledger asset definition list --select id,name --limit 10
 ```
 
-ተራ ጎራ መፍጠር ገላጭ ተለዋጭ ስም እቅድ አውጪን ይጠቀማል; የ`ledger domain` ትዕዛዝ `register` ንዑስ ትዕዛዝ የለውም። ከእርስዎ SDK ወይም ከመሳፈሪያ አገልግሎት ጋር ለ`docs.universal` ከሚስጥር ነፃ የሆነ `AliasSetupPlanRequestV1` ዓላማ ያዘጋጁ፣ ከዚያ ያቅዱ እና ይተግብሩ -
+በደንበኛው መለያ ያለውን የXOR ቀሪ ሒሳብ ያንብቡ፦
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+ACCOUNT="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)")"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal --account "$ACCOUNT"
+```
+
+ቀላል የፒንግ ግብይት ይላኩ፦
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+ግብይት የሚያስገባ ትእዛዝ የአገልግሎት ክፍያውን ይገምታል፣ ግብይቱን ፈርሞ ያስገባል፣ እስኪተገበርም ይጠብቃል። ደረሰኙ የግብይቱን `hash` ይይዛል። ግብይቱን እንደገና ለማፈላለግ ይጠቀሙበት፦
+
+```bash
+iroha --config ./localnet/client.toml tx status --hash '<HASH>'
+```
+
+በቅርቡ የተፈጠረ ብሎክ ያንብቡ ወይም የብሎክ ክስተቶች እንዲደርሱዎት ይመዝገቡ፦
+
+```bash
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
+```
+
+`ledger events` እያንዳንዱን ክስተት በBase64 ኮድ ወደተቀየረ የNorito ቅርጸት አድርጎ ያሳያል። ክስተቶችን በJSON ለማንበብ [የክስተት ዥረት መዳረሻ መስመሩን](/am/cookbook/stream-events.md) ይጠቀሙ።
+
+### ጎራ መፍጠር {#create-a-domain}
+
+ጎራ በኪራይ የሚገኝ ስም ስለሆነ `ledger domain` የ`register` ትእዛዝ የለውም። የMusubi የኪስ ቦርሳ የአንድ ዓመት ኪራይ ይገምታል፣ ኪራዩን ይከፍላል፣ ጎራውንም በመለያዎ ይመዘግባል፦
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+`import` ፈራሚውን ወደ Musubi የግል የኪስ ቦርሳ ማከማቻ በ`local` ስም ይቀዳል። `--wallet` ካልተጠቀሙ ሁለቱም ትእዛዞች `default` የተባለውን የኪስ ቦርሳ ይጠቀማሉ።
+
+የ`iroha` ደንበኛ አስቀድመው የሚገመግሙትን የJSON የድርጊት ዕቅድ ተጠቅሞ ይህንኑ ማድረግ ይችላል። [የSNS መዝጋቢ API](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sns/registrar_api.md) የድርጊት ዕቅዱን ይገልጻል። ዕቅዱን በአንድ ደቂቃ ውስጥ ይተግብሩ ወይም እንደገና ይፍጠሩት፦
+
+```bash
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
-የታቀደው ክዋኔ የውሂብ ቦታ IDን፣ ቀኖናዊ የባለቤት መለያን፣ የኪራይ ጊዜንና የአሁኑን የግምት መከላከያ ሁኔታ ያስራል። ዕቅድ አውጪው የቀጥታ ሁኔታን ያረጋግጣል፣ ለመላክ የሚያገለግለውን ትክክለኛ አቶሚክ `EnsureAlias` ዕቅድም ይመልሳል። የመከላከያ እሴቶችን ከሌላ አውታረ መረብ በእጅ አይቅዱ።
+የድርጊት ዕቅዱ የውሂብ ቦታውን ID፣ የባለቤቱን መደበኛ መለያ፣ የኪራይ ጊዜውንና የአሁኑን የዋጋ ግምት መጠበቂያ አስቀድሞ ይወስናል። የመጠበቂያ እሴቶችን ከሌላ አውታረ መረብ በእጅ አይቅዱ።
 
-ቀላል የፒንግ ግብይት ይላኩ -
+## 5. የኦፕሬተር ትእዛዞች {#_5-operator-commands}
 
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority tx ping --msg "hello from iroha"
-```
-
-የቅርብ ጊዜ ብሎክን ያንብቡ ወይም ክስተቶችን ለማገድ ይመዝገቡ -
+ለስምምነት የሚያገለግሉ የኦፕሬተር ትእዛዞች አረጋጋጮቹ የሚቀበሉትን ቁልፍ ይፈልጋሉ። ቁልፉን በ`client.toml` ውስጥ አያስቀምጡ። ባለቤቱ ብቻ ሊደርስበት የሚችለውን ፋይል በግልጽ ጠቅሰው ያስተላልፉ። ዱካው ከሥር ማውጫው የሚጀምር ሙሉ ዱካ መሆን አለበት። የመነጨው የአካባቢ አውታረ መረብ እንዲህ ያለ ቁልፍ ይዟል፦
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
-```
+OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
 
-## 5. የኦፕሬተር ትዕዛዞች {#_5-operator-commands}
-
-የመግባባት ኦፕሬተር ትዕዛዞች በፈቃድ ዝርዝር ያለ የሥራ ጊዜ ቁልፍ ይፈልጋሉ። ከ`client.toml` ውጭ ያቆዩት፣ ባለቤቱ ብቻ የሚያገኘውን ፋይል በፍጹም መንገዱ ይስጡ:
-
-```bash
-# The generated localnet writes its allow-listed operator key here.
-: "${OPERATOR_KEY_FILE:=$PWD/localnet/runtime/operator-signer.key}"
-
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
 ```
 
-ስልጣን የሌለው ወረፋ፣ የሶፍትዌር ማቀነባበሪያ የስራ ሂደት፣ ምርጫ እና የማስፈጸሚያ መስመር ምርመራዎች -
+እንደ ወሳኝ ማረጋገጫ የማያገለግሉ የወረፋ፣ የተከታታይ የሥራ ሂደት፣ የምርጫና የመስመር ምርመራዎች፦
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
 ```
 
-commit የተደረጉ የመግባባት መስመሮች እና የዚህ ኖድ ኢንስታንስ ሁኔታ:
+የስምምነት መስመሮችና በእያንዳንዱ ላይ የዚህ ኖድ ሁኔታ፦
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi lanes
 ```
 
-በሰንሰለት ላይ የጋራ መግባባት መለኪያዎች -
+የአረጋጋጮችን ጥፋት የሚያሳይ የተመዘገበ ማስረጃ፦
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format text ops sumeragi params
+  --output-format text ops sumeragi evidence list
 ```
 
-## 6. ቀጥሎ የት መሄድ እንዳለበት {#_6-where-to-go-next}
-
-- [SDK አጋዥ ስልጠናዎች](/am/guide/tutorials/)
-- [Torii የመጨረሻ ነጥቦች](/am/reference/torii-endpoints.md)
-- [ከ Iroha ሁለትዮሽ ጋር በመስራት ላይ](/am/reference/binaries.md)
-- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/README.md)
-
-ከምንጭ ቼክአውቱ ሙሉ የMarkdown እርዳታ ቅጽበታዊ ቅጂ ለማተም ያስኪዱ:
+እንደ `ops sumeragi params` ያሉ አንዳንድ የኦፕሬተር ትእዛዞች `developer` ወይም `full` [የቴሌሜትሪ መገለጫ](/am/reference/torii-endpoints.md#telemetry-profiles) ያለው ኖድም ይፈልጋሉ። የመነጨው የአካባቢ አውታረ መረብ `extended` ይጠቀማል። በሰንሰለቱ ላይ ያሉትን ግቤቶች ያለ ኦፕሬተር ቁልፍ ለማንበብ ይህን ይጠቀሙ፦
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > iroha-cli-help.md
+iroha --config ./localnet/client.toml ledger parameter list all
+```
+
+## 6. ቀጥሎ ወዴት እንደሚሄዱ {#_6-where-to-go-next}
+
+- [የኮድ ምሳሌዎች መመሪያ](/am/cookbook/)
+- [ደረጃ በደረጃ የሚሰጡ የSDK ትምህርቶች](/am/guide/tutorials/)
+- [የTorii የግንኙነት ነጥቦች](/am/reference/torii-endpoints.md)
+- [የIroha ሁለትዮሽ ፋይሎችን መጠቀም](/am/reference/binaries.md)
+- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/README.md)
+
+የትእዛዞቹን ሙሉ ማጣቀሻ በMarkdown ፋይል ለመጻፍ ይህን ያስኪዱ፦
+
+```bash
+iroha tools markdown-help > ./iroha-cli.md
 ```

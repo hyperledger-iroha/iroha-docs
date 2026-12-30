@@ -1,52 +1,46 @@
 ---
 translation_locale: ru
 translation_source: /cookbook/accounts-and-aliases.md
-translation_source_hash: e500328ac93578b9af21b6ef3d01e13e051b1d9a0f6050293e65650da66fbbbb
+translation_source_hash: cb08d5d300af9c9335687282b6334ffc94bd6eff0722613d9a596a73f7b01101
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+claude-opus-5-6+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
+
 # Аккаунты и псевдонимы {#accounts-and-aliases}
 
 ## Результат {#outcome}
 
-Работайте безопасно с каноническими идентификаторами учетных записей без домена I105 и отдельно привязанными человекочитаемыми псевдонимами, такими как `treasury@payments.universal`. Вы будете проверять учетные записи Taira, создавать собственный канонический идентификатор и разрешать псевдонимы, не путая контекст маршрутизации с идентичностью.
+Научитесь безопасно работать с каноническими ID аккаунтов I105, которые не содержат домена, и с отдельно привязанными удобочитаемыми псевдонимами, например `treasury@payments.universal`. Вы посмотрите аккаунты Taira, выведете собственный канонический ID и разрешите псевдонимы. В локальной сети вы также зарегистрируете второй аккаунт и дадите своему аккаунту псевдоним.
 
 ## Предварительные требования {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 или более поздняя версия, и текущий `iroha` CLI.
-- Ошибка `taira.client.toml` от [Подключиться к Taira](./connect-to-taira.md) при проверке вашего собственного аккаунта.
-- Учетная запись, предоставленная через службу финансирования тестовой сети Taira или управляемый путь подключения сети, перед тем как ожидать успешного выполнения запроса на чтение, специфичного для учетной записи.
+- `curl`, `jq`, Python 3.11 или новее и текущий `iroha` CLI.
+- Файл `taira.client.toml` из раздела [Подключение к Taira](./connect-to-taira.md), если вы просматриваете собственный аккаунт.
+- Аккаунт, созданный через кран Taira или утверждённый управлением процесс подключения сети: без него чтение, относящееся к конкретному аккаунту, не будет успешным.
+- Для шагов с записью — локальная сеть из раздела [Запуск Iroha](/ru/get-started/launch-iroha.md) и бинарные файлы `kagami` и `musubi`.
 
 ## Шаги {#steps}
 
-### 1. Проверьте канонические учетные записи на Taira {#_1-inspect-canonical-accounts-on-taira}
+### 1. Изучите канонические аккаунты в Taira {#_1-inspect-canonical-accounts-on-taira}
 
-Список публичных аккаунтов всегда возвращает канонические идентификаторы I105. Основной псевдоним необязателен; чтобы увидеть его, запросите поле `aliases`.
+Публичный список аккаунтов всегда возвращает канонические ID I105. Псевдонимы необязательны. Запросите их с помощью `select`:
 
 ```bash
-curl -fsS -H 'Accept: application/json' --get \
-  https://taira.sora.org/v1/accounts \
-  --data-urlencode 'limit=5' \
-  --data-urlencode 'select=id,aliases' \
+curl -fsS -H 'Accept: application/json' \
+  'https://taira.sora.org/v1/accounts?select=id,aliases&limit=5' \
   | jq -r '.items[]
     | [.id, (first(.aliases[]? | select(.is_primary) | .alias) // "-")]
     | @tsv'
 ```
 
-Идентификатор из `.id` действителен для строгих полей аккаунта. Не добавляйте к нему домен. Псевдоним из `.aliases[].alias` является ключом для поиска пользователем, а не другой канонической идентичностью.
+ID из `.id` подходит для полей, где требуется строгий ID аккаунта. Не добавляйте к нему домен. Псевдоним — это ключ поиска для пользователей, а не ещё один канонический идентификатор.
 
-### 2. Выведите и нормализуйте свой Taira I105 идентификатор {#_2-derive-and-normalize-your-taira-i105-id}
+### 2. Получите и нормализуйте свой ID I105 для Taira {#_2-derive-and-normalize-your-taira-i105-id}
 
-Читайте только открытый ключ из локальной конфигурации. Один и тот же открытый ключ кодируется по-разному для разных профилей публичной блокчейн-сети, поэтому явно выберите `taira`.
+Прочитайте из локальной конфигурации только открытый ключ. Один и тот же открытый ключ кодируется по-разному для разных профилей публичных сетей, поэтому явно выберите `taira`.
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -56,11 +50,11 @@ printf '%s\n' "$TAIRA_ACCOUNT_ID" \
   | iroha tools address normalize --profile taira
 ```
 
-Нормализованное значение должно быть идентично `TAIRA_ACCOUNT_ID`. Параметр `[account].profile` выбирает только сетевой префикс I105; домены принадлежат псевдонимам и никогда — идентификатору аккаунта.
+Нормализованное значение должно совпадать с `TAIRA_ACCOUNT_ID`. ID — это коммитмент открытого ключа: он идентифицирует аккаунт, но не раскрывает ключ.
 
-### 3. Прочитайте счет и его активы {#_3-read-the-account-and-its-assets}
+### 3. Прочитайте аккаунт и его активы {#_3-read-the-account-and-its-assets}
 
-После того как учетная запись будет создана, запросите ее напрямую и выведите страницу с ограниченным активом. URL-кодируйте значение I105 перед использованием его в пути.
+Когда аккаунт создан, запросите его напрямую и получите ограниченную страницу активов. Прежде чем использовать значение I105 в пути, примените к нему URL-кодирование.
 
 ```bash
 iroha --config ./taira.client.toml account get \
@@ -72,11 +66,13 @@ ENCODED_ACCOUNT_ID="$(
 )"
 
 curl -fsS -H 'Accept: application/json' \
-  "https://taira.sora.org/v1/accounts/$ENCODED_ACCOUNT_ID/assets?limit=10&include_total=true" \
-  | jq '{total, items}'
+  "https://taira.sora.org/v1/accounts/$ENCODED_ACCOUNT_ID/assets?limit=10" \
+  | jq '{items, next_cursor}'
 ```
 
-### 4. Просмотрите псевдонимы, привязанные к аккаунту {#_4-look-up-aliases-bound-to-the-account}
+На последней странице `next_cursor` равен `null`. В остальных случаях передайте его обратно как `cursor`.
+
+### 4. Найдите псевдонимы, привязанные к аккаунту {#_4-look-up-aliases-bound-to-the-account}
 
 Обратный резолвер принимает один точный канонический идентификатор аккаунта. Строки публичного пространства данных можно читать без заголовков подписи запроса; ограниченные пространства данных требуют авторизованного подписанного запроса.
 
@@ -92,7 +88,7 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{account_id, total, items}'
 ```
 
-`total: 0` действителен: учетной записи не нужен псевдоним. Когда привязка существует, определите ее точный полностью квалифицированный псевдоним и сравните возвращенный идентификатор учетной записи:
+Значение `total: 0` допустимо: псевдоним аккаунту не обязателен. Если привязка есть, разрешите её точный полный псевдоним и сравните полученный ID аккаунта:
 
 ```bash
 ALIAS_WAS_RESOLVED=false
@@ -112,29 +108,97 @@ else
 fi
 ```
 
-::: warning Граница разрешений
+### 5. Зарегистрируйте аккаунт в локальной сети {#_5-register-an-account-on-a-local-network}
 
-Сервис финансирования тестовой сети Taira может пополнять свой аккаунт заявителя, но это не предоставляет общего права на регистрацию аккаунтов или управления псевдонимами. Регистрация другого аккаунта требует `CanRegisterAccount` под активным исполнителем. Псевдонимы учетной записи обычно также требуют активной аренды SNS и соответствующих разрешений для псевдонима. Используйте регулируемый планировщик подключения/псевдонимов или репетируйте регистрацию через созданную локальную сеть.
-
-:::
-
-В локальной сети, как только шаг безопасного криптографического предоставления ключа подписи экспортировал новый канонический `NEW_ACCOUNT_ID`, поверхность регистрации выглядит следующим образом:
+Kagami может создавать конфигурации клиента с новыми ключами. Эта команда создаёт конфигурацию для `alice` в `./localnet/clients/alice.toml`. Выходной каталог должен быть новым или пустым, поэтому, создавая конфигурации позже, указывайте другой `--out-dir`:
 
 ```bash
+kagami advanced client-configs \
+  --base-config ./localnet/client.toml --names alice
+
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/clients/alice.toml)"
+ALICE="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
 iroha --config ./localnet/client.toml \
   --machine \
   --fee-payer authority \
-  account register --id "$NEW_ACCOUNT_ID"
+  account register --id "$ALICE"
 
-iroha --config ./localnet/client.toml account get \
-  --id "$NEW_ACCOUNT_ID"
+iroha --config ./localnet/client.toml account get --id "$ALICE"
 ```
 
-Создайте и сохраните соответствующий закрытый ключ вне документации или репозитория приложения. Регистрация идентификатора, контроллерский ключ которого был утерян, создаёт непригодную для использования учетную запись.
+`753` — это префикс адреса сгенерированной локальной сети. Если зарегистрировать ID, закрытый ключ которого утрачен, получится аккаунт, которым нельзя пользоваться, поэтому храните `alice.toml` вместе с остальными локальными ключами.
 
-## Проверить {#verify}
+### 6. Привяжите псевдоним в локальной сети {#_6-bind-an-alias-on-a-local-network}
 
-Докажите, что конфигурационный открытый ключ, кодирование I105 и привязка псевдонима все сходятся к одному каноническому идентификатору аккаунта:
+Псевдоним — это арендуемое имя, как и домен. Сначала получите домен, в котором он будет находиться:
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+Затем опишите псевдоним `treasury@docs.universal` для аккаунта клиента. Защитные значения котировки ограничивают арендную плату и указывают ценовую политику, которую вы принимаете:
+
+```bash
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)"
+OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+curl -fsS -H 'Accept: application/json' \
+  http://127.0.0.1:8080/v1/sns/policies/4097 > alias-policy.json
+
+jq --arg owner "$OWNER" \
+  --argjson until "$(( ($(date +%s) + 600) * 1000 ))" '{
+    schema_version: 1,
+    intents: [{
+      intent: {kind: "account_alias", intent: {
+        alias: {
+          canonical_name: {
+            label: "treasury", domain: "docs", dataspace: "universal"
+          },
+          dataspace_id: 0
+        },
+        target_account: $owner,
+        provision: {kind: "existing", value: null},
+        role: {kind: "primary", value: null}
+      }},
+      acquisition: {term_years: 1, pricing_class_hint: null},
+      quote_guard: {
+        expected_policy_version: .policy_version,
+        expected_payment_asset: .payment_asset_id,
+        max_amount: "1",
+        valid_until_ms: $until
+      }
+    }]
+  }' alias-policy.json > alias.intent.json
+```
+
+`4097` — это ID ценовой политики для псевдонимов аккаунтов. Создайте план изменения, проверьте котировку арендной платы и примените план в течение минуты:
+
+```bash
+iroha --config ./localnet/client.toml app alias setup plan \
+  --intent-file ./alias.intent.json --plan-file ./alias.plan.json
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app alias setup apply --plan-file ./alias.plan.json
+
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{"alias":"treasury@docs.universal"}' \
+  http://127.0.0.1:8080/v1/aliases/resolve | jq '{alias, account_id}'
+```
+
+Полученный `account_id` — это значение `OWNER`.
+
+::: warning Граница разрешений
+
+Кран Taira может создать аккаунт заявителя, но это не даёт общих прав на регистрацию аккаунтов или управление псевдонимами. Для регистрации другого аккаунта может потребоваться `CanRegisterAccount`. Для псевдонима также нужны действующая аренда и права на его домен или пространство данных.
+
+:::
+
+## Проверка {#verify}
+
+Убедитесь, что открытый ключ из конфигурации, кодировка I105 и привязка псевдонима ведут к одному каноническому ID аккаунта:
 
 ```bash
 NORMALIZED_ACCOUNT_ID="$(
@@ -148,22 +212,22 @@ if test "${ALIAS_WAS_RESOLVED:-false}" = true; then
 fi
 ```
 
-Храните канонические идентификаторы аккаунтов. Используйте канонические идентификаторы для подписей, разрешений и инструкций транзакций. Разрешайте псевдоним на границе приложения. Сохраняйте канонический идентификатор аккаунта, использованный для операции.
+Храните канонические ID аккаунтов. Используйте канонические ID для подписей, разрешений и инструкций транзакций. Разрешайте псевдоним на границе приложения. Сохраняйте канонический ID аккаунта, который использовался в операции.
 
 ## Устранение неполадок {#troubleshooting}
 
-- Ошибка синтаксического разбора или префикса обычно означает, что адрес был закодирован для другого сетевого профиля. Нормализуйте с помощью `--profile taira` и отклоняйте несоответствия.
-- Счёт `404` после тестовой сети финансирования `202` может подвергаться задержке распространения. Проверьте счёт или финансируемый актив перед отправкой записи.
-- `total: 0` от обратного резольвера означает, что видимый псевдоним не связан; это не ошибка поиска учетной записи.
+- Ошибка разбора или префикса обычно означает, что адрес закодирован для другого профиля сети. Нормализуйте его с помощью `--profile taira` и отклоняйте несоответствия.
+- Ответ `404` для аккаунта означает, что аккаунт ещё не существует. Завершите получение средств из крана, прежде чем отправлять запись.
+- Значение `total: 0` при обратном поиске означает, что нет ни одного видимого привязанного псевдонима; это не ошибка поиска аккаунта.
 - `401` или `403` через маршрут-псевдоним указывают на ограниченное пространство данных или недостаточные права на точное разрешение. Не используйте широкий поиск по префиксу в качестве резервного варианта.
-- Читаемое значение `name@domain.dataspace` не принимается везде, где требуется канонический идентификатор I105. Сначала решите эту проблему.
-- Если регистрация локальной учетной записи проходит успешно, но Taira ее отклоняет, разница заключается в авторизации. Получите `CanRegisterAccount`; не меняйте идентификатор учетной записи, чтобы обойти проверку.
+- Удобочитаемое значение `name@domain.dataspace` принимается не везде, где требуется канонический ID I105. Сначала разрешите его.
+- Если локальная регистрация аккаунта проходит, а Taira её отклоняет, дело в авторизации. Получите `CanRegisterAccount`; не меняйте ID аккаунта, чтобы обойти проверку.
 
-## Исходные и связанные документы {#source-and-related-docs}
+## Исходный код и связанные документы {#source-and-related-docs}
 
-- [реализация канонического адреса аккаунта на закрепленной версии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/account/address.rs)
-- [Дымовые тесты конечных точек аккаунтов Torii](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii/tests/accounts_endpoints.rs) и [тесты маршрутов псевдонимов](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii/src/tests/lib_tests/part_2.rs) на закрепленной версии исходного кода
-- [Счета](/ru/blockchain/accounts.md)
-- [Псевдонимы модели данных](/ru/blockchain/data-model.md#aliases)
-- [Конвенции именования](/ru/reference/naming.md)
+- [Реализация канонических адресов аккаунтов на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_data_model/src/account/address.rs)
+- [Дымовые тесты конечных точек аккаунтов Torii](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii/tests/accounts_endpoints.rs) и [тесты маршрутов псевдонимов](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii/src/tests/lib_tests/part_2.rs) на закрепленной версии исходного кода
+- [Аккаунты](/ru/blockchain/accounts.md)
+- [Псевдонимы в модели данных](/ru/blockchain/data-model.md#aliases)
+- [Соглашения об именовании](/ru/reference/naming.md)
 - [Токены разрешений](/ru/reference/permissions.md)

@@ -1,10 +1,11 @@
 ---
 translation_locale: ka
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
+translation_source_hash: 83878998fdefbaba16d090eb6d1e0549824f3b3c041b9fc9c4afc61bfb45cda0
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # Kotodama ენის ტური {#kotodama-language-tour}
 
 Kotodama `.ko` წყარო კოდს აკომპილირებს `.to` ბაიტკოდად Iroha-ს ვირტუალური მანქანისთვის (IVM). `seiyaku` არის განთავსებული ხელშეკრულება სახელდებული საჯარო შესვლის წერტილებით, მდგრადი მდგომარეობითა და წვდომის ცხადი წესებით. `module` შეიცავს წყარო კოდის ხელახლა გამოსაყენებელ დეკლარაციებს, რომელთა ექსპორტიც პაკეტს შეუძლია.
@@ -61,7 +62,7 @@ koto doc --builtins
 
 ნაგულისხმევი აწყობის პროფილია `dev`, ხოლო გამონატანი თავსდება `target/kotodama/dev`-ში: `counter.to`, `counter.manifest.json` და ჰეშით დასახელებული დამხმარე (sidecar) ფაილები, რომლებიც წყაროს რუკას (source map) შეიცავს. `.to` არტეფაქტი აკავშირებს ინტერფეისს, რომელსაც კვანძი უშვებს. მისი მანიფესტი და წყაროს რუკა ხელსაწყოებს საშუალებას აძლევს, ზუსტად ამ არტეფაქტის მიმართ გამოძახებები დააკოდირონ და წარუმატებლობები ახსნან.
 
-განთავსებული ინსტანცია მოლოდინში რჩება, სანამ მისი `hajimari` ჰუკი არ დასრულდება; ჰუკის გამშვებ ანგარიშს ამისთვის სჭირდება განთავსებული კონტრაქტის მისამართითა და ჰუკის ზუსტი სელექტორით შემოფარგლული [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) ნებართვა. ინსტანციის მიმდინარე მფლობელ ანგარიშს შეუძლია `Increment` მიანიჭოს როგორც `CanUseContractPermission` განთავსებული მისამართისთვის იმ ანგარიშებს, რომლებსაც `increment`-ის გამოძახება შეუძლიათ. ანგარიშს, რომელსაც სწორედ ეს ნებართვა უკვე აქვს, შეუძლია ის სხვა ანგარიშსაც მიანიჭოს. `current`-ის გამოძახება ყველას შეუძლია, რადგან მის დეკლარაციაში ცხადად წერია `authorize(anyone)`. ერთი განთავსებული მისამართისთვის მინიჭება სხვა მისამართს არ ხსნის, მაშინაც კი, თუ ორივე იდენტურ ბაიტკოდს უშვებს.
+განთავსებული ინსტანცია მოლოდინში რჩება, სანამ მისი `hajimari` ჰუკი არ დასრულდება; ჰუკის გამშვებ ანგარიშს ამისთვის სჭირდება განთავსებული კონტრაქტის მისამართითა და ჰუკის ზუსტი სელექტორით შემოფარგლული [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs) ნებართვა. ინსტანციის მიმდინარე მფლობელ ანგარიშს შეუძლია `Increment` მიანიჭოს როგორც `CanUseContractPermission` განთავსებული მისამართისთვის იმ ანგარიშებს, რომლებსაც `increment`-ის გამოძახება შეუძლიათ. ანგარიშს, რომელსაც სწორედ ეს ნებართვა უკვე აქვს, შეუძლია ის სხვა ანგარიშსაც მიანიჭოს. `current`-ის გამოძახება ყველას შეუძლია, რადგან მის დეკლარაციაში ცხადად წერია `authorize(anyone)`. ერთი განთავსებული მისამართისთვის მინიჭება სხვა მისამართს არ ხსნის, მაშინაც კი, თუ ორივე იდენტურ ბაიტკოდს უშვებს.
 
 ## ბრენდული საკვანძო სიტყვები {#the-branded-keywords}
 
@@ -223,7 +224,7 @@ koto test trace counter.test.ko
 | `grant_seiyaku_permission(account, permission)` | სამიზნე ინსტანციის ერთი გამოცხადებული ნებართვის მინიჭება. |
 | `grant_seiyaku_lifecycle_permission(account, hook)` | წვდომის მინიჭება ერთ გამოცხადებულ სასიცოცხლო ციკლის ჰუკზე. |
 | `grant_seiyaku_effect_permission(permission)` | სამიზნე ხელშეკრულების სუბიექტისთვის რეესტრის ნებართვის მიცემა. |
-| `grant_seiyaku_transfer_effect_permission(account, asset_definition, dataspace)` | სამიზნე სუბიექტისთვის ამ ფარგლებით შემოსაზღვრული აქტივის ნაშთის გადარიცხვის უფლების მიცემა. |
+| `grant_seiyaku_transfer_effect_permission(account, asset_definition[, dataspace])` | სამიზნე სუბიექტისთვის ამ აქტივის ნაშთის გადარიცხვის უფლების მიცემა; გლობალური ნაშთისთვის `dataspace` გამოტოვეთ. |
 | `state_set(path, value)` | სამიზნე ინსტანციის ქვეშ ერთი კოდირებული მდგრადი მნიშვნელობის წინასწარ დამატება. |
 | `upgrade_from("previous.to")` | წინასწარ შევსებული წინა მდგომარეობის ვალიდაცია და მიმდინარე სამიზნის ჩამნაცვლებელ კოდად მომზადება. |
 | `vrf_epoch_seed(epoch, seed)` | ერთი ზუსტი ეპოქის 32-ბაიტიანი VRF თესლის დამატება; თესლის გარეშე ეპოქები არარსებულად რჩება. |
@@ -243,4 +244,4 @@ koto build --upgrade-from previous.to counter.ko
 
 შესრულების დროის შეცდომები (fault) შეიცავს შეცდომის დახურულ სახეობას, კოდის ჰეშს, შესვლის წერტილის იდენტობასა და შესრულების პოზიციას. შესაბამისი წყაროს რუკა ინსტრუქციის წანაცვლებას წყარომდე ამოხსნის. ჩადგმული წარუმატებლობები საწყისი ხელშეკრულების მდებარეობას ინარჩუნებს. აპლიკაციის ნომინალური უარყოფები VM-ის შეცდომებისგან ცალკე რჩება.
 
-ნორმატიული ცნობარია ფიქსირებული [Kotodama V1 ენის სპეციფიკაცია](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kotodama_grammar.md); `koto --help` და `koto <command> --help` ყველა პარამეტრს ჩამოთვლის. გააგრძელეთ [Musubi-ის პაკეტებით](./musubi.md), [დეტერმინიზმისა და შემთხვევითობის სახელმძღვანელოთი](./randomness.md) და [ჭკვიანი ხელშეკრულების სასიცოცხლო ციკლით](../../blockchain/smart-contracts.md).
+ნორმატიული ცნობარია ფიქსირებული [Kotodama V1 ენის სპეციფიკაცია](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/kotodama_grammar.md); `koto --help` და `koto <command> --help` ყველა პარამეტრს ჩამოთვლის. გააგრძელეთ [Musubi-ის პაკეტებით](./musubi.md), [დეტერმინიზმისა და შემთხვევითობის სახელმძღვანელოთი](./randomness.md) და [ჭკვიანი ხელშეკრულების სასიცოცხლო ციკლით](../../blockchain/smart-contracts.md).

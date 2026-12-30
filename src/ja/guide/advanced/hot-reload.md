@@ -1,35 +1,56 @@
 ---
 translation_locale: ja
 translation_source: /guide/advanced/hot-reload.md
-translation_source_hash: 6edc0185196ab8e77ef8552723e05bf37cca1a088da86e2a43d441d58e779c11
+translation_source_hash: 91f0e14003500476c8b367cb9fd9f254a0f431c2eec05f3ae49dd6a312a21df2
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
-# Docker コンテナ内のホットリロード Iroha {#hot-reload-iroha-in-a-docker-container}
 
-ホットリロードはローカルでのデバッグにのみ使用してください。 同じリビジョンのバイナリをビルドして Docker で 4 台のバリデータを起動する手順は、[Iroha 3 を起動](/ja/get-started/launch-iroha.md) を参照してください。
+# Docker コンテナ内の Iroha をホットリロードする {#hot-reload-iroha-in-a-docker-container}
 
-## ネットワークピアのバイナリを置き換える {#replace-the-peer-binary}
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
-アップストリームの作業領域からLinux対応のデーモンバイナリをビルドする:
+ホットリロードは、ローカルでのデバッグにのみ使用してください。通常のローカル開発では、イメージを再ビルドするか、新しい Kagami バンドルから生成した Docker Compose スタックを再起動する方法を推奨します。
+
+同じリビジョンのバイナリをビルドして Docker で 4 台のバリデータを起動する手順は、[Iroha 3 を起動](/ja/get-started/launch-iroha.md#docker-kit) を参照してください。
+
+## ピアのバイナリを置き換える {#replace-the-peer-binary}
+
+上流のワークスペースから、Linux 用のデーモンバイナリをビルドします。ターゲットは、イメージの CPU の種類と C ライブラリに一致する必要があります。例：
 
 ```bash
-cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-musl
+cargo build --locked --release -p irohad --bin iroha3d --target x86_64-unknown-linux-gnu
 ```
 
-それを実行中のネットワークピアコンテナにコピーしてから、そのコンテナを再起動します:
+稼働中のピアのコンテナにコピーし、そのコンテナを再起動します：
 
 ```bash
-docker cp target/x86_64-unknown-linux-musl/release/iroha3d <container>:/usr/local/bin/iroha3d
+docker cp target/x86_64-unknown-linux-gnu/release/iroha3d <container>:/usr/local/bin/iroha3d
 docker restart <container>
 ```
 
-`docker ps` で対象のコンテナを確認します。デーモンを置き換える前に、イメージ内のパスを確認してください。
+すべてのピアで同じリビジョンの Iroha を実行する必要があります。プロトコルまたは実行ポリシーが異なるピアは、互いの接続を拒否します。
 
-## 使い捨てネットワークでブロックチェーンのジェネシスを再コミットする {#recommit-genesis-in-a-disposable-network}
+コンテナ名は `docker ps` で確認してください。生成されたスタックでは、ピアのコンテナは `./docker-compose.yml` で定義されています。
 
-新しいジェネシスブロックを使用するには、ピアのストレージが空である必要があります。 同じネットワークを再起動するには、`python3 poc.py down`、`python3 poc.py up` の順に実行します。`state/` は 4 つの Docker ボリュームと一緒に保管してください。
+## 使い捨てネットワークでジェネシスを再コミットする {#recommit-genesis-in-a-disposable-network}
 
-## カスタム設定を使用 {#use-custom-configuration}
+ピアがジェネシスをコミットするのは、ストレージが空の場合だけです。使い捨ての Docker ネットワークでは、スタックを停止し、古いバンドルを状態ごと削除してから、新しいバンドルを生成して再び起動します：
 
-現在のネットワークピアの構成は TOML です。Kagami はバリデーターごとに 1 つの `peerN.toml` を、`genesis.signed.nrt`、`genesis.public_key`、`genesis.expected_hash` とともに書き出し、`kagami docker` が生成する Compose ファイルがそれらをコンテナにマウントします。ファイルを手作業でコピーする代わりにそれを再生成し、その後ネットワークピアを再起動してください。生成されたファイルはまとめて保持してください。異なる Kagami 実行からのファイルを混ぜると、逆シリアル化やコンセンサスの失敗が発生する可能性があります。
+```bash
+docker compose -f ./docker-compose.yml down
+rm -rf ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+docker compose -f ./docker-compose.yml up
+```
+
+この操作により、古いネットワークの台帳は削除されます。例のとおり、Compose ファイルはバンドルのディレクトリの外に置いてください。`kagami docker` が対応しているのは BLS-normal のバリデーターだけです。これは `localnet generate` の既定値です。
+
+状態を保持する必要があるネットワークでは、ジェネシスを置き換えないでください。
+
+## カスタム設定を使用する {#use-custom-configuration}
+
+ピアの設定は TOML 形式です。生成されたバンドルには、`peer0.toml` から `peer3.toml` まで、ピアごとに 1 つのファイルがあります。Compose ファイルには各ファイルの内容がハッシュとともに埋め込まれ、ピアの鍵と状態は `./localnet/nodes/` からマウントされます。
+
+設定を変更するには、`./localnet` にあるピアのファイルを編集し、`--force` を付けて `kagami docker` を再度実行してから、スタックを起動し直します。コンテナ内のコピーは編集しないでください。生成されたファイルは一式そろえて保管してください。ノードは、署名済みジェネシスと一致しない設定を拒否します。

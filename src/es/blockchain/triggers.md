@@ -1,61 +1,103 @@
 ---
 translation_locale: es
 translation_source: /blockchain/triggers.md
-translation_source_hash: 0e315e4ae322b60664c124e887c0b907f05d73331d55d5065657aef1d5347df5
+translation_source_hash: abf49061311333b88644b56ef9280c15911697a854a382315258a35306a89510
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
-# Desencadenantes {#triggers}
 
-Los activadores vinculan un filtro de eventos a una acción ejecutable. Cuando un evento coincide con el filtro del activador, Iroha evalúa la acción del activador como parte de la ejecución del bloque.
+# Disparadores {#triggers}
+
+Los disparadores vinculan un filtro de eventos con una acción ejecutable. Cuando un evento coincide con el filtro del disparador, Iroha evalúa la acción del disparador como parte de la ejecución del bloque.
+
+<FlowScene name="trigger">
+
+1. Una transacción cambia el libro mayor, y el cambio produce un evento.
+2. Iroha compara el evento con el filtro de cada disparador.
+3. El disparador que coincide inicia su acción con su propia autoridad.
+4. La acción cambia el estado mundial como parte del mismo bloque.
+
+</FlowScene>
 
 ## Estructura {#structure}
 
 Un `Trigger` registrado contiene:
 
-- `id`: un `TriggerId` que encapsula un `Name`
-- `action`: el ejecutable, principal de autorización, filtro, política de repetición, política de reintento y metadatos
+- `id`: un `TriggerId` que envuelve un `Name`
+- `action`: el ejecutable, la autoridad, el filtro, la política de repetición, la política de reintentos y los metadatos
 
 La acción contiene:
 
-- `executable`: `Instructions`, `ContractCall`, `Ivm` o `IvmProved`
+- `executable`: `Instructions`, `ContractCall`, `Ivm` o `Batch`
 - `repeats`: `Indefinitely` o `Exactly(n)`
 - `authority`: la cuenta que invoca el ejecutable
 - `filter`: un `EventFilterBox`
-- `retry_policy`: comportamiento opcional de reintento para activadores de tiempo programado
-- `metadata`: metadatos de activación arbitrarios
+- `retry_policy`: comportamiento de reintento opcional para disparadores de tiempo programados
+- `metadata`: metadatos arbitrarios del disparador
+
+`Batch` es una lista ordenada de instrucciones y llamadas a contratos que se completan o fallan juntas. Una `ContractCall` no puede llevar argumentos fijos: el punto de entrada llamado los toma del evento que activó el disparador. El modelo de datos también define `IvmProved`, pero el registro de disparadores lo rechaza.
 
 ## Filtros de eventos {#event-filters}
 
-Las condiciones del disparador utilizan el mismo modelo de filtro de eventos que las suscripciones. El filtro de eventos de nivel superior puede coincidir con:
+Las condiciones de los disparadores usan el mismo modelo de filtros de eventos que las suscripciones. El filtro de eventos determina el tipo de disparador:
 
-- eventos de la canalización de procesamiento
-- eventos de datos
-- eventos de tiempo
-- desencadenar eventos de ejecución
-- activar eventos de finalización
+| Tipo de disparador | Filtro | Cuándo se ejecuta |
+| --- | --- | --- |
+| De datos | `Data` | Dentro de la transacción que cambia un objeto del libro mayor que coincide. |
+| Por llamada | `ExecuteTrigger` | Dentro de la transacción que envía una instrucción [`ExecuteTrigger`](/es/blockchain/instructions.md#executetrigger). |
+| De tiempo | `Time` | Una vez en cada bloque (`PreCommit`) o según una programación. |
+| De procesamiento | `Pipeline` | Cuando se aprueba o se rechaza una transacción, o cuando se aprueba un bloque. |
 
-Prefiere el filtro más estrecho que coincida con el flujo de trabajo. Los filtros amplios son útiles para diagnósticos, pero aumentan el trabajo durante la ejecución del bloque.
+Puedes suscribirte a los eventos de finalización de disparadores, pero un disparador no puede usarlos como filtro. Los disparadores de tiempo y de procesamiento no reaccionan al bloque que los registra.
 
-Vea [Filtros](/es/blockchain/filters.md) para las familias de filtros actuales.
+Prefiere el filtro más específico que corresponda al flujo de trabajo. Los filtros amplios son útiles para diagnósticos, pero aumentan el trabajo durante la ejecución del bloque.
+
+Consulta [Filtros](/es/blockchain/filters.md) para conocer las familias de filtros.
 
 ## Disparadores de tiempo {#time-triggers}
 
-Los disparadores de tiempo utilizan un filtro de evento temporal. Cuando la vista del estado del mundo alcanza una condición de tiempo coincidente, Iroha ejecuta la acción del disparador bajo el principal de autorización del disparador. Los disparadores de tiempo son el tipo de disparador que puede usar la política de reintento descrita a continuación.
+Los disparadores de tiempo usan un filtro de eventos de tiempo. Cuando la vista del estado mundial alcanza una condición de tiempo que coincide, Iroha ejecuta la acción del disparador con la autoridad del disparador. Una programación tiene una hora de inicio y un período opcional. Sin período, el disparador se ejecuta una vez. Los disparadores de tiempo programados pueden usar la política de reintentos que se describe más abajo.
+
+### Programaciones en una red inactiva {#schedules-on-an-idle-network}
+
+Iroha no produce bloques cuando no hay trabajo. Por eso, de forma predeterminada, un disparador programado se ejecuta en el primer bloque posterior a su hora prevista, y una red inactiva puede retrasarlo.
+
+Para que los validadores produzcan un bloque para una programación que ya debe ejecutarse, establece la clave de metadatos `native_progress_attempts` al registrar el disparador. Su valor es un entero de 1 a 1024:
+
+- Cada ejecución consume un intento, tanto si la acción se completa como si falla.
+- Al llegar a cero, el disparador sigue registrado, pero vuelve a esperar a que haya otro trabajo.
+- No puedes cambiar ni reponer el valor más tarde. Registra de nuevo el disparador para obtener más intentos.
+- La acción de un disparador no puede registrar un disparador con esta clave.
+
+Una red conserva como máximo 4096 disparadores de tiempo.
 
 ## Repetición {#repetition}
 
-`Repeats::Indefinitely` mantiene un desencadenador activo hasta que se desregistre.
+`Repeats::Indefinitely` mantiene activo un disparador hasta que se da de baja.
 
-`Repeats::Exactly(n)` permite que el disparador se active un número fijo de veces. Cuando se agote el conteo, registre un nuevo disparador si se necesita el mismo comportamiento nuevamente.
+`Repeats::Exactly(n)` permite que el disparador se active un número fijo de veces. Iroha elimina el disparador después de la última ejecución. Hasta entonces, la autoridad del disparador, o una cuenta con `CanModifyTrigger`, puede añadir o quitar repeticiones con [`Mint` y `Burn`](/es/blockchain/instructions.md#mint-burn). Después, registra de nuevo el disparador si todavía lo necesitas.
 
-## autorización principal y permisos {#authority-and-permissions}
+## Pausar un disparador {#pausing-a-trigger}
 
-El principio de autorización del disparador es la cuenta utilizada para invocar el ejecutable. Utilice una cuenta técnica dedicada para disparadores de larga duración de modo que los permisos requeridos sean explícitos y estén aislados de la cuenta personal de un operario.
+Establece la clave de metadatos `__enabled` en `false` para detener un disparador sin eliminarlo. Establécela en `true`, o elimínala, para reanudarlo. La CLI tiene un comando para cada caso:
 
-El principal de autorización necesita los permisos requeridos por las instrucciones ejecutables o la llamada al contrato. Fuera del génesis, un `Register::trigger` directo para otro principal de autorización requiere `CanRegisterTrigger { authority }`. La activación de un contrato puede registrar un disparador del manifiesto bajo el sujeto registrado propio del contrato.
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger disable my_trigger
 
-### El alcance y la capacidad de los disparadores de datos {#data-trigger-scope-and-capacity}
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger enable my_trigger
+```
+
+## Autoridad y permisos {#authority-and-permissions}
+
+La autoridad del disparador es la cuenta que se usa para invocar el ejecutable. Usa una cuenta técnica específica para los disparadores de tiempo, de procesamiento y por llamada de larga duración, de modo que los permisos necesarios sean explícitos y estén aislados de la cuenta personal de un operador. La autoridad de un disparador de datos debe ser propietaria del objeto que observa el disparador.
+
+La autoridad necesita los permisos que exigen las instrucciones ejecutables o la llamada a contrato. Una cuenta puede registrar disparadores para su propia autoridad. Para registrar uno para otra autoridad, necesita `CanRegisterTrigger`. Solo la autoridad del disparador, o una cuenta con `CanExecuteTrigger`, puede ejecutar un disparador por llamada.
+
+Al activar un contrato se pueden registrar los disparadores de su manifiesto. Estos se ejecutan con la cuenta propia del contrato.
+
+### Ámbito y capacidad de los disparadores de datos {#data-trigger-scope-and-capacity}
 
 El filtro de un disparador de datos debe limitarse a sujetos que pertenezcan a su principal de autorización:
 
@@ -69,30 +111,30 @@ Cualquier otro filtro de datos requiere `CanRegisterGlobalDataTrigger { authorit
 
 Iroha vuelve a comprobar el alcance cada vez que el disparador se fuera a activar. Un disparador de alcance propio se omite mientras su principal de autorización ya no sea propietario del sujeto, y un disparador global se omite mientras la cuenta que lo registró carezca del permiso.
 
-Iroha admite como máximo 64 disparadores de datos por principal de autorización de disparador y 4,096 disparadores de datos en total. Para cada evento de datos, busca candidatos en un índice con clave por sujeto exacto y familia de eventos, y los evalúa en orden de ID de disparador; los eventos emitidos por un disparador que se activa se procesan en profundidad antes del siguiente candidato. Una transacción puede activar disparadores de datos como máximo 256 veces, incluidas las cascadas, y el anidamiento está limitado por el parámetro `execution_depth` de contratos inteligentes. Los recorridos de índice, las comprobaciones de filtros, las activaciones y las instrucciones y la ejecución IVM de los cuerpos de los disparadores consumen el presupuesto de gas compartido del bloque.
+El consenso admite como máximo 64 disparadores de datos para una autoridad y 4096 disparadores de datos en total. Los índices exactos de sujeto y de familia de eventos seleccionan los candidatos en el orden canónico de los identificadores. Una transacción de origen puede causar como máximo 256 activaciones de disparadores de datos, incluidas las cascadas. Una cadena de disparadores puede ser tan profunda como indique el parámetro `smart_contract.execution_depth`, que es 3 de forma predeterminada. Cada comprobación de un filtro indexado, cada activación, cada instrucción nativa y cada instrucción de la VM consumen el mismo presupuesto de gas del bloque.
 
 Una cascada de disparadores de datos es atómica con la transacción, la activación de un disparador de tiempo o la activación de un disparador de canalización que emitió el evento. Si un disparador falla, supera el límite de activaciones o de profundidad, o agota el presupuesto de gas, Iroha revierte la cascada junto con su origen.
 
-## Política de reintento {#retry-policy}
+## Política de reintentos {#retry-policy}
 
-Los desencadenadores de tiempo pueden optar por una política de reintento. Una política de reintento establece:
+Los disparadores de tiempo pueden adoptar una política de reintentos. Una política de reintentos define:
 
-- `max_retries`: cuántos intentos de reintento están permitidos después de un disparo inicial fallido
-- `retry_after_ms`: cuánto tiempo espera Iroha antes de que un reintento sea elegible
+- `max_retries`: cuántos reintentos se permiten después de una primera activación fallida
+- `retry_after_ms`: cuánto espera Iroha antes de que se pueda realizar un reintento
 
-Cuando se agota el presupuesto de reintentos, el disparador se da de baja.
+Solo los disparadores de tiempo programados aceptan una política de reintentos. Cuando se agota el presupuesto de reintentos, el disparador se da de baja.
 
 ## Consultas {#queries}
 
-Utilice las consultas de activación actuales para inspeccionar el estado del activador:
+Usa las consultas de disparadores para examinar su estado:
 
 - [`FindTriggers`](/es/reference/queries.md#triggers-contracts-transactions-and-blocks)
 - [`FindActiveTriggerIds`](/es/reference/queries.md#triggers-contracts-transactions-and-blocks)
 - [`FindTriggerById`](/es/reference/queries.md#triggers-contracts-transactions-and-blocks)
 
-Véase también:
+Consulta también:
 
-- [Ejemplo de activador de evento](/es/blockchain/trigger-examples.md)
+- [Ejemplo de disparador de eventos](/es/blockchain/trigger-examples.md)
 - [Eventos](/es/blockchain/events.md)
 - [Instrucciones](/es/blockchain/instructions.md)
 - [Permisos](/es/blockchain/permissions.md)

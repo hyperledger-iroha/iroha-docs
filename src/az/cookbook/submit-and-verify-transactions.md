@@ -1,47 +1,57 @@
 ---
 translation_locale: az
 translation_source: /cookbook/submit-and-verify-transactions.md
-translation_source_hash: de608ef52ad3a999c0e253e6683e454f8f66f399a690dce4c2185c79d02334cd
+translation_source_hash: 271660a3ff1cbecd2c53fd4416b21718addc1c11accd0d33f488bfd71be7f98c
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5
+translation_engine: bing-translator-llm+claude-opus-5-6+claude-opus-5-5
 ---
-# Əməliyyatları təqdim et və təsdiqlə {#submit-and-verify-transactions}
+
+# Tranzaksiyaların göndərilməsi və yoxlanması {#submit-and-verify-transactions}
 
 ## Nəticə {#outcome}
 
-Bir Taira əməliyyatını əvvəlcədən yoxlayın, dəqiq ödəniş qiymətinin təxminini qəbul edin, imzalayın və göndərin, Tətbiq edilmiş sonluğun gözləyin və kriptoqrafik həş vasitəsilə yekunlaşmış əməliyyatı yoxlayın.
+Taira tranzaksiyasını əvvəlcədən yoxlayın, dəqiq komissiya təxminini qəbul edin, onu imzalayıb göndərin, Applied yekunluğunu gözləyin və təsdiqlənmiş tranzaksiyanı heşinə görə yoxlayın.
 
-## Tələb olunan əvvəlcədən biliklər {#prerequisites}
+<FlowScene name="feeQuote">
 
-- [Taira-ya qoşulun](./connect-to-taira.md) bələdçisinin yaratdığı maliyyələşdirilmiş `taira.client.toml`, `taira-faucet-policy.json` və `TAIRA_ACCOUNT_ID`. Yazmalar `--fee-payer authority` istifadə edir; CLI imzalamadan əvvəl dəqiq haqqı Taira-nın ödəniş aktivində hesablayıb göstərir.
+1. Müştəri imzalanmamış tranzaksiyanı Torii-yə göndərir və komissiya təxmini istəyir.
+2. Torii dəqiq komissiyanı qaytarır.
+3. Müştəri təxmini tranzaksiyaya əlavə edir və onu imzalayır.
+4. Müştəri imzalanmış tranzaksiyanı bir dəfə göndərir.
+5. Validatorlar onu blokda təsdiqləyir.
+6. Müştəri `Applied` oxuyana qədər statusu soruşur.
+
+</FlowScene>
+
+## İlkin şərtlər {#prerequisites}
+
+- [Taira-ya qoşulma](./connect-to-taira.md) nümunəsində yaradılan, vəsaiti olan `taira.client.toml` və `TAIRA_ACCOUNT_ID`.
 - Cari `iroha` CLI və `jq`.
-- Müvəqqəti istifadə üçün Taira imzalayıcısı. Onun açarını və ya bu yazma əmrlərini Minamoto-da təkrar istifadə etməyin.
+- Birdəfəlik Taira imzalayanı. Onun açarından və ya bu yazma əmrlərindən Minamoto-da təkrar istifadə etməyin.
 
 ## Addımlar {#steps}
 
-### 1. API son nöqtəsini, səlahiyyət prinsipalını və ödəniş balansını əvvəlcədən yoxlayın {#_1-preflight-the-endpoint-authority-and-fee-balance}
+### 1. Son nöqtəni, səlahiyyətli hesabı və komissiya balansını əvvəlcədən yoxlayın {#_1-preflight-the-endpoint-authority-and-fee-balance}
 
-Əvvəlcə növbənin anlıq görüntüsünü oxuyun, sonra səlahiyyətli hesabın ödəniş balansının göründüyünü sübut edin. Base58 aktiv tərifi ID-sini qoşulma reseptinin saxladığı testnet maliyyələşdirmə xidməti siyasətindən oxuyun.
+Əvvəlcə növbənin anlıq görüntüsünü oxuyun, sonra səlahiyyətli hesabın komissiya balansının göründüyünü sübut edin.
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, queue_size, txs_approved, txs_rejected}'
 
-TAIRA_FEE_ASSET="$(jq -er '.asset_definition_id' taira-faucet-policy.json)"
-
 iroha --config ./taira.client.toml account get \
   --id "$TAIRA_ACCOUNT_ID"
 
 iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
+  --definition-alias xor#universal \
   --account "$TAIRA_ACCOUNT_ID"
 ```
 
-Hesab və ya ödəniş balansı yoxdursa dayanın. Ödənişi ödəmək səlahiyyəti olmayan bir təlimat, ödəniş qəbulunu keçə bilməz.
+Hesab və ya komissiya balansı yoxdursa, dayanın. Səlahiyyətli hesab ödəyə bilmədikdə düzgün təlimat belə komissiya üzrə qəbul mərhələsindən keçə bilməz.
 
-### 2. Ödənişi hesabladın, imzalayın və bir dəfə təqdim edin {#_2-quote-sign-and-submit-once}
+### 2. Komissiyanı təxmin edin, imzalayın və bir dəfə göndərin {#_2-quote-sign-and-submit-once}
 
-CLI dəqiq imzasız yükü ödəniş qiymətinə görə göndərir, qəbul edilmiş ödəniş niyyətini əməliyyata bağlayır, imzalayır və təqdim edir. JSON rejimi əməliyyatın kriptoqrafik xəşini, imzalanmış əməliyyatı və qəbul edilmiş təklifi birlikdə qaytarır.
+CLI komissiya təxmini üçün dəqiq imzalanmamış məzmunu göndərir, qəbul edilmiş ödəniş niyyətini tranzaksiyaya bağlayır, onu imzalayır və göndərir. JSON rejimi tranzaksiya heşini, imzalanmış tranzaksiyanı və qəbul edilmiş komissiya təxminini birlikdə qaytarır.
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -54,11 +64,11 @@ jq '{hash, fee_quote}' taira-submission.json
 TAIRA_TX_HASH="$(jq -er '.hash' taira-submission.json)"
 ```
 
-Bu reseptdə `--no-wait` istifadə etməyin. Əmr, uğurlu protokol nəticəsi qeydi yazmazdan əvvəl təsdiq gözləyir.
+Bu nümunədə `--no-wait` istifadə etməyin. Əmr uğurlu qəbzi yazmazdan əvvəl təsdiqi gözləyir.
 
-### 3. Terminal proqram təminatı işləmə vəziyyətinin tamamlanmasını gözləyin {#_3-wait-for-terminal-pipeline-state}
+### 3. Konveyerin son vəziyyətini gözləyin {#_3-wait-for-terminal-pipeline-state}
 
-Uğuru HTTP qəbulundan və ya növbəyə qəbuldan nəticə çıxarmaq əvəzinə tipli status köməkçisindən istifadə edin. `--wait` ilə CLI dəqiq qlobal statusu dövri olaraq sorğulayır və yalnız vəziyyətlə təsdiqlənmiş `Applied` yekunluğunda uğurla başa çatır.
+HTTP qəbulundan və ya növbəyə qəbuldan uğur nəticəsi çıxarmaq əvəzinə tipləşdirilmiş status köməkçisindən istifadə edin. `--wait` ilə əmr bütün şəbəkədən soruşur və yalnız tranzaksiya Applied olduqda uğurla bitir.
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -72,11 +82,11 @@ iroha --config ./taira.client.toml \
 jq . taira-final-status.json
 ```
 
-`Rejected` və `Expired` təkrar cəhd edilə bilən uğur vəziyyətləri deyil, son uğursuzluqlardır. Əməliyyatı dəyişdirmədən və ya yenidən qurmazdan əvvəl səbəblərini qeyd edin.
+`Rejected` və `Expired` təkrar cəhd edilə bilən uğurlu vəziyyətlər deyil, son uğursuzluqlardır. Tranzaksiyanı dəyişməzdən və ya yenidən qurmazdan əvvəl onların səbəbini qeyd edin.
 
-### 4. Saxlanmış əməliyyatı oxuyun {#_4-read-the-stored-transaction}
+### 4. Saxlanılan tranzaksiyanı oxuyun {#_4-read-the-stored-transaction}
 
-Proqram təminatı işləmə iş axını statusu işləmənin bitib-bitmədiyini cavablandırır. Bir əməliyyat sorğusu qəbul edilmiş əməliyyatın eyni kriptoqrafik xas altında saxlanıldığını təsdiqləyir.
+Konveyer statusu emalın bitib-bitmədiyini bildirir. Tranzaksiya sorğusu isə qəbul edilmiş tranzaksiyanın eyni heş altında saxlanıldığını yoxlayır.
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -87,7 +97,7 @@ iroha --config ./taira.client.toml \
 jq . taira-transaction.json
 ```
 
-Kəşfiyyatçı ikinci, yalnız oxumaq üçün nəzərdə tutulmuş müşahidə səthidir. O, proqram təminatı emal iş axınının sonluğu qarşısında qısa müddət gecikə bilər.
+Eksplorer eyni tranzaksiyanın yalnız oxunan ikinci görünüşüdür. O, heşi böyük hərflərlə və yoxlama cəmi ilə `hash:<HEX>#<CHECKSUM>` şəklində yazır.
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
@@ -95,9 +105,19 @@ curl -fsS -H 'Accept: application/json' \
   | jq '{hash, block, status, authority, executable}'
 ```
 
-Dövlət dəyişdirən təlimat üçün dəyişdirilmiş obyektin sorğusu ilə başa çatdırın. [Metaməlumat](./metadata.md), [Mübadilə edilə bilən aktivlər](./fungible-assets.md) və [NFTs](./nfts.md) reseptləri həmin post-dövlət oxumalarını əhatə edir.
+Öz təlimatlarınızı göndərmək üçün onların JSON massivini `tx stdin` əmrinə ötürün. `--emit-instructions` əlavə etdikdə CLI-nin istənilən yazma əmri təlimatlarını göndərmək əvəzinə ekrana çıxarır, `--stdin-instructions` isə ötürülən təlimatları əmrin öz təlimatlarından əvvələ qoyur. Bu nümunə bir atomik tranzaksiyada iki təlimat göndərir:
 
-## Yoxla {#verify}
+```bash
+iroha --config ./taira.client.toml --emit-instructions \
+  tx ping --msg 'first' \
+  | iroha --config ./taira.client.toml --machine \
+    --stdin-instructions --fee-payer authority \
+    tx ping --msg 'second'
+```
+
+Vəziyyəti dəyişən təlimatda sonda dəyişdirilmiş obyekti sorğulayın. [Metaməlumat](./metadata.md), [Əvəzolunan aktivlər](./fungible-assets.md) və [NFT](./nfts.md) nümunələrində son vəziyyətin belə oxunuşları var.
+
+## Yoxlama {#verify}
 
 Hər üç qeydin eyni heş üzərində razılaşdığını və blok brauzerinin `Rejected` deyil, `Committed` göstərdiyini yoxlayın:
 
@@ -112,21 +132,22 @@ curl -fsS -H 'Accept: application/json' \
       and .status == "Committed"'
 ```
 
-Təqdimat protokolu nəticəsi yazısını və son vəziyyəti test sübutu kimi saxlayın. Onlar imza açarı deyil, ictimai əməliyyat materialını əhatə edir.
+Göndərmə qəbzini və yekun statusu test dəlili kimi saxlayın. Onlarda imzalama açarı deyil, açıq tranzaksiya materialı var.
 
-## Problemlərin aradan qaldırılması {#troubleshooting}
+## Problemlərin həlli {#troubleshooting}
 
-- HTTP `202` və ya növbədə olan status yalnız qəbul olunmağı təsdiqləyir. Tətbiq olunmuş, rədd edilmiş, müddəti bitmiş və ya məhdud zaman hüduduna çatana qədər yazılmış statusu yoxlamağa davam edin.
-- Təqdimetmə heş qaytardıqdan sonra vaxt aşımına uğrayarsa, başqa əməliyyat yaratmazdan əvvəl həmin heşi sorğulayın. Kor-koranə təkrar təqdimetmə ödənişi yenidən hesablanmış və imzalanmış yeni faydalı yük yaradır.
-- Ödəniş qiyməti təxmini imzalamadan əvvəl rədd edilə bilər. `--fee-payer authority` parametrini, səlahiyyətli hesabın balansını, konfiqurasiya olunmuş `chain` və `network_id` dəyərlərini və `--metadata` içində `gas_asset_id` kimi ödəniş açarının olmadığını yoxlayın.
-- `Rejected` adətən təlimatın doğrulanması, icazələr, ödənişlər və ya köhnəlmiş vəziyyəti göstərir. Bu, uğursuz icranın yekun sübutudur və onu çatdırılma təkrarına yenidən təsnifləşdirməmək lazımdır.
-- Bir kəşfiyyatçı `404` Tətbiq edildikdən dərhal sonra indeksləşdirmədə gecikmə ola bilər. Oxumağı yenidən sınayın; əməliyyatı yenidən təqdim etməyin.
-- Əgər üstünlük verilmiş əməliyyat yaradılmış localnet-də işləyirsə, lakin Taira onu rədd edirsə, dəqiq Taira icazəsini və ya tənzimlənmiş ad məkanının təyinini əldə edin. Lokal nəticə ictimai blokçeyn şəbəkəsi səlahiyyətini vermir.
+- HTTP `202` və ya növbədə olma statusu yalnız qəbulu sübut edir. Tipləşdirilmiş statusu Applied, Rejected, Expired və ya məhdud vaxt aşımına qədər soruşmağa davam edin.
+- Heş qaytarıldıqdan sonra göndərmənin vaxtı aşılarsa, başqa tranzaksiya qurmazdan əvvəl həmin heşi sorğulayın. Yoxlamadan yenidən göndərmə komissiyası təxmin edilmiş və imzalanmış yeni məzmun yaradır.
+- İki dəfə göndərilməməli olan ödənişi `tx prepare --journal <DIR> < instructions.json` ilə imzalayın, sonra `tx submit --journal <DIR>` ilə göndərin. Kəsilmədən sonra `tx resume` eyni imzalanmış tranzaksiyanı izləyir və heç vaxt yenisini göndərmir.
+- Komissiya təxmini imzalamadan əvvəl rədd edilə bilər. `--fee-payer authority` seçimini, səlahiyyətli hesabın XOR balansını və şəbəkə ID-sini yoxlayın.
+- `Rejected` adətən təlimatın yoxlanması, icazələr, komissiyalar və ya köhnəlmiş vəziyyətlə bağlı problemi göstərir. O, uğursuz icranın təsdiqlənmiş dəlilidir və nəqliyyat səviyyəsində təkrar cəhd kimi yenidən təsnif edilməməlidir.
+- Applied statusundan dərhal sonra eksplorerin `404` cavabı müraciət etdiyiniz qovşağın bir blok geridə olduğunu bildirə bilər. Oxunuşu təkrarlayın; tranzaksiyanı yenidən göndərməyin.
+- İmtiyazlı təlimat yaradılmış lokal şəbəkədə işləyir, lakin Taira onu rədd edirsə, dəqiq Taira icazəsini və ya idarəetmə ilə təsdiqlənən ad məkanı təyinatını alın. Lokal nəticə ictimai şəbəkədə səlahiyyət vermir.
 
-## Mənbə və əlaqəli sənədlər {#source-and-related-docs}
+## Mənbə kodu və əlaqəli sənədlər {#source-and-related-docs}
 
-- [Əməliyyat göndərilməsi və ödəniş-qiymət təklifinin sabitlənmiş mənbə kodu reviziyasında tətbiqi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/main_shared.rs)
-- [Əməliyyat təsdiqi tətbiqi və yoxlamaları pinlənmiş mənbə kodu reviziyasında](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha/src/client.rs)
-- [Əməliyyatlar](/az/blockchain/transactions.md)
-- [CLI bələdçi](/az/get-started/operate-iroha-via-cli.md)
-- [Torii API son nöqtələr](/az/reference/torii-endpoints.md)
+- [Bərkidilmiş kommitdə tranzaksiyanın göndərilməsi və komissiya təxmininin reallaşdırması](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/main_shared.rs)
+- [Bərkidilmiş kommitdə tranzaksiya təsdiqinin reallaşdırması və testləri](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/src/client.rs)
+- [Tranzaksiyalar](/az/blockchain/transactions.md)
+- [CLI bələdçisi](/az/get-started/operate-iroha-via-cli.md)
+- [Torii son nöqtələri](/az/reference/torii-endpoints.md)

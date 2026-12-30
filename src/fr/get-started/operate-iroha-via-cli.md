@@ -1,60 +1,68 @@
 ---
 translation_locale: fr
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: b7398892f6e6bd50c1d961c31110bb41d652bb0e4c72fa4d91e47a4847485d41
+translation_source_hash: db27ebb5b45b64258ef64bfbd303100b5660f532cc1ff0ca06ce1569cf1168bb
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
-# Faire fonctionner Iroha 3 via CLI {#operate-iroha-3-via-cli}
 
-Le binaire `iroha` est le client en ligne de commande d'Iroha 3. Utilisez-le pour interroger l'état du registre, soumettre des transactions et inspecter les points d'accès destinés aux opérateurs.
+# Exploiter Iroha 3 avec la CLI {#operate-iroha-3-via-cli}
+
+Le binaire `iroha` est le client en ligne de commande d’Iroha 3. Utilisez-le pour interroger l’état du registre, soumettre des transactions et inspecter les points de terminaison d’opérateur.
 
 ## 1. Prérequis {#_1-prerequisites}
 
-À partir d'une copie de travail d'[Iroha](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc) à la révision source documentée, générez et démarrez un réseau local de quatre pairs :
+Démarrez d’abord un réseau local :
+
+- [Lancer Iroha 3](./launch-iroha.md)
+
+Les exemples ci-dessous supposent que `iroha` se trouve dans votre `PATH` et utilisent la configuration client générée par le réseau local créé dans [Lancer Iroha 3](./launch-iroha.md) :
 
 ```bash
-cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
-cargo run --locked --bin kagami -- localnet generate --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
-bash ./localnet/start.sh
+./localnet/client.toml
 ```
 
-Les exemples ci-dessous utilisent sa configuration client générée, `./localnet/client.toml`.
+## 2. Configuration de base de la CLI {#_2-basic-cli-setup}
 
-## 2. Configuration de base CLI {#_2-basic-cli-setup}
-
-Afficher l'aide de niveau supérieur :
+Affichez l’aide de premier niveau :
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --help
 ```
 
-Le CLI est organisé en ces groupes de commandement de premier niveau :
+Chaque groupe et chaque commande a sa propre aide, par exemple `iroha ledger asset --help`. La CLI est organisée en groupes de commandes de premier niveau :
 
-- `account` pour les lectures et modifications de comptes
-- `explorer` pour les flux de l'explorateur avec filtres et pagination communs
-- `tx` pour l'état des transactions et les utilitaires de transaction
-- `ledger` pour les lectures et écritures sur le registre
-- `trigger` pour les lectures, écritures et exécutions de déclencheurs
-- `ops` pour le diagnostic de l'opérateur
-- `app` pour les assistants de l'application API
-- `contract` pour les appels et vues de contrats et le débogage local ; déployez avec `kagami contract deploy` ou `musubi deploy`
-- `tools` pour les diagnostics et les utilitaires pour développeurs
-- `dataspace` pour planifier, appliquer et inspecter une définition d'espace de données
-- `taira` pour les diagnostics Taira et l'intégration des comptes
-- `offline` pour les encodeurs, rapports et diagnostics hors ligne
-- `soracloud` pour les utilitaires de la plateforme applicative Soracloud
-- `sccp` pour les lectures, transferts et preuves du protocole interchaînes SORA
+| Groupe | À utiliser pour |
+| --- | --- |
+| `account` | les comptes, leurs métadonnées, rôles, permissions et historique |
+| `ledger` | les domaines, actifs, NFT, rôles, paramètres, comptes multisignatures, blocs et événements |
+| `tx` | le statut des transactions, les lots et les utilitaires de transaction |
+| `explorer` | les flux de l’explorateur, avec filtres et pagination |
+| `trigger` | l’enregistrement, l’inspection et l’exécution des déclencheurs |
+| `contract` | le code des contrats, les alias, les appels, les vues et le débogage local |
+| `app` | les utilitaires de l’API d’application, comme la configuration des alias et la gouvernance |
+| `dataspace` | la planification, l’application et la vérification de la définition d’un espace de données |
+| `ops` | les diagnostics d’opérateur |
+| `taira` | le réseau de test Taira : diagnostics, faucet et intégration de comptes |
+| `tools` | la conversion d’adresses, les utilitaires de clés et d’autres outils de développement |
+| `offline`, `soracloud`, `sccp` | les encodeurs et rapports hors ligne, les services applicatifs SoraCloud, ainsi que les transferts et preuves SORA entre chaînes |
 
-Chaque commande soumettant une transaction exige un payeur de frais explicite, par exemple `--fee-payer authority` ; la CLI calcule les frais exacts avant la signature.
+Les options globales se placent avant le nom du groupe :
 
-Utilisez `--output-format text` pour une sortie opérateur lisible par l'homme et `--machine` pour le mode d'automatisation strict.
+| Option | Effet |
+| --- | --- |
+| `--config <PATH>` | sélectionne la configuration du client |
+| `--fee-payer authority` | le compte signataire paie les frais de transaction ; chaque transaction soumise exige un payeur de frais explicite |
+| `--output-format text` ou `json` | choisit le format de sortie ; par défaut, texte dans un terminal et JSON dans un tube (pipe) |
+| `--machine` | mode d’automatisation strict : sortie JSON et aucune configuration de repli |
 
-## 3. Essayez le Testnet Public Taira {#_3-try-the-public-taira-testnet}
+Pour laisser un sponsor payer à votre place, utilisez `--fee-payer sponsor` avec `--fee-program` et `--fee-program-revision` du sponsor.
 
-Vous pouvez essayer des vérifications en lecture seule Taira avant d'exécuter un pair réseau local ou de créer un signataire cryptographique. Ces commandes utilisent des routes publiques Torii JSON et ne dépensent pas de XOR sur le testnet.
+## 3. Essayer le réseau de test public Taira {#_3-try-the-public-taira-testnet}
 
-Vérifier le statut de Taira :
+Vous pouvez essayer des vérifications en lecture seule sur Taira avant de lancer un pair local ou de créer un signataire. Ces commandes utilisent les routes JSON publiques de Torii et ne dépensent pas de XOR de test.
+
+Vérifiez le statut de Taira :
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -68,130 +76,156 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=10' \
   | jq -r '.items[].id'
 ```
 
-Listez quelques définitions d'actifs et leur offre actuelle :
+Listez quelques définitions d’actifs et leur offre actuelle :
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=10' \
   | jq -r '.items[] | [.id, .name, .mintable, .total_quantity] | @tsv'
 ```
 
-Si vous avez le binaire actuel `iroha`, exécutez l'assistant de diagnostic Taira :
+Si vous disposez du binaire `iroha` actuel, exécutez l’utilitaire de diagnostic de Taira :
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-Créez `taira.client.toml` uniquement lorsque vous êtes prêt à tester les commandes signées. Consultez [Se connecter aux espaces de données SORA Nexus](/fr/get-started/sora-nexus-dataspaces.md) pour la configuration, le faucet et les tests élémentaires. N'exécutez pas de commandes d'écriture sur Taira tant que le compte n'a pas été alimenté avec l'actif de frais du faucet.
+Ne créez `taira.client.toml` que lorsque vous êtes prêt à tester des commandes signées. Voir [Se connecter aux espaces de données SORA Nexus](/fr/get-started/sora-nexus-dataspaces.md) pour la configuration et [Obtenir des XOR de test sur Taira](/fr/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) pour le faucet. N’exécutez pas de commandes d’écriture sur Taira tant que le faucet n’a pas approvisionné le compte.
 
-Pour tout exemple de CLI Taira soumis à des frais, alimentez le compte signataire avec la procédure de faucet décrite dans [Obtenir des XOR de test sur Taira](/fr/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira), puis vérifiez le solde :
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET="$(
-  curl -fsS https://taira.sora.org/v1/accounts/faucet/policy \
-    | jq -er '.asset_definition_id'
-)"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-Si une route du faucet renvoie `502`, attendez et réessayez. Cela indique un problème de disponibilité du testnet public, pas la nécessité de régénérer les clés du compte.
-
-Une fois le solde visible, soumettez les écritures avec `--fee-payer authority`. La CLI calcule les frais exacts, dans l'actif de frais de Taira, avant la signature :
+Une fois le solde visible, envoyez une petite transaction :
 
 ```bash
-iroha --config ./taira.client.toml \
-  --fee-payer authority \
-  tx ping --msg "hello from faucet-funded taira"
+iroha --config ./taira.client.toml --fee-payer authority \
+  tx ping --msg "hello from taira"
 ```
 
-## 4. Commandes de registre de blockchain de base {#_4-basic-ledger-commands}
+## 4. Commandes de base du registre {#_4-basic-ledger-commands}
 
 Listez tous les domaines :
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
-La création de domaine ordinaire utilise le planificateur d'alias déclaratif ; la commande `ledger domain` n'a pas de sous-commande `register`. Préparez une intention `AliasSetupPlanRequestV1` sans secret pour `docs.universal` avec votre SDK ou service d'intégration, puis planifiez-la et appliquez-la :
+Les commandes de liste partagent les mêmes options : `--filter`, `--sort`, `--select`, `--limit` et `--cursor`. Par exemple, affichez les définitions d’actifs avec seulement deux champs :
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
-  app alias setup plan \
-  --intent-file ./docs-domain.intent.json \
-  --plan-file ./docs-domain.plan.json
-
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority \
-  app alias setup apply --plan-file ./docs-domain.plan.json
+iroha --config ./localnet/client.toml \
+  ledger asset definition list --select id,name --limit 10
 ```
 
-L'intention fixe l'identifiant de l'espace de données, le compte propriétaire canonique, la durée du bail et la condition de contrôle du devis actuel. Le planificateur vérifie l'état actif et renvoie le plan atomique `EnsureAlias` exact à soumettre. Ne recopiez pas manuellement les valeurs de contrôle d'un autre réseau.
+Lisez le solde en XOR du compte client :
+
+```bash
+ACCOUNT="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)")"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal --account "$ACCOUNT"
+```
 
 Envoyez une simple transaction ping :
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority tx ping --msg "hello from iroha"
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+Une commande qui soumet une transaction obtient un devis de frais, signe, soumet et attend que la transaction soit appliquée. Le reçu contient son `hash`. Utilisez-le pour retrouver la transaction :
+
+```bash
+iroha --config ./localnet/client.toml tx status --hash '<HASH>'
 ```
 
 Lisez un bloc récent ou abonnez-vous aux événements de bloc :
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
-## 5. Commandes de l'opérateur {#_5-operator-commands}
+`ledger events` affiche chaque événement en Norito encodé en Base64. Pour lire les événements au format JSON, utilisez la [route du flux d’événements](/fr/cookbook/stream-events.md).
 
-Les commandes d'exploitation du consensus exigent une clé d'exécution figurant sur la liste d'autorisation. Gardez-la hors de `client.toml` et fournissez le chemin absolu de son fichier accessible au seul propriétaire :
+### Créer un domaine {#create-a-domain}
+
+Un domaine est un nom pris à bail ; `ledger domain` n’a donc pas de commande `register`. Le portefeuille Musubi établit le devis du loyer pour un an, le paie et enregistre le domaine au nom de votre compte :
 
 ```bash
-# The generated localnet writes its allow-listed operator key here.
-: "${OPERATOR_KEY_FILE:=$PWD/localnet/runtime/operator-signer.key}"
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
 
-cargo run --bin iroha -- \
+`import` copie le signataire dans le stockage de portefeuille privé de Musubi sous le nom `local`. Sans `--wallet`, les deux commandes utilisent le portefeuille nommé `default`.
+
+Le client `iroha` peut faire la même chose à partir d’une intention JSON que vous examinez d’abord. L’[API du registraire SNS](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sns/registrar_api.md) décrit cette intention. Appliquez le plan dans la minute, ou créez-le de nouveau :
+
+```bash
+iroha --config ./localnet/client.toml \
+  app alias setup plan \
+  --intent-file ./docs-domain.intent.json \
+  --plan-file ./docs-domain.plan.json
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  app alias setup apply --plan-file ./docs-domain.plan.json
+```
+
+L’intention fixe l’ID de l’espace de données, le compte propriétaire canonique, la durée du bail et la garde du devis en cours. Ne recopiez pas à la main les valeurs de garde d’un autre réseau.
+
+## 5. Commandes d’opérateur {#_5-operator-commands}
+
+Les commandes d’opérateur liées au consensus exigent une clé que les validateurs acceptent. Ne la placez pas dans `client.toml` et transmettez explicitement le fichier réservé à son propriétaire. Le chemin doit être absolu. Le réseau local généré contient une telle clé :
+
+```bash
+OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
+
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
 ```
 
-File d'attente non autoritaire, pipeline de traitement, élection et diagnostics de voie d'exécution :
+Diagnostics indicatifs, qui ne font pas foi, de la file d’attente, du pipeline, de l’élection et des voies :
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
 ```
 
-Voies de consensus inscrites dans l'état validé et état de l'instance de ce nœud :
+Voies de consensus et état de ce nœud dans chacune :
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi lanes
 ```
 
-Paramètres de consensus sur la chaîne :
+Éléments de preuve enregistrés sur le comportement fautif de validateurs :
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format text ops sumeragi params
+  --output-format text ops sumeragi evidence list
 ```
 
-## 6. Où aller ensuite {#_6-where-to-go-next}
-
-- [SDK tutoriels](/fr/guide/tutorials/)
-- [Points d’accès Torii](/fr/reference/torii-endpoints.md)
-- [Travailler avec des binaires Iroha](/fr/reference/binaries.md)
-- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/README.md)
-
-Pour afficher l'aide complète au format Markdown depuis la copie de travail des sources, exécutez :
+Certaines commandes d’opérateur, comme `ops sumeragi params`, exigent aussi un nœud doté du [profil de télémétrie](/fr/reference/torii-endpoints.md#telemetry-profiles) `developer` ou `full`. Le réseau local généré utilise `extended`. Pour lire les paramètres de la chaîne sans clé d’opérateur, utilisez :
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > iroha-cli-help.md
+iroha --config ./localnet/client.toml ledger parameter list all
+```
+
+## 6. Étapes suivantes {#_6-where-to-go-next}
+
+- [Recettes](/fr/cookbook/)
+- [Tutoriels des SDK](/fr/guide/tutorials/)
+- [Points de terminaison Torii](/fr/reference/torii-endpoints.md)
+- [Utiliser les binaires d’Iroha](/fr/reference/binaries.md)
+- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/README.md)
+
+Pour écrire la référence complète des commandes dans un fichier Markdown, exécutez :
+
+```bash
+iroha tools markdown-help > ./iroha-cli.md
 ```

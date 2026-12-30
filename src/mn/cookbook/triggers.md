@@ -1,33 +1,35 @@
 ---
 translation_locale: mn
 translation_source: /cookbook/triggers.md
-translation_source_hash: 946309958fe4e23a7454206b1eb4557f8e853171ce4e04d5373cb36f46b13970
+translation_source_hash: b4574cd0a71332f561282b920749adf6d0ffce75192fca91780a319a9c4ca550
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5
+translation_engine: bing-translator-llm+claude-opus-5-6+claude-opus-5-5
 ---
-# Түгээгчид {#triggers}
+
+# Триггер {#triggers}
 
 ## Үр дүн {#outcome}
 
-Taira-д техникээр тодорхойлсон дуудлагын триггерийг бүртгэлжүүлж, нэг удаа гүйцэтгээд, Хэрэгжсэн эцсийн байдлыг хүлээж, эцэслэгдсэн блокын түүхээс амжилттай дууссаныг баталгаажуулна уу.
+Жижиг программыг бүртгэлд хадгалж, дараа нь ажиллуулна уу. Гурван удаа ажиллаж болох триггер бүртгэж, нэг удаа ажиллуулж, Applied эцэслэлтийг хүлээгээд, амжилттай дууссаныг эцэслэн баталсан блокийн түүхээс батална.
 
-## Өмнөх шаардлагууд {#prerequisites}
+## Урьдчилсан шаардлага {#prerequisites}
 
-- [Taira-д холбогдох](./connect-to-taira.md) хэсгээс авсан санхүүжүүлсэн гарын үсэг зурагч, `taira.client.toml` болон `TAIRA_ACCOUNT_ID`. Бичих үйлдлүүд `--fee-payer authority`-г ашигладаг; CLI нь гарын үсэг зурахаас өмнө яг төлбөрийг Taira-ийн төлбөрийн хөрөнгөөр тооцоолж, үнийн санал гаргадаг.
-- Taira нь `TAIRA_ACCOUNT_ID`-ийн триггерийг бүртгэх болон үүссэн триггерыг гүйцэтгэх зөвшөөрөл юм. Хамаарах токенууд нь `CanRegisterTrigger` нь `authority`-оор хязгаарлагдсан ба `CanExecuteTrigger` нь `trigger`-оор хязгаарлагдсан.
-- Хэрэв эдгээр тэтгэлгүүд боломжгүй бол үүсгэсэн локал сүлжээ болон түүний удирдагч клиентийг ашигла. Триггерийн эрх олгох гол нь триггер гүйцэтгэх зааврын шаардсан бүх зөвшөөрлийг мөн хэрэгтэй.
+- [Iroha-г эхлүүлэх](/mn/get-started/launch-iroha.md) хуудсаар үүсгэсэн, `./localnet/client.toml`-той дотоод сүлжээ, мөн одоогийн `iroha` CLI.
+- Дуусгалтын түүхийг уншихад сүлжээний операторын түлхүүр. Үүсгэсэн сүлжээ түүнийг `./localnet/runtime/operator-signer.key`-д хадгалдаг.
+
+Данс өөрийн триггерийг тусгай зөвшөөрөлгүйгээр бүртгэж, ажиллуулж, устгаж болно. Жорыг Taira дээр ажиллуулахдаа `taira.client.toml`-г ашиглаж, дуусгалтыг 3-р алхамд тайлбарласны дагуу уншина уу.
 
 ```bash
-CONFIG=./taira.client.toml
+CONFIG=./localnet/client.toml
+OPERATOR_KEY="$PWD/localnet/runtime/operator-signer.key"
 TRIGGER_ID=cookbook_by_call_log
-test -n "$TAIRA_ACCOUNT_ID"
 ```
 
-## Алхамууд {#steps}
+## Алхмууд {#steps}
 
-### 1. Зааварт түшиглэсэн триггерийг бүртгэх {#_1-register-an-instruction-backed-trigger}
+### 1. Зааварт тулгуурласан триггер бүртгэх {#_1-register-an-instruction-backed-trigger}
 
-`--instructions-stdin` нь `--emit-instructions`-ийн хэвлэдэг JSON зааврын массивыг хүлээн авдаг. `tx ping` нь нэг `Log` заавар гаргадаг бөгөөд энэ нь жишээг блокчэйн дэвтрийн хоёр дахь объектын зөвшөөрлөөс илүү триггерийн зөвшөөрөлд төвлөрүүлдэг.
+Триггер нь үйлдэл, хэзээ ажиллахыг заадаг шүүлтүүр, давталтын тоо, эрх бүхий данстай. `--emit-instructions` командын зааврыг илгээхийн оронд хэвлэдэг тул CLI-ийн бичих аливаа командыг үйлдэл болгож болно. Логийн мессеж энэ жишээг жижиг байлгана:
 
 ```bash
 iroha --config "$CONFIG" --emit-instructions \
@@ -38,36 +40,43 @@ iroha --config "$CONFIG" --emit-instructions \
     --id "$TRIGGER_ID" \
     --instructions-stdin \
     --repeats 3 \
-    --authority "$TAIRA_ACCOUNT_ID" \
     --filter execute
 ```
 
-Гэтэл триггер хамгийн ихдээ гурван удаа ажиллах боломжтой. Үүний зарласан эрх олгох гол нь үүнийг гүйцэтгэж буй хүсэлт гаргагч клиент биш, үйлдлийн доторх зааврыг зөвшөөрдөг.
+`--filter execute` нь зөвхөн хэн нэгэн дуудахад ажилладаг триггер үүсгэнэ. Бусад шүүлтүүр: эхлэх цаг болон заавал биш давтамжид зориулсан `time`, мөн данс, хөрөнгийн өөрчлөлт зэрэг бүртгэлийн үйл явдалд зориулсан `data`.
 
-### 2. Гүйцэтгэлээс өмнө мэдүүлгийг шалгаарай {#_2-inspect-the-declaration-before-execution}
+Үйлдэл доторх зааврыг триггерийн эрх бүхий данс зөвшөөрдөг. `--authority` дамжуулаагүй бол энэ нь гарын үсэг зурагч байна.
+
+### 2. Гүйцэтгэхээс өмнө тодорхойлолтыг шалгах {#_2-inspect-the-declaration-before-execution}
 
 ```bash
-iroha --config "$CONFIG" trigger get --id "$TRIGGER_ID"
 iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
 Дахин төлбөр зарцуулахаасаа өмнө I105 эрх бүхий данс, гүйцэтгэх шүүлтүүр, үлдсэн давталтууд болон `executable` дахь ганц кодчилсон зааврыг баталгаажуул.
 
-### 3. Аль аль давхаргыг гүйцэтгэж, хүлээнэ үү {#_3-execute-and-wait-for-both-layers}
+### 3. Гүйцэтгэж, хоёр түвшнийг хоёуланг нь хүлээх {#_3-execute-and-wait-for-both-layers}
 
-Гүйцэтгэх гүйлгээ ба триггер үйлдэл нь тодорхой нотолгоо бүхий байдаг. `--wait` нь Хэрэгжсэн гүйлгээний эцсийн байдлыг хүлээдэг; `--trace` нь програмын гүйцэтгэлийн орчны гүйцэтгэлийн шинжилгээний тайланг бас мэдээлдэг.
+Гүйлгээ болон триггерийн үйлдэл тус тусдаа үр дүнтэй. `--wait` гүйлгээ Applied болтол хүлээнэ. `--trace` нь триггерийн дуусгалтыг блокийн түүхээс мөн уншдаг бөгөөд үүнд операторын түлхүүр хэрэгтэй:
 
 ```bash
 iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
   --fee-payer authority \
-  trigger execute \
+  trigger execute "$TRIGGER_ID" \
   --wait \
   --trace \
-  --timeout-ms 60000 \
-  "$TRIGGER_ID"
+  --timeout-ms 60000
 ```
 
-Rust клиентүүд ижил хоёр төрөлжсөн зааврыг бүтээдэг. Энд `authority` нь `AccountId`, харин `client` нь тэр дансны нэрээр гарын үсэг зурдаг `iroha::blocking::Client` юм; `submit` нь Applied эцсийн байдлыг хүлээдэг:
+Операторын эрхгүй сүлжээнд түлхүүр болон `--trace`-ийг орхино уу. Триггерийг ажиллуулахаас өмнө энэ командыг хоёр дахь терминалд эхлүүлнэ үү:
+
+```bash
+iroha --config "$CONFIG" trigger completed watch \
+  --id "$TRIGGER_ID" --limit 1 --timeout-ms 60000
+```
+
+Rust клиентүүд ижил төрөлжүүлсэн хоёр зааврыг бүтээнэ. Энд `client` нь `authority` дахь `AccountId`-аар гарын үсэг зурдаг `iroha::blocking::Client` юм:
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -83,16 +92,21 @@ let action = Action::new(
 )?;
 let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-client.submit(Register::trigger(Trigger::new(trigger_id.clone(), action)), fee.clone())?;
+client.submit(
+    Register::trigger(Trigger::new(trigger_id.clone(), action)),
+    fee.clone(),
+)?;
 client.submit(ExecuteTrigger::new(trigger_id), fee)?;
 ```
 
-## Баталгаажуулах {#verify}
+## Шалгах {#verify}
 
-Дууссан блокын түүхийг гүйцэтгэлийг шалгахын тулд сканнердаж, буурсан давталтын тоог үзнэ үү:
+Дуусгалтыг эцэслэн баталсан блокийн түүхээс уншиж, хорогдсон давталтын тоог шалгана уу:
 
 ```bash
-iroha --config "$CONFIG" trigger completed list \
+iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
+  trigger completed list \
   --id "$TRIGGER_ID" \
   --outcome success \
   --limit 5
@@ -100,21 +114,28 @@ iroha --config "$CONFIG" trigger completed list \
 iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-Ядаж нэг гүйцэтгэл амжилттай байх ёстой. Хоёр гүйцэтгэл үлдсэн үед триггер идэвхтэй байх ёстой. Амжилттай триггер гүйцэтгэлгүй амжилттай илгээсэн нь хангалттай баталгаа биш юм.
+Дор хаяж нэг дуусгалт амжилтыг мэдээлэх ёстой. Триггер үлдсэн хоёр гүйцэтгэлтэй, идэвхтэй хэвээр байх ёстой. Триггерийн амжилттай дуусгалтгүйгээр амжилттай илгээлт дангаараа хангалттай шалгалт биш.
 
-## Алдааг олох болон засах {#troubleshooting}
+Дууссаны дараа триггерийг устгана уу:
 
-- Бүртгэл зөвшөөрөгдөөгүй тул татгалзагдлаа гэдэг нь криптографийн гарын үүсгэгч нь тунхагласан эрх олгогч гол эрхтэй `CanRegisterTrigger` байхгүй гэсэн үг. Гүйцэтгэл нь тусдаа тодорхойлогдсон `CanExecuteTrigger` токен шаарддаг.
-- Гүйлгээ нь триггер үйлдэл амжилтгүй болсныг мэдээлсэн үед Програмчлагдсан болох боломжтой. Дууссаны үр дүн ба алдааг уншаад, дараа нь бүх суулгасан зааврын хувьд триггер зөвшөөрлийн үндсэн эрхийн зөвшөөрлийг шалга.
-- `Trigger with id … not found` нь бүртгэлийн гүйлгээ татгалзсан эсвэл гүйцэтгэлд өөр Torii/сүлжээний тохиргоо ашигласан байж болохыг илэрхийлж болно.
-- Давталт нь тэгт хүрэхэд, нэмэлт давталт гаргах нь өөр нэг давуу эрхтэй бичлэг юм. Энэ жорыг дуугүйгээр хязгааргүй тригер болгон бүү өөрчил.
-- Цэвэрлэгээний хувьд, `trigger unregister --id "$TRIGGER_ID"` нь тухайн триггерийн хувьд `CanUnregisterTrigger` болон тодорхой төлбөрийн сонголтыг шаарддаг.
+```bash
+iroha --config "$CONFIG" --fee-payer authority \
+  trigger unregister --id "$TRIGGER_ID"
+```
 
-## Эх сурвалж ба холбогдох баримт бичгүүд {#source-and-related-docs}
+## Асуудал шийдвэрлэх {#troubleshooting}
 
-- [Техникийн дуудах хурдан ажиллуулах нь тогтоосон эх кодын хувилбар дээр нэгдсэн туршилтуудыг эхлүүлдэг](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/triggers/by_call_trigger.rs)
-- [Болсон үйл явдал болон триггер интеграцийн тестүүдийг тогтсон эх кодны хувилбарт хий](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/events_and_triggers.rs)
-- [Тогтоосон эх кодын хувилбар дээр заавар гүйцэтгэхийг эхлүүлэх](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
-- [Триггерүүд](/mn/blockchain/triggers.md)
-- [Өдөөгчийн жишээнүүд](/mn/blockchain/trigger-examples.md)
+- `Can't register trigger owned by another account` нь `--authority` гарын үсэг зурагчаас өөр данс нэрлэснийг илтгэнэ. Үүнд нэрлэсэн дансны `CanRegisterTrigger` хэрэгтэй. Өөр дансанд триггерийг тань ажиллуулахад `CanExecuteTrigger`, устгахад `CanUnregisterTrigger` хэрэгтэй.
+- Триггерийн үйлдэл амжилтгүй гэж мэдээлсэн ч гүйлгээ Applied болж болно. Дуусгалтын үр дүн ба алдааг уншаад, дараа нь триггерийн эрх бүхий данс багтаасан заавар бүрд шаардлагатай зөвшөөрөлтэй эсэхийг шалгана уу.
+- Триггер олдохгүй байгаа нь бүртгэлээс татгалзсан эсвэл өөр сүлжээ ашиглаж байгааг илтгэнэ.
+- Операторын эрхийн тухай алдаа нь түлхүүрийн файл байхгүй, зам нь үнэмлэхүй биш, эсвэл зангилаа түлхүүрийг хүлээн зөвшөөрөхгүй байгааг илтгэнэ.
+- Давталт тэгд хүрэхэд сүлжээ триггерийг устгана. Үүнээс өмнө `trigger mint --id "$TRIGGER_ID" --repetitions 3`-аар давталт нэмэх, эсвэл триггерийг дахин бүртгэнэ үү.
+
+## Эх код ба холбоотой баримт бичиг {#source-and-related-docs}
+
+- [Бэхэлсэн коммит дахь дуудлагаар ажилладаг триггерийн интеграцийн тестүүд](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/triggers/by_call_trigger.rs)
+- [Бэхэлсэн коммит дахь үйл явдал ба триггерийн интеграцийн тестүүд](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/events_and_triggers.rs)
+- [Бэхэлсэн коммит дахь триггерийн зааврын гүйцэтгэл](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
+- [Триггер](/mn/blockchain/triggers.md)
+- [Триггерийн жишээнүүд](/mn/blockchain/trigger-examples.md)
 - [Үйл явдал](./stream-events.md)

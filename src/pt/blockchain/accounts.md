@@ -1,33 +1,41 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/accounts.md
-translation_source_hash: d956bfb8c698fa463ef9fa84a91d50cf0e2100885eba670121ad78753f87d88d
+translation_source_hash: 05ab9cf2fa63de6ce76c3dbfbcb818b80873f8bb83845a47f0a5d7d9ebf2ec88
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
+
 # Contas {#accounts}
 
-Uma conta é uma autoridade que pode assinar transações e possuir estado no registro. No modelo de dados atual do Iroha 3, `AccountId` é canônico e não contém domínio: ele deriva do controlador da conta e é codificado de forma canônica como [I105](/pt/reference/i105.md). O contexto de domínio e de espaço de dados legível por humanos pertence a vínculos separados de alias de conta.
+Uma conta é uma autoridade que pode assinar transações e possuir estado do livro-razão. `AccountId` é canônico e não contém um domínio: ele é derivado do controlador da conta e codificado canonicamente como [I105](/pt/reference/i105.md). O contexto legível de domínio e espaço de dados pertence a vínculos separados de alias de conta.
 
 ## Estrutura {#structure}
 
-Um `Account` registrado contém:
+Uma `Account` registrada contém:
 
 - `id`: o `AccountId` canônico
 - `metadata`: metadados arbitrários da conta
 - `label`: um alias estável opcional
 - `uaid`: um ID de Conta Universal opcional usado pelos fluxos SORA Nexus
-- `opaque_ids`: identificadores opacos vinculados à UAID da conta
+- `opaque_ids`: identificadores opacos vinculados ao UAID da conta
 
-O payload da transação usado para criar uma conta é `NewAccount`. Ele carrega a mesma identidade, metadados, rótulo, UAID e os campos de ID opaco usados pela conta registrada.
+A carga útil de transação usada para criar uma conta é `NewAccount`. Ela contém os mesmos campos de identidade, metadados, rótulo, UAID e ID opaco usados pela conta registrada, além de um `controller` opcional.
 
 `uaid` complementa o `AccountId` canônico; não o substitui. Use-o quando os serviços SORA Nexus precisarem de um identificador estável de usuário ou organização entre espaços de dados, de cadastro com preservação de privacidade ou de consulta de capacidades do serviço. O ambiente de execução mantém um índice de correspondência um a um entre UAID e conta, exige que os identificadores opacos sejam vinculados por meio de um UAID e rejeita identificadores opacos duplicados ou conflitantes. Consulte [FHE e UAID](/pt/blockchain/sora-nexus-services.md#fhe-and-uaid) para conhecer o fluxo da camada de serviços SORA Nexus.
 
-## Controladores de contas {#account-controllers}
+## Controladores de conta {#account-controllers}
 
-O controlador define como a conta autoriza ações. O fluxo padrão do cliente usa um par de chaves Ed25519, mas o modelo de dados também suporta controladores mais complexos, como controladores de política de múltiplas assinaturas.
+O controlador define como a conta autoriza ações. Há dois tipos:
 
-A configuração do cliente armazena o principal de autorização de assinatura separadamente da configuração do par de rede:
+| Controlador | Como assina |
+| --- | --- |
+| Chave única | Um par de chaves assina pela conta. A configuração padrão do cliente usa Ed25519. |
+| Multisig | Várias chaves assinam. Cada chave tem um peso, e uma transação precisa de assinaturas cujos pesos atinjam um limiar. |
+
+O ID da conta é um compromisso com o controlador: um valor de tamanho fixo que identifica a chave ou a política, mas não a revela. A rede registra a chave de uma conta de chave única quando a conta assina pela primeira vez. Uma conta multisig deve declarar sua política ao ser registrada. Consulte [Contas multisig](/pt/cookbook/multisig.md).
+
+A configuração do cliente armazena a autoridade de assinatura separadamente da configuração do nó:
 
 ```toml
 [account]
@@ -36,18 +44,26 @@ public_key = "ed0120..."
 private_key_file = "/absolute/path/to/private.key"
 ```
 
-Veja [configuração do cliente](/pt/guide/configure/client-configuration.md) e [geração de chave](/pt/guide/security/generating-cryptographic-keys.md) para os formatos de chave atuais.
+Consulte a [configuração do cliente](/pt/guide/configure/client-configuration.md) e a [geração de chaves](/pt/guide/security/generating-cryptographic-keys.md) para conhecer os formatos de chave.
 
-## Experimente em Taira {#try-it-on-taira}
+Uma conta também pode mudar a forma como é controlada:
 
-Liste algumas IDs de conta canônicas da testnet pública Taira:
+- `AddSignatory`, `RemoveSignatory` e `SetAccountQuorum` alteram uma política multisig. A própria conta as assina.
+- `SetAccountRecoveryPolicy` indica guardiões para uma conta que tem um alias. Se o proprietário perder a chave, um número suficiente de guardiões poderá aprovar uma nova. A mudança entra em vigor após um período de espera, durante o qual a conta pode cancelá-la.
+- `SetAccountSigningKeyV1` adiciona uma segunda chave que assina requisições de API, mas nunca transações. Uma rede deve ativar esse recurso antes.
+
+Consulte a [referência de instruções](/pt/reference/instructions.md#accounts-and-aliases).
+
+## Experimentar na Taira {#try-it-on-taira}
+
+Liste alguns IDs de conta canônicos da rede de testes pública Taira:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/accounts?limit=5' \
-  | jq -r '.items[] | [.id, (.label // "-")] | @tsv'
+  | jq -r '.items[] | [.id, (.primary_alias // "-")] | @tsv'
 ```
 
-Para inspecionar os ativos da conta, copie um ID de conta da primeira chamada e codifique-o em URL antes de colocá-lo no caminho. Este trecho Python faz isso para a primeira conta listada:
+Para inspecionar os ativos de uma conta, copie um ID de conta da primeira chamada e aplique a codificação de URL a ele antes de colocá-lo no caminho. Este trecho em Python faz isso para a primeira conta listada:
 
 ```bash
 python3 - <<'PY'
@@ -69,16 +85,29 @@ PY
 
 Estas são leituras públicas. Criar ou atualizar uma conta é uma transação assinada e requer a configuração de Taira com fundos obtidos pelo faucet descrita em [Desenvolver na SORA Nexus com Taira e Minamoto](/pt/get-started/sora-nexus-dataspaces.md).
 
-## Cadastro e permissões {#registration-and-permissions}
+## Registro e permissões {#registration-and-permissions}
 
-As contas são registradas e não registradas com o genérico [`Register` e `Unregister`](/pt/blockchain/instructions.md#un-register) instruções. O validador de tempo de execução do software ativo decide quem pode criar contas e quais tokens de permissão ou funções são necessários.
+As contas são registradas e têm o registro cancelado com as instruções genéricas [`Register` e `Unregister`](/pt/blockchain/instructions.md#un-register). Por padrão, qualquer conta registrada pode registrar outra conta.
+
+Somente a própria conta, ou uma conta que tenha `CanUnregisterAccount` para ela, pode cancelar seu registro. Uma conta não pode pagar a taxa da própria remoção, porque a remoção também elimina o saldo que paga a taxa. Use um patrocinador de taxas ou conceda `CanUnregisterAccount` a outra conta e deixe que ela envie a instrução.
+
+O Iroha também pode criar uma conta quando ela recebe um ativo ou um NFT pela primeira vez. O parâmetro da cadeia `iroha:default_account_admission_policy` controla isso:
+
+| Configuração | Significado | Padrão |
+| --- | --- | --- |
+| `mode` | `ImplicitReceive` cria contas no primeiro recebimento. `ExplicitOnly` exige registro. | `ImplicitReceive` |
+| `max_implicit_creations_per_tx` | Máximo de contas que uma transação pode criar dessa forma | 16 |
+| `max_implicit_creations_per_block` | Máximo de contas que um bloco pode criar dessa forma | Sem limite |
+| `implicit_creation_fee` | Taxa por cada conta criada dessa forma | Nenhuma |
+| `min_initial_amounts` | Menor valor do primeiro recebimento para cada definição de ativo | Nenhum |
+| `default_role_on_create` | Papel que a nova conta recebe | Nenhum |
 
 Após o registro, uma conta pode:
 
 - assinar transações
-- possuir ativos
-- domínios próprios
-- receber funções e tokens de permissão
+- possuir ativos e NFTs
+- ser proprietária de domínios, definições de ativos, gatilhos e contratos
+- receber papéis e tokens de permissão
 - armazenar metadados
 - participar dos fluxos de alias, troca de chaves, recuperação e identidade do SORA Nexus quando esses recursos estiverem ativados
 
@@ -86,12 +115,12 @@ Após o registro, uma conta pode:
 
 Se uma transação for rejeitada inesperadamente, verifique se:
 
-- a chave pública do cliente corresponde à chave privada usada para assinatura
-- a conta foi registrada na gênese da blockchain ou por uma transação confirmada
-- o principal de autorização possui as permissões exigidas pela instrução
-- campos de conta estritos usam o ID de conta canônico I105, enquanto nomes legíveis são resolvidos através de uma vinculação ativa de alias de conta
+- a chave pública do cliente corresponde à chave privada usada para assinar
+- a conta existe: foi registrada ou recebeu um ativo
+- a autoridade tem as permissões exigidas pela instrução
+- os campos de conta estritos usam o ID de conta I105 canônico, enquanto os nomes legíveis são resolvidos por um vínculo ativo de alias de conta
 
-Veja também:
+Consulte também:
 
 - [Permissões](/pt/blockchain/permissions.md)
 - [Metadados](/pt/blockchain/metadata.md)

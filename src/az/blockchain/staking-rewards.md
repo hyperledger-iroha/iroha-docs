@@ -1,10 +1,11 @@
 ---
 translation_locale: az
 translation_source: /blockchain/staking-rewards.md
-translation_source_hash: a5cfb9a0f9b4911348d2f3b293a47d2f582b375d6c3682b635f94b480893cd04
+translation_source_hash: d4630f9a80485c498524ec05311769980fa62e9892d61d497d703823c2d1eaae
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # Steykinq mükafatları {#staking-rewards}
 
 SORA Nexus maliyyələşdirilmiş təsdiqləyici mükafatlarını həmin təsdiqləyicini nominasiya edən hesablarla avtomatik bölüşür. Təsdiqləyicilər və xəzinə operatorları alıcı siyahıları təqdim etmir.
@@ -21,11 +22,9 @@ Bağlamadan çıxarılması tələb olunan məbləğ, komitədə saxlanma və ya
 
 ## Mükafatlar necə bölünür? {#how-rewards-are-divided}
 
-Komissiya sıfırdır. Təsviri təsdiqləyici metadatalar komissiya tələb edə bilməzlər.
-
-Uyğun steyklər sabit olaraq təsdiqləyici üçün `20`, bir nominator üçün `30` və digəri üçün `50` olduqda, `100` XOR mükafat müvafiq olaraq `20`, `30` və `50` XOR kimi bölüşdürülür.
-
 Eyni steykləri olan ardıcıl xidmət blokları qrup təşkil edir. Təsdiqləyicinin kiçik vahidlərlə ümumi mükafatı `G` və ümumi xidmət sayı `T` olduqda, `P`-dən `C`-yə qədər kumulyativ xidmət saylarını əhatə edən qrup `floor(G*C/T) - floor(G*P/T)` alır.
+
+Hər qrupdan əvvəlcə validatorun komissiyası ödənilir. Qalanı qrupun böldüyü məbləğdir. Komissiyanı validatorun özü qeydiyyatdan keçərkən təyin edir. Nümunə üçün [Mükafatlar](/az/blockchain/staking.md#rewards) bölməsinə baxın.
 
 Hər qrup öz məbləğini dəqiq steyk miqdarlarından istifadə edərək mütənasib bölür. Qalan kiçik vahidlər ən böyük kəsr qalıqlarına verilir, bərabərlik halında isə kanonik hesab sırası həlledicidir. Hər kiçik vahid qorunur.
 
@@ -49,4 +48,4 @@ Steykinq paylarının tarixçəsinin bağlanmış səhifələri və mükafat qə
 
 Ayın qalan istinadları yalnız maliyyələşdirmə və hesablanma tam bitdikdən, pulqabı hesablaşmalarının daimi qeydləri həmin ay üçün daha heç bir komissiya vəsaitinin gəlməyəcəyini sübut etdikdən sonra silinir. Arxiv əlçatan deyilsə, emal qalıqları və ödəniş tələblərini qismən dəyişdirmədən gözləyir. Qeydə alınmış mükafat hüquqlarının müddəti bitmir.
 
-Avtomatik maliyyələşdirilmiş konvertasiyanın və bir neçə nominatorun imzalı tələblərinin real çoxqovşaqlı şəbəkədə kvalifikasiyası sabitlənmiş namizəd versiyada hələ açıq qalır. Sabitlənmiş [ictimai zolaq steykinq spesifikasiyasına](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/nexus_public_lanes.md) və [mükafat hesablanması implementasiyasına](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/validation_fee_rewards.rs) baxın.
+Avtomatik maliyyələşdirilmiş konvertasiyanın və bir neçə nominatorun imzalı tələblərinin real çoxqovşaqlı şəbəkədə kvalifikasiyası sabitlənmiş namizəd versiyada hələ açıq qalır. Sabitlənmiş [ictimai zolaq steykinq spesifikasiyasına](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/nexus_public_lanes.md) və [mükafat hesablanması implementasiyasına](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/validation_fee_rewards.rs) baxın.

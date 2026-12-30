@@ -1,10 +1,11 @@
 ---
 translation_locale: mn
 translation_source: /guide/tutorials/randomness.md
-translation_source_hash: e520302a5eed5a43d390ace1400841f3a4bb650a6005a8cb340f8c204e3a4d9a
+translation_source_hash: 056f36e3ff888d9d6d5547e560d76421d109e6b1c42ea29f0bb070c073363183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Kotodama дахь детерминизм ба санамсаргүй байдал {#determinism-and-randomness-in-kotodama}
 
 Баталгаажуулагч бүр гүйлгээ болон бүртгэгдсэн төлөвөөс ижил үр дүнг тооцоолох ёстой. Гэрээ нь дотоод цаг, үйлдлийн системийн санамсаргүй тоо үүсгэгч, сүлжээний хариу эсвэл техник хангамжаас хамаарах үр дүнг зөвшилцлийн оролт болгон ашиглаж болохгүй.
@@ -290,4 +291,4 @@ module CommitRevealTests {
 
 Оролцогчид бусдын сонголтыг харсны дараа илчлэлтээ саатуулж болно. Илчлэлтүүдийг нэгтгэдэг аппликейшнд илэрхий эцсийн хугацаа, илчлээгүй тохиолдлын дүрэм болон протоколд нь шаардлагатай аливаа эдийн засгийн торгууль хэрэгтэй. Зөвхөн амлалт–илчлэлт нь энэ урамшууллын асуудлыг шийдэхгүй.
 
-Хэлний үндсэн болон тестийн синтаксийг [Kotodama-тай танилцах аялал](./kotodama.md)-аас үзнэ үү. Ижил гэрээ болон тест тогтоосон commit-д [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.ko) болон [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.test.ko) нэрээр хадгалагдана.
+Хэлний үндсэн болон тестийн синтаксийг [Kotodama-тай танилцах аялал](./kotodama.md)-аас үзнэ үү. Ижил гэрээ болон тест тогтоосон commit-д [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.ko) болон [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.test.ko) нэрээр хадгалагдана.

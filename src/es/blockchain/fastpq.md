@@ -1,18 +1,70 @@
 ---
 translation_locale: es
 translation_source: /blockchain/fastpq.md
-translation_source_hash: 98c258ab99bcc7d7d51b69ddd26e39b19ef4eb14d53001825f3737144d68f0e5
+translation_source_hash: d82aca264fed008c3e71e69d6a751988bc41604b6bdbb655b14eb3b641c1f07c
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
-# FastPQ {#fastpq}
 
-FastPQ es la ruta de prueba STARK de Iroha para efectos de ejecución seleccionados. No reemplaza la ejecución normal de transacciones ni el consenso. Las transacciones siguen pasando por ISI, IVM y Sumeragi como de costumbre; FastPQ prueba después los efectos compatibles a partir del registro de origen que capturó la ejecución del bloque.
+# FASTPQ {#fastpq}
 
-La integración actual del host tiene dos caminos principales:
+FASTPQ produce una prueba compacta de que los saldos de activos cambiaron exactamente como afirma un enunciado público. Quien tenga el enunciado puede comprobar la prueba sin volver a ejecutar las transacciones. La prueba usa solo funciones hash y aritmética de cuerpos finitos, así que no necesita una configuración de confianza.
 
-- efectos sobre activos numéricos de bloques finalizados, probados por el carril del probador del nodo
-- sobres de prueba AXT de SORA Nexus cuyo `fastpq_binding` contiene una vinculación de FastPQ
+FASTPQ es un complemento del consenso, no un sustituto. Las transacciones se ejecutan mediante ISI o IVM y alcanzan la finalidad mediante Sumeragi. Un artefacto verificado localmente no establece la autoridad de origen, la finalidad ni el permiso para gastar.
+
+::: warning No apto para producción
+
+El probador y el verificador están implementados, pero no han superado una revisión criptográfica independiente. No confíes en una prueba FASTPQ para proteger valor real.
+
+:::
+
+Hay dos tipos de artefacto:
+
+| Artefacto | Prueba | Quién lo produce |
+| -------- | -------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Ordinario | Las transferencias, acuñaciones, quemas y retiradas de activos de una entrada del libro mayor, en orden | Un nodo, en segundo plano, cuando el bloque ya es definitivo |
+| AXT | Las transferencias de una transacción cruzada atómica (AXT), vinculadas a su contexto exacto | Una aplicación |
+
+## API para desarrolladores {#developer-api}
+
+Los llamadores eligen un enunciado ordinario o AXT y los límites de recursos. No eligen circuitos, claves de verificación, número de consultas ni detalles internos de la transcripción. La ruta ordinaria es `offline_compact::prove_quantity_ordinary_artifact`; la ruta AXT es `offline_compact::prove_quantity_axt_artifact`, que `prove_axt_bound_batch` envuelve para lotes vinculados. La API transparente de `Prover`, `Proof` y `verify` de reproducción solo existe en el código de pruebas y en las compilaciones `dev-tools`.
+
+Este ejemplo genera y comprueba un artefacto AXT:
+
+```rust
+use fastpq_prover::offline_compact::{
+    ExpectedAxtContext, ExpectedStatement, ProvingLimits, VerificationLimits,
+    prove_quantity_axt_artifact, verify_quantity_axt_artifact,
+};
+use iroha_allocation::{AllocationBudget, AllocationReservation};
+use iroha_data_model::fastpq::FastpqPublicTransferStatementV1;
+
+fn prove_and_check(
+    authenticated_statement: &FastpqPublicTransferStatementV1,
+    context: ExpectedAxtContext<'_>,
+    budget: &AllocationBudget,
+    reservation: &mut AllocationReservation,
+) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+    let expected = ExpectedStatement::from_statement(authenticated_statement)?;
+    let limits = VerificationLimits::default();
+    let bytes = prove_quantity_axt_artifact(
+        authenticated_statement, expected, context,
+        ProvingLimits::default(), limits, budget, reservation,
+    )?;
+    verify_quantity_axt_artifact(&bytes, expected, context, limits)?;
+    Ok(bytes)
+}
+```
+
+El productor verifica su propio resultado antes de devolverlo. Un verificador independiente deriva `ExpectedStatement::from_statement` de su propio enunciado autenticado, nunca del artefacto que se comprueba. El contexto AXT también procede de los datos autenticados de quien hace la llamada. `budget` y `reservation` limitan la memoria que el probador puede usar para el árbol de saldos.
+
+Para un artefacto ordinario, usa `prove_quantity_ordinary_artifact` y `verify_quantity_ordinary_artifact`. Reciben `ExpectedExecutionEffects` en lugar de `ExpectedStatement`: el registro de origen de la entrada del libro mayor, que quien hace la llamada ha autenticado mediante la finalidad, y los resúmenes criptográficos esperados de sus efectos.
+
+## Enunciado y autoridad {#statement-and-authority}
+
+La verificación vincula el enunciado ordenado completo, las entradas públicas y la identidad del artefacto. El enunciado incluye el espacio de datos, el slot, las raíces de los saldos afectados, el contexto de permisos, el compromiso de la transacción y el compromiso del orden. Las raíces cubren el árbol de saldos afectados, no el estado mundial completo.
+
+Los artefactos ordinarios cubren transferencias, acuñaciones, quemas y la retirada de un activo cuyo suministro es cero. Los artefactos AXT cubren solo transferencias. Ninguno prueba cambios de permisos ni actualizaciones de metadatos. Un contenedor opaco de metadatos no es una prueba de transferencia. La coherencia de AXT por sí sola no autoriza un gasto remoto; la aplicación que lo rodea debe exigir una finalidad de origen autenticada, la intención exacta, protección contra repeticiones y una gestión duradera de los gastos.
 
 ## Ruta del testigo de transferencia {#transfer-witness-path}
 
@@ -72,33 +124,23 @@ Cada enunciado FastPQ incluye entradas públicas que vinculan la prueba al bloqu
 
 El `Hash` de Iroha es Blake2b-256 con el bit menos significativo del último byte puesto a uno. Un enunciado también incluye un hash de ordenación y todas sus filas canónicas y hechos de origen; la prueba los vincula todos.
 
-## Protocolo de prueba {#proof-protocol}
+## Privacidad y verificación {#privacy-and-verification}
 
-Los artefactos canónicos de FastPQ son pruebas DEEP enmascaradas sobre el campo Goldilocks con una extensión de grado 4. Su relación exacta, su transcripción y su geometría de consultas se definen en el [contrato fijado del protocolo DEEP de FastPQ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/fastpq_deep_protocol_contract.md).
-
-Los llamadores eligen un enunciado ordinario o AXT y los límites de recursos. No eligen circuitos, claves de verificación, número de consultas ni detalles internos de la transcripción. La ruta ordinaria es `offline_compact::prove_quantity_ordinary_artifact`; la ruta AXT es `offline_compact::prove_quantity_axt_artifact`, que `prove_axt_bound_batch` envuelve para lotes vinculados. La API transparente de `Prover`, `Proof` y `verify` de reproducción solo existe en el código de pruebas y en las compilaciones `dev-tools`.
-
-## Lo que verifica la prueba {#what-the-proof-checks}
+El productor enmascara las columnas privadas de la traza, los fragmentos del cociente y la composición con entropía criptográfica nueva. El verificador comprueba las aperturas autenticadas, la relación vinculada completa y FRI sin reconstruir el testigo privado. Esta construcción todavía necesita una revisión independiente de la solidez, de la ocultación y del modelo de oráculo aleatorio cuántico. Los valores del enunciado público siguen siendo públicos.
 
 Antes de cualquier trabajo privado, el productor prepara el enunciado público. Comprueba las cuentas, los montos, los valores, los recuentos de ocurrencias, el orden estable de las claves y la asignación de claves, y rechaza un enunciado cuyos hechos públicos no concuerden. Después, la relación sellada prueba las dos actualizaciones completas del árbol de Merkle disperso de 32 niveles de una ocurrencia de efecto o de transferencia por segmento. Los límites predeterminados permiten como máximo dos segmentos por artefacto.
 
 Cada traza tiene 65,536 filas. El productor compromete 301 columnas privadas y el verificador reconstruye 41 columnas públicas de forma independiente. Entropía criptográfica nueva enmascara las columnas de la traza, el cociente y un polinomio de composición comprometido de forma independiente. La división del cociente debe ser exacta. El productor verifica su propio artefacto antes de devolverlo.
 
-Los valores del enunciado público no se ocultan. Que una operación esté presente en el formato de transmisión no la admite: solo los efectos enumerados arriba tienen relaciones, y los enunciados AXT solo admiten transferencias con testigo.
-
-## Carril del probador {#prover-lane}
-
-`iroha3d` inicia un trabajador del probador FastPQ durante el arranque del nodo, antes de que Torii acepte envíos, salvo que Kura se inicie con `init_mode = "fast"`. El trabajador inicializa su backend en segundo plano, por lo que el arranque continúa si la inicialización falla; en ese caso, el carril queda deshabilitado.
-
-El trabajador sondea el estado finalizado del nodo y el almacenamiento de Kura. Para cada bloque finalizado obtiene el origen autenticado, reproduciendo la ejecución nativa cuando el origen no está almacenado, y prueba los enunciados completos del bloque uno a uno con la ruta ordinaria. Tras un reinicio, reconstruye el prefijo autenticado a partir del génesis firmado fijado. Guarda cada artefacto en el almacén FastPQ acotado de Kura. Un artefacto almacenado es solo un anuncio: antes de continuar, el productor autentica el origen y vuelve a verificar el artefacto.
-
-La producción de pruebas es local del nodo. No es una puerta de admisión de transacciones ni de consenso: la ejecución, la confirmación y la finalidad no esperan a una prueba. Un fallo reintentable deja el trabajo para un intento posterior, y se ejecuta un único productor por proceso.
-
-## Verificación {#verification}
-
 Un verificador comprueba un artefacto frente a expectativas que deriva de su propio enunciado autenticado, nunca del artefacto que se comprueba. La verificación decodifica cada segmento una sola vez dentro de unos límites, evalúa la AIR una vez en el punto fuera del dominio, autentica cada fila abierta, hoja del cociente y fibra FRI, así como el terminal FRI completo, frente a las raíces comprometidas, y realiza como máximo 385 comprobaciones de plegado. No construye ningún testigo privado, traza ni extensión de bajo grado completa.
 
-El éxito establece la coherencia con las expectativas del llamador. No otorga autoridad de ejecución, finalidad del origen, admisión de reproducción ni autorización de gasto AXT.
+## Recursos y hardware {#resources-and-hardware}
+
+Generar la prueba es un trabajo síncrono y costoso. Ejecútalo en un proceso de trabajo y gestiona `ProvingError::Busy` con una cola acotada o una política de reintentos. La implementación admite un productor por proceso y construye los segmentos del paquete de forma secuencial.
+
+Los límites predeterminados incluyen `500,084` bytes por prueba hija, `2 GiB` de carga útil de trabajo contabilizada por segmento y `2^42` unidades de trabajo estructural. Los artefactos completos, la decodificación y la preparación del origen tienen límites adicionales. Usa `quantity_artifact_resources` para planificar sin el testigo; el productor real comprueba su plan exacto de forma independiente. La carga útil contabilizada no es una medida de la memoria del proceso.
+
+`ProvingLimits.digest_execution` usa la CPU de forma predeterminada. Al seleccionar explícitamente un dispositivo, su disponibilidad se comprueba antes del trabajo privado, y la operación falla en lugar de cambiar a otra opción sin avisar. La ruta de Metal acelera el cálculo masivo de hojas y los nodos padre inferiores del árbol de Merkle; no traslada toda la prueba a la GPU. Los kernels del dispositivo deben conservar el resultado de la CPU. La disponibilidad del hardware no equivale por sí sola a una cualificación.
 
 Límites predeterminados de `offline_compact::VerificationLimits`, que también usa la ruta ordinaria:
 
@@ -112,6 +154,28 @@ Límites predeterminados de `offline_compact::VerificationLimits`, que también 
 | Consultas en todos los segmentos | 154 |
 
 El carril del nodo limita además los bytes de transmisión del artefacto a `zk.fastpq.proof_sidecar_max_bytes` y al límite de objetos FastPQ de Kura. Antes de la decodificación, un blob de prueba AXT puede contener como máximo 2 MiB, y su carga útil FastPQ incorporada, como máximo 1 MiB.
+
+## Conjuntos de parámetros {#parameter-sets}
+
+La primera versión tiene exactamente un conjunto de parámetros, `fastpq-state-transition-stark-v1`. Los lotes y las vinculaciones AXT lo nombran, y la generación de pruebas AXT rechaza cualquier otro nombre. El contrato del protocolo DEEP fija la geometría de los artefactos de la versión publicada:
+
+| Elemento | Valor |
+| -------------------------- | ----------------------------------------------------- |
+| Campo | Goldilocks `p = 2^64 - 2^32 + 1`, extensión `u^4 - 7` |
+| Filas de la traza | 65,536 |
+| Filas de evaluación | 8,388,608 (factor de expansión 128) |
+| Aridades de plegado FRI | `[16, 16, 8, 8, 4]` |
+| Consultas | 77 posiciones distintas |
+| Grinding | ninguno |
+| Compromisos y transcripción | SHA3-256 y SHAKE256 |
+
+## Carril del probador {#prover-lane}
+
+`iroha3d` inicia un trabajador del probador FastPQ durante el arranque del nodo, antes de que Torii acepte envíos, salvo que Kura se inicie con `init_mode = "fast"`. El trabajador inicializa su backend en segundo plano, por lo que el arranque continúa si la inicialización falla; en ese caso, el carril queda deshabilitado.
+
+El trabajador sondea el estado finalizado del nodo y el almacenamiento de Kura. Para cada bloque finalizado obtiene el origen autenticado, reproduciendo la ejecución nativa cuando el origen no está almacenado, y prueba los enunciados completos del bloque uno a uno con la ruta ordinaria. Tras un reinicio, reconstruye el prefijo autenticado a partir del génesis firmado fijado. Guarda cada artefacto en el almacén FastPQ acotado de Kura. Un artefacto almacenado es solo un anuncio: antes de continuar, el productor autentica el origen y vuelve a verificar el artefacto.
+
+La producción de pruebas es local del nodo. No es una puerta de admisión de transacciones ni de consenso: la ejecución, la confirmación y la finalidad no esperan a una prueba. Un fallo reintentable deja el trabajo para un intento posterior, y se ejecuta un único productor por proceso.
 
 ## Sobres de prueba AXT de SORA Nexus {#sora-nexus-axt-proof-envelopes}
 
@@ -168,22 +232,6 @@ $$
 \operatorname{SHA256}(E(\operatorname{canonical\_binding}))
 $$
 
-## Conjuntos de parámetros {#parameter-sets}
-
-La primera versión tiene exactamente un conjunto de parámetros, `fastpq-state-transition-stark-v1`. Los lotes y las vinculaciones AXT lo nombran, y la generación de pruebas AXT rechaza cualquier otro nombre. El contrato del protocolo DEEP fija la geometría de los artefactos de la versión publicada:
-
-| Elemento | Valor |
-| -------------------------- | ----------------------------------------------------- |
-| Campo | Goldilocks `p = 2^64 - 2^32 + 1`, extensión `u^4 - 7` |
-| Filas de la traza | 65,536 |
-| Filas de evaluación | 8,388,608 (factor de expansión 128) |
-| Aridades de plegado FRI | `[16, 16, 8, 8, 4]` |
-| Consultas | 77 posiciones distintas |
-| Grinding | ninguno |
-| Compromisos y transcripción | SHA3-256 y SHAKE256 |
-
-La calificación para producción no está disponible. Las revisiones independientes de solidez, ocultación y Fiat-Shamir de esta construcción están pendientes, y el [registro fijado de preparación para producción](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/fastpq_production_readiness.md) no hace ninguna afirmación de seguridad normalizada por trabajo.
-
 ## Configuración {#configuration}
 
 La configuración FastPQ está anidada bajo `zk.fastpq`.
@@ -214,6 +262,8 @@ step_timeout_ms = 30000
 max_native_steps = 16
 max_source_entries = 65536
 max_source_statements = 16384
+# Optional: background proof threads. By default, as many as the main worker pool.
+# worker_threads = 2
 ```
 
 Ambos modos solo aceptan `cpu` o `gpu` y su valor predeterminado es `cpu`. Establecer cualquiera de ellos en `gpu` hace que el cálculo de hashes de las pruebas requiera un dispositivo: Metal en macOS y CUDA en los demás sistemas. Si la compatibilidad con GPU no está compilada o el dispositivo no supera la verificación previa, el carril del probador permanece deshabilitado; nunca recurre a la CPU. El dispositivo ejecuta el cálculo masivo de hashes de las hojas de Merkle y de los nodos padre inferiores; la transcripción, el árbol superior ordenado y la aritmética de la traza permanecen en la CPU. Con `poseidon_mode = "gpu"`, el nodo también agrupa en lotes los resúmenes Poseidon de las transcripciones en la GPU cuando se supera una verificación previa independiente; de lo contrario, los calcula en la CPU.
@@ -252,6 +302,12 @@ Cuando la telemetría está habilitada, FastPQ exporta métricas sobre la selecc
 Las métricas de modo, de GPU, de la cola de Metal y de relleno con ceros requieren el perfil de telemetría `extended` o `full` y no se exportan cuando Kura se inicia con `init_mode = "fast"`. Las métricas de la cola de Metal y de relleno con ceros también requieren una compilación `fastpq-gpu` en macOS.
 
 Para la evaluación general del rendimiento, utilice estos con las señales de consenso y de cola listadas en [Rendimiento y Métricas](/es/guide/advanced/metrics.md).
+
+## Cualificación {#qualification}
+
+El repositorio de código fuente contiene una prueba hija completa que se reprodujo byte a byte en la CPU y con Metal, y que superó un verificador independiente. Las formas máximas de aplicación, el uso de recursos con varias pruebas hijas, la integración final con la red y la revisión criptográfica independiente siguen siendo trabajos de cualificación aparte.
+
+Consulta la [especificación de la API y del protocolo](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/fastpq_deep_protocol_contract.md) y el [registro de validación vinculado al código fuente](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/fastpq_production_readiness.md) de la implementación. Que las comprobaciones locales se superen no demuestra que la implementación esté lista para publicarse.
 
 ## Referencia relacionada {#related-reference}
 

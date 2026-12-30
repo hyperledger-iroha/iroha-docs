@@ -4,13 +4,13 @@ Before promoting an Iroha application or network change, exercise it in the
 smallest environment that can expose the relevant risk. For Taira and production,
 a four-validator rehearsal and fixed-duration fault tests such as a 24-hour
 test are optional. See the pinned
-[network deployment specification](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/network_deployment.md).
+[network deployment specification](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/network_deployment.md).
 
 No regression check is a deployment prerequisite for Taira or production.
 Taira requires signed source and custody of the built artifacts. Its deployment
 workflow still runs preflight, authenticated bootstrap, finality, and readiness
 checks. See the pinned
-[Taira release preparation contract](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_release.md).
+[Taira release preparation contract](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/docs/source/taira_release.md).
 
 ## Optional Localnet Diagnostics {#optional-localnet-diagnostics}
 
@@ -60,6 +60,9 @@ See
   scripts before the first production write.
 - For network changes, keep the previous binary, config bundle, signed
   genesis, and operational runbook available during the release.
+- Before you upgrade a node, stop it and run the new binary with `--check-config`,
+  `--check-storage`, and `--check-replay`. These checks do not change the stored
+  ledger.
 - Set a decision point for aborting the rollout based on objective signals
   such as rejection rate, queue growth, latency, or peer health.
 

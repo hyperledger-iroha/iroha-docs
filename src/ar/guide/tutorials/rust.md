@@ -1,85 +1,228 @@
 ---
 translation_locale: ar
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: cd12f15f31a0d0fa7b98d3cc20d5f62f9174b184b6ebf81452a56e7d409e8caa
+translation_source_hash: fee40b11d34a1fcf7754cbe18363844cfe32c3653db466aa236f1518efc958ec
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
+
 # Rust {#rust}
 
-تنفيذ Rust يعيش في مساحة العمل الرئيسية ويظل الطريقة الأكثر مباشرة للعمل مع قاعدة كود Iroha 3.
+[تنفيذ التحويل](/ar/guide/tutorials/index.md#run-the-transfer)
+
+[`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
+
+حزمة Rust SDK هي الحزمة البرمجية `iroha`. وهي تستخدم أنواع البيانات نفسها التي تستخدمها العقدة. استخدمها لقراءة حالة دفتر الأستاذ، وبناء المعاملات وتوقيعها، وانتظار النهائية، وبث الأحداث من تطبيق Rust.
 
 ## ما ستحصل عليه {#what-you-get}
 
-المستودع الأصلي يعرض حاليًا:
+يعرض المستودع الأصلي حاليًا ما يلي:
 
-- حزمة برامج العميل `iroha` Rust
-- الـ `iroha` CLI كأكمل عميل مرجعي
-- نموذج بيانات مشترك، التشفير، وحزم البرمجيات Norito المستخدمة من قبل طبقة SDK
+- الحزمة البرمجية `iroha` لعميل Rust، بعميل غير متزامن وعميل متزامن
+- `iroha` CLI، وهي تطبيق كامل مبني على تلك الحزمة
+- حزم برمجية مشتركة لنموذج البيانات والتشفير وNorito تستخدمها طبقة SDK
 
 ## نقطة البداية الموصى بها {#recommended-starting-point}
 
-لحالة المشروع الحالية، ابدأ بالمرجع CLI وبيئة العمل نفسها:
+استنسخ مساحة العمل، وانتقل إلى إيداع Git الذي تشغّله شبكتك، وابنِ CLI. ويثبّت المستودع إصدار سلسلة أدوات Rust في `rust-toolchain.toml`:
 
 ```bash
 git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
-cargo build --workspace
+git checkout --detach ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76
+cargo build --locked --release -p irohad -p iroha_cli -p iroha_kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
-شغّل العميل المرجعي باستخدام تكوين العميل الافتراضي المُسجَّل:
+ثم [أعدّ شبكة محلية](/ar/guide/tutorials/index.md#prepare-a-local-network) واعرض قائمة نطاقاتها باستخدام إعدادات العميل المولّدة:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-## حاول Taira للقراءة فقط {#try-taira-read-only}
+## تجربة Taira للقراءة فقط {#try-taira-read-only}
 
-من نفس مساحة العمل، جرب مساعد التشخيصات العامة Taira:
+من نسخة مساحة العمل المحلية نفسها، جرّب أداة التشخيص المساعدة لشبكة Taira العامة:
 
 ```bash
-cargo run --bin iroha -- taira doctor \
+iroha taira doctor \
   --public-root https://taira.sora.org \
   --json
 ```
 
-للتحقق على مستوى الطريق، استخدم Torii JSON API مباشرة:
+لإجراء فحوص على مستوى المسارات، استخدم JSON API في Torii مباشرةً:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
 
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=5' \
-  | jq -r '.items[] | [.id, .name, .total_quantity] | @tsv'
+  | jq -r '.items[] | [.id, .name, .mintable] | @tsv'
 ```
 
 بعد إنشاء `taira.client.toml`، يمكن للملف الثنائي نفسه تهيئة حساب وتمويله باستخدام `iroha taira account` وإرسال أوامر دفتر سجل موقعة عادية إلى Taira. احتفظ بهذه منفصلة عن اختبارات الوحدة العادية لأنها تتطلب حسابًا ممولًا من خدمة التمويل التجريبي وتوافر شبكة تجريبية حية.
 
-## استخدام حزمة برامج العميل Rust {#using-the-rust-client-crate}
+## استخدام الحزمة البرمجية لعميل Rust {#using-the-rust-client-crate}
 
-تثبيت نسخة Git Iroha المستخدمة في شبكتك:
+ثبّت نسخة Iroha في Git التي تستخدمها شبكتك:
 
 ```toml
 [dependencies]
-iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_COMMIT>", package = "iroha" }
+iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76", package = "iroha" }
+eyre = "0.6"
 ```
 
-إذا كنت بحاجة إلى أكثر الأمثلة اكتمالًا حول كيفية استخدام أسطح Rust في الممارسة العملية، تفقد:
+للنسخة المحلية من المستودع، استخدم `iroha = { path = "/path/to/iroha/crates/iroha" }`.
 
+تستخدم الأمثلة أدناه العميل المتزامن في `iroha::blocking`. وفي تطبيق غير متزامن، استخدم `iroha::client::Client::builder(config).build()?` وأضف `.await` إلى استدعاءات الشبكة. ويعيد العميل المتزامن خطأ عندما تستدعيه داخل بيئة تشغيل غير متزامنة.
+
+### الاتصال {#connect}
+
+```rust
+use iroha::{blocking::Client, config::Config};
+
+let config = Config::load_file("localnet/client.toml")?;
+let client = Client::new(config)?;
+
+let status = client.status().get()?;
+println!("{} peers, {} blocks", status.peers, status.blocks);
+```
+
+يحدد ملف الإعدادات عنوان URL لـ Torii ومعرّف الشبكة والحساب مع مفتاحه الخاص. ويوقّع العميل كل معاملة بذلك المفتاح.
+
+لإنشاء معرّف حساب لمفتاح جديد:
+
+```rust
+use iroha::{
+    crypto::{Algorithm, KeyPair},
+    data_model::prelude::AccountId,
+};
+
+let key_pair = KeyPair::try_random_with_algorithm(Algorithm::Ed25519)?;
+let new_account = AccountId::new(key_pair.public_key().clone());
+```
+
+تنشئ `KeyPair::try_random()` مفتاح ML-DSA-65.
+
+### القراءة {#read}
+
+```rust
+use iroha::{
+    collections::{Collection, ListQuery, field},
+    data_model::prelude::AssetDefinitionId,
+};
+
+let me = client.client().account().clone();
+let xor: AssetDefinitionId = "6TEAJqbb8oEPmLncoNiMRbLEK6tw".parse()?;
+
+let query = ListQuery::new()
+    .filter(field("asset").eq(xor.to_string()))
+    .limit(10);
+for balance in client.list(Collection::AccountAssets(me.clone()), query) {
+    println!("{:?}", balance?.get("quantity"));
+}
+```
+
+تطلب `list` الصفحة التالية عندما تصل الحلقة إليها. وتقرأ `list_page` صفحة واحدة. ويسمّي `Collection` كل قائمة، مثل `Domains` و`Accounts` و`AssetDefinitions` و`Nfts` و`Transactions`.
+
+### الإرسال والتأكيد {#submit-and-confirm}
+
+```rust
+use iroha::data_model::{
+    prelude::{AccountId, AssetId, Transfer},
+    transaction::FeePaymentIntent,
+};
+
+let recipient = AccountId::parse_encoded(&std::env::var("IROHA_RECIPIENT")?)?;
+let transfer = Transfer::asset_quantity(AssetId::new(xor, me), 1_u32, recipient);
+
+let hash = client.submit(transfer, FeePaymentIntent::authority(Vec::new(), None))?;
+println!("Applied: {hash}");
+```
+
+يبيّن وسيط الرسوم أن حساب التوقيع هو الدافع. وتبني `submit` المعاملة، وتطلب من Torii رسومها الدقيقة، وتضيف الحدود المعادة، وتوقّع، وترسل، وتنتظر إلى أن تصبح المعاملة `Applied`. وتضع `submit_all` عدة تعليمات في معاملة واحدة.
+
+لتخزين قيمة التجزئة قبل الإرسال، نفّذ الخطوات نفسها بنفسك:
+
+```rust
+use iroha::{
+    client::{AccountTransactionDraft, FeeQuoteRequest},
+    data_model::prelude::InstructionBox,
+};
+
+let account = client.account_client();
+let instructions: Vec<InstructionBox> = vec![transfer.into()];
+let mut payload = account.prepare_transaction(AccountTransactionDraft::new(
+    instructions,
+    FeePaymentIntent::authority(Vec::new(), None),
+    Default::default(),
+))?;
+let quote = client.quote_fees(FeeQuoteRequest::AccountSignature { payload: &payload })?;
+payload.fee_payment = quote.intent;
+
+let transaction = account.sign_transaction(payload)?;
+println!("Submitting {}", transaction.hash());
+client.submit_transaction_and_wait(&transaction)?;
+```
+
+### بث الأحداث {#stream-events}
+
+::: warning
+افتح البث قبل الإرسال. فهو مباشر فقط: لا يعيد الاتصال ولا يعيد الأحداث الماضية. وبعد أي انقطاع، اقرأ حالة المعاملة.
+:::
+
+```rust
+use iroha::{
+    blocking::AccountClient,
+    data_model::events::{
+        EventBox,
+        pipeline::{PipelineEventBox, TransactionEventFilter},
+    },
+};
+use std::time::Duration;
+
+let events = AccountClient::from_client(client.account_client().clone())?;
+let mut stream = events
+    .events()
+    .subscribe([TransactionEventFilter::default().for_hash(transaction.hash())])?;
+
+while let Some(event) = stream.recv(Some(Duration::from_secs(60)))? {
+    if let EventBox::Pipeline(PipelineEventBox::Transaction(event)) = event {
+        println!("{:?}", event.status());
+    }
+}
+```
+
+تبث `account.blocks().subscribe(height)` الكتل كاملة. ويحتاج الحساب إلى الإذن `CanReadAllLedgerData`.
+
+### معالجة الأخطاء {#handle-errors}
+
+تعيد عمليات القراءة والبث `iroha::Error`:
+
+| النوع | المعنى |
+| --- | --- |
+| `Api` | رفض Torii الطلب. تعيد `code()` رمز الخطأ. |
+| `InvalidListQuery` | الاستعلام غير صالح. لم ترسله حزمة SDK. |
+| `Http` | تحمل الاستجابة حالة خطأ من دون خطأ منظّم البنية. |
+| `Transport`، `Timeout` | فشل الطلب أو استغرق وقتًا طويلًا. |
+| `StreamClosed`، `StreamProtocol` | انتهى بث الأحداث بخطأ. |
+
+تعيد `submit` كائن `eyre::Report`. حوّله إلى نوعه المحدد للعثور على السبب. ويحمل `TransactionRejectionReason` سبب الرفض. ويعني `TransactionDispatchOutcomeUnknownError` أن المعاملة قد تنجح مع ذلك: تحقق من قيمة تجزئتها، ولا ترسل معاملة جديدة.
+
+## العثور على مزيد من الأمثلة {#find-more-examples}
+
+للاطلاع على الاستخدام العملي لواجهات Rust، افحص ما يلي:
+
+- [`crates/iroha/README.md`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/README.md)
+- [`crates/iroha/examples/tutorial.rs`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/examples/tutorial.rs)
 - `crates/iroha_cli`
-- `crates/iroha/README.md`
-- `crates/iroha_cli/README.md`
+
+تغطي الحزمة البرمجية أيضًا التسوية الخاصة، وعمليات الدفع الدائمة، ورموز QR للدفع، واستعلامات حزم Musubi، و[مكالمات Kaigi](/ar/guide/tutorials/kaigi.md).
 
 لعمليات سير العمل الخاصة بالضمان المُدار بواسطة دفتر السجل، انظر [ضمان الأصل المحلي](/ar/blockchain/escrow.md#rust-sdk). يحتوي نموذج البيانات في Rust حاليًا على أكمل تغطية محددة الأنواع لضمان السوق، وأقفال الأصول العامة، والضمان المشروط، والاستعلامات، والأحداث.
 
-يمكنك إعادة توليد عرض بيانات نقطة الوقت المحلي CLI للمساعدة باستخدام:
+لكتابة مرجع CLI الكامل في ملف، شغّل:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > iroha-cli.md
 ```
-
-## ملاحظات {#notes}
-
-- يوفر CLI حاليًا تغطية أفضل من مستندات حزمة البرامج المستقلة.
-- بالنسبة لتدفقات نمط المشغل، فإن وثائق CLI هي المصدر الأحدث.

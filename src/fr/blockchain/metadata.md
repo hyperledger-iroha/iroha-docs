@@ -1,32 +1,33 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/metadata.md
-translation_source_hash: 20e78492bf757147f2c9afed2d3b51639bc79913d3d8e4351193b6011f5469c2
+translation_source_hash: b2097e4267384d969b1893f085a368535406e3a27318378cb58dafcfb5a77471
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
+
 # Métadonnées {#metadata}
 
-Les métadonnées sont une carte clé-valeur vérifiée attachée aux objets du grand livre blockchain. Les clés sont des valeurs `Name` et les valeurs sont des charges utiles JSON (`Json`).
+Les métadonnées sont une table clé-valeur contrôlée, attachée aux objets du registre. Les clés sont des valeurs `Name` et les valeurs sont des charges utiles JSON (`Json`).
 
-Les objets suivants peuvent contenir des métadonnées :
+Les objets suivants peuvent porter des métadonnées :
 
 - domaines
 - comptes
-- actifs
-- définitions des actifs
-- NFTs
-- RWAs
+- soldes d’actifs
+- définitions d’actifs
+- NFT
+- RWA
 - déclencheurs
 - transactions
 
-Utilisez des métadonnées pour de petits champs descriptifs ou d'indexation qui appartiennent à l'état du registre de la blockchain. Les charges utiles volumineuses doivent être stockées en dehors du WSV et référencées par une valeur de résumé cryptographique, URI, ou un chemin SoraFS.
+Utilisez les métadonnées pour de petits champs de description ou d’indexation qui ont leur place dans l’état du registre. Les charges utiles volumineuses doivent être stockées en dehors de la WSV et référencées par une empreinte, une URI ou un chemin SoraFS.
 
-Pour des conseils sur le choix des métadonnées, des ressources, NFTs, RWAs, ou du stockage hors chaîne, voir [Choix de stockage des métadonnées et du registre blockchain](/fr/guide/configure/metadata-and-store-assets.md).
+Pour choisir entre métadonnées, actifs, NFT, RWA et stockage hors chaîne, voir [Choix de stockage : métadonnées et registre](/fr/guide/configure/metadata-and-store-assets.md).
 
-## Essayez-le sur Taira {#try-it-on-taira}
+## Essayer sur Taira {#try-it-on-taira}
 
-Les métadonnées sont visibles via les lectures normales des ressources. Cette commande répertorie les définitions d'actifs Taira qui ont actuellement des métadonnées :
+Les métadonnées sont visibles dans les lectures ordinaires des ressources. Cette commande liste les définitions d’actifs de Taira qui possèdent actuellement des métadonnées :
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
@@ -35,7 +36,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
     | {id, name, metadata}'
 ```
 
-Utilisez le même modèle pour les domaines et les comptes :
+Suivez le même modèle pour les domaines et les comptes :
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
@@ -45,20 +46,145 @@ curl -fsS 'https://taira.sora.org/v1/accounts?limit=20' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-Considérez une sortie vide comme un résultat valide. Cela signifie que la page actuelle des objets Taira ne contient pas de métadonnées, et non que le point de terminaison API a échoué.
+Considérez une sortie vide comme un résultat valide. Elle signifie que la page actuelle d’objets Taira ne contient pas de métadonnées, et non que le point de terminaison a échoué.
 
-## Mise à jour des métadonnées {#updating-metadata}
+## Mettre à jour les métadonnées {#updating-metadata}
 
-Les métadonnées sont modifiées avec les opérations d'instruction Iroha :
+Les métadonnées se modifient avec des instructions spéciales Iroha :
 
 - [`SetKeyValue`](/fr/blockchain/instructions.md#setkeyvalue-removekeyvalue) insère ou remplace une clé
 - [`RemoveKeyValue`](/fr/blockchain/instructions.md#setkeyvalue-removekeyvalue) supprime une clé
 
-Le principal autorisé soumettant la transaction doit avoir la permission requise par le validateur d'exécution logiciel actif. Pour la surface de permission par défaut, voir [Jetons de permission](/fr/reference/permissions.md).
+Les deux s’appliquent aux domaines, comptes, définitions d’actifs, NFT, RWA et déclencheurs. Un solde d’actif a sa propre paire d’instructions, `SetAssetKeyValue` et `RemoveAssetKeyValue`. Les métadonnées d’une transaction font partie de la transaction signée et ne peuvent plus être modifiées ensuite.
+
+Par défaut, les valeurs de métadonnées d’une transaction peuvent être imbriquées sur 8 niveaux au plus. Le paramètre de la chaîne `max_metadata_depth` fixe cette limite. Certaines clés de compte sont réservées au registre lui-même, comme celle qui stocke les contrôles des transferts d’actifs, et toute écriture sur ces clés est rejetée.
+
+L’autorité qui soumet la transaction doit posséder la permission exigée par le validateur actif de l’environnement d’exécution. Pour les permissions par défaut, voir [Jetons de permission](/fr/reference/permissions.md).
+
+Utilisez un compte de test approvisionné et une clé neuve. Toute écriture remplace l’ancienne valeur. Vérifiez séparément le droit de lecture et le droit de modifier les métadonnées. Exécutez chaque exemple indépendamment et fournissez les clés de signature uniquement à l’exécution.
+
+```bash
+printf '{"tier":2}' |
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
+    account meta set --id "$ACCOUNT_ID" --key demoProfile
+iroha --config "$IROHA_CONFIG" account meta get --id "$ACCOUNT_ID" --key demoProfile
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
+  account meta remove --id "$ACCOUNT_ID" --key demoProfile
+```
+
+```js
+import {
+  buildSetAccountKeyValueInstruction, field, quoteAndSignTransaction,
+} from "@iroha/iroha-js"
+
+async function demoMetadata(torii, networkId, authority, privateKey) {
+  const key = "demoProfile"
+  const canonicalAuth = { accountId: authority, privateKey }
+
+  async function submit(instruction) {
+    const signed = await quoteAndSignTransaction(torii, {
+      networkId, authority, privateKey, instructions: [instruction],
+      feePayment: { payer: "authority", chargeLimits: [] },
+    }, { canonicalAuth })
+    await torii.submitTransactionAndWait(signed.signedTransaction)
+  }
+
+  await submit(buildSetAccountKeyValueInstruction({
+    accountId: authority, key, value: { tier: 2 },
+  }))
+  const page = await torii.accounts.list(
+    { filter: field("id").eq(authority), limit: 1 }, { canonicalAuth },
+  )
+  const row = page.items.find(item => item.id === authority)
+  const value = row?.metadata?.[key]
+  if (!value || typeof value !== "object" || Array.isArray(value) || value.tier !== 2) {
+    throw new Error("Check the metadata read")
+  }
+  await submit({ RemoveKeyValue: { Account: { object: authority, key } } })
+}
+```
+
+```python
+from iroha_python import TransactionDraft
+
+def demo_metadata(client, config, private_key):
+    key = "demoProfile"
+
+    def submit(draft):
+        envelope, _ = draft.quote_and_sign(client, private_key)
+        client.submit_transaction_envelope_and_wait(envelope)
+
+    submit(TransactionDraft(config).set_account_key_value(key, {"tier": 2}))
+    row = client.find_account(config.authority)
+    if row is None or (row.get("metadata") or {}).get(key) != {"tier": 2}:
+        raise ValueError("Check the metadata read")
+    submit(TransactionDraft(config).remove_account_key_value(key))
+```
+
+Les signataires enregistrés peuvent lire leurs propres métadonnées avec `FindAccountById`. `CanReadAccountData` autorise la lecture de toutes les clés et valeurs des métadonnées d’un compte précis. `CanReadAllLedgerData` couvre tous les comptes. Un exécuteur personnalisé peut restreindre davantage ces lectures. Avec l’exécuteur par défaut, déplacer des champs de votre compte vers un autre exige `CanModifyAccountMetadata` pour le compte de destination.
+
+Cet exemple Rust déplace deux champs entre deux comptes distincts en une seule transaction. La lecture préalable est séparée et les valeurs de destination peuvent être écrasées. Si des écritures concurrentes sont possibles, vérifiez les valeurs attendues pendant l’exécution. Cet exemple utilise [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/src/blocking.rs#L406-L415).
+
+```rust
+use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
+use iroha_model_base::name::Name;
+
+fn move_demo_metadata(
+    client: &iroha::blocking::Client,
+    source: AccountId,
+    destination: AccountId,
+) -> eyre::Result<()> {
+    eyre::ensure!(source != destination, "choose two different accounts");
+    let fee = || FeePaymentIntent::authority(Vec::new(), None);
+    let label: Name = "demoLabel".parse()?;
+    let active: Name = "demoActive".parse()?;
+    client.submit_all(
+        [
+            SetKeyValue::account(source.clone(), label.clone(), Json::new("east")),
+            SetKeyValue::account(source.clone(), active.clone(), Json::new(true)),
+        ],
+        fee(),
+    )?;
+
+    let account = client
+        .client()
+        .query_single(FindAccountById::new(source.clone()))?;
+    let mut changes = Vec::<InstructionBox>::new();
+    for key in [label, active] {
+        let value = account
+            .metadata()
+            .get(&key)
+            .cloned()
+            .ok_or_else(|| eyre::eyre!("missing source key"))?;
+        changes.push(SetKeyValue::account(destination.clone(), key.clone(), value).into());
+        changes.push(RemoveKeyValue::account(source.clone(), key).into());
+    }
+    client.submit_all(changes, fee())?;
+    Ok(())
+}
+```
+
+## Entrée JSON pour la CLI {#json-input-for-the-cli}
+
+`meta set` lit la valeur sur l’entrée standard et ne l’accepte que sous forme de JSON canonique :
+
+- les clés d’objet sont dans l’ordre alphabétique
+- il n’y a ni espace ni saut de ligne entre les éléments
+- il n’y a pas de saut de ligne après la valeur
+
+Sinon, la commande s’arrête avec le message `Json payload is valid but not in canonical lexical form`. Utilisez `printf` plutôt que `echo`, car `echo` ajoute un saut de ligne. `jq -cSj .` convertit la plupart des fichiers JSON existants :
+
+```bash
+jq -cSj . profile.json |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ACCOUNT" --key profile
+```
+
+La même règle s’applique au champ `payload` d’une permission. Le JSON qui l’entoure peut contenir des espaces et des sauts de ligne.
 
 ## Événements {#events}
 
-Les événements de données sont émis lorsque les métadonnées changent. La charge utile générique de l'événement est `MetadataChanged<Id>` :
+Des événements de données sont émis lorsque les métadonnées changent. La charge utile générique de l’événement est `MetadataChanged<Id>` :
 
 ```mermaid
 classDiagram
@@ -73,17 +199,25 @@ class AccountMetadataChanged
 class AssetMetadataChanged
 class AssetDefinitionMetadataChanged
 class DomainMetadataChanged
+class NftMetadataChanged
+class RwaMetadataChanged
+class TriggerMetadataChanged
 
 MetadataChanged --> AccountMetadataChanged
 MetadataChanged --> AssetMetadataChanged
 MetadataChanged --> AssetDefinitionMetadataChanged
 MetadataChanged --> DomainMetadataChanged
+MetadataChanged --> NftMetadataChanged
+MetadataChanged --> RwaMetadataChanged
+MetadataChanged --> TriggerMetadataChanged
 ```
 
-Utilisez [filtres d'événements de données](/fr/blockchain/filters.md#data-event-filters) pour vous abonner uniquement aux événements de métadonnées pour le type d'entité ou l'ID d'objet qui importe pour une intégration.
+L’événement est `MetadataInserted` lorsqu’une clé est ajoutée ou remplacée, et `MetadataRemoved` lorsqu’elle est supprimée.
+
+Utilisez les [filtres d’événements de données](/fr/blockchain/filters.md#data-event-filters) pour ne vous abonner qu’aux événements de métadonnées du type d’entité ou de l’ID d’objet qui importe à votre intégration.
 
 ## Requêtes {#queries}
 
-Les métadonnées sont renvoyées dans le cadre de l'objet interrogé. Par exemple, utilisez [`FindAccountById`](/fr/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/fr/reference/queries.md#domains-and-peers), ou [`FindAssetDefinitionById`](/fr/reference/queries.md#assets-nfts-and-rwas). Utiliser [`FindNfts`](/fr/reference/queries.md#assets-nfts-and-rwas) ou [`FindNftsByAccountId`](/fr/reference/queries.md#assets-nfts-and-rwas) pour NFTs, et [`FindRwas`](/fr/reference/queries.md#assets-nfts-and-rwas) pour RWA beaucoup. Ensuite, lisez le champ de métadonnées de l'objet. NFT les réponses aux requêtes exposent le NFT `content` carte en tant que métadonnées de l'enregistrement.
+Les métadonnées sont renvoyées avec l’objet interrogé. Par exemple, utilisez [`FindAccountById`](/fr/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/fr/reference/queries.md#domains-and-peers) ou [`FindAssetDefinitionById`](/fr/reference/queries.md#assets-nfts-and-rwas). Utilisez [`FindNfts`](/fr/reference/queries.md#assets-nfts-and-rwas) ou [`FindNftsByAccountId`](/fr/reference/queries.md#assets-nfts-and-rwas) pour les NFT, et [`FindRwas`](/fr/reference/queries.md#assets-nfts-and-rwas) pour les lots RWA. Lisez ensuite le champ de métadonnées de l’objet. Les réponses aux requêtes sur un NFT présentent la table `content` du NFT comme métadonnées de l’enregistrement.
 
-Les clés de métadonnées font partie de l'état du grand livre blockchain, il faut donc les maintenir stables et éviter d'encoder les changements de version spécifiques à l'application dans le nom de la clé lorsqu'une valeur JSON peut porter cette version explicitement.
+Les clés de métadonnées font partie de l’état du registre ; gardez-les donc stables et évitez d’encoder des versions propres à l’application dans le nom de la clé lorsqu’une valeur JSON peut porter cette version explicitement.

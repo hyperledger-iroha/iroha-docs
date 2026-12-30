@@ -1,31 +1,48 @@
 ---
 translation_locale: es
 translation_source: /help/integration-issues.md
-translation_source_hash: 2146a236adb3a3b3b896a1992daeecf6713988183ca53e4412f9b616ed2e9085
+translation_source_hash: 64c69b60c2c638813de354f7dea848895260e8ba914c49cf3d68884a2a4359ed
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+codex
 ---
+
 # Solución de problemas de integración {#troubleshooting-integration-issues}
 
-Esta sección ofrece consejos para la solución de problemas de la integración de Iroha 3. Si el problema que está experimentando no se describe aquí, contáctenos a través de [Telegram](https://t.me/hyperledgeriroha).
+[`iroha` · `iroha3d` · `kagami`](/es/reference/binaries.md)
+
+[Mi transacción está atascada](./overview.md#transaction-stuck) · [Mi saldo no ha cambiado](./overview.md#balance-unchanged) · [Falló el grifo de Taira](./overview.md#faucet-failed)
 
 ## El cliente no puede conectarse {#client-cannot-connect}
 
-Verifique que la configuración del cliente apunte a la dirección Torii del par de la red:
+Comprueba que la configuración del cliente apunte a la dirección de Torii del nodo:
 
 ```toml
 torii_url = "http://127.0.0.1:8080/"
 ```
 
-Para los cheques CLI, pase el mismo archivo explícitamente:
+Para las comprobaciones con la CLI, pasa explícitamente el mismo archivo:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-Si el par de red se ejecuta en Docker o Kubernetes, use la dirección del host o del servicio que sea accesible desde el proceso cliente. `127.0.0.1` dentro de un contenedor no es la máquina host.
+Si el nodo se ejecuta en Docker o Kubernetes, usa la dirección del host o del servicio a la que pueda llegar el proceso cliente. `127.0.0.1` dentro de un contenedor no es la máquina host.
 
-Para las pruebas en la red pública Taira, comience con una comprobación sin firmar del punto de acceso:
+::: details Comprobaciones rápidas · Torii
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+Usa `/livez` solo para decidir si el proceso responde. Usa `/readyz` para la admisión de tráfico. Responde `Ready`, o `503` con un error `service_unavailable` que no indica el motivo. Si recibes `503`, lee `/status` y el registro del nodo.
+
+:::
+
+Para las pruebas públicas en Taira, empieza con un sondeo sin firma del endpoint:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -35,45 +52,52 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
   | jq -r '.items[].id'
 ```
 
-Si estos comandos fallan con `502` o errores de TLS, DNS o tiempo de espera, resuelva la conectividad de red o espere a que esté disponible el punto de acceso de la testnet pública antes de depurar las claves de la cuenta o los datos de las transacciones.
+Si estos comandos fallan con errores `502`, de TLS, de DNS o de tiempo de espera agotado, corrige la conectividad de red o espera a que el endpoint público de la red de pruebas esté disponible antes de depurar las claves de cuenta o las cargas útiles de las transacciones.
 
-## Las transacciones son rechazadas {#transactions-are-rejected}
+**Verificar**
 
-La mayoría de los fallos en las transacciones son causados por una discrepancia de identidad o autorización:
+Ejecuta las comprobaciones desde el equipo de la aplicación. Corrige la URL, espera a que aparezca `Ready` y repite la lectura con el SDK.
 
-- la clave pública de la cuenta en la configuración del cliente no coincide con la clave privada utilizada para firmar
-- la cuenta no está registrada en el génesis de la blockchain ni por una transacción previa
-- la cuenta carece del token de permiso o del rol requerido por el validador de tiempo de ejecución del software
+## Se rechazan las transacciones {#transactions-are-rejected}
+
+La mayoría de los fallos de transacciones se deben a una discrepancia de identidad o de autorización:
+
+- el cliente usa el `chain` o el `network_id` de otra red, por ejemplo después de generar una red local nueva
+- la cuenta no está registrada en el génesis ni mediante una transacción anterior
+- a la cuenta le falta el token de permiso o el rol que exige el ejecutor
+- la cuenta no puede pagar la comisión de la transacción
 - un ID de dominio carece de la calificación de su espacio de datos, como en `domain.dataspace`
 
-Usa `--output-format text` mientras depuras los comandos CLI para que los errores sean más fáciles de leer:
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --fee-payer authority --output-format text tx ping --msg "hello"
-```
+[Se rechazan las transacciones](./overview.md#transaction-rejected)
 
 ## Las consultas devuelven resultados vacíos {#queries-return-empty-results}
 
-Los resultados vacíos de la consulta no siempre significan que la consulta falló. Verifica:
+Un resultado vacío no siempre significa que la consulta haya fallado. Comprueba que:
 
-- la transacción que debería crear el objeto fue confirmada
-- el dominio consultado, la definición de activo o el ID de la cuenta es canónico
-- la paginación o los filtros no están excluyendo la fila esperada
-- el cliente está conectado a la red prevista, no a otra red local
+- se haya confirmado la transacción que debía crear el objeto
+- el ID consultado de dominio, definición de activo o cuenta sea canónico
+- la paginación o los filtros no excluyan la fila esperada
+- el cliente esté conectado a la red prevista y no a otra red local
 
-Para las comprobaciones de dominio, comienza con la consulta más amplia:
-
-```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
-```
-
-## Los flujos de eventos o bloques se detienen temprano {#event-or-block-streams-stop-early}
-
-Los ejemplos de flujos de bloques y eventos utilizan los puntos de acceso de transmisión de Torii. Verifique que el par siga en ejecución y, después, pruebe con un tiempo de espera:
+Para comprobar dominios, empieza por la consulta más amplia:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-Para las integraciones HTTP, compare las rutas de sus puntos de acceso con la [referencia actual de puntos de acceso de Torii](/es/reference/torii-endpoints.md).
+[Mi saldo no ha cambiado](./overview.md#balance-unchanged)
+
+## Los flujos de eventos o bloques se interrumpen antes de tiempo {#event-or-block-streams-stop-early}
+
+Los ejemplos de flujos de bloques y de eventos dependen de los endpoints de streaming de Torii. Verifica que el nodo sigue en ejecución y después haz una prueba con un tiempo de espera:
+
+```bash
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events --timeout 30s block
+```
+
+`--timeout` termina toda la suscripción después de ese tiempo, aunque sigan llegando eventos. `ledger blocks` necesita una cuenta con el permiso `CanReadAllLedgerData`. El cliente de la red local generada lo tiene.
+
+[Los flujos de eventos o bloques se interrumpen antes de tiempo](./overview.md#event-stream)
+
+En las integraciones HTTP, compara las rutas de tus endpoints con la [referencia de endpoints de Torii](/es/reference/torii-endpoints.md) actual.

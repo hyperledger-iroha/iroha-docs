@@ -1,73 +1,87 @@
 ---
 translation_locale: uz
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: bb1044edb9d34264e36848ee773d4d313bfbfd91b45da2eeb831f7ef8920e9b4
+translation_source_hash: 6166ba7d8bcf921c28d8db28349e9e49dff48e6b1dc0af43c583a40a16a1247a
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
-# Kriptografik Kalitlarni Yaratish {#generating-cryptographic-keys}
 
-Iroha 3 uchun mijoz, tugun va tasdiqlovchi kalit materialini yaratishda `kagami keys` dan foydalaning.
+# Kriptografik kalitlarni yaratish {#generating-cryptographic-keys}
 
-## Asosiy ishlatish {#basic-usage}
+[`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
 
-Iroha manba-kodi ishlaydigan nusxasidan:
+Iroha 3 uchun mijoz, tugun va validator kalitlarini yaratishda `kagami keys` buyrug‘idan foydalaning. Butun tugunni tayyorlash uchun esa `kagami node init` buyrug‘ini ishlating. U validator, transport va oqim kalitlarini boshlang‘ich konfiguratsiya bilan birga yaratadi. [Tarmoqni joylashtirish uchun kalitlar](/uz/guide/configure/keys-for-network-deployment.md) bo‘limiga qarang.
+
+## Asosiy foydalanish {#basic-usage}
+
+Iroha manba kodining ishchi nusxasida:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-Ota katalog oldindan mavjud bo‘lishi kerak. Maqsad mavjud bo‘lmasligi kerak: Kagami hatto mavjud bo‘sh katalogni ham rad etadi. U faqat egaga ruxsat beruvchi fayl tizimi tekshiruvlari ostida maqsadni `0700` rejimida yaratadi va ramziy havolalarni rad etadi. `kagami` `public.key` va `private.key`ni `0600` rejimida yozadi, kalit materialini chop etmaydi. `--pop` bilan u `pop.hex`ni ham yozadi.
+Ota katalog oldindan mavjud bo‘lishi, maqsadli katalog esa mavjud bo‘lmasligi kerak. Kagami uni faqat siz ocha oladigan qilib yaratadi. `kagami` buyrug‘i `public.key` va `private.key` fayllarini `0600` rejimida yozadi va kalit ma’lumotlarini ekranga chiqarmaydi. `--pop` berilsa, u `pop.hex` faylini ham yozadi.
 
-`--out-dir` egalar uchun mo‘ljallangan fayl tizimi qoidalarini Kagami amalga oshira olmagan platformalarda yopiq holatda ishlaydi. Maxfiy kalit fayli shifrlanmagan eksport faylidir, emas apparatli yoki eksport qilinmaydigan ishlab chiqarish kriptografik imzolagichi. Uni tasdiqlangan saqlash chegarasiga import qiling va tarqatish protsedurasiga muvofiq eksportni o‘chiring.
+Kagami fayl tizimida faqat egasiga ruxsat beradigan bu qoidalarni ta’minlay olmaydigan platformalarda `--out-dir` xavfsiz tomonga og‘ib rad etiladi. Maxfiy kalit fayli — shifrlanmagan eksport; u apparat imzolovchi yoki kalitini eksport qilib bo‘lmaydigan ishlab chiqarish imzolovchisi emas. Uni kalitlarni saqlash uchun tasdiqlangan himoyalangan muhitga import qiling, keyin eksport faylini joylashtirishda belgilangan tartib bo‘yicha o‘chiring.
 
 ## Algoritmlar {#algorithms}
 
-Eng keng tarqalgan algoritmlar:
+`--algorithm` berilmasa, Kagami ML-DSA-65 kalitini yaratadi. Eng ko‘p ishlatiladigan variantlar:
 
-- `ed25519` mijoz hisoblari va oqim identifikatorlari uchun.
-- `secp256k1` mijoz hisob qaydnomasi secp256k1 identifikatorini talab qilganda.
-- `bls_normal` har bir tugun yoki tarmoq hamkori konsensus identifikatori uchun.
+| `--algorithm` | Nomi | Nima uchun ishlatiladi |
+| ------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| `ml-dsa` | ML-DSA-65 | Kvant kompyuterlari hujumiga bardosh berishi kerak bo‘lgan hisoblar va validatorlar. Kalitlari va imzolari ancha katta |
+| `ed25519` | Ed25519 | Mijoz hisoblari hamda har bir tugunning transport va oqim identifikatorlari |
+| `secp256k1` | secp256k1 | Shu egri chiziqqa muhtoj mijoz hisoblari, masalan, mavjud hamyonlardan qayta foydalanish uchun |
+| `bls_normal` | BLS-normal | Validatorlar. Bu `kagami node init` buyrug‘ining standart qiymati |
 
-Sizning qurilmangiz tomonidan qo‘llab-quvvatlanadigan aniq algoritmlarni quyidagida tekshiring:
+Kagami `ml-dsa-87`, `aigis-sig2-sm3`, `bls_small` va GOST R 34.10-2012 parametrlar to‘plamlarini ham taklif qiladi. U SM2 kalitlarini yaratmaydi.
+
+Kalit faqat uning algoritmiga ruxsat bergan tarmoqda ishlaydi. Hisoblar uchun ruxsat etilgan algoritmlar ro‘yxati genezisda belgilanadigan `crypto_admission_policy_v1` zanjir parametridir. Uni istalgan tugundan o‘qing. Javobda algoritmlar `allowed_signing` maydonida sanab o‘tiladi:
 
 ```bash
-cargo run --bin kagami -- keys --help
+curl -fsS "$TORII/v1/accounts/capabilities"
 ```
 
-## Deterministik Rivojlanish Kalitlari {#deterministic-development-keys}
-
-Takrorlanadigan test artefaktlari uchun 64 o'n oltilik belgilar sifatida kodlangan 32-baytli urug'ni kiriting. Ixtiyoriy `0x` prefiksi qabul qilinadi:
+Yig‘mangiz qo‘llab-quvvatlaydigan algoritmlarni aniq bilish uchun quyidagini bajaring:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --help
+```
+
+## Ishlab chiqish uchun deterministik kalitlar {#deterministic-development-keys}
+
+Qayta hosil qilinadigan sinov ma’lumotlari uchun 64 ta o‘n oltilik belgi bilan kodlangan 32 baytli boshlang‘ich qiymatni bering. Ixtiyoriy `0x` prefiksi ham qabul qilinadi:
+
+```bash
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
 
-Uchqun shaxsiy kalit materialidir. Faqat mahalliy rivojlantirish va testlar uchun deterministik uchqunlardan foydalaning. Ishlash tizimi tasodifiyligidan ishlab chiqarish kalitini yaratish uchun `--seed-hex` ni tashlab yuboring.
+Boshlang‘ich qiymat maxfiy kalit materialidir. Deterministik boshlang‘ich qiymatlardan faqat mahalliy ishlab chiqish va testlar uchun foydalaning. Ishlab chiqarish kalitini operatsion tizimning tasodifiylik manbasidan yaratish uchun `--seed-hex` ni ko‘rsatmang.
 
-## BLS Konsensus Kalitlari va Egalik-Dalillari {#bls-consensus-keys-and-proofs-of-possession}
+## BLS konsensus kalitlari va egalik isbotlari {#bls-consensus-keys-and-proofs-of-possession}
 
-Iroha 3 tugun va tarmoq tengdoshining konsensus identifikatorlari BLS-normal kalitlardan foydalanadi. BLS-normal kalit va egalik isboti (PoP) yaratish:
+Validatorlar BLS-normal yoki ML-DSA-65 kalitlaridan foydalanadi va bitta tarmoqning barcha validatorlari bir xil algoritmni ishlatadi. Kalitga egalik isboti (PoP) maxfiy kalit operatorda ekanini ko‘rsatadi. BLS-normal kaliti va uning PoP isbotini quyidagicha yarating:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
-`--pop` faqat `bls_normal` bilan amal qiladi; u saqlov katalogiga `pop.hex` ni qo‘shadi. Imzolangan boshlang‘ich holat har bir ovoz beruvchi tasdiqlovchi uchun mos PoP talab qiladi. Tugun konfiguratsiyasida har bir tasdiqlovchining PoP qiymatini `trusted_peers_pop` da ko‘rsating: haqiqiy PoP qiymatiga ega bo‘lmagan ishonchli tugunlar konsensus ro‘yxatidan chiqariladi, bo‘sh xarita esa birorta ham tasdiqlovchi bermaydi, shuning uchun xaritasida boshlang‘ich holat tasdiqlovchilari bo‘lmagan tugun ishga tushishni rad etadi. Faqat sinxronlash bilan shug‘ullanadigan tugunni `[sumeragi] role = "observer"` bilan ishga tushiring.
+`--pop` faqat `bls_normal` va `ml-dsa` bilan ishlaydi; u kalitlar saqlanadigan katalogga `pop.hex` faylini qo‘shadi. Imzolangan genezis ovoz beruvchi har bir validator uchun mos PoP talab qiladi. Tugun konfiguratsiyasida `trusted_peers_pop` validatorlarni va ularning PoPs isbotlarini sanab o‘tadi. Shu ro‘yxatda yo‘q ishonchli tugunlar kuzatuvchi hisoblanadi. Bo‘sh ro‘yxat hech qanday validatorni belgilamaydi. Tugun yaroqsiz, takrorlangan yoki ishonchli bo‘lmagan tugunga tegishli PoP isbotini rad etadi.
 
-## Hibs chiqarish {#custody-output}
+## Kalit fayllarini chiqarish {#custody-output}
 
-`kagami keys` `--out-dir` ga muhtoj va hech qachon maxfiy kalit materialini standart chiqishga yozmaydi. `public.key`, `private.key` va ixtiyoriy `pop.hex` ni o'qing yaratilgan katalog. Har bir fayl bitta protokol-standart qiymatini o‘z ichiga oladi va undan keyin yangi qator keladi, bu esa faylga asoslangan avtomatlashtirishni oddiy qiladi:
+`kagami keys` uchun `--out-dir` majburiy va u maxfiy kalit materialini hech qachon standart chiqishga yozmaydi. Yaratilgan katalogdan `public.key`, `private.key` va ixtiyoriy `pop.hex` fayllarini o‘qing. Har bir faylda bitta kanonik qiymat va undan keyin yangi satr belgisi bo‘ladi, shuning uchun fayllarga asoslangan aniq avtomatlashtirish oson:
 
 ```bash
 PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 ```
 
-To‘liq yaratilgan Kagami yordam uchun:
+Kagami yordam matnini Markdown formatida to‘liq olish uchun:
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help
 ```

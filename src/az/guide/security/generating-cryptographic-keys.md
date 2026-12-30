@@ -1,73 +1,87 @@
 ---
 translation_locale: az
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: bb1044edb9d34264e36848ee773d4d313bfbfd91b45da2eeb831f7ef8920e9b4
+translation_source_hash: 6166ba7d8bcf921c28d8db28349e9e49dff48e6b1dc0af43c583a40a16a1247a
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
-# Kriptoqrafik Açarların Yaradılması {#generating-cryptographic-keys}
 
-`kagami keys` istifadə edərək Iroha 3 üçün müştəri, şəbəkə həmkarı və doğrulayıcı açar materialını yaradın.
+# Kriptoqrafik açarların yaradılması {#generating-cryptographic-keys}
 
-## Əsas İstifadə {#basic-usage}
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
-İş nüsxəsi Iroha mənbə kodundan:
+Iroha 3 üçün müştəri, qovşaq və validatorların açar materialını yaratmaqdan ötrü `kagami keys` əmrindən istifadə edin. Bütöv qovşağı hazırlamaq üçün isə onun əvəzinə `kagami node init` əmrindən istifadə edin. O, validatorun açarını, nəqliyyat və axın yayımı açarlarını başlanğıc konfiqurasiya ilə birlikdə yaradır. [Şəbəkənin yerləşdirilməsi üçün açarlar](/az/guide/configure/keys-for-network-deployment.md) səhifəsinə baxın.
+
+## Əsas istifadə {#basic-usage}
+
+Iroha mənbə kodunun işçi nüsxəsindən:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-Üst qovluq əvvəlcədən mövcud olmalıdır. Hədəf mövcud olmamalıdır: Kagami hətta mövcud boş qovluğu da rədd edir. O, yalnız sahibin girişini təmin edən fayl sistemi yoxlamaları ilə hədəfi `0700` rejimində yaradır və simvolik keçidləri rədd edir. `kagami` `public.key` və `private.key` fayllarını `0600` rejimində yazır və açar materialını ekrana çıxarmır. `--pop` ilə əlavə olaraq `pop.hex` yazır.
+Üst qovluq artıq mövcud olmalı, hədəf qovluq isə mövcud olmamalıdır. Kagami onu elə yaradır ki, yalnız siz aça bilərsiniz. `kagami` əmri `public.key` və `private.key` fayllarını `0600` rejimi ilə yazır və açar materialını ekrana çıxarmır. `--pop` ilə o, `pop.hex` faylını da yazır.
 
-`--out-dir` platformalarda bağlı olur Kagami bu yalnız sahibi üçün olan fayl sistemi qaydalarını tətbiq edə bilmir. Şəxsi açar faylı şifrlənməmiş ixracdır, hardware və ya ixrac edilməyən istehsal kriptoqrafik imzalayıcı deyil. Təsdiqlənmiş qoruma sərhədinə idxal edin və ixracı yerləşdirmə proseduruna uyğun olaraq silin.
+Kagami yalnız sahibin girişinə icazə verən bu fayl sistemi qaydalarını tətbiq edə bilmədiyi platformalarda `--out-dir` rədd edilir. Şəxsi açar faylı aparatla qorunan və ya ixrac edilə bilməyən real istismar imzalayanı deyil, şifrələnməmiş ixracdır. Onu təsdiqlənmiş kastodi sərhədinə idxal edin və ixrac faylını yerləşdirmənin proseduruna uyğun silin.
 
 ## Alqoritmlər {#algorithms}
 
-Ümumi alqoritmlər bunlardır:
+`--algorithm` göstərilmədikdə Kagami ML-DSA-65 açarı yaradır. Ən çox seçilənlər bunlardır:
 
-- `ed25519` müştəri hesabları və axın kimlikləri üçün.
-- `secp256k1` müştəri hesabı secp256k1 identifikatoruna ehtiyac duyduqda.
-- `bls_normal` hər bir node və ya şəbəkə həmkarı konsensus şəxsiyyəti üçün.
+| `--algorithm` | Adı | Nə üçün istifadə olunur |
+| ------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| `ml-dsa` | ML-DSA-65 | Kvant kompüterlərinin hücumlarına davam gətirməli olan hesablar və validatorlar. Açarlar və imzalar xeyli böyükdür |
+| `ed25519` | Ed25519 | Müştəri hesabları, həmçinin hər qovşağın nəqliyyat və axın yayımı kimlikləri |
+| `secp256k1` | secp256k1 | Bu əyriyə ehtiyacı olan müştəri hesabları, məsələn, mövcud pulqabılardan yenidən istifadə etmək üçün |
+| `bls_normal` | BLS-normal | Validatorlar. Bu, `kagami node init` əmrinin standart dəyəridir |
 
-Dəstək olunan dəqiq alqoritmləri yoxlamaq üçün bu əmrdən istifadə edin:
+Kagami `ml-dsa-87`, `aigis-sig2-sm3`, `bls_small` və GOST R 34.10-2012 parametr dəstlərini də təklif edir. O, SM2 açarları yaratmır.
+
+Açar yalnız onun alqoritminə icazə verən şəbəkədə işləyir. Hesablar üçün icazə verilən alqoritmlərin siyahısı genezisdə təyin edilən `crypto_admission_policy_v1` zəncir parametridir. Onu istənilən qovşaqdan oxuyun. Cavabda alqoritmlər `allowed_signing` sahəsində sadalanır:
 
 ```bash
-cargo run --bin kagami -- keys --help
+curl -fsS "$TORII/v1/accounts/capabilities"
 ```
 
-## Deterministik İnkişaf Açarları {#deterministic-development-keys}
-
-Təkrar istehsal edilə bilən test artefaktları üçün, 64 onaltılı simvol kimi kodlanmış 32 baytlıq toxum verin. İstəyə bağlı olaraq `0x` prefiksi qəbul edilir:
+Yığmanızın dəstəklədiyi dəqiq alqoritmləri bununla yoxlayın:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --help
+```
+
+## Tərtibat üçün deterministik açarlar {#deterministic-development-keys}
+
+Təkrar yaradıla bilən sınaq verilənləri üçün 64 onaltılıq simvol kimi kodlaşdırılmış 32 baytlıq ilkin dəyər (seed) ötürün. İstəyə bağlı `0x` prefiksi qəbul edilir:
+
+```bash
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
 
-Toxum şəxsi açar materialıdır. Yalnız yerli inkişaf və testlər üçün deterministik toxumlardan istifadə edin. Əməliyyat sistemi təsadüfi dəyərlərindən istehsal açarı yaratmaq üçün `--seed-hex` çıxarın.
+İlkin dəyər (seed) şəxsi açar materialıdır. Deterministik ilkin dəyərlərdən yalnız lokal inkişaf və testlər üçün istifadə edin. Əməliyyat sisteminin təsadüfi ədədlərindən real istismar açarı yaratmaq üçün `--seed-hex` seçimini yazmayın.
 
-## BLS Konsensus Açarları və Sahiblik Sübutları {#bls-consensus-keys-and-proofs-of-possession}
+## BLS konsensus açarları və sahiblik sübutları {#bls-consensus-keys-and-proofs-of-possession}
 
-Iroha 3 düyün və şəbəkə tərəfdaşının konsensus şəxsiyyətləri BLS-normal açarlardan istifadə edir. BLS-normal açar və mülkiyyətin təsdiqi (PoP) yaradın:
+Validatorlar BLS-normal və ya ML-DSA-65 açarlarından istifadə edir və bir şəbəkənin bütün validatorları eyni alqoritmlə işləyir. Sahiblik sübutu (PoP) operatorda şəxsi açarın olduğunu göstərir. BLS-normal açarını və onun PoP dəyərini bu əmrlə yaradın:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
-`--pop` yalnız `bls_normal` ilə etibarlıdır; o, mühafizə kataloquna `pop.hex` əlavə edir. İmzalanmış genezis hər bir səs verən təsdiqləyici üçün uyğun PoP tələb edir. Şəbəkə həmkarı konfiqurasiyasında hər təsdiqləyicinin PoP dəyərini `trusted_peers_pop` daxilində göstərin: etibarlı PoP dəyəri olmayan etibarlı şəbəkə həmkarları konsensus siyahısından çıxarılır, boş xəritə isə heç bir təsdiqləyici vermir, buna görə də xəritəsində genezis təsdiqləyiciləri olmayan qovşaq işə düşməkdən imtina edir. Yalnız sinxronizasiya edən qovşağı `[sumeragi] role = "observer"` ilə işə salın.
+`--pop` yalnız `bls_normal` və `ml-dsa` ilə etibarlıdır; o, kastodi qovluğuna `pop.hex` faylını əlavə edir. İmzalanmış genezis səs verən hər validatorun uyğun PoP dəyərini tələb edir. Qovşaq konfiqurasiyasında `trusted_peers_pop` validatorları və onların PoPs siyahısını göstərir. Bu siyahıda olmayan etibarlı qovşaqlar müşahidəçidir. Boş siyahı heç bir validatoru müəyyən etmir; qovşaq etibarsız, təkrarlanan və ya etibarlı olmayan qovşağa aid PoP dəyərini rədd edir.
 
-## Mühafizə çıxışı {#custody-output}
+## Açarların yazıldığı çıxış qovluğu {#custody-output}
 
-`kagami keys` `--out-dir` tələb edir və heç vaxt şəxsi açar materialını standart çıxışa yazmır. `public.key`, `private.key` və istəyə bağlı `pop.hex` oxuyun yaradılmış kataloq. Hər fayl bir protokol-standart dəyəri ehtiva edir və sonra yeni sətir gəlir, bu isə fayl əsaslı avtomatlaşdırmanı açıq şəkildə sadə edir:
+`kagami keys` `--out-dir` tələb edir və heç vaxt şəxsi açar materialını standart çıxışa yazmır. Yaradılmış qovluqdan `public.key`, `private.key` və istəyə bağlı `pop.hex` fayllarını oxuyun. Hər faylda bir kanonik dəyər və ondan sonra yeni sətir simvolu var; bu, fayllara əsaslanan aydın avtomatlaşdırmanı asanlaşdırır:
 
 ```bash
 PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 ```
 
-Tam yaradılmış Kagami üçün kömək:
+Kagami-nin tam yardım mətnini Markdown formatında almaq üçün:
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help
 ```

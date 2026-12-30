@@ -1,27 +1,28 @@
 ---
 translation_locale: ja
 translation_source: /cookbook/metadata.md
-translation_source_hash: 88298912f083d79a9fdfe5e8d0a89d49acb97d814d3871db0c874cb40db5342b
+translation_source_hash: d4c7b77be004e905f43e26ecc6f0f0ccf7528a82d1d1f34f53351c53e96c87a4
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5
+translation_engine: bing-translator-llm+claude-opus-5-6+claude-opus-5-5
 ---
+
 # メタデータ {#metadata}
 
-## 結果 {#outcome}
+## 達成できること {#outcome}
 
-Taira のメタデータを読み取り、明示的に手数料を支払うトランザクションで1つのアカウントメタデータ値を設定および確認し、再度その値を削除します。ブロックチェーン台帳オブジェクトのメタデータはトランザクションのメタデータとは別に保持します。
+Taira でメタデータを読み取り、手数料の支払いを明示したトランザクションでアカウントのメタデータ値を 1 つ設定して検証し、その値を再び削除します。メタデータは、アカウント、ドメイン、資産定義、NFT、またはトリガーに保存される、JSON 値の小さなマップです。
 
 ## 前提条件 {#prerequisites}
 
-- `curl`、`jq`、Python 3.11以降、および現在の`iroha`CLI。
-- [Taira に接続する](./connect-to-taira.md) で用意した、資金提供済みの `taira.client.toml`。
-- 対象アカウントのメタデータに対する認可プリンシパル。例は設定された認可プリンシパル自体を対象としており、別のアカウントには正確な権限が必要です。
+- `curl`、`jq`、Python 3.11 以降、および現在の `iroha` CLI。
+- [Taira に接続する](./connect-to-taira.md)で作成した、資金のある `taira.client.toml`。
+- 対象アカウントのメタデータに対する権限。この例では、設定された認可主体自身を対象とします。別のアカウントを対象にするには、対象を正確に指定した権限が必要です。
 
-## ステップ {#steps}
+## 手順 {#steps}
 
-### 1. 暗号署名者なしでメタデータを読む {#_1-read-metadata-without-a-signer}
+### 1. 署名者なしでメタデータを読み取る {#_1-read-metadata-without-a-signer}
 
-メタデータは `Name` から JSON への確認済みマップです。空のマップや空のフィルタリングされた出力も有効な結果です。
+メタデータは、検査済みの `Name` から JSON へのマップです。空のマップや、フィルター後の空の出力は、有効な結果です。
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
@@ -35,31 +36,25 @@ curl -fsS -H 'Accept: application/json' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-小さな記述的または索引用のフィールドにはメタデータを使用してください。大きなペイロードはブロックチェーン台帳の外に置き、暗号学的ダイジェスト値、URI、または SoraFS 参照を代わりに保存してください。
+メタデータは、説明やインデックス作成のための小さなフィールドに使用してください。大きなペイロードは台帳の外に置き、代わりにダイジェスト、URI、または SoraFS の参照を保存してください。
 
-### 2. 目標アカウントを導き出す {#_2-derive-the-target-account}
+### 2. 対象アカウントを導出する {#_2-derive-the-target-account}
 
-Taira 設定から公開鍵のみを読み取り、標準的なドメインなしの I105 形式に変換します。
+Taira の設定から公開鍵だけを読み取り、ドメインを含まない正規の I105 形式に変換します。
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
 )"
 ```
 
-### 3. 1つの JSON の値を設定する {#_3-set-one-json-value}
+### 3. 1 つの JSON 値を設定する {#_3-set-one-json-value}
 
-標準入力から読み取られた JSON はアカウントの `cookbook_profile` 値になります。`--metadata <file>` で添付するトランザクションメタデータは、取引データコンテナ上の別個のマップであり、手数料を選択することはありません。手数料を選択するのは `--fee-payer` と CLI の正確な手数料見積もりです。また、クライアントは `gas_asset_id`、`gas_limit`、または `fee_sponsor` キーを含むトランザクションメタデータを拒否します。
+標準入力から読み取った JSON が、アカウントの `cookbook_profile` の値になります。これは[正規の JSON](/ja/blockchain/metadata.md#json-input-for-the-cli) でなければなりません。つまり、キーを並べ替え、空白を入れず、末尾に改行を付けないでください。グローバルオプションの `--metadata <PATH>` は別の機能で、アカウントではなくトランザクション自体にマップを添付します。
 
 ```bash
-printf '%s\n' \
+printf '%s' \
   '{"display_name":"Cookbook signer","tier":"testnet","version":1}' \
   | iroha --config ./taira.client.toml \
       --machine \
@@ -71,15 +66,15 @@ printf '%s\n' \
 
 CLI は署名前に、Taira の手数料資産で表した正確な手数料の見積もりを提示し、その後送信して、適用済み（Applied）の確定を待ってから戻ります。
 
-::: warning 許可境界
+::: warning 権限の境界
 
-アクティブな実行者は、各オブジェクトを変更できる人を決定します。別のアカウントを更新するには通常 `CanModifyAccountMetadata` が必要です。ドメイン、資産定義、NFTs、およびトリガーには、それぞれ特定のターゲットに対するメタデータ権限があります。もし Taira が必要な認可プリンシパルを付与していない場合は、同じアカウントコマンドを `./localnet/client.toml` で実行し、生成されたローカルネットの認可プリンシパルの正準 I105 ID に置き換えてください。明示的なローカルの手数料支払者の選択は保持してください。
+各オブジェクトを誰が変更できるかは、ネットワークのエグゼキューターが決定します。別のアカウントを更新するには、通常 `CanModifyAccountMetadata` が必要です。ドメイン、資産定義、NFT、トリガーには、それぞれ対象ごとのメタデータ権限があります。ローカルでリハーサルを行うには、`./localnet/client.toml` とそのアカウントの正規の I105 ID を使って、同じコマンドを実行してください。
 
 :::
 
-### 4. 鍵を取り外す {#_4-remove-the-key}
+### 4. キーを削除する {#_4-remove-the-key}
 
-まず確定した値を読み取り、その後別の削除トランザクションを送信してください。
+まずコミット済みの値を読み取り、次に別の削除トランザクションを送信します。
 
 ```bash
 iroha --config ./taira.client.toml --machine account meta get \
@@ -97,11 +92,11 @@ iroha --config ./taira.client.toml \
   --key cookbook_profile
 ```
 
-Python のアプリケーションには、対応する型付きビルダーは `Instruction.set_account_key_value` と `Instruction.remove_account_key_value` です；それらをトランザクションメタデータおよび [Python チュートリアル](/ja/guide/tutorials/python.md#shared-setup) からの待機ヘルパーと一緒に提出してください。
+Python アプリケーションで対応する型付きビルダーは、`Instruction.set_account_key_value` と `Instruction.remove_account_key_value` です。[Python チュートリアル](/ja/guide/tutorials/python.md#shared-setup)の待機用ヘルパーを使って送信してください。
 
 ## 確認する {#verify}
 
-設定された取引の後、`meta get` は `version: 1` を持つオブジェクトを返さなければなりません。削除後、直接の検索では値を返してはいけません。
+設定トランザクションの後、`meta get` は `version: 1` を持つオブジェクトを返す必要があります。削除の後は、直接検索しても値が返されてはなりません：
 
 ```bash
 iroha --config ./taira.client.toml --machine account get \
@@ -117,22 +112,22 @@ else
 fi
 ```
 
-別々のアカウント読み取りは、ネットワークやアカウントの障害とは別にメタデータキーの欠落を区別します。実際のコードでは、設定後に JSON 値全体も確認する必要があります。
+別途アカウントを読み取ることで、メタデータのキーが存在しない場合と、ネットワークまたはアカウントの障害とを区別できます。本番環境のコードでは、設定後に JSON 値全体も検証してください。
 
 ## トラブルシューティング {#troubleshooting}
 
-- 標準入力には有効な JSON 値が1つ含まれている必要があります。文字列は JSON の引用符が必要です。オブジェクトと配列は正しく構成されている必要があります。
-- メタデータキーは`Name`の値であり、解析後は大文字と小文字が区別されます。スキーマ変更ごとにバージョン付きキーを作成するのではなく、安定したキーの語彙を維持してください。
-- `--metadata` はトランザクションのメタデータであり、ブロックチェーンの台帳オブジェクトのメタデータを設定するものではありません。後者の場合は、エンティティの `meta set` サブコマンドを使用してください。
-- 古い読み取りの後に成功した送信がある場合、それは伝播遅延の可能性があります。適用済みの確定を待ってから、再送信する前にクエリを再試行してください。
-- 権限拒否は、対象オブジェクトと認可プリンシパルの境界を識別します。ローカルでリハーサルするか、正確なトークンを要求してください。アクセス制御を回避するために、プライベートなアプリケーションデータを公開メタデータフィールドに移動しないでください。
-- メタデータに秘密鍵、生の個人識別子、アクセス・トークン、大きなドキュメントを保存しないでください。
+- 標準入力には、有効な JSON 値が 1 つだけ含まれている必要があります。文字列には JSON の引用符が必要です。オブジェクトと配列は正しい形式でなければなりません。
+- メタデータのキーは `Name` 値であり、解析後は大文字と小文字が区別されます。スキーマを変更するたびにバージョン付きのキーを作成するのではなく、安定したキーの語彙を維持してください。
+- `--metadata` はトランザクションのメタデータであり、台帳オブジェクトのメタデータは設定しません。後者には、エンティティの `meta set` サブコマンドを使用してください。
+- 書き込みの直後に古い値が返る場合、1 ブロック遅れているノードから読み取った可能性があります。再送信する前に、クエリを再試行してください。
+- 権限による拒否は、対象オブジェクトと権限の境界を示します。ローカルでリハーサルするか、正確なトークンを申請してください。アクセス制御を避けるために、非公開のアプリケーションデータを公開のメタデータフィールドに移さないでください。
+- 秘密鍵、生の個人識別子、アクセストークン、大きな文書を、決してメタデータに保存しないでください。
 
 ## ソースと関連ドキュメント {#source-and-related-docs}
 
-- [固定されたソースコードリビジョンでのメタデータクエリ統合テスト](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/queries/metadata.rs)
-- [Python SDK ピン留めされたソースコードのリビジョンでのトランザクションビルダー](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/python/iroha_python/README.md)
+- [固定されたコミットにおけるメタデータクエリの統合テスト](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/queries/metadata.rs)
+- [固定されたコミットにおける Python SDK のトランザクションビルダー](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/python/iroha_python/README.md)
 - [メタデータ](/ja/blockchain/metadata.md)
-- [メタデータとブロックチェーン台帳の保存方法の選択](/ja/guide/configure/metadata-and-store-assets.md)
-- [指示の参照](/ja/reference/instructions.md)
-- [許可トークン](/ja/reference/permissions.md)
+- [メタデータと台帳ストレージの選択](/ja/guide/configure/metadata-and-store-assets.md)
+- [命令リファレンス](/ja/reference/instructions.md)
+- [権限トークン](/ja/reference/permissions.md)

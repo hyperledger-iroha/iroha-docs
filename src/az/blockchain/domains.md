@@ -1,13 +1,16 @@
 ---
 translation_locale: az
 translation_source: /blockchain/domains.md
-translation_source_hash: 26e8efe6c728d0f819b12e7d8257777d3d4ea272f42fabf8aec727467146500f
+translation_source_hash: 6c0e5978c44bf2f61651a499dc7294d38eb513e87188c3455d46659bd89af565
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
+
 # Domenlər {#domains}
 
-Domenlər `World` daxilində qeydiyyatdan keçmiş adlandırılmış ad məkanlarıdır. Hazırkı Iroha 3 məlumat modelində domen öz ana məlumat məkanı ilə tam müəyyənləşdirilir, buna görə kanonik identifikator belədir:
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
+
+Domenlər `World` strukturunda qeydiyyatdan keçirilmiş adlandırılmış ad məkanlarıdır. Domen adına onun ana məlumat məkanı əlavə olunur, ona görə də kanonik identifikator belədir:
 
 ```text
 domain.dataspace
@@ -15,42 +18,55 @@ domain.dataspace
 
 Məsələn, `payments.universal` adı `universal` məlumat məkanındakı `payments` domenini bildirir.
 
+Bir məlumat məkanında iki bank ayrı-ayrı domenlərə sahib ola bilər. Filialların da öz domenləri ola bilər. Ortaq mükafat proqramının domenini idarə etməyi bir hesaba həvalə etmək olar. Hər bir təxəllüsün hansı hesabı göstərdiyini ayrıca müəyyənləşdirin. Yerli adların üst-üstə düşməsi hesabların eyni olduğunu sübut etmir.
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
+
 ## Struktur {#structure}
 
-Qeydiyyatdan keçmiş `Domain` aşağıdakıları ehtiva edir:
+Qeydiyyatdan keçmiş `Domain` obyektinin tərkibi belədir:
 
 - `id`: məlumat məkanı ilə tam müəyyənləşdirilmiş `DomainId`
-- `logo`: bir domen loqosu üçün isteğe bağlı `SoraFS` URI
-- `metadata`: ixtiyari açar-dəyər metadatası
-- `owned_by`: domenin sahib olduğu hesab, adətən onu qeydiyyatdan keçirən hesab
+- `logo`: domen loqotipi üçün istəyə bağlı `SoraFS` URI-si
+- `metadata`: ixtiyari açar-dəyər metaməlumatı
+- `owned_by`: domenin sahibi olan hesab, adətən onu qeydiyyatdan keçirmiş hesab
 
-Bir domeni həyata keçirmək üçün istifadə olunan bootstrap yükü `NewDomain`-dir. O, `id`-i, isteğe bağlı `logo`-i və ilkin `metadata`-ü daşıyır. Proqramın icra mühiti `owned_by`-ü səlahiyyət prinsiplərindən doldurur. Adi müştərilər bu yükü birbaşa təqdim etmirlər.
+Domeni yaratmaq üçün istifadə olunan ilkin məzmun `NewDomain` strukturudur. O, `id`, istəyə bağlı `logo` və ilkin `metadata` sahələrini daşıyır. İcra mühiti `owned_by` sahəsini səlahiyyətli hesaba əsasən doldurur. Adi müştərilər bu məzmunu birbaşa göndərmir.
 
 ## Qeydiyyat {#registration}
 
-Adi domen yaradılması deklarativ ləqəb quruluşu axınından istifadə edir. Bu, SNS icarəni, sahibin imkanlarını, ödəniş qiymətinin təsdiq qoruyucusunu və domen sətrini bir atomik `EnsureAlias` əməliyyatında saxlayır. `Register::Domain` hələ də bir başlanğıc/bootstrap səthidir və `ledger domain` əmri heç bir `register` alt əmri yoxdur.
+Domen adətən ləqəb quraşdırmasının deklarativ axını ilə yaradılır. Bu, SNS icarəsini, sahibin imkanlarını, qiymət qorumasını və domen sətrini bir atomik `EnsureAlias` tranzaksiyasında saxlayır. `Register::Domain` yalnız genezis blokunda işləyir və `ledger domain` əmrinin `register` alt əmri yoxdur.
 
-Gizli olmayan `AliasSetupPlanRequestV1` niyyəti SDK və ya onboarding xidməti ilə yaradın, sonra CLI-nin onu canlı vəziyyətə qarşı planlaşdırmasını və həmin planı təqdim etməsini təmin edin:
+SDK və ya ilkin qoşulma xidməti ilə məxfi dəyər saxlamayan `AliasSetupPlanRequestV1` niyyətini yaradın, sonra CLI ilə onu canlı vəziyyət üzrə planlaşdırın və məhz həmin planı göndərin:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-Niyyət `payments.universal` domenini, onun ədədi məlumat məkanı identifikatorunu, kanonik I105 sahibini, icarənin əldə olunma müddətini və cari siyasət/ödəniş təklifinin yoxlama şərtini müəyyən edir. Planlayıcının son nöqtəsi `POST /v1/aliases/setup/plan`-dır; qaytardığı plan zəncirə, səlahiyyət sahibinə, vəziyyətə və son tarixə bağlıdır. Domeni silmək üçün hələ də [`Unregister`](/az/blockchain/instructions.md#un-register) istifadə olunur.
+Niyyət `payments.universal` domenini, onun ədədi məlumat məkanını, kanonik I105 sahibini, icarəyə götürmə müddətini və siyasət və ödəniş üzrə cari qiymət qorumasını müəyyən edir. Planlaşdırıcının son nöqtəsi `POST /v1/aliases/setup/plan` marşrutudur; onun qaytardığı plan şəbəkəyə, səlahiyyətli hesaba, vəziyyətə və son müddətə bağlıdır. Domenin silinməsi üçün yenə də [`Unregister`](/az/blockchain/instructions.md#un-register) istifadə olunur.
 
-Bir domen yaratmaq və ya silmək üçün uyğun domen idarəetmə icazəsi tələb olunur aktiv proqram təminatının icra mühiti yoxlayıcısı. Domen metadata məlumatları ilə yenilənə bilər [`SetKeyValue` və `RemoveKeyValue`](/az/blockchain/instructions.md#setkeyvalue-removekeyvalue) icazə verən əsasın həmin domeni dəyişdirmək icazəsi olduğu zaman.
+Domenin sahibi domeni silə, başqa hesaba köçürə, onun daxilində aktiv təriflərini və NFT qeydiyyatdan keçirə bilər. Digər hesablara `CanUnregisterDomain` kimi [icazə tokeni](/az/reference/permissions.md) lazımdır. Domen metaməlumatını sahib və ya `CanModifyDomainMetadata` icazəsi olan hesab [`SetKeyValue` və `RemoveKeyValue`](/az/blockchain/instructions.md#setkeyvalue-removekeyvalue) ilə yeniləyə bilər.
 
-## Bu iş axınını Taira üzərində işə sal {#try-it-on-taira}
+## Taira-da sınayın {#try-it-on-taira}
 
-İctimai Taira testnet-də hazırda görünən domenləri siyahıya alın:
+İctimai Taira test şəbəkəsində hazırda görünən domenlərin siyahısını alın:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
@@ -68,7 +84,7 @@ curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
 
 Tətbiq domenin mövcudluğunu yoxlamalıdırsa, birinci əmrdən istifadə edin. Məlumat məkanı ilə əlaqəli zolaqları, o cümlədən hər zolağın açıq və ya məhdud görünməsini və əsas zolağa nəzərən sinxronizasiya vəziyyətini araşdırmaq üçün zolaq kataloqundan istifadə edin.
 
-Domenin qurulması haqq tələb edən yazma əməliyyatıdır. Taira üzərində sınamazdan əvvəl [Taira üzərində testnet XOR əldə etmək](/az/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) bölməsindəki əvvəlcədən hazırlanan vəsait alma axını ilə imzalayan hesabı maliyyələşdirin, sonra planı açıq şəkildə göstərilmiş haqq ödəyicisi ilə tətbiq edin. CLI imzalamadan əvvəl dəqiq haqqı hesablayıb göstərir:
+Domenin qurulması komissiya ödənilən yazma əməliyyatıdır. Onu Taira-da sınamazdan əvvəl [Taira-da test XOR-unun alınması](/az/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) səhifəsində təsvir edildiyi kimi imzalayanın balansını faucet xidməti ilə doldurun:
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -80,15 +96,15 @@ iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-domain.plan.json
 ```
 
-Təkrarlanan testnet icra zamanı unikal domen adı üçün məqsəd qurun və Taira-ın mövcud siyasətini və ödəniş-aktiv ödəniş qiyməti yoxlama mühafizəsini istifadə edin. Localnet və ya Minamoto üçün hazırlanmış planı yenidən istifadə etməyin.
+Test şəbəkəsində təkrar icralarda niyyəti hər dəfə unikal domen adı üçün qurun və Taira-nın cari siyasətindən və komissiya aktivinin qiymət qorumasından istifadə edin. Lokal şəbəkə və ya Minamoto üçün hazırlanmış plandan təkrar istifadə etməyin.
 
-## Digər qurumlarla münasibət {#relationship-to-other-entities}
+## Digər obyektlərlə əlaqə {#relationship-to-other-entities}
 
-Domenlər blokçeyn dəftər obyektlərini qruplaşdırır və domenlə məhdudlaşdırılmış məlumat üçün ad sahəsi təmin edir. Aktiv tərifləri domenə uyğun identifikatorlardan istifadə edir və sorğular domenləri siyahıya ala bilər və ya domenə aid edilən obyektləri tapın. Hazırki məlumat modelində hesablar özləri domenə aid deyil, lakin hesablar domenlərə sahib ola bilər və tərifləri domenlərin altında olan aktivləri saxlaya bilər.
+Domenlər reyestr obyektlərini qruplaşdırır və domenə aid məlumat üçün ad məkanı təqdim edir. Aktiv tərifi domenə aid ola bilər, NFT və RWA identifikatorlarının tərkibində domen olur, sorğular isə domenləri sadalaya və ya domenə aid obyektləri tapa bilər. Hesab identifikatorlarının tərkibində domen yoxdur, lakin hesablar domenlərə sahib ola və tərifləri domenlərdə yerləşən aktivləri saxlaya bilər.
 
-Bax həmçinin:
+Həmçinin bax:
 
-- [Dünya](/az/blockchain/world.md)
+- [Qlobal vəziyyət](/az/blockchain/world.md)
 - [Aktivlər](/az/blockchain/assets.md)
 - [Metaməlumat](/az/blockchain/metadata.md)
 - [Adlandırma qaydaları](/az/reference/naming.md)

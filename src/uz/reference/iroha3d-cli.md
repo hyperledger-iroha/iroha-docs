@@ -1,19 +1,26 @@
 ---
 translation_locale: uz
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: 846370e45fe0e0d605016d6722b1d50c39981f954c7d9040b87fc385eb12ac68
+translation_source_hash: df4940ea13eb53b7eb98ac6edc7d327635f2f49ca6147cfbed99bfffb0a9f6d6
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
+
 # `iroha3d` CLI {#iroha3d-cli}
 
-`iroha3d` — standart Iroha 3 tugunining fon xizmati. Cargo paketi `irohad` deb nomlangan, shuning uchun bajariluvchi faylni manba ish nusxasidan quyidagicha chaqiring:
+[`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
+
+`iroha3d` — Iroha 3 tugunining standart fon xizmati. Cargo paketi `irohad` deb nomlangan, shuning uchun manba kodining ishchi nusxasidan bajariladigan faylni quyidagicha ishga tushiring:
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+cargo run --locked -p irohad --bin iroha3d -- --config path/to/config.toml
+# With the built binary on your PATH:
+iroha3d --config path/to/config.toml
 ```
 
-Ochiq Taira sinov tarmog‘i uchun reliz tasviri `iroha3d_taira`dan foydalanadi. U xuddi shu CLI ni qabul qiladi, ammo qo‘shimcha ravishda kanonik Taira zanjiri, tasdiqlovchi, saqlash va bajarish vaqtida imzolovchi profilini majburiy qiladi. Bajarish vaqtidagi maxfiy kirish ma’lumotlarini ochmasdan Taira sozlamasini quyidagicha tekshiring:
+Bu sahifada operatorlar tugunni ishga tushirish, tekshirish va tiklash uchun ishlatadigan parametrlar keltirilgan.
+
+Ommaviy Taira sinov tarmog‘i uchun reliz obrazi `iroha3d_taira` dan foydalanadi. U xuddi shu CLI parametrlarini qabul qiladi, lekin bundan tashqari Taira tarmog‘ining kanonik zanjir, validator, ombor va bajarish vaqti imzolovchisi profilini majburiy qiladi. Bajarish vaqtida ishlatiladigan hisobga kirish ma’lumotlarini ochmasdan Taira konfiguratsiyasini quyidagicha tekshiring:
 
 ```shell
 iroha3d_taira --sora \
@@ -25,93 +32,99 @@ Kanonik Taira profilining operator haqiqiy qiymatlarni qo‘ygan shaklidan foyda
 
 ## `--config` {#arg-config}
 
-- Turi: fayl yo'li
-- Taxallus: `-c`
+- **Turi:** fayl yo‘li
+- **Qisqa shakli:** `-c`
 
-[tarmoq tengdosh konfiguratsiyasi](/uz/reference/peer-config/index.md) ga yo‘l.
+[Tugun konfiguratsiyasining](/uz/reference/peer-config/index.md) yo‘li.
 
 ## `--genesis-manifest-json` {#arg-genesis-manifest-json}
 
-- Tur: fayl yo‘li
+- **Turi:** fayl yo‘li
 
-Majburiy bo‘lmagan blokcheyn genesi manifesti JSON konsensusni tasdiqlash uchun ishlatiladi.
+Konsensusni tekshirish uchun ishlatiladigan ixtiyoriy genezis manifesti JSON fayli.
 
 ## `--check-config` {#arg-check-config}
 
-Hal qilingan konfiguratsiyani va mavjud blokcheyn genesis materialini tekshiring, so‘ng tarmoq soketlariga bog‘lamasdan chiqib keting.
+Aniqlangan konfiguratsiya va mavjud genezis materialini tekshiradi, so‘ngra tarmoq soketlarini ochmasdan ishni tugatadi. Konfiguratsiya va genezis yaroqli bo‘lsa, fon xizmati `Ready` yozuvini chiqaradi; konfiguratsiya yaroqli bo‘lib, genezis bloki mahalliy ravishda mavjud bo‘lmasa, `Pending` yozuvini chiqaradi. Haqiqiy ishga tushirishdagi kabi, yetishmayotgan SoraNet transport yoki oqim identifikatsiyasi avval yaratiladi.
 
-## `--json` {#arg-json}
-
-- **Turi:** flag
-- **Talab qiladi:** `--check-config`
-
-`Ready` yoki `Pending` qatori o‘rniga shu build va sozlamaning moslik qiymatlarini bitta Norito JSON obyekti sifatida chop etadi.
+Yig‘ma va konfiguratsiyaning moslik qiymatlarini bitta JSON obyekti sifatida chiqarish uchun `--json` parametrini qo‘shing.
 
 ## `--check-storage` {#arg-check-storage}
 
-- **Turi:** flag
-- **Zid keladi:** `--check-config`
+- **Turi:** bayroq
+- **Birga ishlatib bo‘lmaydi:** `--check-config`
 
-To‘xtatilgan tugunning Kura ombori va eng yangi suratini shu build dekoderlari bilan faqat o‘qish rejimida tekshiradi, natijani bitta Norito JSON obyekti sifatida chop etadi va xatoda noldan farqli kod bilan tugaydi. Tekshiruv Kura ombori ildizi qulfini oladi, shu bois ishlayotgan tugunga tegishli omborni rad etadi. U omborni hech qachon o‘zgartirmaydi va faqat bajarish vaqtiga tegishli sirlarni ochmaydi.
+To‘xtatilgan tugunning bloklar omborini o‘zgartirmasdan o‘qiydi, saqlangan eng yangi blokni bitta JSON obyekti sifatida chiqaradi va biror blokni o‘qib bo‘lmasa, xato bilan tugaydi. Tekshiruv ishlab turgan tugunga tegishli omborni rad etadi.
 
 ## `--check-replay` {#arg-check-replay}
 
-- **Turi:** flag
-- **Zid keladi:** `--check-config`, `--check-storage`
+- **Turi:** bayroq
+- **Birga ishlatib bo‘lmaydi:** `--check-config`, `--check-storage`
 
-To‘xtatilgan tugun omborining nusxasini shu dasturiy yig‘ilma bilan qayta bajaradi va natijani bitta Norito JSON obyekti sifatida chop etadi. Buyruq bloklarni vaqtinchalik katalogga ko‘chiradi, u yerda eng yangi suratni tiklaydi yoki imzolangan genesisni qayta bajaradi, so‘ng keyingi barcha bloklarni qayta bajaradi. Biror blok o‘z sertifikatlangan natijasini takrorlamasa yoki kerakli blok tanasi yo‘q bo‘lsa, u noldan farqli kod bilan tugaydi; omborga hech qachon yozmaydi va faqat bajarish vaqtiga tegishli sirlarni ochmaydi.
-
-## `--require-genesis-inrou-deployment-authority` {#arg-require-genesis-inrou-deployment-authority}
-
-- **Turi:** hisob ID si
-- **Talab qiladi:** `--check-config`
-
-Oflayn tekshiruvda ayni imzolangan genesis bajarilgach shu ro‘yxatdan o‘tgan hisob SoraCloud joylashtirish vakolatini saqlashini talab qiladi.
+To‘xtatilgan tugunning omborini vaqtinchalik katalogga nusxalaydi, u yerda eng yangi holat nusxasini tiklaydi va undan keyingi har bir blokni qaytadan bajaradi. Buyruq natijani bitta JSON obyekti sifatida chiqaradi va blok o‘zining sertifikatlangan natijasini takrorlamasa, xato bilan tugaydi. Tugunni yangilashdan oldin bu buyruqni yangi `iroha3d` yig‘masi bilan bajaring.
 
 ## `--sumeragi-assert-fresh-key` {#arg-sumeragi-assert-fresh-key}
 
-- **Turi:** flag
+- **Turi:** bayroq
 
-Faqat shu yuklashda tugunning konsensus kalitlari bu zanjir uchun hech qachon imzolamaganini tasdiqlaydi. Sumeragi har bir kalit uchun xavfsizlik yozuvini saqlaydi; yozuvsiz, uning yo‘qolmaganiga isbot bo‘lmaguncha hech narsani imzolamaydi. Bu flagni yangi kalitning birinchi ishga tushishida bir marta bering va ma’lumot yo‘qolganidan keyin hech qachon bermang.
+Bu tugunning konsensus kalitlari shu zanjir uchun hech qachon imzo qo‘ymaganini bildiradi. Sumeragi har bir kalit uchun xavfsizlik yozuvini saqlaydi va bu yozuv yo‘qolmaganini bilmaguncha hech narsani imzolamaydi. Bu bayroqni yangi kalit birinchi marta ishga tushirilganda bir marta bering. Ma’lumotlar yo‘qolgandan keyin uni hech qachon bermang.
+
+## `--sumeragi-storage-restored` {#arg-sumeragi-storage-restored}
+
+- **Turi:** bayroq
+- **Birga ishlatib bo‘lmaydi:** `--sumeragi-assert-fresh-key` va tekshirish parametrlari
+
+Tiklangan xavfsizlik yozuvlarini chetga olib qo‘yadi, shunda tugun imzolashdan oldin o‘z tarixini boshqa validatorlar bilan solishtiradi. Yozuvlar bor disk obrazini tiklaganingiz yoki klonlaganingizdan keyin yoki ishonchingiz komil bo‘lmaganda bu bayroqni bir marta bering. Bir vaqtning o‘zida `3f + 1` qo‘mitaning ko‘pi bilan `f` ta validatorini tiklang.
+
+## Bajarish muhitining nazorat nuqtalari {#runtime-checkpoints}
+
+Nazorat nuqtasi paketi yangi tugunga butun zanjirni bajarish o‘rniga yaqindagi holatdan boshlash imkonini beradi.
+
+- `--receive-runtime-checkpoint-from <URL>` boshqa tugunning Torii manzilidan paketni yuklab oladi, uni tekshiradi va keyingi blokni nusxada qayta ijro etadi.
+- `--runtime-checkpoint-output <NEW_DIRECTORY>` paket uchun yangi maxfiy katalogni tanlaydi.
+- `--runtime-checkpoint-api-token-file <PRIVATE_FILE>` boshqa tugun talab qilsa, API tokenini taqdim etadi.
+- `--check-replay --export-runtime-checkpoint <HEIGHT>` shu tugun saqlab qolgan nazorat nuqtasidan paket yaratadi.
+
+Bu buyruqlar tugunni ishga tushirmaydi.
 
 ## `--trace-config` {#arg-trace-config}
 
-- Tur: bayroq
-- Atrof-muhit: `TRACE_CONFIG`
+- **Turi:** bayroq
+- **Muhit o‘zgaruvchisi:** `TRACE_CONFIG`
 
-Konfiguratsiya qatlamlari o‘qilgan va tahlil qilinganida izlash jurnalini yoqing.
+Konfiguratsiya qatlamlari o‘qilayotganda va tahlil qilinayotganda trassirovka jurnallarini yoqadi.
 
 ## `--config-blake3` {#arg-config-blake3}
 
-- Tur: 64-raqamli olti o'nlik BLAKE3 kriptografik hazm qiymati
-- Talab qiladi: `--config`
+- **Turi:** 64 raqamli o‘n oltilik BLAKE3 dayjesti
+- **Talab qiladi:** `--config`
 
-Konfiguratsiya fayli baytlarining taqdim etilgan kriptografik xulosaga mos kelishini talab qiling. Butunlik bilan bog‘langan fayl tekislanishi kerak; u `extends` ni o‘z ichiga ololmaydi.
+Konfiguratsiya fayli baytlari berilgan dayjestga mos kelishini talab qiladi. Yaxlitligi shunday bog‘langan fayl bitta faylga birlashtirilgan bo‘lishi shart; unda `extends` bo‘lishi mumkin emas.
 
 ## `--terminal-colors` {#arg-terminal-colors}
 
-- Tur: Boolean, `--terminal-colors=true` yoki `--terminal-colors=false` sifatida uzatiladi
-- Standart: terminal imkoniyatlarini aniqlash
-- Atrof-muhit: `TERMINAL_COLORS`
+- **Turi:** mantiqiy qiymat, `--terminal-colors=true` yoki `--terminal-colors=false` ko‘rinishida beriladi
+- **Standart qiymati:** terminal imkoniyatlarini aniqlash
+- **Muhit o‘zgaruvchisi:** `TERMINAL_COLORS`
 
-ANSI rangli chiqishni nazorat qiling.
+ANSI rangli chiqishini boshqaradi.
 
 ## `--language` {#arg-language}
 
-- Turi: matn
+- **Turi:** satr
 
-Daemon xabarlari uchun ishlatiladigan tizim tilini ustun qilib qo'ying.
+Fon xizmati xabarlari uchun ishlatiladigan tizim tilini almashtiradi.
 
 ## `--sora` {#arg-sora}
 
-- Tur: bayroq
-- Atrof-muhit: `IROHA_SORA_PROFILE`
+- **Turi:** bayroq
+- **Muhit o‘zgaruvchisi:** `IROHA_SORA_PROFILE`
 
-SoraFS, SoraNet qo‘l siqish protokoli va ko‘p yo‘lakli konsensus ishlatadigan SORA Nexus profilini yoqadi. Taira ishga tushirgichi doim shu flag bilan chaqiriladi.
+SoraFS, SoraNet qo‘l siqishuvi va ko‘p yo‘lakli konsensus ishlatadigan SORA Nexus profilini yoqadi. Siz aniq sozlagan SORA Nexus topologiyasi saqlanib qoladi. Taira ishga tushirgichi har doim shu bayroq bilan chaqiriladi.
 
-## FastPQ ustunlik qiladi {#fastpq-overrides}
+## FastPQ sozlamalarini almashtirish {#fastpq-overrides}
 
-`--fastpq-execution-mode <MODE>` va `--fastpq-poseidon-mode <MODE>` faqat `cpu` yoki `gpu` ni qabul qiladi. Qolgan variantlar telemetriya yorliqlarini bekor qiladi:
+`--fastpq-execution-mode <MODE>` va `--fastpq-poseidon-mode <MODE>` faqat `cpu` yoki `gpu` qiymatini qabul qiladi. Qolgan parametrlar telemetriya yorliqlarini almashtiradi:
 
 - `--fastpq-device-class <LABEL>`
 - `--fastpq-chip-family <LABEL>`
@@ -127,10 +140,37 @@ iroha3d --fastpq-execution-mode gpu \
   --fastpq-gpu-kind integrated
 ```
 
-## Yaratilgan yordam {#generated-help}
+## Oflayn eksport va sinov mashqlari {#offline-exports-and-rehearsals}
 
-Yuqoridagi parametrlar xulosasi belgilangan Iroha commitidagi `iroha3d` argument ta’riflariga mos. Ish nusxangizning aniq yordamini ko‘rish uchun bajaring:
+Bu parametrlar tarmoq operatorlari va auditorlar uchun. Ularning hech biri tugunni ishga tushirmaydi. Jadvalda boshqacha aytilmagan bo‘lsa, ular `--check-replay` bilan ishlaydi; bu parametr to‘xtatilgan tugun omborining nusxasi bilan ishlaydi.
+
+| Parametr | Natija |
+| --- | --- |
+| `--export-taira-history` | yangi maxfiy katalogda Taira qayta ijro indeksi va asl bloklar |
+| `--attest-runtime-floor <HEIGHT>` | saqlab qolingan nazorat nuqtasi haqida bitta imzolangan bayonot; bu alohida amal bo‘lib, `--check-replay` bilan birga bajarib bo‘lmaydi |
+| `--rehearse-sorafs-repair`, `--repair-execution-time-ms` | imzolangan SoraFS tuzatish tranzaksiyasini vaqtinchalik holatda bajaradi |
+| `--rehearse-taira-activation`, `--rehearse-taira-sponsor-stage`, `--rehearse-taira-keyed-state` | rejalashtirilgan Taira o‘zgarishlarini vaqtinchalik holatda bir martalik kalitlar bilan bajaradi |
+| `--recover-stock-row`, `--stock-row-output` | bitta Stock seansining ochiq isboti |
+| `--runtime-addition-review-request`, `--runtime-addition-review-output` | SoraFS vakolatini yangilash uchun ko‘rib chiqish paketi |
+| `--world-payout-export-request`, `--world-payout-export-output` | mavjud komissiya yozuvi va uni tasdiqlaydigan holat hamda yakuniylik isbotlari |
+| `--ironwood-context-export-request`, `--ironwood-context-export-output` | asl Ironwood holat yozuvlari, faqat operator uchun |
+| `--fee-evidence-anchor-range`, `--fee-evidence-anchor`, `--fee-evidence-anchor-sha256`, `--fee-evidence-output` | sertifikatlangan komissiya yozuvlaridan tuzilgan ishonch langari yoki isbot |
+| `--require-genesis-inrou-deployment-authority <ACCOUNT_ID>` | `--check-config` bilan birga hisob genezisdan keyin SoraCloud xizmatlarini joylashtira olishini tekshiradi |
+
+Sinov mashqi o‘z o‘zgarishlarini saqlamaydi. U hech qanday blokni imzolamaydi va hech narsani e’lon qilmaydi.
+
+## Yaratilgan yordam matni {#generated-help}
+
+Quyida belgilab qo‘yilgan `iroha3d` yig‘masining to‘liq yordam matni keltirilgan:
+
+::: details `iroha3d --help`
+
+<!--@include: @/snippets/iroha3d-help.md-->
+
+:::
+
+O‘z ishchi nusxangizdagi yordam matnini ko‘rish uchun quyidagini ishga tushiring:
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

@@ -1,25 +1,28 @@
 ---
 translation_locale: ar
 translation_source: /cookbook/stream-events.md
-translation_source_hash: d6202b208288688cdfd927491d6670f094f631ccaecd7ff62858a94267c5306a
+translation_source_hash: ecd697400440062362cbb28fcb835002b6e092ed5c25f6729bf007b6f4c9f237
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5
+translation_engine: bing-translator-llm+claude-opus-5-6+claude-opus-5-5
 ---
-# أحداث البث {#stream-events}
 
-## نتيجة {#outcome}
+# بث الأحداث {#stream-events}
 
-استهلك أحداث سير عمل معالجة البرامج Taira الحية عبر أحداث مرسلة من الخادم (SSE)، أعد الاتصال مع تراجع محدود، وقم بتحديث الحالة الدائمة بعد فتح تدفق الاستبدال. لأنه لا توجد مؤشر إعادة تشغيل لنقطة نهاية API، اعتبر الأحداث كإشعارات بدلاً من تاريخ كامل.
+## النتيجة {#outcome}
 
-## المتطلبات الأساسية {#prerequisites}
+استهلك أحداث خط المعالجة المباشرة في Taira عبر الأحداث المرسلة من الخادم (SSE)، وأعد الاتصال بفترات تراجع محدودة، وحدّث الحالة الدائمة بعد فتح البث البديل. وتخبر أحداث خط المعالجة بما يحدث للمعاملات والكتل. ولأن نقطة النهاية ليس لها مؤشر لإعادة القراءة، تعامل مع الأحداث بوصفها إشعارات لا سجلًا كاملًا.
 
-- `curl` لاختبار دخان عام.
-- Node.js 24 للمستهلك JavaScript.
-- لا يلزم وجود موقع تشفير. `https://taira.sora.org/v1/events/sse` هو تدفق عام للقراءة فقط؛ هذه الوصفة لا تقوم بأي عمليات كتابة لـ Minamoto أو Taira.
+## المتطلبات المسبقة {#prerequisites}
 
-## خطوات {#steps}
+- `curl` لإجراء فحص سريع عام.
+- Node.js 24 لمستهلك JavaScript.
+- لا يلزم موقّع. `https://taira.sora.org/v1/events/sse` بث عام للقراءة فقط؛ ولا تنفّذ هذه الوصفة أي عمليات كتابة على Minamoto أو Taira. ويرى المشترك المجهول الهوية الأحداث من مساحات البيانات العامة.
 
-### 1. تأكيد الاستجابة SSE {#_1-confirm-the-sse-response}
+لمتابعة شبكة محلية بدلًا من ذلك، استخدم `http://127.0.0.1:8080`.
+
+## الخطوات {#steps}
+
+### 1. التأكد من استجابة SSE {#_1-confirm-the-sse-response}
 
 اطلب تدفق الأحداث مع بديل JSON: يبث Torii بصيغة `text/event-stream` ويُبلغ عن الطلب المرفوض، مثل مرشح غير صالح، كخطأ JSON. عطّل التخزين المؤقت في curl. ينتهي الأمر بعد 20 ثانية. يرسل Torii تعليق نبض القلب بعد 15 ثانية من الخمول، لذا فإن استقبال تعليقات نبض القلب فقط خلال فترة هادئة يعتبر صحيحًا.
 
@@ -29,11 +32,36 @@ curl -sS -N --max-time 20 \
   https://taira.sora.org/v1/events/sse
 ```
 
-لا ترسل `Last-Event-ID`. Torii’s SSE API النقطة النهائية هي تدفق مباشر متعدد الاتجاهات، وليست سجل إعادة تشغيل، وترفض طلبات إعادة التشغيل.
+لا ترسل `Last-Event-ID`. فنقطة نهاية SSE في Torii بث مباشر موزّع على المشتركين، لا سجل لإعادة القراءة، وهي ترفض طلبات إعادة القراءة.
 
-### 2. أضف مستهلك JavaScript مُصفّى {#_2-add-a-filtered-javascript-consumer}
+كل سطر `data` كائن JSON واحد. وقيمة `category` هي `Pipeline` أو `Data` أو `Other`، ويسمّي `event` النوع:
 
-احفظ ما يلي باسم `stream-taira.mjs`. إنه يستخدم Fetch مباشرة لإظهار صيغة النقل على الشبكة. تستخدم معلمة الاستعلام `filter` قواعد صياغة المرشحات النصية في Torii لاختيار أحداث المعاملات المعتمدة، ويستهلك المحلل إطارات SSE بدون مؤشر إعادة التشغيل.
+```json
+{"category":"Pipeline","event":"Transaction","hash":"<HASH>","lane_id":0,"dataspace_id":0,"block_height":42,"status":"Approved"}
+```
+
+أضف `filter` لتتلقى عددًا أقل. وهو يستخدم القواعد النحوية النصية نفسها المستخدمة في [استعلامات المجموعات](./query-ledger-state.md):
+
+```bash
+curl -sS -N --max-time 60 --get \
+  -H 'Accept: text/event-stream, application/json' \
+  --data-urlencode 'filter=tx_status in ["Approved", "Rejected"]' \
+  https://taira.sora.org/v1/events/sse
+```
+
+| حقل التصفية | القيم |
+| --- | --- |
+| `tx_status` | `Queued`, `Expired`, `Approved`, `Rejected` |
+| `block_status` | `Created`, `Approved`, `Rejected`, `Committed`, `Applied` |
+| `tx_hash`، `tx_block_height`، `tx_lane_id`، `tx_dataspace_id` | معاملة واحدة أو كتلة أو مسار أو مساحة بيانات |
+| `block_height` | رقم كتلة |
+| `proof_backend`، `proof_call_hash`، `proof_envelope_hash` | أحداث التحقق من الإثباتات |
+
+استخدم `=` و`in [...]`، واربط بينها باستخدام `and` و`or`. ولا يعمل `not` إلا مع `tx_status = ...` أو `block_status = ...`، ولا يعمل `is null` إلا مع `tx_block_height`. ويفشل أي شيء آخر بالخطأ `invalid_filter`.
+
+### 2. إضافة مستهلك JavaScript مع تصفية {#_2-add-a-filtered-javascript-consumer}
+
+احفظ ما يلي باسم `stream-taira.mjs`. وهو يستخدم Fetch مباشرة، لذا ليست له تبعيات. ويختار عامل التصفية أحداث المعاملات الموافَق عليها، ويستهلك المحلل إطارات SSE من دون مؤشر لإعادة القراءة.
 
 ```js
 const baseUrl = 'https://taira.sora.org'
@@ -72,7 +100,7 @@ async function* streamOnce() {
   if (
     !response.headers.get('content-type')?.startsWith('text/event-stream')
   ) {
-    throw new Error('Taira did not negotiate an event-stream response')
+    throw new Error('Torii did not return an event stream')
   }
   if (!response.body) throw new Error('SSE response has no body')
 
@@ -150,21 +178,44 @@ async function follow() {
 await follow()
 ```
 
-استمر في تشغيله حتى تصل معاملة واحدة على الأقل إلى `Approved` في Taira:
+شغّله إلى أن تصل معاملة واحدة على الأقل إلى `Approved` على Taira:
 
 ```bash
 node ./stream-taira.mjs
 ```
 
-SSE تعليقات نبضات القلب تبقي الاتصالات الخاملة على قيد الحياة لكنها لا تؤسس ترتيب دفتر الأستاذ للبلوكتشين. استخدم ارتفاعات الكتل، وهاشات التشفير للمعاملات، واستعلامات دفتر الأستاذ للبلوكتشين عندما يكون الترتيب أو الاكتمال مهمًا.
+تُبقي تعليقات نبضات SSE الاتصالات الخاملة مفتوحة، لكنها لا تحدد ترتيب دفتر الأستاذ. استخدم ارتفاعات الكتل وقيم تجزئة المعاملات واستعلامات دفتر الأستاذ عندما يهم الترتيب أو الاكتمال.
 
-طلب المستكشف الأحدث-25 هو مجرد تشخيص عام. يجب على المستهلك الإنتاجي استبدال أو توسيع `reconcile()` باستعلامات لموارده التطبيقية الدائمة وحدود الاسترداد الكافية لنقطة التحقق الخاصة به. عرض البيانات المحدد لنقطة زمنية معينة بمفرده لا يمكن أن يثبت أنه لم يتم تفويت أي أحداث.
+طلب أحدث 25 معاملة من المستكشف تشخيص عام فقط. ويجب أن يستبدل مستهلك الإنتاج `reconcile()` أو يوسّعها باستعلامات عن موارد تطبيقه الدائمة وبحد استعادة كبير بما يكفي لتغطية نقطة التحقق لديه. ولا تستطيع اللقطة المحدودة وحدها إثبات أنه لم تفُت أي أحداث.
 
-يقرأ `ToriiClient.streamEvents({ filter })` من `@iroha/iroha-js` التدفق نفسه: مرّر `field('tx_status').eq('Approved')` أو المرشح النصي أعلاه. وهو يُخرج الإطار النهائي `stream_error` قبل انتهاء التدفق، لذا تظل قواعد إعادة الاتصال والتسوية المذكورة أعلاه سارية.
+### 3. استخدام مكتبة عميل أو CLI {#_3-use-a-client-library-or-the-cli}
 
-## تحقق {#verify}
+تحلل حزمة JavaScript SDK الإطارات نيابةً عنك. وتظل شيفرتك مسؤولة عن معالجة `stream_error` وإعادة الاتصال:
 
-في طرفية واحدة، شغّل المستهلك JavaScript. في أخرى، اقرأ عرض بيانات النقطة الزمنية للمعاملات العامة:
+```js
+import { ToriiClient, field } from '@iroha/iroha-js'
+
+const torii = new ToriiClient('https://taira.sora.org')
+
+for await (const event of torii.streamEvents({
+  filter: field('tx_status').eq('Approved'),
+})) {
+  if (event.event === 'stream_error') break
+  console.log(event.data.hash, event.data.status)
+}
+```
+
+تتابع CLI الأحداث نفسها بأي إعدادات عميل:
+
+```bash
+iroha --config ./taira.client.toml ledger events --timeout 30s transaction
+```
+
+تطبع كل حدث نصًا بترميز Base64 يحمل ترميز Norito، لذا تناسب الأدوات التي تفك ترميز Norito. استخدم مسار SSE عندما تريد قراءة الأحداث بصيغة JSON.
+
+## التحقق {#verify}
+
+شغّل مستهلك JavaScript في طرفية، واقرأ اللقطة العامة للمعاملات في طرفية أخرى:
 
 ```bash
 curl -fsS \
@@ -173,22 +224,24 @@ curl -fsS \
   jq .
 ```
 
-لكل حدث معاملة تهتم به، حدد تجزئته التشفيرية في عرض البيانات عند نقطة زمنية محددة أو استعلم عنها مباشرة. يمكن للصفحة المحدودة أن تتجاهل المعاملات الأقدم. ثم توقف وأعد تشغيل المستهلك: يجب أن يعيد الاتصال دون توفير معرف حدث ويجب أن يطبع تشخيصًا جديدًا بعد فتح تدفق الاستبدال.
+لكل حدث معاملة يهمك، اعثر على قيمة تجزئته في اللقطة أو استعلم عنه مباشرةً. فقد لا تتضمن الصفحة المحدودة المعاملات الأقدم. ثم أوقف المستهلك وأعد تشغيله: يجب أن يعيد الاتصال من دون تقديم معرّف حدث، وأن يطبع تشخيصًا جديدًا بعد فتح البث البديل.
 
 ## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
-- الاتصال مع تعليقات نبض القلب ولكن بدون أحداث بيانات صحي؛ قد يكون وضع سير عمل معالجة البرنامج المحدد هادئًا ببساطة.
-- `400` مع الرمز `invalid_filter` يعني أن `filter` لا يتوافق مع قواعد الصياغة النصية في Torii أو يسمّي حقلًا لا تدعمه تدفقات الأحداث. تُرشِّح تدفقات الأحداث حسب الحقول `tx_status`، `tx_hash`، `tx_block_height`، `tx_lane_id`، `tx_dataspace_id`، `block_status`، `block_height`، `proof_backend`، `proof_call_hash`، و`proof_envelope_hash`.
+- الاتصال الذي تصل عبره تعليقات النبضات من دون أحداث بيانات اتصال سليم؛ فقد لا يكون هناك نشاط في حالة خط المعالجة المختارة.
+- يعني `400` مع `invalid_filter` أن عامل التصفية يذكر حقلًا أو قيمة أو عاملًا لا يدعمه بث الأحداث.
+- يعني `400` مع `stream_resume_unsupported` أن العميل أرسل `Last-Event-ID`. ولا يفعل صنف المتصفح `EventSource` ذلك إلا عندما يرسل الخادم معرّفات للأحداث، وهو ما لا يفعله Torii.
 - يشير حدث `stream_error` إلى أن الخادم اكتشف تأخراً أو حالة أخرى تُنهي التدفق. يقوم Torii بإرسال هذا الحدث مرة واحدة ويغلق التدفق؛ افتح تدفقًا بديلًا، ثم قم بالتسوية.
-- يمكن للوكيل تخزين مؤقت لـ SSE حتى عندما لا يقوم Torii بذلك. قم بإيقاف تخزين الاستجابة المؤقت وضغطها في الوكيل، وحافظ على `curl -N` في التشخيصات.
-- لا تملأ فجوة الانفصال أبداً بافتراض أن الحدث التالي يتبع الحدث السابق. لا يمتلك الطرف النهائي API مؤشر إعادة التشغيل؛ بدلاً من ذلك، استعلم عن حالة دفتر الحسابات الحالي في البلوكشين.
+- قد يخزّن وكيل ما بث SSE مؤقتًا حتى إن لم يفعل Torii ذلك. عطّل التخزين المؤقت للاستجابات وضغطها في الوكيل، وأبقِ `curl -N` في التشخيص.
+- لا تملأ أبدًا فجوة الانقطاع بافتراض أن الحدث التالي يتبع الحدث السابق. فليس لنقطة النهاية مؤشر لإعادة القراءة؛ استعلم بدلًا من ذلك عن الحالة الحالية لدفتر الأستاذ.
 
 ## المصدر والمستندات ذات الصلة {#source-and-related-docs}
 
-- [JavaScript بث الوصفة في نسخة الشيفرة المصدرية المثبتة](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/javascript/iroha_js/recipes/streaming.mjs)
-- [SSE اختبارات التكامل عند نسخة التعليمات البرمجية المثبتة](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/events/sse_smoke.rs)
-- [قواعد الصياغة النصية لمرشحات Torii في نسخة رمز المصدر المثبتة](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii_shared/src/list_query/text.rs)
-- [Torii توجيه الحدث عند مراجعة كود المصدر المثبتة](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii/src/routing.rs)
+- [وصفة البث بلغة JavaScript عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/javascript/iroha_js/recipes/streaming.mjs)
+- [اختبارات تكامل SSE عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/events/sse_smoke.rs)
+- [قواعد الصياغة النصية لمرشحات Torii في نسخة رمز المصدر المثبتة](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii_shared/src/list_query/text.rs)
+- [مواصفة البث عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/torii/streaming.md)
+- [توجيه الأحداث في Torii عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii/src/routing.rs)
 - [الأحداث](/ar/blockchain/events.md)
-- [Torii API نقاط النهاية](/ar/reference/torii-endpoints.md)
-- [استعلام حالة دفتر الحسابات في البلوكشين](./query-ledger-state.md)
+- [نقاط نهاية Torii](/ar/reference/torii-endpoints.md)
+- [الاستعلام عن حالة دفتر الأستاذ](./query-ledger-state.md)

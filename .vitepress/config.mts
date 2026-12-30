@@ -24,7 +24,7 @@ import {
   type NavigationLabels,
 } from '../etc/locales'
 import { localizeShellA11yHtml } from '../etc/localize-shell'
-import { renderSearchHeadings, splitSearchHeadings } from '../etc/search-index'
+import { renderSearchHeadings, splitSearchHeadings, tokenizeSearch } from '../etc/search-index'
 
 const REPOSITORY_ROOT = resolve(__dirname, '..')
 
@@ -80,6 +80,8 @@ function sidebarStart(): DefaultTheme.SidebarItem[] {
       text: 'Get Started',
       link: '/get-started/',
       items: [
+        { text: 'Explore Taira', link: '/get-started/explore' },
+        { text: 'Using Iroha', link: '/get-started/using-iroha' },
         {
           text: 'Install Iroha 3',
           link: '/get-started/install-iroha',
@@ -97,7 +99,7 @@ function sidebarStart(): DefaultTheme.SidebarItem[] {
           link: '/get-started/sora-nexus-dataspaces',
         },
         {
-          text: 'Sponsor Private Dataspace Fees',
+          text: 'Sponsor Private Data Space Fees',
           link: '/get-started/private-dataspace-fee-sponsor',
         },
         {
@@ -211,6 +213,7 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
           text: 'Overview',
           link: '/guide/',
         },
+        { text: 'Build an application', link: '/guide/applications' },
       ],
     },
     {
@@ -237,6 +240,10 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
         {
           text: 'Swift / iOS',
           link: '/guide/tutorials/swift',
+        },
+        {
+          text: 'C# / .NET',
+          link: '/guide/tutorials/csharp',
         },
         {
           text: 'Sample Apps',
@@ -297,6 +304,10 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
           text: 'Release Readiness',
           link: '/guide/best-practices/release-readiness.md',
         },
+        {
+          text: 'CSD and RTGS Settlement',
+          link: '/guide/reports/csd-rtgs.md',
+        },
       ],
     },
     {
@@ -322,6 +333,18 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
         {
           text: 'Peer Management',
           link: '/guide/configure/peer-management.md',
+        },
+        {
+          text: 'Consensus Modes',
+          link: '/guide/configure/modes.md',
+        },
+        {
+          text: 'Run on Bare Metal',
+          link: '/guide/advanced/running-iroha-on-bare-metal.md',
+        },
+        {
+          text: 'Hot Reload',
+          link: '/guide/advanced/hot-reload.md',
         },
         {
           text: 'Metadata Storage Choices',
@@ -406,8 +429,12 @@ function sidebarChain(): DefaultTheme.SidebarItem[] {
           link: '/blockchain/iroha-explained',
         },
         {
-          text: 'SORA Nexus Services',
-          link: '/blockchain/sora-nexus-services',
+          text: 'Consensus',
+          link: '/blockchain/consensus',
+        },
+        {
+          text: 'Lanes and Data Spaces',
+          link: '/blockchain/lanes-and-dataspaces',
         },
         {
           text: 'World, WSV, and Kura',
@@ -416,6 +443,14 @@ function sidebarChain(): DefaultTheme.SidebarItem[] {
         {
           text: 'Data Model',
           link: '/blockchain/data-model',
+        },
+        {
+          text: 'SORA Nexus Services',
+          link: '/blockchain/sora-nexus-services',
+        },
+        {
+          text: 'FastPQ',
+          link: '/blockchain/fastpq',
         },
       ],
     },
@@ -443,6 +478,14 @@ function sidebarChain(): DefaultTheme.SidebarItem[] {
           link: '/blockchain/rwas',
         },
         {
+          text: 'Native Asset Escrow',
+          link: '/blockchain/escrow',
+        },
+        {
+          text: 'Financial Instruments',
+          link: '/blockchain/financial-instruments',
+        },
+        {
           text: 'Metadata',
           link: '/blockchain/metadata',
         },
@@ -454,18 +497,6 @@ function sidebarChain(): DefaultTheme.SidebarItem[] {
         {
           text: 'Transactions',
           link: '/blockchain/transactions',
-        },
-        {
-          text: 'Anonymous Transactions',
-          link: '/blockchain/anonymous-transactions',
-        },
-        {
-          text: 'RAM-LFE',
-          link: '/blockchain/ram-lfe',
-        },
-        {
-          text: 'Native Asset Escrow',
-          link: '/blockchain/escrow',
         },
         {
           text: 'Instructions',
@@ -483,6 +514,10 @@ function sidebarChain(): DefaultTheme.SidebarItem[] {
           text: 'Expressions',
           link: '/blockchain/expressions',
         },
+        {
+          text: 'Events',
+          link: '/blockchain/events',
+        },
       ],
     },
     {
@@ -493,8 +528,8 @@ function sidebarChain(): DefaultTheme.SidebarItem[] {
           link: '/blockchain/permissions',
         },
         {
-          text: 'Events',
-          link: '/blockchain/events',
+          text: 'Smart Contracts',
+          link: '/blockchain/smart-contracts',
         },
         {
           text: 'Triggers',
@@ -504,21 +539,38 @@ function sidebarChain(): DefaultTheme.SidebarItem[] {
           text: 'Trigger Examples',
           link: '/blockchain/trigger-examples',
         },
+      ],
+    },
+    {
+      text: 'Governance and Payments',
+      items: [
         {
-          text: 'Smart Contracts',
-          link: '/blockchain/smart-contracts',
+          text: 'Governance and Upgrades',
+          link: '/blockchain/governance',
         },
         {
-          text: 'Consensus',
-          link: '/blockchain/consensus',
+          text: 'Validators and Staking',
+          link: '/blockchain/staking',
         },
         {
           text: 'Staking Rewards',
           link: '/blockchain/staking-rewards',
         },
         {
-          text: 'FastPQ',
-          link: '/blockchain/fastpq',
+          text: 'Payments',
+          link: '/blockchain/payments',
+        },
+        {
+          text: 'Interoperability',
+          link: '/blockchain/interoperability',
+        },
+        {
+          text: 'Anonymous Transactions',
+          link: '/blockchain/anonymous-transactions',
+        },
+        {
+          text: 'RAM-LFE',
+          link: '/blockchain/ram-lfe',
         },
       ],
     },
@@ -529,18 +581,19 @@ function sidebarReference(): DefaultTheme.SidebarItem[] {
   return [
     {
       text: 'Reference',
+      link: '/reference/',
       items: [
         {
-          text: 'Overview',
-          link: '/reference/',
+          text: 'Glossary',
+          link: '/reference/glossary.md',
+        },
+        {
+          text: 'Naming Conventions',
+          link: '/reference/naming.md',
         },
         {
           text: 'I105 Account Addresses',
           link: '/reference/i105.md',
-        },
-        {
-          text: 'Binaries',
-          link: '/reference/binaries.md',
         },
         {
           text: 'Torii API',
@@ -559,8 +612,20 @@ function sidebarReference(): DefaultTheme.SidebarItem[] {
           link: '/reference/kotodama-diagnostics.md',
         },
         {
-          text: 'Compatibility Matrix',
-          link: '/reference/compatibility-matrix.md',
+          text: 'Data Model Schema',
+          link: '/reference/data-model-schema.md',
+        },
+        {
+          text: 'Instructions',
+          link: '/reference/instructions.md',
+        },
+        {
+          text: 'Queries',
+          link: '/reference/queries.md',
+        },
+        {
+          text: 'Permissions',
+          link: '/reference/permissions.md',
         },
         {
           text: 'Genesis',
@@ -569,6 +634,30 @@ function sidebarReference(): DefaultTheme.SidebarItem[] {
         {
           text: 'Genesis Types',
           link: '/reference/genesis-types.md',
+        },
+        {
+          text: 'Peer Configuration',
+          link: '/reference/peer-config/',
+        },
+        {
+          text: 'Configuration Parameters',
+          link: '/reference/peer-config/params.md',
+        },
+        {
+          text: 'Binaries',
+          link: '/reference/binaries.md',
+        },
+        {
+          text: 'iroha3d CLI',
+          link: '/reference/iroha3d-cli.md',
+        },
+        {
+          text: 'Foreign Function Interfaces',
+          link: '/reference/ffi.md',
+        },
+        {
+          text: 'Compatibility Matrix',
+          link: '/reference/compatibility-matrix.md',
         },
       ],
     },
@@ -651,6 +740,7 @@ function localizeSidebarItems(items: DefaultTheme.SidebarItem[], locale: DocsLoc
     ['Ledger Objects', locale.theme.sidebarGroups.ledgerObjects],
     ['Transactions and Queries', locale.theme.sidebarGroups.transactionsAndQueries],
     ['Runtime', locale.theme.sidebarGroups.runtime],
+    ['Governance and Payments', locale.theme.sidebarGroups.governanceAndPayments],
     ['Troubleshooting', locale.theme.sidebarGroups.troubleshooting],
   ])
   return items.map((item) => ({
@@ -861,9 +951,7 @@ export default defineConfig({
       options: {
         locales: SEARCH_LOCALES,
         miniSearch: {
-          options: {
-            fields: ['title', 'titles'],
-          },
+          options: { tokenize: tokenizeSearch },
           _splitIntoSections: splitSearchHeadings,
         },
         _render: (source, environment, markdown) =>

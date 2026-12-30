@@ -1,13 +1,16 @@
 ---
 translation_locale: mn
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: d16d9d7e014ccb7653423de41c51d42765f2bf7d51066bbc59b93be41832871e
+translation_source_hash: 2dd233665d54608ccaa8030c0671df8af9f716f2bf8f00a841a6569abe698cd9
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
-# Клиент тохиргоо {#client-configuration}
 
-Iroha CLI ба SDK хэрэглэгчид TOML тохиргоог ашигладаг. Сан нь одоогийн анхдагчыг `defaults/client.toml` дээр нийлүүлдэг; үүсгэсэн локал сүлжээнүүд мөн өөрсдийн гаралтын хавтсан руу тохирох `client.toml`-г бичдэг.
+# Клиентийн тохиргоо {#client-configuration}
+
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
+
+Iroha CLI болон SDK клиентүүд TOML тохиргоо ашигладаг. Репозитор одоогийн анхдагч тохиргоог `defaults/client.toml`-д агуулдаг; үүсгэсэн дотоод сүлжээ гаралтын хавтсандаа тохирох `client.toml`-ийг мөн бичдэг.
 
 ::: details Клиентийн тохиргооны загвар
 
@@ -15,38 +18,41 @@ Iroha CLI ба SDK хэрэглэгчид TOML тохиргоог ашиглад
 
 :::
 
+## Үйлчлүүлэгчийн тохиргоог бий болгох {#build-a-client-configuration}
+
+Сүлжээ сонгоод эхлэх загварыг татаж авна уу. Орлуулагчийг өөрийн машин дээр солих. Оператороос сүлжээ болон сүлжээний таниулбаруудыг баталгаажуулна уу. Хувийн түлхүүрийг тусдаа файлд хадгал.
+
+<ClientTemplate />
+
 ## Үндсэн талбарууд {#core-fields}
 
-Үйлчлүүлэгчийн тохиргоо хамгийн багадаа сүлжээ, түүний сүлжээний таних тэмдэг, Torii төгсгөлийн цэг, дансны сүлжээний нөхцөл болон гарын үсгийн түлхүүрийг тодорхойлно:
+Клиентийн тохиргоо хамгийн багадаа гинж, сүлжээ, Torii төгсгөлийн цэг, гарын үсэг зурах дансыг тодорхойлно:
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
-network_id = "hash:32C903E5B3497E34C2B844EBFE8A39C19E6CF8F95D44C1FFB8BA9DCB42F91149#A2F0"
-torii_url = "http://127.0.0.1:8080/"
+network_id_file = "genesis.expected_hash"
+torii_url = "http://127.0.0.1:8080"
 
 [account]
 chain_discriminant = 753
 public_key = "ed0120..."
-private_key = "802620..."
+private_key_file = "secrets/operator.key"
 ```
 
-- `chain` илгээсэн гүйлгээг ямар гинжид хамаарахыг сонгодог.
+- `chain` илгээсэн гүйлгээний харьяалагдах гинжийг сонгоно.
+- `network_id_file` нь Kagami-ийн гарын үсэгтэй генезисийн хажууд бичдэг `genesis.expected_hash` файлыг нэрлэнэ. Утгыг файл дотор нь шууд бичих бол `network_id = "hash:..."` ашиглана уу. Хоёрын яг нэгийг нь тохируулна уу. Сүлжээний ID генезис блокоос гардаг тул ижил гинжний ID-тай хоёр сүлжээг ялгана.
 - `network_id` нь эхлэл төлөвөөс үүссэн, гарын үсэгтэй хүсэлт бүр холбогдох сүлжээний таних тэмдэг юм. `network_id` эсвэл `network_id_file`-ийн яг нэгийг тохируулна; зангилаа утгыг `GET /v1/accounts/capabilities` дээр зарлана.
-- `torii_url` сүлжээний түнш Torii HTTP API руу зааж байна.
-- `[account].chain_discriminant` нь сүлжээний I105 дансны угтварыг сонгоно. Нийтийн сүлжээнүүд оронд нь `[account].profile = "taira"` эсвэл `"minamoto"`-г ашиглаж болно. Хоёрын аль нэг нь заавал байх ёстой бөгөөд хоёуланг нь тохируулсан бол тэдгээр нь тохирч байх ёстой. Каноник `AccountId` өөрөө домэйнгүй.
-- `[account].public_key` ба `[account].private_key` нь гүйлгээнд гарын үсэг зурна; `private_key_file` нь `private_key`-г орлож болно.
+- `torii_url` пирийн Torii HTTP API-г заана.
+- `[account].chain_discriminant` нь [I105 дансны хаягийн](/mn/reference/i105.md) сүлжээний угтварыг сонгоно. Нийтийн SORA сүлжээнд оронд нь `profile = "taira"` эсвэл `profile = "minamoto"` гэж бичиж болно.
+- `[account].public_key` ба түүний хувийн түлхүүрээр гүйлгээнд гарын үсэг зурна. `private_key_file` ба `private_key`-ийн яг нэгийг нь тохируулна уу. Түлхүүрийн файл нь зөвхөн эзэмшигч нь уншиж чадах ердийн файл байх ёстой.
 
-Тооцоо аль хэдийн блокчейн дээр байх ёстой. Анхдагч локал сүлжээнд үүнийг багцлагдсан блокчейн генезис техникийн manifest-аар удирддаг.
+Үл мэдэгдэх түлхүүрээс татгалзана. Дансны ID домэйнгүй тул `[account]`-д `domain` талбар байхгүй.
 
-::: info Том жижиг үсгийн ялгаа
+Данс гинжин дээр аль хэдийн байх ёстой. Анхдагч дотоод сүлжээнд үүнийг багцад орсон генезисийн манифест хариуцдаг.
 
-Iroha нэрүүд нь нэг протокол стандартын задлалыг хийсний дараа том жижиг үсэг ялгаатай байдаг. Жишээлбэл, `wonderland.universal`, `Wonderland.universal`, ба `looking_glass.universal` нь өөр өөр домэйн утгууд юм.
+## Энгийн танилт {#basic-authentication}
 
-:::
-
-## Үндсэн баталгаажуулалт {#basic-authentication}
-
-Сонголтын `[basic_auth]` хэсэг нь клиентээс ирсэн хүсэлтэд HTTP `Authorization` толгой нэмдэг. Iroha сүлжээний хамтрагчид эдгээр нууц бичиг баримтыг шууд тайлбарлахгүй; үүнийг Torii Nginx гэх мэт урвуу проксины ард байхад ашиглана уу.
+Заавал биш `[basic_auth]` хэсэг клиентийн хүсэлтэд HTTP `Authorization` толгой нэмнэ. Iroha пирүүд эдгээр танилтын мэдээллийг шууд тайлбарладаггүй; Torii нь Nginx зэрэг урвуу проксийн ард байвал үүнийг ашиглана уу.
 
 ```toml
 [basic_auth]
@@ -56,7 +62,7 @@ password = "ilovetea"
 
 ## Гүйлгээний тохиргоо {#transaction-settings}
 
-Гүйлгээний зан үйл нь `[transaction]` хэсэгт тохируулагддаг:
+Гүйлгээний зан төлөвийг `[transaction]` хэсгээр тохируулна:
 
 ```toml
 [transaction]
@@ -65,31 +71,52 @@ status_timeout_ms = 15000
 nonce = false
 ```
 
-- `time_to_live_ms` нь гүйлгээний насжилт миллисекундээр байна.
-- `status_timeout_ms` нь үйлчлүүлэгч транзакцийн төлөвийг хүлээх хугацааг хянадаг.
-- `nonce = true` үйлчлүүлэгчээс давтагдсан гүйлгээ бүр өөр криптографийн хэш үүсгэхийн тулд криптографийн nonce утга оруулахыг хүсэж байна.
+- `time_to_live_ms` нь гүйлгээний хүчинтэй хугацаа (миллисекундээр).
+- `status_timeout_ms` клиент гүйлгээний статусыг хэр удаан хүлээхийг удирдана.
+- `nonce = true` нь клиентээс нонс оруулахыг хүсдэг тул давтсан гүйлгээ өөр өөр хэштэй болно.
 
-## Эрэмбэлэх Төлөвлөлтийн Тохиргоо {#connect-queue-settings}
+Үзүүлсэн утгууд нь анхдагч утга юм. `time_to_live_ms` дор хаяж 1000 байх ёстой бөгөөд `status_timeout_ms` нь `time_to_live_ms`-ээс урт байж болохгүй.
 
-`iroha` CLI дотоод дарааллын төлөвт зориулсан, заавал байх албагүй `[connect]` хэсгийг мөн уншина. Дахин ашиглах SDK тохиргоо үүнийг хүлээн авахгүй:
+Тохиргоо нь гүйлгээний хураамжийг хэн төлөхийг заадаггүй. CLI-д гүйлгээ илгээдэг команд бүр дээр төлөгчийг сонгоно уу, жишээ нь `--fee-payer authority`.
+
+## Орчны хувьсагчаар дарж тохируулах {#environment-overrides}
+
+SDK ба CLI эдгээр хувьсагчийг уншина. Тохируулсан хувьсагч файлаас давуу үйлчилнэ:
+
+| Хувьсагч | Талбар |
+| ------------------------------------------------- | ------------------------------------------------- |
+| `CHAIN` | `chain` |
+| `NETWORK_ID` | `network_id` |
+| `TORII_URL` | `torii_url` |
+| `ACCOUNT_PROFILE` | `account.profile` |
+| `ACCOUNT_CHAIN_DISCRIMINANT` | `account.chain_discriminant` |
+| `ACCOUNT_PUBLIC_KEY` | `account.public_key` |
+| `ACCOUNT_PRIVATE_KEY`, `ACCOUNT_PRIVATE_KEY_FILE` | `account.private_key`, `account.private_key_file` |
+
+## Connect дарааллын тохиргоо {#connect-queue-settings}
+
+`iroha` CLI мөн дотоод дарааллын төлөвт зориулсан, заавал биш `[connect]` хэсгийг уншина:
 
 ```toml
 [connect]
+# A relative path starts at the directory that contains this file.
 queue_root = "./queue"
 ```
 
-Ажлын урсгал үйлчлүүлэгч талд дарааллыг найдвартай хадгалах шаардлагатай үед үүнийг ашиглана. `connect.queue_root`-ийн анхдагч утга `~/.iroha/connect`; харьцангуй замыг үйлчлүүлэгчийн TOML файл байгаа хавтсаас тооцно.
+CLI энэ хавтсыг [Iroha Connect](/mn/cookbook/wallet-connect.md)-ийн дарааллын оношилгоог шалгах, экспортлоход ашигладаг. Анхдагч нь `~/.iroha/connect`. Энэ хэсэг CLI-д хамаардаг: ижил файлыг Rust SDK-аар ачаалдаг программ эхлээд түүнийг хасах ёстой.
 
-## Тохиргоонуудыг үүсгэж байна {#generating-configurations}
+## Тохиргоо үүсгэх {#generating-configurations}
 
-Түр хэрэглээний орон нутгийн сүлжээнүүдэд та Kagami-ийг илүүд үзээрэй, учир нь энэ нь тохирох Iroha 3 тохиргоонууд, блокчэйнын үүсгэл, скриптүүд, болон README-г бичдэг:
-
-```bash
-cargo run --bin kagami -- localnet generate --peers 4 --out-dir ./localnet
-```
-
-Үүсгэсэн `./localnet/client.toml`-ийг CLI–тэй ашиглана уу:
+Түр зуурын дотоод сүлжээнд Kagami-г эрхэмлэнэ үү, учир нь энэ нь тохирсон Iroha 3 тохиргоо, генезис, скрипт, README бичдэг:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list --all
+kagami localnet generate --peers 4 --out-dir ./localnet
 ```
+
+Пирүүдийг `bash ./localnet/start.sh`-аар эхлүүлээд, үүсгэсэн `./localnet/client.toml`-ийг CLI-тай ашиглана уу:
+
+```bash
+iroha --config ./localnet/client.toml ledger domain list
+```
+
+Тусдаа машинуудаас бүрдсэн сүлжээнд `kagami network create` операторын дансанд зориулж `client.toml` бичнэ. [Сүлжээ байршуулах түлхүүрүүд](/mn/guide/configure/keys-for-network-deployment.md) хуудсыг үзнэ үү.

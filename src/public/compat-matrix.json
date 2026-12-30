@@ -2,9 +2,9 @@
   "source": {
     "repo": "hyperledger-iroha/iroha",
     "repo_url": "https://github.com/hyperledger-iroha/iroha",
-    "revision": "c8c872461e92f04325c350cdd952f4276e96f9dc",
-    "revision_url": "https://github.com/hyperledger-iroha/iroha/commit/c8c872461e92f04325c350cdd952f4276e96f9dc",
-    "generated_at": "2026-11-01",
+    "revision": "ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76",
+    "revision_url": "https://github.com/hyperledger-iroha/iroha/commit/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76",
+    "generated_at": "2026-12-25",
     "verification": "not-run"
   },
   "included_sdks": [
@@ -13,12 +13,14 @@
     { "name": "JavaScript / TypeScript" },
     { "name": "Kotlin / Android" },
     { "name": "Java / Android" },
-    { "name": "Swift" }
+    { "name": "Swift" },
+    { "name": "C# / .NET" }
   ],
   "stories": [
     {
       "name": "Canonical account identity and I105 rendering",
       "results": [
+        { "status": "no-data" },
         { "status": "no-data" },
         { "status": "no-data" },
         { "status": "no-data" },
@@ -35,12 +37,14 @@
         { "status": "no-data" },
         { "status": "no-data" },
         { "status": "no-data" },
+        { "status": "no-data" },
         { "status": "no-data" }
       ]
     },
     {
       "name": "Norito payload and shared-fixture parity",
       "results": [
+        { "status": "no-data" },
         { "status": "no-data" },
         { "status": "no-data" },
         { "status": "no-data" },
@@ -57,6 +61,7 @@
         { "status": "no-data" },
         { "status": "no-data" },
         { "status": "no-data" },
+        { "status": "no-data" },
         { "status": "no-data" }
       ]
     },
@@ -68,12 +73,14 @@
         { "status": "no-data" },
         { "status": "no-data" },
         { "status": "no-data" },
+        { "status": "no-data" },
         { "status": "no-data" }
       ]
     },
     {
       "name": "Offline wallet and payment flows",
       "results": [
+        { "status": "no-data" },
         { "status": "no-data" },
         { "status": "no-data" },
         { "status": "no-data" },

@@ -1,33 +1,35 @@
 ---
 translation_locale: my
 translation_source: /cookbook/triggers.md
-translation_source_hash: 946309958fe4e23a7454206b1eb4557f8e853171ce4e04d5373cb36f46b13970
+translation_source_hash: b4574cd0a71332f561282b920749adf6d0ffce75192fca91780a319a9c4ca550
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5
+translation_engine: nllb-200-ct2+gpt-6.3-astra+claude-opus-5-5
 ---
-# နှိုးစက်များ {#triggers}
 
-## ရလဒ် {#outcome}
+# ထရစ်ဂါများ {#triggers}
 
-Finite by-technical invocation trigger ကို Taira မှာ မှတ်ပုံတင်ပြီး ဒါကို တစ်ကြိမ်လုပ်ဆောင်ပြီး Applied finality ကိုစောင့်ပြီး နောက်ဆုံးသတ်မှတ်ထားတဲ့ block history ကနေ အောင်မြင်စွာ ပြီးစီးတာကို အတည်ပြုပါ။
+## ရရှိမည့်ရလဒ် {#outcome}
 
-## လိုအပ်ချက်များ {#prerequisites}
+ပရိုဂရမ်ငယ်တစ်ခုကို လယ်ဂျာပေါ်တွင် သိမ်းပြီး နောက်မှ လုပ်ဆောင်ပါ။ သုံးကြိမ်အထိ အလုပ်လုပ်နိုင်သည့် ထရစ်ဂါတစ်ခုကို မှတ်ပုံတင်ပြီး တစ်ကြိမ်လုပ်ဆောင်ကာ Applied အပြီးသတ်အတည်ပြုမှုကို စောင့်ရမည်။ ထို့နောက် အပြီးသတ်အတည်ပြုပြီးသော ဘလောက်မှတ်တမ်းမှ အောင်မြင်စွာ ပြီးစီးကြောင်း အတည်ပြုရမည်။
 
-- [Taira သို့ ချိတ်ဆက်ပါ](./connect-to-taira.md) မှ ငွေထည့်ထားသော လက်မှတ်ထိုးသူ၊ `taira.client.toml` နှင့် `TAIRA_ACCOUNT_ID`။ ရေးသွင်းမှုများသည် `--fee-payer authority` ကို အသုံးပြုပြီး CLI သည် လက်မှတ်မထိုးမီ Taira ၏ အခွန်အရင်းအမြစ်ဖြင့် တိကျသော အခွန်ကို ခန့်မှန်းတွက်ချက်ပြသသည်။
-- Taira trigger ကို မှတ်ပုံတင်ဖို့ ခွင့်ပြုချက် `TAIRA_ACCOUNT_ID` ရလာတဲ ့ trigger ကို execute လုပ္ပါ။ `CanRegisterTrigger` ကန့်သတ်ချက် `authority` နှင့် `CanExecuteTrigger` ကန့်သတ်ချက် `trigger`.
-- ဒီထောက်ပံ့မှုတွေဟာ မရနိုင်ဘူးဆိုရင် ဖန်တီးထားတဲ့ ဒေသတွင်းကွန်ရက်နဲ့ ၎င်းရဲ့ အုပ်ချုပ်ရေးမှူး ဝယ်သူကို သုံးပါ။ trigger ခွင့်ပြုချက် မူဝါဒကလည်း trigger ကလုပ်ဆောင်မယ့် ညွှန်ကြားချက်တွေက တောင်းဆိုတဲ့ ခွင့်ပြုချက်တွေအားလုံးကို လိုအပ်ပါတယ်။
+## ကြိုတင်လိုအပ်ချက်များ {#prerequisites}
+
+- [Iroha စတင်လည်ပတ်ခြင်း](/my/get-started/launch-iroha.md) မှ ထုတ်လုပ်ထားသော စက်တွင်းကွန်ရက်၊ `./localnet/client.toml` နှင့် လက်ရှိ `iroha` CLI။
+- ပြီးစီးမှုမှတ်တမ်းအတွက် ကွန်ရက်၏ အော်ပရေတာကီး။ ထုတ်လုပ်ထားသည့် ကွန်ရက်က ထိုကီးကို `./localnet/runtime/operator-signer.key` တွင် သိမ်းသည်။
+
+အကောင့်တစ်ခုက အထူးခွင့်ပြုချက် မလိုဘဲ ကိုယ်ပိုင်ထရစ်ဂါများကို မှတ်ပုံတင်၊ လုပ်ဆောင်၊ ဖယ်ရှားနိုင်သည်။ ဤလက်တွေ့နမူနာကို Taira တွင် လုပ်ဆောင်ရန် `taira.client.toml` ကို သုံးပြီး အဆင့် 3 တွင် ဖော်ပြသည့်အတိုင်း ပြီးစီးမှုကို ဖတ်ပါ။
 
 ```bash
-CONFIG=./taira.client.toml
+CONFIG=./localnet/client.toml
+OPERATOR_KEY="$PWD/localnet/runtime/operator-signer.key"
 TRIGGER_ID=cookbook_by_call_log
-test -n "$TAIRA_ACCOUNT_ID"
 ```
 
-## ခြေလှမ်း {#steps}
+## အဆင့်များ {#steps}
 
-### (၁) ညွှန်ကြားချက်ထောက်ပံ့တဲ့ trigger ကို မှတ်ပုံတင်ပါ။ {#_1-register-an-instruction-backed-trigger}
+### 1. ညွှန်ကြားချက်များကို လုပ်ဆောင်သည့် ထရစ်ဂါ မှတ်ပုံတင်ခြင်း {#_1-register-an-instruction-backed-trigger}
 
-`--instructions-stdin` သည် `--emit-instructions` က ထုတ်ပြသော JSON ညွှန်ကြားချက် array ကို လက်ခံသည်။ `tx ping` သည် `Log` ညွှန်ကြားချက်တစ်ခုကို ထုတ်ပေးပြီး ၎င်းက ဤဥပမာကို ဒုတိယ ledger object တစ်ခု၏ ခွင့်ပြုချက်များအစား trigger ခွင့်ပြုချက်အပေါ်တွင် အာရုံစိုက်စေသည်။
+ထရစ်ဂါတွင် လုပ်ဆောင်ချက်၊ မည်သည့်အခါ အလုပ်လုပ်ရမည်ကို သတ်မှတ်သည့် စစ်ထုတ်ကိန်း၊ ထပ်လုပ်နိုင်သည့် အကြိမ်ရေနှင့် လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့် ပါဝင်သည်။ `--emit-instructions` က ကွန်မန်း၏ ညွှန်ကြားချက်များကို မတင်သွင်းဘဲ ရေးထုတ်ပေးသဖြင့် မည်သည့် CLI ရေးသွင်းကွန်မန်းကိုမဆို လုပ်ဆောင်ချက်အဖြစ် သုံးနိုင်သည်။ ဤနမူနာကို တိုတောင်းစေရန် လုပ်ဆောင်မှုမှတ်တမ်းတွင် မက်ဆေ့ချ်တစ်ခု ရေးသည်။
 
 ```bash
 iroha --config "$CONFIG" --emit-instructions \
@@ -38,36 +40,43 @@ iroha --config "$CONFIG" --emit-instructions \
     --id "$TRIGGER_ID" \
     --instructions-stdin \
     --repeats 3 \
-    --authority "$TAIRA_ACCOUNT_ID" \
     --filter execute
 ```
 
-Trigger သည် အများဆုံး သုံးကြိမ်သာ လုပ်ဆောင်နိုင်သည်။ ၎င်းကို အမှန်တကယ် ခေါ်ဆိုသူက မဟုတ်ဘဲ ကြေညာထားသော authority အကောင့်က action အတွင်းရှိ ညွှန်ကြားချက်များကို လုပ်ဆောင်ခွင့်ပေးသည်။
+`--filter execute` က တစ်စုံတစ်ဦး ခေါ်သုံးမှသာ အလုပ်လုပ်သည့် ထရစ်ဂါကို ဖန်တီးပေးသည်။ အခြားစစ်ထုတ်ကိန်းများမှာ စတင်ချိန်နှင့် လိုလျှင် ကြားကာလကိုပါ သတ်မှတ်နိုင်သည့် `time` နှင့် အကောင့် သို့မဟုတ် ပိုင်ဆိုင်မှု ပြောင်းလဲခြင်းကဲ့သို့ လယ်ဂျာဖြစ်ရပ်များအတွက် `data` တို့ ဖြစ်သည်။
 
-### (၂) အမိန့်မချမှတ်မီ ကြေညာချက်ကို စစ်ဆေးပါ။ {#_2-inspect-the-declaration-before-execution}
+ထရစ်ဂါ၏ လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်က လုပ်ဆောင်ချက်အတွင်းရှိ ညွှန်ကြားချက်များကို ခွင့်ပြုသည်။ `--authority` မထည့်လျှင် ထိုအကောင့်သည် လက်မှတ်ထိုးသူ၏ အကောင့်ဖြစ်သည်။
+
+### 2. မလုပ်ဆောင်မီ ကြေညာချက်ကို စစ်ဆေးခြင်း {#_2-inspect-the-declaration-before-execution}
 
 ```bash
-iroha --config "$CONFIG" trigger get --id "$TRIGGER_ID"
 iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
 နောက်ထပ်အခွန်တစ်ကြိမ် မသုံးစွဲမီ I105 authority၊ execute filter၊ ကျန်ရှိသော ထပ်ခါလုပ်ဆောင်မှု အကြိမ်ရေနှင့် `executable` ထဲရှိ encode လုပ်ထားသော ညွှန်ကြားချက်တစ်ခုတည်းကို အတည်ပြုပါ။
 
-### (၃) အလွှာနှစ်ခုစလုံးကို လုပ်ပြီး စောင့်ပါ။ {#_3-execute-and-wait-for-both-layers}
+### 3. လုပ်ဆောင်ပြီး အဆင့်နှစ်ဆင့်လုံး ပြီးသည်အထိ စောင့်ခြင်း {#_3-execute-and-wait-for-both-layers}
 
-`--wait` သည် Applied transaction finality ကို စောင့်ဆိုင်းနေသည်; `--trace` သည် software execution environment ၏ ပြီးစီးမှု ရောဂါစစ်ဆေးမှုကိုလည်း ဖော်ပြသည်။
+ထရန်ဇက်ရှင်နှင့် ထရစ်ဂါလုပ်ဆောင်ချက်တို့၏ ရလဒ်များသည် သီးခြားဖြစ်သည်။ `--wait` က ထရန်ဇက်ရှင် Applied ဖြစ်သည်အထိ စောင့်သည်။ `--trace` က ထရစ်ဂါပြီးစီးမှုကိုလည်း ဘလောက်မှတ်တမ်းမှ ဖတ်ပြီး ထိုသို့ဖတ်ရန် အော်ပရေတာကီး လိုအပ်သည်။
 
 ```bash
 iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
   --fee-payer authority \
-  trigger execute \
+  trigger execute "$TRIGGER_ID" \
   --wait \
   --trace \
-  --timeout-ms 60000 \
-  "$TRIGGER_ID"
+  --timeout-ms 60000
 ```
 
-Rust client များသည် တူညီသော typed ညွှန်ကြားချက် နှစ်ခုကို တည်ဆောက်သည်။ ဤနေရာတွင် `authority` သည် `AccountId` ဖြစ်ပြီး `client` သည် ထိုအကောင့်အဖြစ် လက်မှတ်ထိုးသော `iroha::blocking::Client` ဖြစ်သည်။ `submit` သည် Applied finality ကို စောင့်ဆိုင်းသည်:
+သင်က အော်ပရေတာ မဟုတ်သည့် ကွန်ရက်တွင် ကီးနှင့် `--trace` ကို ချန်ထားပါ။ ထရစ်ဂါကို မလုပ်ဆောင်မီ ဒုတိယတာမီနယ်တစ်ခုတွင် ဤကွန်မန်းကို စတင်လုပ်ဆောင်ပါ။
+
+```bash
+iroha --config "$CONFIG" trigger completed watch \
+  --id "$TRIGGER_ID" --limit 1 --timeout-ms 60000
+```
+
+Rust ကလိုင်းယင့်များကလည်း ဒေတာအမျိုးအစား သတ်မှတ်ထားသော အလားတူ ညွှန်ကြားချက်နှစ်ခုကို တည်ဆောက်သည်။ ဤနေရာတွင် `client` သည် `authority` ရှိ `AccountId` အဖြစ် လက်မှတ်ထိုးသည့် `iroha::blocking::Client` ဖြစ်သည်။
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -83,16 +92,21 @@ let action = Action::new(
 )?;
 let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-client.submit(Register::trigger(Trigger::new(trigger_id.clone(), action)), fee.clone())?;
+client.submit(
+    Register::trigger(Trigger::new(trigger_id.clone(), action)),
+    fee.clone(),
+)?;
 client.submit(ExecuteTrigger::new(trigger_id), fee)?;
 ```
 
-## စစ်ဆေးပါ {#verify}
+## စစ်ဆေးအတည်ပြုခြင်း {#verify}
 
-ပြီးစီးမှုအတွက် နောက်ဆုံးသတ်မှတ်ထားတဲ့ ဘလော့ဂ်သမိုင်းကို စကင်လုပ်ပြီး လျှော့ချထားတဲ့ အထပ်ထပ်တွက်ချက်မှုကို စစ်ဆေးပါ။
+အပြီးသတ်အတည်ပြုပြီးသော ဘလောက်မှတ်တမ်းမှ ပြီးစီးမှုကို ဖတ်ပြီး လျော့သွားသည့် ထပ်လုပ်နိုင်သော အကြိမ်ရေကို စစ်ဆေးပါ။
 
 ```bash
-iroha --config "$CONFIG" trigger completed list \
+iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
+  trigger completed list \
   --id "$TRIGGER_ID" \
   --outcome success \
   --limit 5
@@ -100,21 +114,28 @@ iroha --config "$CONFIG" trigger completed list \
 iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-အနည်းဆုံး ပြီးမြောက်မှုတစ်ခုမှာ အောင်မြင်မှုရှိကြောင်း သတင်းပေးပို့ရပါမည်။ ထိုးနှက်စက်က လုပ်ဆောင်မှု ၂ ခု ကျန်နေချိန်မှာ တက်ကြွစွာ ဆက်လက်လုပ်ဆောင်ရမယ်။ အောင်မြင်တဲ့ ထိုးနှင်စက်ပြီးစီးခြင်းမရှိဘဲ အောင်မြင်တဲ့ တင်သွင်းမှုက လုံလောက်တဲ့ စစ်ဆေးမှုမဟုတ်ပါ။
+ပြီးစီးမှု အနည်းဆုံးတစ်ကြိမ်အတွက် အောင်မြင်ကြောင်း ဖော်ပြရမည်။ ထရစ်ဂါသည် ဆက်လက်အလုပ်လုပ်နိုင်ပြီး လုပ်ဆောင်ရန် နှစ်ကြိမ် ကျန်နေရမည်။ တင်သွင်းမှု အောင်မြင်သော်လည်း ထရစ်ဂါ အောင်မြင်စွာ လုပ်ဆောင်ပြီးစီးခြင်း မရှိလျှင် စစ်ဆေးအတည်ပြုရန် မလုံလောက်ပါ။
 
-## ပြဿနာဖြေရှင်းခြင်း {#troubleshooting}
+လုပ်ဆောင်ပြီးလျှင် ထရစ်ဂါကို ဖယ်ရှားပါ။
 
-- မှတ်ပုံတင်ခြင်းသည် ခွင့်ပြုချက်မရှိသည့်အတွက် ပယ်ချခံရခြင်းဆိုသည်မှာ စာဝှက်လက်မှတ်ရေးထိုးသူတွင် ကြေညာထားသော ခွင့်ပြုမှု မူလစာရင်းအတွက် `CanRegisterTrigger` မရှိခြင်းဖြစ်သည်။ အကောင်အထည်ဖော်ရန်အတွက် သီးခြား scoped `CanExecuteTrigger` token ကိုလိုအပ်သည်။
-- ငွေပေးချေမှုတစ်ခုသည် Applied ကိုရောက်ရှိနိုင်ပြီး trigger လုပ်ဆောင်ချက် ပျက်ကွက်မှု အစီရင်ခံစာများကို ဖတ်ရှုပါ။ ပြီးစီးခြင်းရလဒ်နှင့်အမှားကိုဖတ်ပါ၊ ထို့နောက်ထည့်သွင်းထားသော ညွှန်ကြားချက်တိုင်းအတွက် trigger ခွင့်ပြုချက် မူဝါဒ၏ခွင့်ပြုချက်များကိုစစ်ဆေးပါ။
-- `Trigger with id … not found` သည် မှတ်ပုံတင် transaction ငြင်းပယ်ခံရခြင်း သို့မဟုတ် လုပ်ဆောင်ရာ၌ မတူသော Torii/chain ပြင်ဆင်သတ်မှတ်မှုကို သုံးမိခြင်း ဖြစ်နိုင်သည်။
-- ထပ်ကျော့မှု သုညကို ရောက်တဲ့အခါ ထပ်ကျော့မှုတွေ ပိုထုတ်ပေးခြင်းဟာ နောက်ထပ် အခွင့်ထူးခံ စာတစ်စောင်ပါ။ ဒီအချက်ပြနည်းကို မရေရာတဲ့ trigger အဖြစ် တိတ်ဆိတ်စွာမပြောင်းပါနဲ့။
-- သန့်ရှင်းရေးအတွက် `trigger unregister --id "$TRIGGER_ID"` က ဒီ trigger နဲ့ explicit fee ရွေးချယ်မှု အတွက် `CanUnregisterTrigger` ကို တောင်းဆိုပါတယ်။
+```bash
+iroha --config "$CONFIG" --fee-payer authority \
+  trigger unregister --id "$TRIGGER_ID"
+```
 
-## အရင်းအမြစ်နှင့် ဆက်စပ်သော စာတမ်းများ {#source-and-related-docs}
+## ပြဿနာများ ဖြေရှင်းခြင်း {#troubleshooting}
 
-- [Pinned source-code revision တွင် By-technical invocation trigger integration စမ်းသပ်မှုများ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/triggers/by_call_trigger.rs)
-- [Pinned source-code revision တွင် ဖြစ်ရပ်နှင့် trigger ပေါင်းစပ်မှု စမ်းသပ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/events_and_triggers.rs)
-- [Trigger ညွှန်ကြားချက်များကို ပိတ်ထားသော source-code revision တွင်လုပ်ဆောင်ခြင်း](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
-- [နှိုးစက်များ](/my/blockchain/triggers.md)
-- [trigger နမူနာများ](/my/blockchain/trigger-examples.md)
+- `Can't register trigger owned by another account` ဆိုလျှင် `--authority` တွင် လက်မှတ်ထိုးသူနှင့် မတူသည့် အကောင့်ကို သတ်မှတ်ထားသည်။ ထိုသို့လုပ်ရန် သတ်မှတ်ထားသော အကောင့်အတွက် `CanRegisterTrigger` လိုအပ်သည်။ အခြားအကောင့်က သင့်ထရစ်ဂါကို လုပ်ဆောင်ရန် `CanExecuteTrigger` နှင့် ဖယ်ရှားရန် `CanUnregisterTrigger` လိုအပ်သည်။
+- ထရစ်ဂါ၏ လုပ်ဆောင်ချက် မအောင်မြင်ကြောင်း ဖော်ပြသော်လည်း ထရန်ဇက်ရှင်သည် Applied သို့ ရောက်နိုင်သည်။ လုပ်ဆောင်ပြီးစီးချိန်ရှိ ရလဒ်နှင့် အမှားကို ဖတ်ပါ။ ထို့နောက် ထရစ်ဂါထဲတွင် ထည့်ထားသည့် ညွှန်ကြားချက်တစ်ခုစီကို လုပ်ဆောင်ရန် ထရစ်ဂါအတွက် လက်မှတ်ထိုးခွင့်ရှိသည့် အကောင့်၌ ခွင့်ပြုချက် ရှိမရှိ စစ်ဆေးပါ။
+- ထရစ်ဂါကို ရှာမတွေ့လျှင် မှတ်ပုံတင်မှု ငြင်းပယ်ခံရခြင်း သို့မဟုတ် အခြားကွန်ရက်ကို သုံးနေခြင်း ဖြစ်သည်။
+- အော်ပရေတာလုပ်ပိုင်ခွင့်ဆိုင်ရာ အမှားပြလျှင် ကီးဖိုင်ပျောက်နေခြင်း၊ ၎င်း၏ ဖိုင်လမ်းကြောင်း အပြည့်အစုံ မပေးထားခြင်း သို့မဟုတ် နုဒ်က ကီးကို လက်မခံခြင်း ဖြစ်သည်။
+- ထပ်လုပ်နိုင်သည့် အကြိမ်ရေ သုညရောက်လျှင် ကွန်ရက်က ထရစ်ဂါကို ဖယ်ရှားသည်။ ထိုမတိုင်မီ `trigger mint --id "$TRIGGER_ID" --repetitions 3` ဖြင့် အကြိမ်ရေ ထပ်တိုးပါ သို့မဟုတ် ထရစ်ဂါကို ပြန်မှတ်ပုံတင်ပါ။
+
+## မူရင်းကုဒ်နှင့် ဆက်စပ်စာရွက်စာတမ်းများ {#source-and-related-docs}
+
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ ခေါ်သုံးမှ လုပ်ဆောင်သည့် ထရစ်ဂါ ပေါင်းစပ်စမ်းသပ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/triggers/by_call_trigger.rs)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ ဖြစ်ရပ်နှင့် ထရစ်ဂါ ပေါင်းစပ်စမ်းသပ်ချက်များ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/events_and_triggers.rs)
+- [သတ်မှတ်ထားသော ကုဒ်ပြင်ဆင်မှုမှတ်တမ်းရှိ ထရစ်ဂါ ညွှန်ကြားချက်များ လုပ်ဆောင်ပုံ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
+- [ထရစ်ဂါများ](/my/blockchain/triggers.md)
+- [ထရစ်ဂါ နမူနာများ](/my/blockchain/trigger-examples.md)
 - [ဖြစ်ရပ်များ](./stream-events.md)

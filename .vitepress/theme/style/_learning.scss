@@ -1,0 +1,109 @@
+.learning-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  border-radius: 1rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  margin: 1.75rem 0;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-alt);
+  font-size: 0.94rem;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+
+  .controls {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  label {
+    display: grid;
+    gap: 0.4rem;
+    font-weight: 550;
+  }
+  :is(input, textarea, select, button, .action) {
+    border: 1px solid var(--vp-c-border);
+    background: var(--vp-c-bg);
+    padding: 0.55rem 0.8rem;
+    border-radius: 0.55rem;
+    color: var(--vp-c-text-1);
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    font-weight: 470;
+  }
+  :is(textarea, input, pre, dd[dir='ltr']) {
+    font: 0.85rem/1.65 var(--vp-font-family-mono);
+    text-align: start;
+  }
+  pre {
+    overflow-x: auto;
+    padding: 1rem;
+    background: var(--vp-c-bg);
+    border-radius: 0.6rem;
+  }
+  textarea {
+    width: 100%;
+    resize: vertical;
+  }
+  select {
+    appearance: auto;
+    width: 100%;
+  }
+  :is(button, .action, select) {
+    cursor: pointer;
+  }
+  :is(button, .action):hover,
+  button[aria-pressed='true'] {
+    border-color: var(--vp-c-brand-1);
+    color: var(--vp-c-brand-1);
+  }
+  .action,
+  .action:hover {
+    text-decoration: none;
+    color: #fff;
+    background: var(--vp-c-brand-3);
+    border-color: transparent;
+  }
+  .action:hover {
+    background: var(--vp-c-brand-2);
+    color: var(--vp-c-bg);
+  }
+  :is(button, a, select, textarea, input, summary):focus-visible {
+    outline: 2px solid var(--iroha-ai);
+    outline-offset: 3px;
+  }
+  button:disabled {
+    opacity: 0.65;
+    cursor: progress;
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 0.65rem;
+    @media (max-width: 520px) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.25rem;
+    }
+  }
+  dt {
+    color: var(--vp-c-text-2);
+  }
+  dd {
+    margin: 0;
+  }
+  .notice {
+    border-inline-start: 3px solid var(--iroha-ai);
+    background: var(--vp-c-bg);
+    padding: 1rem;
+    border-radius: 0.3rem;
+  }
+  .notice dl {
+    margin-block-start: 0.65rem;
+  }
+}

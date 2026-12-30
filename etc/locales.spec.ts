@@ -80,7 +80,7 @@ describe('locale registry', () => {
     }
   })
 
-  test('defines exactly sixty-six localized UI strings for every locale', () => {
+  test('defines exactly sixty-seven localized UI strings for every locale', () => {
     const navigationKeys = Object.keys(ROOT_LOCALE.navigation)
     const searchKeys = Object.keys(ROOT_LOCALE.search)
     const themeKeys = Object.keys(ROOT_LOCALE.theme)
@@ -94,7 +94,7 @@ describe('locale registry', () => {
       expect(Object.keys(locale.theme)).toEqual(themeKeys)
       expect(Object.keys(locale.theme.sidebarGroups)).toEqual(sidebarGroupKeys)
       expect(Object.keys(locale.feedback)).toEqual(feedbackKeys)
-      expect(localizedUiStrings(locale)).toHaveLength(66)
+      expect(localizedUiStrings(locale)).toHaveLength(67)
       expect(localizedUiStrings(locale).every((label) => label.trim() === label && label.length > 0)).toBe(true)
     }
   })

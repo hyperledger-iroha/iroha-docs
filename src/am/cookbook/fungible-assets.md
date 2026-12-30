@@ -1,25 +1,26 @@
 ---
 translation_locale: am
 translation_source: /cookbook/fungible-assets.md
-translation_source_hash: ae0604c0e82db0a908e7ffc44c97f56b58fe2b5bb87553ded48562e8f9fcd36a
+translation_source_hash: 47472fee2a30c391514e7f0dd2018d5bc332986b809feaf637fd090b1f980eea
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
-# ፈንገስ ንብረቶች {#fungible-assets}
+
+# እርስ በርስ የሚተካኩ ንብረቶች {#fungible-assets}
 
 ## ውጤት {#outcome}
 
-የቀጥታ Taira የንብረት ፍቺዎችን ይፈትሹ እና በተፈጠረ የአካባቢ አውታረመረብ ላይ የማውጣት፣ የማስተላለፍ፣ የማጥፋት እና የቀሪ ሒሳብ ማረጋገጫ ፍሰትን ያጠናቅቁ። የተግባር መመሪያው ነጠላ ፕሮቶኮል-ስታንዳርድ ቅድመ-ቅጥያ የሌላቸው Base58 የንብረት-ፍቺ መታወቂያዎችን፣ ጎራ አልባ I105 መለያ መታወቂያዎችን እና ግልጽ የክፍያ ክፍያን ይጠቀማል።
+የራስዎን ቶከን ይፍጠሩ። በTaira ላይ አሁን ያሉትን የንብረት ዓይነት መግለጫዎች ይመርምሩ። ከዚያ በተፈጠረው የአካባቢ አውታረ መረብ ላይ ንብረት ይመዝግቡ፣ አዲስ ዩኒቶችን ይፍጠሩ፣ ያስተላልፉ፣ ከስርጭት ያስወጡና ቀሪ ሒሳቦቹን ይፈትሹ። የኮድ ምሳሌው ቅድመ ቅጥያ የሌላቸውን መደበኛ የBase58 የንብረት ዓይነት መግለጫ ID፣ ጎራቸው የተገለጸ ተለዋጭ ስሞችን፣ ጎራ የሌላቸውን የI105 መለያ ID እና በግልጽ የተመረጠ የአገልግሎት ክፍያ አከፋፈል ይጠቀማል።
 
 ## ቅድመ ሁኔታዎች {#prerequisites}
 
-- `curl`፣ `jq`፣ Python 3.11 ወይም ከዚያ በኋላ፣ Node.js 24፣ እና የአሁኑ `iroha` እና `kagami` CLIs።
-- ተነባቢ ብቻ Taira መዳረሻ።
-- ለደረጃ በደረጃ የመጻፍ ክዋኔዎቹ፣ በ`kagami localnet generate --peers 4 --out-dir ./localnet` የተፈጠረ የአካባቢ አውታረ መረብ፣ `--asset-definition-id 66owaQmAQMuHxPzxUN3bqZ6FJfDa` ተጨምሮበት። ይህ አውታረ መረብ `./localnet/client.toml`ን እና በ`http://127.0.0.1:8080` ላይ የሚሰራ Torii ያቀርባል።
+- `curl`፣ `jq`፣ Node.js 24 እና የአሁኑ ስሪት የ`iroha`፣ `kagami` እና `musubi` ሁለትዮሽ ፋይሎች።
+- ለንባብ ብቻ የሚያገለግል የTaira መዳረሻ።
+- የመጻፍ ሂደቱን ደረጃ በደረጃ ለመከተል በ[Iroha ማስጀመር](/am/get-started/launch-iroha.md) የተፈጠረ የአካባቢ አውታረ መረብ፣ `./localnet/client.toml` እና በ`http://127.0.0.1:8080` ላይ የሚሠራ Torii።
 
-## እርምጃዎች {#steps}
+## ደረጃዎች {#steps}
 
-### 1. ያለ ምስጠራ ፈራሚ Taira ፍቺዎችን ይፈትሹ {#_1-inspect-taira-definitions-without-a-signer}
+### 1. ያለ ፈራሚ በTaira ላይ ያሉ የንብረት ዓይነት መግለጫዎችን ይመርምሩ {#_1-inspect-taira-definitions-without-a-signer}
 
 የንብረት ፍቺዎች ግልጽ ያልሆነ Base58 መታወቂያ፣ የማሳያ ስም፣ የንብረት አሰጣጥ ፖሊሲ፣ የቁጥር ልኬት፣ አማራጭ ተለዋጭ ስም፣ ባለቤት፣ አማራጭ ባለቤት ጎራ ወይም የውሂብ ቦታ፣ የቀሪ ሒሳብ ፖሊሲ እና አጠቃላይ ብዛት ይይዛሉ። ተጨባጩ ቀሪ ሒሳብ እንዲሁም የያዢውን መለያ እና አማራጭ የውሂብ ቦታ ወሰን ያካትታል።
 
@@ -53,52 +54,75 @@ for (const definition of items) {
 
 :::
 
-የ JavaScript ቅጹን በ`node taira-assets.mjs` ያሂዱ። የህዝብ ንብረት መታወቂያዎች ባዶ Base58 እሴቶች ናቸው; እንደ `cookbook_credit#wonderland.universal` ያለ ሊነበብ የሚችል እሴት ከእነዚያ መታወቂያዎች ውስጥ በአንዱ ላይ የሚፈታ ተለዋጭ ስም ነው።
+የJavaScript ምሳሌውን በ`node taira-assets.mjs` ያስኪዱ። ይፋዊ የንብረት ID ቅድመ ቅጥያ የሌላቸው የBase58 እሴቶች ናቸው። እንደ `cookbook_credit#docs.universal` ያለ ለንባብ ቀላል እሴት ከእነዚህ ID አንዱን ለማግኘት የሚያገለግል ተለዋጭ ስም ነው።
 
-### 2. አካባቢውን ያዘጋጁ ፍቃድ ዋና እና መድረሻ {#_2-prepare-the-local-authority-and-destination}
+### 2. በአካባቢዎ ኃላፊነት ያለበትን መለያና ተቀባዩን ያዘጋጁ {#_2-prepare-the-local-authority-and-destination}
 
-በመነጨው ውቅር ውስጥ ካለው የህዝብ ቁልፍ የአካባቢ የፈቃድ ባለቤትን ያውጡ፣ ከዚያም ለአዲስ ተቀባይ መለያ የቁልፍ ጥንድ ይፍጠሩ እና መለያውን ያስመዝግቡ። ምንም የግል ቁልፍ አልታተመም።
+እያንዳንዱ የንብረት ዓይነት መግለጫ የሚመዘገበው የፈጠረው መለያ ባለቤት በሆነበት ጎራ ውስጥ ነው። ለአካባቢው ደንበኛ መለያ ጎራ ያግኙ፦
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+ከደንበኛው ይፋዊ ቁልፍ የመለያውን ID ያመንጩ፣ ከዚያም ንብረቱን የሚቀበል ሁለተኛ መለያ ይፍጠሩ። የግል ቁልፍ አይታተምም።
 
 ```bash
 LOCAL_CONFIG='./localnet/client.toml'
 
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
+SOURCE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+SOURCE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$SOURCE_KEY")"
 
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-SOURCE_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/asset-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/asset-accounts/alice.toml)"
+DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
 
-kagami keys --out-dir ./cookbook-recipient
-DESTINATION_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert \
-    "$(cat ./cookbook-recipient/public.key)"
-)"
 iroha --config "$LOCAL_CONFIG" \
   --machine --fee-payer authority \
   account register --id "$DESTINATION_ACCOUNT"
 ```
 
-### 3. በደንበኛው ባለቤትነት የተያዘ የቁጥር ፍቺ ይጠቀሙ {#_3-use-a-client-owned-numeric-definition}
+በዚህ መረብ ላይ ሌላ የኮድ ምሳሌ አስኪደው ከሆነ የ`musubi`፣ `kagami` እና `account register` ትእዛዞችን ይዝለሉና የተለዋዋጮቹን እሴቶች ብቻ ይወስኑ።
 
-ከጀነሲስ ውጭ፣ ፍቺ የሚመዘገበው ምስጠራ ፈራሚው በባለቤትነት በሚይዘው ባለቤት `--domain` ስር ነው፣ እና የመነጨ localnet ደንበኛ በባለቤትነት የያዘው ምንም ጎራ የለውም። በ`--asset-definition-id` የመነጨው localnet ይህን ፍቺ አስቀድሞ ይዟል፦ ጀነሲስ ፍቺውን ባልተገደበ ልኬት መዝግቧል፣ ደንበኛውን ባለቤቱ አድርጓል እና 1,000,000,000 አሃዶችን ለደንበኛው አውጥቷል።
+### 3. በቁጥር የሚለካ የንብረት ዓይነት መግለጫ ይመዝግቡ {#_3-register-a-numeric-definition}
+
+እንደ `cookbook_credit#docs.universal` ያለ ተለዋጭ ስም ሰዎች በBase58 ID ፋንታ ለንባብ ቀላል ስም እንዲጠቀሙ ያስችላል። የጎራው ባለቤት በጎራው ውስጥ የንብረት ተለዋጭ ስሞችን ለማስተዳደር ለራሱ ፈቃድ መስጠት ይችላል፦
+
+```bash
+printf '%s' '{
+  "name": "CanManageAssetDefinitionAlias",
+  "payload": {"scope":{"scope":"domain","value":"docs.universal"}}
+}' | iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account permission grant --id "$SOURCE_ACCOUNT"
+```
+
+CLI የሚቀበለው `payload` ያለ ክፍተት በ[መደበኛ JSON](/am/blockchain/metadata.md#json-input-for-the-cli) ቅርጽ ሲቀርብ ብቻ ነው።
+
+መግለጫውን ይመዝግቡ። የልኬት እሴት `2` ከአስርዮሽ ነጥቡ በኋላ ሁለት አሃዞችን ይፈቅዳል። `--mint-once` ካልጨመሩ ነባሪው የ`Infinitely` ፖሊሲ ይጸናል።
 
 ```bash
 ASSET_DEFINITION_ID='66owaQmAQMuHxPzxUN3bqZ6FJfDa'
+ASSET_ALIAS='cookbook_credit#docs.universal'
 
-iroha --config "$LOCAL_CONFIG" ledger asset definition get \
-  --id "$ASSET_DEFINITION_ID"
+iroha --config "$LOCAL_CONFIG" \
+  --machine \
+  --fee-payer authority \
+  ledger asset definition register \
+  --id "$ASSET_DEFINITION_ID" \
+  --domain docs.universal \
+  --name cookbook_credit \
+  --description 'Local cookbook credit' \
+  --alias "$ASSET_ALIAS" \
+  --scale 2
 ```
 
-ያንን መታወቂያ በ Taira ላይ እንደገና አይጠቀሙ። ይፋዊ የብሎክቼይን ኔትወርክ ምዝገባ አዲስ ነጠላ ፕሮቶኮል-መደበኛ መታወቂያ፣ መለያዎ በባለቤትነት የሚይዘው ባለቤት ጎራ (ለ`ledger asset definition register` እንደ `--domain` የሚተላለፍ)፣ ለማንኛውም ተለዋጭ ስም የ`CanManageAssetDefinitionAlias` የፈቃድ ስጦታ እና የክፍያ የገንዘብ ድጋፍ ያስፈልገዋል።
+ይህ ID ለግል መረብ የቀረበ ምሳሌ ነው። በTaira ላይ የሚመዘገብ መግለጫ የራሱ ID እና መለያዎ በዚያው በኪራይ የያዘው ጎራ ያስፈልገዋል። በRust ውስጥ `AssetDefinitionId::derive_from_components(domain, name)` ከጎራዎና ከንብረቱ ስም ትክክለኛ ID ያመነጫል።
 
-### 4. ማውጣት, ማስተላለፍ እና ማጥፋት {#_4-mint-transfer-and-burn}
+### 4. አዲስ ዩኒቶችን ይፍጠሩ፣ ያስተላልፉና ከስርጭት ያስወጡ {#_4-mint-transfer-and-burn}
 
-ሁሉም ትዕዛዞችን ይፃፉ የፍቃድ ርዕሰ መምህሩን እንደ ክፍያ ከፋይ በግልፅ ይመርጣሉ። CLI ከመፈረሙ በፊት ትክክለኛውን ግብይት ይጠቅሳል እና በነባሪነት ይጠብቃል።
+ሁሉም የመጻፍ ትእዛዞች ለግብይቱ ኃላፊነት ያለበትን መለያ የአገልግሎት ክፍያውን እንዲከፍል በግልጽ ይመርጣሉ። CLI ከመፈረሙ በፊት ለዚያው ግብይት የአገልግሎት ክፍያ ግምት ያገኛል፣ በነባሪም ውጤቱን ይጠብቃል።
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -124,17 +148,17 @@ iroha --config "$LOCAL_CONFIG" \
   --quantity 10.00
 ```
 
-ከጥፋቱ በኋላ፣ የምንጭ ቀሪ ሒሳብ `1000000064.50`፣ የመድረሻ ቀሪ ሒሳብ `25.50` እና አጠቃላይ ብዛት `1000000090.00` ይጠብቁ።
+ዩኒቶቹን ከስርጭት ካስወገዱ በኋላ የላኪው ቀሪ ሒሳብ `64.50`፣ የተቀባዩ ቀሪ ሒሳብ `25.50` እና ጠቅላላ መጠኑ `90.00` እንዲሆን ይጠብቁ።
 
-::: warning የፍቃድ ወሰን
+::: warning የፈቃድ ወሰን
 
 በ Taira ላይ ለእያንዳንዱ የመጻፍ ክዋኔ `--fee-payer authority` ይጠቀሙ፤ CLI ከመፈረሙ በፊት ትክክለኛውን ክፍያ በ Taira የክፍያ ንብረት የሚገልጽ የክፍያ ዋጋ ግምት ያቀርባል። ምዝገባ የፍቺውን `--domain` በባለቤትነት መያዝን ይጠይቃል፣ ተለዋጭ ስም ደግሞ `CanManageAssetDefinitionAlias` ያስፈልገዋል። ማውጣት ፍቺውን በባለቤትነት መያዝን ወይም `CanMintAssetWithDefinition` ወይም `CanMintAssetToAccount` መያዝን ይጠይቃል፤ ማስተላለፍ እና ማጥፋት በምንጩ ቀሪ ሂሳብ ላይ የፍቃድ ዋና ያስፈልጋቸዋል። በቴስትኔት የተደገፈ መለያ በራስ-ሰር ሰጪ አይደለም።
 
 :::
 
-## አረጋግጥ {#verify}
+## ማረጋገጥ {#verify}
 
-ሁለቱንም ተጨባጭ ቀሪ ሒሳቦች እና ከዚያ ፍቺውን ያንብቡ። እነዚህ የድህረ-ሁኔታ መጠይቆች የስኬት መስፈርት ናቸው; የማስረከቢያ ደረሰኝ በራሱ አይደለም.
+ሁለቱንም ተጨባጭ ቀሪ ሒሳቦች ያንብቡ፣ ከዚያም መግለጫውን ያንብቡ። ስኬቱ የሚረጋገጠው ከግብይቱ በኋላ ያለውን ሁኔታ በሚያሳዩት በእነዚህ የንባብ ጥያቄዎች ነው። ግብይቱ መግባቱን የሚያሳይ ደረሰኝ ብቻውን በቂ አይደለም። የመጨረሻው ትእዛዝ ንብረቱን የያዙትን ሁሉ ይዘረዝራል፦
 
 ```bash
 iroha --config "$LOCAL_CONFIG" ledger asset get \
@@ -147,24 +171,28 @@ iroha --config "$LOCAL_CONFIG" ledger asset get \
 
 iroha --config "$LOCAL_CONFIG" ledger asset definition get \
   --id "$ASSET_DEFINITION_ID"
+
+iroha --config "$LOCAL_CONFIG" ledger asset holders \
+  --definition-alias "$ASSET_ALIAS" --select account_id,quantity
 ```
 
-የመተግበሪያ ማረጋገጫዎች የቁጥር እሴቶችን እንደ ቋሚ ነጥብ አስርዮሽ ማወዳደር አለባቸው እንጂ ሁለትዮሽ ተንሳፋፊ ነጥብ እሴቶችን ሳይሆን የፍቺ መታወቂያውን እና መለያውን ማረጋገጥ አለባቸው።
+የመተግበሪያው ማረጋገጫ ፍተሻዎች ቁጥራዊ እሴቶችን ማነጻጸር ያለባቸው ነጥባቸው ቋሚ በሆነ የአስርዮሽ ቅርጽ እንጂ ነጥባቸው በሚንቀሳቀስ ሁለትዮሽ ቅርጽ አይደለም። ከመለያው በተጨማሪ የንብረት ዓይነት መግለጫውን ID ማረጋገጥም ይገባቸዋል።
 
-## መላ ፍለጋ {#troubleshooting}
+## ችግሮችን መፍታት {#troubleshooting}
 
-- `#` የያዘ መታወቂያ ተለዋጭ ስም ወይም ተጨባጭ ቀሪ ሒሳብ ቃል በቃል እንጂ አንድ ፕሮቶኮል-መደበኛ የንብረት-ፍቺ መታወቂያ አይደለም። ባዶውን Base58 እሴትን በ`--definition` ይጠቀሙ ወይም የታሰረ ተለዋጭ ስም በ`--definition-alias` ያስተላልፉ።
-- `Scale` ስህተቶች ማለት አንድ መጠን ትርጉሙ ከሚፈቅደው በላይ ክፍልፋይ አሃዞች አሉት ማለት ነው።.
-- `Mintability` አለመቀበል ማለት የ`Once`፣ `Not` ወይም `Limited(n)` ፖሊሲ መስጠትን አሟጥሟል ወይም አልፈቀደም። ታሪክን እንደገና አይፃፉ; በፍቺው መጠይቅ የተመለሰውን ፖሊሲ ይጠቀሙ።
-- ደረጃ 2 የመድረሻ መለያውን በግልጽ ያስመዘግባል፣ ስለዚህ የመለያ መግቢያ `ExplicitOnly` በሚሆንበት ጊዜም ዝውውሩ ይሰራል። ተመሳሳይ ስም ያለው CLI ጠባቂ መለያ ወይም ቀሪ ሂሳብ አይመዘግብም፤ ሌላ መመሪያ ከመጨመር ይልቅ ያቋርጣል።
-- የተለመደው መመሪያ ከመሳካቱ በፊት ክፍያ አለመቀበል ይከሰታል። ከፋዩን ይምረጡ፣ በ CLI የክፍያ ዋጋ ግምት ውስጥ ያለውን የክፍያ ንብረት እና ከፍተኛ መጠን ይፈትሹ፣ እና ያንን ቀሪ ሂሳብ ያረጋግጡ።
-- በተመሳሳይ localnet ላይ የሚደረግ ድጋሚ ሩጫ ከቀደሙት ቀሪ ሂሳቦች ይጀምራል፣ እና `kagami keys` አስቀድሞ ያለውን `./cookbook-recipient` አይቀበልም። አዲስ የመነጨ localnet ያስጀምሩ እና ያንን ማውጫ ያስወግዱ፣ ወይም ከፍፁም እሴቶች ይልቅ የቀሪ ሂሳብ ለውጦችን ያወዳድሩ። የBase58 መታወቂያውን በተበላሸ የዘፈቀደ ሕብረቁምፊ በጭራሽ አይተኩ።
+- `#` የያዘ ID ተለዋጭ ስም ወይም የተወሰነ ቀሪ ሒሳብን በቀጥታ የሚገልጽ ጽሑፍ እንጂ መደበኛ የንብረት ዓይነት መግለጫ ID አይደለም። የBase58 እሴቱን ብቻ ከ`--definition` ጋር ይጠቀሙ ወይም ከመግለጫው ጋር የተያያዘውን ተለዋጭ ስም በ`--definition-alias` ያስተላልፉ።
+- የ`Scale` ስህተቶች በመጠኑ ውስጥ ከአስርዮሽ ነጥቡ በኋላ ያሉት አሃዞች መግለጫው ከሚፈቅደው በላይ መሆናቸውን ያሳያሉ።
+- ጥያቄው በ`Mintability` ምክንያት ውድቅ ከሆነ የ`Once`፣ የ`Not` ወይም የ`Limited(n)` ፖሊሲ አዲስ ዩኒቶችን ለመፍጠር ያስቀመጠው ገደብ ላይ ተደርሷል ወይም ፖሊሲው አዲስ ዩኒቶችን መፍጠር ይከለክላል ማለት ነው። ታሪኩን መልሰው አይጻፉ። የንብረት ዓይነት መግለጫው የንባብ ጥያቄ የመለሰውን ፖሊሲ ይጠቀሙ።
+- በነባሪ ወዳልተመዘገበ የመለያ ID ንብረት ሲያስተላልፉ መለያው ይፈጠራል። መረቡ ይህን ሊያሰናክል ስለሚችል በደረጃ 2 መጀመሪያ የመድረሻው መለያ ይመዘገባል።
+- `Can't register asset definition` ማለት ፈራሚው በ`--domain` የተገለጸው ጎራ ባለቤት አይደለም ማለት ነው። `CanManageAssetDefinitionAlias` የሚጠቅስ ስህተት ከታየ ተለዋጭ ስም የማስተዳደር ፈቃድ አልተሰጠም።
+- የአገልግሎት ክፍያው ውድቅ የሚደረገው ትእዛዙ ከመፈጸሙ በፊት ነው። ከፋዩን ይምረጡና የXOR ቀሪ ሒሳቡን ይፈትሹ።
+- በአካባቢዎ ለመጠቀም የተወሰነው የንብረት ዓይነት መግለጫ ቀደም ሲል ባደረጉት ሙከራ ተፈጥሮ አሁንም ካለ አዲስ የአካባቢ አውታረ መረብ ፈጥረው ያስጀምሩ ወይም ባለው ሁኔታ ይቀጥሉ። በBase58 ID ምትክ ቅርጹ የተዛባ የዘፈቀደ ሕብረቁምፊ ፈጽሞ አያስገቡ።
 
-## ምንጭ እና ተዛማጅ ሰነዶች {#source-and-related-docs}
+## የምንጭ ኮድና ተዛማጅ ሰነዶች {#source-and-related-docs}
 
-- [በተሰካው የምንጭ-ኮድ ክለሳ ላይ የንብረት የሕይወት ዑደት ውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/asset.rs)
-- [Rust የንብረት ግንባታ ምሳሌዎች በተሰካው የምንጭ-ኮድ ክለሳ ላይ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha/examples/tutorial.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት የንብረት የሕይወት ዑደት የውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/asset.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት በRust ንብረቶችን የመፍጠር ምሳሌዎች](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/examples/tutorial.rs)
 - [ንብረቶች](/am/blockchain/assets.md)
-- [መመሪያዎች](/am/blockchain/instructions.md)
-- [የፍቃድ ምልክቶች](/am/reference/permissions.md)
+- [ትእዛዞች](/am/blockchain/instructions.md)
+- [የፈቃድ ቶከኖች](/am/reference/permissions.md)
 - [JavaScript እና TypeScript](/am/guide/tutorials/javascript.md)

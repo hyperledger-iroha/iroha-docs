@@ -11,21 +11,18 @@ Kotodama escrow surface from JavaScript.
 
 - A numeric asset definition and an opener/seller that owns enough
   quantity.
-- Funded, single-key I105 clients for every party that submits a step. Use
-  a live authority-paid `fee_payment` intent whose fee asset matches the
-  one the current Taira faucet policy publishes; do not embed an asset ID
-  from documentation.
+- A funded, single-key I105 account for every party that submits a step. Each
+  party pays the network fee for its own transactions.
 - The current Rust or Python SDK from Iroha commit
-  `c8c872461e92f04325c350cdd952f4276e96f9dc`.
+  `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76`.
 - For the JavaScript compiler example, Node.js 24 plus a locally built
   `@iroha/iroha-js` package and its native `iroha_js_host`; follow the
   [JavaScript SDK source-build setup](/guide/tutorials/javascript.md#build-from-source).
   Browser builds must provide `compilerUrl` instead of loading the native host.
-- Taira must admit the asset transfer and escrow instructions. Asset owners
-  can use the ordinary lifecycle when their asset policy allows it;
-  resolving a dispute requires the global `CanResolveEscrowDispute`
-  permission. Use a generated local network when the needed public-network
-  authority is absent.
+- A generated local network from [Launch Iroha](/get-started/launch-iroha.md),
+  or another network where the parties hold the asset. Asset owners can use the
+  ordinary lifecycle when their asset policy allows it. Resolving a dispute
+  requires the global `CanResolveEscrowDispute` permission.
 
 Marketplace escrow models seller, buyer, off-chain payment, and release.
 Generic locks name a destination and optionally a distinct release
@@ -38,12 +35,13 @@ authority; they support partial drawdown, cancellation, and expiry.
 This function receives real typed IDs and clients. It opens 40 units, lets
 the buyer accept and mark off-chain payment, then lets the seller release
 custody. Each submission names the authority fee payer through
-`FeePaymentIntent`.
+`FeePaymentIntent`, and `submit` returns after the transaction is Applied.
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
     blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -53,7 +51,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -84,6 +81,7 @@ fn complete_marketplace_escrow(
 }
 ```
 
+`EscrowId::new(Hash::new("your-offer-name"))` derives an escrow ID from a name.
 The custody account is ledger-managed. Granting a normal asset-transfer
 token does not make active custody drainable outside the escrow lifecycle.
 
@@ -92,10 +90,25 @@ token does not make active custody drainable outside the escrow lifecycle.
 The release authority queries the signed native record before drawing down.
 Passing that exact `remaining_amount` provides optimistic concurrency: a
 stale parallel request is rejected instead of debiting custody twice.
-`client` is a `ToriiClient` created with
-`local_signing_context=LocalSigningContext(network_id)` and the network's
-`chain_discriminant`; transaction helpers take the network identity from
-that context, and signed queries take it as `network_id`.
+
+Create the client for one exact network, as in the
+[Python tutorial](/guide/tutorials/python.md):
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+The function takes that client and the parties' account IDs and raw private-key
+bytes. The SDK derives the ledger escrow ID by hashing the `escrow_id` text.
 
 ```python
 import secrets
@@ -113,21 +126,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
-    network_id = client.local_signing_context.network_id
 
     client.open_asset_lock_and_wait(
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -139,14 +150,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
-        authority=release_authority,
         network_id=network_id,
+        authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -154,8 +164,8 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
-        authority=release_authority,
         network_id=network_id,
+        authority=release_authority,
         private_key=release_private_key,
     )
 
@@ -165,6 +175,8 @@ def open_and_draw_lock(
     assert Decimal(str(after["remaining_amount"])) == Decimal("6")
     return escrow_id, after
 ```
+
+The signing account pays the fee unless you pass a `fee_payment`.
 
 The Python SDK can query automatically when `expected_remaining_amount` is
 omitted, but passing the observed value makes the signed economic
@@ -195,10 +207,8 @@ opener.submit(
 )?;
 ```
 
-`DrawdownAssetLock::new` takes the lock, the amount, and the observed
-remaining amount; `CancelAssetLock::new` takes the lock and the observed
-remaining amount. The ledger rejects either instruction if the remaining
-amount changed first.
+`DrawdownAssetLock::new` takes three values; `CancelAssetLock::new` takes
+two. Both reject the request when the lock holds a different amount.
 
 ### 3. Compile the Kotodama escrow surface from JavaScript
 
@@ -271,8 +281,8 @@ returned ID and repeat the signed query:
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
-    network_id=client.local_signing_context.network_id,
     private_key=release_private_key,
 )
 assert escrow_status(record) == "Locked"
@@ -300,14 +310,14 @@ post-state is incomplete verification.
 - Expiry uses authoritative ledger time. Do not treat a local wall-clock
   timeout as proof that `ExpireAssetLock` will pass.
 - A fee failure belongs to the party submitting that lifecycle step. Fund
-  buyer, seller/opener, and release authority independently on Taira.
+  buyer, seller/opener, and release authority independently.
 
 ## Source and related docs
 
-- [Native escrow instruction model at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/isi/escrow.rs)
-- [Native escrow integration tests at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/native_escrow.rs)
-- [Python escrow client methods at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/python/iroha_python/src/iroha_python/client.py)
-- [Kotodama native escrow sample at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [Native escrow instruction model at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_data_model/src/isi/escrow.rs)
+- [Native escrow integration tests at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/native_escrow.rs)
+- [Python escrow client methods at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/python/iroha_python/src/iroha_python/client.py)
+- [Kotodama native escrow sample at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/kotodama_lang/src/samples/native_escrow.ko)
 - [Native asset escrow](/blockchain/escrow.md)
 - [Fungible assets](./fungible-assets.md)
 - [Permissions and roles](./permissions-and-roles.md)

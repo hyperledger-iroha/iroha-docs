@@ -72,6 +72,14 @@
   | `GenesisDomainForbidden` | &mdash; | 5 |
   | `FeeUnsatisfied` | [`AccountAdmissionFeeUnsatisfied`](#accountadmissionfeeunsatisfied) | 6 |
   | `MinInitialAmountUnsatisfied` | [`AccountAdmissionMinInitialAmountUnsatisfied`](#accountadmissionmininitialamountunsatisfied) | 7 |
+  | `MultisigRegistrationRequired` | &mdash; | 8 |
+  | `AccountControllerConflict` | &mdash; | 9 |
+  | `AccountControllerMismatch` | &mdash; | 10 |
+  | `AccountControllerRequired` | &mdash; | 11 |
+  | `InvalidAccountController` | `String` | 12 |
+  | `ProtocolAccountRegistration` | &mdash; | 13 |
+  | `ProtocolAccountNotCreated` | &mdash; | 14 |
+  | `UnassignedCurve` | `u8` | 15 |
 
 ## `AccountAdmissionFeeUnsatisfied` {#accountadmissionfeeunsatisfied}
 
@@ -187,7 +195,6 @@
   | --: | :-- |
   | `account` | [`AccountId`](#accountid) |
   | `previous_account` | [`AccountId`](#accountid) |
-  | `previous_controller` | [`AccountController`](#accountcontroller) |
   | `new_controller` | [`AccountController`](#accountcontroller) |
 
 ## `AccountCreated` {#accountcreated}
@@ -266,13 +273,9 @@
 
 ## `AccountId` {#accountid}
 
-**Type:** Struct
+**Type:** Vec
 
-**Declarations:**
-
-  | Field name | Field value |
-  | --: | :-- |
-  | `controller` | [`AccountController`](#accountcontroller) |
+**Value:** `u8`
 
 ## `AccountPermissionChanged` {#accountpermissionchanged}
 
@@ -629,6 +632,8 @@
   | `Gost3410_2012_512ParamSetA` | &mdash; | 8 |
   | `Gost3410_2012_512ParamSetB` | &mdash; | 9 |
   | `Sm2` | &mdash; | 10 |
+  | `MlDsa87` | &mdash; | 11 |
+  | `AigisSig2Sm3` | &mdash; | 12 |
 
 ## `AmxApprovalReadFailureV1` {#amxapprovalreadfailurev1}
 
@@ -751,11 +756,29 @@
   | `max_anonymity_set_size` | `u32` |
   | `max_recipient_count` | `u32` |
 
+## `ApplySorafsRepairV1` {#applysorafsrepairv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `certificate` | [`SorafsRepairCertificateV1`](#sorafsrepaircertificatev1) |
+
 ## `ArchiveId` {#archiveid}
 
 **Type:** Alias
 
 **To:** [`Array<u8, 32>`](#array-u8-32)
+
+## `Array<Array<u8, 32>, 2>` {#array-array-u8-32-2}
+
+**Type:** Array
+
+**Length:** 2
+
+**Value:** [`Array<u8, 32>`](#array-u8-32)
 
 ## `Array<Hash, 256>` {#array-hash-256}
 
@@ -772,6 +795,22 @@
 **Length:** 4
 
 **Value:** [`PrivateSettlementCommitteeKeyProofV1`](#privatesettlementcommitteekeyproofv1)
+
+## `Array<PublicKey, 4>` {#array-publickey-4}
+
+**Type:** Array
+
+**Length:** 4
+
+**Value:** [`PublicKey`](#publickey)
+
+## `Array<Signature, 4>` {#array-signature-4}
+
+**Type:** Array
+
+**Length:** 4
+
+**Value:** [`Signature`](#signature)
 
 ## `Array<u16, 8>` {#array-u16-8}
 
@@ -1781,6 +1820,52 @@
   | `charge_limits` | [`Vec<FeeChargeLimit>`](#vec-feechargelimit) |
   | `gas_limit` | [`Option<NonZero<u64>>`](#option-nonzero-u64) |
 
+## `AuthorityWitness` {#authoritywitness}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `Single` | [`AuthorityWitness::Single`](#authoritywitness-single) | 0 |
+  | `Multisig` | [`AuthorityWitnessPolicy`](#authoritywitnesspolicy) | 1 |
+
+## `AuthorityWitness::Single` {#authoritywitness-single}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `algorithm` | [`Algorithm`](#algorithm) |
+  | `key` | [`Vec<u8>`](#vec-u8) |
+
+## `AuthorityWitnessMember` {#authoritywitnessmember}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `algorithm` | [`Algorithm`](#algorithm) |
+  | `key` | [`Vec<u8>`](#vec-u8) |
+  | `weight` | `u16` |
+
+## `AuthorityWitnessPolicy` {#authoritywitnesspolicy}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `version` | `u8` |
+  | `threshold` | `u16` |
+  | `members` | [`Vec<AuthorityWitnessMember>`](#vec-authoritywitnessmember) |
+
 ## `AxtAnchoredSpendDraftV1` {#axtanchoredspenddraftv1}
 
 **Type:** Struct
@@ -2120,6 +2205,72 @@
   | `NativePipaRPasta` | &mdash; | 0 |
   | `Stark` | &mdash; | 1 |
 
+## `BallotBodyContextV1` {#ballotbodycontextv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `network_id` | [`HashOf<BlockHeader>`](#hashof-blockheader) |
+  | `governance_attempt_id` | [`GovernanceAttemptId`](#governanceattemptid) |
+  | `election_attempt_id` | [`BodyElectionAttemptId`](#bodyelectionattemptid) |
+  | `body_role` | [`ParliamentBody`](#parliamentbody) |
+
+## `BallotClosureRecordV1` {#ballotclosurerecordv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `network_id` | [`HashOf<BlockHeader>`](#hashof-blockheader) |
+  | `proposal_content_id` | [`ProposalContentId`](#proposalcontentid) |
+  | `proposal_digest` | [`Digest512`](#digest512) |
+  | `governance_attempt_id` | [`GovernanceAttemptId`](#governanceattemptid) |
+  | `election_attempt_id` | [`BodyElectionAttemptId`](#bodyelectionattemptid) |
+  | `body_instance_id` | [`BodyInstanceId`](#bodyinstanceid) |
+  | `body_role` | [`ParliamentBody`](#parliamentbody) |
+  | `scope` | [`BallotScopeV1`](#ballotscopev1) |
+  | `seats` | `u16` |
+  | `profile_id` | [`ProofProfileIdV1`](#proofprofileidv1) |
+  | `policy_hash` | [`Digest512`](#digest512) |
+  | `list_digest` | [`Digest512`](#digest512) |
+  | `registration_mapping_digest` | [`Digest512`](#digest512) |
+  | `opening_anchor` | [`GovernanceAnchorV1`](#governanceanchorv1) |
+  | `casting_clock_height` | `u64` |
+  | `casting_clock_timestamp_ms` | `u64` |
+  | `casting_window_ms` | `u64` |
+  | `closing_ms` | `u64` |
+  | `closure_anchor` | [`GovernanceAnchorV1`](#governanceanchorv1) |
+  | `corpus_root` | [`Digest512`](#digest512) |
+  | `accepted_ballots` | `u32` |
+  | `aye` | `u32` |
+  | `nay` | `u32` |
+  | `abstain` | `u32` |
+  | `outcome` | [`BallotOutcomeV1`](#ballotoutcomev1) |
+  | `narrow` | `bool` |
+
+## `BallotOutcomeV1` {#ballotoutcomev1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `approved` | &mdash; | 0 |
+  | `rejected` | &mdash; | 1 |
+  | `no_quorum` | &mdash; | 2 |
+
+## `BallotScopeV1` {#ballotscopev1}
+
+**Type:** Alias
+
+**To:** [`Array<u8, 64>`](#array-u8-64)
+
 ## `BeaconEpochBindingV1` {#beaconepochbindingv1}
 
 **Type:** Enum
@@ -2130,6 +2281,7 @@
   | --: | :-- | --- |
   | `bootstrap` | &mdash; | 0 |
   | `installed` | [`InstalledBeaconEpochBindingV1`](#installedbeaconepochbindingv1) | 1 |
+  | `pq_v1` | &mdash; | 2 |
 
 ## `BeaconHorizonStatusV1` {#beaconhorizonstatusv1}
 
@@ -2153,6 +2305,18 @@
 
   | Field name | Field value |
   | --: | :-- |
+
+## `BindingV1` {#bindingv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `wire_id` | `String` |
+  | `interface` | [`DefinitionId`](#definitionid) |
+  | `implementation` | [`DefinitionId`](#definitionid) |
 
 ## `BlobDigest` {#blobdigest}
 
@@ -2348,6 +2512,18 @@
 **Type:** Alias
 
 **To:** [`NonZero<u64>`](#nonzero-u64)
+
+## `BodyElectionAttemptId` {#bodyelectionattemptid}
+
+**Type:** Alias
+
+**To:** [`Array<u8, 32>`](#array-u8-32)
+
+## `BodyInstanceId` {#bodyinstanceid}
+
+**Type:** Alias
+
+**To:** [`Array<u8, 32>`](#array-u8-32)
 
 ## `BondCallTerms` {#bondcallterms}
 
@@ -3403,6 +3579,165 @@
   | `Dismissed` | &mdash; | 1 |
   | `Withdrawn` | &mdash; | 2 |
 
+## `CarrierFieldV1` {#carrierfieldv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `name` | `String` |
+  | `node` | `u32` |
+
+## `CarrierNodeV1` {#carriernodev1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `Unit` | &mdash; | 0 |
+  | `Bool` | &mdash; | 1 |
+  | `U8` | &mdash; | 2 |
+  | `U16` | &mdash; | 3 |
+  | `U32` | &mdash; | 4 |
+  | `U64` | &mdash; | 5 |
+  | `U128` | &mdash; | 6 |
+  | `I64` | &mdash; | 7 |
+  | `String` | [`CarrierNodeV1::String`](#carriernodev1-string) | 8 |
+  | `Bytes` | [`CarrierNodeV1::Bytes`](#carriernodev1-bytes) | 9 |
+  | `AccountId` | &mdash; | 10 |
+  | `AssetDefinitionId` | &mdash; | 11 |
+  | `Hash` | &mdash; | 12 |
+  | `Option` | [`CarrierNodeV1::Option`](#carriernodev1-option) | 13 |
+  | `Vec` | [`CarrierNodeV1::Vec`](#carriernodev1-vec) | 14 |
+  | `Map` | [`CarrierNodeV1::Map`](#carriernodev1-map) | 15 |
+  | `Struct` | [`CarrierNodeV1::Struct`](#carriernodev1-struct) | 16 |
+  | `Enum` | [`CarrierNodeV1::Enum`](#carriernodev1-enum) | 17 |
+
+## `CarrierNodeV1::Bytes` {#carriernodev1-bytes}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `max_bytes` | `u32` |
+
+## `CarrierNodeV1::Enum` {#carriernodev1-enum}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `variants` | [`Vec<CarrierVariantV1>`](#vec-carriervariantv1) |
+
+## `CarrierNodeV1::Map` {#carriernodev1-map}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `key` | `u32` |
+  | `value` | `u32` |
+  | `max_len` | `u32` |
+
+## `CarrierNodeV1::Option` {#carriernodev1-option}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `inner` | `u32` |
+
+## `CarrierNodeV1::String` {#carriernodev1-string}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `max_bytes` | `u32` |
+
+## `CarrierNodeV1::Struct` {#carriernodev1-struct}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `fields` | [`Vec<CarrierFieldV1>`](#vec-carrierfieldv1) |
+
+## `CarrierNodeV1::Vec` {#carriernodev1-vec}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `element` | `u32` |
+  | `max_len` | `u32` |
+
+## `CarrierSchemaV1` {#carrierschemav1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `nodes` | [`Vec<CarrierNodeV1>`](#vec-carriernodev1) |
+
+## `CarrierVariantV1` {#carriervariantv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `discriminant` | `u32` |
+  | `name` | `String` |
+  | `node` | `u32` |
+
+## `CastingClockEstablishedV1` {#castingclockestablishedv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `scope` | [`BallotScopeV1`](#ballotscopev1) |
+  | `casting_window_ms` | `u64` |
+  | `closing_ms` | `u64` |
+
+## `CastingOpenedV1` {#castingopenedv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `body_context` | [`BallotBodyContextV1`](#ballotbodycontextv1) |
+  | `body_instance_id` | [`BodyInstanceId`](#bodyinstanceid) |
+  | `scope` | [`BallotScopeV1`](#ballotscopev1) |
+  | `policy_hash` | [`Digest512`](#digest512) |
+  | `opening_at_ms` | `u64` |
+
 ## `CertifiedResultScope` {#certifiedresultscope}
 
 **Type:** Enum
@@ -3453,6 +3788,23 @@
 
 **To:** [`Array<u8, 32>`](#array-u8-32)
 
+## `ChangeSetV1` {#changesetv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `network` | [`HashOf<BlockHeader>`](#hashof-blockheader) |
+  | `root` | [`RootScopeV1`](#rootscopev1) |
+  | `predecessor` | [`SelectionId`](#selectionid) |
+  | `successor` | [`SelectionId`](#selectionid) |
+  | `effective_height` | `u64` |
+  | `publish` | [`Vec<DefinitionDescriptorV1>`](#vec-definitiondescriptorv1) |
+  | `transitions` | [`Vec<SelectionTransitionV1>`](#vec-selectiontransitionv1) |
+  | `qualification` | [`Array<u8, 32>`](#array-u8-32) |
+
 ## `CheckMusubiPinOutboxV1` {#checkmusubipinoutboxv1}
 
 **Type:** Struct
@@ -3483,7 +3835,7 @@
   | `result` | [`Array<u8, 32>`](#array-u8-32) |
   | `committee_digest` | [`Array<u8, 32>`](#array-u8-32) |
   | `schedule` | [`ScheduleOutcome`](#scheduleoutcome) |
-  | `beacon` | [`Option<FinalizedGlobalThresholdBeaconPulseV1>`](#option-finalizedglobalthresholdbeaconpulsev1) |
+  | `beacon` | [`Option<DecisionBeacon>`](#option-decisionbeacon) |
   | `executed_hash` | [`Hash`](#hash) |
   | `executed_len` | `u64` |
 
@@ -3571,6 +3923,17 @@
   | `minimum_commitment_gib_month` | `u64` |
   | `discount_bps` | `u16` |
 
+## `CommitmentProfileDescriptorV1` {#commitmentprofiledescriptorv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `scheme` | `String` |
+  | `parameters` | [`Array<u8, 32>`](#array-u8-32) |
+
 ## `CommittedTransaction` {#committedtransaction}
 
 **Type:** Struct
@@ -3596,6 +3959,17 @@
 **Type:** Int
 
 **Kind:** Compact
+
+## `CompletionClosureV1` {#completionclosurev1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `obligation` | [`Array<u8, 32>`](#array-u8-32) |
+  | `definitions` | [`Vec<DefinitionId>`](#vec-definitionid) |
 
 ## `ConditionalEscrowAttestation` {#conditionalescrowattestation}
 
@@ -4329,7 +4703,7 @@
   | `client_blob_id` | [`BlobDigest`](#blobdigest) |
   | `manifest_hash` | [`ManifestDigest`](#manifestdigest) |
   | `proof_scheme` | [`DaProofScheme`](#daproofscheme) |
-  | `chunk_root` | [`Hash`](#hash) |
+  | `chunk_root` | [`BlobDigest`](#blobdigest) |
   | `proof_digest` | [`Option<Hash>`](#option-hash) |
   | `retention_class` | [`RetentionPolicy`](#retentionpolicy) |
   | `storage_ticket` | [`StorageTicketId`](#storageticketid) |
@@ -4371,6 +4745,7 @@
   | `pdp_commitment` | [`Option<Vec<u8>>`](#option-vec-u8) |
   | `stripe_layout` | [`DaStripeLayout`](#dastripelayout) |
   | `queued_at_unix` | `u64` |
+  | `retention_policy` | [`RetentionPolicy`](#retentionpolicy) |
   | `rent_quote` | [`DaRentQuote`](#darentquote) |
   | `operator_signature` | [`Signature`](#signature) |
 
@@ -4497,7 +4872,7 @@
 
   | Variant name | Variant value | Discriminant |
   | --: | :-- | --- |
-  | `MerkleSha256` | &mdash; | 0 |
+  | `SorafsPorBlake3` | &mdash; | 0 |
 
 ## `DaReceiptCursorStatus` {#dareceiptcursorstatus}
 
@@ -4642,6 +5017,17 @@
   | `id` | [`TriggerId`](#triggerid) |
   | `instructions` | [`ExecutionStep`](#executionstep) |
 
+## `DecisionBeacon` {#decisionbeacon}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `Threshold` | [`FinalizedGlobalThresholdBeaconPulseV1`](#finalizedglobalthresholdbeaconpulsev1) | 0 |
+  | `Pq` | [`Array<Array<u8, 32>, 2>`](#array-array-u8-32-2) | 1 |
+
 ## `DeclareBondDefault` {#declarebonddefault}
 
 **Type:** Struct
@@ -4729,11 +5115,47 @@
   | `request_hash` | [`Hash`](#hash) |
   | `field` | `String` |
 
+## `DefinitionDescriptorV1` {#definitiondescriptorv1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `Interface` | [`InterfaceDescriptorV1`](#interfacedescriptorv1) | 0 |
+  | `Implementation` | [`ImplementationDescriptorV1`](#implementationdescriptorv1) | 1 |
+  | `Storage` | [`StorageDescriptorV1`](#storagedescriptorv1) | 2 |
+  | `Event` | [`EventDescriptorV1`](#eventdescriptorv1) | 3 |
+  | `Permission` | [`PermissionDescriptorV1`](#permissiondescriptorv1) | 4 |
+  | `Parameter` | [`ParameterDescriptorV1`](#parameterdescriptorv1) | 5 |
+  | `HostProfile` | [`HostProfileDescriptorV1`](#hostprofiledescriptorv1) | 6 |
+  | `ServicesProfile` | [`ServicesProfileDescriptorV1`](#servicesprofiledescriptorv1) | 7 |
+  | `CommitmentProfile` | [`CommitmentProfileDescriptorV1`](#commitmentprofiledescriptorv1) | 8 |
+  | `Kernel` | [`KernelDescriptorV1`](#kerneldescriptorv1) | 9 |
+  | `Migration` | [`MigrationDescriptorV1`](#migrationdescriptorv1) | 10 |
+
 ## `DefinitionId` {#definitionid}
 
 **Type:** Alias
 
 **To:** [`Array<u8, 32>`](#array-u8-32)
+
+## `DeliberationPhaseV1` {#deliberationphasev1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `Orientation` | &mdash; | 0 |
+  | `Evidence` | &mdash; | 1 |
+  | `Questions` | &mdash; | 2 |
+  | `Responses` | &mdash; | 3 |
+  | `Deliberation` | &mdash; | 4 |
+  | `Reflection` | &mdash; | 5 |
+  | `Vote` | &mdash; | 6 |
 
 ## `DiagnosticTraceStatus` {#diagnostictracestatus}
 
@@ -4747,6 +5169,12 @@
   | `max_batch` | `u32` |
   | `worker_threads` | `u64` |
   | `queue_cap` | `u64` |
+
+## `Digest512` {#digest512}
+
+**Type:** Alias
+
+**To:** [`Array<u8, 64>`](#array-u8-64)
 
 ## `DirectContractDeploymentOriginV1` {#directcontractdeploymentoriginv1}
 
@@ -5207,6 +5635,18 @@
   | `name` | `String` |
   | `fields` | [`Vec<String>`](#vec-string) |
 
+## `EntrypointV1` {#entrypointv1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `Instructions` | [`Vec<DefinitionId>`](#vec-definitionid) | 0 |
+  | `Hook` | `String` | 1 |
+  | `Query` | `String` | 2 |
+
 ## `EntrypointValueAtomV1` {#entrypointvalueatomv1}
 
 **Type:** Enum
@@ -5348,6 +5788,17 @@
   | `ExecuteTrigger` | [`ExecuteTriggerEvent`](#executetriggerevent) | 4 |
   | `TriggerCompleted` | [`TriggerCompletedEvent`](#triggercompletedevent) | 5 |
 
+## `EventDescriptorV1` {#eventdescriptorv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `name` | `String` |
+  | `schema` | [`SchemaV1`](#schemav1) |
+
 ## `EventFilterBox` {#eventfilterbox}
 
 **Type:** Enum
@@ -5477,6 +5928,19 @@
   | `trigger_id` | [`Option<TriggerId>`](#option-triggerid) |
   | `authority` | [`Option<AccountId>`](#option-accountid) |
 
+## `ExecutionOutputC10V1` {#executionoutputc10v1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `source` | [`ExecutionSourceC10V1`](#executionsourcec10v1) |
+  | `result` | [`TransactionResultC10V1`](#transactionresultc10v1) |
+  | `completions` | [`Vec<InvocationCompletionV1>`](#vec-invocationcompletionv1) |
+  | `trigger_lifecycle` | [`Option<TriggerLifecycleEffectsV1>`](#option-triggerlifecycleeffectsv1) |
+
 ## `ExecutionOutputPolicyV1` {#executionoutputpolicyv1}
 
 **Type:** Struct
@@ -5507,6 +5971,8 @@
   | `network_with_lifecycle` | [`NetworkExecutionOutputV2`](#networkexecutionoutputv2) | 3 |
   | `pipeline_with_lifecycle` | [`PipelineExecutionOutputV2`](#pipelineexecutionoutputv2) | 4 |
   | `time_with_lifecycle` | [`TimeExecutionOutputV2`](#timeexecutionoutputv2) | 5 |
+  | `governance_block_start` | [`GovernanceBlockStartOutputV1`](#governanceblockstartoutputv1) | 6 |
+  | `c10` | [`ExecutionOutputC10V1`](#executionoutputc10v1) | 7 |
 
 ## `ExecutionProofVerificationV1` {#executionproofverificationv1}
 
@@ -5520,6 +5986,40 @@
   | `statement_hash` | [`Hash`](#hash) |
   | `proof_hash` | [`Hash`](#hash) |
   | `verified_at_height` | `u64` |
+
+## `ExecutionSourceC10V1` {#executionsourcec10v1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `network` | `u32` | 0 |
+  | `pipeline` | [`ExecutionSourceC10V1::Pipeline`](#executionsourcec10v1-pipeline) | 1 |
+  | `time` | [`ExecutionSourceC10V1::Time`](#executionsourcec10v1-time) | 2 |
+
+## `ExecutionSourceC10V1::Pipeline` {#executionsourcec10v1-pipeline}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `invocation` | [`PipelineInvocationV1`](#pipelineinvocationv1) |
+  | `failure_root` | [`Option<TriggerFailureRootV1>`](#option-triggerfailurerootv1) |
+
+## `ExecutionSourceC10V1::Time` {#executionsourcec10v1-time}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `invocation` | [`TimeInvocationV1`](#timeinvocationv1) |
+  | `failure_root` | [`Option<TriggerFailureRootV1>`](#option-triggerfailurerootv1) |
 
 ## `ExecutionStep` {#executionstep}
 
@@ -6718,6 +7218,16 @@
   | --: | :-- |
   | `id` | [`AccountId`](#accountid) |
 
+## `FindAccountController` {#findaccountcontroller}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `id` | [`AccountId`](#accountid) |
+
 ## `FindAccountRecoveryPolicyByAlias` {#findaccountrecoverypolicybyalias}
 
 **Type:** Struct
@@ -7020,6 +7530,7 @@
   | `ExecutionProofVerification` | [`Hash`](#hash) | 58 |
   | `SettlementReceipt` | [`SettlementId`](#settlementid) | 59 |
   | `Bond` | [`AssetDefinitionId`](#assetdefinitionid) | 60 |
+  | `AccountController` | [`AccountId`](#accountid) | 61 |
 
 ## `FindExecutionProofVerificationById` {#findexecutionproofverificationbyid}
 
@@ -7262,6 +7773,16 @@
   | Field name | Field value |
   | --: | :-- |
   | `id` | [`ProofId`](#proofid) |
+
+## `FindReplayGameSessionById` {#findreplaygamesessionbyid}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `session_id` | [`Hash`](#hash) |
 
 ## `FindSettlementReceiptById` {#findsettlementreceiptbyid}
 
@@ -8279,11 +8800,38 @@
 
 **To:** [`Array<u8, 48>`](#array-u8-48)
 
+## `GovernanceAnchorV1` {#governanceanchorv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `height` | `u64` |
+  | `position` | `u32` |
+  | `timestamp_ms` | `u64` |
+
 ## `GovernanceAttemptId` {#governanceattemptid}
 
 **Type:** Alias
 
 **To:** [`Array<u8, 32>`](#array-u8-32)
+
+## `GovernanceAttemptStatusV1` {#governanceattemptstatusv1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `Active` | &mdash; | 0 |
+  | `Certified` | &mdash; | 1 |
+  | `Rejected` | &mdash; | 2 |
+  | `Enacted` | &mdash; | 3 |
+  | `Superseded` | &mdash; | 4 |
+  | `ExecutionFailed` | &mdash; | 5 |
 
 ## `GovernanceBallotAccepted` {#governanceballotaccepted}
 
@@ -8318,6 +8866,32 @@
   | --: | :-- |
   | `referendum_id` | `String` |
   | `reason` | `String` |
+
+## `GovernanceBlockStartEventV1` {#governanceblockstarteventv1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `sealed_credential_list_published` | [`SealedCredentialListPublishedV1`](#sealedcredentiallistpublishedv1) | 0 |
+  | `casting_opened` | [`CastingOpenedV1`](#castingopenedv1) | 1 |
+  | `casting_clock_established` | [`CastingClockEstablishedV1`](#castingclockestablishedv1) | 2 |
+  | `ballot_closed` | [`BallotClosureRecordV1`](#ballotclosurerecordv1) | 3 |
+  | `lifecycle_applied` | [`LifecycleAppliedV1`](#lifecycleappliedv1) | 4 |
+  | `native_slot_advanced` | [`NativeSlotAdvancedV1`](#nativeslotadvancedv1) | 5 |
+
+## `GovernanceBlockStartOutputV1` {#governanceblockstartoutputv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `anchor` | [`GovernanceOutputAnchorV1`](#governanceoutputanchorv1) |
+  | `event` | [`GovernanceBlockStartEventV1`](#governanceblockstarteventv1) |
 
 ## `GovernanceCertificateId` {#governancecertificateid}
 
@@ -8448,6 +9022,97 @@
   | `Absent` | [`GovernanceExpectedHeadAbsentV1`](#governanceexpectedheadabsentv1) | 0 |
   | `Present` | [`GovernanceExpectedHeadPresentV1`](#governanceexpectedheadpresentv1) | 1 |
 
+## `GovernanceLifecycleItemV1` {#governancelifecycleitemv1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `draw_generation` | [`GovernanceLifecycleItemV1::DrawGeneration`](#governancelifecycleitemv1-drawgeneration) | 0 |
+  | `start_qualification` | &mdash; | 1 |
+  | `end_qualification` | &mdash; | 2 |
+  | `advance_phase` | [`GovernanceLifecycleItemV1::AdvancePhase`](#governancelifecycleitemv1-advancephase) | 3 |
+  | `reject_exhausted` | [`GovernanceLifecycleItemV1::RejectExhausted`](#governancelifecycleitemv1-rejectexhausted) | 4 |
+  | `close_invitations` | [`GovernanceLifecycleItemV1::CloseInvitations`](#governancelifecycleitemv1-closeinvitations) | 5 |
+  | `conclude_finding` | [`GovernanceLifecycleItemV1::ConcludeFinding`](#governancelifecycleitemv1-concludefinding) | 6 |
+  | `close_ballot` | [`GovernanceLifecycleItemV1::CloseBallot`](#governancelifecycleitemv1-closeballot) | 7 |
+  | `open_ballot` | [`GovernanceLifecycleItemV1::OpenBallot`](#governancelifecycleitemv1-openballot) | 8 |
+
+## `GovernanceLifecycleItemV1::AdvancePhase` {#governancelifecycleitemv1-advancephase}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `body` | [`ParliamentBody`](#parliamentbody) |
+  | `phase` | [`DeliberationPhaseV1`](#deliberationphasev1) |
+
+## `GovernanceLifecycleItemV1::CloseBallot` {#governancelifecycleitemv1-closeballot}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `body` | [`ParliamentBody`](#parliamentbody) |
+
+## `GovernanceLifecycleItemV1::CloseInvitations` {#governancelifecycleitemv1-closeinvitations}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `body` | [`ParliamentBody`](#parliamentbody) |
+  | `election` | [`BodyElectionAttemptId`](#bodyelectionattemptid) |
+
+## `GovernanceLifecycleItemV1::ConcludeFinding` {#governancelifecycleitemv1-concludefinding}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `body` | [`ParliamentBody`](#parliamentbody) |
+  | `instance` | [`BodyInstanceId`](#bodyinstanceid) |
+
+## `GovernanceLifecycleItemV1::DrawGeneration` {#governancelifecycleitemv1-drawgeneration}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `slot` | `u64` |
+
+## `GovernanceLifecycleItemV1::OpenBallot` {#governancelifecycleitemv1-openballot}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `body` | [`ParliamentBody`](#parliamentbody) |
+
+## `GovernanceLifecycleItemV1::RejectExhausted` {#governancelifecycleitemv1-rejectexhausted}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `slot` | `u64` |
+
 ## `GovernanceLockCreated` {#governancelockcreated}
 
 **Type:** Struct
@@ -8556,6 +9221,28 @@
   | `total_checks` | `u64` |
   | `satisfied` | `u64` |
   | `rejected` | `u64` |
+
+## `GovernanceOutputAnchorV1` {#governanceoutputanchorv1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `casting_clock_prelude` | [`GovernanceOutputAnchorV1::CastingClockPrelude`](#governanceoutputanchorv1-castingclockprelude) | 0 |
+  | `pass` | [`GovernanceAnchorV1`](#governanceanchorv1) | 1 |
+
+## `GovernanceOutputAnchorV1::CastingClockPrelude` {#governanceoutputanchorv1-castingclockprelude}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `height` | `u64` |
+  | `timestamp_ms` | `u64` |
 
 ## `GovernanceParliamentAttemptCreated` {#governanceparliamentattemptcreated}
 
@@ -8699,6 +9386,28 @@
   | `Misconduct` | &mdash; | 2 |
   | `Manual` | &mdash; | 3 |
   | `Restitution` | &mdash; | 4 |
+
+## `GovernanceStageV1` {#governancestagev1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `Qualification` | &mdash; | 0 |
+  | `Rules` | &mdash; | 1 |
+  | `Agenda` | &mdash; | 2 |
+  | `Interest` | &mdash; | 3 |
+  | `Review` | &mdash; | 4 |
+  | `Coordination` | &mdash; | 5 |
+  | `Mpc` | &mdash; | 6 |
+  | `Fma` | &mdash; | 7 |
+  | `Oversight` | &mdash; | 8 |
+  | `PolicyJury` | &mdash; | 9 |
+  | `ConfirmationJury` | &mdash; | 10 |
+  | `Certification` | &mdash; | 11 |
+  | `Enactment` | &mdash; | 12 |
 
 ## `GovernanceStatus` {#governancestatus}
 
@@ -8901,6 +9610,18 @@
 
 **To:** [`HashOf<ChainParamsRecord>`](#hashof-chainparamsrecord)
 
+## `HostProfileDescriptorV1` {#hostprofiledescriptorv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `abi_version` | `u16` |
+  | `abi_hash` | [`Array<u8, 32>`](#array-u8-32) |
+  | `metering` | [`Array<u8, 32>`](#array-u8-32) |
+
 ## `IdBox` {#idbox}
 
 **Type:** Enum
@@ -8922,6 +9643,60 @@
   | `Permission` | [`Permission`](#permission) | 10 |
   | `CustomParameterId` | [`CustomParameterId`](#customparameterid) | 11 |
   | `RepoAgreementId` | [`RepoAgreementId`](#repoagreementid) | 12 |
+
+## `ImplementationCodeV1` {#implementationcodev1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `Native` | [`ImplementationCodeV1::Native`](#implementationcodev1-native) | 0 |
+  | `Ivm` | [`ImplementationCodeV1::Ivm`](#implementationcodev1-ivm) | 1 |
+
+## `ImplementationCodeV1::Ivm` {#implementationcodev1-ivm}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `code_hash` | [`Array<u8, 32>`](#array-u8-32) |
+  | `entrypoint` | `String` |
+
+## `ImplementationCodeV1::Native` {#implementationcodev1-native}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `module` | `String` |
+  | `reference_closure` | [`Array<u8, 32>`](#array-u8-32) |
+
+## `ImplementationDescriptorV1` {#implementationdescriptorv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `entrypoint` | [`EntrypointV1`](#entrypointv1) |
+  | `code` | [`ImplementationCodeV1`](#implementationcodev1) |
+  | `reads` | [`Vec<DefinitionId>`](#vec-definitionid) |
+  | `writes` | [`Vec<DefinitionId>`](#vec-definitionid) |
+  | `scans` | [`Vec<DefinitionId>`](#vec-definitionid) |
+  | `events` | [`Vec<DefinitionId>`](#vec-definitionid) |
+  | `permissions` | [`Vec<DefinitionId>`](#vec-definitionid) |
+  | `parameters` | [`Vec<DefinitionId>`](#vec-definitionid) |
+  | `invokes` | [`Vec<DefinitionId>`](#vec-definitionid) |
+  | `host_profile` | [`Option<DefinitionId>`](#option-definitionid) |
+  | `services_profile` | [`DefinitionId`](#definitionid) |
+  | `limits` | [`ResourceLimitsV1`](#resourcelimitsv1) |
 
 ## `InitialProviderAdmissionCouncilV1` {#initialprovideradmissioncouncilv1}
 
@@ -9051,6 +9826,21 @@
   | `Log` | &mdash; | 12 |
   | `Custom` | &mdash; | 13 |
 
+## `InterfaceDescriptorV1` {#interfacedescriptorv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `wire_id` | `String` |
+  | `payload` | [`SchemaV1`](#schemav1) |
+  | `rejection_codes` | [`Vec<String>`](#vec-string) |
+  | `events` | [`Vec<DefinitionId>`](#vec-definitionid) |
+  | `metering_class` | `String` |
+  | `contract_statement` | [`Array<u8, 32>`](#array-u8-32) |
+
 ## `InvalidParameterError` {#invalidparametererror}
 
 **Type:** Enum
@@ -9119,11 +9909,85 @@
   | `ArtifactAbiHashMismatch` | [`ArtifactAbiHashMismatchInfo`](#artifactabihashmismatchinfo) | 16 |
   | `GenericSyscallNotAllowed` | `u32` | 17 |
 
+## `IvmAdmissionErrorC10V1` {#ivmadmissionerrorc10v1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `MissingMaxCycles` | &mdash; | 0 |
+  | `UnsupportedVersion` | [`UnsupportedVersionInfo`](#unsupportedversioninfo) | 1 |
+  | `UnsupportedFeatureBits` | `u8` | 2 |
+  | `UnsupportedAbiVersion` | `u8` | 3 |
+  | `AbiVersionNotActive` | `u8` | 4 |
+  | `MaxCyclesExceedsUpperBound` | [`MaxCyclesExceedsUpperBoundInfo`](#maxcyclesexceedsupperboundinfo) | 5 |
+  | `MaxCyclesWithoutZk` | `u64` | 6 |
+  | `DecodedInstructionCountExceeded` | [`DecodedInstructionLimitInfo`](#decodedinstructionlimitinfo) | 7 |
+  | `DecodedCodeSizeExceeded` | [`DecodedCodeSizeLimitInfo`](#decodedcodesizelimitinfo) | 8 |
+  | `BytecodeDecodingFailed` | `String` | 9 |
+  | `ManifestCodeHashMismatch` | [`ManifestCodeHashMismatchInfo`](#manifestcodehashmismatchinfo) | 10 |
+  | `ManifestAbiHashMismatch` | [`ManifestAbiHashMismatchInfo`](#manifestabihashmismatchinfo) | 11 |
+  | `ManifestCodeHashMissing` | &mdash; | 12 |
+  | `ManifestAbiHashMissing` | &mdash; | 13 |
+  | `ManifestMalformed` | &mdash; | 14 |
+  | `ArtifactAbiHashMismatch` | [`ArtifactAbiHashMismatchInfo`](#artifactabihashmismatchinfo) | 15 |
+  | `GenericSyscallNotAllowed` | `u32` | 16 |
+
 ## `IvmBytecode` {#ivmbytecode}
 
 **Type:** Alias
 
 **To:** [`Vec<u8>`](#vec-u8)
+
+## `IvmFaultC10V1` {#ivmfaultc10v1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `kind` | [`IvmFaultKindC10V1`](#ivmfaultkindc10v1) |
+  | `site` | [`IvmFaultSiteV1`](#ivmfaultsitev1) |
+
+## `IvmFaultKindC10V1` {#ivmfaultkindc10v1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `OutOfGas` | &mdash; | 0 |
+  | `MemoryLimitExceeded` | &mdash; | 1 |
+  | `MemoryAccessViolation` | &mdash; | 2 |
+  | `MisalignedAccess` | &mdash; | 3 |
+  | `MemoryOutOfBounds` | &mdash; | 4 |
+  | `DecodeError` | &mdash; | 5 |
+  | `InvalidOpcode` | &mdash; | 6 |
+  | `UnknownSyscall` | &mdash; | 7 |
+  | `UnsupportedSyscall` | &mdash; | 8 |
+  | `GasCostOverflow` | &mdash; | 9 |
+  | `Numeric` | [`NumericFaultC10V1`](#numericfaultc10v1) | 10 |
+  | `PointerAbi` | [`PointerAbiFaultV1`](#pointerabifaultv1) | 11 |
+  | `AssertionFailed` | &mdash; | 12 |
+  | `ExceededMaxCycles` | &mdash; | 13 |
+  | `InvalidMetadata` | &mdash; | 14 |
+  | `MissingHalt` | &mdash; | 15 |
+  | `NullifierAlreadyUsed` | &mdash; | 16 |
+  | `PermissionDenied` | &mdash; | 17 |
+  | `PrivacyViolation` | &mdash; | 18 |
+  | `RegisterOutOfBounds` | &mdash; | 19 |
+  | `NoritoInvalid` | &mdash; | 20 |
+  | `AbiTypeNotAllowed` | &mdash; | 21 |
+  | `HostOutputItemsExceeded` | &mdash; | 22 |
+  | `HostOutputBytesExceeded` | &mdash; | 23 |
+  | `AmxBudgetExceeded` | &mdash; | 24 |
+  | `ReentrantCall` | &mdash; | 25 |
+  | `CallDepthExceeded` | &mdash; | 26 |
+  | `ControlFlowViolation` | &mdash; | 27 |
 
 ## `IvmFaultKindV1` {#ivmfaultkindv1}
 
@@ -9289,6 +10153,9 @@
   | `retain_certificate` | [`KagemushaWalletLedgerActionV1::RetainCertificate`](#kagemushawalletledgeractionv1-retaincertificate) | 8 |
   | `retain_credential` | [`KagemushaWalletLedgerActionV1::RetainCredential`](#kagemushawalletledgeractionv1-retaincredential) | 9 |
   | `retain_request` | [`Vec<u8>`](#vec-u8) | 10 |
+  | `suffix_unload_begin` | [`KagemushaWalletLedgerActionV1::SuffixUnloadBegin`](#kagemushawalletledgeractionv1-suffixunloadbegin) | 11 |
+  | `suffix_unload_append` | [`KagemushaWalletLedgerActionV1::SuffixUnloadAppend`](#kagemushawalletledgeractionv1-suffixunloadappend) | 12 |
+  | `suffix_unload_finalize` | [`KagemushaWalletLedgerActionV1::SuffixUnloadFinalize`](#kagemushawalletledgeractionv1-suffixunloadfinalize) | 13 |
 
 ## `KagemushaWalletLedgerActionV1::InstallVerifierPack` {#kagemushawalletledgeractionv1-installverifierpack}
 
@@ -9351,6 +10218,49 @@
   | --: | :-- |
   | `credential` | [`Vec<u8>`](#vec-u8) |
   | `certificates` | [`Vec<u8>`](#vec-u8) |
+
+## `KagemushaWalletLedgerActionV1::SuffixUnloadAppend` {#kagemushawalletledgeractionv1-suffixunloadappend}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `wallet` | [`Array<u8, 32>`](#array-u8-32) |
+  | `authority` | [`Array<u8, 32>`](#array-u8-32) |
+  | `account` | [`AccountId`](#accountid) |
+  | `ordinal` | `u128` |
+  | `chunk` | [`Vec<u8>`](#vec-u8) |
+
+## `KagemushaWalletLedgerActionV1::SuffixUnloadBegin` {#kagemushawalletledgeractionv1-suffixunloadbegin}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `wallet` | [`Array<u8, 32>`](#array-u8-32) |
+  | `authority` | [`Array<u8, 32>`](#array-u8-32) |
+  | `account` | [`AccountId`](#accountid) |
+  | `ordinal` | `u128` |
+  | `header` | [`Vec<u8>`](#vec-u8) |
+  | `anchor` | [`Vec<u8>`](#vec-u8) |
+
+## `KagemushaWalletLedgerActionV1::SuffixUnloadFinalize` {#kagemushawalletledgeractionv1-suffixunloadfinalize}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `wallet` | [`Array<u8, 32>`](#array-u8-32) |
+  | `authority` | [`Array<u8, 32>`](#array-u8-32) |
+  | `account` | [`AccountId`](#accountid) |
+  | `ordinal` | `u128` |
+  | `unload` | [`Vec<u8>`](#vec-u8) |
 
 ## `KagemushaWalletLedgerFinalityV1` {#kagemushawalletledgerfinalityv1}
 
@@ -9586,6 +10496,17 @@
   | `total_billed_gas` | `u64` |
   | `segments_recorded` | `u32` |
 
+## `KernelDescriptorV1` {#kerneldescriptorv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `name` | `String` |
+  | `reference_closure` | [`Array<u8, 32>`](#array-u8-32) |
+
 ## `KeyedHash` {#keyedhash}
 
 **Type:** Struct
@@ -9624,6 +10545,32 @@
 **Type:** Alias
 
 **To:** `u32`
+
+## `LifecycleAppliedV1` {#lifecycleappliedv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `governance_attempt_id` | [`GovernanceAttemptId`](#governanceattemptid) |
+  | `item` | [`GovernanceLifecycleItemV1`](#governancelifecycleitemv1) |
+  | `status` | [`GovernanceAttemptStatusV1`](#governanceattemptstatusv1) |
+  | `stage` | [`GovernanceStageV1`](#governancestagev1) |
+  | `attempt_state_digest` | [`Digest512`](#digest512) |
+  | `board` | [`Option<LifecycleBoardDigestV1>`](#option-lifecycleboarddigestv1) |
+
+## `LifecycleBoardDigestV1` {#lifecycleboarddigestv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `scope` | [`BallotScopeV1`](#ballotscopev1) |
+  | `record_digest` | [`Digest512`](#digest512) |
 
 ## `ManifestAbiHashMismatchInfo` {#manifestabihashmismatchinfo}
 
@@ -9877,6 +10824,22 @@
   | `key` | [`Name`](#name) |
   | `value` | [`Json`](#json) |
 
+## `MigrationDescriptorV1` {#migrationdescriptorv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `code` | [`ImplementationCodeV1`](#implementationcodev1) |
+  | `from` | [`Vec<DefinitionId>`](#vec-definitionid) |
+  | `to` | [`Vec<DefinitionId>`](#vec-definitionid) |
+  | `cursor` | [`SchemaV1`](#schemav1) |
+  | `host_profile` | [`Option<DefinitionId>`](#option-definitionid) |
+  | `services_profile` | [`DefinitionId`](#definitionid) |
+  | `limits` | [`ResourceLimitsV1`](#resourcelimitsv1) |
+
 ## `MintabilityError` {#mintabilityerror}
 
 **Type:** Enum
@@ -9897,7 +10860,7 @@
 
   | Field name | Field value |
   | --: | :-- |
-  | `value` | `u32` |
+  | `value` | [`NonZero<u32>`](#nonzero-u32) |
 
 ## `Mintable` {#mintable}
 
@@ -10588,7 +11551,7 @@
 
   | Field name | Field value |
   | --: | :-- |
-  | `signer` | [`PublicKey`](#publickey) |
+  | `member` | `u16` |
   | `signature` | [`SignatureOf<TransactionPayload>`](#signatureof-transactionpayload) |
 
 ## `MultisigSignatures` {#multisigsignatures}
@@ -10609,8 +11572,7 @@
 
   | Field name | Field value |
   | --: | :-- |
-  | `signatories` | [`SortedMap<AccountId, u8>`](#sortedmap-accountid-u8) |
-  | `quorum` | [`NonZero<u16>`](#nonzero-u16) |
+  | `policy` | [`MultisigPolicy`](#multisigpolicy) |
   | `transaction_ttl_ms` | [`NonZero<u64>`](#nonzero-u64) |
 
 ## `MusubiAbiBindingV1` {#musubiabibindingv1}
@@ -11606,6 +12568,7 @@
   | --: | :-- |
   | `payload` | [`MusubiProviderBundleVerificationPayloadV1`](#musubiproviderbundleverificationpayloadv1) |
   | `approvals` | [`Vec<MusubiProviderBundleVerificationApprovalV1>`](#vec-musubiproviderbundleverificationapprovalv1) |
+  | `signer_policy` | [`Option<MultisigPolicy>`](#option-multisigpolicy) |
 
 ## `MusubiProviderBundleVerificationBindingV1` {#musubiproviderbundleverificationbindingv1}
 
@@ -11916,6 +12879,7 @@
   | --: | :-- |
   | `payload` | [`MusubiSeedIngressReceiptPayloadV1`](#musubiseedingressreceiptpayloadv1) |
   | `approvals` | [`Vec<MusubiSeedIngressReceiptApprovalV1>`](#vec-musubiseedingressreceiptapprovalv1) |
+  | `signer_policy` | [`Option<MultisigPolicy>`](#option-multisigpolicy) |
 
 ## `MusubiSemanticReleaseDigestV1` {#musubisemanticreleasedigestv1}
 
@@ -12114,6 +13078,18 @@
   | --: | :-- |
   | `public_inputs` | [`Vec<Array<u8, 32>>`](#vec-array-u8-32) |
   | `proof` | [`Vec<u8>`](#vec-u8) |
+
+## `NativeSlotAdvancedV1` {#nativeslotadvancedv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `target_height` | `u64` |
+  | `cursor_height` | `u64` |
+  | `ticket_height` | `u64` |
 
 ## `NetworkExecutionOutputV1` {#networkexecutionoutputv1}
 
@@ -12575,6 +13551,29 @@
   | `mantissa` | [`BigInt`](#bigint) |
   | `scale` | [`Compact<u32>`](#compact-u32) |
 
+## `NumericFaultC10V1` {#numericfaultc10v1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `MantissaOverflow` | &mdash; | 1 |
+  | `ScaleOverflow` | &mdash; | 2 |
+  | `DivisionByZero` | &mdash; | 3 |
+  | `RepeatingDecimal` | &mdash; | 4 |
+  | `ExactDivisionScaleOverflow` | &mdash; | 5 |
+  | `InvalidScale` | &mdash; | 6 |
+  | `InexactConversion` | &mdash; | 7 |
+  | `NegativeQuantity` | &mdash; | 8 |
+  | `QuantityUnderflow` | &mdash; | 9 |
+  | `InvalidRoundingMode` | &mdash; | 10 |
+  | `InvalidFailureMode` | &mdash; | 11 |
+  | `ReservedRegisterNonZero` | &mdash; | 12 |
+  | `NegativeSquareRoot` | &mdash; | 13 |
+  | `RegisterIntegerOverflow` | &mdash; | 14 |
+
 ## `NumericFaultV1` {#numericfaultv1}
 
 **Type:** Enum
@@ -12931,6 +13930,18 @@
 
 **Some:** [`DataSpaceId`](#dataspaceid)
 
+## `Option<DecisionBeacon>` {#option-decisionbeacon}
+
+**Type:** Option
+
+**Some:** [`DecisionBeacon`](#decisionbeacon)
+
+## `Option<DefinitionId>` {#option-definitionid}
+
+**Type:** Option
+
+**Some:** [`DefinitionId`](#definitionid)
+
 ## `Option<DomainId>` {#option-domainid}
 
 **Type:** Option
@@ -13123,6 +14134,12 @@
 
 **Some:** [`LaneId`](#laneid)
 
+## `Option<LifecycleBoardDigestV1>` {#option-lifecycleboarddigestv1}
+
+**Type:** Option
+
+**Some:** [`LifecycleBoardDigestV1`](#lifecycleboarddigestv1)
+
 ## `Option<ManifestAliasBinding>` {#option-manifestaliasbinding}
 
 **Type:** Option
@@ -13182,6 +14199,12 @@
 **Type:** Option
 
 **Some:** [`ModerationSortitionAnchorV1`](#moderationsortitionanchorv1)
+
+## `Option<MultisigPolicy>` {#option-multisigpolicy}
+
+**Type:** Option
+
+**Some:** [`MultisigPolicy`](#multisigpolicy)
 
 ## `Option<MultisigSignatures>` {#option-multisigsignatures}
 
@@ -13561,6 +14584,12 @@
 
 **Some:** [`SignedGameCheckpointV1`](#signedgamecheckpointv1)
 
+## `Option<SignedStockCheckpointV1>` {#option-signedstockcheckpointv1}
+
+**Type:** Option
+
+**Some:** [`SignedStockCheckpointV1`](#signedstockcheckpointv1)
+
 ## `Option<SorafsGarPolicy>` {#option-sorafsgarpolicy}
 
 **Type:** Option
@@ -13674,6 +14703,12 @@
 **Type:** Option
 
 **Some:** [`TriggerId`](#triggerid)
+
+## `Option<TriggerLifecycleEffectsV1>` {#option-triggerlifecycleeffectsv1}
+
+**Type:** Option
+
+**Some:** [`TriggerLifecycleEffectsV1`](#triggerlifecycleeffectsv1)
 
 ## `Option<TriggerLifecycleRetryStateV1>` {#option-triggerlifecycleretrystatev1}
 
@@ -14505,6 +15540,18 @@
   | `old_value` | [`Parameter`](#parameter) |
   | `new_value` | [`Parameter`](#parameter) |
 
+## `ParameterDescriptorV1` {#parameterdescriptorv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `name` | `String` |
+  | `schema` | [`SchemaV1`](#schemav1) |
+  | `initial` | [`Vec<u8>`](#vec-u8) |
+
 ## `Parameters` {#parameters}
 
 **Type:** Struct
@@ -14552,6 +15599,51 @@
   | Field name | Field value |
   | --: | :-- |
   | `observed_head` | [`GovernanceExpectedHeadV1`](#governanceexpectedheadv1) |
+
+## `ParliamentBody` {#parliamentbody}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `RulesCommittee` | &mdash; | 0 |
+  | `AgendaCouncil` | &mdash; | 1 |
+  | `InterestPanel` | &mdash; | 2 |
+  | `ReviewPanel` | &mdash; | 3 |
+  | `CoordinationCouncil` | &mdash; | 4 |
+  | `MpcCommittee` | &mdash; | 5 |
+  | `FmaCommittee` | &mdash; | 6 |
+  | `OversightCommittee` | &mdash; | 7 |
+  | `PolicyJury` | &mdash; | 8 |
+  | `ConfirmationJury` | &mdash; | 9 |
+
+## `ParliamentCandidateActivationCertificateV1` {#parliamentcandidateactivationcertificatev1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `plan` | [`ParliamentCandidateActivationPlanV1`](#parliamentcandidateactivationplanv1) |
+  | `signatures` | [`Array<Signature, 4>`](#array-signature-4) |
+
+## `ParliamentCandidateActivationPlanV1` {#parliamentcandidateactivationplanv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `chain_id` | [`ChainId`](#chainid) |
+  | `network_id` | [`HashOf<BlockHeader>`](#hashof-blockheader) |
+  | `change_set` | [`ChangeSetV1`](#changesetv1) |
+  | `notice` | [`RuntimeNoticeV1`](#runtimenoticev1) |
+  | `committee` | [`Array<PublicKey, 4>`](#array-publickey-4) |
+  | `expires_at_unix_ms` | `u64` |
 
 ## `ParliamentCandidateTestingPolicyV1` {#parliamentcandidatetestingpolicyv1}
 
@@ -14742,6 +15834,17 @@
   | --: | :-- |
   | `name` | `String` |
   | `payload` | [`Json`](#json) |
+
+## `PermissionDescriptorV1` {#permissiondescriptorv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `name` | `String` |
+  | `payload` | [`SchemaV1`](#schemav1) |
 
 ## `PinFeePayment` {#pinfeepayment}
 
@@ -15285,6 +16388,35 @@
   | `failed` | [`PorTerminalFailureKindV1`](#porterminalfailurekindv1) | 2 |
   | `excluded` | [`PorTerminalExcludedKindV1`](#porterminalexcludedkindv1) | 3 |
 
+## `PortablePrefixFrameV1` {#portableprefixframev1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `certificate` | [`SumeragiCommitCertificateV1`](#sumeragicommitcertificatev1) |
+  | `availability` | [`Vec<u8>`](#vec-u8) |
+  | `executed_parent_header` | [`BlockHeader`](#blockheader) |
+  | `parent_da_commitments` | [`Option<DaCommitmentBundle>`](#option-dacommitmentbundle) |
+  | `parent_da_pin_intents` | [`Option<DaPinIntentBundle>`](#option-dapinintentbundle) |
+  | `rows` | [`Vec<PortablePrefixRowV1>`](#vec-portableprefixrowv1) |
+
+## `PortablePrefixRowV1` {#portableprefixrowv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `instance` | [`Hash32`](#hash32) |
+  | `height` | `u64` |
+  | `block_hash` | [`Hash32`](#hash32) |
+  | `index` | `u32` |
+  | `bytes` | [`Vec<u8>`](#vec-u8) |
+
 ## `PotrOutcomeProjectionV1` {#potroutcomeprojectionv1}
 
 **Type:** Struct
@@ -15539,6 +16671,19 @@
   | `release_signatures` | [`Vec<PrivacyReleaseSignatureV1>`](#vec-privacyreleasesignaturev1) |
   | `manifest_digest` | [`PrivacyExact12ReleaseManifestDigestV1`](#privacyexact12releasemanifestdigestv1) |
 
+## `PrivacyIronwoodPoolBootstrapV1` {#privacyironwoodpoolbootstrapv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `pool_id` | [`PrivacyPoolIdV1`](#privacypoolidv1) |
+  | `asset_definition_id` | [`AssetDefinitionId`](#assetdefinitionid) |
+  | `public_balance_scope` | [`AssetBalanceScope`](#assetbalancescope) |
+  | `reserve_account` | [`AccountId`](#accountid) |
+
 ## `PrivacyParameterDigestV1` {#privacyparameterdigestv1}
 
 **Type:** Alias
@@ -15575,27 +16720,6 @@
   | `fcmp-plus-plus-curve-tree-bulletproofs` | &mdash; | 7 |
   | `lantern-lnp22-module-linear-norm` | &mdash; | 8 |
 
-## `PrivacyProtocolIdV1` {#privacyprotocolidv1}
-
-**Type:** Enum
-
-**Variants:**
-
-  | Variant name | Variant value | Discriminant |
-  | --: | :-- | --- |
-  | `zk-ace-pq-authorization-v1` | &mdash; | 0 |
-  | `anonymous-pgc-k-out-of-n-v1` | &mdash; | 1 |
-  | `verange-transparent-range-v1` | &mdash; | 2 |
-  | `iroha-zk-ams-v1` | &mdash; | 3 |
-  | `vega-existing-credential-zk-v1` | &mdash; | 4 |
-  | `iroha-zk-x509-stark-p256-v1` | &mdash; | 5 |
-  | `iroha-jindo-polynomial-commitment-v1` | &mdash; | 6 |
-  | `iroha-bootle-lantern-anoncred-v1` | &mdash; | 7 |
-  | `orchard-halo2-actions-v1` | &mdash; | 8 |
-  | `monero-fcmp-plus-plus-v1` | &mdash; | 9 |
-  | `iroha-ivm-private-note-stark-v1` | &mdash; | 10 |
-  | `pq-masp-stark-v1` | &mdash; | 11 |
-
 ## `PrivacyProtocolLimitsUpdateV1` {#privacyprotocollimitsupdatev1}
 
 **Type:** Struct
@@ -15606,28 +16730,7 @@
   | --: | :-- |
   | `scheduled_at_height` | `u64` |
   | `effective_at_height` | `u64` |
-  | `next_limits` | [`PrivacyProtocolLimitsV1`](#privacyprotocollimitsv1) |
-
-## `PrivacyProtocolLimitsV1` {#privacyprotocollimitsv1}
-
-**Type:** Enum
-
-**Variants:**
-
-  | Variant name | Variant value | Discriminant |
-  | --: | :-- | --- |
-  | `zk-ace-pq-authorization-v1` | &mdash; | 0 |
-  | `anonymous-pgc-k-out-of-n-v1` | [`AnonymousPgcLimitsV1`](#anonymouspgclimitsv1) | 1 |
-  | `verange-transparent-range-v1` | [`VeRangeLimitsV1`](#verangelimitsv1) | 2 |
-  | `iroha-zk-ams-v1` | [`ZkAmsLimitsV1`](#zkamslimitsv1) | 3 |
-  | `vega-existing-credential-zk-v1` | &mdash; | 4 |
-  | `iroha-zk-x509-stark-p256-v1` | &mdash; | 5 |
-  | `iroha-jindo-polynomial-commitment-v1` | [`JindoLimitsV1`](#jindolimitsv1) | 6 |
-  | `iroha-bootle-lantern-anoncred-v1` | &mdash; | 7 |
-  | `orchard-halo2-actions-v1` | [`OrchardLimitsV1`](#orchardlimitsv1) | 8 |
-  | `monero-fcmp-plus-plus-v1` | [`FcmpLimitsV1`](#fcmplimitsv1) | 9 |
-  | `iroha-ivm-private-note-stark-v1` | [`IvmPrivateNoteLimitsV1`](#ivmprivatenotelimitsv1) | 10 |
-  | `pq-masp-stark-v1` | [`PqMaspLimitsV1`](#pqmasplimitsv1) | 11 |
+  | `next_limits` | [`PrivacyRuntimeProtocolLimitsV1`](#privacyruntimeprotocollimitsv1) |
 
 ## `PrivacyProtocolPolicyKeyV1` {#privacyprotocolpolicykeyv1}
 
@@ -15637,7 +16740,7 @@
 
   | Field name | Field value |
   | --: | :-- |
-  | `protocol_id` | [`PrivacyProtocolIdV1`](#privacyprotocolidv1) |
+  | `protocol_id` | [`PrivacyRuntimeProtocolIdV1`](#privacyruntimeprotocolidv1) |
 
 ## `PrivacyProtocolPolicyV1` {#privacyprotocolpolicyv1}
 
@@ -15647,8 +16750,8 @@
 
   | Field name | Field value |
   | --: | :-- |
-  | `protocol_id` | [`PrivacyProtocolIdV1`](#privacyprotocolidv1) |
-  | `current_limits` | [`PrivacyProtocolLimitsV1`](#privacyprotocollimitsv1) |
+  | `protocol_id` | [`PrivacyRuntimeProtocolIdV1`](#privacyruntimeprotocolidv1) |
+  | `current_limits` | [`PrivacyRuntimeProtocolLimitsV1`](#privacyruntimeprotocollimitsv1) |
   | `pending_update` | [`Option<PrivacyProtocolLimitsUpdateV1>`](#option-privacyprotocollimitsupdatev1) |
 
 ## `PrivacyReleaseArtifactDigestV1` {#privacyreleaseartifactdigestv1}
@@ -15749,7 +16852,7 @@
 
   | Field name | Field value |
   | --: | :-- |
-  | `protocol_id` | [`PrivacyProtocolIdV1`](#privacyprotocolidv1) |
+  | `protocol_id` | [`PrivacyRuntimeProtocolIdV1`](#privacyruntimeprotocolidv1) |
   | `stage` | [`PrivacyReleaseStageV1`](#privacyreleasestagev1) |
   | `stage_artifact_ordinal` | `u8` |
   | `stage_receipt_digest` | [`PrivacyReleaseArtifactDigestV1`](#privacyreleaseartifactdigestv1) |
@@ -15767,7 +16870,7 @@
 
   | Field name | Field value |
   | --: | :-- |
-  | `protocol_id` | [`PrivacyProtocolIdV1`](#privacyprotocolidv1) |
+  | `protocol_id` | [`PrivacyRuntimeProtocolIdV1`](#privacyruntimeprotocolidv1) |
   | `proof_system_id` | [`PrivacyProofSystemIdV1`](#privacyproofsystemidv1) |
   | `engine_id` | [`PrivacyEngineIdV1`](#privacyengineidv1) |
   | `parameter_id` | [`PrivacyParameterIdV1`](#privacyparameteridv1) |
@@ -15861,7 +16964,7 @@
   | Field name | Field value |
   | --: | :-- |
   | `stage_ordinal` | `u16` |
-  | `protocol_id` | [`PrivacyProtocolIdV1`](#privacyprotocolidv1) |
+  | `protocol_id` | [`PrivacyRuntimeProtocolIdV1`](#privacyruntimeprotocolidv1) |
   | `stage` | [`PrivacyReleaseStageV1`](#privacyreleasestagev1) |
   | `security_claim_digest` | [`PrivacySecurityClaimDigestV1`](#privacysecurityclaimdigestv1) |
   | `parameter_digest` | [`PrivacyParameterDigestV1`](#privacyparameterdigestv1) |
@@ -15888,6 +16991,50 @@
 
 **To:** [`Array<u8, 32>`](#array-u8-32)
 
+## `PrivacyRuntimeProtocolIdV1` {#privacyruntimeprotocolidv1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `zk-ace-pq-authorization-v1` | &mdash; | 0 |
+  | `anonymous-pgc-k-out-of-n-v1` | &mdash; | 1 |
+  | `verange-transparent-range-v1` | &mdash; | 2 |
+  | `iroha-zk-ams-v1` | &mdash; | 3 |
+  | `vega-existing-credential-zk-v1` | &mdash; | 4 |
+  | `iroha-zk-x509-stark-p256-v1` | &mdash; | 5 |
+  | `iroha-jindo-polynomial-commitment-v1` | &mdash; | 6 |
+  | `iroha-bootle-lantern-anoncred-v1` | &mdash; | 7 |
+  | `orchard-halo2-actions-v1` | &mdash; | 8 |
+  | `monero-fcmp-plus-plus-v1` | &mdash; | 9 |
+  | `iroha-ivm-private-note-stark-v1` | &mdash; | 10 |
+  | `pq-masp-stark-v1` | &mdash; | 11 |
+  | `ironwood-halo2-actions-v1` | &mdash; | 12 |
+
+## `PrivacyRuntimeProtocolLimitsV1` {#privacyruntimeprotocollimitsv1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `zk-ace-pq-authorization-v1` | &mdash; | 0 |
+  | `anonymous-pgc-k-out-of-n-v1` | [`AnonymousPgcLimitsV1`](#anonymouspgclimitsv1) | 1 |
+  | `verange-transparent-range-v1` | [`VeRangeLimitsV1`](#verangelimitsv1) | 2 |
+  | `iroha-zk-ams-v1` | [`ZkAmsLimitsV1`](#zkamslimitsv1) | 3 |
+  | `vega-existing-credential-zk-v1` | &mdash; | 4 |
+  | `iroha-zk-x509-stark-p256-v1` | &mdash; | 5 |
+  | `iroha-jindo-polynomial-commitment-v1` | [`JindoLimitsV1`](#jindolimitsv1) | 6 |
+  | `iroha-bootle-lantern-anoncred-v1` | &mdash; | 7 |
+  | `orchard-halo2-actions-v1` | [`OrchardLimitsV1`](#orchardlimitsv1) | 8 |
+  | `monero-fcmp-plus-plus-v1` | [`FcmpLimitsV1`](#fcmplimitsv1) | 9 |
+  | `iroha-ivm-private-note-stark-v1` | [`IvmPrivateNoteLimitsV1`](#ivmprivatenotelimitsv1) | 10 |
+  | `pq-masp-stark-v1` | [`PqMaspLimitsV1`](#pqmasplimitsv1) | 11 |
+  | `ironwood-halo2-actions-v1` | [`OrchardLimitsV1`](#orchardlimitsv1) | 12 |
+
 ## `PrivacySecurityClaimDigestV1` {#privacysecurityclaimdigestv1}
 
 **Type:** Alias
@@ -15903,7 +17050,7 @@
   | Field name | Field value |
   | --: | :-- |
   | `catalog_commitment` | [`PrivacyExact12CatalogCommitmentV1`](#privacyexact12catalogcommitmentv1) |
-  | `protocol_id` | [`PrivacyProtocolIdV1`](#privacyprotocolidv1) |
+  | `protocol_id` | [`PrivacyRuntimeProtocolIdV1`](#privacyruntimeprotocolidv1) |
   | `security_model` | [`PrivacySecurityModelV1`](#privacysecuritymodelv1) |
   | `target_security_bits` | `u16` |
   | `achieved_security_bits` | `u16` |
@@ -16054,6 +17201,7 @@
   | `authority_context_height` | `u64` |
   | `expiry_height` | `u64` |
   | `sponsor` | [`AccountId`](#accountid) |
+  | `sponsor_policy` | [`Option<MultisigPolicy>`](#option-multisigpolicy) |
   | `fee_intent_digest` | [`Hash`](#hash) |
   | `reimbursement_terms_commitment` | [`Hash`](#hash) |
   | `reimbursement_leg_ordinal` | `u8` |
@@ -16247,7 +17395,7 @@
 
   | Field name | Field value |
   | --: | :-- |
-  | `protocol_id` | [`PrivacyProtocolIdV1`](#privacyprotocolidv1) |
+  | `protocol_id` | [`PrivacyRuntimeProtocolIdV1`](#privacyruntimeprotocolidv1) |
   | `scheduled_at_height` | `u64` |
   | `effective_at_height` | `u64` |
   | `next_limits_hash` | [`Hash`](#hash) |
@@ -16284,6 +17432,17 @@
   | `max_carrier_bytes` | `u64` |
   | `sidecar_retention_blocks` | `u64` |
   | `min_auditor_approvals` | `u16` |
+
+## `ProjectionV1` {#projectionv1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `BareNorito` | &mdash; | 0 |
+  | `Semantic` | `String` | 1 |
 
 ## `ProofBlob` {#proofblob}
 
@@ -16606,6 +17765,7 @@
   | --: | :-- |
   | `world` | [`WorldStateSnapshotV1`](#worldstatesnapshotv1) |
   | `council` | [`ProviderAdmissionHeadProofV1`](#provideradmissionheadproofv1) |
+  | `council_history` | [`Vec<Vec<u8>>`](#vec-vec-u8) |
   | `provider` | [`ProviderAdmissionHeadProofV1`](#provideradmissionheadproofv1) |
   | `owner` | [`AccountId`](#accountid) |
   | `advert` | [`Vec<u8>`](#vec-u8) |
@@ -17273,6 +18433,46 @@
   | --: | :-- |
   | `bond` | [`AssetDefinitionId`](#assetdefinitionid) |
   | `paying_agent` | [`AccountId`](#accountid) |
+
+## `ReplayGameSessionV1` {#replaygamesessionv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `version` | `u16` |
+  | `network_id` | [`HashOf<BlockHeader>`](#hashof-blockheader) |
+  | `session_id` | [`Hash`](#hash) |
+  | `manifest` | [`GameManifestV1`](#gamemanifestv1) |
+  | `profile_id` | [`Hash`](#hash) |
+  | `manifest_hash` | [`Hash`](#hash) |
+  | `asset_definition` | [`AssetDefinitionId`](#assetdefinitionid) |
+  | `stake` | [`Quantity`](#quantity) |
+  | `payout_scale` | `u32` |
+  | `custody` | [`AccountId`](#accountid) |
+  | `liability` | [`Quantity`](#quantity) |
+  | `payout_claims` | [`Vec<GamePayoutClaimV1>`](#vec-gamepayoutclaimv1) |
+  | `item_stakes` | [`Vec<GameItemStakeV1>`](#vec-gameitemstakev1) |
+  | `resources` | [`Vec<GameResourceReservationRecordV1>`](#vec-gameresourcereservationrecordv1) |
+  | `participants` | [`Vec<GameParticipantV1>`](#vec-gameparticipantv1) |
+  | `roster_hash` | [`Hash`](#hash) |
+  | `phase` | [`GamePhaseV1`](#gamephasev1) |
+  | `revision` | `u64` |
+  | `epoch` | `u64` |
+  | `deadline_height` | `u64` |
+  | `checkpoint` | [`Option<SignedStockCheckpointV1>`](#option-signedstockcheckpointv1) |
+  | `pending_certificate` | [`Option<GameCommitmentSetV1>`](#option-gamecommitmentsetv1) |
+  | `next_tick` | `u32` |
+  | `input_commitments` | [`Vec<Option<Hash>>`](#vec-option-hash) |
+  | `input_reveals` | [`Vec<Option<Vec<u8>>>`](#vec-option-vec-u8) |
+  | `transcript_anchors` | [`Vec<GameTranscriptAnchorV1>`](#vec-gametranscriptanchorv1) |
+  | `forced_batches` | [`Vec<GameForcedBatchV1>`](#vec-gameforcedbatchv1) |
+  | `dispute_root` | [`Hash`](#hash) |
+  | `verification_id` | [`Option<Hash>`](#option-hash) |
+  | `terminal_at_height` | [`Option<u64>`](#option-u64) |
+  | `result` | [`Option<GameOutcomeV1>`](#option-gameoutcomev1) |
 
 ## `ReplicationOrderId` {#replicationorderid}
 
@@ -17966,6 +19166,31 @@
 
 **To:** [`Vec<ResolvedSettlementMovement>`](#vec-resolvedsettlementmovement)
 
+## `ResourceLimitsV1` {#resourcelimitsv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `max_gas` | `u64` |
+  | `max_effects` | `u32` |
+  | `max_call_depth` | `u16` |
+
+## `RestrictionKindV1` {#restrictionkindv1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `Deprecated` | &mdash; | 0 |
+  | `AdmissionClosed` | &mdash; | 1 |
+  | `CompletionOnly` | &mdash; | 2 |
+  | `Disabled` | &mdash; | 3 |
+
 ## `RestrictionV1` {#restrictionv1}
 
 **Type:** Enum
@@ -17986,6 +19211,14 @@
 **Ok:** [`Vec<DataTriggerStep>`](#vec-datatriggerstep)
 
 **Err:** [`TransactionRejectionReason`](#transactionrejectionreason)
+
+## `Result<Vec<DataTriggerStep>, TransactionRejectionReasonC10V1>` {#result-vec-datatriggerstep-transactionrejectionreasonc10v1}
+
+**Type:** Result
+
+**Ok:** [`Vec<DataTriggerStep>`](#vec-datatriggerstep)
+
+**Err:** [`TransactionRejectionReasonC10V1`](#transactionrejectionreasonc10v1)
 
 ## `RetentionPolicy` {#retentionpolicy}
 
@@ -18131,6 +19364,29 @@
   | `per_byte_fee` | [`Quantity`](#quantity) |
   | `per_instruction_fee` | [`Quantity`](#quantity) |
   | `per_gas_unit_fee` | [`Quantity`](#quantity) |
+
+## `RootScopeV1` {#rootscopev1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `Universal` | &mdash; | 0 |
+  | `DataSpace` | [`DataSpaceId`](#dataspaceid) | 1 |
+
+## `RuntimeNoticeV1` {#runtimenoticev1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `blocks` | `u64` |
+  | `ms` | `u64` |
+  | `approval_cushion_ms` | `u64` |
 
 ## `RuntimeRejectionV1` {#runtimerejectionv1}
 
@@ -19178,6 +20434,8 @@
   | `ethereum_mainnet` | &mdash; | 65 |
   | `bsc_mainnet` | &mdash; | 66 |
   | `ton_mainnet` | &mdash; | 68 |
+  | `ton_testnet` | &mdash; | 69 |
+  | `ton_testnet_kusd` | &mdash; | 70 |
 
 ## `SccpOutboundRefundedV1` {#sccpoutboundrefundedv1}
 
@@ -19466,6 +20724,56 @@
   | `next` | [`ScheduledSlot`](#scheduledslot) |
   | `after_next` | [`ScheduledSlot`](#scheduledslot) |
 
+## `ScheduleParliamentCandidateActivationV1` {#scheduleparliamentcandidateactivationv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `certificate` | [`ParliamentCandidateActivationCertificateV1`](#parliamentcandidateactivationcertificatev1) |
+
+## `ScheduleTairaKeyedStateV1` {#scheduletairakeyedstatev1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `certificate` | [`TairaKeyedStateCertificateV1`](#tairakeyedstatecertificatev1) |
+
+## `ScheduleTairaParliamentBootstrapV1` {#scheduletairaparliamentbootstrapv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `certificate` | [`TairaParliamentBootstrapCertificateV1`](#tairaparliamentbootstrapcertificatev1) |
+
+## `ScheduleTairaReadScopeV1` {#scheduletairareadscopev1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `certificate` | [`TairaReadScopeCertificateV1`](#tairareadscopecertificatev1) |
+
+## `ScheduleTairaTimeIronwoodV1` {#scheduletairatimeironwoodv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `certificate` | [`TairaActivationCertificateV1`](#tairaactivationcertificatev1) |
+
 ## `ScheduledConfig` {#scheduledconfig}
 
 **Type:** Struct
@@ -19498,6 +20806,17 @@
   | Field name | Field value |
   | --: | :-- |
   | `buckets` | [`Array<u64, 8>`](#array-u64-8) |
+
+## `SchemaV1` {#schemav1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `Codec` | `String` | 0 |
+  | `Carrier` | [`CarrierSchemaV1`](#carrierschemav1) | 1 |
 
 ## `ScopedAccount` {#scopedaccount}
 
@@ -19532,6 +20851,31 @@
   | `domain` | [`DomainId`](#domainid) |
   | `event` | [`AssetDefinitionEvent`](#assetdefinitionevent) |
 
+## `SealedCredentialListBytesV1` {#sealedcredentiallistbytesv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `bytes` | [`Vec<u8>`](#vec-u8) |
+
+## `SealedCredentialListPublishedV1` {#sealedcredentiallistpublishedv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `body_context` | [`BallotBodyContextV1`](#ballotbodycontextv1) |
+  | `body_instance_id` | [`BodyInstanceId`](#bodyinstanceid) |
+  | `roster_root` | [`Digest512`](#digest512) |
+  | `list_digest` | [`Digest512`](#digest512) |
+  | `registration_mapping_digest` | [`Digest512`](#digest512) |
+  | `sealed_list_bytes` | [`SealedCredentialListBytesV1`](#sealedcredentiallistbytesv1) |
+
 ## `SealedTransactionCommitmentPayload` {#sealedtransactioncommitmentpayload}
 
 **Type:** Struct
@@ -19564,6 +20908,60 @@
 **Type:** Alias
 
 **To:** [`Array<u8, 32>`](#array-u8-32)
+
+## `SelectionTransitionV1` {#selectiontransitionv1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `InstallStorage` | [`DefinitionId`](#definitionid) | 0 |
+  | `RetireStorage` | [`DefinitionId`](#definitionid) | 1 |
+  | `Activate` | [`DefinitionId`](#definitionid) | 2 |
+  | `Deactivate` | [`DefinitionId`](#definitionid) | 3 |
+  | `Bind` | [`BindingV1`](#bindingv1) | 4 |
+  | `Unbind` | `String` | 5 |
+  | `Restrict` | [`SelectionTransitionV1::Restrict`](#selectiontransitionv1-restrict) | 6 |
+  | `Lift` | [`DefinitionId`](#definitionid) | 7 |
+  | `SetKernel` | [`DefinitionId`](#definitionid) | 8 |
+  | `SetCommitmentProfile` | [`DefinitionId`](#definitionid) | 9 |
+  | `SetServicesProfile` | [`DefinitionId`](#definitionid) | 10 |
+  | `RetainCompletion` | [`CompletionClosureV1`](#completionclosurev1) | 11 |
+  | `ReleaseCompletion` | [`Array<u8, 32>`](#array-u8-32) | 12 |
+
+## `SelectionTransitionV1::Restrict` {#selectiontransitionv1-restrict}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `definition` | [`DefinitionId`](#definitionid) |
+  | `restriction` | [`RestrictionKindV1`](#restrictionkindv1) |
+
+## `ServiceEntryV1` {#serviceentryv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `name` | `String` |
+  | `reference_closure` | [`Array<u8, 32>`](#array-u8-32) |
+
+## `ServicesProfileDescriptorV1` {#servicesprofiledescriptorv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `services` | [`Vec<ServiceEntryV1>`](#vec-serviceentryv1) |
 
 ## `SetAssetFiLinkAttestationV1` {#setassetfilinkattestationv1}
 
@@ -19814,6 +21212,7 @@
   | --: | :-- |
   | `signature` | [`QuerySignature`](#querysignature) |
   | `payload` | [`QueryRequestWithAuthority`](#queryrequestwithauthority) |
+  | `authority_key` | [`AuthorityWitness`](#authoritywitness) |
 
 ## `SignedSealedTransactionCommitment` {#signedsealedtransactioncommitment}
 
@@ -19825,6 +21224,19 @@
   | --: | :-- |
   | `signature` | [`SignatureOf<SealedTransactionCommitmentPayload>`](#signatureof-sealedtransactioncommitmentpayload) |
   | `payload` | [`SealedTransactionCommitmentPayload`](#sealedtransactioncommitmentpayload) |
+  | `authority_key` | [`AuthorityWitness`](#authoritywitness) |
+
+## `SignedStockCheckpointV1` {#signedstockcheckpointv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `checkpoint` | [`GameCheckpointV1`](#gamecheckpointv1) |
+  | `signatures` | [`Vec<GameSlotSignatureV1>`](#vec-gameslotsignaturev1) |
+  | `replay` | [`Vec<u8>`](#vec-u8) |
 
 ## `SignedTransaction` {#signedtransaction}
 
@@ -19837,6 +21249,7 @@
   | `signature` | [`TransactionSignature`](#transactionsignature) |
   | `payload` | [`TransactionPayload`](#transactionpayload) |
   | `multisig_signatures` | [`Option<MultisigSignatures>`](#option-multisigsignatures) |
+  | `authority_witness` | [`AuthorityWitness`](#authoritywitness) |
 
 ## `SignerFinalPromotionRequestV1` {#signerfinalpromotionrequestv1}
 
@@ -20064,6 +21477,8 @@
   | `FindNftSaleOfferById` | [`FindNftSaleOfferById`](#findnftsaleofferbyid) | 100 |
   | `FindAssetDefinitionDirectHome` | [`FindAssetDefinitionDirectHome`](#findassetdefinitiondirecthome) | 101 |
   | `FindBondById` | [`FindBondById`](#findbondbyid) | 102 |
+  | `FindAccountController` | [`FindAccountController`](#findaccountcontroller) | 103 |
+  | `FindReplayGameSessionById` | [`FindReplayGameSessionById`](#findreplaygamesessionbyid) | 104 |
 
 ## `SingularQueryOutputBox` {#singularqueryoutputbox}
 
@@ -20173,6 +21588,8 @@
   | `NftSaleRecord` | [`NftSaleRecordV1`](#nftsalerecordv1) | 97 |
   | `AssetDefinitionDirectHome` | [`AssetDefinitionDirectHomeV1`](#assetdefinitiondirecthomev1) | 98 |
   | `BondRecord` | [`BondRecord`](#bondrecord) | 99 |
+  | `AccountController` | [`AccountController`](#accountcontroller) | 100 |
+  | `ReplayGameSession` | [`ReplayGameSessionV1`](#replaygamesessionv1) | 101 |
 
 ## `SmartContractEvent` {#smartcontractevent}
 
@@ -20374,6 +21791,41 @@
   | `ReleaseSignerAdded` | `0x10` |
   | `ReleaseSignerRemoved` | `0x20` |
   | `PolicyUpdated` | `0x40` |
+
+## `SorafsBootstrapGrantV1` {#sorafsbootstrapgrantv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `account` | [`AccountId`](#accountid) |
+  | `permission` | [`Permission`](#permission) |
+
+## `SorafsBootstrapPayloadV1` {#sorafsbootstrappayloadv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `council` | [`Vec<u8>`](#vec-u8) |
+  | `providers` | [`Vec<SorafsBootstrapProviderV1>`](#vec-sorafsbootstrapproviderv1) |
+  | `grants` | [`Vec<SorafsBootstrapGrantV1>`](#vec-sorafsbootstrapgrantv1) |
+  | `compliance_operators` | [`Vec<AccountId>`](#vec-accountid) |
+
+## `SorafsBootstrapProviderV1` {#sorafsbootstrapproviderv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `owner` | [`AccountId`](#accountid) |
+  | `envelope` | [`Vec<u8>`](#vec-u8) |
 
 ## `SorafsCitizenBondExitPendingV1` {#sorafscitizenbondexitpendingv1}
 
@@ -20645,6 +22097,17 @@
   | `kind` | [`ProofOutcomeKindV1`](#proofoutcomekindv1) |
   | `identity_digest` | [`Array<u8, 32>`](#array-u8-32) |
 
+## `SorafsRepairCertificateV1` {#sorafsrepaircertificatev1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `plan` | [`SorafsRepairPlanV1`](#sorafsrepairplanv1) |
+  | `signatures` | [`Array<Signature, 4>`](#array-signature-4) |
+
 ## `SorafsRepairLedgerEvent` {#sorafsrepairledgerevent}
 
 **Type:** Struct
@@ -20677,6 +22140,29 @@
   | `failed` | &mdash; | 4 |
   | `escalated` | &mdash; | 5 |
   | `appealed` | &mdash; | 6 |
+
+## `SorafsRepairPlanV1` {#sorafsrepairplanv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `version` | `u16` |
+  | `chain_id` | [`ChainId`](#chainid) |
+  | `network_id` | [`HashOf<BlockHeader>`](#hashof-blockheader) |
+  | `operation_id` | [`Array<u8, 32>`](#array-u8-32) |
+  | `parent_height` | `u64` |
+  | `parent_block_hash` | [`Array<u8, 32>`](#array-u8-32) |
+  | `parent_result_hash` | [`Array<u8, 32>`](#array-u8-32) |
+  | `change_set` | [`ChangeSetV1`](#changesetv1) |
+  | `committee` | [`Array<PublicKey, 4>`](#array-publickey-4) |
+  | `expires_at_unix_ms` | `u64` |
+  | `authorization_digest` | [`Array<u8, 32>`](#array-u8-32) |
+  | `release_digest` | [`Array<u8, 32>`](#array-u8-32) |
+  | `source_closure_digest` | [`Array<u8, 32>`](#array-u8-32) |
+  | `payload` | [`SorafsBootstrapPayloadV1`](#sorafsbootstrappayloadv1) |
 
 ## `SorafsReputationJournalEntryCommittedV1` {#sorafsreputationjournalentrycommittedv1}
 
@@ -20799,13 +22285,13 @@
   | `Asc` | &mdash; | 0 |
   | `Desc` | &mdash; | 1 |
 
-## `SortedMap<AccountId, u8>` {#sortedmap-accountid-u8}
+## `SortedMap<AccountId, AccountController>` {#sortedmap-accountid-accountcontroller}
 
 **Type:** Map
 
 **Key:** [`AccountId`](#accountid)
 
-**Value:** `u8`
+**Value:** [`AccountController`](#accountcontroller)
 
 ## `SortedMap<Hash, Vec<TransferTranscript>>` {#sortedmap-hash-vec-transfertranscript}
 
@@ -21085,6 +22571,42 @@
   | `Hot` | &mdash; | 0 |
   | `Warm` | &mdash; | 1 |
   | `Cold` | &mdash; | 2 |
+
+## `StorageDescriptorV1` {#storagedescriptorv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `namespace` | `String` |
+  | `shape` | [`StorageShapeV1`](#storageshapev1) |
+  | `value` | [`SchemaV1`](#schemav1) |
+  | `initial` | [`Option<Vec<u8>>`](#option-vec-u8) |
+  | `invariants` | [`Array<u8, 32>`](#array-u8-32) |
+  | `projection` | [`ProjectionV1`](#projectionv1) |
+
+## `StorageShapeV1` {#storageshapev1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `Table` | [`StorageShapeV1::Table`](#storageshapev1-table) | 0 |
+  | `Cell` | &mdash; | 1 |
+
+## `StorageShapeV1::Table` {#storageshapev1-table}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `key` | [`SchemaV1`](#schemav1) |
 
 ## `StorageTicketId` {#storageticketid}
 
@@ -21583,8 +23105,8 @@
   | `network_id` | [`HashOf<BlockHeader>`](#hashof-blockheader) |
   | `compliance_gateway_id` | `String` |
   | `qualification` | [`StreamTokenGatewayAdmissionQualificationV1`](#streamtokengatewayadmissionqualificationv1) |
-  | `operators` | [`SortedVec<AccountId>`](#sortedvec-accountid) |
-  | `observers` | [`SortedVec<AccountId>`](#sortedvec-accountid) |
+  | `operators` | [`SortedMap<AccountId, AccountController>`](#sortedmap-accountid-accountcontroller) |
+  | `observers` | [`SortedMap<AccountId, AccountController>`](#sortedmap-accountid-accountcontroller) |
   | `valid_from_unix_ms` | `u64` |
   | `valid_until_unix_ms` | `u64` |
   | `max_observation_age_ms` | `u64` |
@@ -22465,6 +23987,132 @@
   | `last_live_edge_drift_ms` | [`Option<i32>`](#option-i32) |
   | `error_counts` | [`Vec<TaikaiIngestErrorCounter>`](#vec-taikaiingesterrorcounter) |
 
+## `TairaActivationCertificateV1` {#tairaactivationcertificatev1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `plan` | [`TairaActivationPlanV1`](#tairaactivationplanv1) |
+  | `signatures` | [`Array<Signature, 4>`](#array-signature-4) |
+
+## `TairaActivationPlanV1` {#tairaactivationplanv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `version` | `u16` |
+  | `chain_id` | [`ChainId`](#chainid) |
+  | `network_id` | [`HashOf<BlockHeader>`](#hashof-blockheader) |
+  | `operation_id` | [`Array<u8, 32>`](#array-u8-32) |
+  | `change_set` | [`ChangeSetV1`](#changesetv1) |
+  | `notice` | [`RuntimeNoticeV1`](#runtimenoticev1) |
+  | `committee` | [`Array<PublicKey, 4>`](#array-publickey-4) |
+  | `expires_at_unix_ms` | `u64` |
+  | `authorization_digest` | [`Array<u8, 32>`](#array-u8-32) |
+  | `release_digest` | [`Array<u8, 32>`](#array-u8-32) |
+  | `source_closure_digest` | [`Array<u8, 32>`](#array-u8-32) |
+  | `pool` | [`PrivacyIronwoodPoolBootstrapV1`](#privacyironwoodpoolbootstrapv1) |
+
+## `TairaKeyedStateCertificateV1` {#tairakeyedstatecertificatev1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `plan` | [`TairaKeyedStatePlanV1`](#tairakeyedstateplanv1) |
+  | `signatures` | [`Array<Signature, 4>`](#array-signature-4) |
+
+## `TairaKeyedStatePlanV1` {#tairakeyedstateplanv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `version` | `u16` |
+  | `chain_id` | [`ChainId`](#chainid) |
+  | `network_id` | [`HashOf<BlockHeader>`](#hashof-blockheader) |
+  | `operation_id` | [`Array<u8, 32>`](#array-u8-32) |
+  | `change_set` | [`ChangeSetV1`](#changesetv1) |
+  | `notice` | [`RuntimeNoticeV1`](#runtimenoticev1) |
+  | `committee` | [`Array<PublicKey, 4>`](#array-publickey-4) |
+  | `expires_at_unix_ms` | `u64` |
+  | `authorization_digest` | [`Array<u8, 32>`](#array-u8-32) |
+  | `release_digest` | [`Array<u8, 32>`](#array-u8-32) |
+  | `source_closure_digest` | [`Array<u8, 32>`](#array-u8-32) |
+
+## `TairaParliamentBootstrapCertificateV1` {#tairaparliamentbootstrapcertificatev1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `plan` | [`TairaParliamentBootstrapPlanV1`](#tairaparliamentbootstrapplanv1) |
+  | `signatures` | [`Array<Signature, 4>`](#array-signature-4) |
+
+## `TairaParliamentBootstrapPlanV1` {#tairaparliamentbootstrapplanv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `version` | `u16` |
+  | `chain_id` | [`ChainId`](#chainid) |
+  | `network_id` | [`HashOf<BlockHeader>`](#hashof-blockheader) |
+  | `operation_id` | [`Array<u8, 32>`](#array-u8-32) |
+  | `change_set` | [`ChangeSetV1`](#changesetv1) |
+  | `notice` | [`RuntimeNoticeV1`](#runtimenoticev1) |
+  | `committee` | [`Array<PublicKey, 4>`](#array-publickey-4) |
+  | `expires_at_unix_ms` | `u64` |
+  | `authorization_digest` | [`Array<u8, 32>`](#array-u8-32) |
+  | `release_digest` | [`Array<u8, 32>`](#array-u8-32) |
+  | `source_closure_digest` | [`Array<u8, 32>`](#array-u8-32) |
+  | `runtime_proposer` | [`AccountId`](#accountid) |
+
+## `TairaReadScopeCertificateV1` {#tairareadscopecertificatev1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `plan` | [`TairaReadScopePlanV1`](#tairareadscopeplanv1) |
+  | `signatures` | [`Array<Signature, 4>`](#array-signature-4) |
+
+## `TairaReadScopePlanV1` {#tairareadscopeplanv1}
+
+**Type:** Struct
+
+**Declarations:**
+
+  | Field name | Field value |
+  | --: | :-- |
+  | `version` | `u16` |
+  | `chain_id` | [`ChainId`](#chainid) |
+  | `network_id` | [`HashOf<BlockHeader>`](#hashof-blockheader) |
+  | `operation_id` | [`Array<u8, 32>`](#array-u8-32) |
+  | `change_set` | [`ChangeSetV1`](#changesetv1) |
+  | `notice` | [`RuntimeNoticeV1`](#runtimenoticev1) |
+  | `committee` | [`Array<PublicKey, 4>`](#array-publickey-4) |
+  | `expires_at_unix_ms` | `u64` |
+  | `authorization_digest` | [`Array<u8, 32>`](#array-u8-32) |
+  | `release_digest` | [`Array<u8, 32>`](#array-u8-32) |
+  | `source_closure_digest` | [`Array<u8, 32>`](#array-u8-32) |
+
 ## `ThresholdKeyLifecycleActionV1` {#thresholdkeylifecycleactionv1}
 
 **Type:** Enum
@@ -22507,6 +24155,7 @@
   | `commitment` | [`Array<u8, 32>`](#array-u8-32) |
   | `zk_proof` | [`Vec<u8>`](#vec-u8) |
   | `signature` | [`Signature`](#signature) |
+  | `issuer_key` | [`PublicKey`](#publickey) |
   | `nullifier` | [`Array<u8, 32>`](#array-u8-32) |
 
 ## `TicketScopeV1` {#ticketscopev1}
@@ -22953,11 +24602,32 @@
   | `TriggerExecution` | [`TriggerExecutionFail`](#triggerexecutionfail) | 4 |
   | `AnonymousBallot` | [`AnonymousBallotRejectionV1`](#anonymousballotrejectionv1) | 5 |
 
+## `TransactionRejectionReasonC10V1` {#transactionrejectionreasonc10v1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `AccountDoesNotExist` | [`FindError`](#finderror) | 0 |
+  | `LimitCheck` | [`TransactionLimitError`](#transactionlimiterror) | 1 |
+  | `Validation` | [`ValidationFailC10V1`](#validationfailc10v1) | 2 |
+  | `InstructionExecution` | [`InstructionExecutionFail`](#instructionexecutionfail) | 3 |
+  | `TriggerExecution` | [`TriggerExecutionFail`](#triggerexecutionfail) | 4 |
+  | `AnonymousBallot` | [`AnonymousBallotRejectionV1`](#anonymousballotrejectionv1) | 5 |
+
 ## `TransactionResult` {#transactionresult}
 
 **Type:** Tuple
 
 **Values:** ([`Result<Vec<DataTriggerStep>, TransactionRejectionReason>`](#result-vec-datatriggerstep-transactionrejectionreason), [`Vec<AssetBatchTransferOutcome>`](#vec-assetbatchtransferoutcome), [`Option<NexusFeeReceipt>`](#option-nexusfeereceipt), [`ContractEmissionsV1`](#contractemissionsv1))
+
+## `TransactionResultC10V1` {#transactionresultc10v1}
+
+**Type:** Tuple
+
+**Values:** ([`Result<Vec<DataTriggerStep>, TransactionRejectionReasonC10V1>`](#result-vec-datatriggerstep-transactionrejectionreasonc10v1), [`Vec<AssetBatchTransferOutcome>`](#vec-assetbatchtransferoutcome), [`Option<NexusFeeReceipt>`](#option-nexusfeereceipt), [`ContractEmissionsV1`](#contractemissionsv1))
 
 ## `TransactionSignature` {#transactionsignature}
 
@@ -23373,6 +25043,7 @@
   | `advance_time_retry` | &mdash; | 3 |
   | `exhaust_time_retry` | &mdash; | 4 |
   | `quarantine_pipeline` | &mdash; | 5 |
+  | `consume_time_progress` | &mdash; | 6 |
 
 ## `TriggerLifecycleRetryStateV1` {#triggerlifecycleretrystatev1}
 
@@ -23613,6 +25284,25 @@
   | `SettlementReplay` | [`SettlementReplayV1`](#settlementreplayv1) | 7 |
   | `TooComplex` | &mdash; | 8 |
   | `InternalError` | &mdash; | 9 |
+
+## `ValidationFailC10V1` {#validationfailc10v1}
+
+**Type:** Enum
+
+**Variants:**
+
+  | Variant name | Variant value | Discriminant |
+  | --: | :-- | --- |
+  | `NotPermitted` | `String` | 0 |
+  | `IvmAdmission` | [`IvmAdmissionErrorC10V1`](#ivmadmissionerrorc10v1) | 1 |
+  | `InstructionFailed` | [`InstructionExecutionError`](#instructionexecutionerror) | 2 |
+  | `ContractRejected` | [`ContractRejection`](#contractrejection) | 3 |
+  | `IvmFault` | [`IvmFaultC10V1`](#ivmfaultc10v1) | 4 |
+  | `QueryFailed` | [`QueryExecutionFail`](#queryexecutionfail) | 5 |
+  | `AxtReject` | [`AxtRejectContext`](#axtrejectcontext) | 6 |
+  | `SettlementReplay` | [`SettlementReplayV1`](#settlementreplayv1) | 7 |
+  | `TooComplex` | &mdash; | 8 |
+  | `InternalError` | `String` | 9 |
 
 ## `ValidatorCommitteeMemberV1` {#validatorcommitteememberv1}
 
@@ -23863,6 +25553,12 @@
 
 **Value:** [`AttachmentReferenceV1`](#attachmentreferencev1)
 
+## `Vec<AuthorityWitnessMember>` {#vec-authoritywitnessmember}
+
+**Type:** Vec
+
+**Value:** [`AuthorityWitnessMember`](#authoritywitnessmember)
+
 ## `Vec<AxtAnchoredSpendV1>` {#vec-axtanchoredspendv1}
 
 **Type:** Vec
@@ -23934,6 +25630,24 @@
 **Type:** Vec
 
 **Value:** [`BondRecord`](#bondrecord)
+
+## `Vec<CarrierFieldV1>` {#vec-carrierfieldv1}
+
+**Type:** Vec
+
+**Value:** [`CarrierFieldV1`](#carrierfieldv1)
+
+## `Vec<CarrierNodeV1>` {#vec-carriernodev1}
+
+**Type:** Vec
+
+**Value:** [`CarrierNodeV1`](#carriernodev1)
+
+## `Vec<CarrierVariantV1>` {#vec-carriervariantv1}
+
+**Type:** Vec
+
+**Value:** [`CarrierVariantV1`](#carriervariantv1)
 
 ## `Vec<CheckpointDecision>` {#vec-checkpointdecision}
 
@@ -24072,6 +25786,18 @@
 **Type:** Vec
 
 **Value:** [`DefiOracleAttestationSource`](#defioracleattestationsource)
+
+## `Vec<DefinitionDescriptorV1>` {#vec-definitiondescriptorv1}
+
+**Type:** Vec
+
+**Value:** [`DefinitionDescriptorV1`](#definitiondescriptorv1)
+
+## `Vec<DefinitionId>` {#vec-definitionid}
+
+**Type:** Vec
+
+**Value:** [`DefinitionId`](#definitionid)
 
 ## `Vec<Domain>` {#vec-domain}
 
@@ -24739,6 +26465,12 @@
 
 **Value:** [`PipelineEventBox`](#pipelineeventbox)
 
+## `Vec<PortablePrefixRowV1>` {#vec-portableprefixrowv1}
+
+**Type:** Vec
+
+**Value:** [`PortablePrefixRowV1`](#portableprefixrowv1)
+
 ## `Vec<PrivacyAcceptedMediumDispositionV1>` {#vec-privacyacceptedmediumdispositionv1}
 
 **Type:** Vec
@@ -24991,6 +26723,18 @@
 
 **Value:** [`SccpGovernanceSubjectV1`](#sccpgovernancesubjectv1)
 
+## `Vec<SelectionTransitionV1>` {#vec-selectiontransitionv1}
+
+**Type:** Vec
+
+**Value:** [`SelectionTransitionV1`](#selectiontransitionv1)
+
+## `Vec<ServiceEntryV1>` {#vec-serviceentryv1}
+
+**Type:** Vec
+
+**Value:** [`ServiceEntryV1`](#serviceentryv1)
+
 ## `Vec<SignedAttachmentOccurrenceV1>` {#vec-signedattachmentoccurrencev1}
 
 **Type:** Vec
@@ -25002,6 +26746,18 @@
 **Type:** Vec
 
 **Value:** [`SignedBlock`](#signedblock)
+
+## `Vec<SorafsBootstrapGrantV1>` {#vec-sorafsbootstrapgrantv1}
+
+**Type:** Vec
+
+**Value:** [`SorafsBootstrapGrantV1`](#sorafsbootstrapgrantv1)
+
+## `Vec<SorafsBootstrapProviderV1>` {#vec-sorafsbootstrapproviderv1}
+
+**Type:** Vec
+
+**Value:** [`SorafsBootstrapProviderV1`](#sorafsbootstrapproviderv1)
 
 ## `Vec<StateDescriptor>` {#vec-statedescriptor}
 
