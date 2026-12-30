@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /help/deployment-issues.md
-translation_source_hash: 56af94258a77154d2db32374dce0a472c4bed784421e7162499ced5cdbb87781
+translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -41,13 +41,9 @@ iroha3d --config ./config.toml --trace-config
 
 ## Docker နှင့် Composite {#docker-and-compose}
 
-command လိုင်းအာဂျူမင့်များနှင့် ပြင်ဆင်သတ်မှတ်မှုဖိုင်များသည် checkout လုပ်ထားသောကုဒ်နှင့် ကိုက်ညီစေရန် လက်ရှိ Kagami localnet အထွက်မှ Compose ကို ဖန်တီးပါ။
+တူညီသော ရင်းမြစ်ဗားရှင်းမှ ဘိုင်နရီဖိုင်များကို တည်ဆောက်ပြီး Docker တွင် အတည်ပြုသူ လေးခုကို စတင်ရန် [လွှတ်တင်ခြင်း Iroha 3](/my/get-started/launch-iroha.md) လမ်းညွှန်ကို လိုက်နာပါ။
 
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
-docker compose -f ./docker-compose.yml up
-```
+အတည်ပြုသူများ၏ မှတ်တမ်းကို ကြည့်ရန် ကိရိယာအစု၏ ဒိုင်ရက်ထရီတွင် `python3 poc.py logs` ကို လုပ်ဆောင်ပါ။
 
 compose ဖြန့်ချိတပ်ဆင်မှု သည် စတင်ပြီးနောက် ရပ်တန့်နေလျှင် daemon မှတ်တမ်းများတွင် အောက်ပါတို့ကို စစ်ဆေးပါ။
 
@@ -56,7 +52,7 @@ compose ဖြန့်ချိတပ်ဆင်မှု သည် စတင�
 - ကြော်ငြာပြုလုပ်ထားသော P2P လိပ်စာများမှာ ကွန်ပျူတာ ကွန်ရက်အတွင်းတွင်သာ အလုပ်ဖြစ်ပါသည်။
 - ဒေသတွင်းပမာဏကို ပြန်လည်သုံးစွဲပြီးနောက် blockchain genesis ကိုပြန်လည်ပြုပြင်ခြင်း
 
-အသစ်သော blockchain genesis ကိုစမ်းသပ်တဲ့အခါ stack ကိုပြန်လည်စတင်မလုပ်ခင် Kura အရွယ်အစားဟောင်းတွေကို ဖယ်ရှားပါ။ blockchain genesis အသစ်တစ်ခုနဲ့အဟောင်းဘလော့ကို သိုလှောင်ထားခြင်းက playback ကျရှုံးစေလိမ့်မယ်။
+ကနဦးဘလောက်အသစ်ကို အသုံးပြုရန် နိုဒ်၏ သိုလှောင်နေရာသည် အလွတ်ဖြစ်ရမည်။ တူညီသော ကွန်ရက်ကို ပြန်စရန် `python3 poc.py down` နှင့် `python3 poc.py up` ကို အစဉ်လိုက် လုပ်ဆောင်ပါ။ `state/` ကို ၎င်း၏ Docker သိုလှောင်မှုအတွဲ လေးခုနှင့်အတူ သိမ်းထားပါ။
 
 ## Kubernetes {#kubernetes}
 
@@ -69,9 +65,9 @@ Kubernetes အတွက် validator တစ်ခုစီကို stateful အ
 
 pod သည် ထပ်ခါတလဲလဲ ပြန်စနေလျှင် pod အတွင်းရှိ အပြီးသတ်ထုတ်ပေးထားသော ပြင်ဆင်သတ်မှတ်မှုကို မျှော်မှန်းထားသော [`peer.template.toml`](/my/reference/peer-config/index.md#template) နှင့် နှိုင်းယှဉ်ပြီး peer က Kura ဒေတာဟောင်းကို ပြန်လည်လုပ်ဆောင်နေခြင်း ရှိမရှိ စစ်ဆေးပါ။
 
-## Sora ၏ ပရိုဖိုင် {#sora-profile}
+## SORA Nexus ပရိုဖိုင် {#sora-profile}
 
-SORA Nexus၊ SoraFS သို့မဟုတ် lane များစွာပါလုပ်ငန်းစဉ်များကို အသုံးပြုသော ပုဂ္ဂလိက သို့မဟုတ် စက်တွင်း Iroha 3 deployment များသည် ယင်းပရိုဖိုင်ကို ဖွင့်ထားသော စံ daemon ဖြင့် စတင်သင့်သည်။
+သီးသန့်ပတ်ဝန်းကျင် သို့မဟုတ် စက်တွင်းရှိ Iroha 3 က SORA Nexus၊ SoraFS သို့မဟုတ် လမ်းကြောင်းများစွာကို အသုံးပြုပါက ဤပရိုဖိုင်ကို ဖွင့်ပြီး ပုံမှန်နောက်ခံဝန်ဆောင်မှုကို စတင်ပါ။
 
 ```bash
 iroha3d --config ./config.toml --sora

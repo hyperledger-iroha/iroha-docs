@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /reference/binaries.md
-translation_source_hash: ecd674127aaf7142b74649daf0ad9d487604512c3fa9e4b14fdbcf30078dd6ab
+translation_source_hash: f24ec16be0ebc2db4be864d88cafa456b00896591987aa5a0a03de501b18d07b
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -51,27 +51,7 @@ cargo run --locked --release -p iroha_kagami --bin kagami -- --help
 
 ## Docker ფოტო {#docker-image}
 
-აღმავალი სამუშაო სივრცე იყენებს `kagami localnet` და `kagami docker` წარმოქმნის Docker Compose ფაილები, რომლებიც შეესაბამება ამოწმებულ კოდს. `hyperledger/iroha:dev` გამოსახულება შეიძლება გამოყენებულ იქნას იმ გენერირებული ფაილებთან ერთად.
-
-გაუშვით CLI კონტეინერში:
-
-```bash
-docker run -t hyperledger/iroha:dev iroha --help
-```
-
-გაშვება Kagami კონტეინერში:
-
-```bash
-docker run -t hyperledger/iroha:dev kagami --help
-```
-
-ქსელის კვანძის სტარტაპისთვის, შეიქმნას localnet და შეადგინეთ ფაილი ჯერ:
-
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
-docker compose -f ./docker-compose.yml up
-```
+Docker-ში ერთი და იმავე რევიზიის ბინარული ფაილებით ოთხი ვალიდატორის ასაწყობად და გასაშვებად მიჰყევით სახელმძღვანელოს [გაშვება Iroha 3](/ka/get-started/launch-iroha.md).
 
 ## რომელი ბინარი უნდა გამოვიყენო? {#which-binary-should-i-use}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /reference/binaries.md
-translation_source_hash: ecd674127aaf7142b74649daf0ad9d487604512c3fa9e4b14fdbcf30078dd6ab
+translation_source_hash: f24ec16be0ebc2db4be864d88cafa456b00896591987aa5a0a03de501b18d07b
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -51,27 +51,7 @@ cargo run --locked --release -p iroha_kagami --bin kagami -- --help
 
 ## Docker Зураг {#docker-image}
 
-Дээд түвшний ажлын талбар нь шалгаж гаргаж авсан кодтой таарах Docker Compose файлуудыг үүсгэхийн тулд `kagami localnet` ба `kagami docker`-ийг ашигладаг. `hyperledger/iroha:dev` зургийг эдгээр үүсгэсэн файлуудтай ашиглаж болно.
-
-Контейнер дотор CLI-ийг ажиллуулна уу:
-
-```bash
-docker run -t hyperledger/iroha:dev iroha --help
-```
-
-Контейнерт Kagami-г ажиллуулна:
-
-```bash
-docker run -t hyperledger/iroha:dev kagami --help
-```
-
-Сүлжээний ижил зэрэглэлийн системийг эхлүүлэхийн тулд эхлээд localnet ба Compose файлыг үүсгээрэй:
-
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
-docker compose -f ./docker-compose.yml up
-```
+Нэг эх кодын хувилбараас бүтээсэн хоёртын файлуудаар Docker дээр дөрвөн баталгаажуулагч ажиллуулахдаа [Эхлүүлэх Iroha 3](/mn/get-started/launch-iroha.md) зааврыг дагана уу.
 
 ## Али binary-г ашиглах ёстой вэ? {#which-binary-should-i-use}
 

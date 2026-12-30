@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /help/deployment-issues.md
-translation_source_hash: 56af94258a77154d2db32374dce0a472c4bed784421e7162499ced5cdbb87781
+translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -41,13 +41,9 @@ iroha3d --config ./config.toml --trace-config
 
 ## Docker y Docker Compose {#docker-and-compose}
 
-Genera Compose a partir de la salida actual de Kagami localnet para que los argumentos de la línea de comandos y los archivos de configuración coincidan con el código revisado:
+Sigue la guía [Lanzar Iroha 3](/es/get-started/launch-iroha.md) para compilar y ejecutar cuatro validadores en Docker con binarios de la misma revisión.
 
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
-docker compose -f ./docker-compose.yml up
-```
+Desde el directorio del kit, ejecuta `python3 poc.py logs` para consultar los registros de los validadores.
 
 Si un despliegue de compose comienza y luego se detiene, inspeccione los registros del daemon para:
 
@@ -56,7 +52,7 @@ Si un despliegue de compose comienza y luego se detiene, inspeccione los registr
 - direcciones P2P anunciadas que solo funcionan dentro de la red del contenedor
 - reutilización del volumen local después de regenerar el génesis de la blockchain
 
-Al probar un génesis de blockchain nuevo, elimine los volúmenes antiguos Kura antes de reiniciar la pila. Mantener el almacenamiento de bloques antiguo con un génesis de blockchain nuevo hará que la reproducción falle.
+Un nuevo génesis requiere que el almacenamiento del nodo esté vacío. Usa `python3 poc.py down` y `python3 poc.py up` para reiniciar la misma red. Conserva `state/` junto con sus cuatro volúmenes de Docker.
 
 ## Kubernetes {#kubernetes}
 
@@ -69,9 +65,9 @@ Para Kubernetes, trate cada validador como infraestructura con estado:
 
 Si un pod se reinicia repetidamente, compare la configuración generada en el pod con la prevista en [`peer.template.toml`](/es/reference/peer-config/index.md#template) y compruebe si el par está reproduciendo datos antiguos de Kura.
 
-## Perfil de Sora {#sora-profile}
+## Perfil de SORA Nexus {#sora-profile}
 
-Los despliegues privados o locales Iroha 3 que usan Nexus, SoraFS o flujos de múltiples carriles deben iniciar el daemon estándar con el perfil Sora habilitado:
+Para un despliegue privado o local de Iroha 3 que utilice SORA Nexus, SoraFS o varios carriles, inicie el servicio estándar con este perfil habilitado.
 
 ```bash
 iroha3d --config ./config.toml --sora

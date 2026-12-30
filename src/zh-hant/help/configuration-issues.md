@@ -1,14 +1,12 @@
 ---
 translation_locale: zh-hant
 translation_source: /help/configuration-issues.md
-translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
+translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # 解決配置問題 {#troubleshooting-configuration-issues}
-
-[`iroha` · `iroha3d` · `kagami`](/zh-hant/reference/binaries.md)
 
 本節提供 Iroha 3 配置的故障解決技巧.請先檢查 [鍵](./overview.md#check-the-keys),因為這是 Iroha 中最常見的問題.
 
@@ -26,27 +24,9 @@ status_timeout_ms = 120000
 
 當您使用 Docker Compose 的版本 Iroha, 你可能會遇到一個對等節點容器的故障問題 `Failed to deserialize raw genesis block` 這通常意味著對等節點,簽署的創世交易和生成的配置是由不同的 Iroha 修訂或個人資料.
 
-透過以下步驟檢查故障:
+在套件目錄中執行 `python3 poc.py logs`，即可查看驗證節點的日誌。 請參閱 [啟動 Iroha 3](/zh-hant/get-started/launch-iroha.md)，使用同一版本的執行檔，在 Docker 中建置並啟動四個驗證節點。
 
-1. 使用 `docker ps`來檢查當前的容器.根據生成的配置檔案,您通常會看到`hyperledger/iroha:dev`容器.預設的 Docker Compose 配置檔案包含四個對等節點容器,儘管您生成的 `docker-compose.yml`可能不同.
-
-2. 檢查日誌並尋找`Failed to deserialize raw genesis block`錯誤. 如果您啟動了 Iroha 在 daemon模式中使用`docker compose up -d`,請使用 `docker compose logs`命令.
-
-解決此類問題的方法取決於使用 Iroha.如果這是一個基本的演示程式,並且不需要儲存對等節點資料,請重建與 Kagami 相匹配的本地網路或 Docker Compose 捆綁:
-
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
-```
-
-然後從再生的 `genesis.signed.nrt`,對等節點`config.toml`和 `client.toml`檔案中刪除舊容器狀態,重新啟動.
-
-如果您需要恢復 Iroha 例項資料,請執行以下操作:
-
-1. 連線第二個 Iroha 對等節點,將複製第一個 (失敗) 對等節點的資料.
-2. 等新對等節點將資料與第一個對等節點同步.
-3. 讓新對等節點活躍.
-4. 僅作為協調遷移的一部分更新第一個對等節點的生成和配置檔案.
+依序執行 `python3 poc.py down` 和 `python3 poc.py up` 以重新啟動同一個網路。請將 `state/` 與其四個 Docker 儲存卷一併保留。
 
 ::: info
 

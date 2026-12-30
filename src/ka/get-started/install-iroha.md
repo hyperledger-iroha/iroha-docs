@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /get-started/install-iroha.md
-translation_source_hash: d97e71169077fff167bcf3be62c4216d1ca5c1fb07058f4e2f8b644ea35e24c2
+translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -11,6 +11,8 @@ translation_engine: nllb-200-ct2
 [`iroha` · `iroha3d` · `kagami`](/ka/reference/binaries.md)
 
 აღნიშნული გვერდი მოიცავს Iroha 3 ინსტრუმენტების ჯაჭვისა და ბინარების ამჟამინდელი დამონტაჟების სამუშაო პროცესს, რომლებიც იყენებენ `hyperledger-iroha/iroha` სამუშაო სივრცეს ზემოთ.
+
+პირდაპირ ჰოსტზე დასაყენებლად მიჰყევით ქვემოთ მოცემულ Rust-ის ინსტრუქციას. Docker-ის საშუალებით ოთხი ვალიდატორის გასაშვებად დაიწყეთ სახელმძღვანელოთი [Iroha 3-ის გაშვება](/ka/get-started/launch-iroha.md).
 
 ## 1. წინასწარი პირობები {#_1-prerequisites}
 

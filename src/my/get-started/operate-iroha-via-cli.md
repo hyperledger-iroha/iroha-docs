@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: 483610eee9533b1246e9743c7ddb4fb05131f2a9fa7a3f6f544aab940883ac34
+translation_source_hash: 02454766e57a9e7adf28b1032e0056ac15e3f1c961ea38926b489b0ed00c9cf6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -12,15 +12,15 @@ translation_engine: nllb-200-ct2
 
 ## (၁) ကြိုတင်လိုအပ်ချက်များ {#_1-prerequisites}
 
-ဒေသတွင်းကွန်ရက်ကို အစပြုပါ။
-
-- [လွှတ်တင်ခြင်း Iroha 3](./launch-iroha.md)
-
-အောက်ပါဥပမာများသည် [လွှတ်တင်ခြင်း Iroha 3](./launch-iroha.md) တွင် ဖန်တီးထားသော localnet မှထုတ်လုပ်သည့် client ဖွဲ့စည်းမှုကို ယူဆသည်-
+ဖော်ပြထားသော ရင်းမြစ်ကုဒ် revision ရှိ [Iroha](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c) checkout မှ peer လေးခုပါသော localnet ကို ဖန်တီးပြီး စတင်ပါ:
 
 ```bash
-./localnet/client.toml
+cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+cargo run --locked --bin kagami -- localnet --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
+bash ./localnet/start.sh
 ```
+
+အောက်ပါ ဥပမာများသည် ၎င်းမှ ထုတ်ပေးထားသော client ပြင်ဆင်သတ်မှတ်မှုဖြစ်သည့် `./localnet/client.toml` ကို အသုံးပြုသည်။
 
 ## (၂) အခြေခံ CLI Setup {#_2-basic-cli-setup}
 

@@ -1,16 +1,16 @@
 ---
 translation_locale: ba
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: f766c604b0220fc03cacd7c0b9cbb5f94f415c5ec61eba89de7a5e310a1dfe79
+translation_source_hash: 8d3ec8cf5a6ee09d9c05dd63c018ebb656f9e340f9d30f9e335baf2101c39055
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
-# SORA 3 нигеҙендә төҙөлгән: Taira һәм Minamoto {#build-on-sora-3-taira-and-minamoto}
+# Taira һәм Minamoto ярҙамында SORA Nexus өсөн ҡушымта эшләү {#build-on-sora-3-taira-and-minamoto}
 
-SORA 3 - ҡушымтаға ҡараған асыҡ ҡулланыу трассаһы Iroha 3 һәм SORA Nexus. Төҙөү һәм күнекмәләр Taira тәүҙә, һуңынан шул уҡ клиент формаһын күсерергә Minamoto тик әгәр һеҙ айырым төп селтәр асҡыстары бар, реаль XOR түләүҙәр һәм етештереүҙе раҫлау.
+SORA Nexus Iroha 3 нигеҙендә эшләй. Ҡушымтағыҙҙы тәүҙә Taira селтәрендә эшләгеҙ һәм һынағыҙ. Төп селтәр өсөн айырым асҡыстарығыҙ, комиссия түләү өсөн ысын XOR һәм эш мөхитендә ҡулланыу рөхсәте булғас ҡына клиенттың шул уҡ көйләүҙәрен Minamoto селтәренә күсерегеҙ.
 
-Был дәреслек нисек конфигурировать күрһәтелә Iroha клиенты өсөн йәмәғәт SORA 3 селтәрҙәр:
+Был ҡулланма SORA Nexus-тың ике асыҡ селтәре өсөн Iroha клиентын көйләү тәртибен күрһәтә.
 
 - Taira һынау селтәре `https://taira.sora.org`
 - Minamoto төп селтәрендә `https://minamoto.sora.org`
@@ -24,7 +24,7 @@ Taira-ны integration test-тар, faucet-funded write canary-ҙар һәм dep
 
 |Аҙым |Taira Тестнет |Minamoto Майннет |
 | --------------------------- | ------------------------------------------------------------ | -------------------------------------------------- |
-|Сеть торошон уҡый башлағыҙ |Ключһыҙ һорау `/status` |Ключһыҙ һорау `/status` |
+|Сеть торошон уҡый башлағыҙ |Ключһыҙ һорау `/status` | Тәүҙә хеҙмәттең адресын һәм TLS сертификатын тикшерегеҙ |
 |Мәғлүмәттәр киңлеген һайлағыҙ |Ҡушымтағыҙға идара ителеүсе lane кәрәкмәгән осраҡта асыҡ `universal`-ды ҡулланығыҙ |Бер үк мәғлүмәттәр киңлеген төп селтәр өсөн хуплау алынғандан һуң ғына ҡулланығыҙ |
 |Түләү активын алығыҙ .|Йәмәғәт Taira faucet-ты ҡулланығыҙ |Финансландырылған Minamoto иҫәбенән йәки раҫланған казначейлыҡ ағымынан XOR алыу |
 |Тест яҙған |Ҡулланығыҙ faucet менән тәьмин ителгән һынау XOR |Тест инструмент ҡулланырға ярамай; яҙған аҡса реаль XOR |
@@ -68,20 +68,10 @@ wonderland.universal
 
 ## 2. Халыҡ-ара Torii йомғаҡлау пунктын тикшерегеҙ {#_2-check-the-public-torii-endpoint}
 
-Ҡулланыусыны конфигурациялағансы, маҡсатлы һуңғы нөктәнең тере булыуын тикшерегеҙ.
-
-Taira өсөн:
+Taira һынау селтәренең торошон `curl` һәм `jq` ярҙамында тикшерегеҙ. Бының өсөн асҡыстар ҙа, урындағы төйөн дә кәрәкмәй.
 
 ```bash
 curl -fsS https://taira.sora.org/status \
-  -H 'Accept: application/json' \
-  | jq '{peers, blocks, txs_approved, queue_size}'
-```
-
-Minamoto өсөн:
-
-```bash
-curl -fsS https://minamoto.sora.org/status \
   -H 'Accept: application/json' \
   | jq '{peers, blocks, txs_approved, queue_size}'
 ```
@@ -94,7 +84,7 @@ curl -fsS https://taira.sora.org/status \
   | jq '.teu_lane_commit[] | {lane_id, alias, dataspace_id, dataspace_alias, visibility}'
 ```
 
-Төп селтәр өсөн `https://minamoto.sora.org/status` менән шул уҡ команданы ҡулланығыҙ.
+Minamoto менән эшләр алдынан төп селтәр хеҙмәтенең адресын операторҙан белешегеҙ һәм TLS сертификатының хост исеменә тап килеүен тикшерегеҙ.
 
 ## Агенттар өсөн Taira MCP {#taira-mcp-for-agents}
 
@@ -197,19 +187,7 @@ Taira MCP-ны асыҡ һынау селтәре контроле өҫкө йө
 
 ## Хәҙер һынап ҡарағыҙ {#toy-examples-you-can-try-now}
 
-Был миҫалдар, әгәр билдәләнмәһә, уҡырға ғына мөмкин. Улар асҡыстар тыуҙырғанға тиклем эшләй һәм ике йәмәғәт селтәренә лә ҡаршы хәрәкәт итеү хәүефһеҙ.
-
-Taira тест селтәрен һәм Minamoto төп селтәрҙең һаулығын сағыштырығыҙ:
-
-```bash
-for network in taira minamoto; do
-  root="https://$network.sora.org"
-  printf '\n%s\n' "$network"
-  curl -fsS "$root/status" \
-    -H 'Accept: application/json' \
-    | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
-done
-```
+Был миҫалдар иҫәп яҙмаһының асҡыстарын ҡулланмайынса Taira селтәренән мәғлүмәт уҡый.
 
 Taira асыҡ мәғлүмәттәр киңлектәре юлдары исемлеген яҙығыҙ:
 
@@ -217,16 +195,7 @@ Taira асыҡ мәғлүмәттәр киңлектәре юлдары исем
 curl -fsS https://taira.sora.org/status \
   -H 'Accept: application/json' \
   | jq -r '.teu_lane_commit[]
-    | [.lane_id, .alias, .dataspace_alias, .visibility, .storage_profile, .block_height]
-    | @tsv'
-```
-
-Төп селтәр күренеше кәрәк саҡта Minamoto менән шул уҡ команданы үтәгеҙ:
-
-```bash
-curl -fsS https://minamoto.sora.org/status \
-  -H 'Accept: application/json' \
-  | jq -r '.teu_lane_commit[]
+    | select(.visibility == "public")
     | [.lane_id, .alias, .dataspace_alias, .visibility, .storage_profile, .block_height]
     | @tsv'
 ```
@@ -235,24 +204,16 @@ curl -fsS https://minamoto.sora.org/status \
 
 ```bash
 node --input-type=module <<'EOF'
-const roots = {
-  taira: 'https://taira.sora.org',
-  minamoto: 'https://minamoto.sora.org',
-};
-
-for (const [name, root] of Object.entries(roots)) {
-  const status = await fetch(`${root}/status`, {
-    headers: { Accept: 'application/json' },
-  }).then((res) => res.json());
-  const publicSpaces = status.teu_lane_commit
-    .filter((lane) => lane.visibility === 'public')
-    .map((lane) => `${lane.dataspace_alias}:${lane.block_height}`)
-    .join(', ');
-
-  console.log(
-    `${name}: ${status.blocks} blocks, ${status.queue_size} queued, public spaces ${publicSpaces}`,
-  );
-}
+const response = await fetch('https://taira.sora.org/status', {
+  headers: { Accept: 'application/json' },
+});
+if (!response.ok) throw new Error(`Taira HTTP ${response.status}`);
+const status = await response.json();
+const publicLanes = status.teu_lane_commit
+  .filter((lane) => lane.visibility === 'public')
+  .map((lane) => `${lane.alias}@${lane.dataspace_alias}:${lane.block_height}`)
+  .join(', ');
+console.log(`Taira: ${status.blocks} blocks, ${status.queue_size} queued, public lanes ${publicLanes}`);
 EOF
 ```
 
@@ -351,7 +312,7 @@ Minamoto асыҡ асҡысын төп селтәр префиксы менән
 iroha tools address convert --profile minamoto <ED25519_PUBLIC_KEY_HEX>
 ```
 
-Һөҙөмтәлә алынған иҫәбен ҡулланығыҙ ID ҡайҙа Nexus API йәки CLI командование канонический отчет һорай ID, мәҫәлән, Taira faucet `account_id`, баланс һорауҙар, ҡаты иҫәп-хисап баҫыуҙары, йәки псевдоним бәйләнештәре. клиент конфигурацияһында шәхси асҡыс, һәм шул уҡ йәмәғәт селтәрен һайлағыҙ `[account].profile = "taira"` йәки `[account].profile = "minamoto"`.
+Һөҙөмтәлә алынған иҫәбен ҡулланығыҙ ID ҡайҙа SORA Nexus API йәки CLI командование канонический отчет һорай ID, мәҫәлән, Taira faucet `account_id`, баланс һорауҙар, ҡаты иҫәп-хисап баҫыуҙары, йәки псевдоним бәйләнештәре. клиент конфигурацияһында шәхси асҡыс, һәм шул уҡ йәмәғәт селтәрен һайлағыҙ `[account].profile = "taira"` йәки `[account].profile = "minamoto"`.
 
 ID генерацияһы үҙенән-үҙе финансланған сылбыр иҫәбенә барлыҡҡа килмәй. Taira өҫтөндә, faucet булдыра һәм тестнет яҙған өсөн иҫәпте финанслай ала. Minamoto өҫтөндә, раҫланған төп селтәрҙе ҡушыу йәки ҡаҙна ағымдарын ҡулланыу .
 
@@ -555,6 +516,8 @@ Taira тест селтәре фонды өсөн генә тәғәйенлән�
 
 ## 5. Minamoto клиент конфигурацияһын булдырыу. {#_5-create-a-minamoto-client-config}
 
+Minamoto менән эшләр алдынан төп селтәр хеҙмәтенең адресын операторҙан белешегеҙ һәм TLS сертификатының хост исеменә тап килеүен тикшерегеҙ.
+
 Minamoto өсөн айырым асҡыс парын ҡулланығыҙ. Taira асҡыстарын төп селтәр өсөн ҡабатланмағыҙ.
 
 `minamoto.client.toml` булдырыу:
@@ -575,7 +538,7 @@ status_timeout_ms = 15000
 nonce = false
 ```
 
-Иң юғары кимәлдә `chain` ағым Nexus төп селтәр селтәре ID. `[account].profile = "minamoto"` һайлай Minamoto I105 Сылбыр айырмасыһы; һуңғы пункттың хост исеме һәм сылбыр ID уны йәшерен рәүештә һайламағыҙ.
+Иң юғары кимәлдә `chain` ағым SORA Nexus төп селтәр селтәре ID. `[account].profile = "minamoto"` һайлай Minamoto I105 Сылбыр айырмасыһы; һуңғы пункттың хост исеме һәм сылбыр ID уны йәшерен рәүештә һайламағыҙ.
 
 Minamoto асыҡ асҡысын уның I105 каноник иҫәбенә ID префиксы менән үҙгәртергә:
 

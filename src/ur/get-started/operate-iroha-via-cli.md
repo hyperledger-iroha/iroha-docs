@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: 483610eee9533b1246e9743c7ddb4fb05131f2a9fa7a3f6f544aab940883ac34
+translation_source_hash: 02454766e57a9e7adf28b1032e0056ac15e3f1c961ea38926b489b0ed00c9cf6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -11,15 +11,15 @@ translation_engine: nllb-200-ct2
 
 ## 1۔ ضروریات {#_1-prerequisites}
 
-سب سے پہلے مقامی نیٹ ورک شروع کریں:
-
-- [لانچنگ Iroha 3](./launch-iroha.md)
-
-مندرجہ ذیل مثالیں [ لانچ Iroha 3](./launch-iroha.md) میں تخلیق کردہ لوکل نیٹ ورک سے پیدا کردہ کلائنٹ ترتیب پر فرض کرتی ہیں:
+دستاویز میں درج ماخذ ورژن پر [Iroha](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c) کی چیک آؤٹ شدہ کاپی سے، چار پیئرز والا مقامی نیٹ ورک بنائیں اور شروع کریں:
 
 ```bash
-./localnet/client.toml
+cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+cargo run --locked --bin kagami -- localnet --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
+bash ./localnet/start.sh
 ```
+
+نیچے دی گئی مثالیں اس کی تیار کردہ کلائنٹ ترتیب، `./localnet/client.toml`، استعمال کرتی ہیں۔
 
 ## بنیادی CLI سیٹ اپ۔ {#_2-basic-cli-setup}
 

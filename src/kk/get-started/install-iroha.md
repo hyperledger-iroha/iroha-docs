@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /get-started/install-iroha.md
-translation_source_hash: d97e71169077fff167bcf3be62c4216d1ca5c1fb07058f4e2f8b644ea35e24c2
+translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -11,6 +11,8 @@ translation_engine: bing-translator-llm
 [`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
 
 Бұл бетте Iroha 3 құралдар жинағы мен бинарлық файлдарды жоғары деңгейлі `hyperledger-iroha/iroha` жұмыс кеңістігін пайдалана отырып қазіргі орнату жұмыс ағымы көрсетілген.
+
+Хостқа тікелей орнату үшін төмендегі Rust нұсқауларын орындаңыз. Docker көмегімен төрт валидаторды іске қосу үшін [Iroha 3-ті іске қосу](/kk/get-started/launch-iroha.md) нұсқаулығынан бастаңыз.
 
 ## 1. Алдын ала талаптар {#_1-prerequisites}
 

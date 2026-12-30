@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /reference/binaries.md
-translation_source_hash: ecd674127aaf7142b74649daf0ad9d487604512c3fa9e4b14fdbcf30078dd6ab
+translation_source_hash: f24ec16be0ebc2db4be864d88cafa456b00896591987aa5a0a03de501b18d07b
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -51,27 +51,7 @@ cargo run --locked --release -p iroha_kagami --bin kagami -- --help
 
 ## Docker Изображение {#docker-image}
 
-Верхнеуровневое рабочее пространство использует `kagami localnet` и `kagami docker` для генерации файлов Docker Compose, соответствующих проверенному коду. Изображение `hyperledger/iroha:dev` можно использовать с этими сгенерированными файлами.
-
-Запустите CLI в контейнере:
-
-```bash
-docker run -t hyperledger/iroha:dev iroha --help
-```
-
-Запустите Kagami в контейнере:
-
-```bash
-docker run -t hyperledger/iroha:dev kagami --help
-```
-
-Для запуска сетевого узла сначала сгенерируйте локальную сеть и файл Compose:
-
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
-docker compose -f ./docker-compose.yml up
-```
+В руководстве [Запуск Iroha 3](/ru/get-started/launch-iroha.md) описано, как собрать и запустить четыре валидатора в Docker, используя двоичные файлы одной ревизии.
 
 ## Какой бинарный файл мне использовать? {#which-binary-should-i-use}
 

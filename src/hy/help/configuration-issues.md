@@ -1,14 +1,12 @@
 ---
 translation_locale: hy
 translation_source: /help/configuration-issues.md
-translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
+translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Ստեղծման խնդիրների լուծում {#troubleshooting-configuration-issues}
-
-[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
 Այս բաժինը առաջարկում է խնդիրների լուծման խորհուրդներ Iroha 3 կոնֆիգուրացիայի համար: Համոզվեք, որ դուք [ նախ ստուգել եք ](./overview.md#check-the-keys) բանալիները, քանի որ դա ամենատարածված խնդրի աղբյուրն է Iroha:
 
@@ -26,27 +24,9 @@ status_timeout_ms = 120000
 
 Երբ դուք օգտագործում եք Docker Compose տարբերակը Iroha, դուք կարող եք հանդիպել խնդրի մի զուգահեռ կոնտեյներները ձախողում է `Failed to deserialize raw genesis block` սխալ. Սա սովորաբար նշանակում է, որ հանգույցային, ստորագրված գենեզի գործարքը եւ ստեղծված կարգավորումը արտադրվել են տարբեր Iroha վերանայմաններ կամ պրոֆիլներ:
 
-Ստուգեք ձախողումը հետեւյալ քայլերով.
+Հավաքածուի գրացուցակից գործարկեք `python3 poc.py logs`՝ վավերացնող հանգույցների մատյանները դիտելու համար։ Docker-ում նույն վերանայման գործարկվող ֆայլերով չորս վավերացնող հանգույց կառուցելու և գործարկելու համար հետևեք [Լանչում Iroha 3](/hy/get-started/launch-iroha.md) ուղեցույցին։
 
-1. Օգտագործեք `docker ps` ՝ ներկա պահեստները ստուգելու համար: Կախված ստեղծված պրոֆիլից, դուք սովորաբար կտեսնեք `hyperledger/iroha:dev` պահեստներ: Սովորականը Docker Compose պարունակում է չորս հանգույցային պահեստներ, չնայած ձեր ստեղծված `docker-compose.yml` կարող է տարբերվել:
-
-2. Ստուգեք օրագրերը եւ փնտրեք `Failed to deserialize raw genesis block` սխալը: Եթե դուք սկսել եք ձեր Iroha դեյմոնային ռեժիմում `docker compose up -d`, օգտագործեք `docker compose logs` հրամանը:
-
-Նման խնդրի լուծման միջոցը կախված է Iroha օգտագործելուց: Եթե սա հիմնական ցուցադրություն է, եւ ձեզ հարկավոր չէ պահպանել հանգույցների տվյալները, վերականգնել համապատասխան տեղական ցանց կամ Docker Compose փաթեթ ՝ Kagami:
-
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
-```
-
-Այնուհետեւ հեռացրեք հին պահեստային վիճակը եւ վերագործարկեք վերականգնված `genesis.signed.nrt`, հանգույցների `config.toml` եւ `client.toml` ֆայլերից:
-
-Եթե դուք պետք է վերականգնել Iroha օրինակային տվյալները, ապա կատարեք հետեւյալը.
-
-1. Կապվեք երկրորդ Iroha հանգույցին, որը կփոխանցի առաջին (խափանված) հանգույցը:
-2. Սպասեք, որ նոր հանգույցն առաջին հանգույցի հետ տվյալները համաժամեցնի:
-3. Թող նոր հանգույցն ակտիվ լինի:
-4. Թարմացրեք առաջին հանգույցի գենեզի եւ կոնֆիգուրացիոն ֆայլերը միայն համակարգված միգրացիայի մաս կազմելով:
+Նույն ցանցը վերագործարկելու համար գործարկեք `python3 poc.py down` և ապա `python3 poc.py up`։ `state/` գրացուցակը պահեք իր չորս Docker հատորների հետ միասին։
 
 ::: info
 

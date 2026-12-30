@@ -1,16 +1,16 @@
 ---
 translation_locale: my
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: f766c604b0220fc03cacd7c0b9cbb5f94f415c5ec61eba89de7a5e310a1dfe79
+translation_source_hash: 8d3ec8cf5a6ee09d9c05dd63c018ebb656f9e340f9d30f9e335baf2101c39055
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
-# SORA 3 ကို တည်ဆောက်ပါ: Taira နှင့် Minamoto {#build-on-sora-3-taira-and-minamoto}
+# Taira နှင့် Minamoto ကို အသုံးပြု၍ SORA Nexus ပေါ်တွင် တည်ဆောက်ခြင်း {#build-on-sora-3-taira-and-minamoto}
 
-SORA 3 သည် app ကို ဦးတည်ပြီး တည်ဆောက်ထားသော အများပြည်သူ ဖြန့်ချိရေးလမ်းကြောင်းဖြစ်သည်။ Iroha 3 နှင့် SORA Nexus. ဆောက်လုပ်ပြီး လေ့ကျင့်ပါ။ Taira ပထမဦးဆုံး၊ အဲဒီနောက်မှာ အလားတူ client shape ကို Minamoto သင်မှာ သီးခြားကလီးတွေရှိရင်သာ၊ တကယ့် XOR အခကြေးနဲ့ ထုတ်လုပ်မှု ခွင့်ပြုချက်အတွက်ပါ။
+SORA Nexus သည် Iroha 3 ပေါ်တွင် အလုပ်လုပ်သည်။ အက်ပ်ကို Taira ပေါ်တွင် ဦးစွာ တည်ဆောက်၍ စမ်းသပ်ပါ။ ပင်မကွန်ရက်အတွက် သီးခြားသော့များ၊ ဝန်ဆောင်ခပေးရန် XOR အစစ်နှင့် လက်တွေ့အသုံးပြုခွင့် အတည်ပြုချက် ရရှိပြီးမှ ထိုကလိုင်းယင့်ဆက်တင်များကို Minamoto သို့ ပြောင်းသုံးပါ။
 
-ဒီသင်ခန်းစာမှာ အများပြည်သူ SORA 3 ကွန်ရက်များအတွက် Iroha ဖောက်သည်ကိုဘယ်လို configure လုပ်ရမလဲပြသထားပါတယ်
+ဤလမ်းညွှန်တွင် SORA Nexus ၏ အများသုံးကွန်ရက်နှစ်ခုအတွက် Iroha ကလိုင်းယင့်ကို မည်သို့ သတ်မှတ်ရမည်ကို ရှင်းပြထားသည်။
 
 - Taira testnet ကို `https://taira.sora.org` တွင်
 - Minamoto အဓိကရထား `https://minamoto.sora.org`
@@ -24,7 +24,7 @@ Taira ကို ပေါင်းစပ်မှု စမ်းသပ်ချ
 
 |အဆင့် |Taira Testnet |Minamoto Mainnet |
 | --------------------------- | ------------------------------------------------------------ | -------------------------------------------------- |
-| ကွန်ရက်အခြေအနေကို စတင်ဖတ်ရှုခြင်း | ကီးများမလိုဘဲ `/status` ကို query လုပ်ပါ | ကီးများမလိုဘဲ `/status` ကို query လုပ်ပါ |
+| ကွန်ရက်အခြေအနေကို စစ်ဆေးခြင်း | သော့မသုံးဘဲ `/status` မှ ဒေတာကို ရယူပါ | ဝန်ဆောင်မှုလိပ်စာနှင့် TLS လက်မှတ်ကို ဦးစွာ အတည်ပြုပါ |
 |ဒေတာနေရာကို ရွေးချယ်ပါ။|အများသုံး `universal` ကို သုံးပါ၊ သင့်ရဲ့ app မှာ စီမံခန့်ခွဲထားတဲ့ အကောင်အထည်ဖော်ရေး လမ်းကြောင်း မလိုဘူးဆိုရင်|အလားတူ ဒေတာနေရာကို အဓိကကွန်ရက် အတည်ပြုပြီးနောက်သာ သုံးပါ။ |
 |အခွန်အရင်းအမြစ်ရယူပါ။|အများပြည်သူ Taira testnet ထောက်ပံ့မှု ဝန်ဆောင်မှုကို အသုံးပြုပါ။ |ငွေကြေးထောက်ပံ့ထားတဲ့ Minamoto အကောင့်မှ (သို့) ခွင့်ပြုထားသော ဘဏ္ဍာငွေစီးဆင်းမှုမှ XOR ကိုရယူခြင်း |
 |Test က ရေးထားတယ်|testnet မှ ရင်းနှီးမြှုပ်နှံသည့် စမ်းသပ်မှု XOR ကို အသုံးပြုပါ။ |စမ်းသပ်မှု tooling ကိုမသုံးပါနဲ့; စာရင်းအင်းစရိတ်စစ်မှန် XOR |
@@ -68,20 +68,10 @@ wonderland.universal
 
 ## (၂) အများပြည်သူ Torii API အဆုံးမှတ်ကို စစ်ဆေးပါ။ {#_2-check-the-public-torii-endpoint}
 
-ရည်မှန်းချက် API အဆုံးမှတ်သည် cryptographic signer ကို configure မလုပ်ခင် live ဖြစ်နေသည်ကို စစ်ဆေးပါ။
-
-Taira အတွက်:
+`curl` နှင့် `jq` ကို သုံးပြီး Taira စမ်းသပ်ကွန်ရက်၏ အခြေအနေကို စစ်ဆေးပါ။ ဤစစ်ဆေးမှုအတွက် သော့ သို့မဟုတ် ကိုယ်ပိုင်ကွန်ရက်ဆုံမှတ် မလိုပါ။
 
 ```bash
 curl -fsS https://taira.sora.org/status \
-  -H 'Accept: application/json' \
-  | jq '{peers, blocks, txs_approved, queue_size}'
-```
-
-Minamoto အတွက်:
-
-```bash
-curl -fsS https://minamoto.sora.org/status \
   -H 'Accept: application/json' \
   | jq '{peers, blocks, txs_approved, queue_size}'
 ```
@@ -94,7 +84,7 @@ curl -fsS https://taira.sora.org/status \
   | jq '.teu_lane_commit[] | {lane_id, alias, dataspace_id, dataspace_alias, visibility}'
 ```
 
-`https://minamoto.sora.org/status` နဲ့ အတူတူ command ကို mainnet အတွက် သုံးပါ။
+Minamoto ကို အသုံးမပြုမီ ပင်မကွန်ရက်ဝန်ဆောင်မှု၏ လိပ်စာကို ကွန်ရက်စီမံသူထံမှ အတည်ပြုပြီး TLS လက်မှတ်သည် ဆာဗာ၏ အမည်နှင့် ကိုက်ညီကြောင်း စစ်ဆေးပါ။
 
 ## Taira MCP Agents များအတွက် {#taira-mcp-for-agents}
 
@@ -197,19 +187,7 @@ Taira MCP ကို အများသုံး testnet ထိန်းချု
 
 ## ယခုစမ်းသပ်နိုင်သော ကစားစရာများ {#toy-examples-you-can-try-now}
 
-ဒီဥပမာတွေဟာ မှတ်သားမထားဘူးဆိုရင် ဖတ်လို့ ရနိုင်တာပါ၊ သော့တွေ မထုတ်ခင် အလုပ်ဖြစ်ပြီး အများသုံးကွန်ရက် နှစ်ခုစလုံးကို တိုက်ခိုက်ဖို့ ဘေးကင်းပါတယ်။
-
-Taira testnet နှင့် Minamoto mainnet ကျန်းမာရေးကို နှိုင်းယှဉ်ကြည့်ပါ-
-
-```bash
-for network in taira minamoto; do
-  root="https://$network.sora.org"
-  printf '\n%s\n' "$network"
-  curl -fsS "$root/status" \
-    -H 'Accept: application/json' \
-    | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
-done
-```
+ဤဥပမာများသည် အကောင့်သော့များမသုံးဘဲ Taira မှ အချက်အလက်များကို ဖတ်ရှုပါသည်။
 
 Taira က ဖော်ပြထားသော အများပြည်သူ ဒေတာနေရာ အကောင်အထည်ဖော်ရေးလမ်းကြောင်းများကို ဖော်ပြပါ-
 
@@ -217,16 +195,7 @@ Taira က ဖော်ပြထားသော အများပြည်သူ
 curl -fsS https://taira.sora.org/status \
   -H 'Accept: application/json' \
   | jq -r '.teu_lane_commit[]
-    | [.lane_id, .alias, .dataspace_alias, .visibility, .storage_profile, .block_height]
-    | @tsv'
-```
-
-Minamoto ကို အဓိကကွန်ရက်အမြင်ကိုလိုအပ်တဲ့အခါမှာ အလားတူ command ကို run လုပ်ပါ။
-
-```bash
-curl -fsS https://minamoto.sora.org/status \
-  -H 'Accept: application/json' \
-  | jq -r '.teu_lane_commit[]
+    | select(.visibility == "public")
     | [.lane_id, .alias, .dataspace_alias, .visibility, .storage_profile, .block_height]
     | @tsv'
 ```
@@ -235,24 +204,16 @@ Dashboard, bot, သို့မဟုတ် deployment စစ်ဆေးရန�
 
 ```bash
 node --input-type=module <<'EOF'
-const roots = {
-  taira: 'https://taira.sora.org',
-  minamoto: 'https://minamoto.sora.org',
-};
-
-for (const [name, root] of Object.entries(roots)) {
-  const status = await fetch(`${root}/status`, {
-    headers: { Accept: 'application/json' },
-  }).then((res) => res.json());
-  const publicSpaces = status.teu_lane_commit
-    .filter((lane) => lane.visibility === 'public')
-    .map((lane) => `${lane.dataspace_alias}:${lane.block_height}`)
-    .join(', ');
-
-  console.log(
-    `${name}: ${status.blocks} blocks, ${status.queue_size} queued, public spaces ${publicSpaces}`,
-  );
-}
+const response = await fetch('https://taira.sora.org/status', {
+  headers: { Accept: 'application/json' },
+});
+if (!response.ok) throw new Error(`Taira HTTP ${response.status}`);
+const status = await response.json();
+const publicLanes = status.teu_lane_commit
+  .filter((lane) => lane.visibility === 'public')
+  .map((lane) => `${lane.alias}@${lane.dataspace_alias}:${lane.block_height}`)
+  .join(', ');
+console.log(`Taira: ${status.blocks} blocks, ${status.queue_size} queued, public lanes ${publicLanes}`);
 EOF
 ```
 
@@ -555,6 +516,8 @@ testnet ငွေကြေးထောက်ပံ့မှု ဝန်ဆေ�
 
 ## 5. Minamoto client ပြင်ဆင်သတ်မှတ်ချက် ဖန်တီးခြင်း {#_5-create-a-minamoto-client-config}
 
+Minamoto ကို အသုံးမပြုမီ ပင်မကွန်ရက်ဝန်ဆောင်မှု၏ လိပ်စာကို ကွန်ရက်စီမံသူထံမှ အတည်ပြုပြီး TLS လက်မှတ်သည် ဆာဗာ၏ အမည်နှင့် ကိုက်ညီကြောင်း စစ်ဆေးပါ။
+
 Minamoto အတွက် သီးခြားသော့စုံကို အသုံးပြုပါ။ အဓိကကွန်ရက်အတွက် Taira သော့တွေကို ပြန်မသုံးပါနဲ့။
 
 `minamoto.client.toml` ကို ဖန်တီးပါ
@@ -575,7 +538,7 @@ status_timeout_ms = 15000
 nonce = false
 ```
 
-အထက်တန်းအဆင့် `chain` သည် လက်ရှိ Nexus mainnet ကွင်းဆက် ID ဖြစ်သည်။ `[account].profile = "minamoto"` သည် Minamoto I105 ကွင်းဆက် ခွဲခြားကိန်းကိုရွေးချယ်သည်။ API အဆုံးအသတ်မှတ် Hostname နှင့် Chain ID တို့သည် အလိုလိုမရွေးချယ်ပါ။
+အထက်တန်းအဆင့် `chain` သည် လက်ရှိ SORA Nexus mainnet ကွင်းဆက် ID ဖြစ်သည်။ `[account].profile = "minamoto"` သည် Minamoto I105 ကွင်းဆက် ခွဲခြားကိန်းကိုရွေးချယ်သည်။ API အဆုံးအသတ်မှတ် Hostname နှင့် Chain ID တို့သည် အလိုလိုမရွေးချယ်ပါ။
 
 Minamoto အများသုံးသော့ကို ၎င်း၏ တစ်ခုတည်းသော ပရိုတိုကုတ်စံညွှန်း I105 အကောင့် ID သို့ mainnet ကြိုတင်စာရင်းဖြင့် ပြောင်းပါ။
 

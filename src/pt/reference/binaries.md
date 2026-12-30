@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /reference/binaries.md
-translation_source_hash: ecd674127aaf7142b74649daf0ad9d487604512c3fa9e4b14fdbcf30078dd6ab
+translation_source_hash: f24ec16be0ebc2db4be864d88cafa456b00896591987aa5a0a03de501b18d07b
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -51,27 +51,7 @@ cargo run --locked --release -p iroha_kagami --bin kagami -- --help
 
 ## Docker Imagem {#docker-image}
 
-O espaço de trabalho upstream usa `kagami localnet` e `kagami docker` para gerar arquivos Docker Compose que correspondem ao código retirado do repositório. A imagem `hyperledger/iroha:dev` pode ser usada com esses arquivos gerados.
-
-Execute o CLI em um contêiner:
-
-```bash
-docker run -t hyperledger/iroha:dev iroha --help
-```
-
-Execute Kagami em um contêiner:
-
-```bash
-docker run -t hyperledger/iroha:dev kagami --help
-```
-
-Para o inicialização do par de rede, gere primeiro um localnet e um arquivo Compose:
-
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
-docker compose -f ./docker-compose.yml up
-```
+Siga o guia [Iniciar Iroha 3](/pt/get-started/launch-iroha.md) para compilar e executar quatro validadores no Docker com binários da mesma revisão.
 
 ## Qual binário devo usar? {#which-binary-should-i-use}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /get-started/install-iroha.md
-translation_source_hash: d97e71169077fff167bcf3be62c4216d1ca5c1fb07058f4e2f8b644ea35e24c2
+translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -11,6 +11,8 @@ translation_engine: nllb-200-ct2
 [`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
 Այս էջը ներառում է Iroha 3 գործիքների շղթայի եւ բինարների ներկա տեղադրման աշխատանքային հոսքը ՝ օգտագործելով վերեւում գտնվող `hyperledger-iroha/iroha` աշխատատեղը:
+
+Անմիջապես հոսթի վրա տեղադրելու համար հետևեք ստորև բերված Rust-ի հրահանգներին։ Docker-ի միջոցով չորս վավերացնող հանգույց գործարկելու համար սկսեք [Iroha 3-ի գործարկում](/hy/get-started/launch-iroha.md) ուղեցույցից։
 
 ## 1. Նախապայմաններ {#_1-prerequisites}
 

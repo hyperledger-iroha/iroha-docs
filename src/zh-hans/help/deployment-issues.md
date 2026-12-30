@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /help/deployment-issues.md
-translation_source_hash: 56af94258a77154d2db32374dce0a472c4bed784421e7162499ced5cdbb87781
+translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -40,13 +40,9 @@ iroha3d --config ./config.toml --trace-config
 
 ## Docker 和复合 {#docker-and-compose}
 
-生成 从当前的 Kagami localnet输出中编写,以便命令行参数和配置文件与已检查出来的代码匹配:
+请参阅 [启动 Iroha 3](/zh-hans/get-started/launch-iroha.md)，使用同一版本的可执行文件，在 Docker 中构建并启动四个验证节点。
 
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
-docker compose -f ./docker-compose.yml up
-```
+在工具包目录中运行 `python3 poc.py logs` 即可查看验证节点的日志。
 
 如果构建部署开始,然后停下来,请检查 daemon日志:
 
@@ -55,7 +51,7 @@ docker compose -f ./docker-compose.yml up
 - 广告的 P2P 地址,仅在集装箱网络内工作
 - 在再生产后的本地体积重复使用
 
-在测试新创世时,在重新启动堆之前删除旧的 Kura 卷.将旧块存储到新的创世中会导致重播失败.
+使用新的创世区块时，节点的存储空间必须为空。 依次运行 `python3 poc.py down` 和 `python3 poc.py up` 以重启同一网络。请将 `state/` 与其四个 Docker 数据卷一起保留。
 
 ## 科伯尼特 {#kubernetes}
 
@@ -68,9 +64,9 @@ docker compose -f ./docker-compose.yml up
 
 如果一个模块重启一次,请将模块中的转载配置与预期的 [`peer.template.toml`](/zh-hans/reference/peer-config/index.md#template)进行比较,并检查对等节点是否正在播放旧的 Kura 数据.
 
-## 索拉的个人资料 {#sora-profile}
+## SORA Nexus 配置模式 {#sora-profile}
 
-使用 Nexus,SoraFS 或多行道流的私人或本地 Iroha 3 部署应启动标准大emon,Sora配置文件已实现:
+如果私有或本地 Iroha 3 部署使用 SORA Nexus、SoraFS 或多个通道，请启用此配置模式并启动标准守护进程。
 
 ```bash
 iroha3d --config ./config.toml --sora

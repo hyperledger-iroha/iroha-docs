@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: 483610eee9533b1246e9743c7ddb4fb05131f2a9fa7a3f6f544aab940883ac34
+translation_source_hash: 02454766e57a9e7adf28b1032e0056ac15e3f1c961ea38926b489b0ed00c9cf6
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -12,15 +12,15 @@ translation_engine: bing-translator-llm
 
 ## 1. ቅድመ ሁኔታዎች {#_1-prerequisites}
 
-መጀመሪያ የአካባቢ አውታረ መረብ ይጀምሩ -
-
-- [አስጀምር Iroha 3](./launch-iroha.md)
-
-ከዚህ በታች ያሉት ምሳሌዎች በ[አስጀምር Iroha 3](./launch-iroha.md) ውስጥ ከተፈጠረው localnet የመነጨውን የደንበኛ ውቅር ይገምታሉ -
+በሰነዱ በተገለጸው የምንጭ ክለሳ ላይ ካለ የ[Iroha](https://github.com/hyperledger-iroha/iroha/tree/0010c5a70039eac101a4846499ba9ceaf43eb65c) ምንጭ ኮድ ቅጂ፣ አራት አቻዎች ያሉት የአካባቢ አውታረ መረብ ያመንጩ እና ያስጀምሩ፦
 
 ```bash
-./localnet/client.toml
+cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
+cargo run --locked --bin kagami -- localnet --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
+bash ./localnet/start.sh
 ```
+
+ከዚህ በታች ያሉት ምሳሌዎች የተፈጠረውን የደንበኛ ውቅሩን `./localnet/client.toml` ይጠቀማሉ።
 
 ## 2. መሰረታዊ CLI ማዋቀር {#_2-basic-cli-setup}
 

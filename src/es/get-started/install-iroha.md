@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /get-started/install-iroha.md
-translation_source_hash: d97e71169077fff167bcf3be62c4216d1ca5c1fb07058f4e2f8b644ea35e24c2
+translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -11,6 +11,8 @@ translation_engine: bing-translator-llm
 [`iroha` · `iroha3d` · `kagami`](/es/reference/binaries.md)
 
 Esta página cubre el flujo de trabajo de instalación actual para la cadena de herramientas y binarios Iroha 3 utilizando el espacio de trabajo upstream `hyperledger-iroha/iroha`.
+
+Siga las instrucciones de Rust de esta página para una instalación nativa. Para ejecutar cuatro validadores con Docker, empiece por [Iniciar Iroha 3](/es/get-started/launch-iroha.md).
 
 ## 1. Prerrequisitos {#_1-prerequisites}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /reference/binaries.md
-translation_source_hash: ecd674127aaf7142b74649daf0ad9d487604512c3fa9e4b14fdbcf30078dd6ab
+translation_source_hash: f24ec16be0ebc2db4be864d88cafa456b00896591987aa5a0a03de501b18d07b
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -51,27 +51,7 @@ cargo run --locked --release -p iroha_kagami --bin kagami -- --help
 
 ## Docker Պատկերը {#docker-image}
 
-Upstream աշխատանքային տարածքը օգտագործում է `kagami localnet` եւ `kagami docker` ՝ ստեղծելու համար Docker Compose ֆայլեր, որոնք համապատասխանում են ստուգված կոդին: `hyperledger/iroha:dev` պատկերը կարող է օգտագործվել այդ ստեղծված ֆայլերի հետ:
-
-Գործարկեք CLI կոնտեյներում.
-
-```bash
-docker run -t hyperledger/iroha:dev iroha --help
-```
-
-Գործարկել Kagami կոնտեյներում.
-
-```bash
-docker run -t hyperledger/iroha:dev kagami --help
-```
-
-Համանախագահների մեկնարկի համար առաջադրեք localnet եւ նախ կազմեք ֆայլը.
-
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
-docker compose -f ./docker-compose.yml up
-```
+Docker-ում նույն վերանայման գործարկվող ֆայլերով չորս վավերացնող հանգույց կառուցելու և գործարկելու համար հետևեք [Լանչում Iroha 3](/hy/get-started/launch-iroha.md) ուղեցույցին։
 
 ## Ո՞ր երկկողմը պետք է օգտագործեմ: {#which-binary-should-i-use}
 

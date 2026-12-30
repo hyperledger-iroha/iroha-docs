@@ -1,14 +1,12 @@
 ---
 translation_locale: es
 translation_source: /help/configuration-issues.md
-translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
+translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Solución de problemas de configuración {#troubleshooting-configuration-issues}
-
-[`iroha` · `iroha3d` · `kagami`](/es/reference/binaries.md)
 
 Esta sección ofrece consejos para resolver problemas de configuración de Iroha 3. Asegúrese de [revisar primero las claves](./overview.md#check-the-keys), pues son la causa más habitual de problemas en Iroha.
 
@@ -26,27 +24,9 @@ status_timeout_ms = 120000
 
 Al usar Iroha con Docker Compose, uno de los contenedores de los pares puede fallar con el error `Failed to deserialize raw genesis block`. Suele significar que el par, la transacción de génesis firmada y la configuración generada proceden de revisiones o perfiles distintos de Iroha.
 
-Verifique el fallo con estos pasos:
+Desde el directorio del kit, ejecuta `python3 poc.py logs` para consultar los registros de los validadores. Sigue la guía [Lanzar Iroha 3](/es/get-started/launch-iroha.md) para compilar y ejecutar cuatro validadores en Docker con binarios de la misma revisión.
 
-1. Use `docker ps` para revisar los contenedores actuales. Según el perfil generado, normalmente verá contenedores `hyperledger/iroha:dev`. El perfil predeterminado de Docker Compose contiene cuatro contenedores de pares, aunque su `docker-compose.yml` puede ser diferente.
-
-2. Revise los registros y busque el error `Failed to deserialize raw genesis block`. Si inició Iroha en segundo plano con `docker compose up -d`, use el comando `docker compose logs`.
-
-La forma de solucionar un problema de este tipo depende del uso de Iroha. Si se trata de una demostración básica y no necesita conservar los datos de los pares de la red, regenere una red local coincidente o un paquete Docker Compose con Kagami:
-
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
-```
-
-Luego, elimine el estado del contenedor antiguo y reinicie a partir de los archivos regenerados `genesis.signed.nrt`, `config.toml` de pares de red y `client.toml`.
-
-Si necesita restaurar los datos de la instancia de Iroha, haga lo siguiente:
-
-1. Conecte un segundo par de Iroha que copie los datos del primer par, el que falló.
-2. Espere a que el nuevo par sincronice los datos con el primero.
-3. Mantenga activo el nuevo par.
-4. Actualice los archivos de génesis y configuración del primer par solo como parte de una migración coordinada.
+Usa `python3 poc.py down` y `python3 poc.py up` para reiniciar la misma red. Conserva `state/` junto con sus cuatro volúmenes de Docker.
 
 ::: info
 

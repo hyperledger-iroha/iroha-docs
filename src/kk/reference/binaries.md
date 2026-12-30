@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /reference/binaries.md
-translation_source_hash: ecd674127aaf7142b74649daf0ad9d487604512c3fa9e4b14fdbcf30078dd6ab
+translation_source_hash: f24ec16be0ebc2db4be864d88cafa456b00896591987aa5a0a03de501b18d07b
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -51,27 +51,7 @@ cargo run --locked --release -p iroha_kagami --bin kagami -- --help
 
 ## Docker Сурет {#docker-image}
 
-Жоғары ағысты жұмыс кеңістігі `kagami localnet` және `kagami docker` қолдана отырып, тексеріп шығарылған кодқа сәйкес келетін Docker Compose файлдарын генерациялайды. Сол генерацияланған файлдармен `hyperledger/iroha:dev` бейнесін пайдалануға болады.
-
-Контейнерде CLI-ді іске қосыңыз:
-
-```bash
-docker run -t hyperledger/iroha:dev iroha --help
-```
-
-Контейнерде Kagami-ді іске қосыңыз:
-
-```bash
-docker run -t hyperledger/iroha:dev kagami --help
-```
-
-Желілік әріптесті іске қосу үшін алдымен localnet және Compose файлын жасаңыз:
-
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
-docker compose -f ./docker-compose.yml up
-```
+Docker ішінде бір нұсқадан жиналған екілік файлдармен төрт валидаторды құрып, іске қосу үшін [Iroha 3 іске қосу](/kk/get-started/launch-iroha.md) нұсқаулығын қараңыз.
 
 ## Қай Бинарлық Файлды Қолдануым Керек? {#which-binary-should-i-use}
 

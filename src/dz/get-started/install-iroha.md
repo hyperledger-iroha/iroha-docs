@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /get-started/install-iroha.md
-translation_source_hash: d97e71169077fff167bcf3be62c4216d1ca5c1fb07058f4e2f8b644ea35e24c2
+translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
@@ -10,6 +10,8 @@ translation_engine: human-reviewed
 [`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
 
 ཤོག་ལེབ་འདི་གིས་ ཡར་འཕར་ `hyperledger-iroha/iroha` ལཱ་གི་ས་སྒོ་ལག་ལེན་འཐབ་སྟེ་ Iroha 3 ལག་ཆས་རིམ་སྒྲིག་དང་གཉིས་ལྡན་ཚུ་གི་དོན་ལུ་ ད་ལྟོའི་གཞི་བཙུགས་ལཱ་གི་རྒྱུན་རིམ་འདི་ཁྱབ་ཚུགསཔ་ཨིན།
+
+ཧོསཊི་གུ་ཐད་ཀར་གཞི་བཙུགས་འབད་ནི་ལུ་ འོག་གི་ Rust ལམ་སྟོན་ལུ་གནས། Docker གིས་བདེན་དཔྱད་འབད་མི་བཞི་གཡོག་བཀོལ་ནི་ལུ་ [Iroha 3 འགོ་བཙུགས་ནི](/dz/get-started/launch-iroha.md) ལས་འགོ་བཙུགས།
 
 ## ༡ སྔོན་འགོག་གི་གནས་སྟངས་ཚུ་ {#_1-prerequisites}
 

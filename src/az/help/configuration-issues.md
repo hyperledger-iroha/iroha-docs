@@ -1,14 +1,12 @@
 ---
 translation_locale: az
 translation_source: /help/configuration-issues.md
-translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
+translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Konfiqurasiya Problemlərinin Həlli {#troubleshooting-configuration-issues}
-
-[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
 Bu bölmə Iroha 3 konfiqurasiyası üçün problemlərin həlli tövsiyələrini təqdim edir. Əvvəlcə [açarları yoxladı](./overview.md#check-the-keys) olduğunuzdan əmin olun, çünki bu, Iroha dakı problemlərin ən yayılmış mənbəyidir.
 
@@ -26,27 +24,9 @@ status_timeout_ms = 120000
 
 Iroha proqramının Docker Compose versiyasından istifadə edərkən, şəbəkə həmkarı konteynerlərindən birinin `Failed to deserialize raw genesis block` xətası ilə uğursuz olma problemi ilə qarşılaşa bilərsiniz. Bu adətən şəbəkə tərəfdaşı, imzalanmış blokçeyn başlanğıc əməliyyatı və yaradılmış konfiqurasiyanın fərqli Iroha versiyaları və ya profilləri tərəfindən istehsal edildiyi deməkdir.
 
-Uğursuzluğu bu addımlarla yoxlayın:
+Təsdiqləyici qovşaqların jurnallarına baxmaq üçün dəstin qovluğunda `python3 poc.py logs` əmrini işlədin. Docker-də eyni reviziyadan yığılmış icra faylları ilə dörd təsdiqləyici qovşaq qurub işə salmaq üçün [Iroha 3-i işə sal](/az/get-started/launch-iroha.md) təlimatına əməl edin.
 
-1. `docker ps` istifadə edərək mövcud konteynerləri yoxlayın. Yaradılmış profilə görə adətən `hyperledger/iroha:dev` konteynerləri görəcəksiniz. Standart Docker Compose profili dörd şəbəkə həmkarı konteynerini ehtiva edir, baxmayaraq ki, sizin yaradılmış `docker-compose.yml` fərqli ola bilər.
-
-2. Jurnalları yoxlayın və `Failed to deserialize raw genesis block` xətasını axtarın. Əgər `docker compose up -d` ilə Iroha-inizi daemon rejimində başladırsınızsa, `docker compose logs` əmrdən istifadə edin.
-
-Belə bir problemi aradan qaldırmağın yolu Iroha istifadəsindən asılıdır. Əgər bu sadə bir demo-dursa və şəbəkə həmkarı məlumatlarını saxlamağa ehtiyacınız yoxdursa, uyğun bir localnet və ya Docker Compose paketini Kagami ilə yenidən yaradın:
-
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
-```
-
-Sonra köhnə konteyner vəziyyətini silin və yenidən yaradılmış `genesis.signed.nrt`, şəbəkə həmkarı `config.toml` faylları və `client.toml`-dən yenidən başlayın.
-
-Əgər sizə Iroha nümunə məlumatlarını bərpa etmək lazım olsa, aşağıdakıları edin:
-
-1. Birinci (işləməyən) şəbəkə həmkarından məlumatı kopyalayacaq ikinci Iroha şəbəkə həmkarını qoşun.
-2. Yeni şəbəkə iştirakçısının məlumatları ilk şəbəkə iştirakçısı ilə sinxronlaşdırmasını gözləyin.
-3. Yeni şəbəkə həmkarını aktiv saxlayın.
-4. Koordinasiyalı miqrasiya çərçivəsində yalnız birinci şəbəkə həmkarının blokçeyn başlanğıc və konfiqurasiya fayllarını yeniləyin.
+Eyni şəbəkəni yenidən işə salmaq üçün əvvəl `python3 poc.py down`, sonra `python3 poc.py up` əmrlərini işlədin. `state/` qovluğunu şəbəkənin dörd Docker yaddaş bölməsi ilə birlikdə saxlayın.
 
 ::: info
 

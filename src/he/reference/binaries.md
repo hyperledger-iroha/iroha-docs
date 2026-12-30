@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /reference/binaries.md
-translation_source_hash: ecd674127aaf7142b74649daf0ad9d487604512c3fa9e4b14fdbcf30078dd6ab
+translation_source_hash: f24ec16be0ebc2db4be864d88cafa456b00896591987aa5a0a03de501b18d07b
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -51,27 +51,7 @@ cargo run --locked --release -p iroha_kagami --bin kagami -- --help
 
 ## Docker תמונה {#docker-image}
 
-מרחב העבודה העליון משתמש `kagami localnet` ו `kagami docker` כדי ליצור קבצים Docker Compose שמתאימים לקוד המוצא. תמונת `hyperledger/iroha:dev` יכולה לשמש עם הקבצים המובנים אלה.
-
-תפעילו את CLI בקופסא:
-
-```bash
-docker run -t hyperledger/iroha:dev iroha --help
-```
-
-להפעיל Kagami בקופסא:
-
-```bash
-docker run -t hyperledger/iroha:dev kagami --help
-```
-
-עבור ההתחלתה של הצמתים, ליצור רשת מקומית ולהרכיב את הקובץ קודם:
-
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
-docker compose -f ./docker-compose.yml up
-```
+במדריך [השקה Iroha 3](/he/get-started/launch-iroha.md) מוסבר כיצד לבנות ולהפעיל ארבעה מאמתים ב־Docker באמצעות קבצים בינאריים מאותה גרסת מקור.
 
 ## איזה בינארי אני צריך להשתמש? {#which-binary-should-i-use}
 

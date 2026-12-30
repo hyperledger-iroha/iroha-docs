@@ -1,14 +1,12 @@
 ---
 translation_locale: my
 translation_source: /help/configuration-issues.md
-translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
+translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Configuration ပြဿနာများကို ဖြေရှင်းခြင်း {#troubleshooting-configuration-issues}
-
-[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 ဤအပိုင်းတွင် Iroha 3 ဖွဲ့စည်းမှုအတွက်ပြဿနာဖြေရှင်းရေး အကြံပြုချက်များကို ဖော်ပြထားပါသည်။ [သော့တွေကို စစ်ခဲ့တယ်။](./overview.md#check-the-keys) ကို အရင်ဆုံးစစ်ဆေးရန် သေချာစေပါ၊ ၎င်းသည် Iroha တွင်ဖြစ်ပေါ်သော ပြဿနာများ၏ အများဆုံးရင်းမြစ်ဖြစ်သည်။
 
@@ -26,27 +24,9 @@ status_timeout_ms = 120000
 
 Iroha ရဲ့ Docker Compose ဗားရှင်းကို သုံးနေစဉ်မှာ `Failed to deserialize raw genesis block` အမှားနဲ့ ကျရှုံးနေတဲ့ ကွန်ရက် တူညီတဲ့ container တစ်ခုရဲ့ ပြဿနာကို တွေ့နိုင်ပါတယ်။ ဤသည်မှာ ပုံမှန်အားဖြင့်ကွန်ရက် peer, လက်မှတ်ရေးထိုး blockchain ကိုဗစ်လုပ်ငန်းစဉ်များနှင့်ဖန်တီးထားသော configuration များကို Iroha မတူညီသော revisions သို့မဟုတ် profile များဖြင့်ထုတ်လုပ်ခဲ့သည်။
 
-ဤအဆင့်များဖြင့် ပျက်ကွက်မှုကို စစ်ဆေးပါ-
+အတည်ပြုသူများ၏ မှတ်တမ်းကို ကြည့်ရန် ကိရိယာအစု၏ ဒိုင်ရက်ထရီတွင် `python3 poc.py logs` ကို လုပ်ဆောင်ပါ။ တူညီသော ရင်းမြစ်ဗားရှင်းမှ ဘိုင်နရီဖိုင်များကို တည်ဆောက်ပြီး Docker တွင် အတည်ပြုသူ လေးခုကို စတင်ရန် [လွှတ်တင်ခြင်း Iroha 3](/my/get-started/launch-iroha.md) လမ်းညွှန်ကို လိုက်နာပါ။
 
-1. လက်ရှိ container များကို စစ်ဆေးရန် `docker ps` ကို အသုံးပြုပါ။ ဖန်တီးထားသောပရိုဖိုင်အပေါ် မူတည်၍ များသောအားဖြင့် `hyperledger/iroha:dev` container များကို တွေ့ရမည်။ ပုံမှန် Docker Compose ပရိုဖိုင်တွင် peer container လေးခုပါဝင်သော်လည်း သင့်ဖန်တီးထားသော `docker-compose.yml` သည် ကွဲပြားနိုင်သည်။
-
-2. log များကို စစ်ဆေးပြီး `Failed to deserialize raw genesis block` အမှားကိုရှာပါ။ သင်သည် Iroha ကို daemon mode တွင် `docker compose up -d` ဖြင့်စတင်ခဲ့ပါက `docker compose logs` command ကိုအသုံးပြုပါ။
-
-Iroha ကို အသုံးပြုခြင်းဖြင့် ဤကဲ့သို့သော ပြဿနာကို ဖြေရှင်းရန် နည်းလမ်းသည် မူလ demo တစ်ခုဖြစ်ပါက Kagami နှင့် လိုက်ဖက်သော localnet သို့မဟုတ် Docker Compose ဘန်ဒယ်ကို ပြန်လည်ပြုပြင်ပါ။
-
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
-```
-
-ထို့နောက် ပြန်လည်ထုတ်လုပ်ထားသော `genesis.signed.nrt`, network peer `config.toml` နှင့် `client.toml` ဖိုင်များမှ container အခြေအနေဟောင်းကိုဖယ်ရှားပြီး restart လုပ်ပါ။
-
-Iroha instance data ကို ပြန်လည်ထူထောင်ရန် လိုအပ်ပါက အောက်ပါအတိုင်း လုပ်ပါ။
-
-1. ဒုတိယ Iroha network peer ကို ချိတ်ဆက်ပေးပါ ပထမ (မအောင်မြင်) network peer ကနေ ဒေတာကို ကူးယူပါမည်။
-2. Network peer အသစ်က ပထမဆုံး network peer နဲ့ ဒေတာကို synchronize လုပ်ဖို့ စောင့်ပါ။
-3. ကွန်ရက်အသစ်ရဲ့ peer ကို တက်ကြွအောင်လုပ်ပါ။
-4. ပထမဦးဆုံးကွန်ရက် peer ရဲ့ blockchain ဖြစ်စဉ်နဲ့ ဖွဲ့စည်းမှုဖိုင်တွေကို ညှိနှိုင်းထားတဲ့ ရွှေ့ပြောင်းမှုရဲ့ အစိတ်အပိုင်းအဖြစ်ပဲ Update လုပ်ပါ။
+တူညီသော ကွန်ရက်ကို ပြန်စရန် `python3 poc.py down` နှင့် `python3 poc.py up` ကို အစဉ်လိုက် လုပ်ဆောင်ပါ။ `state/` ကို ၎င်း၏ Docker သိုလှောင်မှုအတွဲ လေးခုနှင့်အတူ သိမ်းထားပါ။
 
 ::: info
 

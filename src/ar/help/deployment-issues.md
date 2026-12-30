@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /help/deployment-issues.md
-translation_source_hash: 56af94258a77154d2db32374dce0a472c4bed784421e7162499ced5cdbb87781
+translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -41,13 +41,9 @@ iroha3d --config ./config.toml --trace-config
 
 ## Docker وتأليف {#docker-and-compose}
 
-قم بإنشاء Compose من ناتج localnet الحالي Kagami بحيث تتطابق وسائط سطر الأوامر وملفات التكوين مع الكود الذي تم التحقق منه:
+اتبع دليل [إطلاق Iroha 3](/ar/get-started/launch-iroha.md) لبناء أربع عقد تحقق وتشغيلها في Docker باستخدام ملفات تنفيذية من المراجعة نفسها.
 
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
-docker compose -f ./docker-compose.yml up
-```
+من دليل الحزمة، شغّل `python3 poc.py logs` لعرض سجلات عقد التحقق.
 
 إذا بدأت عملية نشر مكون ثم توقفت، فافحص سجلات الخادم لهذه الأسباب:
 
@@ -56,7 +52,7 @@ docker compose -f ./docker-compose.yml up
 - العناوين المعلَن عنها P2P التي تعمل فقط داخل شبكة الحاوية
 - إعادة استخدام الحجم المحلي بعد إعادة توليد أصل سلسلة الكتل
 
-عند اختبار بلوكشين جديدة من البداية، يجب إزالة وحدات Kura القديمة قبل إعادة تشغيل النظام. الاحتفاظ بتخزين الكتل القديم مع بلوكشين جديدة سيؤدي إلى فشل إعادة التشغيل.
+يتطلب إنشاء كتلة تأسيس جديدة أن تكون مساحة تخزين العقدة فارغة. لإعادة تشغيل الشبكة نفسها، استخدم `python3 poc.py down` ثم `python3 poc.py up`. احتفظ بالدليل `state/` مع وحدات تخزين Docker الأربع الخاصة بالشبكة.
 
 ## كوبرنتيس {#kubernetes}
 
@@ -69,9 +65,9 @@ docker compose -f ./docker-compose.yml up
 
 إذا أعيد تشغيل البود بشكل متكرر، قارن التكوين المعروض في البود مع المتوقع [`peer.template.toml`](/ar/reference/peer-config/index.md#template) وتحقق مما إذا كان نظير الشبكة يعيد تشغيل القديم Kura بيانات.
 
-## ملف سوارا {#sora-profile}
+## ملف تعريف SORA Nexus {#sora-profile}
 
-ينبغي لعمليات النشر الخاصة أو المحلية Iroha 3 التي تستخدم Nexus، SoraFS، أو التدفقات متعددة المسارات أن تبدأ الخادم القياسي مع تمكين ملف تعريف Sora:
+عند نشر Iroha 3 في بيئة خاصة أو محلية تستخدم SORA Nexus أو SoraFS أو مسارات متعددة، شغّل الخدمة القياسية مع تفعيل ملف التعريف هذا.
 
 ```bash
 iroha3d --config ./config.toml --sora

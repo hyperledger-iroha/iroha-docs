@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /reference/binaries.md
-translation_source_hash: ecd674127aaf7142b74649daf0ad9d487604512c3fa9e4b14fdbcf30078dd6ab
+translation_source_hash: f24ec16be0ebc2db4be864d88cafa456b00896591987aa5a0a03de501b18d07b
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -51,27 +51,7 @@ cargo run --locked --release -p iroha_kagami --bin kagami -- --help
 
 ## Docker Rasm {#docker-image}
 
-Yuqqori darajadagi ish maydoni `kagami localnet` va `kagami docker` dan foydalangan holda tekshirilgan kodga mos keladigan Docker Compose fayllarini yaratadi. `hyperledger/iroha:dev` tasvir ushbu yaratilgan fayllar bilan ishlatilishi mumkin.
-
-Konteynerda CLI ni ishga tushiring:
-
-```bash
-docker run -t hyperledger/iroha:dev iroha --help
-```
-
-Konteynerda Kagami ni ishga tushiring:
-
-```bash
-docker run -t hyperledger/iroha:dev kagami --help
-```
-
-Tarmoq peerini ishga tushirish uchun avval localnet va Compose faylini yarating:
-
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
-docker compose -f ./docker-compose.yml up
-```
+Docker’da bir xil manba versiyasidan yigʻilgan bajariladigan fayllar bilan toʻrtta validatorni ishga tushirish uchun [Ishga tushurish Iroha 3](/uz/get-started/launch-iroha.md) qoʻllanmasiga amal qiling.
 
 ## Qaysi ikkilikni ishlatishim kerak? {#which-binary-should-i-use}
 

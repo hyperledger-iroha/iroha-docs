@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /help/deployment-issues.md
-translation_source_hash: 56af94258a77154d2db32374dce0a472c4bed784421e7162499ced5cdbb87781
+translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -40,13 +40,9 @@ iroha3d --config ./config.toml --trace-config
 
 ## Docker եւ Համադրում {#docker-and-compose}
 
-Compose-ը ստեղծեք Kagami-ի ընթացիկ localnet ելքից, որպեսզի հրամանի տողի փաստարկներն ու կոնֆիգուրացիայի ֆայլերը համապատասխանեն ստուգված կոդին․
+Docker-ում նույն վերանայման գործարկվող ֆայլերով չորս վավերացնող հանգույց կառուցելու և գործարկելու համար հետևեք [Լանչում Iroha 3](/hy/get-started/launch-iroha.md) ուղեցույցին։
 
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
-docker compose -f ./docker-compose.yml up
-```
+Հավաքածուի գրացուցակից գործարկեք `python3 poc.py logs`՝ վավերացնող հանգույցների մատյանները դիտելու համար։
 
 Եթե կոմպոզատոր տեղադրումը սկսվում է, ապա կանգ է առնում, ստուգեք դեյմոնների օրագրերը ՝
 
@@ -55,7 +51,7 @@ docker compose -f ./docker-compose.yml up
 - գովազդված P2P հասցեներ, որոնք գործում են միայն կոնտեյներային ցանցում:
 - տեղական ծավալի վերաօգտագործումը վերականգնումից հետո
 
-Երբ փորձարկում եք նոր գեներեզ, հանեք հին Kura ծավալները, նախքան վերսկսելը: Հին բլոկների պահպանումը նոր գեենեզիսով թույլ կտա կրկնօրինակումը անհաջողություն ունենա.
+Նոր սկզբնաբլոկի համար հանգույցի պահոցը պետք է դատարկ լինի։ Նույն ցանցը վերագործարկելու համար գործարկեք `python3 poc.py down` և ապա `python3 poc.py up`։ `state/` գրացուցակը պահեք իր չորս Docker հատորների հետ միասին։
 
 ## Կուբերնետներ {#kubernetes}
 
@@ -68,9 +64,9 @@ Kubernetes-ի դեպքում յուրաքանչյուր վավերացնող դ�
 
 Եթե պոդը վերսկսվում է բազմիցս, համեմատեք պոդում ներկայացված կոնֆիգը սպասվող [`peer.template.toml`](/hy/reference/peer-config/index.md#template)-ի հետ եւ ստուգեք, թե արդյոք հանգույցն կրկնում է հին Kura տվյալները:
 
-## Սորայի պրոֆիլ {#sora-profile}
+## SORA Nexus-ի պրոֆիլ {#sora-profile}
 
-Հատուկ կամ տեղական Iroha 3 տեղակայումները, որոնք օգտագործում են Nexus, SoraFS կամ բազմակողմանի հոսքերը, պետք է սկսեն ստանդարտ դեյմոնը՝ Սորա պրոֆիլը հնարավորություն տալով.
+Եթե Iroha 3-ի մասնավոր կամ տեղային միջավայրում օգտագործվում են SORA Nexus-ը, SoraFS-ը կամ մի քանի ուղիներ, միացրեք այս պրոֆիլը և գործարկեք ստանդարտ ֆոնային ծառայությունը։
 
 ```bash
 iroha3d --config ./config.toml --sora

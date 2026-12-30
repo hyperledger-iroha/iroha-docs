@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /reference/binaries.md
-translation_source_hash: ecd674127aaf7142b74649daf0ad9d487604512c3fa9e4b14fdbcf30078dd6ab
+translation_source_hash: f24ec16be0ebc2db4be864d88cafa456b00896591987aa5a0a03de501b18d07b
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -51,27 +51,7 @@ cargo run --locked --release -p iroha_kagami --bin kagami -- --help
 
 ## Docker 画像 {#docker-image}
 
-上流のワークスペースは、チェックアウト済みのコードに一致する Docker Compose ファイルを生成するために`kagami localnet`と`kagami docker`を使用します。`hyperledger/iroha:dev`イメージは、これらの生成されたファイルと一緒に使用できます。
-
-コンテナ内で CLI を実行してください:
-
-```bash
-docker run -t hyperledger/iroha:dev iroha --help
-```
-
-コンテナで Kagami を実行する:
-
-```bash
-docker run -t hyperledger/iroha:dev kagami --help
-```
-
-ネットワークピアの起動のために、まずローカルネットとComposeファイルを生成します:
-
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
-docker compose -f ./docker-compose.yml up
-```
+同じリビジョンのバイナリをビルドして Docker で 4 台のバリデータを起動する手順は、[Iroha 3 を起動](/ja/get-started/launch-iroha.md) を参照してください。
 
 ## どのバイナリを使うべきですか？ {#which-binary-should-i-use}
 

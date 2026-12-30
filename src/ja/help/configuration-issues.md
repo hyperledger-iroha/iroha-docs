@@ -1,14 +1,12 @@
 ---
 translation_locale: ja
 translation_source: /help/configuration-issues.md
-translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
+translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # 設定問題のトラブルシューティング {#troubleshooting-configuration-issues}
-
-[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
 このセクションでは、Iroha 3 の設定に関するトラブルシューティングのヒントを提供します。まず [鍵を確認した](./overview.md#check-the-keys) を確認してください。これは Iroha における問題の最も一般的な原因です。
 
@@ -26,27 +24,9 @@ status_timeout_ms = 120000
 
 Iroha の Docker Compose バージョンを使用しているときに、ネットワークピアコンテナの1つが`Failed to deserialize raw genesis block`エラーで失敗する問題に遭遇する可能性があります。これは通常、ネットワークピア、署名されたブロックチェーンのジェネシストランザクション、および生成された構成が、異なる Iroha のリビジョンまたはプロファイルによって作成されたことを意味します。
 
-これらの手順で故障を確認してください:
+キットのディレクトリで `python3 poc.py logs` を実行すると、バリデータのログを確認できます。 同じリビジョンのバイナリをビルドして Docker で 4 台のバリデータを起動する手順は、[Iroha 3 を起動](/ja/get-started/launch-iroha.md) を参照してください。
 
-1. `docker ps` を使用して現在のコンテナを確認してください。生成されたプロファイルに応じて、通常は `hyperledger/iroha:dev` のコンテナが表示されます。デフォルトの Docker Compose プロファイルには 4 つのネットワークピアコンテナが含まれていますが、生成された `docker-compose.yml` は異なる場合があります。
-
-2. ログを確認して、`Failed to deserialize raw genesis block` エラーを探してください。`docker compose up -d` を使ってデーモンモードで Iroha を起動した場合は、`docker compose logs` コマンドを使用してください。
-
-このような問題をトラブルシューティングする方法は、Iroha の使用に依存します。これは基本的なデモであり、ネットワークピアのデータを保持する必要がない場合、Kagami を使用して、対応する localnet または Docker Compose バンドルを再生成してください：
-
-```bash
-kagami localnet --peers 4 --out-dir ./localnet
-kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
-```
-
-次に、古いコンテナの状態を削除し、再生成された`genesis.signed.nrt`、ネットワークピア`config.toml`のファイル、および`client.toml`から再起動します。
-
-もし Iroha インスタンスのデータを復元する必要がある場合は、次の手順を行ってください:
-
-1. 最初の（故障した）ネットワークピアからデータをコピーする、2番目の Iroha ネットワークピアを接続します。
-2. 新しいネットワークピアが最初のネットワークピアとデータを同期するのを待ってください。
-3. 新しいネットワークピアをアクティブにしたままにしてください。
-4. 調整された移行の一環として、最初のネットワークピアのブロックチェーンのジェネシスおよび設定ファイルのみを更新します。
+同じネットワークを再起動するには、`python3 poc.py down`、`python3 poc.py up` の順に実行します。`state/` は 4 つの Docker ボリュームと一緒に保管してください。
 
 ::: info
 
