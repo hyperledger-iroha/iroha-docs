@@ -1,12 +1,14 @@
 ---
 translation_locale: kk
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: f3d08a8e7fe7569ef783b93bccdc900ca74b85179a749b48b96c32028c749233
+translation_source_hash: 1470fad884ad91c0adbd721bc6d21eb86bd18ee4c975f6083a6c4862721ff049
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Криптографиялық кілттерді генерациялау {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
 
 `kagami keys` пайдаланып, Iroha 3 үшін клиент, желілік әріптес және валидатор кілт материалын жасаңыз.
 
@@ -15,7 +17,7 @@ translation_engine: bing-translator-llm
 Iroha бастапқы код жұмыс нұсқасынан:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 Ата-аналық каталог алдын ала бар болуы керек. Мақсат жаңа болуы немесе ағымдағы қолданушыға тиесілі болуы керек, `0700` режимінде, символдық сілтемелерден бос және бос болуы қажет. `kagami` `public.key` және `private.key`-ті `0600` режимінде жазады және кілт материалын басып шығармайды. `--pop` болғанда, ол сондай-ақ `pop.hex`-ті жазады.
@@ -33,7 +35,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
 Құрастыруыңыз қолдайтын нақты алгоритмдерді мына арқылы тексеріңіз:
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## Детерминистік даму кілттері {#deterministic-development-keys}
@@ -41,7 +43,7 @@ cargo run --bin kagami -- keys --help
 Қайталанатын тест артефактілері үшін 64 он алтылық таңбамен кодталған 32 байттық тұқымды беріңіз. Міндетті емес `0x` префиксі қабылданады:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -53,7 +55,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 \
 Iroha 3 түйін және желілік тең құқықты сәйкестендірулер BLS-қалыпты кілттерді пайдаланады. BLS-қалыпты кілт және меншік дәлелі (PoP) жасаңыз:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -70,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 Толық жасалған Kagami көмегі үшін:
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

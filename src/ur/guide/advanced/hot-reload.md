@@ -1,12 +1,14 @@
 ---
 translation_locale: ur
 translation_source: /guide/advanced/hot-reload.md
-translation_source_hash: 96505bdba910beb902c399004f5cd24f5e5b0773f01df9cdcfdb49d019830d03
+translation_source_hash: 67590ddeafba2c8b3442b801b9f01a1621f957933ab4607c7c340a1f0fc905e1
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # ایک Docker کنٹینر میں گرم ری لوڈ Iroha {#hot-reload-iroha-in-a-docker-container}
+
+[`iroha` · `iroha3d` · `kagami`](/ur/reference/binaries.md)
 
 hot reload صرف مقامی debugging کے لیے استعمال کریں۔ عام مقامی development میں image دوبارہ build کرنے یا تازہ Kagami bundle سے بنے Docker Compose stack کو restart کرنے کو ترجیح دیں۔
 
@@ -33,8 +35,8 @@ docker restart <container>
 
 ```bash
 docker compose -f ./docker-compose.yml down
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: fc62efbb6100308bb7a929e18c9c8b6860372abd6d0009616ea63d7c77b6b1eb
+translation_source_hash: d1f715a4c69098e6139d36f641057cf5e8bce59a98091afcca276613048e040a
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -202,6 +202,8 @@ iroha --config ./localnet/client.toml \
 |ドロップされたメッセージ| `dropped_messages`、`sumeragi_consensus_message_handling_total` |負荷中のドロップは通常、レイテンシのスパイクを説明します|
 |ペイロードと DA の回収| `sumeragi_missing_block_requests`、`sumeragi_missing_block_oldest_ms`、`sumeragi_missing_block_fetch_total`、`sumeragi_da_gate_block_total`、`sumeragi_da_gate_satisfied_total` |しつこい要求、増加する年齢、または繰り返される DA ゲートは、体やチャンクの取得の問題を示しています|
 |コンセンサスの最終化定足数| `sumeragi_commit_signatures_counted`、`sumeragi_commit_signatures_required` |集計された署名は必要な定足数にすぐに達するはずです|
+
+リビジョン [`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372) からビルドしたノードでは、ゲージ `torii_websocket_connections_active` はプロトコルの切り替えに成功してから切断するまでの WebSocket 接続数を示します。`/v1/blocks/stream` には `stream="blocks"` を、`/v1/events/ws` には `stream="events"` を指定します。このガイドの基準となるリビジョン `0010c5a700` では、このゲージは利用できません。
 
 メトリックが `/v1/sumeragi/status` にのみ存在する場合は、Prometheus スクレイプと同じ実行成果物に JSON のデータスナップショットを取得してください。
 

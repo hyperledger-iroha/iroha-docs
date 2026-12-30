@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /blockchain/consensus.md
-translation_source_hash: fdc9a35ac2e43acda076104063b5a364feb5060a70473b51cf016b8adb1306d3
+translation_source_hash: 055afc3f0cfb8268bbe1ef3327bff80719ef9a17a7113d00e018f9759cf4fcb0
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -36,6 +36,38 @@ Sumeragi продвигает распределённый реестр блок
 Протокол первой версии допускает только точный `3f + 1` избирательный комитет, состоящий от 4 до 31 валидатора. Следовательно, допустимые размеры — 4, 7, 10 и так далее, до 31. Для `n = 3f + 1` бюджет сбоев Византийского типа составляет `f`, а кворум для финализации протокола — `2f + 1`. Генерация генезиса блокчейна и проверка запуска отклоняют любую другую геометрию комитета.
 
 Участники сети-наблюдатели могут синхронизировать финализированные блоки, но они не предлагают, не голосуют и не учитываются при кворуме финализации консенсуса. Используйте наблюдателей, когда развертывание требует местной возможности запросов, индексирования, мониторинга, или региональное блок-реплицирование без увеличения числа голосующих валидаторов.
+
+Добавьте узел-наблюдатель с собственным ключом и хранилищем. Укажите исходный подписанный генезис-блок и доверенные узлы сети. Выберите один способ запуска. При четырёх валидаторах по-прежнему нужны три голоса. Прежде чем принимать запросы на чтение, сверьте высоту и хеш последнего применённого блока с данными валидатора.
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+Для регистрации нужно разрешение. Сама регистрация не даёт права голоса. Перед удалением прекратите принимать запросы на чтение и дождитесь завершения текущих. Проверьте действующий и ожидающий вступления в силу составы комитета, затем остановите наблюдателя. Сохраните его хранилище для восстановления. Для действующего валидатора сначала требуется санкционированная смена состава комитета.
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### Просмотр изменений и восстановление {#view-changes-and-recovery}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /blockchain/transactions.md
-translation_source_hash: 6381e93ada6191d15b11f7359e983e5c3dac49e69323b20da09959d5e04331f9
+translation_source_hash: cf34d264da6c6ae74f2bf215633cc2eec024f92bb15e689b5ac1be8ebad00e4b
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -17,6 +17,21 @@ Una transacción admitida en un bloque comprometido se almacena con su resultado
 Para el movimiento de activos que preserva la privacidad, vea [Transacciones anónimas](./anonymous-transactions.md). Las transacciones anónimas utilizan notas de activos protegidas, compromisos, anuladores y pruebas de conocimiento cero en lugar de cambios públicos de saldo de cuenta a cuenta.
 
 Para pruebas de evidencia sobre efectos de ejecución transparentes seleccionados, consulte [FastPQ](./fastpq.md). FastPQ consume testigos de ejecución después de la ejecución normal de la transacción y construye lotes de prueba deterministas para transiciones de estado compatibles.
+
+Con tres hojas, el último hash sube sin cambios. El verificador necesita un solo hash hermano y debe autenticar tanto la raíz como el número de hojas. Guardar los hashes intermedios en caché reduce el trabajo en pruebas posteriores. Compruebe por separado el resultado de la ejecución.
+
+En memoria, `MerkleTree` marca los nodos ausentes con `None`. Incluso una posición vacía ocupa memoria. El árbol nunca sustituye un nodo ausente por un hash de ceros. Si faltan ambos hijos, omite el cálculo del hash del nodo padre.
+
+```text
+       H(AB, C)
+        /    \
+ AB = H(A, B)  C
+      /  \     |
+     A    B    C
+
+leaf_count = 3
+proof(C) = [None, Left(AB)]
+```
 
 ## Pruébalo en Taira {#try-it-on-taira}
 

@@ -1,12 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/nfts.md
-translation_source_hash: 6dd2d21a29f352a14cb17046c66cfa541ef501b733b95bb6874d2d3f86ec0504
+translation_source_hash: 86854326dfc7d0e0a1f7cef926ae5717b0dfa7ce6a7add0d3aeb3a9cb9370a0c
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # NFTs {#nfts}
+
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
 「Iroha NFT」は、所有者が1人のユニークなブロックチェーン台帳オブジェクトです。記録に独自のID、メタデータ、ライフサイクルイベント、および所有権移転の意味を持たせたい場合に NFTs を使用しますが、数値の残高は必要ありません。
 
@@ -78,17 +80,17 @@ NFT を登録します。登録は標準入力から初期内容 JSON を読み�
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" \
   ledger nft register --id "$NFT_ID"
 ```
 
 直接 NFT を検査し、次にすべての NFTs を完全なエントリ付きで一覧にしてください:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft list all --verbose
 ```
 
@@ -96,37 +98,37 @@ cargo run --bin iroha -- --config "$IROHA_CONFIG" \
 
 ```bash
 printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
 メタデータキーを削除する:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
 オプションで NFT を転送します。`owned_by`から現在の所有者を読み取るには`ledger nft get`を使用し、宛先アカウントIDを見つけるには`ledger account list all`を使用します。
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger account list all
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
 ウォークスルーの後に例 NFT を削除してください。もし転送した場合は、元に戻すか、現在の所有者のアカウント設定で登録解除コマンドを送信してください。
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft unregister --id "$NFT_ID"
 ```
 

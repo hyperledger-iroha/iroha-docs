@@ -1,5 +1,7 @@
 # Genesis
 
+[`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
+
 Genesis defines the initial chain state. The editable source is a JSON manifest,
 and an Iroha 3 node consumes a signed Norito transaction file.
 
@@ -16,7 +18,7 @@ Kagami-generated networks write their own manifest and signed transaction into
 the output directory:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 The generated `README.md` in that directory records the exact files and launch
@@ -41,8 +43,8 @@ genesis public key.
 If you edit a manifest manually, validate and sign it before starting peers:
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt
 ```

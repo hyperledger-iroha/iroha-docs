@@ -1,12 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: f3d08a8e7fe7569ef783b93bccdc900ca74b85179a749b48b96c32028c749233
+translation_source_hash: 1470fad884ad91c0adbd721bc6d21eb86bd18ee4c975f6083a6c4862721ff049
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Kriptografik Kalitlarni Yaratish {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
 
 Iroha 3 uchun mijoz, tugun va tasdiqlovchi kalit materialini yaratishda `kagami keys` dan foydalaning.
 
@@ -15,7 +17,7 @@ Iroha 3 uchun mijoz, tugun va tasdiqlovchi kalit materialini yaratishda `kagami 
 Iroha manba-kodi ishlaydigan nusxasidan:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 Ota katalogi allaqachon mavjud bo‘lishi kerak. Maqsad yangi bo‘lishi yoki joriy foydalanuvchi tomonidan allaqachon egalik qilinishi, rejim `0700`ga ega bo‘lishi, simbollik bog‘lanmalardan xoli bo‘lishi va bo‘sh bo‘lishi kerak. `kagami` `public.key` va `private.key` ni rejim `0600` bilan yozadi va kalit materialini chop etmaydi. `--pop` bilan u shuningdek `pop.hex` ni ham yozadi.
@@ -33,7 +35,7 @@ Eng keng tarqalgan algoritmlar:
 Sizning qurilmangiz tomonidan qo‘llab-quvvatlanadigan aniq algoritmlarni quyidagida tekshiring:
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## Deterministik Rivojlanish Kalitlari {#deterministic-development-keys}
@@ -41,7 +43,7 @@ cargo run --bin kagami -- keys --help
 Takrorlanadigan test artefaktlari uchun 64 o'n oltilik belgilar sifatida kodlangan 32-baytli urug'ni kiriting. Ixtiyoriy `0x` prefiksi qabul qilinadi:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -53,7 +55,7 @@ Uchqun shaxsiy kalit materialidir. Faqat mahalliy rivojlantirish va testlar uchu
 Iroha 3 tugun va tarmoq tengdoshining konsensus identifikatorlari BLS-normal kalitlardan foydalanadi. BLS-normal kalit va egalik isboti (PoP) yaratish:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -70,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 To‘liq yaratilgan Kagami yordam uchun:
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

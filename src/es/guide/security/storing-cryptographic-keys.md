@@ -1,12 +1,14 @@
 ---
 translation_locale: es
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 168ee24e84f9225e81365658018717155476ae1508fefba5e0234e0bf6feefbd
+translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Almacenamiento de Claves Criptográficas {#storing-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/es/reference/binaries.md)
 
 Una clave privada puede autorizar cada acción permitida a su principal de autorización. Nunca comparta una clave privada. Proteja el material de la semilla, los secretos de recuperación, los tokens de portador y los archivos de claves exportadas con el mismo cuidado.
 
@@ -25,7 +27,7 @@ Elige el diseño de custodia antes del lanzamiento de producción. El diseño de
 Para el desarrollo local, pruebas controladas o una entrega de custodia segura, una clave puede ser exportada a un archivo con permisos restringidos. En una plataforma Unix compatible, genere un nuevo directorio de claves con `kagami`:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 El directorio principal debe existir. El destino debe ser nuevo o ya pertenecer al usuario actual, modo `0700`, libre de enlaces simbólicos y vacío. Kagami escribe `public.key` y `private.key` con modo `0600`; `--pop` también escribe `pop.hex`. El comando falla en las plataformas donde Kagami no puede hacer cumplir las reglas del sistema de archivos solo para el propietario.

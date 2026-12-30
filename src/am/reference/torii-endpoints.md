@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
+translation_source_hash: c865cd9d27df49ab32c255bcd167ff4322e60f9248d720cb64e69000fd5d19ee
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -416,7 +416,7 @@ Accept: application/json
 
 ## የቴሌሜትሪ መገለጫዎች {#telemetry-profiles}
 
-API የመጨረሻ ነጥብ ታይነት በኖድ `telemetry.profile` ቅንብር ላይ የተመሰረተ ነው።. የአሁኑ ውቅር አምስት ያጋልጣል ደረጃዎች -
+API የመጨረሻ ነጥብ ታይነት በኖድ `telemetry_profile` ቅንብር ላይ የተመሰረተ ነው።. የአሁኑ ውቅር አምስት ያጋልጣል ደረጃዎች -
 
 |ባንድ በኩል የሆነ መልክ|`/status`|`/metrics`|የገንቢ መንገዶች|
 | ----------- | --------- | ---------- | ---------------- |

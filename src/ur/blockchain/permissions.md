@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /blockchain/permissions.md
-translation_source_hash: 1a12b47fa14bb011c9a916e70a1a8b5c083061880e1564a0be861c13cf562a77
+translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -98,6 +98,21 @@ let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
 اجازت کی جانچ پڑتال کو فعال عملدرآمد کے ذریعہ نافذ کیا جاتا ہے۔ ڈیفالٹ عملدرآمد بلٹ میں اجازت کی توثیق کرنے والے اور ٹوکن تعریفیں فراہم کرتا ہے ، اور نیٹ ورک اس عملدرآمد کو اپ گریڈ کرکے پالیسی تبدیل کرسکتا ہے جس کا استعمال کرتا ہے۔
 
 توثیق کرنے والے ایک تصدیق کا فیصلہ واپس کرتے ہیں۔ توثیق کنندہ کسی آپریشن کی اجازت دے سکتا ہے ، اسے کسی وجہ سے مسترد کرسکتا ہے ، یا اگر آپریشن اس تصدیق کنندہ کے دائرہ کار سے باہر ہے تو اسے چھوڑ سکتا ہے۔ منتخب کردہ جج ان فیصلوں کو جوڑتا ہے تاکہ یہ فیصلہ کیا جاسکے کہ آیا ہدایات ، استفسار ، یا اظہار جاری ہوسکتا ہے۔
+
+اثاثے کی تعریف کا مالک تنخواہوں کے شعبے کو صرف ایک وصول کنندہ کے لیے نئے یونٹ بنانے کی اجازت دے سکتا ہے۔ جانچیں کہ دوسرے وصول کنندہ کے لیے ایسی درخواست مسترد ہوتی ہے اور یہ بھی دیکھیں کہ کسی کردار کے ذریعے زیادہ وسیع اختیارات تو نہیں ملے۔ اگر مالک کے لیے بھی منظوری لینا لازم ہو تو ایگزیکیوٹر کی پالیسی کا اطلاق نئے یونٹ بنانے کے ہر طریقے پر ہونا چاہیے۔
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## معاون استفسارات {#supported-queries}
 

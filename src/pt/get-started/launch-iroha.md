@@ -1,12 +1,14 @@
 ---
 translation_locale: pt
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 63eed8f987d33a487bb6329266eacbc09d10bb429027413997957579e31e80b4
+translation_source_hash: db0f6f898e6da00ed80dc4c628403b0087c8f94b6ba144661828a082882f4ea9
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Iniciar Iroha 3 {#launch-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/pt/reference/binaries.md)
 
 Esta página explica o fluxo atual da rede local para Iroha 3 usando os recursos padrão do espaço de trabalho do repositório upstream.
 
@@ -15,7 +17,7 @@ Esta página explica o fluxo atual da rede local para Iroha 3 usando os recursos
 Gere uma rede local de quatro pares a partir do código atual Kagami:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 O diretório de saída contém configurações de pares de rede correspondentes, `genesis.json`, `genesis.signed.nrt`, `client.toml`, e scripts auxiliares.
@@ -29,7 +31,7 @@ Para um teste rápido nativo local, inicie diretamente os pares de rede gerados:
 Para uma execução em contêiner, gere o Compose a partir do mesmo diretório localnet:
 
 ```bash
-cargo run --bin kagami -- docker \
+kagami docker \
   --peers 4 \
   --config-dir ./localnet \
   --image hyperledger/iroha:dev \
@@ -62,7 +64,7 @@ curl http://127.0.0.1:8080/status/blocks
 Você pode apontar imediatamente o CLI para a configuração do cliente incluída:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## 3. Nexus Perfil {#_3-nexus-profile}
@@ -72,7 +74,7 @@ O repositório também fornece um perfil de configuração orientado para SORA N
 Para executar um par de rede nativo com o perfil Nexus:
 
 ```bash
-./target/release/iroha3d --sora --config ./defaults/nexus/config.toml
+iroha3d --sora --config ./defaults/nexus/config.toml
 ```
 
 Use `defaults/nexus/client.toml` para acessar esse perfil pela CLI.

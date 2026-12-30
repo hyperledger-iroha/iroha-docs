@@ -1,12 +1,14 @@
 ---
 translation_locale: kk
 translation_source: /blockchain/nfts.md
-translation_source_hash: 6dd2d21a29f352a14cb17046c66cfa541ef501b733b95bb6874d2d3f86ec0504
+translation_source_hash: 86854326dfc7d0e0a1f7cef926ae5717b0dfa7ce6a7add0d3aeb3a9cb9370a0c
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # NFTs {#nfts}
+
+[`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
 
 Iroha NFT — бұл бір иесі бар ерекше блокчейн тіркелім объектісі. Жазба өз идентификаторы, метадеректері, өмірлік цикл оқиғалары және меншік құқығын беру семантикасына ие болуы керек, бірақ сандық баланс қажет болмаған кезде NFTs пайдаланыңыз.
 
@@ -78,17 +80,17 @@ NFT тіркеліңіз. Тіркеу стандартты кірістен б�
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" \
   ledger nft register --id "$NFT_ID"
 ```
 
 NFT-ны тікелей тексеріп, содан кейін барлық NFTs-ді толық жазбаларымен қатар тізімде:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft list all --verbose
 ```
 
@@ -96,37 +98,37 @@ cargo run --bin iroha -- --config "$IROHA_CONFIG" \
 
 ```bash
 printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
 Мета деректер кілтін жойыңыз:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
 Міндеттелмей, NFT-ті ауыстырыңыз. Ағымдағы иесін `owned_by`-ден оқу үшін `ledger nft get`-ды қолданыңыз, және мақсатты есептік жазба идентификаторын табу үшін `ledger account list all`-ны қолданыңыз.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger account list all
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
 Өтінімдік нұсқауынан кейін NFT мысалын алып тастаңыз. Егер оны аударсаңыз, оны қайта аударыңыз немесе ағымдағы иесінің есептік жазба конфигурациясымен тіркеуден шығару командаларын жіберіңіз.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft unregister --id "$NFT_ID"
 ```
 

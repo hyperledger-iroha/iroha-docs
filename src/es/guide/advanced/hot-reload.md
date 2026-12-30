@@ -1,12 +1,14 @@
 ---
 translation_locale: es
 translation_source: /guide/advanced/hot-reload.md
-translation_source_hash: 96505bdba910beb902c399004f5cd24f5e5b0773f01df9cdcfdb49d019830d03
+translation_source_hash: 67590ddeafba2c8b3442b801b9f01a1621f957933ab4607c7c340a1f0fc905e1
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Recarga en caliente Iroha en un contenedor Docker {#hot-reload-iroha-in-a-docker-container}
+
+[`iroha` · `iroha3d` · `kagami`](/es/reference/binaries.md)
 
 Usa la recarga en caliente solo para depuración local. Para el desarrollo local normal, es preferible reconstruir la imagen o reiniciar la pila generada Docker Compose desde un paquete Kagami nuevo.
 
@@ -33,8 +35,8 @@ Un par de red solo comete el génesis de blockchain cuando su almacenamiento est
 
 ```bash
 docker compose -f ./docker-compose.yml down
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 

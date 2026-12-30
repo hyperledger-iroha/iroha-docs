@@ -1,16 +1,26 @@
 ---
 translation_locale: hy
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Ստեղծման խնդիրների լուծում {#troubleshooting-configuration-issues}
 
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
+
 Այս բաժինը առաջարկում է խնդիրների լուծման խորհուրդներ Iroha 3 կոնֆիգուրացիայի համար: Համոզվեք, որ դուք [ նախ ստուգել եք ](./overview.md#check-the-keys) բանալիները, քանի որ դա ամենատարածված խնդրի աղբյուրն է Iroha:
 
 Եթե ձեր խնդիրն այստեղ չի նկարագրվել, կապվեք մեզ հետ [Telegram](https://t.me/hyperledgeriroha) միջոցով:
+
+Պարապ շղթան դատարկ բլոկներ չի ստեղծում։ Եթե հերթում աշխատանք կա, ստուգեք վավերացնողների ծանրաբեռնվածությունը, ժամացույցները և ցանցային կապը։ Գործողության ժամկետը որոշվում է ստորագրությամբ հաստատված ժամկետից և հերթի ժամանակային սահմանաչափից ավելի կարճով։ Հաճախորդի սպասման ժամանակը կարող է ավելի շուտ սպառվել։ Կրկնելուց առաջ ստուգեք գործարքն իր սկզբնական հեշով։
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Docker Compose կարգավորման ժամանակակից գենեզը {#outdated-genesis-on-a-docker-compose-setup}
 
@@ -25,8 +35,8 @@ translation_engine: nllb-200-ct2
 Նման խնդրի լուծման միջոցը կախված է Iroha օգտագործելուց: Եթե սա հիմնական ցուցադրություն է, եւ ձեզ հարկավոր չէ պահպանել հանգույցների տվյալները, վերականգնել համապատասխան տեղական ցանց կամ Docker Compose փաթեթ ՝ Kagami:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
 ```
 
 Այնուհետեւ հեռացրեք հին պահեստային վիճակը եւ վերագործարկեք վերականգնված `genesis.signed.nrt`, հանգույցների `config.toml` եւ `client.toml` ֆայլերից:

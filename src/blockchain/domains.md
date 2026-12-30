@@ -1,5 +1,7 @@
 # Domains
 
+[`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
+
 Domains are named namespaces registered in the `World`. In the current Iroha
 3 data model a domain is qualified by its parent dataspace, so the canonical
 identifier is:
@@ -10,6 +12,19 @@ domain.dataspace
 
 For example, `payments.universal` names the `payments` domain inside the
 `universal` dataspace.
+
+In one data space, two banks can own separate domains, and branches can do the same. A shared rewards program can put a single account in charge of its domain. Resolve each alias independently. Matching local names alone do not prove that the accounts are identical.
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## Structure
 
@@ -38,15 +53,15 @@ service, then have the CLI plan it against live state and submit that exact
 plan:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 The intent identifies `payments.universal`, its numeric dataspace, canonical

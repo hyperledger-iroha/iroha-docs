@@ -624,7 +624,7 @@ details.
 
 ## Telemetry Profiles
 
-Endpoint visibility depends on the node's `telemetry.profile` setting. The
+Endpoint visibility depends on the node's `telemetry_profile` setting. The
 current configuration exposes five profile levels:
 
 | Profile     | `/status` | `/metrics` | Developer routes |

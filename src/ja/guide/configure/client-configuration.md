@@ -1,12 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 6da8a0abddc9723b16477a935a3953ebd497300f02eadd635e4e38027a11d095
+translation_source_hash: 7b6766959fe3a1882fd6b20188a6ceb1d3ac25a976d17b14230cdb686f16a675
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # クライアント設定 {#client-configuration}
+
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
 Iroha、CLI、および SDK のクライアントは TOML 構成を使用します。リポジトリは`defaults/client.toml`で現在のデフォルトを提供します。生成されたローカルネットワークも、自分の出力ディレクトリに一致する`client.toml`を書き込みます。
 
@@ -84,11 +86,11 @@ queue_root = "./queue"
 使い捨てのローカルネットワークには、Kagami を使用することを推奨します。なぜなら、それは一致する Iroha 3 の設定、ブロックチェーンジェネシス、スクリプト、そして README を書き込むからです。
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 CLI と一緒に生成された`./localnet/client.toml`を使用してください：
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```

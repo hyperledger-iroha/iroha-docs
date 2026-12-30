@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/consensus.md
-translation_source_hash: fdc9a35ac2e43acda076104063b5a364feb5060a70473b51cf016b8adb1306d3
+translation_source_hash: 055afc3f0cfb8268bbe1ef3327bff80719ef9a17a7113d00e018f9759cf4fcb0
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -36,6 +36,38 @@ Sumeragi يدير دفتر سلسلة الكتل خطوة واحدة للأما�
 يسمح بروتوكول الإصدار الأول فقط بوجود لجنة تصويت `3f + 1` دقيقة، من 4 إلى 31 مدققًا. الأحجام الصالحة هي بالتالي 4 و7 و10، وهكذا، حتى 31. بالنسبة لـ `n = 3f + 1`، فإن ميزانية الخطأ البيزنطية هي `f` ونصاب إنهاء البروتوكول هو `2f + 1`. توليد الجيل الأول من البلوكشين والتحقق من بدء التشغيل يرفضان أي هندسة لجنة أخرى.
 
 يمكن لأقران شبكة المراقبين مزامنة الكتل النهائية، لكنهم لا يقترحون أو يصوتون أو يُحتسبون ضمن نصاب إقرار التوافق النهائي. استخدم المراقبين عندما يحتاج النشر إلى قدرة استعلام محلية أو الفهرسة أو المراقبة. أو تكرار الكتل على المستوى الإقليمي دون زيادة عدد المدققين المصوتين.
+
+أضف عقدة مراقبة لها مفتاحها ومساحة تخزينها الخاصان، وزوّدها بكتلة التأسيس الأصلية الموقّعة وعناوين نظراء موثوقين في الشبكة. اختر طريقة تشغيل واحدة. عند وجود أربع عقد تحقق، تظل هناك حاجة إلى ثلاثة أصوات. قبل تلبية طلبات القراءة، قارن ارتفاع آخر كتلة طُبّقت وقيمة تجزئتها بما لدى إحدى عقد التحقق.
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+يتطلب التسجيل إذنًا ولا يمنح حق التصويت. قبل إزالة عقدة المراقبة، أوقف استقبال طلبات القراءة وانتظر اكتمال الطلبات الجارية، ثم راجع عضوية اللجنتين الحالية والمرتقبة وأوقف العقدة. احتفظ ببياناتها المخزّنة لأغراض الاسترداد. أما إزالة عقدة تحقق نشطة فتتطلب أولًا تغييرًا معتمدًا في تشكيل اللجنة.
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### عرض التغييرات والاستعادة {#view-changes-and-recovery}
 

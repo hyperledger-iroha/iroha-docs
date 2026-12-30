@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /blockchain/permissions.md
-translation_source_hash: 1a12b47fa14bb011c9a916e70a1a8b5c083061880e1564a0be861c13cf562a77
+translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -98,6 +98,21 @@ let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
 Проверки разрешений выполняются активным исполнителем. Исполнитель по умолчанию предоставляет встроенные валидаторы разрешений и определения токенов, и сеть может изменить политику, обновив используемого исполнителя.
 
 Валидаторы возвращают вердикт валидации. Валидатор может разрешить операцию, отклонить её с указанием причины или пропустить, если операция выходит за пределы области действия данного валидатора. Выбранный судья объединяет эти вердикты, чтобы определить, может ли инструкция, запрос или выражение быть выполнено.
+
+Владелец определения может разрешить расчётному отделу выпускать активы для одного получателя. Убедитесь, что выпуск для другого получателя отклоняется, и проверьте, не дают ли роли более широких прав. Если согласование требуется даже владельцу, политика исполнителя должна охватывать все способы выпуска.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## Поддерживаемые запросы {#supported-queries}
 

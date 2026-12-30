@@ -1,12 +1,14 @@
 ---
 translation_locale: ba
 translation_source: /help/integration-issues.md
-translation_source_hash: c5f169e423806fa2a9e9d198971588d1aa0b199a28d64e8b089b9f81727550a5
+translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Интеграцияға бәйле проблемаларҙы хәл итеү {#troubleshooting-integration-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
 Был бүлектә Iroha 3 интеграцияһы өсөн проблемаларҙы хәл итеү буйынса кәңәштәр бирелә. Әгәр һеҙ кисергән мәсьәлә бында һүрәтләнмәгән икән, беҙгә [Telegram](https://t.me/hyperledgeriroha) аша мөрәжәғәт итегеҙ.
 
@@ -21,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 CLI тикшереүҙәр өсөн, шул уҡ файлды асыҡтан-асыҡ тапшырығыҙ:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 Әгәр пирҙар килеп инһә Docker йәки Kubernetes, клиент процесы менән барып етә торған хост йәки сервис адресын ҡулланырға. `127.0.0.1` контейнер эсендә - хост машина түгел.
@@ -50,7 +52,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 `--output-format text` ҡағиҙәләрен дебэглағанда CLI ҡушымтаһын ҡулланығыҙ, шуға күрә хаталарҙы уҡыу еңелерәк:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
 ```
 
 ## Һорауҙар буш һөҙөмтәләр бирә {#queries-return-empty-results}
@@ -65,7 +67,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml --output-format text le
 Домен тикшереүҙәр өсөн иң киң һорау менән башларға кәрәк:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## Ваҡиғалар йәки блоктар ағымдары иртәрәк туҡтай {#event-or-block-streams-stop-early}
@@ -73,8 +75,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
 Блок һәм ваҡиға ағымдары миҫалдар Torii ағыу йомғаҡ пункттарына таяна. Peer һаман да эшләй икәнен тикшерегеҙ, һуңынан ваҡыт үтеү менән һынағыҙ:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 HTTP интеграциялары өсөн һуңғы нөктә юлдары менән ағымдағы [Torii һуңғы нөккә йүнәлеше](/ba/reference/torii-endpoints.md) сағыштырығыҙ.

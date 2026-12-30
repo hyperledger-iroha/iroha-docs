@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c070c86b715b36079a7b6a47de2e31144187d7ebc6309f294a346be61a372660
+translation_source_hash: 483610eee9533b1246e9743c7ddb4fb05131f2a9fa7a3f6f544aab940883ac34
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -27,7 +27,7 @@ translation_engine: nllb-200-ct2
 အဆင့်မြင့် အကူအညီကို ပြပေးပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --config ./localnet/client.toml --help
 ```
 
 CLI ကို အောက်ပါ အဆင့်မြင့် အမိန့်အုပ်စုများအဖြစ် စုစည်းထားသည်-
@@ -109,18 +109,18 @@ iroha --config ./taira.client.toml \
 ဒိုမင်အားလုံးကို စာရင်းပေးပါ:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 သာမန်ဒိုမင်ဖန်တီးမှုမှာ Declarative alias Planner ကိုသုံးပါတယ်။ `ledger domain` command မှာ `register` subcommand မရှိပါဘူး။ `docs.universal` အတွက် လျှို့ဝှက်မဲ့ `AliasSetupPlanRequestV1` ရည်ရွယ်ချက်တစ်ခု ပြင်ဆင်ပြီး သင့်ရဲ့ SDK (သို့) Onboarding ဝန်ဆောင်မှုကို သုံးပြီး စီစဉ်ပြီး အသုံးချလိုက်ပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
@@ -129,14 +129,14 @@ Intent pin က data space ID ၊ single protocol-standard owner account၊ lease
 ရိုးရှင်းတဲ့ ping ငွေပေးချေမှု ပေးပို့ပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
+iroha --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
 ```
 
 မကြာသေးခင်က ဘလော့ကို ဖတ်ရှုရန် (သို့) ဘလော့အစီအစဉ်များကို လက်မှတ်ထိုးရန်:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 ## (၅) Operator Command များ {#_5-operator-commands}
@@ -146,7 +146,7 @@ Consensus Operator commands များတွင် allow-listed software execu
 ```bash
 : "${OPERATOR_KEY_FILE:=./secrets/operator.key}"
 
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
@@ -155,7 +155,7 @@ cargo run --bin iroha -- \
 အမိန့်မပေးတဲ့ စာတန်း၊ ဆော့ဖ်ဝဲ စီမံခန့်ခွဲမှု အလုပ်ဖြစ်စဉ်၊ ရွေးကောက်ပွဲနဲ့ အကောင်အထည်ဖော်ရေး လမ်းကြောင်း စိစစ်ချက်:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
@@ -164,7 +164,7 @@ cargo run --bin iroha -- \
 အမြင့်ဆုံးနှင့် ပိတ်ထားသော သဘောတူညီချက် အချိုးအမှတ် လက်မှတ်များ:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi qc
@@ -173,7 +173,7 @@ cargo run --bin iroha -- \
 ကွင်းဆက်အလိုက် သဘောတူညီမှု ပမာဏများ-
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi params
@@ -189,5 +189,5 @@ cargo run --bin iroha -- \
 အရင်းအမြစ်ကုဒ် အလုပ်လက်မှတ်မှ Markdown အကူအညီအပြည့်အဝ Point-in-time ဒေတာမြင်ကွင်းကို ပြန်လည်ဖန်တီးရန် run:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```

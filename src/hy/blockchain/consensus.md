@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /blockchain/consensus.md
-translation_source_hash: fdc9a35ac2e43acda076104063b5a364feb5060a70473b51cf016b8adb1306d3
+translation_source_hash: 055afc3f0cfb8268bbe1ef3327bff80719ef9a17a7113d00e018f9759cf4fcb0
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -35,6 +35,38 @@ Sumeragi բլոգը միանգամից առաջ է անցնում մեկ բլո�
 Առաջին թողարկման արձանագրությունը թույլ է տալիս միայն հստակ `3f + 1` քվեարկության կոմիտեն, 4 -ից մինչեւ 31 վավերացնող: Հետեւաբար, գործող չափերը 4, 7, 10 եւ այլն են, մինչեւ 31. `n = 3f + 1`-ի համար բիզանտյան սխալների բյուջեն է `f` եւ հանձնաժողովի քվորումը `2f + 1`: Գեներացիայի սերունդը եւ սկիզբի հաստատումը մերժում են ցանկացած այլ կոմիտեի երկրաչափությունը:
 
 Դիտորդ հանգույցները կարող են համաժամեցնել հաստատված բլոկները, սակայն նրանք բլոկ չեն առաջարկում, չեն քվեարկում և չեն հաշվվում հաստատման քվորումի կազմում։ Դիտորդներ օգտագործեք, երբ տեղակայմանը հարկավոր են տեղական հարցումների սպասարկման կարողություն, ինդեքսավորում, մշտադիտարկում կամ բլոկների տարածաշրջանային կրկնօրինակում՝ առանց քվեարկող վավերացնողների քանակն ավելացնելու։
+
+Ավելացրեք դիտորդ՝ իր սեփական բանալիով ու պահոցով, սկզբնական ստորագրված բլոկով և ցանցի վստահելի գործընկեր հանգույցներով։ Ընտրեք գործարկման մեկ եղանակ։ Չորս վավերացնողի դեպքում դեռևս երեք ձայն է պահանջվում։ Ընթերցման հարցումները սպասարկելուց առաջ վերջին կիրառված բլոկի բարձրությունն ու հեշը համեմատեք վավերացնողի տվյալների հետ։
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+Գրանցման համար թույլտվություն է պահանջվում, և գրանցումը ձայնի իրավունք չի տալիս։ Նախքան դիտորդին հեռացնելը դադարեցրեք ընթերցման նոր հարցումների ընդունումը, սպասեք ընթացիկ հարցումների ավարտին, ստուգեք հանձնաժողովի թե՛ գործող, թե՛ սպասվող կազմերը, ապա կանգնեցրեք դիտորդին։ Պահպանեք նրա պահոցը վերականգնման համար։ Գործող վավերացնողին հեռացնելուց առաջ անհրաժեշտ է հանձնաժողովի կազմի արտոնված փոփոխություն։
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### Տեսեք փոփոխությունները եւ վերականգնումը {#view-changes-and-recovery}
 

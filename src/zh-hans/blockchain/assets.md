@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/assets.md
-translation_source_hash: c80e6025007653b355d373394465d04adefc1221c8f34d9008f1c9cbabd3dc40
+translation_source_hash: 3f0d3821a752f8819f1fc86db8ae0711ff393f0cd517b26c3eab1846bcd26437
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -37,6 +37,15 @@ translation_engine: nllb-200-ct2
 - `value`:一个 `Numeric`的余额
 
 持有者账户是规范性的,无域名的.资产定义可以在一个数据空间合格的域名下进行预测,例如 `payments.universal`.
+
+注册资产定义的账户是该定义的初始所有者。在创世区块中，将资产定义转让给资金管理账户，将域转让给托管人。创世后，发行权仍由资金管理账户持有。转让域不会授予发行权，也不会转移客户余额。
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## 料可使用 {#mintability}
 

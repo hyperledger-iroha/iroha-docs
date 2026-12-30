@@ -1,16 +1,26 @@
 ---
 translation_locale: ur
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # ترتیب کے مسائل کا حل {#troubleshooting-configuration-issues}
 
+[`iroha` · `iroha3d` · `kagami`](/ur/reference/binaries.md)
+
 اس سیکشن میں Iroha 3 ترتیب کے لئے خرابیوں کا سراغ لگانے کے نکات پیش کیے گئے ہیں۔ یقینی بنائیں کہ آپ نے پہلے [ کی چابیاں ](./overview.md#check-the-keys) کو چیک کیا ہے ، کیونکہ یہ Iroha میں مسائل کا سب سے عام ذریعہ ہے۔
 
 اگر آپ کا مسئلہ یہاں بیان نہیں کیا گیا ہے، تو [ٹیلیگرام ](https://t.me/hyperledgeriroha) کے ذریعے ہم سے رابطہ کریں۔
+
+جب کوئی کام نہ ہو تو چین خالی بلاک نہیں بناتی۔ اگر قطار میں کام موجود ہے تو توثیق کنندگان پر بوجھ، ان کی گھڑیوں اور نیٹ ورک سے ان کے رابطے کی جانچ کریں۔ دستخط شدہ مدتِ اعتبار اور قطار کی مقررہ وقت کی حد میں سے جو کم ہو وہی لاگو ہوتی ہے۔ ممکن ہے کہ مدتِ اعتبار ختم ہونے سے پہلے ہی کلائنٹ کے انتظار کا وقت ختم ہو جائے۔ دوبارہ کوشش کرنے سے پہلے اصل ہیش کے ذریعے ٹرانزیکشن کی حالت معلوم کریں۔
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Docker Compose سیٹ اپ پر پرانی ابتداء {#outdated-genesis-on-a-docker-compose-setup}
 
@@ -25,8 +35,8 @@ translation_engine: nllb-200-ct2
 اس طرح کے مسئلے کو حل کرنے کا طریقہ Iroha کے استعمال پر منحصر ہے۔ اگر یہ ایک بنیادی ڈیمو ہے اور آپ کو نیٹ ورک نوڈ ڈیٹا کو محفوظ رکھنے کی ضرورت نہیں ہے تو ، Kagami کے ساتھ مماثل لوکل نیٹ یا Docker Compose بنڈل کو دوبارہ بنائیں:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
 ```
 
 اس کے بعد پرانے کنٹینر کی حالت کو ہٹا دیں اور دوبارہ شروع کریں `genesis.signed.nrt` ، پیئر `config.toml` فائلوں، اور `client.toml` میں سے.

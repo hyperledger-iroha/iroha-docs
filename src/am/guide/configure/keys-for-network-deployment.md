@@ -1,12 +1,14 @@
 ---
 translation_locale: am
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 9c9d3bcf68364768385cf1049d4595d6305d0556c2be2ec651dd30c04424da15
+translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # ለአውታረመረብ ማሰማራት ቁልፎች {#keys-for-network-deployment}
+
+[`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
 
 እያንዳንዱ አውታረ መረብ ለደንበኞች፣ ለአውታረ መረብ እኩዮች፣ ለብሎክቼይን ጀነሲስ ፊርማ እና ለNPoS ወይም Nexus መገለጫዎች፣ BLS አረጋጋጭ ማንነቶች የተለየ ቁልፍ ቁሳቁስ ያስፈልገዋል።
 
@@ -21,13 +23,13 @@ translation_engine: bing-translator-llm
 ለአካባቢያዊ ወይም ለሙከራ ማሰማራት፣ Kagami እነዚህን ሁሉ ፋይሎች አንድ ላይ ያመነጩ -
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 ለነባር አውታረ መረብ ወይም መገለጫ፣ የሚመራውን ፍሰት ይጠቀሙ -
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## የግለሰብ ቁልፍ ጥንዶችን ይፍጠሩ {#generate-individual-key-pairs}
@@ -35,14 +37,14 @@ cargo run --bin kagami -- wizard
 ለግል ቁልፍ ቁሳቁስ `kagami keys` ይጠቀሙ -
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 ለ BLS አረጋጋጭ ቁሳቁስ፣ የይዞታ ማረጋገጫ ያካትቱ -
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 

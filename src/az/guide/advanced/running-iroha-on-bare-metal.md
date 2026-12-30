@@ -1,25 +1,20 @@
 ---
 translation_locale: az
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Bare Metal-də Iroha işlətmək {#running-iroha-on-bare-metal}
 
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
+
 Bu iş axınından istifadə edin, əgər şəbəkə yoldaşlarını Docker Compose vasitəsilə deyil, birbaşa hostlarda işlətmək istəyirsinizsə. Mövcud mənbə ağacı Kagami generatorları təqdim edir ki, bunlar uyğun blockchain genesis, şəbəkə yoldaşı konfiqurasiyaları, müştəri konfiqurasiyası və başlatmaq/dayandırmaq skriptlərini yaradır.
 
 ## 1. İkilik faylları qurun {#_1-build-the-binaries}
 
-Yuxarı axın Iroha iş sahəsindən:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Mənbədən qur](/az/reference/binaries.md#build-from-source)
 
 Bu nəticə verir:
 
@@ -32,7 +27,7 @@ Bu nəticə verir:
 Dörd iştirakçıdan ibarət Iroha 3 yerli şəbəkəsi yaradın:
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Çıxış qovluğu yaradılmış `genesis.json`, `genesis.signed.nrt`, şəbəkə həmrəyliyi `config.toml` fayllarını, `client.toml`, köməkçi skriptləri və həmin paket üçün dəqiq əmrləri olan yaradılmış `README.md` ehtiva edir.
@@ -52,8 +47,8 @@ Yaradılmış birdəfəlik yerli şəbəkə üçün, yaradılmış skriptdən is
 Yaradılmış müştəri konfiqurasiyasından istifadə edin:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 Yerinə yetirilmiş localnet-i dayandırmaq üçün:

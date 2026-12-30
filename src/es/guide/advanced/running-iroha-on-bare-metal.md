@@ -1,25 +1,20 @@
 ---
 translation_locale: es
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Ejecutando Iroha en hardware físico {#running-iroha-on-bare-metal}
 
+[`iroha` · `iroha3d` · `kagami`](/es/reference/binaries.md)
+
 Utilice este flujo de trabajo cuando desee ejecutar pares de red directamente en los hosts en lugar de a través de Docker Compose. El árbol de código fuente actual proporciona generadores Kagami que escriben la génesis de blockchain correspondiente, configuraciones de pares de red, configuración del cliente y scripts de inicio/detención.
 
 ## 1. Construir los binarios {#_1-build-the-binaries}
 
-Desde el espacio de trabajo Iroha aguas arriba:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Construir desde la fuente](/es/reference/binaries.md#build-from-source)
 
 Esto produce:
 
@@ -32,7 +27,7 @@ Esto produce:
 Generar una red local Iroha 3 de cuatro pares:
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 El directorio de salida contiene los archivos generados `genesis.json`, `genesis.signed.nrt`, `config.toml` del par de red, `client.toml`, scripts auxiliares y un `README.md` generado con comandos exactos para ese paquete.
@@ -52,8 +47,8 @@ Si necesitas conectar cada par de red a un administrador de procesos como system
 Usa la configuración del cliente generada:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 Detén la red local generada con:

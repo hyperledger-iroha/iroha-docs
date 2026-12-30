@@ -1,25 +1,20 @@
 ---
 translation_locale: ja
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # ベアメタル上で Iroha を実行する {#running-iroha-on-bare-metal}
 
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
+
 ネットワークピアを Docker Compose 経由ではなくホスト上で直接実行したい場合は、このワークフローを使用してください。現在のソースツリーには、ブロックチェーンのジェネシス、ネットワークピアの設定、クライアント設定、起動/停止スクリプトに対応する Kagami ジェネレーターが用意されています。
 
 ## 1. バイナリを構築する {#_1-build-the-binaries}
 
-上流の Iroha ワークスペースから：
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[ソースからビルド](/ja/reference/binaries.md#build-from-source)
 
 これは次のものを生成します:
 
@@ -32,7 +27,7 @@ cargo build --release \
 4ピアの Iroha 3 ローカルネットを生成する:
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 出力ディレクトリには、生成された`genesis.json`、`genesis.signed.nrt`、ネットワークピア`config.toml`ファイル、`client.toml`、ヘルパースクリプト、およびそのバンドルの正確なコマンドを含む生成された`README.md`が含まれています。
@@ -52,8 +47,8 @@ target/release/kagami localnet --peers 4 --out-dir ./localnet
 生成されたクライアント設定を使用してください:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 生成されたローカルネットを次で停止してください:

@@ -1,16 +1,26 @@
 ---
 translation_locale: am
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # የማዋቀር ችግሮችን መላ መፈለግ {#troubleshooting-configuration-issues}
 
+[`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
+
 ይህ ክፍል ለ Iroha 3 ውቅር የመላ መፈለጊያ ምክሮችን ይሰጣል። በ Iroha ውስጥ በጣም የተለመደው የጉዳዮች ምንጭ ስለሆነ መጀመሪያ [ቁልፎቹን ፈትሸዋል](./overview.md#check-the-keys)ን ያረጋግጡ።
 
 እያጋጠመዎት ያለው ችግር እዚህ ካልተገለጸ፣ በ[ቴሌግራም](https://t.me/hyperledgeriroha) በኩል ያግኙን።
+
+ሥራ የሌለው ሰንሰለት ባዶ ብሎኮችን አያመነጭም። ሥራ በወረፋ ከጠበቀ የአረጋጋጮቹን የሥራ ጫና፣ ሰዓቶችና የመረብ ግንኙነት ይፈትሹ። ግብይቱ የሚያበቃው በፊርማ ከተረጋገጠው የቆይታ ጊዜና ከወረፋው የጊዜ ገደብ ይበልጥ አጭሩ ሲያልቅ ነው። የደንበኛ ፕሮግራሙ መጠበቂያ ጊዜ ከዚያ በፊት ሊያልቅ ይችላል። እንደገና ከመሞከርዎ በፊት በመጀመሪያው ሃሽ ግብይቱን ይፈትሹ።
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## ጊዜው ያለፈበት blockchain ጀነሲስ በ Docker Compose ማዋቀር ላይ {#outdated-genesis-on-a-docker-compose-setup}
 
@@ -25,8 +35,8 @@ translation_engine: bing-translator-llm
 እንዲህ ዓይነቱን ችግር መላ ለመፈለግ የሚቻልበት መንገድ በ Iroha አጠቃቀም ላይ የተመሰረተ ነው. ይህ መሰረታዊ ማሳያ ከሆነ እና የአውታረ መረብ አቻ ውሂብን ማቆየት ካላስፈለገዎት ተዛማጅ localnet ወይም Docker Compose ጥቅልን ከ Kagami ጋር እንደገና ያድሱ -
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
 ```
 
 ከዚያ የድሮውን የእቃ መያዢያ ሁኔታ ያስወግዱ እና እንደገና ከተፈጠረው `genesis.signed.nrt`፣ የአውታረ መረብ አቻ `config.toml` ፋይሎች እና `client.toml` እንደገና ያስጀምሩ።

@@ -64,11 +64,8 @@ function shouldProtectUppercaseIdentifier(value: string): boolean {
  * otherwise routinely rendered as a physical object. Markdown literals and
  * URL/path segments are excluded so checked-in technical syntax is unchanged.
  */
-export function clarifyTechnicalTranslationSource(source: string, originalSource = source): string {
+export function clarifyTechnicalTranslationSource(source: string): string {
   const protectedSource = protectMachineTranslationLiterals(source)
-  // Reviewed units can hide the document's only API token behind a placeholder.
-  // Keep the original count even when the remaining prose mentions other endpoints.
-  const apiPrefix = technicalIdentifiers(originalSource).has('API') ? '' : 'API '
   const humanCallContext =
     /\b(?:Kaigi|WebRTC|audio|video|phone|telephone|meeting|conference|margin call)\b/iu.test(source) ||
     /\bcall (?:metadata|record|roster|ID|lifecycle|creation|name|room|participant|relay|signal(?:ing)?)\b/iu.test(
@@ -199,8 +196,13 @@ export function clarifyTechnicalTranslationSource(source: string, originalSource
     )
     .replace(/\btime events\b/giu, 'time-based event notifications')
     .replace(/\bEvents are emitted\b/gu, 'Typed event notifications are emitted')
-    .replace(/(?<!API )(?<![\p{L}\p{N}_/.`<>-])endpoints?(?![\p{L}\p{N}_/`<>-]|\.[\p{L}\p{N}])/giu, (word) =>
-      apiPrefix ? `${apiPrefix}${word.toLowerCase()}` : word,
+    .replace(
+      /(?<!network )(?<!API )(?<![\p{L}\p{N}_/.`<>-])endpoints(?![\p{L}\p{N}_/`<>-]|\.[\p{L}\p{N}])/giu,
+      'network endpoints',
+    )
+    .replace(
+      /(?<!network )(?<!API )(?<![\p{L}\p{N}_/.`<>-])endpoint(?![\p{L}\p{N}_/`<>-]|\.[\p{L}\p{N}])/giu,
+      'network endpoint',
     )
     .replace(
       /(?<!software )(?<![\p{L}\p{N}_/.`<>-])runtimes(?![\p{L}\p{N}_/`<>-]|\.[\p{L}\p{N}])/giu,
@@ -451,15 +453,21 @@ export function clarifyTechnicalTranslationSource(source: string, originalSource
       .replace(/\bCall (?=(?:the|an?|this|that)\b)/gu, 'Invoke ')
       .replace(/\bhost calls\b/giu, 'host-function invocations')
       .replace(/\bcontract calls\b/giu, 'contract invocations')
-      .replace(/\bread-only calls\b/giu, `read-only ${apiPrefix}requests`)
-      .replace(/\bservice calls\b/giu, `service ${apiPrefix}requests`)
+      .replace(/\bread-only calls\b/giu, 'read-only service requests')
+      .replace(/\bservice calls\b/giu, 'service requests')
       .replace(/\bnetwork calls\b/giu, 'network requests')
       .replace(/\bcalls\b/giu, 'technical invocations')
       .replace(/\bcall\b/giu, 'technical invocation')
   }
 
+  // `API` is deliberately protected as a technical acronym, so its marker
+  // hides the prefix from the endpoint lookbehind above. Preserve an explicit
+  // API endpoint exactly after restoring literals.
   return protectedSource
     .restore(clarified)
+    .replace(/\bAPI network endpoints\b/gu, 'API endpoints')
+    .replace(/\bAPI network endpoint\b/gu, 'API endpoint')
+    .replace(/\b(An|an) network endpoint\b/gu, (_match, article: string) => `${article[0]} network endpoint`)
     .replace(/\bsoftware execution environment environment\b/giu, 'software execution environment')
     .replace(/\bconsensus finalization consensus quorum\b/giu, 'consensus finalization quorum')
     .replace(/\bcryptographic commitment value cryptographic hash\b/giu, 'cryptographic hash of the binding value')
@@ -919,7 +927,7 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'Күп һыҙатлы башҡарыу һәр һыҙат субъекты өсөн өҫтәмә рәүештә детерминистик файҙалы йөккә хужалыҡ итеү хешын һәм һыҙатҡа хас RBC экземпляры хешын сығара. Был идентификаторҙар һыҙат тәҡдимдәре менән сертификаттарын глобаль йөрөтөүсе менән бәйләй; улар айырым глобаль консенсус сессияһы түгел. Блок төйөндә ғәмәлдәге commit сертификаты һәм уға тап килгән файҙалы йөк урындағы һаҡлағыста булғанда ғына финаллаша.',
     '- membership or access records': '- ағзалыҡ йәки инеү хоҡуғы яҙмалары',
     'An empty `items` array is a valid response on a public testnet. It means there are no NFTs in the current page, not that NFT instructions are unavailable.':
-      'Буш `items` массивы асыҡ тест селтәрендә дөрөҫ яуап булып тора. Был NFTs менән эшләү күрһәтмәләре мөмкин түгеллеген түгел, ә хәҙерге биттә NFT-лар юҡлығын аңлата.',
+      'Буш `items` массивы асыҡ тест селтәрендә дөрөҫ яуап булып тора. Был NFT күрһәтмәләре мөмкин түгеллеген түгел, ә хәҙерге биттә NFTs юҡлығын аңлата.',
     '| `Account` | Account lifecycle, metadata, alias, and identity events |':
       '| `Account` | Иҫәп яҙмаһының тормош циклы, метадатаһы, ҡушаматы һәм идентификация ваҡиғалары |',
     'Accounts are registered and unregistered with the generic [`Register` and `Unregister`](/blockchain/instructions.md#un-register) instructions. The active runtime validator decides who can create accounts and which permission tokens or roles are required.':
@@ -2634,13 +2642,20 @@ function protectMachineTranslationLiterals(content: string): { masked: string; r
     return marker
   }
 
-  let masked = content.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[^\n]*(?:\n|$)/gmu, protect)
+  // Protect full technical link labels before clarifying words such as "crate".
+  let masked = content
+  for (const link of directMarkdownLinks(content).reverse()) {
+    if (isPreservedTechnicalLinkLabel(link.label.trim())) {
+      masked = masked.slice(0, link.labelStart) + protect(link.label) + masked.slice(link.labelEnd)
+    }
+  }
+  masked = masked.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[^\n]*(?:\n|$)/gmu, protect)
   masked = masked.replace(/(`+)([\s\S]*?)\1/gu, protect)
   masked = masked.replace(/\$\$[\s\S]*?\$\$/gu, protect)
   masked = masked.replace(/\\\[[\s\S]*?\\\]/gu, protect)
   masked = masked.replace(/\\\((?:(?!\\\))[^\n])*\\\)/gu, protect)
   masked = masked.replace(/(?<!\\)\$(?!\s)(?:\\.|[^$\n])+(?<!\s)\$/gu, protect)
-  masked = masked.replace(/\[([^\]\n]+)\](?=\(|\[)/gu, (link, label: string) =>
+  masked = masked.replace(/\[([^\]\n]+)\](?=[([])/gu, (link, label: string) =>
     isPreservedTechnicalLinkLabel(label.trim()) ? `[${protect(label)}]` : link,
   )
   masked = masked.replace(/(\]\(\s*)(?:<([^>\n]+)>|([^\s)\n]+))/gu, (match) => protect(match))
@@ -3568,7 +3583,7 @@ function clarifyUncuratedTechnicalTranslationSource(source: string, locale: Docs
     masked = masked.replace(new RegExp(flexibleWhitespacePattern, 'gu'), marker)
   }
 
-  let clarified = clarifyTechnicalTranslationSource(masked, source)
+  let clarified = clarifyTechnicalTranslationSource(masked)
   if (locale.key === 'ru' || locale.key === 'ja') {
     clarified = clarified
       .replace(/\bcompliance with the single protocol-standard form\b/giu, 'canonicality')
@@ -3796,11 +3811,13 @@ function sha256(content: string): string {
 
 /** Return exact technical tokens whose spelling translations must preserve. */
 export function technicalIdentifiers(source: string): Map<string, number> {
-  // Translation joins soft wraps and strips prose emphasis. Count the same
-  // identifiers on both sides of those Markdown-only changes.
-  source = source
-    .replace(/\bSORA[ \t]*\r?\n[ \t]*Nexus\b/gu, 'SORA Nexus')
-    .replace(/(?<!\w)(_{1,2})([A-Z][A-Za-z0-9]*)\1(?!\w)/gu, '$2')
+  // Translation joins soft-wrapped prose and may omit emphasis delimiters.
+  // Count identifiers in the same visible prose on both sides; keep code literal.
+  const text = markdownTranslationUnits(source.replace(/\r\n/gu, '\n'))
+    .map((unit) =>
+      unit.translate && unit.content.includes('_') ? removeTranslatableEmphasis(unit.content) : unit.content,
+    )
+    .join('')
   const counts = new Map<string, number>()
   for (const pattern of [
     TECHNICAL_TERM_PATTERN,
@@ -3808,16 +3825,16 @@ export function technicalIdentifiers(source: string): Map<string, number> {
     UPPERCASE_IDENTIFIER_PATTERN,
     DOMAIN_NAME_PATTERN,
   ]) {
-    for (const match of source.matchAll(pattern)) {
+    for (const match of text.matchAll(pattern)) {
       if (pattern === UPPERCASE_IDENTIFIER_PATTERN && !shouldProtectUppercaseIdentifier(match[0])) continue
       counts.set(match[0], (counts.get(match[0]) ?? 0) + 1)
     }
   }
-  const irohaVersionMatches = source.match(/\bIroha 3\b/gu) ?? []
+  const irohaVersionMatches = text.match(/\bIroha 3\b/gu) ?? []
   if (irohaVersionMatches.length > 0) {
     counts.set('Iroha', (counts.get('Iroha') ?? 0) + irohaVersionMatches.length)
   }
-  const nexusMatches = source.match(/\bNexus\b/gu) ?? []
+  const nexusMatches = text.match(/\bNexus\b/gu) ?? []
   if (nexusMatches.length > 0) counts.set('Nexus', nexusMatches.length)
   return counts
 }

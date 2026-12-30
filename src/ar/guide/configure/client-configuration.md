@@ -1,12 +1,14 @@
 ---
 translation_locale: ar
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 6da8a0abddc9723b16477a935a3953ebd497300f02eadd635e4e38027a11d095
+translation_source_hash: 7b6766959fe3a1882fd6b20188a6ceb1d3ac25a976d17b14230cdb686f16a675
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # تكوين العميل {#client-configuration}
+
+[`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
 
 يستخدم العملاء Iroha و CLI و SDK تكوين TOML. تقوم المستودعات بشحن الافتراضي الحالي في `defaults/client.toml`؛ كما تقوم الشبكات المحلية المولدة أيضًا بكتابة `client.toml` المطابق في دليل الإخراج الخاص بها.
 
@@ -84,11 +86,11 @@ queue_root = "./queue"
 لشبكات محلية قابلة للاستخدام مرة واحدة، يفضل استخدام Kagami لأنه يكتب تكوينات Iroha 3 المطابقة، منشأ البلوكشين، السكربتات، و README:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 استخدم `./localnet/client.toml` الذي تم إنشاؤه مع CLI:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```

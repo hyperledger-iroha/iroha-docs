@@ -1,12 +1,14 @@
 ---
 translation_locale: ba
 translation_source: /reference/genesis.md
-translation_source_hash: ac6bad693ed382dede0818132b8649fe14726283508da897a32eea417e5bbb28
+translation_source_hash: 487e4a71f1000483fef1419470a6b6b417a195db8b78866cbc8d3409309e5068
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Башланмыш китабынан өҙөктәр {#genesis-reference}
+
+[`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
 Хәҙерге Iroha 3 эш ағымында, `genesis.json` манифеста беренсе транзакциялар һәм селтәр башланғанда ҡулланыласаҡ параметрҙар һүрәтләнә.
 
@@ -37,7 +39,7 @@ translation_engine: nllb-200-ct2
 Шаблон булдырыу өсөн Kagami ҡулланығыҙ:
 
 ```bash
-cargo run -p iroha_kagami -- genesis generate \
+kagami genesis generate \
   --consensus-mode npos \
   --ivm-dir defaults \
   --genesis-public-key <PUBLIC_KEY> > genesis.json
@@ -50,7 +52,7 @@ cargo run -p iroha_kagami -- genesis generate \
 JSON-ны мөхәррирләгәндән һәм раҫлағандан һуң, уны ҡулланыла торған `.nrt` блогына яҙығыҙ:
 
 ```bash
-cargo run -p iroha_kagami -- genesis sign genesis.json \
+kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
   --out-file genesis.signed.nrt
 ```

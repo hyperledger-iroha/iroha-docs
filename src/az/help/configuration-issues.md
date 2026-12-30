@@ -1,16 +1,26 @@
 ---
 translation_locale: az
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Konfiqurasiya Problemlərinin Həlli {#troubleshooting-configuration-issues}
 
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
+
 Bu bölmə Iroha 3 konfiqurasiyası üçün problemlərin həlli tövsiyələrini təqdim edir. Əvvəlcə [açarları yoxladı](./overview.md#check-the-keys) olduğunuzdan əmin olun, çünki bu, Iroha dakı problemlərin ən yayılmış mənbəyidir.
 
 Əgər qarşılaşdığınız problem burada təsvir edilməyibsə, bizimlə [Telegram](https://t.me/hyperledgeriroha) vasitəsilə əlaqə saxlayın.
+
+Emal ediləcək iş olmadıqda zəncir boş bloklar yaratmır. Növbədə əməliyyatlar varsa, validatorların iş yükünü, saatların sinxronluğunu və şəbəkə bağlantısını yoxlayın. İmzalanmış əməliyyatın qüvvədə olma müddəti ilə növbədə gözləmə müddətinin yuxarı həddindən hansı daha qısadırsa, o tətbiq edilir. Müştərinin gözləmə müddəti daha tez bitə bilər. Yenidən göndərməzdən əvvəl ilkin əməliyyatın heşi ilə onun vəziyyətini yoxlayın.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Köhnəlmiş blockchain genesis Docker Compose qurğusunda {#outdated-genesis-on-a-docker-compose-setup}
 
@@ -25,8 +35,8 @@ Uğursuzluğu bu addımlarla yoxlayın:
 Belə bir problemi aradan qaldırmağın yolu Iroha istifadəsindən asılıdır. Əgər bu sadə bir demo-dursa və şəbəkə həmkarı məlumatlarını saxlamağa ehtiyacınız yoxdursa, uyğun bir localnet və ya Docker Compose paketini Kagami ilə yenidən yaradın:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
 ```
 
 Sonra köhnə konteyner vəziyyətini silin və yenidən yaradılmış `genesis.signed.nrt`, şəbəkə həmkarı `config.toml` faylları və `client.toml`-dən yenidən başlayın.

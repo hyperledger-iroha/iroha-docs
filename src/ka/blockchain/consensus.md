@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /blockchain/consensus.md
-translation_source_hash: fdc9a35ac2e43acda076104063b5a364feb5060a70473b51cf016b8adb1306d3
+translation_source_hash: 055afc3f0cfb8268bbe1ef3327bff80719ef9a17a7113d00e018f9759cf4fcb0
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -36,6 +36,38 @@ Sumeragi აწარმოებს ბლოკჩეინის რეეს
 პირველი გამოშვების პროტოკოლში დასაშვებია მხოლოდ ზუსტი `3f + 1` კენჭისყრის კომიტეტი, 4 დან 31 ვალიდატორამდე. შესაბამისად მოქმედი ზომები არის 4, 7, 10 და ა.შ., 31-მდე. `n = 3f + 1`-ისათვის ბიზანტიური ხარვეზის ბიუჯეტი არის `f` და პროტოკოლის დასკვნითი კვორუმია `2f + 1`. ბლოკჩეინის გენეზისის წარმოება და სტარტაპის ვალიდატირება უარყოფენ ნებისმიერ სხვა კომიტეტის გეომეტრიას .
 
 დამკვირვებლის ქსელის კვანძებს შეუძლიათ სინქრონიზონ დასრულებული ბლოკები, მაგრამ ისინი არ ურჩევენ, ხმას არ აძლევენ ან არ ითვლიან კონსენსუსის დასასრულების კვორუმისკენ. გამოიყენეთ დამკვირვებლები, როდესაც განთავსებას საჭიროა ადგილობრივი შეკითხვების სიმძლავრე, ინდექსირება, მონიტორინგი, ან რეგიონული ბლოკის რეპლიკაცია ხმის დამტკიცების რაოდენობის გაზრდის გარეშე.
+
+დაამატეთ დამკვირვებელი საკუთარი გასაღებითა და საცავით, თავდაპირველი ხელმოწერილი საწყისი ბლოკითა და ქსელის სანდო კვანძებით. აირჩიეთ გაშვების ერთი მეთოდი. ოთხი ვალიდატორის შემთხვევაში კვლავ სამი ხმაა საჭირო. წაკითხვის მოთხოვნების მიღებამდე ბოლო გამოყენებული ბლოკის სიმაღლე და ჰეში ვალიდატორის მონაცემებს შეადარეთ.
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+რეგისტრაციას ნებართვა სჭირდება და ის ხმის უფლებას არ იძლევა. დამკვირვებლის ამოღებამდე შეწყვიტეთ წაკითხვის ახალი მოთხოვნების მიღება, დაელოდეთ მიმდინარე მოთხოვნების დასრულებას, შეამოწმეთ კომიტეტის როგორც მოქმედი, ისე დაგეგმილი შემადგენლობა და შემდეგ გააჩერეთ დამკვირვებელი. საცავი აღდგენისთვის შეინახეთ. მოქმედი ვალიდატორის ამოღებამდე საჭიროა კომიტეტის შემადგენლობის დამტკიცებული ცვლილება.
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### ცვლილებების ნახვა და აღდგენა {#view-changes-and-recovery}
 

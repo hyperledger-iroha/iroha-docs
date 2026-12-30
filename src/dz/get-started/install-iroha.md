@@ -1,11 +1,13 @@
 ---
 translation_locale: dz
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 613e81510c9de1bf341e545521fc27fa6a5e145ea3bbaab41664e95199ffbf35
+translation_source_hash: d97e71169077fff167bcf3be62c4216d1ca5c1fb07058f4e2f8b644ea35e24c2
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
 # གཞི་བཙུགས་འབད་ Iroha 3 {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
 
 ཤོག་ལེབ་འདི་གིས་ ཡར་འཕར་ `hyperledger-iroha/iroha` ལཱ་གི་ས་སྒོ་ལག་ལེན་འཐབ་སྟེ་ Iroha 3 ལག་ཆས་རིམ་སྒྲིག་དང་གཉིས་ལྡན་ཚུ་གི་དོན་ལུ་ ད་ལྟོའི་གཞི་བཙུགས་ལཱ་གི་རྒྱུན་རིམ་འདི་ཁྱབ་ཚུགསཔ་ཨིན།
 
@@ -24,32 +26,40 @@ git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
 
+### གདམ་ཁ་ཅན་གྱི་ Nix གོང་འཕེལ་མཐའ་འཁོར། {#optional-nix-development-shell}
+
+Nix ལག་ལེན་འཐབ་པ་ཅིན་ མཛོད་ཁང་གི་རྩ་བའི་སྣོད་འཛིན་ནང་ལས་མཐའ་འཁོར་ཁ་ཕྱེ། Fenix གིས་བྱིན་མི་ Rust གི་བརྟན་ཏོག་ཏོ་ཐོན་རིམ་འདི་ `rust-toolchain.toml` ནང་བཀོད་མི་ལས་སོ་སོ་འོང་སྲིད། བརྡ་བཀོད་འདི་གིས་ `flake.lock` མི་བསྒྱུརཝ་ལས་ཐོན་རིམ་མ་གཏན་འཁེལ་བའི་བརྟེན་ཆ་ཚུ་གཡོག་བཀོལ་རེ་རེ་ལུ་སོར་སྲིད།
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+ལག་ཆས་ཁ་སྐོང་རྐྱབ་ནི་ལུ་ [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) ནང་ `devShells.default` འཚོལ། `nativeBuildInputs` ཀྱི་ཐོ་ནང་ `pkg-config` གི་ཤུལ་ལས་གྲལ་ཐིག་སོ་སོ་ཅིག་ནང་ `jq` བཙུགས། `exit` གཡོག་བཀོལ་ཏེ་མཐའ་འཁོར་ལོག་ཁ་ཕྱེ་ཞིནམ་ལས་ `jq --version` གིས་ཐོན་རིམ་བལྟ།
+
 ## ལཱ་གི་ས་སྒོ་དེ་ བཟོ་དགོ {#_3-build-the-workspace}
 
 ག་ར་བཟོ་བསྐྲུན་འབད།
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 བཀོལ་སྤྱོད་པ་ལུ་དམིགས་གཏད་བསྐྱེད་མི་བཟོ་བསྐྲུན་ཆུང་བ་ཅིག་གི་དོན་ལུ་ གཉིས་ལྡན་ངོ་མ་ཚུ་རྐྱངམ་ཅིག་བསྡུ་སྒྲིག་འབད།
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[གཞི་རྟེན་ནང་ལས་ བཟོ་སྐྲུན་འབད་](/dz/reference/binaries.md#build-from-source)
 
 གྲུབ་འབྲས་གཉིས་ལྡན་ཚུ་ `target/debug/` ཡང་ན་ `target/release/` ལུ་བྲིས་ཡོདཔ་ཨིན།
 
 ## 4. གཞི་བཙུགས་འབད་མི་ ལག་ཆས་ཚུ་ བརྟག་ཞིབ་འབད་ {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 ཁྱོད་ཀྱིས་སྤྱིར་བཏང་ལག་ལེན་འཐབ་ནི་ཨིན་པའི་གཉིས་ལྡན་བཞི་ནི།

@@ -1,12 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 168ee24e84f9225e81365658018717155476ae1508fefba5e0234e0bf6feefbd
+translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # კრიპტოგრაფიული გასაღების შენახვა {#storing-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/ka/reference/binaries.md)
 
 კერძო გასაღები შეუძლია ავტორიზაცია ყველა ქმედება ნებადართული მისი ავტორიზაციის ხელმძღვანელი არასოდეს გაზიაროს კერძო საკეტი. დაიცვას თესლის მასალა, აღდგენის საიდუმლოებები, მფლობელის ტოკენები და ექსპორტირებული ფაილების იგივე ზრუნვით.
 
@@ -25,7 +27,7 @@ translation_engine: nllb-200-ct2
 ადგილობრივი განვითარების, კონტროლირებული ტესტების ან უსაფრთხო შენახვის გადაცემისათვის გასაღები შეიძლება ექსპორტირდეს ნებართვებით შეზღუდულ ფაილში. მხარდაჭერილი Unix პლატფორმაზე, შეიქმნას ახალი გასაღების დირექტორი `kagami`:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 მშობლიური დირექტორი უნდა არსებობდეს. სამიზნე უნდა იყოს ახალი ან უკვე არსებული მომხმარებლის საკუთრება, რეჟიმი `0700`, თავისუფალი სიმბოლური ბმულების და ცარიელი. Kagami წერს `public.key` და `private.key` რეჟიმით `0600`; `--pop` ასევე წერს `pop.hex`. ბრძანება არ მუშაობს პლატფორმებზე, სადაც Kagami ვერ ახორციელებს ფაილების სისტემის წესებს მხოლოდ მფლობელის მიერ.

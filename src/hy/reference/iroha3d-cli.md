@@ -1,17 +1,19 @@
 ---
 translation_locale: hy
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: bf4a63b05a149f0c935190b63cdb838b0a0265e99baedfc9b5bf00a9e621b108
+translation_source_hash: 90dfd9c9b379c2801aa40a76363137aaf69cfb94797a9fe7e8276b2cd3382383
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # `iroha3d` CLI {#iroha3d-cli}
 
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
+
 `iroha3d` է ստանդարտ Iroha 3 հանգույցային դեյմոն: Cargo փաթեթը կոչվում է `irohad`, այնպես որ հրավիրեք բինարային աղբյուրից ստուգման հետ:
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 Հասարակական Taira թեստային ցանցի համար, թողարկման պատկերն օգտագործում է `iroha3d_taira`: Այն ընդունում է նույնը CLI. Այն նաեւ ուժի մեջ է մտնում Taira կանոնիկ շղթան, վավերացնող հավաքածու, պահեստավորման կարգավորումները եւ գործնական ժամկետի ստորագրման բանալիները: Վավերացրեք Taira կոֆիգուրացիան առանց բացելու վարկային ժամանակահատվածի հավատարմագրեր, ինչպիսիք են հետեւյալը.
@@ -108,5 +110,5 @@ iroha3d --fastpq-execution-mode gpu \
 Վերևում բերված ընտրանքների ամփոփագիրը ստուգվում է `iroha3d`-ի արգումենտների ընթացիկ սահմանումների համեմատ։ Շտեմարանում գրանցված ստեղծված օգնության պատկերը դիտավորյալ չի ցուցադրվում, քանի դեռ դրա ծագման կարգավիճակը սպասման մեջ է։ Ձեր սկզբնաղբյուրի պատճենի ճշգրիտ օգնությունը դիտելու համար գործարկեք.
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

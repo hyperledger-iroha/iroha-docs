@@ -1,15 +1,25 @@
 ---
 translation_locale: dz
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
 # གྲོས་སྒྲིག་གི་དཀའ་ངལ་སེལ་ཐབས། {#troubleshooting-configuration-issues}
 
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
+
 འ་ནི་ཐིག་ཁྲམ་འདི་ Iroha 3 སྒྲིག་གཞི་གི་དོན་ལུ་ དཀའ་ངལ་སེལ་ཐབས་ཀྱི་བསླབ་བྱ་ཚུ་ གྲོས་འདེབས་འབདཝ་ཨིན། ཁྱོད་ཀྱིས་འགོ་དང་པ་ [ ལྡེ་མིག་](./overview.md#check-the-keys) བརྟག་ཞིབ་འབད་ཡོདཔ་ ངེས་བརྟན་བཟོ། ག་ཅི་སྨོ་ཟེར་བ་ཅིན་ འདི་གིས་ Iroha ནང་གི་དཀའ་ངལ་མང་ཤོས་ཅིག་ཨིན།
 
 གལ་སྲིད་ ཁྱོད་ལུ་བྱུང་བའི་དཀའ་ངལ་འདི་ ནཱ་ལུ་མ་བཤད་པ་ཅིན་ [Telegram](https://t.me/hyperledgeriroha) ཟེར་མི་ཁ་ཐུག་ལས་ ང་བཅས་དང་གཅིག་ཁར་འབྲེལ་བ་འཐབ་དགོ།
+
+ལཱ་མེད་པའི་རྒྱུན་ཐག་གིས་བཀག་ཚན་སྟོངམ་མི་བཟོ། གྲལ་རིམ་ནང་ལཱ་ཡོད་པ་ཅིན་ ཆ་འཇོག་འབད་མི་ཚུ་གི་ལཱའི་འབོར་ཚད་དང་ཆུ་ཚོད་ ཡོངས་འབྲེལ་མཐུད་ལམ་ཚུ་བལྟ། མཚན་རྟགས་བཀོད་ཡོད་པའི་གནས་ཡུན་དང་གྲལ་རིམ་གྱི་དུས་ཚད་གཉིས་ལས་ཐུང་མི་འདི་རྫོགསཔ་ད་དུས་ཡོལཝ་ཨིན། མཁོ་སྤྲོད་ཞུ་མིའི་བསྒུག་ཡུན་ཧེ་མ་རྫོགས་སྲིད། ལོག་འབད་བལྟ་བའི་ཧེ་མ་ཧེཤ་ངོ་མ་འདི་ཞིབ་དཔྱད་འབད།
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Docker Compose གཞི་སྒྲིག་ནང་ལུ་ དུས་རྒྱུན་གྱི་འབྱུང་ཁུངས། {#outdated-genesis-on-a-docker-compose-setup}
 
@@ -24,8 +34,8 @@ translation_engine: human-reviewed
 གནད་དོན་འདི་སེལ་ནིའི་ཐབས་ལམ་དེ་ Iroha གི་ལག་ལེན་འཐབ་ཐངས་ལས་བབས་ཏེ་ཡོདཔ་ཨིན། འ་ནི་གཞི་རྟེན་དཔེ་སྟོན་ཅིག་ཨིན་པ་ཅིན་ ཁྱོད་ཀྱིས་ མཐུད་མཚམས་ཡིག་ཆ་ཚུ་བཞག་དགོཔ་མེད་པ་ཅིན་ ས་གནས་བརྟག་དཔྱད་དྲ་རྒྱ ཡང་ན་ Docker Compose ཆ་ཚན་འདི་ Kagami ལུ་སླར་གསོ་འབད་:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
 ```
 
 དེ་ལས་ དོས་ཁང་རྙིངམ་གི་གནས་སྟངས་འདི་བཏོན་གཏང་ཞིནམ་ལས་ བསྐྱར་བཟོ་འབད་ཡོད་པའི་ `genesis.signed.nrt` དང་ མཉམ་རོགས་ `config.toml` ཡིག་སྣོད་ཚུ་ དེ་ལས་ `client.toml` ལས་ ལོག་འགོ་བཙུགས།

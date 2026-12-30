@@ -1,12 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /guide/configure/genesis.md
-translation_source_hash: a6b8b2b02e0074e6c90d9aa9337af3e2496a02beb2f57f575dc0780014df04b2
+translation_source_hash: 9d4388f2b5e863bad5fa00a62587abb4f87c37f0e91bca1104fb7fc34e7990cf
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # генезис блокчейна {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/ru/reference/binaries.md)
 
 Генезис блокчейна определяет начальное состояние цепочки. Редактируемый источник является JSON техническим манифестом, а Iroha 3 узел потребляет подписанный Norito файл транзакции.
 
@@ -21,7 +23,7 @@ translation_engine: bing-translator-llm
 Исходный репозиторий поставляет стандартный технический манифест по адресу `defaults/genesis.json`. Сети, сгенерированные с помощью Kagami, записывают свой собственный технический манифест и подписанную транзакцию в выходной каталог:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Сгенерированный `README.md` в этом каталоге записывает точные файлы и команды запуска для выбранного профиля.
@@ -43,8 +45,8 @@ public_key = "ed0120..."
 Если вы редактируете технический манифест вручную, проверьте его и подпишите перед запуском сетевых узлов:
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt
 ```

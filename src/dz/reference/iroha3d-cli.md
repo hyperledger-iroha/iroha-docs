@@ -1,16 +1,18 @@
 ---
 translation_locale: dz
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: bf4a63b05a149f0c935190b63cdb838b0a0265e99baedfc9b5bf00a9e621b108
+translation_source_hash: 90dfd9c9b379c2801aa40a76363137aaf69cfb94797a9fe7e8276b2cd3382383
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
 # `iroha3d` CLI {#iroha3d-cli}
 
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
+
 `iroha3d` འདི་ཚད་ལྡན་ Iroha 3 ཡོངས་འབྲེལ་མཉམ་རོགས་ཌེ་མཱོན་ཨིན། Cargo ཐུམ་སྒྲིལ་འདི་ `irohad` ཟེར་མིང་བཏགས་ཡོདཔ་ལས་ འབྱུང་ཁུངས་ཨང་རྟགས་ལཱ་འབད་མི་འདྲ་བཤུས་ཅིག་ལས་ གཉིས་ལྡན་འདི་ འདི་དང་གཅིག་ཁར་ འབོ་དགོ།
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 མི་མང་གི་ Taira བརྟག་དཔྱད་འབད་ཐངས་ཀྱི་དོན་ལུ་ པར་འདི་ `iroha3d_taira` ལག་ལེན་འཐབ་ཡོདཔ་ཨིན། འདི་ཡང་ CLI དེ་བཟུམ་བཟོཝ་ཨིན། འདི་ཡང་ Taira ལྕགས་ཐག་དང་ བདེན་ཁུངས་སྐྱེལ་འཕྲུལ་ཆས་ གཞི་སྒྲིག་ དེ་ལས་ ཐོ་བཀོད་འབད་ཐངས་ཀྱི་ལྡེ་མིག་ཚུ་ བཏོན་དོ་ཡོདཔ་ཨིན། ཁྱོད་ཀྱིས་ Taira སྒྲིག་གཞི་འདི་ སྒོ་བསྡམ་ནིའི་དུས་ཚོད་ཀྱི་ ངོས་འཛིན་ཚུ་ ཁ་ཕྱེ་མ་བཅུག་པར་ རྩ་སྒྲིག་འབད་:
@@ -107,5 +109,5 @@ iroha3d --fastpq-execution-mode gpu \
 གོང་ལུ་ཡོད་པའི་གདམ་ཁའི་བཅུད་དོན་འདི་ ད་ལྟོའི་`iroha3d` སྒྲུབ་རྟགས་ངེས་ཚིག་ཚུ་ལུ་བདེན་དཔྱད་འབད་ཡོདཔ་ཨིན། བརྟག་ཞིབ་འབད་ཡོད་པའི་ བཟོ་བཏོན་འབད་ཡོད་པའི་གྲོགས་རམ་པར་འདི་ དེ་གི་འབྱུང་ཁུངས་གནས་རིམ་འདི་ བསྒུག་སྡོད་པའི་སྐབས་ ཤེས་བཞིན་དུ་ བཀྲམ་སྟོན་འབད་མི་བཏུབ། ཁྱོད་རའི་བརྟག་ཞིབ་ཀྱི་དོན་ལུ་ གྲོགས་རམ་ངེས་བདེན་ཞིབ་དཔྱད་འབད་ནི་ལུ་ གཡོག་བཀོལ་:
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

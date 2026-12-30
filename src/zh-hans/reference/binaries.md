@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /reference/binaries.md
-translation_source_hash: 3d1cddb466092770376bcb150963d5df29a6ebc5cf6e670baa3a5c277082fdab
+translation_source_hash: ecd674127aaf7142b74649daf0ad9d487604512c3fa9e4b14fdbcf30078dd6ab
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -20,10 +20,11 @@ Iroha 3 操作员的工作流程围绕四个主要二进制:
 从上游工作空间的根源:
 
 ```bash
-cargo build --release \
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 在 `target/release/` 中,释放二进制品可使用.
@@ -31,10 +32,10 @@ cargo build --release \
 为了检查指挥面:
 
 ```bash
-./target/release/iroha3d --help
-./target/release/iroha3d_taira --help
-./target/release/iroha --help
-./target/release/kagami --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 ## 直接从存储库中运行 {#run-directly-from-the-repository}
@@ -42,10 +43,10 @@ cargo build --release \
 如果您不想在全球范围内安装任何东西,请使用 `cargo run`:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run --locked --release -p irohad --bin iroha3d -- --help
+cargo run --locked --release -p irohad --bin iroha3d_taira -- --help
+cargo run --locked --release -p iroha_cli --bin iroha -- --help
+cargo run --locked --release -p iroha_kagami --bin kagami -- --help
 ```
 
 ## Docker 图像 {#docker-image}
@@ -67,8 +68,8 @@ docker run -t hyperledger/iroha:dev kagami --help
 为对等节点启动,先生成一个本地网,然后编写文件:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 

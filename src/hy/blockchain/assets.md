@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /blockchain/assets.md
-translation_source_hash: c80e6025007653b355d373394465d04adefc1221c8f34d9008f1c9cbabd3dc40
+translation_source_hash: 3f0d3821a752f8819f1fc86db8ae0711ff393f0cd517b26c3eab1846bcd26437
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -38,7 +38,16 @@ Iroha ակտիվը հաշիվի կողմից պահվող թվային մնաց�
 
 Տիրապետողի հաշիվը կանոնական է և կապված չէ տիրույթի հետ։ Ակտիվի սահմանումը կարող է ներկայացվել տվյալների տարածքը նշող տիրույթում, օրինակ՝ `payments.universal`։
 
-## Պարպասման հնարավորությունը {#mintability}
+Ակտիվի սահմանումը սկզբում պատկանում է այն գրանցած հաշվին։ Սկզբնական բլոկում այդ սահմանումը հատկացրեք գանձապետարանին, իսկ տիրույթը՝ պահառուին։ Սկզբնական բլոկից հետո գանձապետարանը պահպանում է թողարկման իրավունքը։ Տիրույթի փոխանցմամբ ստացողը թողարկման իրավունք չի ստանում, իսկ հաճախորդների մնացորդները չեն տեղափոխվում։
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
+
+## Թողարկման հնարավորություն {#mintability}
 
 Ակտիվի սահմանումը թույլ է տալիս ընտրել լրացուցիչ միավորների թողարկման հետևյալ ռեժիմներից մեկը։
 
