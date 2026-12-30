@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /cookbook/multisig.md
-translation_source_hash: 8e910e308468de2c6f61ec9a47955bf07e169a1b4e21ad3a160d6656272624df
+translation_source_hash: d2a38616a9961299efff6d5901fcf16ab3a36e6592a425eb30e9d388ed173abe
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra+claude-opus-5-6
 ---
@@ -202,8 +202,8 @@ import {
   quoteAndSignTransaction,
 } from "@iroha/iroha-js";
 
-const accountOf = (keys) =>
-  AccountAddress.fromAccount(keys).toI105(chainDiscriminant);
+const accountOf = ({ publicKey, algorithm }) =>
+  AccountAddress.fromAccount({ publicKey, algorithm }).toI105(chainDiscriminant);
 const memberKey = (keys) =>
   publicKeyMultihash(keys.publicKey, { algorithm: keys.algorithm });
 
@@ -277,7 +277,8 @@ await submit(
 
 // 3. C reads the proposal, checks its instructions, and approves it.
 const { proposals } = await torii.queryMultisigProposals(
-  { multisigAccountId },
+  // Without the status, the answer also contains finished proposals.
+  { multisigAccountId, status: ["COLLECTING_SIGNATURES"] },
   { canonicalAuth: { accountId: accountOf(keysC), privateKey: keysC.privateKey } },
 );
 const [proposal] = proposals;

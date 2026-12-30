@@ -219,8 +219,8 @@ import {
   quoteAndSignTransaction,
 } from "@iroha/iroha-js";
 
-const accountOf = (keys) =>
-  AccountAddress.fromAccount(keys).toI105(chainDiscriminant);
+const accountOf = ({ publicKey, algorithm }) =>
+  AccountAddress.fromAccount({ publicKey, algorithm }).toI105(chainDiscriminant);
 const memberKey = (keys) =>
   publicKeyMultihash(keys.publicKey, { algorithm: keys.algorithm });
 
@@ -294,7 +294,8 @@ await submit(
 
 // 3. C reads the proposal, checks its instructions, and approves it.
 const { proposals } = await torii.queryMultisigProposals(
-  { multisigAccountId },
+  // Without the status, the answer also contains finished proposals.
+  { multisigAccountId, status: ["COLLECTING_SIGNATURES"] },
   { canonicalAuth: { accountId: accountOf(keysC), privateKey: keysC.privateKey } },
 );
 const [proposal] = proposals;
