@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /help/configuration-issues.md
-translation_source_hash: 9d153d9cb8ce0341b35ba5a7e3823198e58464768e2a9a92ff8a5723f85e9351
+translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
@@ -10,6 +10,14 @@ translation_engine: human-reviewed
 འ་ནི་ཐིག་ཁྲམ་འདི་ Iroha 3 སྒྲིག་གཞི་གི་དོན་ལུ་ དཀའ་ངལ་སེལ་ཐབས་ཀྱི་བསླབ་བྱ་ཚུ་ གྲོས་འདེབས་འབདཝ་ཨིན། ཁྱོད་ཀྱིས་འགོ་དང་པ་ [ ལྡེ་མིག་](./overview.md#check-the-keys) བརྟག་ཞིབ་འབད་ཡོདཔ་ ངེས་བརྟན་བཟོ། ག་ཅི་སྨོ་ཟེར་བ་ཅིན་ འདི་གིས་ Iroha ནང་གི་དཀའ་ངལ་མང་ཤོས་ཅིག་ཨིན།
 
 གལ་སྲིད་ ཁྱོད་ལུ་བྱུང་བའི་དཀའ་ངལ་འདི་ ནཱ་ལུ་མ་བཤད་པ་ཅིན་ [Telegram](https://t.me/hyperledgeriroha) ཟེར་མི་ཁ་ཐུག་ལས་ ང་བཅས་དང་གཅིག་ཁར་འབྲེལ་བ་འཐབ་དགོ།
+
+ལཱ་མེད་པའི་རྒྱུན་ཐག་གིས་བཀག་ཚན་སྟོངམ་མི་བཟོ། གྲལ་རིམ་ནང་ལཱ་ཡོད་པ་ཅིན་ ཆ་འཇོག་འབད་མི་ཚུ་གི་ལཱའི་འབོར་ཚད་དང་ཆུ་ཚོད་ ཡོངས་འབྲེལ་མཐུད་ལམ་ཚུ་བལྟ། མཚན་རྟགས་བཀོད་ཡོད་པའི་གནས་ཡུན་དང་གྲལ་རིམ་གྱི་དུས་ཚད་གཉིས་ལས་ཐུང་མི་འདི་རྫོགསཔ་ད་དུས་ཡོལཝ་ཨིན། མཁོ་སྤྲོད་ཞུ་མིའི་བསྒུག་ཡུན་ཧེ་མ་རྫོགས་སྲིད། ལོག་འབད་བལྟ་བའི་ཧེ་མ་ཧེཤ་ངོ་མ་འདི་ཞིབ་དཔྱད་འབད།
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Docker Compose གཞི་སྒྲིག་ནང་ལུ་ དུས་རྒྱུན་གྱི་འབྱུང་ཁུངས། {#outdated-genesis-on-a-docker-compose-setup}
 

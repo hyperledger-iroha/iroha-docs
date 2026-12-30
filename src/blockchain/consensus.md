@@ -62,6 +62,38 @@ vote, or count toward the commit quorum. Use observers when a
 deployment needs local query capacity, indexing, monitoring, or regional block
 replication without increasing the number of voting validators.
 
+Add an observer with its own key and storage, the original signed genesis and trusted network peers. Choose one launch method. Four validators still require three votes. Check the applied height and block hash against a validator before serving reads.
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+Registration requires permission and does not confer a vote. Before removal, drain reads, check both current and pending committees, then stop the observer. Keep its storage for recovery. An active validator needs an authorized committee transition first.
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
 ### View changes and recovery
 
 A view is Sumeragi's attempt to finalize one height with a particular proposer

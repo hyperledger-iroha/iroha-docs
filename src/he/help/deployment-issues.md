@@ -1,12 +1,13 @@
 ---
 translation_locale: he
 translation_source: /help/deployment-issues.md
-translation_source_hash: 3e4042ed4e92a8df567f3500a84cfe32a3d10e22663204b07423ff4cf0fd0c5c
+translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # פתרון בעיות בהפעלה {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/he/reference/binaries.md)
 
 סעיף זה מציע עצות לפתרון בעיות בפריסות Iroha 3. אם הבעיה שאתם חווים אינה מתוארת כאן, פנו אלינו באמצעות [Telegram](https://t.me/hyperledgeriroha).
 
@@ -15,7 +16,7 @@ translation_engine: nllb-200-ct2
 עבור יישומים מקומיים וניסויים, מעדיפים ארטפקטים שנוצרו על ידי Kagami במקום קובצי צמתים כתובים ידנית:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 תיק המוצר מכיל קונפיגציות הצומת שלות, חומר גנזה, תסריטים התחלה, ו README לקו הבנייה של Iroha 3 .
@@ -34,7 +35,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 השתמשו במעקב הקונפיגציה כאשר הדיימון קורא יותר מעמד TOML:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker ו- Compose {#docker-and-compose}
@@ -68,7 +69,7 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 בפריסה פרטית או מקומית של Iroha 3 שמשתמשת ב־SORA Nexus, ב־SoraFS או במספר נתיבים, הפעילו את שירות הרקע הרגיל עם פרופיל זה.
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 השתמשו באותו פרופיל באופן עקבי בין המאמתים ברשת אחת.

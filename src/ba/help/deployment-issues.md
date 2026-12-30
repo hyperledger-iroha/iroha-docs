@@ -1,12 +1,13 @@
 ---
 translation_locale: ba
 translation_source: /help/deployment-issues.md
-translation_source_hash: 3e4042ed4e92a8df567f3500a84cfe32a3d10e22663204b07423ff4cf0fd0c5c
+translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # Деployment проблемаларын хәл итеү {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
 Был бүлектә Iroha 3 урынлаштырыуҙар өсөн проблемаларҙы хәл итеү буйынса кәңәштәр бирелә. Әгәр һеҙ кисергән мәсьәлә бында һүрәтләнмәгән икән, беҙгә [Telegram](https://t.me/hyperledgeriroha) аша мөрәжәғәт итегеҙ.
 
@@ -15,7 +16,7 @@ translation_engine: nllb-200-ct2
 Урындағы һәм һынау эштәрен башҡарыу өсөн Kagami тарафынан сығарылған артефакттарҙы ҡулдан яҙылған файлдар урынына өҫтөнлөк бирегеҙ:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Булдырылған каталогта пир конфигурациялары, генез материалы, старт скрипттары һәм README өсөн Iroha 3 төҙөлөш һыҙығы бар.
@@ -34,7 +35,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 TOML ҡатламынан күберәк уҡығанда конфигурация эҙләүҙе ҡулланыу:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker һәм Композиция {#docker-and-compose}
@@ -68,7 +69,7 @@ Kubernetes өсөн һәр validator-ҙы торош һаҡлаусы инфра
 Ябыҡ йәки урындағы Iroha 3 мөхитендә SORA Nexus, SoraFS йәки бер нисә юл ҡулланылһа, ошо профилде ҡабыҙып, стандарт фон хеҙмәтен эшләтеп ебәрегеҙ.
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 Бер үк селтәрҙәге валидаторҙар араһында бер үк профилде ҡулланыу.

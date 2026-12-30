@@ -1,17 +1,19 @@
 ---
 translation_locale: az
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: bf4a63b05a149f0c935190b63cdb838b0a0265e99baedfc9b5bf00a9e621b108
+translation_source_hash: 90dfd9c9b379c2801aa40a76363137aaf69cfb94797a9fe7e8276b2cd3382383
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # `iroha3d` CLI {#iroha3d-cli}
 
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
+
 `iroha3d` standart Iroha 3 şəbəkə iştirakçısı demonudur. Cargo paketi `irohad` adlanır; buna görə ikili faylı mənbə kodu iş nüsxəsindən belə başladın:
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 İctimai Taira testnet üçün buraxılış görüntüsü `iroha3d_taira` istifadə edir. O, eyni CLI-ü qəbul edir, lakin əlavə olaraq tək protokol-standartını tətbiq edir Taira zəncir, doğrulayıcı, yaddaş və iş vaxtı- imzalayan profili. Proqram icrası mühitinin etimadnamələrini açmadan Taira konfiqurasiyasını belə yoxlayın:
@@ -108,5 +110,5 @@ iroha3d --fastpq-execution-mode gpu \
 Yuxarıdakı seçim xülasəsi mövcud `iroha3d` arqument tərifləri ilə yoxlanılıb. Yoxlanılmış yaradılan kömək nöqtəsindəki məlumat görünüşü, mənşəyinin statusu gözləmə vəziyyətində olduğu üçün qəsdən göstərilmir. Çıxarmanız üçün dəqiq kömək məlumatını yoxlamaq üçün aşağıdakı əmri icra edin:
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

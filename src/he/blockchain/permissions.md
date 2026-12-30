@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /blockchain/permissions.md
-translation_source_hash: 1a12b47fa14bb011c9a916e70a1a8b5c083061880e1564a0be861c13cf562a77
+translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -98,6 +98,21 @@ let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
 בדיקות רשיונות מבוקשות על ידי המבצע הפעיל. המבצע המקובל מספק את אישורני הרשיונות המובנים והגדרות של הסימן, ורשת יכולה לשנות מדיניות על-ידי עדכון למבצע שהיא משתמשת בו.
 
 מאמתים מספקים פסקי הרשאה. מאמת יכול להתיר פעולה, לדחות אותה בצירוף סיבה או להימנע אם הפעולה מחוץ לתחומו. המכריע שנבחר משלב פסקי דין אלה כדי לקבוע אם ההוראה, השאילתה או הביטוי יכולים להמשיך.
+
+הבעלים של הגדרת הנכס יכול להסמיך את מחלקת השכר להטביע יחידות עבור נמען אחד. ודאו שבקשה להטבעה עבור נמען אחר נדחית ובדקו אם ניתנו הרשאות רחבות יותר דרך תפקידים. אם הכלל מחייב גם את הבעלים לקבל אישור, יש להחיל את המדיניות של מנגנון הביצוע על כל מסלולי ההטבעה.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## שאילתות תומכות {#supported-queries}
 

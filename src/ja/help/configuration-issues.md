@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /help/configuration-issues.md
-translation_source_hash: 9d153d9cb8ce0341b35ba5a7e3823198e58464768e2a9a92ff8a5723f85e9351
+translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -11,6 +11,14 @@ translation_engine: bing-translator-llm
 このセクションでは、Iroha 3 の設定に関するトラブルシューティングのヒントを提供します。まず [鍵を確認した](./overview.md#check-the-keys) を確認してください。これは Iroha における問題の最も一般的な原因です。
 
 もしあなたが経験している問題がここに記載されていない場合は、[テレグラム](https://t.me/hyperledgeriroha) を通じてお問い合わせください。
+
+処理対象がないチェーンでは空ブロックは生成されません。キューに処理待ちの項目がある場合は、バリデータの負荷、時刻、接続状況を確認してください。有効期間には署名済みの有効期間とキューの時間制限のうち短い方が適用されます。有効期限より先にクライアントがタイムアウトすることがあります。再試行する前に、元のハッシュを使ってトランザクションの状態を確認してください。
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Docker Compose 設定での古いブロックチェーンジェネシス {#outdated-genesis-on-a-docker-compose-setup}
 

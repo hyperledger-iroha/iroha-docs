@@ -1,12 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /get-started/install-iroha.md
-translation_source_hash: f7f68228d219cc1c0ea5af128ba5dc956640df8a3d264ed3a4862447b3348a7d
+translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Установите Iroha 3 {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/ru/reference/binaries.md)
 
 На этой странице рассматривается текущий процесс установки инструментальной цепочки и бинарных файлов Iroha 3 с использованием исходного рабочего пространства `hyperledger-iroha/iroha`.
 
@@ -27,32 +29,40 @@ git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
 
+### Дополнительная среда разработки Nix {#optional-nix-development-shell}
+
+Если вы пользуетесь Nix, откройте среду из корня репозитория. Fenix предоставляет стабильную версию Rust, которая может отличаться от указанной в `rust-toolchain.toml`. Эта команда оставляет `flake.lock` без изменений, поэтому версии незакреплённых зависимостей могут меняться между запусками.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+Чтобы добавить инструмент, найдите `devShells.default` в [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269). В списке `nativeBuildInputs` добавьте `jq` отдельной строкой после `pkg-config`. Выполните `exit`, снова откройте среду и проверьте версию командой `jq --version`.
+
 ## 3. Постройте рабочее пространство {#_3-build-the-workspace}
 
 Постройте всё:
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 Для менее крупной сборки, ориентированной на операторов, компилируйте только основные бинарные файлы:
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Собрать из исходников](/ru/reference/binaries.md#build-from-source)
 
 Полученные бинарные файлы записываются в `target/debug/` или `target/release/`.
 
 ## 4. Проверить установленные инструменты {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 Четыре бинарных значения, которые вы обычно будете использовать, следующие:

@@ -1,12 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /blockchain/nfts.md
-translation_source_hash: 6dd2d21a29f352a14cb17046c66cfa541ef501b733b95bb6874d2d3f86ec0504
+translation_source_hash: 86854326dfc7d0e0a1f7cef926ae5717b0dfa7ce6a7add0d3aeb3a9cb9370a0c
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # NFTs {#nfts}
+
+[`iroha` · `iroha3d` · `kagami`](/ru/reference/binaries.md)
 
 Объект Iroha NFT является уникальным распределённым реестровым объектом блокчейна с одним владельцем. Используйте NFTs, когда записи требуется собственная идентификация, метаданные, события жизненного цикла и семантика передачи прав собственности, но ей не нужен числовой баланс.
 
@@ -78,17 +80,17 @@ export NFT_ID='badge_intro$wonderland.universal'
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" \
   ledger nft register --id "$NFT_ID"
 ```
 
 Осмотрите NFT напрямую, а затем перечислите все NFTs с полными записями:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft list all --verbose
 ```
 
@@ -96,37 +98,37 @@ cargo run --bin iroha -- --config "$IROHA_CONFIG" \
 
 ```bash
 printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
 Удалите ключ метаданных:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
 По желанию передайте NFT. Используйте `ledger nft get`, чтобы узнать текущего владельца из `owned_by`, и используйте `ledger account list all`, чтобы найти идентификатор целевого аккаунта.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger account list all
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
 Удалите пример NFT после пошагового руководства. Если вы его перенесли, либо перенесите обратно, либо отправьте команду отмены регистрации с конфигурацией учетной записи текущего владельца.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft unregister --id "$NFT_ID"
 ```
 

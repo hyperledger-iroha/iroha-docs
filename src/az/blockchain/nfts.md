@@ -1,12 +1,14 @@
 ---
 translation_locale: az
 translation_source: /blockchain/nfts.md
-translation_source_hash: 6dd2d21a29f352a14cb17046c66cfa541ef501b733b95bb6874d2d3f86ec0504
+translation_source_hash: 86854326dfc7d0e0a1f7cef926ae5717b0dfa7ce6a7add0d3aeb3a9cb9370a0c
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # NFTs {#nfts}
+
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
 Bir Iroha NFT tək sahibi olan unikal blockchain jurnal obyektidir. Bir qeydin öz şəxsiyyətinə, metadatasına, həyat dövrü hadisələrinə və mülkiyyət köçürmə semantikasına ehtiyacı olduqda, lakin rəqəmsal balans tələb etmədikdə NFTs-dən istifadə edin.
 
@@ -78,17 +80,17 @@ Bir NFT qeydiyyatdan keçirin. Qeydiyyat standart girişdən ilkin məzmunu JSON
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" \
   ledger nft register --id "$NFT_ID"
 ```
 
 Birbaşa NFT-i yoxlayın və sonra bütün NFTs-ləri tam məlumatla siyahıya alın:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft list all --verbose
 ```
 
@@ -96,37 +98,37 @@ Bir metadata açarı əlavə edin və NFT-i yenidən oxuyun:
 
 ```bash
 printf '{"color":"blue","rarity":"tutorial"}\n' |
-  cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+  iroha --config "$IROHA_CONFIG" \
   ledger nft meta set --id "$NFT_ID" --key traits
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
 Metadatanın açarını silin:
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft meta remove --id "$NFT_ID" --key traits
 ```
 
 İstəyə bağlı olaraq NFT-ü köçürdürün. Cari sahibi `owned_by`-dən oxumaq üçün `ledger nft get`-dən istifadə edin və təyinat hesabı ID-sini tapmaq üçün `ledger account list all`-dən istifadə edin.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger account list all
 
 export CURRENT_OWNER='<account-id-from-owned_by>'
 export NEW_OWNER='<destination-account-id>'
 
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
 Məşqdən sonra NFT nümunəsini silin. Əgər onu köçürtmüsünüzsə, ya geri köçürün, ya da cari sahibin hesab konfiqurasiyası ilə qeydiyyatsız komandanı təqdim edin.
 
 ```bash
-cargo run --bin iroha -- --config "$IROHA_CONFIG" \
+iroha --config "$IROHA_CONFIG" \
   ledger nft unregister --id "$NFT_ID"
 ```
 

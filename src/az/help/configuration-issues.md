@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /help/configuration-issues.md
-translation_source_hash: 9d153d9cb8ce0341b35ba5a7e3823198e58464768e2a9a92ff8a5723f85e9351
+translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -11,6 +11,14 @@ translation_engine: bing-translator-llm
 Bu bölmə Iroha 3 konfiqurasiyası üçün problemlərin həlli tövsiyələrini təqdim edir. Əvvəlcə [açarları yoxladı](./overview.md#check-the-keys) olduğunuzdan əmin olun, çünki bu, Iroha dakı problemlərin ən yayılmış mənbəyidir.
 
 Əgər qarşılaşdığınız problem burada təsvir edilməyibsə, bizimlə [Telegram](https://t.me/hyperledgeriroha) vasitəsilə əlaqə saxlayın.
+
+Emal ediləcək iş olmadıqda zəncir boş bloklar yaratmır. Növbədə əməliyyatlar varsa, validatorların iş yükünü, saatların sinxronluğunu və şəbəkə bağlantısını yoxlayın. İmzalanmış əməliyyatın qüvvədə olma müddəti ilə növbədə gözləmə müddətinin yuxarı həddindən hansı daha qısadırsa, o tətbiq edilir. Müştərinin gözləmə müddəti daha tez bitə bilər. Yenidən göndərməzdən əvvəl ilkin əməliyyatın heşi ilə onun vəziyyətini yoxlayın.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Köhnəlmiş blockchain genesis Docker Compose qurğusunda {#outdated-genesis-on-a-docker-compose-setup}
 

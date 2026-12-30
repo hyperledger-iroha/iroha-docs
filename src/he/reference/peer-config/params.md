@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 027486a17e7624cc301f939429baf9ea9ed1259564c3b99b8dc63cce17a7b26e
+translation_source_hash: 1ddc548f72909c1005fef3e39ca1595747293a3101854d75f7021561650172ee
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 
@@ -20,9 +20,9 @@ import ParamTable from './ParamTable.vue';
 
 ### `chain` <Badge text="required" /> {#param-chain-id}
 
-מזהה השרשרת (chain ID) שחייב להיכלל בכל עסקה. הוא משמש למניעת מתקפות שידור חוזר.
+הגדירו ב־`chain` את ה־`ChainId` שבחר המפעיל. השתמשו ב־1 עד 128 תווי ASCII תוך הבחנה בין אותיות גדולות לקטנות. התו הראשון והאחרון חייבים להיות אות או ספרה. ביניהם אפשר להשתמש גם בתווים `.`, `_`, `:`, `-`.
 
-מתקפת replay היא ניסיון להגיש טרנזקציה תקפה לרשת שונה מזו שאליה יועדה. מכיוון ש-`chain` הוא חלק מה-payload החתום של הטרנזקציה, peers המשתמשים ב-chain ID אחר דוחים טרנזקציה שנחתמה עבור chain אחד.
+כדי למנוע שימוש חוזר בעסקה, הנתונים החתומים של כל עסקה מחוץ לבלוק הראשית כוללים את `NetworkId`. הצמתים גוזרים את המזהה מגיבוב הכותרת של בלוק הראשית. הם דוחים עסקאות שנחתמו עבור `NetworkId` אחר גם כשתוויות `chain` זהות.
 
 <param-table type=string env=CHAIN />
 

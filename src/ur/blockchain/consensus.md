@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /blockchain/consensus.md
-translation_source_hash: fdc9a35ac2e43acda076104063b5a364feb5060a70473b51cf016b8adb1306d3
+translation_source_hash: 055afc3f0cfb8268bbe1ef3327bff80719ef9a17a7113d00e018f9759cf4fcb0
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -35,6 +35,38 @@ Sumeragi ایک وقت میں ایک بلاک کی اونچائی پر لیجر 
 پہلی ریلیز کے پروٹوکول میں صرف ایک عین مطابق `3f + 1` ووٹنگ کمیٹی کی اجازت ہے، 4 سے 31 توثیق کرنے والوں تک. اس وجہ سے درست سائز 4, 7, 10 اور اسی طرح ہیں، 31 تک. `n = 3f + 1` کے لئے ، بازنطینی غلطی کا بجٹ `f` ہے اور کمیٹی کووروم `2f + 1` ہے۔ ابتداء کی نسل اور اسٹارٹ اپ کی توثیق کسی بھی دوسری کمیٹی جیومیٹری کو مسترد کرتی ہے۔
 
 مبصرین کے نیٹ ورک نوڈ وابستہ بلاکس کو مطابقت پذیر کرسکتے ہیں ، لیکن وہ تجویز نہیں کرتے ، ووٹ نہیں دیتے ، یا کمیٹی کووروم کی طرف شمار نہیں کرتے ہیں۔ مبصرین کا استعمال کریں جب کسی تعیناتی میں مقامی استفسار کی صلاحیت ، انڈیکسنگ ، مانیٹرنگ ، یا علاقائی بلاک نقل کی ضرورت ہو بغیر ووٹنگ کی تصدیق کرنے والوں کی تعداد میں اضافہ کیے۔
+
+ایک مبصر نوڈ شامل کریں جس کی اپنی کلید اور اسٹوریج ہو۔ اسے اصل دستخط شدہ جینیسس بلاک اور نیٹ ورک کے قابلِ اعتماد ساتھی نوڈز کی تفصیل دیں۔ نوڈ شروع کرنے کا صرف ایک طریقہ منتخب کریں۔ چار توثیق کنندگان کی صورت میں اب بھی تین ووٹ درکار ہیں۔ پڑھنے کی درخواستیں قبول کرنے سے پہلے آخری لاگو کردہ بلاک کی اونچائی اور ہیش کا موازنہ کسی توثیق کنندہ کے ریکارڈ سے کریں۔
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+رجسٹریشن کے لیے اجازت درکار ہے اور اس سے ووٹ دینے کا حق نہیں ملتا۔ مبصر کو ہٹانے سے پہلے پڑھنے کی نئی درخواستیں لینا بند کریں، جاری درخواستیں مکمل ہونے دیں اور موجودہ اور آئندہ دونوں کمیٹیوں کی رکنیت کی جانچ کریں۔ اس کے بعد مبصر کو بند کریں۔ بحالی کے لیے اس کی اسٹوریج محفوظ رکھیں۔ کسی فعال توثیق کنندہ کو ہٹانے سے پہلے کمیٹی کی تشکیل میں منظور شدہ تبدیلی نافذ کرنا ضروری ہے۔
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### تبدیلیاں اور بازیابی دیکھیں {#view-changes-and-recovery}
 

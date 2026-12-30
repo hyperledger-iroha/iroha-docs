@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/configure/genesis.md
-translation_source_hash: a6b8b2b02e0074e6c90d9aa9337af3e2496a02beb2f57f575dc0780014df04b2
+translation_source_hash: 9d4388f2b5e863bad5fa00a62587abb4f87c37f0e91bca1104fb7fc34e7990cf
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # blockchain ပေါ်ထွန်းမှု {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 genesis သည် ဘလော့ခ်ချိန်း၏ ကနဦးအခြေအနေကို သတ်မှတ်သည်။ ပြင်ဆင်နိုင်သော မူရင်းသည် JSON manifest ဖြစ်ပြီး Iroha 3 နိုဒ်သည် လက်မှတ်ထိုးထားသော Norito transaction ဖိုင်ကို ဖတ်ယူအသုံးပြုသည်။
 
@@ -21,7 +23,7 @@ genesis သည် ဘလော့ခ်ချိန်း၏ ကနဦးအခ�
 မူရင်း repository တွင် မူလ manifest ကို `defaults/genesis.json` ၌ ထည့်ပေးထားသည်။ Kagami ဖြင့် ထုတ်လုပ်သော ကွန်ရက်များသည် ၎င်းတို့၏ ကိုယ်ပိုင် manifest နှင့် လက်မှတ်ထိုးထားသော transaction ကို ရလဒ်ဖိုင်တွဲထဲသို့ ရေးထုတ်သည်။
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 ဒီစာရင်းထဲမှာ ဖန်တီးထားတဲ့ `README.md` ဟာ ရွေးချယ်ထားတဲ့ profile အတွက် တိကျတဲ့ file တွေနဲ့ launch command တွေကို မှတ်တမ်းတင်ပါတယ်။
@@ -43,8 +45,8 @@ public_key = "ed0120..."
 Technical Manifesto ကို လက်နဲ့ တည်းဖြတ်ရင် Network Peers တွေကို မစတင်ခင် validate နဲ့ sign လုပ်ပါ။
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt
 ```

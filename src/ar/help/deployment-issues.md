@@ -1,12 +1,14 @@
 ---
 translation_locale: ar
 translation_source: /help/deployment-issues.md
-translation_source_hash: 3e4042ed4e92a8df567f3500a84cfe32a3d10e22663204b07423ff4cf0fd0c5c
+translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # استكشاف مشكلات النشر وإصلاحها {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
 
 يقدم هذا القسم نصائح لحل المشكلات المتعلقة بنشر Iroha 3. إذا لم يتم وصف المشكلة التي تواجهها هنا، فاتصل بنا عبر [تليغرام](https://t.me/hyperledgeriroha).
 
@@ -15,7 +17,7 @@ translation_engine: bing-translator-llm
 للنشر المحلي والاختباري، يُفضل استخدام القطع البرمجية المولَّدة بواسطة Kagami بدلاً من ملفات نظراء الشبكة المكتوبة يدويًا:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 يحتوي الدليل المُنشأ على تكوينات الأقران الشبكيين ومواد التأسيس للبلوكتشين وبرامج البدء و README لخط البناء Iroha 3.
@@ -34,7 +36,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 استخدم تتبع الإعدادات عندما يقرأ الشيطان أكثر من طبقة TOML:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker وتأليف {#docker-and-compose}
@@ -68,7 +70,7 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 عند نشر Iroha 3 في بيئة خاصة أو محلية تستخدم SORA Nexus أو SoraFS أو مسارات متعددة، شغّل الخدمة القياسية مع تفعيل ملف التعريف هذا.
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 استخدم نفس الملف الشخصي بشكل متسق عبر المصادقين في نفس الشبكة.

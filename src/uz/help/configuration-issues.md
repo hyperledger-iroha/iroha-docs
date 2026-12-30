@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /help/configuration-issues.md
-translation_source_hash: 9d153d9cb8ce0341b35ba5a7e3823198e58464768e2a9a92ff8a5723f85e9351
+translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -11,6 +11,14 @@ translation_engine: bing-translator-llm
 Ushbu bo‘lim Iroha 3 konfiguratsiyasi uchun nosozliklarni bartaraf etish bo‘yicha maslahatlarni taqdim etadi. Avvalo [tugmalarni tekshirdi](./overview.md#check-the-keys) qilganingizga ishonch hosil qiling, chunki bu Iroha dagi muammolarning eng keng tarqalgan manbasidir.
 
 Agar siz duch kelayotgan muammo bu yerda tavsiflanmagan bo'lsa, biz bilan [Telegram](https://t.me/hyperledgeriroha) orqali bog'laning.
+
+Ish bo‘lmasa, zanjir bo‘sh bloklar yaratmaydi. Navbatda tranzaksiyalar bo‘lsa, validatorlar yuklamasini, soatlar sinxronligini va tarmoq ulanishini tekshiring. Imzolangan tranzaksiyaning amal qilish muddati bilan navbatdagi kutish vaqtining chegarasidan qaysi biri qisqaroq bo‘lsa, o‘sha qo‘llanadi. Mijozning kutish vaqti bundan oldin tugashi mumkin. Qayta yuborishdan avval dastlabki tranzaksiya xeshi orqali uning holatini tekshiring.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Eski blockchain genesis Docker Compose sozlamasida {#outdated-genesis-on-a-docker-compose-setup}
 

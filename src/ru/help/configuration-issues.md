@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /help/configuration-issues.md
-translation_source_hash: 9d153d9cb8ce0341b35ba5a7e3823198e58464768e2a9a92ff8a5723f85e9351
+translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -11,6 +11,14 @@ translation_engine: bing-translator-llm
 Этот раздел предлагает советы по устранению неполадок при настройке Iroha 3. Убедитесь, что вы сначала [проверил ключи](./overview.md#check-the-keys), так как это является самой частой причиной проблем в Iroha.
 
 Если описанная здесь проблема не соответствует вашей, свяжитесь с нами через [Телеграм](https://t.me/hyperledgeriroha).
+
+Когда нет работы, цепочка не создаёт пустых блоков. Если в очереди есть транзакции, проверьте нагрузку на валидаторы, синхронизацию часов и сетевые соединения. Срок действия ограничен меньшим из двух значений — сроком в подписанной транзакции и лимитом очереди. Клиент может прекратить ожидание раньше. Перед повторной отправкой проверьте статус по хешу исходной транзакции.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Устаревший генезис блокчейна на настройке Docker Compose {#outdated-genesis-on-a-docker-compose-setup}
 

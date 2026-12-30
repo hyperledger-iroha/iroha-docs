@@ -1,12 +1,14 @@
 ---
 translation_locale: am
 translation_source: /help/deployment-issues.md
-translation_source_hash: 3e4042ed4e92a8df567f3500a84cfe32a3d10e22663204b07423ff4cf0fd0c5c
+translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # የማሰማራት ችግሮችን መላ መፈለግ {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
 
 ይህ ክፍል ለ Iroha 3 ማሰማራት የመላ መፈለጊያ ምክሮችን ይሰጣል። እያጋጠመዎት ያለው ችግር እዚህ ካልተገለጸ፣ በ[ቴሌግራም](https://t.me/hyperledgeriroha) በኩል ያግኙን።
 
@@ -15,7 +17,7 @@ translation_engine: bing-translator-llm
 ለአካባቢያዊ እና ለሙከራ ማሰማራት፣ በእጅ ከተጻፉ የአውታረ መረብ አቻ ፋይሎች ይልቅ በ Kagami የተፈጠሩ አርቲፋክቶችን ይምረጡ -
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 የተፈጠረው ማውጫ የአውታረ መረብ አቻ ውቅሮችን፣ የብሎክቼይን ጀነሲስ ቁሳቁሶችን፣ የመነሻ ስክሪፕቶችን እና README ለ Iroha 3 የግንባታ መስመር ይዟል።
@@ -34,7 +36,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 ዴሞን ከአንድ በላይ TOML ንብርብር ሲያነብ የማዋቀሪያ ፍለጋን ይጠቀሙ -
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker እና ያፃፉ {#docker-and-compose}
@@ -68,7 +70,7 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 SORA Nexus፣ SoraFS ወይም በርካታ መስመሮችን በሚጠቀም የግል ወይም አካባቢያዊ የIroha 3 ዝርጋታ ላይ፣ ይህን መገለጫ አንቅተው መደበኛውን የበስተጀርባ አገልግሎት ያስጀምሩ።
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 በተመሳሳይ አውታረ መረብ ውስጥ ባሉ አረጋጋጮች ላይ ተመሳሳዩን መገለጫ በቋሚነት ይጠቀሙ።

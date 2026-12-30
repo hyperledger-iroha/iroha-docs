@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /help/configuration-issues.md
-translation_source_hash: 9d153d9cb8ce0341b35ba5a7e3823198e58464768e2a9a92ff8a5723f85e9351
+translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -11,6 +11,14 @@ translation_engine: nllb-200-ct2
 اس سیکشن میں Iroha 3 ترتیب کے لئے خرابیوں کا سراغ لگانے کے نکات پیش کیے گئے ہیں۔ یقینی بنائیں کہ آپ نے پہلے [ کی چابیاں ](./overview.md#check-the-keys) کو چیک کیا ہے ، کیونکہ یہ Iroha میں مسائل کا سب سے عام ذریعہ ہے۔
 
 اگر آپ کا مسئلہ یہاں بیان نہیں کیا گیا ہے، تو [ٹیلیگرام ](https://t.me/hyperledgeriroha) کے ذریعے ہم سے رابطہ کریں۔
+
+جب کوئی کام نہ ہو تو چین خالی بلاک نہیں بناتی۔ اگر قطار میں کام موجود ہے تو توثیق کنندگان پر بوجھ، ان کی گھڑیوں اور نیٹ ورک سے ان کے رابطے کی جانچ کریں۔ دستخط شدہ مدتِ اعتبار اور قطار کی مقررہ وقت کی حد میں سے جو کم ہو وہی لاگو ہوتی ہے۔ ممکن ہے کہ مدتِ اعتبار ختم ہونے سے پہلے ہی کلائنٹ کے انتظار کا وقت ختم ہو جائے۔ دوبارہ کوشش کرنے سے پہلے اصل ہیش کے ذریعے ٹرانزیکشن کی حالت معلوم کریں۔
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Docker Compose سیٹ اپ پر پرانی ابتداء {#outdated-genesis-on-a-docker-compose-setup}
 

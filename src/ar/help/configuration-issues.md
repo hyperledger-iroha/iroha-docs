@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /help/configuration-issues.md
-translation_source_hash: 9d153d9cb8ce0341b35ba5a7e3823198e58464768e2a9a92ff8a5723f85e9351
+translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -11,6 +11,14 @@ translation_engine: bing-translator-llm
 يقدم هذا القسم نصائح لحل المشكلات المتعلقة بتكوين Iroha 3. تأكد من [تحقق من المفاتيح](./overview.md#check-the-keys) أولاً، حيث إنه المصدر الأكثر شيوعًا للمشكلات في Iroha.
 
 إذا لم يتم وصف المشكلة التي تواجهها هنا، فاتصل بنا عبر [تليغرام](https://t.me/hyperledgeriroha).
+
+لا تنتج السلسلة الخاملة كتلًا فارغة. إذا كانت هناك عمليات في قائمة الانتظار، فافحص الحمل على عقد التحقق وساعاتها واتصالاتها. تتحدد الصلاحية بالمدة الأقصر بين مدة الصلاحية الموقّعة والحد الزمني لقائمة الانتظار. قد تنتهي مهلة العميل قبل انتهاء الصلاحية. تحقّق من حالة المعاملة باستخدام قيمة تجزئتها الأصلية قبل إعادة المحاولة.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## البلوكتشين الأساسي القديم على إعداد Docker Compose {#outdated-genesis-on-a-docker-compose-setup}
 

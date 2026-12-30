@@ -1,25 +1,20 @@
 ---
 translation_locale: ka
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # გაშვება Iroha ფიზიკურ სერვერზე- ზე {#running-iroha-on-bare-metal}
 
+[`iroha` · `iroha3d` · `kagami`](/ka/reference/binaries.md)
+
 გამოიყენეთ ეს სამუშაო ნაკადი, როდესაც გსურთ ქსელის პარების მართვა უშუალოდ მასპინძლებზე და არა Docker Compose. ამჟამინდელი წყარო ხე უზრუნველყოფს Kagami გენერატორებს, რომლებიც წერენ შესაბამის ბლოკჩეინის წარმოქმნას, ქსელის პარის კონფიგურაციას, კლიენტის კონფიგირებას და სტარტ / შეწყვეტის სკრიპტებს.
 
 ## 1. შექმენით ბინარები {#_1-build-the-binaries}
 
-Iroha სამუშაო სივრცედან:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[შენება წყაროდან](/ka/reference/binaries.md#build-from-source)
 
 ამან გამოიწვია:
 
@@ -32,7 +27,7 @@ cargo build --release \
 შექმენით Iroha 3-ის ოთხკვანძიანი ლოკალური ქსელი:
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 გამოსასვლელი დირექტორი შეიცავს გენერირებულ `genesis.json`, `genesis.signed.nrt`, ქსელის კვანძური ფაილები `config.toml`, `client.toml`, დამხმარე სკრიპტები და გენერაციული `README.md` ზუსტი ბრძანებების ამ ბუნდისთვის.
@@ -52,8 +47,8 @@ target/release/kagami localnet --peers 4 --out-dir ./localnet
 გამოიყენეთ შექმნილი კლიენტის კონფიგურაცია:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 შეაჩერეთ გენერირებული ადგილობრივი ქსელი:

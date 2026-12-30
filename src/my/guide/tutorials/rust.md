@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: a2ba157727e77df8174c02e750b8a596953190912ba7cae53d3d4f0b3a1dc9d9
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Rust {#rust}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 Rust အကောင်အထည်ဖော်မှုက အဓိက အလုပ်ခွင်မှာ တည်ရှိပြီး Iroha 3 ကုဒ်ဘေ့စ်နဲ့ အလုပ်လုပ်ဖို့ တိုက်ရိုက်ဆုံးနည်းလမ်းဖြစ်နေဆဲပါ။
 
@@ -26,12 +28,13 @@ Upstream repository မှာ လက်ရှိမှာ ဖော်ပြထ�
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 သိုလှောင်ရုံတွင် ထည့်ထားသော ပုံမှန် client ပြင်ဆင်သတ်မှတ်မှုဖြင့် အကိုးအကား client ကို လုပ်ဆောင်ပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 ## Taira ကို စမ်းကြည့်ပါ။ ဖတ်ရုံပဲ {#try-taira-read-only}
@@ -39,7 +42,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
 အလားတူ အလုပ်ခွင် စစ်ဆေးမှုကနေ အများပြည်သူ Taira ရောဂါရှာဖွေရေး အကူအညီကို စမ်းကြည့်ပါ။
 
 ```bash
-cargo run --bin iroha -- taira doctor \
+iroha taira doctor \
   --public-root https://taira.sora.org \
   --json
 ```
@@ -76,7 +79,7 @@ blockchain ledger မှစီမံခန့်ခွဲသော escrow အလ
 ဒေသခံ CLI အကူအညီ point-in-time data view ကို ပြန်လည်ဖန်တီးနိုင်သည်:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```
 
 ## မှတ်ချက်များ {#notes}

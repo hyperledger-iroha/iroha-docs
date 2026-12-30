@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: f2411fec1cc35b1bf7795a7ab5a0eb7a8eb6b60b4799ebf3db47208b902f87e6
+translation_source_hash: 020b3197706491e2021149eb6c81c35880b759c2f0bfa9954b21785c59cbc84d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -48,6 +48,112 @@ dependencies {
 הקהל API הוא Kotlin-ראשון ומספק אינטרופ ג'אבה כאשר מתקשרים JVM זקוקים לו. שינויים מקבילים משתקפים בהתאם `java/` יישום. האינטגרציות חדשות Android צריכות להתחיל עם האריפקטים של Kotlin למעלה .
 
 כולם. Kotlin מודולים אימונים JDK 8 API תאימות בזמן הקבלה עם `-Xjdk-release=8`, למרות שרשרת הכלים של הבנייה עצמה משתמשת JDK 21. לא להשתמש JDK 9+ APIs ב SDK קוד.
+
+## העברות וזרמי בלוקים ב־Java {#transfers-and-block-streams-in-java}
+
+אפשר להשתמש ב־`core-jvm` ישירות מתוך Java. הפונקציה `Ledger.transfer` מכינה העברה של `1.25` יחידות. העבירו את מזהה נכס המקור ואת כתובת ה־`I105` של הנמען. שלבו את התוצאה בעסקה, חתמו עליה ושלחו אותה.
+
+הפונקציה `Ledger.watch` מעבירה אירועי `Applied` בזמן אמת בפורמט JSON. השתמשו בלקוח עם `StreamingTransportExecutor` וסגרו את הזרם בסיום.
+
+```java
+import java.util.Collections;
+import java.util.function.Consumer;
+import org.hyperledger.iroha.sdk.client.stream.*;
+import org.hyperledger.iroha.sdk.core.model.Executable;
+import org.hyperledger.iroha.sdk.core.model.InstructionBox;
+import org.hyperledger.iroha.sdk.core.model.instructions.TransferWirePayloadEncoder;
+
+final class Ledger {
+    static Executable transfer(String sourceAssetId, String recipientI105) {
+        InstructionBox transfer = TransferWirePayloadEncoder.encodeAssetTransfer(
+            sourceAssetId, "1.25", recipientI105);
+        return Executable.instructions(Collections.singletonList(transfer));
+    }
+
+    static ToriiEventStream watch(ToriiEventStreamClient client,
+                                  Consumer<String> onBlock, Consumer<Throwable> onFailure) {
+        String filter = "{\"op\":\"eq\",\"args\":[\"block_status\",\"Applied\"]}";
+        ToriiEventStreamOptions options = ToriiEventStreamOptions.builder()
+            .putQueryParameter("filter", filter).build();
+        return client.openSseStream("/v1/events/sse", options, new ToriiEventStreamListener() {
+            @Override public void onEvent(ServerSentEvent frame) {
+                ToriiStreamException error = frame.terminalStreamError();
+                if (error != null) throw error;
+                onBlock.accept(frame.data);
+            }
+
+            @Override public void onError(Throwable error) {
+                onFailure.accept(error);
+            }
+        });
+    }
+}
+```
+
+לקבלת בלוקים שלמים, השתמשו ב־`setWebSocketConnector` עם מחבר מאומת והרשאת `CanReadAllLedgerData`. ספקו בקשת `BlockSubscriptionRequest` בפורמט Norito קנוני ללא דחיסה עם גובה התחלתי חיובי. העתיקו את המקטעים עד שערך `last` יהיה אמת, ואז פענחו את `BlockMessage` בעזרת המקודד שלכם. בסיום סגרו את החיבור.
+
+```java
+import java.nio.ByteBuffer;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import org.hyperledger.iroha.sdk.client.websocket.*;
+
+final class Blocks {
+    static ToriiWebSocketSession open(ToriiWebSocketClient client, byte[] request,
+            BiConsumer<ByteBuffer, Boolean> onChunk, Consumer<Throwable> onFailure) {
+        return client.connect("/v1/blocks/stream", null, new ToriiWebSocketListener() {
+            @Override public void onOpen(ToriiWebSocketSession session) {
+                session.sendBinary(ByteBuffer.wrap(request), true).whenComplete((unused, error) -> {
+                    if (error != null) {
+                        session.close();
+                        onFailure.accept(error);
+                    }
+                });
+            }
+
+            @Override public void onBinary(ToriiWebSocketSession session, ByteBuffer data, boolean last) {
+                onChunk.accept(data, last);
+            }
+
+            @Override public void onError(ToriiWebSocketSession session, Throwable error) {
+                onFailure.accept(error);
+            }
+        });
+    }
+}
+```
+
+ב־Android (רמת API 26 ומעלה), הצהירו על `android.permission.INTERNET` וממשו את שלוש המתודות המופשטות. מונה הדורות מונע מפעולות חוזרות של חיבור קודם לעדכן את המסך.
+
+```java
+import android.app.Activity;
+import org.hyperledger.iroha.sdk.client.stream.ToriiEventStream;
+import org.hyperledger.iroha.sdk.client.stream.ToriiEventStreamClient;
+
+abstract class BlockActivity extends Activity {
+    private ToriiEventStream stream;
+    private int generation;
+
+    protected abstract ToriiEventStreamClient client();
+    protected abstract void showBlock(String json);
+    protected abstract void showError(Throwable error);
+
+    @Override protected void onStart() {
+        super.onStart();
+        int active = ++generation;
+        stream = Ledger.watch(client(),
+            json -> runOnUiThread(() -> { if (generation == active) showBlock(json); }),
+            error -> runOnUiThread(() -> { if (generation == active) showError(error); }));
+    }
+
+    @Override protected void onStop() {
+        ++generation;
+        if (stream != null) stream.close();
+        stream = null;
+        super.onStop();
+    }
+}
+```
 
 ## בנייה וניסוי {#build-and-test}
 

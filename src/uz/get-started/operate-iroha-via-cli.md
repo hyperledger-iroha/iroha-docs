@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: 0547dc3da166f31e397381b2a6642000a7bc88f95903eab85f4ee972c945acdd
+translation_source_hash: 02454766e57a9e7adf28b1032e0056ac15e3f1c961ea38926b489b0ed00c9cf6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -26,7 +26,7 @@ Quyidagi misollar uning yaratilgan mijoz konfiguratsiyasidan — `./localnet/cli
 Eng yuqori darajadagi yordamni koʻrsating:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --config ./localnet/client.toml --help
 ```
 
 CLI ushbu yuqori darajadagi qo'mondonlik guruhlariga joylashtirilgan:
@@ -108,18 +108,18 @@ iroha --config ./taira.client.toml \
 Barcha domenlarni roʻyxatdan oʻtkazish:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 Oddiy domen yaratish deklarativ alias rejalashtiruvchidan foydalanadi; `ledger domain` buyruqida `register` kichik buyruq yo'q. `docs.universal` uchun sirsiz `AliasSetupPlanRequestV1` niyatni SDK yoki onboarding xizmati bilan tayyorlang, so'ngra uni rejalashtiring va qo'llash:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
@@ -128,14 +128,14 @@ Niyat pinslar ma’lumotlar makoni ID, kanonik egasi hisob raqami, ijara muddati
 Sodda ping-transaksiya yuboring:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
+iroha --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
 ```
 
 Oxirgi blokni oʻqing yoki blok tadbirlariga obuna boʻling:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 ## 5. Operatorlar qo'mondonlari {#_5-operator-commands}
@@ -145,7 +145,7 @@ Konsens operatorining buyruqlari uchun ruxsatnomalar ro'yxatidan o'tkaziladigan 
 ```bash
 : "${OPERATOR_KEY_FILE:=./secrets/operator.key}"
 
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
@@ -154,7 +154,7 @@ cargo run --bin iroha -- \
 O'rinsiz navbat, konveyer, saylov va yo'nalish diagnostikasi:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
@@ -163,7 +163,7 @@ cargo run --bin iroha -- \
 Eng yuqori va qulfli quorum sertifikatlari:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi qc
@@ -172,7 +172,7 @@ cargo run --bin iroha -- \
 Zaryaddagi konsensus parametrlari:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi params
@@ -188,5 +188,5 @@ cargo run --bin iroha -- \
 Manba hisobidan to'liq Markdown yordam snapshotini qayta tiklash uchun quyidagilarni ishga tushiring:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```

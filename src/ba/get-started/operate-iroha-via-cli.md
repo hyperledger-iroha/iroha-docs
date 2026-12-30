@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: 0547dc3da166f31e397381b2a6642000a7bc88f95903eab85f4ee972c945acdd
+translation_source_hash: 02454766e57a9e7adf28b1032e0056ac15e3f1c961ea38926b489b0ed00c9cf6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -26,7 +26,7 @@ bash ./localnet/start.sh
 Иң юғары кимәлдәге ярҙам күрһәтегеҙ:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --config ./localnet/client.toml --help
 ```
 
 CLI түбәндәге юғары кимәлдәге команда төркөмдәренә бүленгән:
@@ -108,18 +108,18 @@ iroha --config ./taira.client.toml \
 Бөтә домендар исемлеге:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ғәҙәти домен булдырыу декларатив псевдоним планер ҡуллана; `ledger domain` командование юҡ `register` Подкомандующий, йәшеренһеҙ әҙерләнегеҙ. `AliasSetupPlanRequestV1` маҡсаты өсөн `docs.universal` һеҙҙең менән SDK йәки инеү сервисы, һуңынан уны планлаштырып һәм ҡулланыу:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
@@ -128,14 +128,14 @@ cargo run --bin iroha -- --config ./localnet/client.toml \
 Ябай Пинг транзакцияһын ебәр:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
+iroha --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
 ```
 
 Һуңғы блокты уҡығыҙ йәки блок ваҡиғаларына яҙылығыҙ:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 ## 5. Операторҙар командаһы {#_5-operator-commands}
@@ -145,7 +145,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
 ```bash
 : "${OPERATOR_KEY_FILE:=./secrets/operator.key}"
 
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
@@ -154,7 +154,7 @@ cargo run --bin iroha -- \
 Авторитетлы булмаған сират, үткәргес линияһы, һайлауҙар һәм юл диагностикаһы:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
@@ -163,7 +163,7 @@ cargo run --bin iroha -- \
 Иң юғары һәм бикле кворум сертификаттары:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi qc
@@ -172,7 +172,7 @@ cargo run --bin iroha -- \
 Сылбырҙағы консенсус параметрҙары:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi params
@@ -188,5 +188,5 @@ cargo run --bin iroha -- \
 Барлыҡ Markeddown ярҙам снапшоттарын ҡайтарыу өсөн сығанаҡ иҫәбенә инеү, эшләй:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```

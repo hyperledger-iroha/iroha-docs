@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: fc62efbb6100308bb7a929e18c9c8b6860372abd6d0009616ea63d7c77b6b1eb
+translation_source_hash: d1f715a4c69098e6139d36f641057cf5e8bce59a98091afcca276613048e040a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -201,6 +201,8 @@ iroha --config ./localnet/client.toml \
 |丢弃的消息|`dropped_messages`, `sumeragi_consensus_message_handling_total` |在负载期间的下降通常解释了延迟峰值|
 |有效载荷和 DA 回收| `sumeragi_missing_block_requests`, `sumeragi_missing_block_oldest_ms`, `sumeragi_missing_block_fetch_total`, `sumeragi_da_gate_block_total`, `sumeragi_da_gate_satisfied_total` |持续出现的请求、不断增加的等待时间或重复触发的 DA 门控，表明区块体或分片获取出现问题。|
 |提交定决数|`sumeragi_commit_signatures_counted`, `sumeragi_commit_signatures_required` |已计数的签名应该迅速达到所需的共数.|
+
+在基于 [`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372) 构建的节点上，`torii_websocket_connections_active` 统计当前的 WebSocket 连接数。每个连接从协议升级成功时开始计入，直到连接断开。查询 `/v1/blocks/stream` 时请选择 `stream="blocks"`，查询 `/v1/events/ws` 时请选择 `stream="events"`。本指南采用的版本 `0010c5a700` 未提供此指标。
 
 如果仅在 `/v1/sumeragi/status` 中存在一个指标,则将 JSON 的快照捕捉到与Prometheus痕相同的运行构件中.
 

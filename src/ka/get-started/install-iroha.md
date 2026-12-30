@@ -1,12 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /get-started/install-iroha.md
-translation_source_hash: f7f68228d219cc1c0ea5af128ba5dc956640df8a3d264ed3a4862447b3348a7d
+translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # დამონტაჟება Iroha 3 {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/ka/reference/binaries.md)
 
 აღნიშნული გვერდი მოიცავს Iroha 3 ინსტრუმენტების ჯაჭვისა და ბინარების ამჟამინდელი დამონტაჟების სამუშაო პროცესს, რომლებიც იყენებენ `hyperledger-iroha/iroha` სამუშაო სივრცეს ზემოთ.
 
@@ -27,32 +29,40 @@ git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
 
+### დამატებითი სამუშაო გარემო Nix-ით {#optional-nix-development-shell}
+
+თუ Nix-ს იყენებთ, სამუშაო გარემო საცავის ძირეული საქაღალდიდან გახსენით. Fenix გთავაზობთ Rust-ის სტაბილურ ვერსიას, რომელიც შეიძლება განსხვავდებოდეს `rust-toolchain.toml`-ში მითითებული ვერსიისგან. ეს ბრძანება არ ცვლის `flake.lock`-ს, ამიტომ დაუფიქსირებელი დამოკიდებულებები შეიძლება ყოველ გაშვებაზე შეიცვალოს.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+ხელსაწყოს დასამატებლად ფაილში [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) მოძებნეთ `devShells.default`. სიაში `nativeBuildInputs` ჩაწერეთ `jq` ცალკე ხაზზე `pkg-config`-ის შემდეგ. გაუშვით `exit`, ხელახლა გახსენით გარემო და ვერსია შეამოწმეთ ბრძანებით `jq --version`.
+
 ## 3. შექმენით სამუშაო ადგილი {#_3-build-the-workspace}
 
 აშენეთ ყველაფერი:
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 უფრო მცირე ოპერატორზე ორიენტირებული ნაგებობისთვის, შეადგინეთ მხოლოდ ძირითადი ბინარული:
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[შენება წყაროდან](/ka/reference/binaries.md#build-from-source)
 
 მოპოვებული ბინარიები იწერება `target/debug/` ან `target/release/`-ზე.
 
 ## 4. შემოწმეთ დამონტაჟებული ინსტრუმენტები. {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 ოთხი ბინარი, რომელიც ჩვეულებრივ გამოიყენებთ:

@@ -8,7 +8,6 @@ translation_engine: nllb-200-ct2
 
 # Аҡыллы килешеүҙәр {#smart-contracts}
 
-
 Iroha операциялар үтәү `Executable` файҙалы йөкләмәләр. хәҙерге мәғлүмәттәр моделе хуплай:
 
 - `Executable::Instructions`: Iroha Махсус инструкцияларҙың тәртипле йыйылмаһы

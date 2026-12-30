@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: 0547dc3da166f31e397381b2a6642000a7bc88f95903eab85f4ee972c945acdd
+translation_source_hash: 02454766e57a9e7adf28b1032e0056ac15e3f1c961ea38926b489b0ed00c9cf6
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -26,7 +26,7 @@ bash ./localnet/start.sh
 Ցույց տվեք լավագույն մակարդակի օգնությունը.
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --config ./localnet/client.toml --help
 ```
 
 CLI կազմակերպվում է հետեւյալ բարձր մակարդակի հրամանատարական խմբերի մեջ.
@@ -108,18 +108,18 @@ iroha --config ./taira.client.toml \
 Ցուցադրել բոլոր տիրույթները.
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 Սովորական տիրույթի ստեղծումը օգտագործում է հայտարարական alias պլանավորիչը. `ledger domain` հրամանը չունի `register` ենթհրամանատար: Նախապատրաստեք գաղտնիքազերծված `AliasSetupPlanRequestV1` մտադրություն `docs.universal` ՝ ձեր SDK կամ ներբորդման ծառայության միջոցով, ապա պլանավորել եւ կիրառել այն:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
@@ -128,14 +128,14 @@ Intent- ը փայլում է տվյալների տարածքը ID, կանոնի�
 Հեռացրեք մի պարզ պինգ գործարք.
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
+iroha --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
 ```
 
 Կարդացեք վերջին բլոկը կամ բաժանորդագրվեք բլոկի իրադարձություններին.
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 ## 5. Օպերատորի հրամանատարներ {#_5-operator-commands}
@@ -145,7 +145,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
 ```bash
 : "${OPERATOR_KEY_FILE:=./secrets/operator.key}"
 
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
@@ -154,7 +154,7 @@ cargo run --bin iroha -- \
 Ոչ լիազորված հերթի, մշակման շղթայի, ընտրությունների եւ երթեւեկության ախտորոշման համար.
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
@@ -163,7 +163,7 @@ cargo run --bin iroha -- \
 Բարձրագույն եւ փակ քվորումի վկայականներ.
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi qc
@@ -172,7 +172,7 @@ cargo run --bin iroha -- \
 Շղթայի վրա համաձայնության պարամետրեր.
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi params
@@ -188,5 +188,5 @@ cargo run --bin iroha -- \
 Որպեսզի վերականգնել ամբողջ Markdown օգնության snapshot աղբյուրի ստուգման, գործարկել:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```

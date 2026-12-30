@@ -1,12 +1,14 @@
 ---
 translation_locale: he
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 168ee24e84f9225e81365658018717155476ae1508fefba5e0234e0bf6feefbd
+translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review
 ---
 
 # אחסון מפתחות קריפטוגרפיים {#storing-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/he/reference/binaries.md)
 
 מפתח פרטי יכול לאשר כל פעולה המותרת לסמכות המשויכת אליו. לעולם אין לשתף מפתח פרטי. יש להגן באותה מידה על חומר האתחול, סודות שחזור, אסימוני נושא וקובצי מפתחות שיוצאו.
 
@@ -25,7 +27,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review
 לצורך פיתוח מקומי, בדיקות מבוקרות או העברה מאובטחת למשמורת, אפשר לייצא מפתח לקובץ בעל הרשאות מוגבלות. בפלטפורמת Unix נתמכת, יש ליצור ספריית מפתחות חדשה באמצעות `kagami`:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 ספריית האב חייבת להיות קיימת. ספריית היעד חייבת להיות חדשה או כבר בבעלות המשתמש הנוכחי, במצב `0700`, ללא קישורים סמליים וריקה. Kagami כותב את `public.key` ואת `private.key` במצב `0600`; האפשרות `--pop` כותבת גם את `pop.hex`. הפקודה נכשלת בפלטפורמות שבהן Kagami אינו יכול לאכוף את כללי מערכת הקבצים המגבילים גישה לבעלים בלבד.

@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /blockchain/permissions.md
-translation_source_hash: 1a12b47fa14bb011c9a916e70a1a8b5c083061880e1564a0be861c13cf562a77
+translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -98,6 +98,21 @@ let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
 የፍቃድ ፍተሻዎች የሚተገበሩት በነቃ አስፈፃሚው ነው። ነባሪው አስፈፃሚው አብሮገነብ የፍቃድ አረጋጋጮችን እና የቶከን ፍቺዎችን ያቀርባል፣ እና አውታረ መረብ የሚጠቀመውን አስፈፃሚ በማሻሻል ፖሊሲን ሊለውጥ ይችላል።
 
 አረጋጋጮች የማረጋገጫ ውሳኔ ይመልሳሉ። አረጋጋጭ ቀዶ ጥገናን ሊፈቅድ፣ በምክንያት ሊክደው ወይም ክዋኔው ከአረጋጋጩ ወሰን ውጭ ከሆነ ሊዘለለው ይችላል። የተመረጠው ዳኛ መመሪያው፣ ጥያቄው ወይም አገላለጹ መቀጠል ይችል እንደሆነ ለመወሰን እነዚያን ፍርዶች ያጣምራል።
+
+የንብረት ትርጉሙ ባለቤት የደመወዝ ክፍሉ ለአንድ ተቀባይ ብቻ አዲስ አሃድ እንዲፈጥር ሊፈቅድ ይችላል። ለሁለተኛ ተቀባይ የቀረበ ጥያቄ ውድቅ መሆኑን ይፈትሹ። በሚናዎች አማካይነት የበለጠ ሰፊ ፈቃድ ተሰጥቶ እንደሆነም ያረጋግጡ። ባለቤቱም እንኳን ማጽደቂያ እንዲያገኝ የሚያስገድድ ደንብ ከሆነ የአስፈጻሚው ፖሊሲ አዲስ አሃድ የሚፈጠርባቸውን መንገዶች በሙሉ ማካተት አለበት።
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## የሚደገፉ መጠይቆች {#supported-queries}
 

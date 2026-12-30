@@ -2655,6 +2655,9 @@ function protectMachineTranslationLiterals(content: string): { masked: string; r
   masked = masked.replace(/\\\[[\s\S]*?\\\]/gu, protect)
   masked = masked.replace(/\\\((?:(?!\\\))[^\n])*\\\)/gu, protect)
   masked = masked.replace(/(?<!\\)\$(?!\s)(?:\\.|[^$\n])+(?<!\s)\$/gu, protect)
+  masked = masked.replace(/\[([^\]\n]+)\](?=[([])/gu, (link, label: string) =>
+    isPreservedTechnicalLinkLabel(label.trim()) ? `[${protect(label)}]` : link,
+  )
   masked = masked.replace(/(\]\(\s*)(?:<([^>\n]+)>|([^\s)\n]+))/gu, (match) => protect(match))
   masked = masked.replace(/<[^>\n]+>/gu, protect)
   masked = masked.replace(/\bhttps?:\/\/[^\s<>)\]]+/giu, protect)
@@ -3810,7 +3813,7 @@ function sha256(content: string): string {
 export function technicalIdentifiers(source: string): Map<string, number> {
   // Translation joins soft-wrapped prose and may omit emphasis delimiters.
   // Count identifiers in the same visible prose on both sides; keep code literal.
-  const text = markdownTranslationUnits(source)
+  const text = markdownTranslationUnits(source.replace(/\r\n/gu, '\n'))
     .map((unit) =>
       unit.translate && unit.content.includes('_') ? removeTranslatableEmphasis(unit.content) : unit.content,
     )
@@ -4938,7 +4941,10 @@ async function replaceMarkdownLinkLabels(
   if (matches.length === 0) return source
   const labels = await Promise.all(
     matches.map((match) =>
-      isPreservedTechnicalLinkLabel(match[2].trim()) ? match[2] : translateMarkdown(match[2], locale, provider),
+      // The enclosing document has already clarified this label in context.
+      isPreservedTechnicalLinkLabel(match[2].trim())
+        ? match[2]
+        : translateInlineIdentifierMarkdown(match[2], locale, provider),
     ),
   )
   let output = ''

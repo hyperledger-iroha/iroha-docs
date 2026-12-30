@@ -1,12 +1,13 @@
 ---
 translation_locale: hy
 translation_source: /help/deployment-issues.md
-translation_source_hash: 3e4042ed4e92a8df567f3500a84cfe32a3d10e22663204b07423ff4cf0fd0c5c
+translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
-
 # Տեղադրման խնդիրների լուծումը {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
 Այս բաժինը առաջարկում է խնդիրների լուծման խորհուրդներ Iroha 3 տեղակայումների համար: Եթե խնդիրը չի նկարագրվել այստեղ, կապվեք մեզ հետ [Telegram](https://t.me/hyperledgeriroha).
 
@@ -15,7 +16,7 @@ translation_engine: nllb-200-ct2
 Տեղական եւ փորձարկման տեղակայման համար նախընտրեք Kagami կողմից ստեղծված արվեստի գործիքներ ձեռքով գրված զուգահեռ ֆայլերի փոխարեն.
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Ստեղծված ցուցակը պարունակում է հանգույցների կոնֆիգներ, գենեզի նյութեր, սկիզբային գրառումներ եւ README ՝ Iroha 3 կառուցման գծի համար:
@@ -34,7 +35,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 Երբ դևմոնը կարդում է մի քանի TOML շերտ, միացրեք կազմաձևման աղբյուրների հետագծումը։
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker եւ Համադրում {#docker-and-compose}
@@ -68,7 +69,7 @@ Kubernetes-ի դեպքում յուրաքանչյուր վավերացնող դ�
 Եթե Iroha 3-ի մասնավոր կամ տեղային միջավայրում օգտագործվում են SORA Nexus-ը, SoraFS-ը կամ մի քանի ուղիներ, միացրեք այս պրոֆիլը և գործարկեք ստանդարտ ֆոնային ծառայությունը։
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 Օգտագործեք նույն պրոֆիլը միեւնույն ցանցի վավերացողների միջեւ:

@@ -1,12 +1,14 @@
 ---
 translation_locale: es
 translation_source: /help/deployment-issues.md
-translation_source_hash: 3e4042ed4e92a8df567f3500a84cfe32a3d10e22663204b07423ff4cf0fd0c5c
+translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Solución de problemas de implementación {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/es/reference/binaries.md)
 
 Esta sección ofrece consejos para la solución de problemas de las implementaciones de Iroha 3. Si el problema que está experimentando no se describe aquí, contáctenos a través de [Telegram](https://t.me/hyperledgeriroha).
 
@@ -15,7 +17,7 @@ Esta sección ofrece consejos para la solución de problemas de las implementaci
 Para implementaciones locales y de prueba, prefiera artefactos generados por Kagami en lugar de archivos de pares de red escritos a mano:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 El directorio generado contiene configuraciones de pares de red, material de génesis de la blockchain, scripts de inicio y un README para la línea de construcción Iroha 3.
@@ -34,7 +36,7 @@ Verifica estos artículos primero:
 Use el seguimiento de configuración cuando el demonio lea más de una capa TOML:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker y Docker Compose {#docker-and-compose}
@@ -68,7 +70,7 @@ Si un pod se reinicia repetidamente, compare la configuración generada en el po
 Para un despliegue privado o local de Iroha 3 que utilice SORA Nexus, SoraFS o varios carriles, inicie el servicio estándar con este perfil habilitado.
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 Usa el mismo perfil de forma constante en los validadores de la misma red.

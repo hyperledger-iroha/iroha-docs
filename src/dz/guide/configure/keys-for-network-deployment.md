@@ -1,11 +1,13 @@
 ---
 translation_locale: dz
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 9c9d3bcf68364768385cf1049d4595d6305d0556c2be2ec651dd30c04424da15
+translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
 # མཐུན་རྐྱེན་ལག་ལེན་གྱི་དོན་ལུ་ ལྡེ་མིག {#keys-for-network-deployment}
+
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
 
 ཡོངས་འབྲེལ་ག་ར་ལུ་ མཁོ་མངགས་འབད་མི་དང་ མཉམ་རོགས་ རིགས་མཚན་མཚན་རྟགས་བཀོད་ནི་དང་ NPoS ཡང་ན་ Nexus གསལ་སྡུད་ཚུ་གི་དོན་ལུ་ BLS བདེན་དཔྱད་འབད་མི་ངོ་རྟགས་ཚུ་གི་དོན་ལུ་ ལྡེ་མིག་རྒྱུ་ཆ་སོ་སོ་དགོཔ་ཨིན།
 
@@ -20,13 +22,13 @@ translation_engine: human-reviewed
 ས་གནས་ཀྱི་ ཡང་ན་ བརྟག་དཔྱད་ལག་ལེན་ཚུ་གི་དོན་ལུ་ Kagami གིས་ འ་ནི་ཡིག་སྣོད་ཚུ་ གཅིག་ཁར་སྤེལ་གཏང་དགོ།
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 ད་ལྟོ་ཡོད་པའི་ཡོངས་འབྲེལ་ཡང་ན་གསལ་སྡུད་ཅིག་གི་དོན་ལུ་ ལམ་སྟོན་འབད་ཡོད་པའི་རྒྱུན་རིམ་འདི་ལག་ལེན་འཐབ།
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## རང་རྐྱང་གི་ལྡེ་མིག་གཉིས་བཟོ་ནི། {#generate-individual-key-pairs}
@@ -34,14 +36,14 @@ cargo run --bin kagami -- wizard
 རང་དབང་ལྡེ་མིག་རྒྱུ་ཆའི་དོན་ལུ་ `kagami keys` ལག་ལེན་འཐབ།
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 BLS བདེན་དཔྱད་པ གི་ནང་དོན་གི་དོན་ལུ་ བདག་དབང་བདེན་ཁུངས བཙུགས།
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 

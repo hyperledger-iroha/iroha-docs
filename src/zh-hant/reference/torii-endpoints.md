@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
+translation_source_hash: c865cd9d27df49ab32c255bcd167ff4322e60f9248d720cb64e69000fd5d19ee
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -415,7 +415,7 @@ Accept: application/json
 
 ## 遠端測量個人資料 {#telemetry-profiles}
 
-端點可見性取決於節點的 `telemetry.profile`設定.當前配置顯示了五個個人資料級別:
+端點可見性取決於節點的 `telemetry_profile`設定.當前配置顯示了五個個人資料級別:
 
 |個人資料|`/status`|`/metrics`|開發人員的路線|
 | ----------- | --------- | ---------- | ---------------- |

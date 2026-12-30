@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/metadata.md
-translation_source_hash: 20e78492bf757147f2c9afed2d3b51639bc79913d3d8e4351193b6011f5469c2
+translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a3b3d0b08b
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -56,6 +56,109 @@ curl -fsS 'https://taira.sora.org/v1/accounts?limit=20' \
 - [`RemoveKeyValue`](/zh-hant/blockchain/instructions.md#setkeyvalue-removekeyvalue) 刪除一個鑰匙
 
 提交交易的授權主體必須具備目前執行階段驗證器要求的權限。如需預設權限介面，請參閱[權限權杖](/zh-hant/reference/permissions.md)。
+
+請使用有餘額的測試帳戶和一個新的中繼資料鍵。寫入會覆蓋舊值。請分別檢查讀取權限與修改中繼資料的權限。每個範例應獨立執行，僅在執行時提供簽署金鑰。
+
+```bash
+printf '%s\n' '{"tier":2}' |
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
+    account meta set --id "$ACCOUNT_ID" --key demoProfile
+iroha --config "$IROHA_CONFIG" account meta get --id "$ACCOUNT_ID" --key demoProfile
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
+  account meta remove --id "$ACCOUNT_ID" --key demoProfile
+```
+
+```js
+import {
+  buildSetAccountKeyValueInstruction, field, quoteAndSignTransaction,
+} from "@iroha/iroha-js"
+
+async function demoMetadata(torii, networkId, authority, privateKey) {
+  const key = "demoProfile"
+  const canonicalAuth = { accountId: authority, privateKey }
+
+  async function submit(instruction) {
+    const signed = await quoteAndSignTransaction(torii, {
+      networkId, authority, privateKey, instructions: [instruction],
+      feePayment: { payer: "authority", chargeLimits: [] },
+    }, { canonicalAuth })
+    await torii.submitTransactionAndWait(signed.signedTransaction)
+  }
+
+  await submit(buildSetAccountKeyValueInstruction({
+    accountId: authority, key, value: { tier: 2 },
+  }))
+  const page = await torii.accounts.list(
+    { filter: field("id").eq(authority), limit: 1 }, { canonicalAuth },
+  )
+  const row = page.items.find(item => item.id === authority)
+  const value = row?.metadata?.[key]
+  if (!value || typeof value !== "object" || Array.isArray(value) || value.tier !== 2) {
+    throw new Error("Check the metadata read")
+  }
+  await submit({ RemoveKeyValue: { Account: { object: authority, key } } })
+}
+```
+
+```python
+from iroha_python import TransactionDraft
+
+def demo_metadata(client, config, private_key):
+    key = "demoProfile"
+
+    def submit(draft):
+        envelope, _ = draft.quote_and_sign(client, private_key)
+        client.submit_transaction_envelope_and_wait(envelope)
+
+    submit(TransactionDraft(config).set_account_key_value(key, {"tier": 2}))
+    row = client.find_account(config.authority)
+    if row is None or (row.get("metadata") or {}).get(key) != {"tier": 2}:
+        raise ValueError("Check the metadata read")
+    submit(TransactionDraft(config).remove_account_key_value(key))
+```
+
+已註冊的簽署者可透過 `FindAccountById` 讀取自己的後設資料。`CanReadAccountData` 允許讀取特定帳戶後設資料的所有鍵和值。`CanReadAllLedgerData` 涵蓋所有帳戶。自訂執行器可進一步限制讀取權限。使用預設執行器將欄位從自己的帳戶移至另一個帳戶時，須具備目的帳戶的 `CanModifyAccountMetadata` 權限。
+
+這個 Rust 範例透過一筆交易在兩個不同帳戶之間移動兩個欄位。先前的讀取是獨立操作，目的地欄位的值可能遭覆寫。若可能同時寫入，請在執行交易時檢查實際值是否符合預期。此範例使用 [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/b1742e86fd3885b0ffb8ce2b81ca0839e51e88c7/crates/iroha/src/blocking.rs#L436-L453)。
+
+```rust
+use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
+use iroha_model_base::name::Name;
+
+fn move_demo_metadata(
+    client: &iroha::blocking::Client,
+    source: AccountId,
+    destination: AccountId,
+) -> eyre::Result<()> {
+    eyre::ensure!(source != destination, "choose two different accounts");
+    let fee = || FeePaymentIntent::authority(Vec::new(), None);
+    let label: Name = "demoLabel".parse()?;
+    let active: Name = "demoActive".parse()?;
+    client.submit_all(
+        [
+            SetKeyValue::account(source.clone(), label.clone(), Json::new("east")),
+            SetKeyValue::account(source.clone(), active.clone(), Json::new(true)),
+        ],
+        fee(),
+    )?;
+
+    let account = client
+        .client()
+        .query_single(FindAccountById::new(source.clone()))?;
+    let mut changes = Vec::<InstructionBox>::new();
+    for key in [label, active] {
+        let value = account
+            .metadata()
+            .get(&key)
+            .cloned()
+            .ok_or_else(|| eyre::eyre!("missing source key"))?;
+        changes.push(SetKeyValue::account(destination.clone(), key.clone(), value).into());
+        changes.push(RemoveKeyValue::account(source.clone(), key).into());
+    }
+    client.submit_all(changes, fee())?;
+    Ok(())
+}
+```
 
 ## 事件 {#events}
 

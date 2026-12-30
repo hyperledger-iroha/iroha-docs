@@ -1,12 +1,14 @@
 ---
 translation_locale: mn
 translation_source: /get-started/install-iroha.md
-translation_source_hash: f7f68228d219cc1c0ea5af128ba5dc956640df8a3d264ed3a4862447b3348a7d
+translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Суурилуулна уу Iroha 3 {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
 
 Энэ хуудас нь `hyperledger-iroha/iroha` ажлын орчныг ашиглан Iroha 3 хэрэгслийн багц ба бинаруудыг одоогийн суулгах ажлын урсгалыг хамардаг.
 
@@ -27,32 +29,40 @@ git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
 
+### Nix хөгжүүлэлтийн нэмэлт орчин {#optional-nix-development-shell}
+
+Nix ашигладаг бол кодын сангийн үндсэн хавтсаас орчныг нээнэ үү. Fenix нь Rust-ийн тогтвортой хувилбарыг өгдөг бөгөөд энэ нь `rust-toolchain.toml` дотор заасан хувилбараас ялгаатай байж болно. Энэ тушаал `flake.lock` файлыг өөрчлөхгүй тул хувилбар нь тогтоогдоогүй хамаарлууд ажиллуулах бүрд өөрчлөгдөж болно.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+Хэрэгсэл нэмэхийн тулд [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) дотроос `devShells.default` хэсгийг олоорой. `nativeBuildInputs` жагсаалтад `pkg-config` мөрийн дараа тусдаа мөрөнд `jq` гэж бичнэ үү. `exit` тушаалыг ажиллуулаад орчныг дахин нээж, `jq --version` тушаалаар хувилбарыг шалгана уу.
+
 ## 3. Ажлын орчныг байгуулах {#_3-build-the-workspace}
 
 Бүх зүйлийг барь
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 Жижиг оператор төвтэй хувилбарын хувьд зөвхөн гол бинаруудыг эвлүүлнэ үү:
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Эх сурвалжаас барих](/mn/reference/binaries.md#build-from-source)
 
 Үр дүнд гарсан хоёртын файлууд `target/debug/` эсвэл `target/release/` дээр бичигдэнэ.
 
 ## 4. Суулгасан хэрэгслүүдийг баталгаажуулна уу {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 Та ерөнхийдөө ашиглах дөрвөн хоёртын файл нь:

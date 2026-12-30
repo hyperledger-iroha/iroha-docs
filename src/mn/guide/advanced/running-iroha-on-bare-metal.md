@@ -1,25 +1,20 @@
 ---
 translation_locale: mn
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Босоо металл дээр Iroha ажиллах {#running-iroha-on-bare-metal}
 
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
+
 Сүлжээний хамтрагчдыг Docker Compose-ын дамжуулалгүйгээр шууд хост дээр ажиллуулахыг хүсэж байвал энэ ажлын урсгалыг ашиглана уу. Одоогийн эх сурвалжийн мод нь тохирох блокчэйн genesis, сүлжээний хамтрагчдын тохиргоо, клиент тохиргоо, эхлэх/зогсоох скриптийг бичдэг Kagami генераторуудыг өгдөг.
 
 ## 1. Бинар файлуудыг бүтээх {#_1-build-the-binaries}
 
-Эх үүсвэр Iroha ажлын талбараас:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Эх сурвалжаас барих](/mn/reference/binaries.md#build-from-source)
 
 Үүний үр дүнд:
 
@@ -32,7 +27,7 @@ cargo build --release \
 Дөрвөн хөрштэй Iroha 3 localnet үүсгээрэй:
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Гаралт директор нь үүсгэсэн `genesis.json`, `genesis.signed.nrt`, сүлжээний түнш `config.toml` файлууд, `client.toml`, туслах скриптүүд, болон тухайн багцад зориулсан яг командуудтай үүсгэгдсэн `README.md`-ийг агуулна.
@@ -52,8 +47,8 @@ target/release/kagami localnet --peers 4 --out-dir ./localnet
 Үүсгэсэн клиент тохиргоог ашигла:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 Дараах командыг ашиглан үүсгэсэн локалнетийг зогсооно:

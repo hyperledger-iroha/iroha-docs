@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/transactions.md
-translation_source_hash: 6381e93ada6191d15b11f7359e983e5c3dac49e69323b20da09959d5e04331f9
+translation_source_hash: cf34d264da6c6ae74f2bf215633cc2eec024f92bb15e689b5ac1be8ebad00e4b
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -17,6 +17,21 @@ Une transaction admise dans un bloc confirmé est stockée avec son résultat d'
 Pour le déplacement d'actifs préservant la confidentialité, voir [Transactions anonymes](./anonymous-transactions.md). Les transactions anonymes utilisent des notes d'actifs protégées, des engagements, des nullificateurs et des preuves à divulgation nulle de connaissance au lieu de modifications de solde de compte à compte publiques.
 
 Pour des preuves sur les effets d'exécution transparents sélectionnés, voir [FastPQ](./fastpq.md). FastPQ consomme les témoins d'exécution après l'exécution normale des transactions et construit des lots de preuves déterministes pour les transitions d'état prises en charge.
+
+Avec trois feuilles, le dernier hachage remonte sans modification. Le vérificateur a besoin d’un seul hachage frère et doit authentifier la racine et le nombre de feuilles. La mise en cache des hachages intermédiaires réduit le travail pour les preuves suivantes. Vérifiez séparément le résultat de l’exécution.
+
+En mémoire, `MerkleTree` représente les nœuds absents par `None`. Même un emplacement vide occupe de la mémoire. L’arbre ne remplace jamais un nœud absent par un hachage composé de zéros. Si les deux enfants sont absents, le hachage du nœud parent n’est pas calculé.
+
+```text
+       H(AB, C)
+        /    \
+ AB = H(A, B)  C
+      /  \     |
+     A    B    C
+
+leaf_count = 3
+proof(C) = [None, Left(AB)]
+```
 
 ## Essayez-le sur Taira {#try-it-on-taira}
 

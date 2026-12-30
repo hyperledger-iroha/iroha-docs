@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: f2411fec1cc35b1bf7795a7ab5a0eb7a8eb6b60b4799ebf3db47208b902f87e6
+translation_source_hash: 020b3197706491e2021149eb6c81c35880b759c2f0bfa9954b21785c59cbc84d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -48,6 +48,112 @@ dependencies {
 Jamoat API birinchi Kotlin bo‘lib, JVM so‘rayotgan mijozlar kerak bo‘lganda Java bilan o‘zaro ishlashni ta’minlaydi. Tenglashtirilgan o‘zgarishlar mos keladigan `java/` amalga oshirilmasida aks ettiriladi. Yangi Android integratsiyalar yuqoridagi Kotlin artefaktlaridan boshlanishi kerak.
 
 Barcha Kotlin modullar kompilyatsiya vaqtida `-Xjdk-release=8` bilan JDK 8 API mosligini ta’minlaydi, garchi qurilish vositalari o‘zi JDK 21 ni ishlatsa ham. SDK kodida JDK 9+ APIs dan foydalanmang.
+
+## Java orqali oʻtkazmalar va bloklar oqimi {#transfers-and-block-streams-in-java}
+
+Java kodida `core-jvm` modulidan bevosita foydalaning. `Ledger.transfer` usuli `1.25` birlikni oʻtkazishga tayyorlaydi. Manba aktivining identifikatori va oluvchining `I105` manzilini bering. Natijani tranzaksiyaga qoʻshing, soʻng uni imzolab yuboring.
+
+`Ledger.watch` usuli `Applied` hodisalarini real vaqtda JSON formatida yetkazadi. `StreamingTransportExecutor` bilan jihozlangan mijozdan foydalaning va ish tugagach oqimni yoping.
+
+```java
+import java.util.Collections;
+import java.util.function.Consumer;
+import org.hyperledger.iroha.sdk.client.stream.*;
+import org.hyperledger.iroha.sdk.core.model.Executable;
+import org.hyperledger.iroha.sdk.core.model.InstructionBox;
+import org.hyperledger.iroha.sdk.core.model.instructions.TransferWirePayloadEncoder;
+
+final class Ledger {
+    static Executable transfer(String sourceAssetId, String recipientI105) {
+        InstructionBox transfer = TransferWirePayloadEncoder.encodeAssetTransfer(
+            sourceAssetId, "1.25", recipientI105);
+        return Executable.instructions(Collections.singletonList(transfer));
+    }
+
+    static ToriiEventStream watch(ToriiEventStreamClient client,
+                                  Consumer<String> onBlock, Consumer<Throwable> onFailure) {
+        String filter = "{\"op\":\"eq\",\"args\":[\"block_status\",\"Applied\"]}";
+        ToriiEventStreamOptions options = ToriiEventStreamOptions.builder()
+            .putQueryParameter("filter", filter).build();
+        return client.openSseStream("/v1/events/sse", options, new ToriiEventStreamListener() {
+            @Override public void onEvent(ServerSentEvent frame) {
+                ToriiStreamException error = frame.terminalStreamError();
+                if (error != null) throw error;
+                onBlock.accept(frame.data);
+            }
+
+            @Override public void onError(Throwable error) {
+                onFailure.accept(error);
+            }
+        });
+    }
+}
+```
+
+Toʻliq bloklarni olish uchun `setWebSocketConnector` usulidan autentifikatsiyadan oʻtgan ulagich va `CanReadAllLedgerData` ruxsati bilan foydalaning. Boshlangʻich balandligi musbat boʻlgan `BlockSubscriptionRequest` soʻrovini siqilmagan kanonik Norito formatida bering. `last` rost boʻlguncha boʻlaklarni nusxalang, keyin `BlockMessage` xabarini oʻz kodekingiz bilan dekodlang. Ish tugagach seansni yoping.
+
+```java
+import java.nio.ByteBuffer;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import org.hyperledger.iroha.sdk.client.websocket.*;
+
+final class Blocks {
+    static ToriiWebSocketSession open(ToriiWebSocketClient client, byte[] request,
+            BiConsumer<ByteBuffer, Boolean> onChunk, Consumer<Throwable> onFailure) {
+        return client.connect("/v1/blocks/stream", null, new ToriiWebSocketListener() {
+            @Override public void onOpen(ToriiWebSocketSession session) {
+                session.sendBinary(ByteBuffer.wrap(request), true).whenComplete((unused, error) -> {
+                    if (error != null) {
+                        session.close();
+                        onFailure.accept(error);
+                    }
+                });
+            }
+
+            @Override public void onBinary(ToriiWebSocketSession session, ByteBuffer data, boolean last) {
+                onChunk.accept(data, last);
+            }
+
+            @Override public void onError(ToriiWebSocketSession session, Throwable error) {
+                onFailure.accept(error);
+            }
+        });
+    }
+}
+```
+
+Android tizimida (API 26 yoki yuqori) `android.permission.INTERNET` ruxsatini eʼlon qiling va uchta mavhum usulni amalga oshiring. Avlod hisoblagichi oldingi seansga tegishli qayta chaqiruvlarning ekranni yangilashiga yoʻl qoʻymaydi.
+
+```java
+import android.app.Activity;
+import org.hyperledger.iroha.sdk.client.stream.ToriiEventStream;
+import org.hyperledger.iroha.sdk.client.stream.ToriiEventStreamClient;
+
+abstract class BlockActivity extends Activity {
+    private ToriiEventStream stream;
+    private int generation;
+
+    protected abstract ToriiEventStreamClient client();
+    protected abstract void showBlock(String json);
+    protected abstract void showError(Throwable error);
+
+    @Override protected void onStart() {
+        super.onStart();
+        int active = ++generation;
+        stream = Ledger.watch(client(),
+            json -> runOnUiThread(() -> { if (generation == active) showBlock(json); }),
+            error -> runOnUiThread(() -> { if (generation == active) showError(error); }));
+    }
+
+    @Override protected void onStop() {
+        ++generation;
+        if (stream != null) stream.close();
+        stream = null;
+        super.onStop();
+    }
+}
+```
 
 ## Qurish va Sinash {#build-and-test}
 

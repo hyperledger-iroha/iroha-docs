@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/assets.md
-translation_source_hash: c80e6025007653b355d373394465d04adefc1221c8f34d9008f1c9cbabd3dc40
+translation_source_hash: 3f0d3821a752f8819f1fc86db8ae0711ff393f0cd517b26c3eab1846bcd26437
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -37,6 +37,15 @@ Aktiv ta’rifi identifikatorlari kanonik yashirin manzillardir. Ta’rif domen 
 - `value`: `Numeric` balans
 
 Ega hisob kanonik va domensiz. Aktiv ta’rifi ma’lumotlar makoni bilan aniqlashtirilgan domen ostida, masalan `payments.universal`, proyeksiya qilinishi mumkin.
+
+Dastlab aktiv ta’rifiga uni ro‘yxatdan o‘tkazgan hisob egalik qiladi. Boshlang‘ich blokda ta’rifni g‘aznachilikka, domenni esa saqlovchiga topshiring. Tarmoq ishga tushgach, aktiv chiqarish vakolati g‘aznachilikda qoladi. Domenni o‘tkazish aktiv chiqarish huquqini bermaydi va mijozlar hisobidagi qoldiqlarni ko‘chirmaydi.
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## Zarb qilish imkoniyati {#mintability}
 

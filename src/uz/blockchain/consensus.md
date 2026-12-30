@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/consensus.md
-translation_source_hash: fdc9a35ac2e43acda076104063b5a364feb5060a70473b51cf016b8adb1306d3
+translation_source_hash: 055afc3f0cfb8268bbe1ef3327bff80719ef9a17a7113d00e018f9759cf4fcb0
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -35,6 +35,38 @@ Ovozlar kichik, imzolangan konsensus xabarlaridir. Ular taklif qilingan blok, ba
 Birinchi reliz protokoli 4 tadan 31 tagacha validatorli, aynan `3f + 1` o‘lchamdagi ovoz beruvchi qo‘mitalarnigina qabul qiladi. Demak, yaroqli o‘lchamlar 4, 7, 10 va shu tartibda 31 gacha davom etadi. `n = 3f + 1` bo‘lganda Vizantiya xatolari chegarasi `f`, qo‘mita kvorumi esa `2f + 1` bo‘ladi. Genezis yaratish va ishga tushirish tekshiruvi boshqa qo‘mita tuzilishini rad etadi.
 
 Kuzatuvchi tugunlar yakunlangan bloklarni sinxronlashtirishi mumkin, ammo taklif bermaydi, ovoz bermaydi va yakunlash kvorumiga kiritilmaydi. Ishlab chiqarish muhitida mahalliy so‘rovlar, indekslash, kuzatuv yoki mintaqaviy blok nusxalari kerak bo‘lsa, kuzatuvchilardan foydalaning.
+
+O‘z kaliti va saqlash joyiga ega kuzatuvchi tugun qo‘shing. Imzolangan asl boshlang‘ich blok va tarmoqdagi ishonchli tugunlarni ko‘rsating. Ishga tushirishning bitta usulini tanlang. To‘rtta validator bo‘lsa, avvalgidek uchta ovoz talab qilinadi. O‘qish so‘rovlariga xizmat ko‘rsatishdan oldin oxirgi qo‘llangan blokning balandligi va xeshini validatordagi qiymatlar bilan solishtiring.
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+Ro‘yxatdan o‘tish uchun ruxsat talab qilinadi. Ro‘yxatdan o‘tishning o‘zi ovoz berish huquqini bermaydi. Kuzatuvchini olib tashlashdan oldin yangi o‘qish so‘rovlarini qabul qilishni to‘xtating va avvalgi so‘rovlar yakunlanishini kuting. Qo‘mitaning amaldagi hamda kuchga kirishi kutilayotgan tarkiblarini tekshiring, so‘ng kuzatuvchini to‘xtating. Keyinchalik tiklash uchun uning ma’lumotlarini saqlab qo‘ying. Faol validatorni olib tashlashdan oldin qo‘mita tarkibini tegishli ruxsat bilan o‘zgartirish lozim.
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### Oʻzgarishlar va tiklanish koʻrinishi {#view-changes-and-recovery}
 

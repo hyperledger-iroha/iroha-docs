@@ -1,12 +1,14 @@
 ---
 translation_locale: az
 translation_source: /help/deployment-issues.md
-translation_source_hash: 3e4042ed4e92a8df567f3500a84cfe32a3d10e22663204b07423ff4cf0fd0c5c
+translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Yerləşdirmə Problemlərinin Həlli {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
 Bu bölmə Iroha 3 yerləşdirmələri üçün problem həll etmə məsləhətləri təklif edir. Əgər yaşadığınız problem burada təsvir edilməyibsə, bizə [Telegram](https://t.me/hyperledgeriroha) vasitəsilə müraciət edin.
 
@@ -15,7 +17,7 @@ Bu bölmə Iroha 3 yerləşdirmələri üçün problem həll etmə məsləhətl�
 Yerli və test yerləşdirmələri üçün, əl ilə yazılmış şəbəkə həmkarı faylları əvəzinə Kagami tərəfindən yaradılan artefaktları üstün tutun:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Yaradılan kataloq şəbəkə həmkarı konfiqurasiyalarını, blockchain başlanğıc materiallarını, başlanğıc skriptlərini və Iroha 3 quruluş xətti üçün README-i ehtiva edir.
@@ -34,7 +36,7 @@ Yaradılan kataloq şəbəkə həmkarı konfiqurasiyalarını, blockchain başla
 Daemon bir TOML qatından çox oxuyanda konfiqurasiya izləməsindən istifadə edin:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker və Yarat {#docker-and-compose}
@@ -68,7 +70,7 @@ Kubernetes üçün hər bir doğrulayıcıya vəziyyətli infrastruktur kimi yan
 SORA Nexus, SoraFS və ya bir neçə zolaqdan istifadə edən özəl və ya lokal Iroha 3 yerləşdirməsində standart fon xidmətini bu profil aktiv olmaqla başladın.
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 Eyni şəbəkədəki doğrulayıcılar arasında eyni profildən ardıcıl istifadə edin.

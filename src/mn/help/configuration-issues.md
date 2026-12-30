@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /help/configuration-issues.md
-translation_source_hash: 9d153d9cb8ce0341b35ba5a7e3823198e58464768e2a9a92ff8a5723f85e9351
+translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -11,6 +11,14 @@ translation_engine: bing-translator-llm
 Энэ хэсэг нь Iroha 3 тохиргооны алдааг оношлох зөвлөмжүүдийг санал болгодог. Юуны түрүүнд [түлхүүрүүдийг шалгасан](./overview.md#check-the-keys)-ыг хийхийг баталгаажуулна уу, учир нь энэ нь Iroha-д гардаг хамгийн нийтлэг асуудлын эх үүсвэр юм.
 
 Хэрэв та тулгарч буй асуудал энд тодорхойлогдоогүй бол [Телеграм](https://t.me/hyperledgeriroha) хаягаар бидэнтэй холбогдоно уу.
+
+Гүйлгээ байхгүй үед хэлхээ хоосон блок үүсгэдэггүй. Хүлээгдэж буй гүйлгээ байвал баталгаажуулагчдын ачаалал, цагийн тохиргоо болон сүлжээний холболтыг шалгаарай. Гарын үсэг зурсан гүйлгээний хүчинтэй хугацаа болон дараалалд хүлээх хугацааны хязгаарын аль богино нь үйлчилнэ. Клиентийн хүлээх хугацаа үүнээс өмнө дуусаж болно. Дахин илгээхийн өмнө анхны гүйлгээний хешээр төлөвийг нь шалгаарай.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Docker Compose тохиргоонд хуучирсан блокчэйн үүсгэл {#outdated-genesis-on-a-docker-compose-setup}
 

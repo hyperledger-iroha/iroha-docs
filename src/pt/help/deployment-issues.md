@@ -1,12 +1,14 @@
 ---
 translation_locale: pt
 translation_source: /help/deployment-issues.md
-translation_source_hash: 3e4042ed4e92a8df567f3500a84cfe32a3d10e22663204b07423ff4cf0fd0c5c
+translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Solução de Problemas de Implantação {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/pt/reference/binaries.md)
 
 Esta seção oferece dicas de solução de problemas para implantações Iroha 3. Se o problema que você está enfrentando não estiver descrito aqui, entre em contato conosco via [Telegram](https://t.me/hyperledgeriroha).
 
@@ -15,7 +17,7 @@ Esta seção oferece dicas de solução de problemas para implantações Iroha 3
 Para implantações locais e de teste, prefira artefatos gerados por Kagami em vez de arquivos de pares de rede escritos à mão:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 O diretório gerado contém configurações dos pares de rede, material de gênese, scripts de inicialização e um README para a linha de compilação da Iroha 3.
@@ -34,7 +36,7 @@ Verifique estes itens primeiro:
 Use o rastreamento de configuração quando o daemon ler mais de uma camada TOML:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker e Docker Compose {#docker-and-compose}
@@ -68,7 +70,7 @@ Se um pod reiniciar repetidamente, compare a configuração gerada no pod com a 
 Em uma implantação privada ou local de Iroha 3 que use SORA Nexus, SoraFS ou várias vias, inicie o serviço padrão com esse perfil ativado.
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 Use o mesmo perfil de forma consistente entre os validadores na mesma rede.

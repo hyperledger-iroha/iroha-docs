@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /blockchain/consensus.md
-translation_source_hash: fdc9a35ac2e43acda076104063b5a364feb5060a70473b51cf016b8adb1306d3
+translation_source_hash: 055afc3f0cfb8268bbe1ef3327bff80719ef9a17a7113d00e018f9759cf4fcb0
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -36,6 +36,38 @@ Sumeragi software processing workflow တစ်ခုတည်းကို ခ�
 ပထမထုတ်ဝေမှု၏ ပရိုတိုကောသည် validator 4 ခုမှ 31 ခုအတွင်း အတိအကျ `3f + 1` ပါဝင်သော မဲပေးကော်မတီကိုသာ လက်ခံသည်။ ထို့ကြောင့် ခွင့်ပြုသော အရွယ်အစားများမှာ 4၊ 7၊ 10 စသည်ဖြင့် 31 အထိ ဖြစ်သည်။ `n = 3f + 1` ဖြစ်လျှင် ခံနိုင်သော Byzantine ချို့ယွင်းမှု အရေအတွက်မှာ `f` ဖြစ်ပြီး commit အတွက် quorum မှာ `2f + 1` ဖြစ်သည်။ Genesis ထုတ်လုပ်ခြင်းနှင့် စတင်ချိန် စစ်ဆေးခြင်းတို့က ဤပုံစံနှင့်မညီသော ကော်မတီ ဖွဲ့စည်းမှုအားလုံးကို ငြင်းပယ်သည်။
 
 Observer network peers တွေက နောက်ဆုံးသတ်မှတ်ထားတဲ့ blocks ကို synchronize လုပ်နိုင်ပေမဲ့ သဘောတူညီချက် အပြီးသတ်ရေး quorum အတွက် အဆိုပြု၊ မဲမပေးတာ (သို့) မရေတွက်တာပါ။ deployment တစ်ခုအတွက် ဒေသတွင်း query capacity, indexing, monitoring လိုတဲ့အခါ လေ့လာသူတွေကို သုံးပါ။ (သို့) မဲအတည်ပြုသူ အရေအတွက်ကို တိုးမြှင့်ခြင်းမရှိဘဲ ဒေသဆိုင်ရာ ဘလော့က ပေါင်းကူးမှုပါ။
+
+စောင့်ကြည့်စက်ကို ၎င်း၏ကိုယ်ပိုင်သော့၊ သိုလှောင်နေရာ၊ မူလလက်မှတ်ထိုးထားသော ကနဦးဘလောက်နှင့် ယုံကြည်ရသော ကွန်ရက်အဖော်စက်များဖြင့် ထည့်ပါ။ စတင်လည်ပတ်နည်း တစ်မျိုးကို ရွေးပါ။ အတည်ပြုစက် လေးလုံးအတွက် မဲသုံးမဲ လိုနေဆဲဖြစ်သည်။ ဖတ်ရှုရန် တောင်းဆိုမှုများကို မဆောင်ရွက်မီ နောက်ဆုံးအသုံးချထားသော ဘလောက်အမြင့်နှင့် ဟက်ရှ်တန်ဖိုးကို အတည်ပြုစက်တစ်လုံး၏ တန်ဖိုးများနှင့် တိုက်ဆိုင်စစ်ဆေးပါ။
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+မှတ်ပုံတင်ရန် ခွင့်ပြုချက်လိုပြီး မှတ်ပုံတင်ရုံဖြင့် မဲပေးခွင့် မရပါ။ စောင့်ကြည့်စက်ကို မဖယ်ရှားမီ ဖတ်ရှုရန် တောင်းဆိုမှုအသစ်များ လက်ခံခြင်းကို ရပ်ပြီး လက်ရှိတောင်းဆိုမှုများ ပြီးဆုံးသည်အထိ စောင့်ပါ။ လက်ရှိကော်မတီနှင့် အတည်ပြုရန် စောင့်ဆိုင်းနေသော ကော်မတီ နှစ်ခုလုံးကို စစ်ဆေးပြီးမှ စောင့်ကြည့်စက်ကို ရပ်ပါ။ ပြန်လည်ရယူနိုင်ရန် သိုလှောင်ထားသော ဒေတာကို ထိန်းသိမ်းပါ။ လည်ပတ်နေသော အတည်ပြုစက်ကို ဖယ်ရှားရန် ခွင့်ပြုထားသည့် ကော်မတီအပြောင်းအလဲကို ဦးစွာ ဆောင်ရွက်ရမည်။
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### အပြောင်းအလဲများနှင့် ပြန်လည်ထူထောင်ခြင်းများကို ကြည့်ရှုရန် {#view-changes-and-recovery}
 

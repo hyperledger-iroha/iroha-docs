@@ -1,12 +1,14 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: a2ba157727e77df8174c02e750b8a596953190912ba7cae53d3d4f0b3a1dc9d9
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Rust {#rust}
+
+[`iroha` · `iroha3d` · `kagami`](/he/reference/binaries.md)
 
 יישום Rust חי במרחב העבודה העיקרי ונשאר הדרך המובילה ביותר לעבוד עם בסיס הקוד Iroha 3.
 
@@ -26,12 +28,13 @@ translation_engine: nllb-200-ct2
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 תפעיל את לקלינט ההשוואה עם הגדרת הלקוח המקובל הנעברת:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 ## נסה Taira לקרוא בלבד {#try-taira-read-only}
@@ -39,7 +42,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
 מאותו מקום עבודה, נסה את עוזר האבחנה הציבורי Taira:
 
 ```bash
-cargo run --bin iroha -- taira doctor \
+iroha taira doctor \
   --public-root https://taira.sora.org \
   --json
 ```
@@ -76,7 +79,7 @@ iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_
 אתה יכול לשחזר תמונת מצב של עזרה מקומית CLI עם:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```
 
 ## הערות {#notes}

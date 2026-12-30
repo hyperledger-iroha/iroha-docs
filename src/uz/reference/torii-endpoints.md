@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
+translation_source_hash: c865cd9d27df49ab32c255bcd167ff4322e60f9248d720cb64e69000fd5d19ee
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -415,7 +415,7 @@ Oxirgi nuqta Norito tilida to'g'ridan-to'g'ri qabul qilganda yoki qaytarib berga
 
 ## Telemetriya profillari {#telemetry-profiles}
 
-Oxirgi nuqta ko'rinishi nodning `telemetry.profile` sozlamalariga bog'liq. Joriy konfiguratsiya besh profil darajasini aniqlaydi:
+Oxirgi nuqta ko'rinishi nodning `telemetry_profile` sozlamalariga bog'liq. Joriy konfiguratsiya besh profil darajasini aniqlaydi:
 
 |Profil |`/status` |`/metrics` |Ishlab chiquvchilar yoʻllari |
 | ----------- | --------- | ---------- | ---------------- |

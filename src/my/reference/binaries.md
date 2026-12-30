@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /reference/binaries.md
-translation_source_hash: 1bf3f4697e44b3c8ef571eb9e5c0e301a1acbf76aa1c0666b3cd86e108bba6bf
+translation_source_hash: f24ec16be0ebc2db4be864d88cafa456b00896591987aa5a0a03de501b18d07b
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -20,10 +20,11 @@ Iroha 3 အော်ပရေတာရဲ့ အလုပ်ခွင်ဟာ �
 Upstream workspace root ကနေ:
 
 ```bash
-cargo build --release \
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 `target/release/` သို့ ပြန်လည်ဖြန့်ချိမှု ဘိုင်နရီများ ရရှိနိုင်ပါသည်။
@@ -31,10 +32,10 @@ cargo build --release \
 အမိန့်မျက်နှာပြင်ကို စစ်ဆေးရန်:
 
 ```bash
-./target/release/iroha3d --help
-./target/release/iroha3d_taira --help
-./target/release/iroha --help
-./target/release/kagami --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 ## Repository မှ တိုက်ရိုက် Run {#run-directly-from-the-repository}
@@ -42,10 +43,10 @@ cargo build --release \
 တစ်ကမ္ဘာလုံးမှာ ဘာကိုမှ မတပ်ချင်ဘူးဆိုရင် `cargo run` ကိုသုံးပါ။
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run --locked --release -p irohad --bin iroha3d -- --help
+cargo run --locked --release -p irohad --bin iroha3d_taira -- --help
+cargo run --locked --release -p iroha_cli --bin iroha -- --help
+cargo run --locked --release -p iroha_kagami --bin kagami -- --help
 ```
 
 ## Docker ဓာတ်ပုံ {#docker-image}

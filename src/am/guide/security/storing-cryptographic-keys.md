@@ -1,12 +1,14 @@
 ---
 translation_locale: am
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 168ee24e84f9225e81365658018717155476ae1508fefba5e0234e0bf6feefbd
+translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # ምስጠራ ቁልፎችን ማከማቸት {#storing-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
 
 የግል ቁልፍ ለፈቃዱ የተፈቀደውን እያንዳንዱን ድርጊት መፍቀድ ይችላል። የግል ቁልፍን በጭራሽ አያጋሩ። የዘር ቁሳቁሶችን፣ የመልሶ ማግኛ ሚስጥሮችን፣ ተሸካሚ ቶከኖችን እና ወደ ውጭ የተላኩ ቁልፍ ፋይሎችን በተመሳሳይ የእንክብካቤ ደረጃ ይጠብቁ።
 
@@ -25,7 +27,7 @@ translation_engine: bing-translator-llm
 ለአካባቢያዊ ልማት፣ ቁጥጥር የሚደረግባቸው ሙከራዎች ወይም ደህንነቱ የተጠበቀ የጥበቃ ርክክብ፣ ቁልፉ በፍቃድ የተገደበ ፋይል ሊላክ ይችላል። በሚደገፍ የዩኒክስ መድረክ ላይ በ`kagami` አዲስ የቁልፍ ማውጫ ይፍጠሩ -
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 የወላጅ ማውጫው መኖር አለበት። ዒላማው አዲስ ወይም ቀድሞውኑ አሁን ባለው ተጠቃሚ፣ ሁነታ `0700`፣ ከምሳሌያዊ ማገናኛዎች የጸዳ እና ባዶ መሆን አለበት። Kagami ይጽፋል `public.key` እና `private.key` በሞድ `0600`; `--pop` እንዲሁም `pop.hex` ይጽፋል። ትዕዛዙ Kagami የባለቤት-ብቻ የፋይል ስርዓት ህጎችን ማስፈጸም በማይችልባቸው መድረኮች ላይ አይሳካም።

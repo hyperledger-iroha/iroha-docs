@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/assets.md
-translation_source_hash: c80e6025007653b355d373394465d04adefc1221c8f34d9008f1c9cbabd3dc40
+translation_source_hash: 3f0d3821a752f8819f1fc86db8ae0711ff393f0cd517b26c3eab1846bcd26437
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -37,6 +37,15 @@ translation_engine: nllb-200-ct2
 - `value`:一個 `Numeric`的餘額
 
 持有者帳戶是規範性的,無域名的.資產定義可以在一個資料空間合格的域名下進行預測,例如 `payments.universal`.
+
+註冊資產定義的帳戶是該定義的初始擁有者。在創世區塊中，將資產定義轉讓給資金管理帳戶，將網域轉讓給保管人。創世後，發行權仍由資金管理帳戶持有。轉讓網域不會授予發行權，也不會移轉客戶餘額。
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## 料可使用 {#mintability}
 

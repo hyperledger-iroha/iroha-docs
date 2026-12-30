@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 027486a17e7624cc301f939429baf9ea9ed1259564c3b99b8dc63cce17a7b26e
+translation_source_hash: 1ddc548f72909c1005fef3e39ca1595747293a3101854d75f7021561650172ee
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 
@@ -20,9 +20,9 @@ import ParamTable from './ParamTable.vue';
 
 ### `chain` <Badge text="required" /> {#param-chain-id}
 
-ID da cadeia que deve ser incluído em cada transação. Usado para prevenir ataques de repetição.
+Defina `chain` com o `ChainId` escolhido pelo operador. Use de 1 a 128 caracteres ASCII, diferenciando maiúsculas e minúsculas. Comece e termine com uma letra ou um dígito. Entre eles, também é possível usar `.`, `_`, `:`, `-`.
 
-Um ataque de repetição é uma tentativa de enviar uma transação válida para uma rede diferente daquela para a qual foi destinada. Como o `chain` faz parte da carga útil da transação assinada, uma transação assinada para uma cadeia é rejeitada pelos pares da rede que utilizam outro ID de cadeia.
+Para evitar ataques de repetição, toda transação fora da gênese inclui o `NetworkId` nos dados assinados. Os nós derivam esse identificador do hash do cabeçalho do bloco gênese. Eles rejeitam transações assinadas para outro `NetworkId` mesmo que os rótulos `chain` coincidam.
 
 <param-table type=string env=CHAIN />
 

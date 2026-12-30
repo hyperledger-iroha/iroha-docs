@@ -1,12 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /help/deployment-issues.md
-translation_source_hash: 3e4042ed4e92a8df567f3500a84cfe32a3d10e22663204b07423ff4cf0fd0c5c
+translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Joylashtirish muammolarini bartaraf etish {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
 
 Ushbu bo‘lim Iroha 3 joylashtirishlari uchun muammo yechish bo‘yicha maslahatlarni taklif qiladi. Agar siz duch kelayotgan muammo bu yerda tasvirlanmagan bo‘lsa, biz bilan [Telegram](https://t.me/hyperledgeriroha) orqali bog‘laning.
 
@@ -15,7 +17,7 @@ Ushbu bo‘lim Iroha 3 joylashtirishlari uchun muammo yechish bo‘yicha maslaha
 Mahalliy va sinov joylashtirishlarida qo‘lda yozilgan tugun fayllari o‘rniga Kagami yaratgan artefaktlardan foydalaning:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Yaratilgan katalogda tarmoq hamkasblari konfiguratsiyalari, blokcheyn boshlang‘ich materiali, ishga tushirish skriptlari va Iroha 3 qurilish liniyasi uchun README mavjud.
@@ -34,7 +36,7 @@ Avvalo ushbu narsalarni tekshiring:
 Daemon bir nechta TOML qatlamini o‘qisa, konfiguratsiya izini kuzatishdan foydalaning:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker va Tahrirlash {#docker-and-compose}
@@ -68,7 +70,7 @@ Agar pod takror-takror qayta ishga tushsa, poddagi render qilingan konfiguratsiy
 SORA Nexus, SoraFS yoki bir nechta yo‘lakdan foydalanadigan xususiy yoki mahalliy Iroha 3 muhitida standart fon xizmatini ushbu profil yoqilgan holda ishga tushiring.
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 Xuddi shu profilni bir xil tarmoqdagi validatorlar bo‘ylab doimiy ravishda ishlating.

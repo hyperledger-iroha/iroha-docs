@@ -1,25 +1,20 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # 在裸機上執行 Iroha {#running-iroha-on-bare-metal}
 
+[`iroha` · `iroha3d` · `kagami`](/zh-hant/reference/binaries.md)
+
 當您想透過 Docker Compose 而不是在主機上直接執行對等節點時使用此工作流程.當前的源樹提供 Kagami 生成器,用於編寫匹配創世組,對等節點配置,客戶端配置和啟動/停止指令碼.
 
 ## 1. 構建二進位制 {#_1-build-the-binaries}
 
-從上游 Iroha 工作空間:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[建立從源頭](/zh-hant/reference/binaries.md#build-from-source)
 
 這產生了:
 
@@ -32,7 +27,7 @@ cargo build --release \
 建立一個四對的 Iroha 3 本地網路:
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 輸出目錄包含生成的 `genesis.json`, `genesis.signed.nrt`,對等節點`config.toml`檔案, `client.toml`,輔助指令碼以及生成的 `README.md`,其中包含該捆綁的確切命令.
@@ -52,8 +47,8 @@ target/release/kagami localnet --peers 4 --out-dir ./localnet
 使用生成的客戶端配置:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 停止生成的本地網路:

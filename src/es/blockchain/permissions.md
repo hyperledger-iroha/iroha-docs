@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /blockchain/permissions.md
-translation_source_hash: 1a12b47fa14bb011c9a916e70a1a8b5c083061880e1564a0be861c13cf562a77
+translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -98,6 +98,21 @@ La lista exacta de tokens está respaldada por la fuente en el [Referencia de To
 Las comprobaciones de permisos son aplicadas por el ejecutor activo. El ejecutor predeterminado proporciona los validadores de permisos integrados y las definiciones de tokens, y una red puede cambiar la política al actualizar el ejecutor que utiliza.
 
 Los validadores devuelven un veredicto de validación. Un validador puede permitir una operación, denegarla con una razón, o saltarla si la operación está fuera del ámbito de ese validador. El juez seleccionado combina esos veredictos para decidir si la instrucción, consulta o expresión puede continuar.
+
+El propietario de la definición puede autorizar al responsable de nóminas a emitir para un solo destinatario. Compruebe que se rechaza a un segundo destinatario y revise si los roles otorgan permisos más amplios. Si hasta el propietario necesita aprobación, la política del ejecutor debe cubrir todas las vías de emisión.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## Consultas compatibles {#supported-queries}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: 0547dc3da166f31e397381b2a6642000a7bc88f95903eab85f4ee972c945acdd
+translation_source_hash: 02454766e57a9e7adf28b1032e0056ac15e3f1c961ea38926b489b0ed00c9cf6
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
@@ -26,7 +26,7 @@ bash ./localnet/start.sh
 མཐོ་རིམ་གྲོགས་རམ་སྟོན།
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --config ./localnet/client.toml --help
 ```
 
 CLI འདི་ མཐོ་ཤོས་གནས་ཚད་ཀྱི་བཀའ་བཀོད་སྡེ་ཚན་ཚུ་ནང་གོ་སྒྲིག་འབདཝ་ཨིན།
@@ -108,18 +108,18 @@ iroha --config ./taira.client.toml \
 མངའ་ཁོངས་ཆ་མཉམ་ཐོ་བཀོད་འབད།
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 སྤྱིར་བཏང་ས་ཁོངས་བཟོ་སྐྲུན་ནང་ལུ་ གསལ་བསྒྲགས་ཀྱི་མིང་གི་འཆར་གཞི་བཟོ། `ledger domain` བཀའ་རྒྱ་འདི་ནང་ `register` གི་འོག་བཀའ་རྒྱ་མེད་ཨིན། ཁྱོད་ཀྱིས་ `docs.universal`གི་དོན་ལུ་གསང་བ་མེད་པའི་ `AliasSetupPlanRequestV1` དམིགས་གཏད་ཅིག་ གྲ་སྒྲིག་འབད་ཞིནམ་ལས་ ཁྱོད་ཀྱི་ SDK ཡང་ན་ གློག་ཐག་ར་ཀར་གྱི་ ཞབས་ཏོག་དང་བསྟུན་ཏེ་ འཆར་གཞི་བཙུགས་ཏེ་ ལག་ལེན་འཐབ་:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
@@ -128,14 +128,14 @@ cargo run --bin iroha -- --config ./localnet/client.toml \
 པིང་ཚོང་འབྲེལ་འཇམ་ཏོང་ཏོ་ཅིག་གཏང་།
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
+iroha --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
 ```
 
 འཕྲལ་གྱི་བཀག་ཆ་ཅིག་ལྷག་ནི་ཡང་ན་བཀག་ཆ་བྱུང་ལས་ཚུ་ལུ་མཁོ་མངགས་འབད།
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 ## ལས་འཛིན་གྱི་བཀའ་རྒྱ་ཚུ་ {#_5-operator-commands}
@@ -145,7 +145,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
 ```bash
 : "${OPERATOR_KEY_FILE:=./secrets/operator.key}"
 
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
@@ -154,7 +154,7 @@ cargo run --bin iroha -- \
 དབང་ཚད་མེད་པའི་བང་རིམ་དང་ མདོང་ལམ་ བཙག་འཐུ་ དེ་ལས་ ལམ་ཐིག་བརྟག་དཔྱད།
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
@@ -163,7 +163,7 @@ cargo run --bin iroha -- \
 མཐོ་ཤོས་དང་ལྡེ་མིག་བརྒྱབ་ཡོད་པའི་ཚོགས་མིའི་ལག་ཁྱེར་ཚུ།
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi qc
@@ -172,7 +172,7 @@ cargo run --bin iroha -- \
 རིམ་སྒྲིག་ཐོག་མོས་མཐུན་ཚད་གཞི།
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi params
@@ -188,5 +188,5 @@ cargo run --bin iroha -- \
 འབྱུང་ཁུངས་བརྟག་ཞིབ་ལས་ མཱརཀ་ཌའོན་གྲོགས་རམ་པར་ཆས་ཆ་ཚང་ཅིག་ ལོག་བཟོ་ནིའི་དོན་ལུ་ གཡོག་བཀོལ།
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```

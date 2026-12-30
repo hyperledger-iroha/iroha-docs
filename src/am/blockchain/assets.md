@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /blockchain/assets.md
-translation_source_hash: c80e6025007653b355d373394465d04adefc1221c8f34d9008f1c9cbabd3dc40
+translation_source_hash: 3f0d3821a752f8819f1fc86db8ae0711ff393f0cd517b26c3eab1846bcd26437
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -37,6 +37,15 @@ Iroha ንብረት በመለያ የተያዘ የቁጥር ቀሪ ሂሳብ ነ�
 - `value` ሀ `Numeric` ቀሪ ሒሳብ
 
 የያዢው መለያ ነጠላ ፕሮቶኮል-መደበኛ እና ጎራ የሌለው ነው። የንብረት ፍቺው በዳታ ቦታ ብቁ በሆነ ጎራ ስር ሊተነበይ ይችላል፣ ለምሳሌ `payments.universal`።
+
+መጀመሪያ የንብረቱ ትርጉም ባለቤት ያስመዘገበው መለያ ነው። በመነሻ ብሎኩ ውስጥ የንብረቱን ትርጉም ለግምጃ ቤቱ፣ ጎራውን ደግሞ ለባለአደራው ይመድቡ። ከመነሻ ብሎኩ በኋላም ግምጃ ቤቱ የማውጣት ሥልጣኑን ይይዛል። ጎራውን ማስተላለፍ አዲስ የንብረት አሃድ የመፍጠር መብት አይሰጥም፣ የደንበኞችንም ቀሪ ሂሳብ አያንቀሳቅስም።
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## የንብረት አሰጣጥ ፖሊሲ {#mintability}
 

@@ -1,25 +1,20 @@
 ---
 translation_locale: hy
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Iroha-ի գործարկում ֆիզիկական սերվերի վրա {#running-iroha-on-bare-metal}
 
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
+
 Այս ընթացակարգով կարելի է հանգույցները գործարկել անմիջապես սերվերների վրա՝ առանց Docker Compose-ի։ Աղբյուրային ծառում առկա Kagami գեներատորները ստեղծում են միմյանց համապատասխան սկզբնական բլոկ, հանգույցների և հաճախորդի կարգավորումներ, ինչպես նաև գործարկման ու դադարեցման սցենարներ։
 
 ## 1. Բինարների կառուցում {#_1-build-the-binaries}
 
-Iroha վերածառային աշխատանքային տարածքից՝
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Կառուցեք աղբյուրից](/hy/reference/binaries.md#build-from-source)
 
 Սա բերում է հետեւյալը.
 
@@ -32,7 +27,7 @@ cargo build --release \
 Ստեղծեք չորս հանգույցային Iroha 3 տեղական ցանց.
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Արտադրանքի ցուցակը պարունակում է առաջադրված `genesis.json`, `genesis.signed.nrt`, հանգույցային `config.toml` ֆայլեր, `client.toml`, օգնական սցենարներ եւ առաջադրվող `README.md` ՝ այդ փաթեթի համար ճշգրիտ հրամաններով:
@@ -52,8 +47,8 @@ target/release/kagami localnet --peers 4 --out-dir ./localnet
 Օգտագործեք ստեղծված հաճախորդի կարգավորումը.
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 Սեղմեք ստեղծված տեղական ցանցը հետեւյալով.

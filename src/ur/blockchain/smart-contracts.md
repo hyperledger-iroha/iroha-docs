@@ -8,7 +8,6 @@ translation_engine: nllb-200-ct2
 
 # ہوشیار معاہدے {#smart-contracts}
 
-
 Iroha ٹرانزیکشنز `Executable` پے لوڈ انجام دیتے ہیں۔ موجودہ ڈیٹا ماڈل کی حمایت کرتا ہے:
 
 - `Executable::Instructions`: Iroha خصوصی ہدایات کا ایک ترتیب دیا سیٹ

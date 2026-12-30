@@ -1,12 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /help/deployment-issues.md
-translation_source_hash: 3e4042ed4e92a8df567f3500a84cfe32a3d10e22663204b07423ff4cf0fd0c5c
+translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # 展開の問題のトラブルシューティング {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
 このセクションでは、Iroha 3 の導入に関するトラブルシューティングのヒントを提供します。ここに記載されていない問題が発生した場合は、[テレグラム](https://t.me/hyperledgeriroha) を通じてお問い合わせください。
 
@@ -15,7 +17,7 @@ translation_engine: bing-translator-llm
 ローカルおよびテストのデプロイでは、手書きのネットワークピアファイルの代わりに、Kagami によって生成されたアーティファクトを使用してください。
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 生成されたディレクトリには、ネットワークピアの設定、ブロックチェーンのジェネシス資料、起動スクリプト、そして Iroha 3 ビルドライン用の README が含まれています。
@@ -34,7 +36,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 デーモンが複数の TOML レイヤーを読み取るときは、設定トレースを使用してください:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker と作成 {#docker-and-compose}
@@ -68,7 +70,7 @@ Kubernetesの場合、各バリデーターをステートフルなインフラ�
 プライベートまたはローカルの Iroha 3 環境で SORA Nexus、SoraFS、複数のレーンのいずれかを利用する場合は、このプロファイルを有効にして標準デーモンを起動します。
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 同じネットワーク内のバリデーター間で、同じプロファイルを一貫して使用してください。

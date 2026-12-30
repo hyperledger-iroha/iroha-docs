@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /help/configuration-issues.md
-translation_source_hash: 9d153d9cb8ce0341b35ba5a7e3823198e58464768e2a9a92ff8a5723f85e9351
+translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -11,6 +11,14 @@ translation_engine: bing-translator-llm
 Esta seção oferece dicas para resolver problemas de configuração do Iroha 3. Primeiro, [verifique as chaves](./overview.md#check-the-keys), pois elas são a causa mais comum de problemas no Iroha.
 
 Se o problema que você está enfrentando não estiver descrito aqui, entre em contato conosco via [Telegram](https://t.me/hyperledgeriroha).
+
+Uma cadeia ociosa não produz blocos vazios. Se houver trabalho na fila, verifique a carga, os relógios e a conectividade dos validadores. Vale o menor prazo entre a validade assinada e o limite da fila. O cliente pode parar de esperar antes desse prazo. Consulte o hash original antes de tentar de novo.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Gênese desatualizada em uma configuração do Docker Compose {#outdated-genesis-on-a-docker-compose-setup}
 

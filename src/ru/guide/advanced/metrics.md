@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: fc62efbb6100308bb7a929e18c9c8b6860372abd6d0009616ea63d7c77b6b1eb
+translation_source_hash: d1f715a4c69098e6139d36f641057cf5e8bce59a98091afcca276613048e040a
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -202,6 +202,8 @@ iroha --config ./localnet/client.toml \
 |Потерянные сообщения| `dropped_messages`, `sumeragi_consensus_message_handling_total` |Падения во время загрузки обычно объясняют всплески задержки|
 |Груз и восстановление DA| `sumeragi_missing_block_requests`, `sumeragi_missing_block_oldest_ms`, `sumeragi_missing_block_fetch_total`, `sumeragi_da_gate_block_total`, `sumeragi_da_gate_satisfied_total` |Постоянные запросы, возрастающий возраст или повторяющиеся DA ворота указывают на проблемы с приобретением тела или блока|
 |кворум для финализации консенсуса| `sumeragi_commit_signatures_counted`, `sumeragi_commit_signatures_required` |Подсчитанные подписи должны быстро достичь необходимого кворума|
+
+На узлах, собранных из ревизии [`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372), метрика `torii_websocket_connections_active` учитывает каждое соединение WebSocket с момента успешной смены протокола до отключения. Выберите `stream="blocks"` для `/v1/blocks/stream` и `stream="events"` для `/v1/events/ws`. В ревизии `0010c5a700`, на которой основано это руководство, эта метрика недоступна.
 
 Когда метрика существует только в `/v1/sumeragi/status`, снимите снимок данных JSON в тех же артефактах запуска, что и сбор данных Prometheus.
 

@@ -1,12 +1,14 @@
 ---
 translation_locale: ur
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 9c9d3bcf68364768385cf1049d4595d6305d0556c2be2ec651dd30c04424da15
+translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review
 ---
 
 # نیٹ ورک کے تعیناتی کی چابیاں {#keys-for-network-deployment}
+
+[`iroha` · `iroha3d` · `kagami`](/ur/reference/binaries.md)
 
 ہر نیٹ ورک کو کلائنٹس، نیٹ ورک نوڈ، جینس دستخط اور NPoS یا Nexus پروفائلز کے لئے BLS تصدیق کنندہ کی شناختوں کے لئے الگ الگ کلیدی مواد کی ضرورت ہوتی ہے.
 
@@ -21,13 +23,13 @@ translation_engine: nllb-200-ct2+codex-semantic-review
 مقامی یا ٹیسٹ کی تعیناتی کے لئے، Kagami کو ان تمام فائلوں کو ایک ساتھ پیدا کرنے دیں:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 ایک موجودہ نیٹ ورک یا پروفائل کے لئے، ہدایت شدہ بہاؤ کا استعمال کریں:
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## انفرادی کلیدی جوڑے پیدا کریں {#generate-individual-key-pairs}
@@ -35,14 +37,14 @@ cargo run --bin kagami -- wizard
 علیحدہ کلیدی مواد کے لیے `kagami keys` استعمال کریں:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 توثیقی نوڈ کی BLS کلیدوں کے ساتھ ان پر تصرف کا ثبوت بھی شامل کریں:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 

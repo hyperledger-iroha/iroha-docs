@@ -1,12 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 6da8a0abddc9723b16477a935a3953ebd497300f02eadd635e4e38027a11d095
+translation_source_hash: 7b6766959fe3a1882fd6b20188a6ceb1d3ac25a976d17b14230cdb686f16a675
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # მომხმარებლის კონფიგურაცია {#client-configuration}
+
+[`iroha` · `iroha3d` · `kagami`](/ka/reference/binaries.md)
 
 Iroha CLI და SDK კლიენტები იყენებენ TOML კონფიგურაციას. სათავსო გადმოსცემს მიმდინარე დეფოლტს `defaults/client.toml`; წარმოქმნილი ადგილობრივი ქსელები ასევე წერენ შეესაბამებელს `client.toml` თავიანთ გამოსასვლელ დირექტორში.
 
@@ -84,11 +86,11 @@ queue_root = "./queue"
 ერთჯერადი ადგილობრივი ქსელებისთვის, უპირატესობა აქვს Kagami, რადგან იგი წერს შედარებულ Iroha 3 კონფიგურაციას, ბლოკჩეინის გენეზისისს, სკრიპტებს და README:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 გამოიყენეთ წარმოქმნილი `./localnet/client.toml` და CLI:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```

@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /help/configuration-issues.md
-translation_source_hash: 9d153d9cb8ce0341b35ba5a7e3823198e58464768e2a9a92ff8a5723f85e9351
+translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -11,6 +11,14 @@ translation_engine: nllb-200-ct2
 ဤအပိုင်းတွင် Iroha 3 ဖွဲ့စည်းမှုအတွက်ပြဿနာဖြေရှင်းရေး အကြံပြုချက်များကို ဖော်ပြထားပါသည်။ [သော့တွေကို စစ်ခဲ့တယ်။](./overview.md#check-the-keys) ကို အရင်ဆုံးစစ်ဆေးရန် သေချာစေပါ၊ ၎င်းသည် Iroha တွင်ဖြစ်ပေါ်သော ပြဿနာများ၏ အများဆုံးရင်းမြစ်ဖြစ်သည်။
 
 သင်တွေ့နေရတဲ့ ပြဿနာကို ဒီမှာ ဖော်ပြမထားဘူးဆိုရင် [အွန်လိုင်း](https://t.me/hyperledgeriroha) မှ ဆက်သွယ်ပါ။
+
+လုပ်ဆောင်စရာမရှိသော ကွင်းဆက်သည် ဘလောက်အလွတ်များ မထုတ်ပေးပါ။ လုပ်ငန်းများ တန်းစီစောင့်ဆိုင်းနေပါက အတည်ပြုစက်များ၏ အလုပ်ပမာဏ၊ နာရီများနှင့် ကွန်ရက်ချိတ်ဆက်မှုကို စစ်ဆေးပါ။ လက်မှတ်ထိုးထားသော သက်တမ်းနှင့် တန်းစီစောင့်ဆိုင်းချိန် ကန့်သတ်ချက်အနက် ပိုတိုသည့်ကာလတွင် သက်တမ်းကုန်သည်။ သက်တမ်းမကုန်မီ အသုံးပြုသူပရိုဂရမ်၏ စောင့်ဆိုင်းချိန် ကုန်နိုင်သည်။ ထပ်မံမကြိုးစားမီ မူလဟက်ရှ်တန်ဖိုးဖြင့် စစ်ဆေးပါ။
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Docker Compose setup ပေါ်တွင် ခေတ်နောက်ကျသော blockchain genesis {#outdated-genesis-on-a-docker-compose-setup}
 

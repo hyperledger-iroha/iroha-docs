@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 027486a17e7624cc301f939429baf9ea9ed1259564c3b99b8dc63cce17a7b26e
+translation_source_hash: 1ddc548f72909c1005fef3e39ca1595747293a3101854d75f7021561650172ee
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 
@@ -20,9 +20,9 @@ import ParamTable from './ParamTable.vue';
 
 ### `chain` <Badge text="required" /> {#param-chain-id}
 
-በእያንዳንዱ ግብይት ውስጥ መካተት ያለበት ሰንሰለት መታወቂያ። የመልሶ ማጫወት ጥቃቶችን ለመከላከል ጥቅም ላይ ይውላል።
+ለ`chain` አንቀሳቃሹ የመረጠውን `ChainId` ያስገቡ። ትልቅና ትንሽ ፊደሎችን በመለየት ከ1 እስከ 128 የASCII ምልክቶችን ይጠቀሙ። መጀመሪያና መጨረሻ ላይ ፊደል ወይም አሃዝ ያስቀምጡ። በመካከል `.`, `_`, `:`, `-` ምልክቶችንም መጠቀም ይችላሉ።
 
-የድጋሚ አጫውት ጥቃት ትክክለኛ ግብይት ከታሰበው የተለየ አውታረ መረብ ለማስገባት የሚደረግ ሙከራ ነው። `chain` የተፈረመው የግብይት ጭነት አካል ስለሆነ፣ ለአንድ ሰንሰለት የተፈረመ ግብይት ሌላ የሰንሰለት መታወቂያ በሚጠቀሙ የአውታረ መረብ እኩዮች ውድቅ ይደረጋል።
+ድጋሚ ጥቅም ላይ መዋልን ለመከላከል ከመነሻ ብሎኩ ውጭ ያለ እያንዳንዱ ግብይት በተፈረመው ውሂብ ውስጥ `NetworkId` ይይዛል። ኖዶች ይህን መለያ ከመነሻ ብሎኩ ራስጌ ሃሽ ያገኛሉ። የ`chain` ስያሜዎች ቢመሳሰሉም ለሌላ `NetworkId` የተፈረሙ ግብይቶችን ውድቅ ያደርጋሉ።
 
 <param-table type=string env=CHAIN />
 

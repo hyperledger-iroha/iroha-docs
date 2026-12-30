@@ -1,12 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 168ee24e84f9225e81365658018717155476ae1508fefba5e0234e0bf6feefbd
+translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # 暗号鍵の保存 {#storing-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
 秘密鍵は、その権限の主体に許可されたすべての操作を認可することができます。秘密鍵を共有しないでください。シード素材、回復秘密、ベアラートークン、およびエクスポートされた鍵ファイルを同じ注意を払って保護してください。
 
@@ -25,7 +27,7 @@ translation_engine: bing-translator-llm
 ローカル開発、制御されたテスト、または安全な保管の引き渡しのために、キーを権限制限されたファイルにエクスポートできます。対応するUnixプラットフォームでは、`kagami`を使用して新しいキー・ディレクトリを生成します:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 親ディレクトリは存在している必要があります。ターゲットは新規であるか、現在のユーザーが既に所有している必要があり、モード `0700` で、シンボリックリンクがなく、空である必要があります。Kagami 書き込み`public.key` および `private.key` をモード `0600` で設定します；`--pop` は `pop.hex` も書き込みます。コマンドは、Kagami が所有者専用のファイルシステム規則を強制できないプラットフォームでは失敗します。

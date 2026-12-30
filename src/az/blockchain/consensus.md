@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/consensus.md
-translation_source_hash: fdc9a35ac2e43acda076104063b5a364feb5060a70473b51cf016b8adb1306d3
+translation_source_hash: 055afc3f0cfb8268bbe1ef3327bff80719ef9a17a7113d00e018f9759cf4fcb0
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -36,6 +36,38 @@ Səsvermələr kiçik imzalı konsensus mesajlarıdır. Onlar təklif olunan blo
 İlk buraxılış protokolu yalnız dəqiq `3f + 1` səsvermə komitəsinə icazə verir, 4-dən 31-ə qədər valyidatorlar üçün. Valideyn ölçüləri buna görə 4, 7, 10 və s., 31-ə qədərdir. `n = 3f + 1` üçün Bizans səhv büdcəsi `f` və protokol sonlaşdırma kvorumu `2f + 1`-dür. Blockchain başlanğıc yaradılması və işə salma təsdiqi hər hansı digər komitə geometriyasını rədd edir.
 
 Müşahidəçi şəbəkə üzvləri yekunlaşdırılmış blokları sinxronizasiya edə bilər, lakin onlar təklif vermir, səs vermir və konsensusun yekunlaşdırma kvorumuna daxil edilmir. Yerli sorğu qabiliyyəti, indeksləşdirmə, monitorinq tələb edən yerləşdirmələrdə müşahidəçilərdən istifadə edin, və ya səsvermə səlahiyyətinə malik təsdiqləyicilərin sayını artırmadan regional blok təkrarlanması.
+
+Öz açarı və yaddaş sahəsi olan müşahidəçi düyünü əlavə edin. İmzalanmış ilkin blokun əslini və şəbəkənin etibarlı düyünlərini göstərin. Bir işəsalma üsulu seçin. Dörd təsdiqləyici düyün olduqda əvvəlki kimi üç səs tələb olunur. Oxuma sorğularına xidmət göstərməzdən əvvəl son tətbiq edilmiş blokun hündürlüyünü və heşini validatordakı dəyərlərlə tutuşdurun.
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+Qeydiyyat üçün icazə tələb olunur. Qeydiyyat özü səsvermə hüququ vermir. Müşahidəçini silməzdən əvvəl yeni oxuma sorğularını qəbul etməyi dayandırın və cari sorğuların tamamlanmasını gözləyin. Komitənin həm hazırkı, həm də qüvvəyə minməsi gözlənilən tərkibini yoxlayın, sonra müşahidəçini dayandırın. Bərpa üçün onun yaddaşındakı məlumatları saxlayın. Aktiv validatoru silməzdən əvvəl komitənin tərkibini müvafiq icazə ilə dəyişmək lazımdır.
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### Dəyişiklikləri və bərpanı gör {#view-changes-and-recovery}
 

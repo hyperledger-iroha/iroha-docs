@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: 0547dc3da166f31e397381b2a6642000a7bc88f95903eab85f4ee972c945acdd
+translation_source_hash: 02454766e57a9e7adf28b1032e0056ac15e3f1c961ea38926b489b0ed00c9cf6
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -27,7 +27,7 @@ bash ./localnet/start.sh
 Дээд түвшний тусламжийг харуулах:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --config ./localnet/client.toml --help
 ```
 
 CLI нь эдгээр дээд түвшний командуудын бүлгүүдэд зохион байгуулагдсан:
@@ -109,18 +109,18 @@ iroha --config ./taira.client.toml \
 Бүх домейнуудыг жагсаа:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 Энгийн домайны үүсгэх нь тунхагласан алиасыг төлөвлөгчийг ашигладаг; `ledger domain` командыг `register` дэд командгүй байдаг. `docs.universal`-д зориулсан нууцгүй `AliasSetupPlanRequestV1` зорилгыг өөрийн SDK эсвэл нэвтрүүлэх үйлчилгээтэйгээр бэлдээд, дараа нь төлөвлөн хэрэгжүүлнэ үү:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
@@ -129,14 +129,14 @@ cargo run --bin iroha -- --config ./localnet/client.toml \
 Энгийн пинг шилжүүлэг илгээнэ үү:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
+iroha --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
 ```
 
 Сүүлд нэмэгдсэн блокыг уншина уу эсвэл блокын үйл явдлуудыг захиална уу:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 ## 5. Операторын командууд {#_5-operator-commands}
@@ -146,7 +146,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
 ```bash
 : "${OPERATOR_KEY_FILE:=./secrets/operator.key}"
 
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
@@ -155,7 +155,7 @@ cargo run --bin iroha -- \
 Эрх мэдэлгүй ээлж, програм хангамжийн боловсруулалтын урсгал, сонгууль, ба гүйцэтгэлийн эгнээний оношлогоо:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
@@ -164,7 +164,7 @@ cargo run --bin iroha -- \
 Хамгийн өндөр ба түгжигдсэн консенсусын кворумын гэрчилгээ:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi qc
@@ -173,7 +173,7 @@ cargo run --bin iroha -- \
 Сүлжээ дэх зөвшилцлийн параметрууд:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi params
@@ -189,5 +189,5 @@ cargo run --bin iroha -- \
 Эх кодын ажлын хуулбараас Markdown тусламжийн бүрэн агшин зургийг дахин үүсгэхдээ дараах командыг ажиллуулна:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```

@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /help/configuration-issues.md
-translation_source_hash: 9d153d9cb8ce0341b35ba5a7e3823198e58464768e2a9a92ff8a5723f85e9351
+translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -11,6 +11,14 @@ translation_engine: bing-translator-llm
 Бұл бөлімде Iroha 3 конфигурациясы үшін ақауды түзету бойынша кеңестер ұсынылған. Алдымен [пернелерді тексерді](./overview.md#check-the-keys) орындағаныңызға көз жеткізіңіз, өйткені бұл Iroha-тегі мәселелердің ең жиі кездесетін себебі болып табылады.
 
 Егер сіз кездесіп отырған мәселе мұнда сипатталмаған болса, бізбен [Телеграм](https://t.me/hyperledgeriroha) арқылы байланысыңыз.
+
+Өңдейтін жұмыс болмаса, тізбек бос блоктар жасамайды. Кезекте транзакциялар болса, валидаторлардың жүктемесін, сағаттардың синхрондалуын және желі байланысын тексеріңіз. Қол қойылған транзакцияның жарамдылық мерзімі мен кезектегі уақыт шегінің қысқасы қолданылады. Клиенттің күту уақыты одан ерте бітуі мүмкін. Қайта жібермес бұрын бастапқы транзакцияның хеші бойынша күйін тексеріңіз.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Docker Compose орнатуда ескірген блокчейн негізі {#outdated-genesis-on-a-docker-compose-setup}
 

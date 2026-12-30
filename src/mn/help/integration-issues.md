@@ -1,12 +1,14 @@
 ---
 translation_locale: mn
 translation_source: /help/integration-issues.md
-translation_source_hash: c5f169e423806fa2a9e9d198971588d1aa0b199a28d64e8b089b9f81727550a5
+translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Интеграцийн асуудлыг шийдвэрлэх {#troubleshooting-integration-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
 
 Энэ хэсэг нь Iroha 3 интеграцтай холбоотой асуудлыг шийдвэрлэх зөвлөмжийг санал болгодог. Хэрэв та тулгарч буй асуудал энд тайлбарлагдаагүй бол бидэнтэй [Телеграм](https://t.me/hyperledgeriroha) хаягаар холбоо барина уу.
 
@@ -21,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 Файл CLI шалгалтанд зориулж, ижил файлыг тодорхой зааж өг:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 Хэрэв сүлжээний хамтрагч Docker эсвэл Kubernetes дээр ажиллаж байвал, клиент процессоос хүрч болох хост эсвэл үйлчилгээний хаягийг ашиглана уу. Савны дотор байгаа `127.0.0.1` нь хост машин биш юм.
@@ -50,7 +52,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 CLI командыг алдаа гарсан тохиолдолд илүү амархан уншихын тулд дибаг хийх үед `--output-format text`-г ашиглаарай:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
 ```
 
 ## Асуултууд хоосон үр дүнг буцаана {#queries-return-empty-results}
@@ -65,7 +67,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml --output-format text le
 Салбар шалгалт хийхдээ хамгийн өргөн хайлтаас эхэлнэ үү:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## Үйл явдал эсвэл блок урсгалууд эрт зогсдог {#event-or-block-streams-stop-early}
@@ -73,8 +75,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
 Блок ба эвентийн урсгалын жишээнүүд нь Torii урсгал API төгсгөлүүд дээр тулгуурладаг. Сүлжээний хамтрагч нь одоо ч ажиллаж байгаа эсэхийг шалгаад, хугацаа хэтэрсэн туршилтыг хийнэ үү:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 HTTP интеграцуудын хувьд, таны API төгсгөл цэгийн замыг одоогийн [Torii API төгсгөлийн холбоос](/mn/reference/torii-endpoints.md) -той харьцуулна уу.

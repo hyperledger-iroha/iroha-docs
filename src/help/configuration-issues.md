@@ -7,6 +7,14 @@ common source of issues in Iroha.
 If the issue you are experiencing is not described here, contact us via
 [Telegram](https://t.me/hyperledgeriroha).
 
+An idle chain produces no empty blocks. If work is queued, check validator load, clocks and connectivity. Expiry uses the shorter of the signed lifetime and the queue limit. A client timeout can precede expiry. Check the original hash before retrying.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
+
 ## Outdated genesis on a Docker Compose setup
 
 When you are using the Docker Compose version of Iroha, you might encounter

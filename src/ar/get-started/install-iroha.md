@@ -1,12 +1,14 @@
 ---
 translation_locale: ar
 translation_source: /get-started/install-iroha.md
-translation_source_hash: f7f68228d219cc1c0ea5af128ba5dc956640df8a3d264ed3a4862447b3348a7d
+translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # تثبيت Iroha 3 {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
 
 تغطي هذه الصفحة سير عمل التثبيت الحالي لأدوات وسلاسل البرمجيات Iroha 3 والملفات الثنائية باستخدام مساحة العمل العليا `hyperledger-iroha/iroha`.
 
@@ -27,32 +29,40 @@ git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
 
+### بيئة تطوير اختيارية باستخدام Nix {#optional-nix-development-shell}
+
+إذا كنت تستخدم Nix، فافتح البيئة من جذر المستودع. يوفر Fenix إصدار Rust المستقر، وقد يختلف عن الإصدار المحدد في `rust-toolchain.toml`. يترك هذا الأمر ملف `flake.lock` كما هو، لذا قد تتغير إصدارات التبعيات غير المثبّتة من تشغيل إلى آخر.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+لإضافة أداة، ابحث عن `devShells.default` في [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269). ضمن قائمة `nativeBuildInputs`، أضف `jq` في سطر مستقل بعد `pkg-config`. نفّذ `exit` ثم افتح البيئة مجددًا وتحقّق من الإصدار بالأمر `jq --version`.
+
 ## 3. بناء مساحة العمل {#_3-build-the-workspace}
 
 ابنِ كل شيء:
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 لبناء مخصص لمشغل أصغر، قم بترجمة الملفات التنفيذية الرئيسية فقط:
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[البناء من المصدر](/ar/reference/binaries.md#build-from-source)
 
 يتم كتابة الملفات الثنائية الناتجة إلى `target/debug/` أو `target/release/`.
 
 ## 4. التحقق من الأدوات المثبتة {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 الثنائيات الأربعة التي ستستخدمها عادة هي:

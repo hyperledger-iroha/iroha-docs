@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /help/configuration-issues.md
-translation_source_hash: 9d153d9cb8ce0341b35ba5a7e3823198e58464768e2a9a92ff8a5723f85e9351
+translation_source_hash: 8e1e918775e5a7c62786bb7a11e17c0996de4d9fdec9df8f59b1bcb64ac3b8d4
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -11,6 +11,14 @@ translation_engine: bing-translator-llm
 Cette section propose des conseils pour résoudre les problèmes de configuration d’Iroha 3. Commencez par [vérifier les clés](./overview.md#check-the-keys), car elles constituent la cause la plus fréquente de problèmes dans Iroha.
 
 Si le problème que vous rencontrez n'est pas décrit ici, contactez-nous via [Télégramme](https://t.me/hyperledgeriroha).
+
+Une chaîne inactive ne produit pas de blocs vides. Si des opérations attendent, vérifiez la charge, les horloges et la connectivité des validateurs. La durée de validité signée et la limite de la file s’appliquent au premier terme atteint. Le client peut cesser d’attendre plus tôt. Consultez le hachage initial avant de réessayer.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Genèse obsolète dans une configuration Docker Compose {#outdated-genesis-on-a-docker-compose-setup}
 

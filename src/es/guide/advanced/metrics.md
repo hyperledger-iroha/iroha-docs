@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /guide/advanced/metrics.md
-translation_source_hash: fc62efbb6100308bb7a929e18c9c8b6860372abd6d0009616ea63d7c77b6b1eb
+translation_source_hash: d1f715a4c69098e6139d36f641057cf5e8bce59a98091afcca276613048e040a
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -202,6 +202,8 @@ Las señales comunes incluyen:
 |Mensajes perdidos| `dropped_messages`, `sumeragi_consensus_message_handling_total` |Las caídas durante la carga generalmente explican los picos de latencia|
 |Carga útil y recuperación de DA| `sumeragi_missing_block_requests`, `sumeragi_missing_block_oldest_ms`, `sumeragi_missing_block_fetch_total`, `sumeragi_da_gate_block_total`, `sumeragi_da_gate_satisfied_total` |Las solicitudes persistentes, la edad creciente o los portones DA repetidos indican problemas de adquisición del cuerpo o del fragmento|
 |Quórum de comité| `sumeragi_commit_signatures_counted`, `sumeragi_commit_signatures_required` |Las firmas contadas deberían alcanzar el quórum requerido rápidamente|
+
+En los nodos compilados a partir de [`cc18295e96`](https://github.com/hyperledger-iroha/iroha/blob/cc18295e9677e079d2e3eabe283e80e5e31bd7f3/crates/iroha_telemetry/src/metrics/catalog_v2.tsv#L372), la métrica `torii_websocket_connections_active` cuenta las conexiones WebSocket desde que se completa el cambio de protocolo hasta la desconexión. Seleccione `stream="blocks"` para `/v1/blocks/stream` y `stream="events"` para `/v1/events/ws`. La revisión `0010c5a700` que sirve de base para esta guía no ofrece esta métrica.
 
 Cuando una métrica existe solo en `/v1/sumeragi/status`, capture la vista de datos en un momento determinado JSON en los mismos artefactos de ejecución que el scrape de Prometheus.
 

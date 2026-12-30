@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /guide/tutorials/kotlin-java.md
-translation_source_hash: f2411fec1cc35b1bf7795a7ab5a0eb7a8eb6b60b4799ebf3db47208b902f87e6
+translation_source_hash: 020b3197706491e2021149eb6c81c35880b759c2f0bfa9954b21785c59cbc84d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -48,6 +48,112 @@ dependencies {
 El público API es Kotlin-primero y proporciona interoperabilidad con Java donde los llamadores JVM lo necesitan. Los cambios equivalentes se reflejan en la implementación correspondiente de `java/`. Las nuevas integraciones de Android deberían comenzar con los artefactos Kotlin mencionados arriba.
 
 Todos los módulos Kotlin aplican la compatibilidad JDK 8 API en tiempo de compilación con `-Xjdk-release=8`, aunque la propia cadena de herramientas de compilación use JDK 21. No use JDK 9+ APIs en código SDK.
+
+## Transferencias y flujos de bloques en Java {#transfers-and-block-streams-in-java}
+
+Usa `core-jvm` directamente desde Java. `Ledger.transfer` prepara una transferencia de `1.25` unidades. Pasa el identificador del activo de origen y la dirección `I105` del destinatario. Incluye el resultado en una transacción, fírmala y envíala.
+
+`Ledger.watch` entrega eventos `Applied` en directo en formato JSON. Usa un cliente con `StreamingTransportExecutor` y cierra el flujo al terminar.
+
+```java
+import java.util.Collections;
+import java.util.function.Consumer;
+import org.hyperledger.iroha.sdk.client.stream.*;
+import org.hyperledger.iroha.sdk.core.model.Executable;
+import org.hyperledger.iroha.sdk.core.model.InstructionBox;
+import org.hyperledger.iroha.sdk.core.model.instructions.TransferWirePayloadEncoder;
+
+final class Ledger {
+    static Executable transfer(String sourceAssetId, String recipientI105) {
+        InstructionBox transfer = TransferWirePayloadEncoder.encodeAssetTransfer(
+            sourceAssetId, "1.25", recipientI105);
+        return Executable.instructions(Collections.singletonList(transfer));
+    }
+
+    static ToriiEventStream watch(ToriiEventStreamClient client,
+                                  Consumer<String> onBlock, Consumer<Throwable> onFailure) {
+        String filter = "{\"op\":\"eq\",\"args\":[\"block_status\",\"Applied\"]}";
+        ToriiEventStreamOptions options = ToriiEventStreamOptions.builder()
+            .putQueryParameter("filter", filter).build();
+        return client.openSseStream("/v1/events/sse", options, new ToriiEventStreamListener() {
+            @Override public void onEvent(ServerSentEvent frame) {
+                ToriiStreamException error = frame.terminalStreamError();
+                if (error != null) throw error;
+                onBlock.accept(frame.data);
+            }
+
+            @Override public void onError(Throwable error) {
+                onFailure.accept(error);
+            }
+        });
+    }
+}
+```
+
+Para recibir bloques completos, usa `setWebSocketConnector` con un conector autenticado y el permiso `CanReadAllLedgerData`. Proporciona una solicitud `BlockSubscriptionRequest` en formato Norito canónico sin comprimir con una altura inicial positiva. Copia los fragmentos hasta que `last` sea verdadero y luego decodifica el `BlockMessage` con tu propio códec. Cierra la sesión al terminar.
+
+```java
+import java.nio.ByteBuffer;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import org.hyperledger.iroha.sdk.client.websocket.*;
+
+final class Blocks {
+    static ToriiWebSocketSession open(ToriiWebSocketClient client, byte[] request,
+            BiConsumer<ByteBuffer, Boolean> onChunk, Consumer<Throwable> onFailure) {
+        return client.connect("/v1/blocks/stream", null, new ToriiWebSocketListener() {
+            @Override public void onOpen(ToriiWebSocketSession session) {
+                session.sendBinary(ByteBuffer.wrap(request), true).whenComplete((unused, error) -> {
+                    if (error != null) {
+                        session.close();
+                        onFailure.accept(error);
+                    }
+                });
+            }
+
+            @Override public void onBinary(ToriiWebSocketSession session, ByteBuffer data, boolean last) {
+                onChunk.accept(data, last);
+            }
+
+            @Override public void onError(ToriiWebSocketSession session, Throwable error) {
+                onFailure.accept(error);
+            }
+        });
+    }
+}
+```
+
+En Android (API 26 o superior), declara `android.permission.INTERNET` e implementa los tres métodos abstractos. El contador de generaciones evita que las funciones de una sesión anterior actualicen la pantalla.
+
+```java
+import android.app.Activity;
+import org.hyperledger.iroha.sdk.client.stream.ToriiEventStream;
+import org.hyperledger.iroha.sdk.client.stream.ToriiEventStreamClient;
+
+abstract class BlockActivity extends Activity {
+    private ToriiEventStream stream;
+    private int generation;
+
+    protected abstract ToriiEventStreamClient client();
+    protected abstract void showBlock(String json);
+    protected abstract void showError(Throwable error);
+
+    @Override protected void onStart() {
+        super.onStart();
+        int active = ++generation;
+        stream = Ledger.watch(client(),
+            json -> runOnUiThread(() -> { if (generation == active) showBlock(json); }),
+            error -> runOnUiThread(() -> { if (generation == active) showError(error); }));
+    }
+
+    @Override protected void onStop() {
+        ++generation;
+        if (stream != null) stream.close();
+        stream = null;
+        super.onStop();
+    }
+}
+```
 
 ## Construir y Probar {#build-and-test}
 

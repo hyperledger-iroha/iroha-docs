@@ -1,11 +1,13 @@
 ---
 translation_locale: dz
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: a2ba157727e77df8174c02e750b8a596953190912ba7cae53d3d4f0b3a1dc9d9
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
 # Rust {#rust}
+
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
 
 Rust ལག་ལེན་འཐབ་མི་འདི་ ལཱ་གི་ས་སྒོ་ངོ་མ་ནང་ལུ་སྡོད་ཡོདཔ་དང་ Iroha 3 གསང་ཡིག་གཞི་རྟེན་དང་གཅིག་ཁར་ལཱ་འབད་ནི་གི་ཐད་ཀར་གྱི་ཐབས་ལམ་ཅིག་སྦེ་ལུསཔ་ཨིན།
 
@@ -25,12 +27,13 @@ Rust ལག་ལེན་འཐབ་མི་འདི་ ལཱ་གི་�
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 བརྟག་ཞིབ་འབད་ཡོད་པའི་སྔོན་སྒྲིག་མཉེན་ཆས་རིམ་སྒྲིག་དང་གཅིག་ཁར་ གཞི་བསྟུན་མཉེན་ཆས་འདི་གཡོག་བཀོལ།
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 ## Taira ཀློག་རྐྱབས་ཅིག་ལུ་ བརྟག་དཔྱད་འབད་ {#try-taira-read-only}
@@ -38,7 +41,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
 ལཱ་གི་ས་ཁོངས་དེ་ནང་ལས་ བརྟག་ཞིབ་འབད་ནིའི་དོན་ལུ་ མི་མང་གི་བརྟག་དཔྱད་གྲོགས་རམ་ Taira འདི་ལག་ལེན་འཐབ་དགོ།
 
 ```bash
-cargo run --bin iroha -- taira doctor \
+iroha taira doctor \
   --public-root https://taira.sora.org \
   --json
 ```
@@ -75,7 +78,7 @@ iroha = { git = "https://github.com/hyperledger-iroha/iroha.git", rev = "<IROHA_
 ཁྱོད་ཀྱིས་ ཉེ་གནས་ CLI གྲོགས་རམ་གྱི་ས་ཚིགས་དུས་ཚོད་ནང་གནད་སྡུད་མཐོང་སྣང་འདི་དང་གཅིག་ཁར་ བསྐྱར་བཟོ་འབད་ཚུགས།
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```
 
 ## གྲོས་འདེབས་ཚུ་ {#notes}

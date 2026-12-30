@@ -1,12 +1,14 @@
 ---
 translation_locale: am
 translation_source: /blockchain/domains.md
-translation_source_hash: 5e52579436a181d76c83fa549991e56064ae57349b7109d5c41ec7953e5cbb2e
+translation_source_hash: 8605a98701c7741baca2853dcf8c60075fa66e8d97cbd3c9a3e49bfc055f169f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # ጎራዎች {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
 
 ጎራዎች በ`World` ውስጥ የተመዘገቡ የስም ቦታዎች ተብለው ይሰየማሉ። አሁን ባለው Iroha 3 የውሂብ ሞዴል፣ አንድ ጎራ በወላጅ ዳታ ቦታ ብቁ ነው፣ ስለዚህ ነጠላ ፕሮቶኮል-ስታንዳርድ መለያ የሚከተለው ነው -
 
@@ -15,6 +17,19 @@ domain.dataspace
 ```
 
 ለምሳሌ፣ `payments.universal` በ`universal` የውሂብ ቦታ ውስጥ ያለውን `payments` ጎራ ይሰይማል።
+
+በአንድ የውሂብ ቦታ ውስጥ ሁለት ባንኮች የተለያዩ ጎራዎች ባለቤት ሊሆኑ ይችላሉ። ቅርንጫፎችም እንዲሁ ማድረግ ይችላሉ። የጋራ የሽልማት መርሐ ግብር ጎራውን የማስተዳደር ኃላፊነት ለአንድ መለያ ሊሰጥ ይችላል። እያንዳንዱ ተለዋጭ ስም የሚጠቁመውን መለያ ለየብቻ ይፈልጉ። የአካባቢ ስሞቹ መመሳሰላቸው ብቻ መለያዎቹ አንድ መሆናቸውን አያረጋግጥም።
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## መዋቅር {#structure}
 
@@ -34,15 +49,15 @@ domain.dataspace
 በ SDK ወይም በመሳፈሪያ አገልግሎት ከሚስጥር ነፃ የሆነ `AliasSetupPlanRequestV1` ዓላማ ይፍጠሩ፣ ከዚያ CLI በቀጥታ ሁኔታ ላይ ያቅዱት እና ያንን ትክክለኛ እቅድ ያቅርቡ -
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 ዓላማው `payments.universal`ን፣ የቁጥር የመረጃ ቦታውን፣ ካኖኒካል I105 ባለቤቱን፣ የሊዝ ማግኛ ጊዜውን እና የአሁኑን የፖሊሲ/ክፍያ ግምት መከላከያ ይለያል። የእቅድ አውጪው መጨረሻ ነጥብ `POST /v1/aliases/setup/plan` ነው፤ የሚመልሰው እቅድ ከሰንሰለቱ፣ ከባለሥልጣኑ፣ ከሁኔታው እና ከጊዜ ገደቡ ጋር የታሰረ ነው። ጎራን ለማስወገድ አሁንም [`Unregister`](/am/blockchain/instructions.md#un-register) ይጠቀሙ።

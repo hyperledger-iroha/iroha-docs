@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hans
 translation_source: /get-started/install-iroha.md
-translation_source_hash: f7f68228d219cc1c0ea5af128ba5dc956640df8a3d264ed3a4862447b3348a7d
+translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # 安装 Iroha 3 {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hans/reference/binaries.md)
 
 本页面涵盖了使用上游 `hyperledger-iroha/iroha` 工作空间的 Iroha 3 工具链和二进制器的当前安装工作流.
 
@@ -27,32 +29,40 @@ git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
 
+### 可选的 Nix 开发环境 {#optional-nix-development-shell}
+
+如果使用 Nix，请从仓库根目录启动开发环境。Fenix 提供的 Rust 稳定版可能与 `rust-toolchain.toml` 指定的版本不同。这条命令不会修改 `flake.lock`，因此未锁定的依赖项可能在每次运行时发生变化。
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+要添加工具，请在 [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) 中找到 `devShells.default`。在 `nativeBuildInputs` 列表中，紧接着 `pkg-config` 另起一行写入 `jq`。运行 `exit`，重新进入开发环境，再用 `jq --version` 检查版本。
+
 ## 3. 建立工作场所 {#_3-build-the-workspace}
 
 建立一切:
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 为了一个较小的操作员集中构建,只编译主要二进制:
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[建立从源头](/zh-hans/reference/binaries.md#build-from-source)
 
 由此产生的二进制字符是以 `target/debug/`或 `target/release/`编写.
 
 ## 4. 检查安装的工具 {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 您通常使用的四个二进制是:

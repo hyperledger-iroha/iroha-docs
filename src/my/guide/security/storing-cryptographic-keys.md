@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 168ee24e84f9225e81365658018717155476ae1508fefba5e0234e0bf6feefbd
+translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Cryptographic Key ကို သိုလှောင်ခြင်း {#storing-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 ပုဂ္ဂလိက သော့ဟာ ၎င်းရဲ့ ခွင့်ပြုချက် မူပိုင်ရှင်ကို အမိန့်ပေးထားတဲ့ လုပ်ဆောင်မှုတိုင်းကို ခွင့်ပြုနိုင်ပါတယ်။ ပုဂ္ဂလိက် သော့ကို ဘယ်တော့မှ မမျှဝေပါနဲ့။ မျိုးစေ့ပစ္စည်း၊ ပြန်လည်ထူထောင်ရေး လျှို့ဝှက်ချက်တွေ၊ ကိုင်ဆောင်သူ လက်မှတ်များနဲ့ တင်ပို့တဲ့ သော့ဖိုင်တွေကိုလည်း တူညီတဲ့ ဂရုစိုက်မှုနဲ့ ကာကွယ်ပါ။
 
@@ -25,7 +27,7 @@ translation_engine: nllb-200-ct2
 ဒေသတွင်းဖွံ့ဖြိုးရေး၊ ထိန်းချုပ်မှု စမ်းသပ်မှုများ သို့မဟုတ် လုံခြုံသော သိမ်းဆည်းမှု လွှဲပြောင်းခြင်းများအတွက် သော့ကို ခွင့်ပြုချက် ကန့်သတ်ထားသည့် ဖိုင်သို့ တင်ပို့နိုင်သည်။ ထောက်ပံ့သော Unix ပလက်ဖောင်းတွင် `kagami` ဖြင့် သော့ညွှန်ကြားစာအုပ်အသစ်တစ်ခု ဖန်တီးပါ။
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 မူရင်း directory ရှိရပါမယ်။ ရည်မှန်းချက်ဟာ အသစ်ဖြစ်သင့်တယ်၊ ဒါမှမဟုတ် လက်ရှိ အသုံးပြုသူပိုင်ဆိုင်နေပြီ ဖြစ်သင့်တယ်။ `0700`, သင်္ကေတဆိုင်ရာ သံယောဇဉ်တွေ ကင်းလွတ်ပြီး အလွတ်ပါ။ Kagami စာရေးသည် `public.key` နှင့် `private.key` mode နဲ့ `0600`; `--pop` စာရေးသူလည်း `pop.hex`. ပလက်ဖောင်းတွေမှာ အမိန့် ပျက်ကွက်တယ်။ Kagami ပိုင်ရှင်တစ်ဦးတည်းရဲ့ ဖိုင်စနစ် စည်းမျဉ်းတွေကို အကောင်အထည်ဖော်လို့မရဘူး။

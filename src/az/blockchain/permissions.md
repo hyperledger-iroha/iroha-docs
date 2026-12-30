@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/permissions.md
-translation_source_hash: 1a12b47fa14bb011c9a916e70a1a8b5c083061880e1564a0be861c13cf562a77
+translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -98,6 +98,21 @@ Dəqiq token siyahısı [İcazə Tokenləri istinadı](/az/reference/permissions
 İcazə yoxlamaları aktiv icraçı tərəfindən həyata keçirilir. Varsayılan icraçı daxili icazə yoxlayıcıları və token təriflərini təmin edir, və şəbəkə istifadə etdiyi icraçını yeniləməklə siyasəti dəyişə bilər.
 
 Təsdiqləyicilər təsdiq hökmü verirlər. Bir təsdiqləyici əməliyyatın icazəsini verə, səbəblə rədd edə, yaxud əməliyyat onun səlahiyyət sahəsinin xaricindədirsə onu ötürə bilər. Seçilmiş hakim bu hökmərin birləşməsini təmin edərək təlimatın, sorğunun və ya ifadənin davam edib-etməyəcəyinə qərar verir.
+
+Aktivin tərifinin sahibi əməkhaqqı şöbəsinə yalnız bir alıcı üçün aktiv buraxmağa icazə verə bilər. Başqa alıcı üçün sorğunun rədd edildiyini sınaqdan keçirin və rollar vasitəsilə daha geniş səlahiyyətlər verilib-verilmədiyini yoxlayın. Hətta sahibin özü də təsdiq almalıdırsa, icraçının siyasəti aktiv buraxılışının bütün üsullarını əhatə etməlidir.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## Dəstəklənən Sorğular {#supported-queries}
 

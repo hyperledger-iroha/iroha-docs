@@ -1,12 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /get-started/install-iroha.md
-translation_source_hash: f7f68228d219cc1c0ea5af128ba5dc956640df8a3d264ed3a4862447b3348a7d
+translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # տեղադրել Iroha 3 {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
 Այս էջը ներառում է Iroha 3 գործիքների շղթայի եւ բինարների ներկա տեղադրման աշխատանքային հոսքը ՝ օգտագործելով վերեւում գտնվող `hyperledger-iroha/iroha` աշխատատեղը:
 
@@ -27,32 +29,40 @@ git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
 
+### Nix-ի լրացուցիչ մշակման միջավայր {#optional-nix-development-shell}
+
+Եթե օգտագործում եք Nix, բացեք միջավայրը պահոցի արմատային պանակից։ Fenix-ը տրամադրում է Rust-ի կայուն տարբերակը, որը կարող է տարբերվել `rust-toolchain.toml`-ում նշվածից։ Այս հրամանը չի փոխում `flake.lock` ֆայլը, ուստի չամրագրված կախվածությունները կարող են փոխվել գործարկումների միջև։
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+Ծրագիր ավելացնելու համար [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) ֆայլում գտեք `devShells.default` բաժինը։ `nativeBuildInputs` ցանկում `pkg-config`-ից հետո առանձին տողում ավելացրեք `jq`։ Կատարեք `exit` հրամանը, նորից բացեք միջավայրը և ստուգեք տարբերակը `jq --version` հրամանով։
+
 ## 3. Կառուցեք աշխատանքային տարածքը {#_3-build-the-workspace}
 
 Կառուցեք ամեն ինչ.
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 Ավելի փոքր օպերատորների վրա կենտրոնացած կառուցվածքի համար կազմեք միայն հիմնական բինարները.
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Կառուցեք աղբյուրից](/hy/reference/binaries.md#build-from-source)
 
 Բինարները գրվում են `target/debug/` կամ `target/release/` հասցեով:
 
 ## 4. Ստուգեք տեղադրված գործիքները {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 Այն չորս բինարները, որոնք դուք սովորաբար օգտագործում եք հետեւյալն են.

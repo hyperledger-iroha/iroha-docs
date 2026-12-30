@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: f3d08a8e7fe7569ef783b93bccdc900ca74b85179a749b48b96c32028c749233
+translation_source_hash: 1470fad884ad91c0adbd721bc6d21eb86bd18ee4c975f6083a6c4862721ff049
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review
 ---
 
 # 產生密碼金鑰 {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hant/reference/binaries.md)
 
 使用 `kagami keys` 產生 Iroha 3 使用者端、對等節點及驗證者的金鑰材料。
 
@@ -15,7 +17,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review
 在 Iroha 原始碼簽出目錄中：
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 上層目錄必須已存在。目標目錄必須是新目錄或已由目前使用者擁有，許可權模式為 `0700`，不含符號連結且為空。`kagami` 會以 `0600` 模式寫入 `public.key` 和 `private.key`，而且不會印出金鑰材料。使用 `--pop` 時，它也會寫入 `pop.hex`。
@@ -33,7 +35,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
 使用以下命令檢視目前建置確切支援的演演算法：
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## 確定性的開發金鑰 {#deterministic-development-keys}
@@ -41,7 +43,7 @@ cargo run --bin kagami -- keys --help
 對於可重現的測試資料，請傳入一個 32 位元組的種子，並將其編碼成 64 個十六進位字元。可以加上選用的 `0x` 字首：
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -53,7 +55,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 \
 Iroha 3 的節點與對等節點共識身分使用 BLS-normal 金鑰。使用以下命令產生 BLS-normal 金鑰及持有證明 (PoP)：
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -70,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 若要取得完整產生的 Kagami 說明：
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

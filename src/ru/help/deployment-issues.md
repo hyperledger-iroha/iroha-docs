@@ -1,12 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /help/deployment-issues.md
-translation_source_hash: 3e4042ed4e92a8df567f3500a84cfe32a3d10e22663204b07423ff4cf0fd0c5c
+translation_source_hash: f2c77f184faa54a939104391b0c8f50674541b53cfc6c1d28203c3aecbe7545d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Устранение неполадок развертывания {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/ru/reference/binaries.md)
 
 Этот раздел предлагает советы по устранению неполадок для развертываний Iroha 3. Если описанная проблема не соответствует вашей, свяжитесь с нами через [Телеграм](https://t.me/hyperledgeriroha).
 
@@ -15,7 +17,7 @@ translation_engine: bing-translator-llm
 Для локальных и тестовых развертываний предпочтительно использовать артефакты, сгенерированные Kagami, вместо вручную написанных файлов узлов сети:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Созданный каталог содержит конфигурации сетевых узлов, материалы генезиса блокчейна, стартовые скрипты и README для сборочной линии Iroha 3.
@@ -34,7 +36,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 Используйте трассировку конфигурации, когда демон читает более одного слоя TOML:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker и Compose {#docker-and-compose}
@@ -68,7 +70,7 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 При частном или локальном развёртывании Iroha 3 с использованием SORA Nexus, SoraFS или нескольких полос запускайте стандартный демон с включённым профилем.
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 Используйте один и тот же профиль последовательно на всех валидаторах в одной сети.

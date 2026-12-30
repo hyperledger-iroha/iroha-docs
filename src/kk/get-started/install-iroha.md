@@ -1,12 +1,14 @@
 ---
 translation_locale: kk
 translation_source: /get-started/install-iroha.md
-translation_source_hash: f7f68228d219cc1c0ea5af128ba5dc956640df8a3d264ed3a4862447b3348a7d
+translation_source_hash: c2c38301d512138e506b6fbbe00f22f3df7bb07e4437cff8d7cc60ccb6d7845f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Iroha 3 орнатыңыз {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
 
 Бұл бетте Iroha 3 құралдар жинағы мен бинарлық файлдарды жоғары деңгейлі `hyperledger-iroha/iroha` жұмыс кеңістігін пайдалана отырып қазіргі орнату жұмыс ағымы көрсетілген.
 
@@ -27,32 +29,40 @@ git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
 
+### Nix арқылы қосымша әзірлеу ортасын ашу {#optional-nix-development-shell}
+
+Nix қолдансаңыз, ортаны репозиторийдің түбірлік бумасынан ашыңыз. Fenix ұсынатын Rust тұрақты нұсқасы `rust-toolchain.toml` файлында көрсетілген нұсқадан өзгеше болуы мүмкін. Бұл пәрмен `flake.lock` файлын өзгертпейді, сондықтан нұсқасы бекітілмеген тәуелділіктер әр іске қосқанда өзгеруі мүмкін.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+Құрал қосу үшін [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) файлынан `devShells.default` бөлімін табыңыз. `nativeBuildInputs` тізіміне `pkg-config` жолынан кейін жеке жолға `jq` деп жазыңыз. `exit` пәрменін орындап, ортаны қайта ашыңыз да, нұсқаны `jq --version` арқылы тексеріңіз.
+
 ## 3. Жұмыс алаңын құру {#_3-build-the-workspace}
 
 Барлығын салу:
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 Кіші операторға бағытталған жинақ үшін тек негізгі бинарларды біріктіріңіз:
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Дереккөзден құру](/kk/reference/binaries.md#build-from-source)
 
 Соңында алынған бинарлық файлдар `target/debug/` немесе `target/release/` мекенжайына жазылады.
 
 ## 4. Орнатылған құралдарды тексеру {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 Сіз әдетте пайдаланатын төрт екілік файл мыналар:

@@ -1,25 +1,20 @@
 ---
 translation_locale: ar
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 648e69f2a572a0bb3e88919831774d21c1a17438b8bde742224a1457880539c1
+translation_source_hash: 5797208f93d9a4a6002fe52739b09a2687b107ecc952704ee4dbe7d8ab20579c
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # تشغيل Iroha على العتاد الصافي {#running-iroha-on-bare-metal}
 
+[`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
+
 استخدم هذا سير العمل عندما تريد تشغيل نظراء الشبكة مباشرة على المضيفين بدلاً من خلال Docker Compose. يوفر مصدر الشجرة الحالي مولدات Kagami التي تكتب إنشاء البلوكشين المطابق، تكوينات نظراء الشبكة، تكوين العميل، وسكريبتات التشغيل/الإيقاف.
 
 ## 1. بناء الملفات الثنائية {#_1-build-the-binaries}
 
-من مساحة العمل العليا Iroha:
-
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[البناء من المصدر](/ar/reference/binaries.md#build-from-source)
 
 هذا ينتج:
 
@@ -32,7 +27,7 @@ cargo build --release \
 إنشاء شبكة محلية من أربعة أقران Iroha 3:
 
 ```bash
-target/release/kagami localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 يحتوي دليل الإخراج على الملفات المولدة `genesis.json`، `genesis.signed.nrt`، نظير الشبكة `config.toml`، `client.toml`، البرامج النصية المساعدة، و`README.md` المولدة مع الأوامر الدقيقة لذلك الحزمة.
@@ -52,8 +47,8 @@ target/release/kagami localnet --peers 4 --out-dir ./localnet
 استخدم إعدادات العميل المولدة:
 
 ```bash
-target/release/iroha --config ./localnet/client.toml ledger domain list all
-target/release/iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+iroha --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml --output-format text ops sumeragi status
 ```
 
 أوقف الشبكة المحلية المولدة باستخدام:
