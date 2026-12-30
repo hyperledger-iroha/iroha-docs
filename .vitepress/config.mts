@@ -95,7 +95,7 @@ function sidebarStart(): DefaultTheme.SidebarItem[] {
           link: '/get-started/operate-iroha-via-cli',
         },
         {
-          text: 'Connect to SORA Nexus Dataspaces',
+          text: 'Connect to SORA Nexus Data Spaces',
           link: '/get-started/sora-nexus-dataspaces',
         },
         {
