@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /guide/advanced/kubernetes.md
-translation_source_hash: 188d80eeb7386f028c452b886ef76fe088360d19843f074fff599987b7c6d0ca
+translation_source_hash: d1589056165d72a9957796f07a1ce8c884c3673b1a9ea453f2a39f5eed37dace
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -198,7 +198,7 @@ iroha --config ./network/client.toml --fee-payer authority \
 لا ترسل حركة البيانات العامة إلى المدققين. شغّل لها مراقبًا واحدًا أو أكثر:
 
 1. أنشئ ملفات المراقب باستخدام `kagami node init`، وانسخ ملفات الشبكة كما هو موضّح أعلاه.
-2. عيّن `role = "observer"` في الجدول `[sumeragi]` من ملف `config.toml` الخاص به. راجع [إضافة مراقب](/ar/guide/configure/peer-management.md#add-an-observer).
+2. عيّن `role = "observer"` في الجدول `[sumeragi]` من ملف `config.toml` الخاص به، واجعل المدققين يقبلونه. يشرح قسم [إضافة مراقب](/ar/guide/configure/peer-management.md#add-an-observer) الأمرين.
 3. أنشئ الكائنات نفسها التي تنشئها لمدقق. ولا يصوّت المراقب أبدًا، لذا أنشئ الرمز `sumeragi-reanchor` بدلًا من `sumeragi-first-boot`.
 4. وجّه Ingress أو موازن أحمال مع TLS إلى المنفذ 8080 الخاص بالمراقب.
 

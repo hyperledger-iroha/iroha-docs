@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /guide/configure/peer-management.md
-translation_source_hash: 6ed26ead9ad8123010965123e2d074eb8c68b77e38697f08f5823af4c9db4618
+translation_source_hash: 1ada0b0b694c8d15c568ed8e11af01b576f586fcdd452e344f16f05764a73c22
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -72,7 +72,9 @@ Postkvant ML-DSA-65 açarlarından istifadə edən validatorlar üçün hər ser
 
 ## Müşahidəçinin əlavə edilməsi {#add-an-observer}
 
-İşləyən şəbəkəyə istənilən vaxt müşahidəçi əlavə edə bilərsiniz. Ona qeydiyyat, validatorların razılığı və ya digər qovşaqların yenidən başladılması lazım deyil. Ona lazım olan dörd faylda yalnız açıq dəyərlər var.
+İşləyən şəbəkəyə istənilən vaxt müşahidəçi əlavə edə bilərsiniz. Onun zəncirdə qeydiyyatı lazım deyil. Ona lazım olan dörd faylda yalnız açıq dəyərlər var.
+
+`permissioned` şəbəkəsində validatorlar da müşahidəçiyə etibar etməlidir: onu validatorların `trusted_peers` siyahısına əlavə edin və bir validatoru yenidən başladın. `npos` şəbəkəsi istənilən müşahidəçini qəbul edir.
 
 Bu nümunələrdə `./network` `kagami network create` əmrinin yaratdığı qovluq, `203.0.113.9` isə yeni serverin ünvanıdır. Sonradan müqayisə edə bilmək üçün əvvəlcə şəbəkənin vəziyyətini qeyd edin:
 
@@ -100,7 +102,9 @@ curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
    printf '\n[sumeragi]\nrole = "observer"\n' >> ./observer/config.toml
    ```
 
-3. Konfiqurasiyanı yoxlayın və qovşağı işə salın:
+3. `permissioned` şəbəkəsində [validatorların onu qəbul etməsini təmin edin](#let-the-validators-accept-it).
+
+4. Konfiqurasiyanı yoxlayın və qovşağı işə salın:
 
    ```bash
    iroha3d --config ./observer/config.toml --check-config
@@ -116,7 +120,7 @@ curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
      --api-address 0.0.0.0:8080
    ```
 
-   Sonra eyni qaydada şəbəkə fayllarını kopyalayın və rolu təyin edin.
+   Sonra eyni qaydada şəbəkə fayllarını kopyalayın, rolu təyin edin və validatorların müşahidəçini qəbul etməsini təmin edin.
 
 2. Bir konteyner işə salın. İmicdəki Iroha versiyası şəbəkədəki ilə eyni olmalıdır:
 
@@ -140,6 +144,23 @@ curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
    docker logs --follow iroha-observer
    ```
 
+### Validatorların müşahidəçini qəbul etməsi {#let-the-validators-accept-it}
+
+Bu addım yalnız `permissioned` şəbəkəsində lazımdır. `kagami node init` müşahidəçi üçün `validator:` sətrini göstərmişdi. `=` işarəsindən əvvəlki hissə onun açıq açarı və ünvanıdır. Bu hissəni hər validatorda `network.toml` faylındakı siyahıya əlavə edin:
+
+```toml
+trusted_peers = [
+  # Keep the lines of the validators, and add the observer:
+  "ea0130…@203.0.113.9:1337",
+]
+```
+
+Sonra bir validatoru yenidən başladın və hündürlüyünün digərlərininki ilə üst-üstə düşməsini gözləyin. O, müşahidəçiyə etibarını digər validatorlara ötürür, buna görə onlar müşahidəçini yenidən başlamadan qəbul edir. Onlar bunu yalnız yaddaşda saxlayır, buna görə faylı hamısında dəyişin. Növbəti yenidən başlama zamanı onu oxuyacaqlar.
+
+Müşahidəçinin sahiblik sübutunu `trusted_peers_pop` siyahısına əlavə etməyin. Həmin siyahıda yalnız validatorlar göstərilir. Sübutu olmayan etibarlı qovşaq müşahidəçi sayılır.
+
+Validatorlar müşahidəçiyə etibar etmirsə, onların jurnallarında `Dropping untrusted observer in permissioned network` görünür, müşahidəçinin `/readyz` ünvanı isə `503` cavabını verir.
+
 ### Onun digərlərinə çatdığını yoxlayın {#check-that-it-has-caught-up}
 
 Müşahidəçi zənciri genezisdən başlayaraq endirir və icra edir. Onun hündürlüyünü validatorun hündürlüyü ilə müqayisə edin:
@@ -161,9 +182,7 @@ Sonra şəbəkəni əvvəlki vəziyyəti ilə müqayisə edin:
 | Validatorda `peers` | 3 | 4 | 3 |
 | Blok üçün lazım olan səslər | 3 | 3 | 3 |
 
-Müşahidəçi şəbəkənin nasazlıqlara dözümlülüyünü nə artırır, nə də azaldır.
-
-Müşahidəçinin sahiblik sübutunu `trusted_peers_pop` siyahısına əlavə etməyin. Həmin siyahıda yalnız validatorlar göstərilir. Sübutu olmayan etibarlı qovşaq müşahidəçi sayılır.
+Müşahidəçi şəbəkənin nasazlıqlara dözümlülüyünü nə artırır, nə də azaldır. Zəncirdə qeydiyyatdan keçməmiş müşahidəçi öz `/status` cavabında `peers` üçün həmişə `0` göstərir.
 
 Qovşağa hansı qovşaqların qoşula biləcəyini məhdudlaşdırmaq üçün `network.allowlist_only = true` təyin edin və onların açıq açarlarını `network.allow_keys` siyahısında göstərin. `network.deny_keys` ayrı-ayrı qovşaqları bloklayır.
 
@@ -176,7 +195,7 @@ docker stop iroha-observer
 docker rm iroha-observer
 ```
 
-Zəncirdə heç nə dəyişmir, çünki müşahidəçi heç vaxt qeydiyyatdan keçməyib. Onu sonradan yenidən işə salmaq istəyirsinizsə, qovluğunu saxlayın. Əks halda qovluğu silin, çünki orada şəxsi açarlar var.
+Zəncirdə heç nə dəyişmir, çünki müşahidəçi heç vaxt qeydiyyatdan keçməyib. Onu sonradan yenidən işə salmaq istəyirsinizsə, qovluğunu saxlayın. Əks halda qovluğu silin, çünki orada şəxsi açarlar var. Həmçinin validatorlarda müşahidəçinin sətrini `trusted_peers` siyahısından silin.
 
 ## Neçə qovşaq əlavə edə və ya çıxara bilərsiniz {#how-many-nodes-you-can-add-or-remove}
 

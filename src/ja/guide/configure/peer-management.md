@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /guide/configure/peer-management.md
-translation_source_hash: 6ed26ead9ad8123010965123e2d074eb8c68b77e38697f08f5823af4c9db4618
+translation_source_hash: 1ada0b0b694c8d15c568ed8e11af01b576f586fcdd452e344f16f05764a73c22
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -72,7 +72,9 @@ translation_engine: claude-opus-5-6
 
 ## オブザーバーを追加する {#add-an-observer}
 
-稼働中のネットワークには、いつでもオブザーバーを追加できます。登録も、バリデーターの承認も、ほかのノードの再起動も必要ありません。オブザーバーに必要な 4 つのファイルに含まれるのは、公開してよい値だけです。
+稼働中のネットワークには、いつでもオブザーバーを追加できます。オンチェーンでの登録は必要ありません。オブザーバーに必要な 4 つのファイルに含まれるのは、公開してよい値だけです。
+
+`permissioned` ネットワークでは、バリデーターがオブザーバーを信頼する必要もあります。バリデーターの `trusted_peers` リストにオブザーバーを追加し、バリデーターを 1 つ再起動してください。`npos` ネットワークは、どのオブザーバーも受け入れます。
 
 次の例では、`./network` は `kagami network create` の出力ディレクトリ、`203.0.113.9` は新しいホストのアドレスです。後で比較できるように、先にネットワークの状態を記録します：
 
@@ -100,7 +102,9 @@ curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
    printf '\n[sumeragi]\nrole = "observer"\n' >> ./observer/config.toml
    ```
 
-3. 設定を確認し、ノードを起動します：
+3. `permissioned` ネットワークでは、[バリデーターがオブザーバーを受け入れるようにします](#let-the-validators-accept-it)。
+
+4. 設定を確認し、ノードを起動します：
 
    ```bash
    iroha3d --config ./observer/config.toml --check-config
@@ -116,7 +120,7 @@ curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
      --api-address 0.0.0.0:8080
    ```
 
-   次に、同じ方法でネットワークのファイルをコピーし、役割を設定します。
+   次に、同じ方法でネットワークのファイルをコピーし、役割を設定して、バリデーターがオブザーバーを受け入れるようにします。
 
 2. コンテナを 1 つ起動します。イメージの Iroha のバージョンは、ネットワークと同じでなければなりません：
 
@@ -140,6 +144,23 @@ curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
    docker logs --follow iroha-observer
    ```
 
+### バリデーターがオブザーバーを受け入れるようにする {#let-the-validators-accept-it}
+
+この手順が必要なのは、`permissioned` ネットワークだけです。`kagami node init` は、オブザーバーの `validator:` 行を表示しました。`=` より前の部分が、公開鍵とアドレスです。この部分を、各バリデーターの `network.toml` にあるリストに追加します：
+
+```toml
+trusted_peers = [
+  # Keep the lines of the validators, and add the observer:
+  "ea0130…@203.0.113.9:1337",
+]
+```
+
+次に、バリデーターを 1 つ再起動し、ブロックの高さがほかと一致するまで待ちます。このバリデーターがオブザーバーへの信頼をほかのバリデーターに伝えるため、ほかのバリデーターは再起動せずにオブザーバーを受け入れます。ただし、この情報はメモリにしか保持されないため、ファイルはすべてのバリデーターで変更してください。次に再起動したときに読み込まれます。
+
+オブザーバーの所有証明を `trusted_peers_pop` に追加しないでください。このリストに記載するのは、バリデーターだけです。証明のない信頼済みピアは、オブザーバーとして扱われます。
+
+バリデーターがオブザーバーを信頼していない場合、バリデーターのログに `Dropping untrusted observer in permissioned network` と表示され、オブザーバーの `/readyz` は `503` を返します。
+
 ### チェーンに追いついたことを確認する {#check-that-it-has-caught-up}
 
 オブザーバーは、ジェネシスからチェーンをダウンロードして実行します。ブロックの高さを、バリデーターと比較します：
@@ -161,9 +182,7 @@ curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
 | バリデーターの `peers` | 3 | 4 | 3 |
 | 1 ブロックに必要な票数 | 3 | 3 | 3 |
 
-オブザーバーによって、ネットワークの耐障害性が上がることも下がることもありません。
-
-オブザーバーの所有証明を `trusted_peers_pop` に追加しないでください。このリストに記載するのは、バリデーターだけです。証明のない信頼済みピアは、オブザーバーとして扱われます。
+オブザーバーによって、ネットワークの耐障害性が上がることも下がることもありません。オンチェーンに登録されていないオブザーバー自身の `/status` では、`peers` は常に `0` です。
 
 ノードに接続できるピアを制限するには、`network.allowlist_only = true` を設定し、許可するピアの公開鍵を `network.allow_keys` に列挙します。`network.deny_keys` は、個々のピアをブロックします。
 
@@ -176,7 +195,7 @@ docker stop iroha-observer
 docker rm iroha-observer
 ```
 
-オブザーバーは登録されていなかったため、オンチェーンでは何も変わりません。後でもう一度起動する場合は、ディレクトリを残しておいてください。そうでない場合は、秘密鍵が含まれているため、ディレクトリを削除してください。
+オブザーバーは登録されていなかったため、オンチェーンでは何も変わりません。後でもう一度起動する場合は、ディレクトリを残しておいてください。そうでない場合は、秘密鍵が含まれているため、ディレクトリを削除してください。また、バリデーターの `trusted_peers` からオブザーバーの行を削除してください。
 
 ## 追加または削除できるノードの数 {#how-many-nodes-you-can-add-or-remove}
 

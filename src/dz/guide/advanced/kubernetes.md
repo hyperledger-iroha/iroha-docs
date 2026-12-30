@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /guide/advanced/kubernetes.md
-translation_source_hash: 188d80eeb7386f028c452b886ef76fe088360d19843f074fff599987b7c6d0ca
+translation_source_hash: d1589056165d72a9957796f07a1ce8c884c3673b1a9ea453f2a39f5eed37dace
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -198,7 +198,7 @@ iroha --config ./network/client.toml --fee-payer authority \
 མི་མང་གི་གནད་སྡུད་འགྲུལ་སྐྱོད་བདེན་དཔྱད་པ་ཚུ་ལུ་མ་གཏང་། དེའི་དོན་ལུ་ལྟ་རྟོག་པ་གཅིག་ཡང་ན་དེ་ལས་ལྷག་གཡོག་བཀོལ:
 
 1. `kagami node init` གིས་ལྟ་རྟོག་པའི་ཡིག་སྣོད་ཚུ་བཟོ་སྟེ་ གོང་ལུ་བཤད་དོ་བཟུམ་ཡོངས་འབྲེལ་གྱི་ཡིག་སྣོད་ཚུ་འདྲ་བཤུས་རྐྱབ།
-2. དེའི་ `config.toml` གི་ `[sumeragi]` ཐིག་ཁྲམ་ནང་ `role = "observer"` སྒྲིག། [ལྟ་རྟོག་པ་ཁ་སྐོང་རྐྱབ་ནི](/dz/guide/configure/peer-management.md#add-an-observer) ལུ་བལྟ།
+2. དེའི་ `config.toml` གི་ `[sumeragi]` ཐིག་ཁྲམ་ནང་ `role = "observer"` སྒྲིག་སྟེ་ བདེན་དཔྱད་པ་ཚུ་གིས་ངོས་ལེན་འབད་བཅུག། [ལྟ་རྟོག་པ་ཁ་སྐོང་རྐྱབ་ནི](/dz/guide/configure/peer-management.md#add-an-observer) ནང་གཉིས་ཆ་ར་གསལ་བཤད་འབད་དེ་ཡོད།
 3. བདེན་དཔྱད་པ་ཅིག་ལུ་བཟོ་དགོ་པའི་དངོས་པོ་ཚུ་བཟུམ་རང་བཟོ། ལྟ་རྟོག་པ་གིས་ནམ་ཡང་ཚོགས་རྒྱན་མི་བཙུགསཔ་ལས་ `sumeragi-first-boot` གི་ཚབ་ལུ་ཊོ་ཀེན་ `sumeragi-reanchor` བཟོ།
 4. TLS ཡོད་པའི་ Ingress ཡང་ན་ལཱ་གི་ཁུར་ཆ་བགོ་བཤའ་རྐྱབ་མི་ (load balancer) ཅིག་ ལྟ་རྟོག་པའི་འདྲེན་ལམ་ 8080 ལུ་གཏད།
 

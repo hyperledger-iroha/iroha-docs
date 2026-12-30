@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /guide/advanced/kubernetes.md
-translation_source_hash: 188d80eeb7386f028c452b886ef76fe088360d19843f074fff599987b7c6d0ca
+translation_source_hash: d1589056165d72a9957796f07a1ce8c884c3673b1a9ea453f2a39f5eed37dace
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -198,7 +198,7 @@ iroha --config ./network/client.toml --fee-payer authority \
 ከሕዝብ የሚመጣን የውሂብ ፍሰት ወደ አረጋጋጮቹ አይላኩ። ለዚህ አንድ ወይም ከአንድ በላይ ታዛቢዎችን ያስኪዱ፦
 
 1. የታዛቢውን ፋይሎች በ`kagami node init` ይፍጠሩ፣ የአውታረ መረቡንም ፋይሎች ከላይ እንደተገለጸው ይቅዱ።
-2. በ`config.toml` ፋይሉ `[sumeragi]` ሰንጠረዥ ውስጥ `role = "observer"` ያስገቡ። [ታዛቢ መጨመር](/am/guide/configure/peer-management.md#add-an-observer) ይመልከቱ።
+2. በ`config.toml` ፋይሉ `[sumeragi]` ሰንጠረዥ ውስጥ `role = "observer"` ያስገቡና አረጋጋጮቹ እንዲቀበሉት ያድርጉ። [ታዛቢ መጨመር](/am/guide/configure/peer-management.md#add-an-observer) ሁለቱንም ያብራራል።
 3. ለአረጋጋጭ የሚፈጠሩትን ዓይነት አካላት ይፍጠሩ። ታዛቢ ፈጽሞ ድምፅ ስለማይሰጥ በ`sumeragi-first-boot` ፋንታ የ`sumeragi-reanchor` ቶከን ይፍጠሩ።
 4. TLS የሚጠቀም Ingress ወይም የሥራ ጫና አከፋፋይ (load balancer) ወደ ታዛቢው ወደብ 8080 እንዲያመራ ያድርጉ።
 

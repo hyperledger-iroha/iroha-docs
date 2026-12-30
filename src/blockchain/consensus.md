@@ -62,7 +62,7 @@ The first-release protocol admits only an exact `3f + 1` voting committee, from 
 
 Observer peers can synchronize committed blocks, but they do not propose, vote, or count toward the commit quorum. Use observers when a deployment needs local query capacity, indexing, monitoring, or regional block replication without increasing the number of voting validators. Set `sumeragi.role = "observer"` in the node configuration. A validator keeps connections to at most 64 observers by default; change `sumeragi.max_observers` to raise the limit.
 
-Add an observer with its own key and storage, the original signed genesis and trusted network peers. Choose one launch method. Four validators still require three votes. Check the applied height and block hash against a validator before serving reads.
+Add an observer with its own key and storage, the original signed genesis and trusted network peers. In a `permissioned` network, the validators must also list the observer in `trusted_peers`; see [Let the Validators Accept It](/guide/configure/peer-management.md#let-the-validators-accept-it). Choose one launch method. Four validators still require three votes. Check the applied height and block hash against a validator before serving reads.
 
 ```toml
 [sumeragi]

@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /blockchain/consensus.md
-translation_source_hash: 60e2af98e430e7b67a8e0bfb19d0d918e829d2bddbbcd7de6cf3f0e976e83c15
+translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra
+translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra+claude-opus-5-6
 ---
 
 # ስምምነት {#consensus}
@@ -70,7 +70,7 @@ Sumeragi መዝገቡን በአንድ ጊዜ በአንድ ብሎክ ከፍታ �
 
 ታዛቢ አቻዎች የጸደቁ ብሎኮችን ማመሳሰል ይችላሉ። ሆኖም የውሳኔ ሐሳብ አያቀርቡም፣ ድምፅ አይሰጡም፣ ለማጽደቅ በሚያስፈልገው ምልአተ ጉባኤም አይቆጠሩም። ድምፅ የሚሰጡ አረጋጋጮችን ቁጥር ሳይጨምሩ በተሰማራው ሥርዓት ላይ የንባብ ጥያቄዎችን በአካባቢው የማስተናገድ አቅም፣ መረጃ ጠቋሚ ማዘጋጀት፣ ክትትል ወይም በየክልሉ የብሎክ ቅጂዎችን ማስቀመጥ ሲያስፈልግዎት ታዛቢዎችን ይጠቀሙ። በኖዱ ውቅር ውስጥ `sumeragi.role = "observer"` ያስቀምጡ። በነባሪነት አንድ አረጋጋጭ ቢበዛ ከ64 ታዛቢዎች ጋር ግንኙነት ይይዛል። ገደቡን ለማሳደግ `sumeragi.max_observers`ን ይቀይሩ።
 
-የራሱ ቁልፍና ማከማቻ ያለው ታዛቢ ይጨምሩ። በፊርማ የተረጋገጠውን የመጀመሪያ መነሻ ብሎክና የታመኑ የመረብ አቻዎችን ይጠቀሙ። አንድ የማስነሻ ዘዴ ይምረጡ። ለአራት አረጋጋጮች አሁንም ሦስት ድምፆች ያስፈልጋሉ። የንባብ ጥያቄዎችን ከማስተናገድዎ በፊት የመጨረሻውን ተግባራዊ የሆነ ብሎክ ከፍታና ሃሽ ከአረጋጋጭ መረጃ ጋር ያነጻጽሩ።
+የራሱ ቁልፍና ማከማቻ ያለው ታዛቢ ይጨምሩ። በፊርማ የተረጋገጠውን የመጀመሪያ መነሻ ብሎክና የታመኑ የመረብ አቻዎችን ይጠቀሙ። በ`permissioned` አውታረ መረብ ውስጥ አረጋጋጮቹም ታዛቢውን በ`trusted_peers` ውስጥ መዘርዘር አለባቸው፤ [አረጋጋጮቹ ታዛቢውን እንዲቀበሉ ማድረግ](/am/guide/configure/peer-management.md#let-the-validators-accept-it) ይመልከቱ። አንድ የማስነሻ ዘዴ ይምረጡ። ለአራት አረጋጋጮች አሁንም ሦስት ድምፆች ያስፈልጋሉ። የንባብ ጥያቄዎችን ከማስተናገድዎ በፊት የመጨረሻውን ተግባራዊ የሆነ ብሎክ ከፍታና ሃሽ ከአረጋጋጭ መረጃ ጋር ያነጻጽሩ።
 
 ```toml
 [sumeragi]

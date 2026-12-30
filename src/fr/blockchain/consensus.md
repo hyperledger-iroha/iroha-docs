@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/consensus.md
-translation_source_hash: 60e2af98e430e7b67a8e0bfb19d0d918e829d2bddbbcd7de6cf3f0e976e83c15
+translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -70,7 +70,7 @@ Le protocole de la première version n’admet qu’un comité votant d’exacte
 
 Les pairs observateurs peuvent synchroniser les blocs finalisés, mais ils ne proposent pas, ne votent pas et ne comptent pas dans le quorum de Commit. Utilisez des observateurs lorsqu’un déploiement a besoin de capacité de requête locale, d’indexation, de supervision ou de réplication régionale des blocs sans augmenter le nombre de validateurs votants. Définissez `sumeragi.role = "observer"` dans la configuration du nœud. Par défaut, un validateur maintient des connexions avec 64 observateurs au plus ; modifiez `sumeragi.max_observers` pour relever cette limite.
 
-Ajoutez un observateur avec sa propre clé, son stockage, le bloc de genèse signé d’origine et des pairs de confiance. Choisissez un mode de démarrage. Avec quatre validateurs, il faut toujours trois voix. Avant de servir les lectures, comparez la hauteur appliquée et le hachage du bloc à ceux d’un validateur.
+Ajoutez un observateur avec sa propre clé, son stockage, le bloc de genèse signé d’origine et des pairs de confiance. Dans un réseau `permissioned`, les validateurs doivent aussi indiquer l’observateur dans `trusted_peers` ; voir [Faire accepter l’observateur par les validateurs](/fr/guide/configure/peer-management.md#let-the-validators-accept-it). Choisissez un mode de démarrage. Avec quatre validateurs, il faut toujours trois voix. Avant de servir les lectures, comparez la hauteur appliquée et le hachage du bloc à ceux d’un validateur.
 
 ```toml
 [sumeragi]

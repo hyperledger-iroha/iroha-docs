@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /guide/advanced/kubernetes.md
-translation_source_hash: 188d80eeb7386f028c452b886ef76fe088360d19843f074fff599987b7c6d0ca
+translation_source_hash: d1589056165d72a9957796f07a1ce8c884c3673b1a9ea453f2a39f5eed37dace
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -198,7 +198,7 @@ No uses `/readyz` como sonda de actividad (liveness). Un nodo que se está inici
 No envíes tráfico público a los validadores. Ejecuta uno o más observadores para ese tráfico:
 
 1. Crea los archivos del observador con `kagami node init` y copia los archivos de red como se indica arriba.
-2. Define `role = "observer"` en la tabla `[sumeragi]` de su `config.toml`. Consulta [Añadir un observador](/es/guide/configure/peer-management.md#add-an-observer).
+2. Define `role = "observer"` en la tabla `[sumeragi]` de su `config.toml` y haz que los validadores lo acepten. [Añadir un observador](/es/guide/configure/peer-management.md#add-an-observer) explica ambas cosas.
 3. Crea los mismos objetos que para un validador. Un observador no vota nunca, así que crea el token `sumeragi-reanchor` en lugar de `sumeragi-first-boot`.
 4. Dirige un Ingress o un balanceador de carga con TLS al puerto 8080 del observador.
 

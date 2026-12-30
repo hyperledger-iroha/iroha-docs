@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/consensus.md
-translation_source_hash: 60e2af98e430e7b67a8e0bfb19d0d918e829d2bddbbcd7de6cf3f0e976e83c15
+translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -70,7 +70,7 @@ Birinchi reliz protokoli faqat 4 tadan 31 tagacha validatordan iborat, aniq `3f 
 
 Kuzatuvchi tugunlar yakunlangan bloklarni sinxronlashi mumkin, lekin ular taklif qilmaydi, ovoz bermaydi va Commit kvorumida hisobga olinmaydi. Ovoz beruvchi validatorlar sonini oshirmasdan mahalliy so‘rov quvvati, indekslash, monitoring yoki bloklarning mintaqaviy nusxasi kerak bo‘lganda kuzatuvchilardan foydalaning. Tugun konfiguratsiyasida `sumeragi.role = "observer"` ni belgilang. Validator standart holatda ko‘pi bilan 64 kuzatuvchi bilan ulanishni saqlaydi; cheklovni oshirish uchun `sumeragi.max_observers` ni o‘zgartiring.
 
-O‘z kaliti va saqlash joyiga ega kuzatuvchi tugun qo‘shing. Imzolangan asl boshlang‘ich blok va tarmoqdagi ishonchli tugunlarni ko‘rsating. Ishga tushirishning bitta usulini tanlang. To‘rtta validator bo‘lsa, avvalgidek uchta ovoz talab qilinadi. O‘qish so‘rovlariga xizmat ko‘rsatishdan oldin oxirgi qo‘llangan blokning balandligi va xeshini validatordagi qiymatlar bilan solishtiring.
+O‘z kaliti va saqlash joyiga ega kuzatuvchi tugun qo‘shing. Imzolangan asl boshlang‘ich blok va tarmoqdagi ishonchli tugunlarni ko‘rsating. `permissioned` tarmog‘ida validatorlar ham kuzatuvchini `trusted_peers` ro‘yxatiga kiritishi kerak; [Validatorlar kuzatuvchini qabul qiladigan qilish](/uz/guide/configure/peer-management.md#let-the-validators-accept-it) bo‘limiga qarang. Ishga tushirishning bitta usulini tanlang. To‘rtta validator bo‘lsa, avvalgidek uchta ovoz talab qilinadi. O‘qish so‘rovlariga xizmat ko‘rsatishdan oldin oxirgi qo‘llangan blokning balandligi va xeshini validatordagi qiymatlar bilan solishtiring.
 
 ```toml
 [sumeragi]

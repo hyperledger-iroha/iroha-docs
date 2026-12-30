@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/advanced/kubernetes.md
-translation_source_hash: 188d80eeb7386f028c452b886ef76fe088360d19843f074fff599987b7c6d0ca
+translation_source_hash: d1589056165d72a9957796f07a1ce8c884c3673b1a9ea453f2a39f5eed37dace
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -198,7 +198,7 @@ iroha --config ./network/client.toml --fee-payer authority \
 不要将公共流量发送到验证节点。为公共流量运行一个或多个观察节点：
 
 1. 使用 `kagami node init` 创建观察节点的文件，并按上述方式复制网络文件。
-2. 在其 `config.toml` 的 `[sumeragi]` 表中设置 `role = "observer"`。参见[添加观察节点](/zh-hans/guide/configure/peer-management.md#add-an-observer)。
+2. 在其 `config.toml` 的 `[sumeragi]` 表中设置 `role = "observer"`，并让验证节点接受它。[添加观察节点](/zh-hans/guide/configure/peer-management.md#add-an-observer)说明了这两个步骤。
 3. 创建与验证节点相同的对象。观察节点从不投票，因此要创建标记文件 `sumeragi-reanchor`，而不是 `sumeragi-first-boot`。
 4. 让启用 TLS 的 Ingress 或负载均衡器指向观察节点的 8080 端口。
 

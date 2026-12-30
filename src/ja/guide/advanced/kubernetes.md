@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /guide/advanced/kubernetes.md
-translation_source_hash: 188d80eeb7386f028c452b886ef76fe088360d19843f074fff599987b7c6d0ca
+translation_source_hash: d1589056165d72a9957796f07a1ce8c884c3673b1a9ea453f2a39f5eed37dace
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -198,7 +198,7 @@ iroha --config ./network/client.toml --fee-payer authority \
 公開トラフィックをバリデーターに送らないでください。公開トラフィック用に、オブザーバーを 1 つ以上実行します：
 
 1. `kagami node init` でオブザーバーのファイルを作成し、上記と同じようにネットワークのファイルをコピーします。
-2. その `config.toml` の `[sumeragi]` テーブルで、`role = "observer"` を設定します。[オブザーバーを追加する](/ja/guide/configure/peer-management.md#add-an-observer)をご覧ください。
+2. その `config.toml` の `[sumeragi]` テーブルで `role = "observer"` を設定し、バリデーターがオブザーバーを受け入れるようにします。どちらも[オブザーバーを追加する](/ja/guide/configure/peer-management.md#add-an-observer)で説明しています。
 3. バリデーターの場合と同じオブジェクトを作成します。オブザーバーは決して投票しないため、`sumeragi-first-boot` ではなく、`sumeragi-reanchor` マーカーファイルを作成します。
 4. TLS を有効にした Ingress またはロードバランサーの転送先を、オブザーバーのポート 8080 にします。
 

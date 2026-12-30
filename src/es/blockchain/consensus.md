@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /blockchain/consensus.md
-translation_source_hash: 60e2af98e430e7b67a8e0bfb19d0d918e829d2bddbbcd7de6cf3f0e976e83c15
+translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -70,7 +70,7 @@ El protocolo de la primera versión solo admite un comité de votación de exact
 
 Los nodos observadores pueden sincronizar bloques confirmados, pero no proponen, no votan ni cuentan para el quórum de confirmación. Usa observadores cuando un despliegue necesite capacidad local de consulta, indexación, supervisión o replicación regional de bloques sin aumentar el número de validadores con voto. Define `sumeragi.role = "observer"` en la configuración del nodo. Un validador mantiene conexiones con 64 observadores como máximo de forma predeterminada; cambia `sumeragi.max_observers` para elevar el límite.
 
-Añada un observador con su propia clave y almacenamiento, el génesis firmado original y pares de red de confianza. Elija un método de inicio. Cuatro validadores siguen necesitando tres votos. Antes de atender lecturas, contraste la altura aplicada y el hash del bloque con los de un validador.
+Añada un observador con su propia clave y almacenamiento, el génesis firmado original y pares de red de confianza. En una red `permissioned`, los validadores también deben incluir el observador en `trusted_peers`; consulte [Hacer que los validadores lo acepten](/es/guide/configure/peer-management.md#let-the-validators-accept-it). Elija un método de inicio. Cuatro validadores siguen necesitando tres votos. Antes de atender lecturas, contraste la altura aplicada y el hash del bloque con los de un validador.
 
 ```toml
 [sumeragi]

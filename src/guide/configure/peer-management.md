@@ -81,9 +81,11 @@ validators must use the same algorithm.
 
 ## Add an Observer
 
-You can add an observer to a running network at any time. It needs no registration,
-no approval from the validators, and no restart of the other nodes. The four files that it needs contain only
-public values.
+You can add an observer to a running network at any time. It needs no on-chain
+registration. The four files that it needs contain only public values.
+
+In a `permissioned` network, the validators must also trust the observer: add it to their
+`trusted_peers` list, and restart one validator. An `npos` network accepts every observer.
 
 In these examples, `./network` is the output directory of `kagami network create`, and
 `203.0.113.9` is the address of the new host. Record the state of the network first, so
@@ -114,7 +116,9 @@ itself. In a network of four validators, it is `3`.
    printf '\n[sumeragi]\nrole = "observer"\n' >> ./observer/config.toml
    ```
 
-3. Check the configuration, and start the node:
+3. In a `permissioned` network, [let the validators accept it](#let-the-validators-accept-it).
+
+4. Check the configuration, and start the node:
 
    ```bash
    iroha3d --config ./observer/config.toml --check-config
@@ -131,7 +135,8 @@ itself. In a network of four validators, it is `3`.
      --api-address 0.0.0.0:8080
    ```
 
-   Then copy the network files and set the role in the same way.
+   Then copy the network files, set the role, and let the validators accept the observer in
+   the same way.
 
 2. Start one container. The image must have the same Iroha version as the network:
 
@@ -157,6 +162,31 @@ itself. In a network of four validators, it is `3`.
    docker logs --follow iroha-observer
    ```
 
+### Let the Validators Accept It
+
+You need this step only in a `permissioned` network. `kagami node init` printed a
+`validator:` line for the observer. The part before `=` is its public key and its address.
+Add this part to the list in `network.toml` on every validator:
+
+```toml
+trusted_peers = [
+  # Keep the lines of the validators, and add the observer:
+  "ea0130…@203.0.113.9:1337",
+]
+```
+
+Then restart one validator, and wait until it has the same height as the others. It passes
+its trust in the observer on to the other validators, so they accept the observer without a
+restart. They keep this only in memory, so change the file on all of them. They read it at
+their next restart.
+
+Do not add the observer's proof of possession to `trusted_peers_pop`. That list
+names validators only. A trusted peer without a proof is treated as an observer.
+
+If the validators do not trust the observer, their logs show
+`Dropping untrusted observer in permissioned network`, and `/readyz` of the observer answers
+`503`.
+
 ### Check That It Has Caught Up
 
 The observer downloads and executes the chain from genesis. Compare its height with a
@@ -181,10 +211,8 @@ Then compare the network with the state before:
 | `peers` on a validator | 3 | 4 | 3 |
 | Votes needed for a block | 3 | 3 | 3 |
 
-An observer does not make the network more or less fault tolerant.
-
-Do not add the observer's proof of possession to `trusted_peers_pop`. That list
-names validators only. A trusted peer without a proof is treated as an observer.
+An observer does not make the network more or less fault tolerant. In its own `/status`, an
+observer that is not registered on-chain always shows `0` for `peers`.
 
 To limit which peers can connect to a node, set `network.allowlist_only = true`
 and list their public keys in `network.allow_keys`. `network.deny_keys` blocks
@@ -201,7 +229,7 @@ docker rm iroha-observer
 
 Nothing changes on-chain, because the observer was never registered. Keep its directory
 if you want to start it again later. Otherwise, delete the directory, because it contains
-private keys.
+private keys. Also remove the observer's line from `trusted_peers` on the validators.
 
 ## How Many Nodes You Can Add or Remove
 

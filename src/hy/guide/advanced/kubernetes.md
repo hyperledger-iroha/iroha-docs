@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /guide/advanced/kubernetes.md
-translation_source_hash: 188d80eeb7386f028c452b886ef76fe088360d19843f074fff599987b7c6d0ca
+translation_source_hash: d1589056165d72a9957796f07a1ce8c884c3673b1a9ea453f2a39f5eed37dace
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -198,7 +198,7 @@ iroha --config ./network/client.toml --fee-payer authority \
 Հանրային տրաֆիկը մի ուղղեք վալիդատորներին։ Դրա համար գործարկեք մեկ կամ մի քանի դիտորդ՝
 
 1. Դիտորդի ֆայլերը ստեղծեք `kagami node init`-ով և ցանցի ֆայլերը պատճենեք այնպես, ինչպես վերևում։
-2. Դրա `config.toml`-ի `[sumeragi]` աղյուսակում սահմանեք `role = "observer"`։ Տե՛ս [Դիտորդի ավելացում](/hy/guide/configure/peer-management.md#add-an-observer)։
+2. Դրա `config.toml`-ի `[sumeragi]` աղյուսակում սահմանեք `role = "observer"` և արեք այնպես, որ վալիդատորներն ընդունեն այն։ Երկուսն էլ բացատրված են [Դիտորդի ավելացում](/hy/guide/configure/peer-management.md#add-an-observer) բաժնում։
 3. Ստեղծեք նույն օբյեկտները, ինչ վալիդատորի համար։ Դիտորդը երբեք չի քվեարկում, ուստի `sumeragi-first-boot`-ի փոխարեն ստեղծեք `sumeragi-reanchor` թոքենը։
 4. TLS-ով պաշտպանված Ingress-ը կամ բեռնվածության հավասարակշռիչն ուղղեք դիտորդի 8080 պորտին։
 

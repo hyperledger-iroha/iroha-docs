@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /guide/advanced/kubernetes.md
-translation_source_hash: 188d80eeb7386f028c452b886ef76fe088360d19843f074fff599987b7c6d0ca
+translation_source_hash: d1589056165d72a9957796f07a1ce8c884c3673b1a9ea453f2a39f5eed37dace
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -198,7 +198,7 @@ iroha --config ./network/client.toml --fee-payer authority \
 Асыҡ селтәрҙән килгән трафикты валидаторҙарға йүнәлтмәгеҙ. Уның өсөн бер йәки бер нисә күҙәтеүсене эшләтеп ебәрегеҙ:
 
 1. `kagami node init` ярҙамында күҙәтеүсенең файлдарын булдырығыҙ һәм селтәр файлдарын өҫтә күрһәтелгәнсә күсерегеҙ.
-2. Уның `config.toml` файлындағы `[sumeragi]` таблицаһында `role = "observer"` тип билдәләгеҙ. [Күҙәтеүсе өҫтәү](/ba/guide/configure/peer-management.md#add-an-observer) бүлеген ҡарағыҙ.
+2. Уның `config.toml` файлындағы `[sumeragi]` таблицаһында `role = "observer"` тип билдәләгеҙ һәм валидаторҙар уны ҡабул итерлек итегеҙ. Икеһе лә [Күҙәтеүсе өҫтәү](/ba/guide/configure/peer-management.md#add-an-observer) бүлегендә аңлатыла.
 3. Валидатор өсөн булдырылған объекттарҙың тап үҙҙәрен булдырығыҙ. Күҙәтеүсе бер ҡасан да тауыш бирмәй, шуға күрә `sumeragi-first-boot` урынына `sumeragi-reanchor` билдә файлын булдырығыҙ.
 4. TLS ҡулланған Ingress йәки йөкләнеште бүлеүсене күҙәтеүсенең 8080 портына йүнәлтегеҙ.
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /guide/configure/peer-management.md
-translation_source_hash: 6ed26ead9ad8123010965123e2d074eb8c68b77e38697f08f5823af4c9db4618
+translation_source_hash: 1ada0b0b694c8d15c568ed8e11af01b576f586fcdd452e344f16f05764a73c22
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -72,7 +72,9 @@ Pour les validateurs qui utilisent des clés post-quantiques ML-DSA-65, passez `
 
 ## Ajouter un observateur {#add-an-observer}
 
-Vous pouvez ajouter un observateur à un réseau en service à tout moment. Il n’a besoin ni d’enregistrement ni d’approbation des validateurs, et les autres nœuds n’ont pas à redémarrer. Les quatre fichiers dont il a besoin ne contiennent que des valeurs publiques.
+Vous pouvez ajouter un observateur à un réseau en service à tout moment. Il n’a pas besoin d’enregistrement sur la chaîne. Les quatre fichiers dont il a besoin ne contiennent que des valeurs publiques.
+
+Dans un réseau `permissioned`, les validateurs doivent aussi faire confiance à l’observateur : ajoutez-le à leur liste `trusted_peers`, puis redémarrez un validateur. Un réseau `npos` accepte tous les observateurs.
 
 Dans ces exemples, `./network` est le répertoire de sortie de `kagami network create`, et `203.0.113.9` est l’adresse du nouvel hôte. Notez d’abord l’état du réseau, afin de pouvoir le comparer ensuite :
 
@@ -100,7 +102,9 @@ curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
    printf '\n[sumeragi]\nrole = "observer"\n' >> ./observer/config.toml
    ```
 
-3. Vérifiez la configuration et démarrez le nœud :
+3. Dans un réseau `permissioned`, [faites accepter l’observateur par les validateurs](#let-the-validators-accept-it).
+
+4. Vérifiez la configuration et démarrez le nœud :
 
    ```bash
    iroha3d --config ./observer/config.toml --check-config
@@ -116,7 +120,7 @@ curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
      --api-address 0.0.0.0:8080
    ```
 
-   Copiez ensuite les fichiers de réseau et définissez le rôle de la même manière.
+   Copiez ensuite les fichiers de réseau, définissez le rôle et faites accepter l’observateur par les validateurs de la même manière.
 
 2. Démarrez un conteneur. L’image doit avoir la même version d’Iroha que le réseau :
 
@@ -140,6 +144,23 @@ curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
    docker logs --follow iroha-observer
    ```
 
+### Faire accepter l’observateur par les validateurs {#let-the-validators-accept-it}
+
+Cette étape n’est nécessaire que dans un réseau `permissioned`. `kagami node init` a affiché une ligne `validator:` pour l’observateur. La partie avant `=` est sa clé publique et son adresse. Ajoutez cette partie à la liste dans `network.toml` sur chaque validateur :
+
+```toml
+trusted_peers = [
+  # Keep the lines of the validators, and add the observer:
+  "ea0130…@203.0.113.9:1337",
+]
+```
+
+Redémarrez ensuite un validateur et attendez qu’il ait la même hauteur que les autres. Il transmet sa confiance dans l’observateur aux autres validateurs, qui l’acceptent donc sans redémarrer. Ils ne gardent cette information qu’en mémoire : modifiez donc le fichier sur tous. Ils le liront à leur prochain redémarrage.
+
+N’ajoutez pas la preuve de possession de l’observateur à `trusted_peers_pop`. Cette liste ne désigne que des validateurs. Un pair de confiance sans preuve est traité comme un observateur.
+
+Si les validateurs ne font pas confiance à l’observateur, leurs journaux indiquent `Dropping untrusted observer in permissioned network`, et `/readyz` de l’observateur répond `503`.
+
 ### Vérifier qu’il a rattrapé son retard {#check-that-it-has-caught-up}
 
 L’observateur télécharge et exécute la chaîne depuis la genèse. Comparez sa hauteur à celle d’un validateur :
@@ -161,9 +182,7 @@ Comparez ensuite le réseau à son état antérieur :
 | `peers` sur un validateur | 3 | 4 | 3 |
 | Votes nécessaires pour un bloc | 3 | 3 | 3 |
 
-Un observateur n’augmente ni ne réduit la tolérance aux pannes du réseau.
-
-N’ajoutez pas la preuve de possession de l’observateur à `trusted_peers_pop`. Cette liste ne désigne que des validateurs. Un pair de confiance sans preuve est traité comme un observateur.
+Un observateur n’augmente ni ne réduit la tolérance aux pannes du réseau. Dans son propre `/status`, un observateur qui n’est pas enregistré sur la chaîne affiche toujours `0` pour `peers`.
 
 Pour limiter les pairs qui peuvent se connecter à un nœud, définissez `network.allowlist_only = true` et indiquez leurs clés publiques dans `network.allow_keys`. `network.deny_keys` bloque des pairs individuels.
 
@@ -176,7 +195,7 @@ docker stop iroha-observer
 docker rm iroha-observer
 ```
 
-Rien ne change sur la chaîne, car l’observateur n’a jamais été enregistré. Conservez son répertoire si vous voulez le redémarrer plus tard. Sinon, supprimez le répertoire, car il contient des clés privées.
+Rien ne change sur la chaîne, car l’observateur n’a jamais été enregistré. Conservez son répertoire si vous voulez le redémarrer plus tard. Sinon, supprimez le répertoire, car il contient des clés privées. Supprimez aussi la ligne de l’observateur de `trusted_peers` sur les validateurs.
 
 ## Combien de nœuds vous pouvez ajouter ou retirer {#how-many-nodes-you-can-add-or-remove}
 

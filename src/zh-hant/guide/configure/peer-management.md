@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/configure/peer-management.md
-translation_source_hash: 6ed26ead9ad8123010965123e2d074eb8c68b77e38697f08f5823af4c9db4618
+translation_source_hash: 1ada0b0b694c8d15c568ed8e11af01b576f586fcdd452e344f16f05764a73c22
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -72,7 +72,9 @@ translation_engine: nllb-200-ct2+claude-opus-5-6
 
 ## 新增觀察者 {#add-an-observer}
 
-您可以隨時將觀察者新增到執行中的網路。它不需要註冊，不需要驗證節點核准，也不需要重新啟動其他節點。它所需的四個檔案只包含公開值。
+您可以隨時將觀察者新增到執行中的網路。它不需要在鏈上註冊。它所需的四個檔案只包含公開值。
+
+在 `permissioned` 網路中，驗證節點還必須信任觀察者：將它加入驗證節點的 `trusted_peers` 清單，然後重新啟動一個驗證節點。`npos` 網路接受任何觀察者。
 
 在這些範例中，`./network` 是 `kagami network create` 的輸出目錄，`203.0.113.9` 是新主機的位址。請先記錄網路的狀態，以便之後進行比較：
 
@@ -100,7 +102,9 @@ curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
    printf '\n[sumeragi]\nrole = "observer"\n' >> ./observer/config.toml
    ```
 
-3. 檢查設定，然後啟動節點：
+3. 在 `permissioned` 網路中，[讓驗證節點接受它](#let-the-validators-accept-it)。
+
+4. 檢查設定，然後啟動節點：
 
    ```bash
    iroha3d --config ./observer/config.toml --check-config
@@ -116,7 +120,7 @@ curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
      --api-address 0.0.0.0:8080
    ```
 
-   接著以相同方式複製網路檔案並設定角色。
+   接著以相同方式複製網路檔案、設定角色，並讓驗證節點接受觀察者。
 
 2. 啟動一個容器。映像檔的 Iroha 版本必須與網路相同：
 
@@ -140,6 +144,23 @@ curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
    docker logs --follow iroha-observer
    ```
 
+### 讓驗證節點接受觀察者 {#let-the-validators-accept-it}
+
+只有在 `permissioned` 網路中才需要此步驟。`kagami node init` 為觀察者輸出了一行 `validator:`。`=` 之前的部分是它的公鑰和位址。在每個驗證節點上，將這部分加入 `network.toml` 的清單：
+
+```toml
+trusted_peers = [
+  # Keep the lines of the validators, and add the observer:
+  "ea0130…@203.0.113.9:1337",
+]
+```
+
+然後重新啟動一個驗證節點，並等到其區塊高度與其他驗證節點一致。它會將自己對觀察者的信任傳給其他驗證節點，因此它們不必重新啟動就會接受觀察者。這項資訊只保存在記憶體中，所以請在所有驗證節點上修改此檔案。它們會在下次重新啟動時讀取。
+
+請勿將觀察者的持有證明加入 `trusted_peers_pop`。該清單只列出驗證節點。沒有證明的受信任對等節點會視為觀察者。
+
+如果驗證節點不信任觀察者，其日誌會顯示 `Dropping untrusted observer in permissioned network`，而觀察者的 `/readyz` 會回應 `503`。
+
 ### 檢查它是否已追上 {#check-that-it-has-caught-up}
 
 觀察者會從創世區塊開始下載並執行整條鏈。請將其區塊高度與某個驗證節點進行比較：
@@ -161,9 +182,7 @@ curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
 | 驗證節點上的 `peers` | 3 | 4 | 3 |
 | 一個區塊所需的票數 | 3 | 3 | 3 |
 
-觀察者既不會提高也不會降低網路的容錯能力。
-
-請勿將觀察者的持有證明加入 `trusted_peers_pop`。該清單只列出驗證節點。沒有證明的受信任對等節點會視為觀察者。
+觀察者既不會提高也不會降低網路的容錯能力。未在鏈上註冊的觀察者在自己的 `/status` 中，`peers` 一律顯示 `0`。
 
 若要限制哪些對等節點可以連線至某個節點，請設定 `network.allowlist_only = true`，並在 `network.allow_keys` 中列出其公鑰。`network.deny_keys` 用於封鎖個別對等節點。
 
@@ -176,7 +195,7 @@ docker stop iroha-observer
 docker rm iroha-observer
 ```
 
-鏈上不會有任何變更，因為觀察者從未註冊。如果您之後想再次啟動它，請保留其目錄。否則，請刪除該目錄，因為其中包含私鑰。
+鏈上不會有任何變更，因為觀察者從未註冊。如果您之後想再次啟動它，請保留其目錄。否則，請刪除該目錄，因為其中包含私鑰。也請從驗證節點的 `trusted_peers` 中移除觀察者那一行。
 
 ## 可以新增或移除多少個節點 {#how-many-nodes-you-can-add-or-remove}
 

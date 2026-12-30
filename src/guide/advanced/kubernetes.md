@@ -219,8 +219,9 @@ Do not send public traffic to the validators. Run one or more observers for it:
 
 1. Create the observer's files with `kagami node init`, and copy the network files as
    above.
-2. Set `role = "observer"` in the `[sumeragi]` table of its `config.toml`. See
-   [Add an Observer](/guide/configure/peer-management.md#add-an-observer).
+2. Set `role = "observer"` in the `[sumeragi]` table of its `config.toml`, and let the
+   validators accept it. [Add an Observer](/guide/configure/peer-management.md#add-an-observer)
+   explains both.
 3. Create the same objects as for a validator. An observer never votes, so create the
    token `sumeragi-reanchor` instead of `sumeragi-first-boot`.
 4. Point an Ingress or a load balancer with TLS at the observer's port 8080.

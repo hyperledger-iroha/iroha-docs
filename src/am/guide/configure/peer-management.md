@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /guide/configure/peer-management.md
-translation_source_hash: 6ed26ead9ad8123010965123e2d074eb8c68b77e38697f08f5823af4c9db4618
+translation_source_hash: 1ada0b0b694c8d15c568ed8e11af01b576f586fcdd452e344f16f05764a73c22
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra+claude-opus-5-6
 ---
@@ -72,7 +72,9 @@ translation_engine: gpt-6.3-astra+claude-opus-5-6
 
 ## ታዛቢ መጨመር {#add-an-observer}
 
-በሥራ ላይ ባለ አውታረ መረብ ላይ በማንኛውም ጊዜ ታዛቢ መጨመር ይችላሉ። ምዝገባ፣ የአረጋጋጮቹ ይሁንታ ወይም ሌሎቹን ኖዶች ዳግም ማስነሳት አያስፈልግም። ታዛቢው የሚያስፈልጉት አራት ፋይሎች የያዙት ይፋዊ እሴቶችን ብቻ ነው።
+በሥራ ላይ ባለ አውታረ መረብ ላይ በማንኛውም ጊዜ ታዛቢ መጨመር ይችላሉ። በሰንሰለቱ ላይ መመዝገብ አያስፈልግም። ታዛቢው የሚያስፈልጉት አራት ፋይሎች የያዙት ይፋዊ እሴቶችን ብቻ ነው።
+
+በ`permissioned` አውታረ መረብ ውስጥ አረጋጋጮቹም ታዛቢውን ማመን አለባቸው፦ ታዛቢውን ወደ `trusted_peers` ዝርዝራቸው ይጨምሩና አንድ አረጋጋጭ ዳግም ያስነሱ። የ`npos` አውታረ መረብ ማንኛውንም ታዛቢ ይቀበላል።
 
 በእነዚህ ምሳሌዎች `./network` የ`kagami network create` የውጤት ማውጫ ሲሆን `203.0.113.9` የአዲሱ አስተናጋጅ ኮምፒውተር አድራሻ ነው። በኋላ ማነጻጸር እንዲችሉ በመጀመሪያ የአውታረ መረቡን ሁኔታ ይመዝግቡ፦
 
@@ -100,7 +102,9 @@ curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
    printf '\n[sumeragi]\nrole = "observer"\n' >> ./observer/config.toml
    ```
 
-3. ውቅሩን ይፈትሹና ኖዱን ያስነሱ፦
+3. በ`permissioned` አውታረ መረብ ውስጥ [አረጋጋጮቹ እንዲቀበሉት ያድርጉ](#let-the-validators-accept-it)።
+
+4. ውቅሩን ይፈትሹና ኖዱን ያስነሱ፦
 
    ```bash
    iroha3d --config ./observer/config.toml --check-config
@@ -116,7 +120,7 @@ curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
      --api-address 0.0.0.0:8080
    ```
 
-   ከዚያ በተመሳሳይ መንገድ የአውታረ መረቡን ፋይሎች ይቅዱና ሚናውን ይወስኑ።
+   ከዚያ በተመሳሳይ መንገድ የአውታረ መረቡን ፋይሎች ይቅዱ፣ ሚናውን ይወስኑ፣ አረጋጋጮቹም ታዛቢውን እንዲቀበሉ ያድርጉ።
 
 2. አንድ ኮንቴይነር ያስነሱ። የኮንቴይነሩ ምስል ከአውታረ መረቡ ጋር አንድ ዓይነት የIroha ስሪት ሊኖረው ይገባል፦
 
@@ -140,6 +144,23 @@ curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
    docker logs --follow iroha-observer
    ```
 
+### አረጋጋጮቹ ታዛቢውን እንዲቀበሉ ማድረግ {#let-the-validators-accept-it}
+
+ይህ ደረጃ የሚያስፈልገው በ`permissioned` አውታረ መረብ ውስጥ ብቻ ነው። `kagami node init` ለታዛቢው የ`validator:` መስመር አሳይቷል። ከ`=` በፊት ያለው ክፍል ይፋዊ ቁልፉና አድራሻው ነው። ይህን ክፍል በእያንዳንዱ አረጋጋጭ ላይ በ`network.toml` ውስጥ ወዳለው ዝርዝር ይጨምሩ፦
+
+```toml
+trusted_peers = [
+  # Keep the lines of the validators, and add the observer:
+  "ea0130…@203.0.113.9:1337",
+]
+```
+
+ከዚያ አንድ አረጋጋጭ ዳግም ያስነሱና ከፍታው ከሌሎቹ ጋር እኩል እስኪሆን ይጠብቁ። ይህ አረጋጋጭ በታዛቢው ላይ ያለውን እምነት ለሌሎቹ አረጋጋጮች ያስተላልፋል፤ ስለዚህ ዳግም ሳይነሱ ታዛቢውን ይቀበላሉ። ይህን የሚይዙት በማህደረ ትውስታ ብቻ ስለሆነ ፋይሉን በሁሉም ላይ ይቀይሩ። በሚቀጥለው ዳግም ማስነሳት ጊዜ ያነቡታል።
+
+የታዛቢውን የቁልፍ ይዞታ ማስረጃ ወደ `trusted_peers_pop` አይጨምሩ። ዝርዝሩ አረጋጋጮችን ብቻ ይጠቅሳል። ማስረጃ የሌለው የታመነ አቻ እንደ ታዛቢ ይቆጠራል።
+
+አረጋጋጮቹ ታዛቢውን ካላመኑ የምዝግብ ማስታወሻዎቻቸው `Dropping untrusted observer in permissioned network` ያሳያሉ፤ የታዛቢው `/readyz` ደግሞ `503` ይመልሳል።
+
 ### ሌሎቹን መድረሱን ማረጋገጥ {#check-that-it-has-caught-up}
 
 ታዛቢው ሰንሰለቱን ከጀነሲስ ጀምሮ ያወርዳል፣ ይፈጽማልም። ከፍታውን ከአንድ አረጋጋጭ ከፍታ ጋር ያነጻጽሩ፦
@@ -161,9 +182,7 @@ curl -sS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8080/readyz
 | በአንድ አረጋጋጭ ላይ ያለው `peers` | 3 | 4 | 3 |
 | ለአንድ ብሎክ የሚያስፈልጉ ድምፆች | 3 | 3 | 3 |
 
-ታዛቢ የአውታረ መረቡን ብልሽት የመቋቋም አቅም አይጨምርም፣ አይቀንስምም።
-
-የታዛቢውን የቁልፍ ይዞታ ማስረጃ ወደ `trusted_peers_pop` አይጨምሩ። ዝርዝሩ አረጋጋጮችን ብቻ ይጠቅሳል። ማስረጃ የሌለው የታመነ አቻ እንደ ታዛቢ ይቆጠራል።
+ታዛቢ የአውታረ መረቡን ብልሽት የመቋቋም አቅም አይጨምርም፣ አይቀንስምም። በሰንሰለቱ ላይ ያልተመዘገበ ታዛቢ በራሱ `/status` ውስጥ ለ`peers` ሁልጊዜ `0` ያሳያል።
 
 ከኖድ ጋር መገናኘት የሚችሉትን አቻዎች ለመገደብ `network.allowlist_only = true` ያዋቅሩና ይፋዊ ቁልፎቻቸውን በ`network.allow_keys` ውስጥ ይዘርዝሩ። `network.deny_keys` አቻዎችን በተናጠል ያግዳል።
 
@@ -176,7 +195,7 @@ docker stop iroha-observer
 docker rm iroha-observer
 ```
 
-ታዛቢው ፈጽሞ ስላልተመዘገበ በሰንሰለቱ ላይ ምንም አይቀየርም። በኋላ እንደገና ማስነሳት ከፈለጉ ማውጫውን ያቆዩ። ካልሆነ ግን የግል ቁልፎችን ስለያዘ ማውጫውን ይሰርዙ።
+ታዛቢው ፈጽሞ ስላልተመዘገበ በሰንሰለቱ ላይ ምንም አይቀየርም። በኋላ እንደገና ማስነሳት ከፈለጉ ማውጫውን ያቆዩ። ካልሆነ ግን የግል ቁልፎችን ስለያዘ ማውጫውን ይሰርዙ። በአረጋጋጮቹ ላይ የታዛቢውን መስመርም ከ`trusted_peers` ያስወግዱ።
 
 ## ስንት ኖዶችን መጨመር ወይም ማስወገድ ይችላሉ {#how-many-nodes-you-can-add-or-remove}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /guide/advanced/kubernetes.md
-translation_source_hash: 188d80eeb7386f028c452b886ef76fe088360d19843f074fff599987b7c6d0ca
+translation_source_hash: d1589056165d72a9957796f07a1ce8c884c3673b1a9ea453f2a39f5eed37dace
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -198,7 +198,7 @@ iroha --config ./network/client.toml --fee-payer authority \
 Жалпыға ашық трафикті валидаторларға жібермеңіз. Ол үшін бір немесе бірнеше бақылаушыны іске қосыңыз:
 
 1. Бақылаушының файлдарын `kagami node init` арқылы жасап, желі файлдарын жоғарыда көрсетілгендей көшіріңіз.
-2. Оның `config.toml` файлындағы `[sumeragi]` кестесінде `role = "observer"` деп орнатыңыз. [Бақылаушы қосу](/kk/guide/configure/peer-management.md#add-an-observer) бөлімін қараңыз.
+2. Оның `config.toml` файлындағы `[sumeragi]` кестесінде `role = "observer"` деп орнатып, валидаторлар оны қабылдайтындай етіңіз. Екеуі де [Бақылаушы қосу](/kk/guide/configure/peer-management.md#add-an-observer) бөлімінде түсіндірілген.
 3. Валидатор үшін жасалған нысандардың дәл өзін жасаңыз. Бақылаушы ешқашан дауыс бермейді, сондықтан `sumeragi-first-boot` орнына `sumeragi-reanchor` белгі файлын жасаңыз.
 4. TLS қолданатын Ingress немесе жүктеме теңестіргішті бақылаушының 8080 портына бағыттаңыз.
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /guide/advanced/kubernetes.md
-translation_source_hash: 188d80eeb7386f028c452b886ef76fe088360d19843f074fff599987b7c6d0ca
+translation_source_hash: d1589056165d72a9957796f07a1ce8c884c3673b1a9ea453f2a39f5eed37dace
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -198,7 +198,7 @@ iroha --config ./network/client.toml --fee-payer authority \
 Ommaviy trafikni validatorlarga yubormang. Uning uchun bitta yoki bir nechta kuzatuvchini ishga tushiring:
 
 1. Kuzatuvchi fayllarini `kagami node init` bilan yarating va tarmoq fayllarini yuqoridagidek nusxalang.
-2. Uning `config.toml` faylidagi `[sumeragi]` jadvalida `role = "observer"` qiymatini bering. [Kuzatuvchi qo‘shish](/uz/guide/configure/peer-management.md#add-an-observer) bo‘limiga qarang.
+2. Uning `config.toml` faylidagi `[sumeragi]` jadvalida `role = "observer"` qiymatini bering va validatorlar uni qabul qiladigan qiling. Ikkalasi ham [Kuzatuvchi qo‘shish](/uz/guide/configure/peer-management.md#add-an-observer) bo‘limida tushuntirilgan.
 3. Validator uchun yaratilgan obyektlarning aynan o‘zini yarating. Kuzatuvchi hech qachon ovoz bermaydi, shuning uchun `sumeragi-first-boot` o‘rniga `sumeragi-reanchor` tokenini yarating.
 4. TLS bilan himoyalangan Ingress yoki yuklama balanslagichini kuzatuvchining 8080 portiga yo‘naltiring.
 

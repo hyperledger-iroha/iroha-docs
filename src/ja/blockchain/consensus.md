@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/consensus.md
-translation_source_hash: 60e2af98e430e7b67a8e0bfb19d0d918e829d2bddbbcd7de6cf3f0e976e83c15
+translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -70,7 +70,7 @@ Sumeragi は、台帳をブロックの高さ 1 つずつ進めます。それ�
 
 オブザーバーピアは、コミット済みブロックを同期できますが、提案や投票は行わず、コミット定足数にも数えられません。投票するバリデーターの数を増やさずに、ローカルでのクエリ処理能力、インデックス作成、監視、地域ごとのブロックのレプリケーションが必要なデプロイ環境では、オブザーバーを使用してください。ノードの設定で `sumeragi.role = "observer"` を設定します。バリデーターは、既定では最大 64 台のオブザーバーとの接続を維持します。上限を引き上げるには、`sumeragi.max_observers` を変更します。
 
-オブザーバー専用の鍵とストレージを用意し、元の署名済みジェネシスと信頼できるネットワークピアを設定してオブザーバーを追加します。起動方法は1つだけ選んでください。バリデータが4台なら、引き続き3票が必要です。読み取りリクエストを受け付ける前に、適用済みのブロック高とブロックハッシュをバリデータの値と照合してください。
+オブザーバー専用の鍵とストレージを用意し、元の署名済みジェネシスと信頼できるネットワークピアを設定してオブザーバーを追加します。`permissioned` ネットワークでは、バリデータの `trusted_peers` にもオブザーバーを追加する必要があります。[バリデーターがオブザーバーを受け入れるようにする](/ja/guide/configure/peer-management.md#let-the-validators-accept-it)をご覧ください。起動方法は1つだけ選んでください。バリデータが4台なら、引き続き3票が必要です。読み取りリクエストを受け付ける前に、適用済みのブロック高とブロックハッシュをバリデータの値と照合してください。
 
 ```toml
 [sumeragi]

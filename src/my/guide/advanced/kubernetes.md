@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /guide/advanced/kubernetes.md
-translation_source_hash: 188d80eeb7386f028c452b886ef76fe088360d19843f074fff599987b7c6d0ca
+translation_source_hash: d1589056165d72a9957796f07a1ce8c884c3673b1a9ea453f2a39f5eed37dace
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -198,7 +198,7 @@ iroha --config ./network/client.toml --fee-payer authority \
 အများပြည်သူထံမှ ဒေတာအသွားအလာကို အတည်ပြုသူများထံ မပို့ပါနှင့်။ ထိုအသွားအလာအတွက် လေ့လာသူ တစ်ခု သို့မဟုတ် တစ်ခုထက်ပို၍ လည်ပတ်ပါ:
 
 1. `kagami node init` ဖြင့် လေ့လာသူ၏ ဖိုင်များကို ဖန်တီးပြီး ကွန်ရက်ဖိုင်များကို အထက်ပါအတိုင်း ကူးပါ။
-2. ၎င်း၏ `config.toml` ရှိ `[sumeragi]` ဇယားတွင် `role = "observer"` ကို သတ်မှတ်ပါ။ [လေ့လာသူ ထည့်ခြင်း](/my/guide/configure/peer-management.md#add-an-observer) ကို ကြည့်ပါ။
+2. ၎င်း၏ `config.toml` ရှိ `[sumeragi]` ဇယားတွင် `role = "observer"` ကို သတ်မှတ်ပြီး အတည်ပြုသူများက ၎င်းကို လက်ခံအောင် ပြုလုပ်ပါ။ [လေ့လာသူ ထည့်ခြင်း](/my/guide/configure/peer-management.md#add-an-observer) တွင် နှစ်ခုလုံးကို ရှင်းပြထားသည်။
 3. အတည်ပြုသူအတွက် ဖန်တီးသည့် အော့ဘ်ဂျက်မျိုးများကိုပင် ဖန်တီးပါ။ လေ့လာသူသည် မည်သည့်အခါမျှ မဲမပေးသဖြင့် `sumeragi-first-boot` အစား `sumeragi-reanchor` တိုကင်ကို ဖန်တီးပါ။
 4. TLS သုံးသည့် Ingress သို့မဟုတ် ဝန်ခွဲဝေပေးသည့်စနစ် (load balancer) ကို လေ့လာသူ၏ ပို့တ် 8080 သို့ ညွှန်ပါ။
 

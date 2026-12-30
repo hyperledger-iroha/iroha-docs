@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /guide/advanced/kubernetes.md
-translation_source_hash: 188d80eeb7386f028c452b886ef76fe088360d19843f074fff599987b7c6d0ca
+translation_source_hash: d1589056165d72a9957796f07a1ce8c884c3673b1a9ea453f2a39f5eed37dace
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -198,7 +198,7 @@ iroha --config ./network/client.toml --fee-payer authority \
 عوامی ٹریفک ویلیڈیٹرز کو نہ بھیجیں۔ اس کے لیے ایک یا زیادہ آبزرور چلائیں:
 
 1. `kagami node init` سے آبزرور کی فائلیں بنائیں، اور نیٹ ورک کی فائلیں اوپر بتائے گئے طریقے سے کاپی کریں۔
-2. اس کی `config.toml` کی `[sumeragi]` ٹیبل میں `role = "observer"` سیٹ کریں۔ [آبزرور شامل کریں](/ur/guide/configure/peer-management.md#add-an-observer) دیکھیں۔
+2. اس کی `config.toml` کی `[sumeragi]` ٹیبل میں `role = "observer"` سیٹ کریں، اور ویلیڈیٹرز سے اسے قبول کروائیں۔ [آبزرور شامل کریں](/ur/guide/configure/peer-management.md#add-an-observer) میں دونوں کی وضاحت ہے۔
 3. وہی آبجیکٹس بنائیں جو ویلیڈیٹر کے لیے بنائے جاتے ہیں۔ آبزرور کبھی ووٹ نہیں دیتا، اس لیے `sumeragi-first-boot` کے بجائے `sumeragi-reanchor` ٹوکن بنائیں۔
 4. کسی Ingress یا TLS والے لوڈ بیلنسر کا رخ آبزرور کی پورٹ 8080 کی طرف کریں۔
 

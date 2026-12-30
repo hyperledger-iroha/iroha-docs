@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /guide/advanced/kubernetes.md
-translation_source_hash: 188d80eeb7386f028c452b886ef76fe088360d19843f074fff599987b7c6d0ca
+translation_source_hash: d1589056165d72a9957796f07a1ce8c884c3673b1a9ea453f2a39f5eed37dace
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -198,7 +198,7 @@ iroha --config ./network/client.toml --fee-payer authority \
 საჯარო ტრაფიკი ვალიდატორებს არ გაუგზავნოთ. მისთვის ერთი ან რამდენიმე დამკვირვებელი კვანძი გაუშვით:
 
 1. დამკვირვებლის ფაილები `kagami node init`-ით შექმენით და ქსელის ფაილები ისევე დააკოპირეთ, როგორც ზემოთ.
-2. მისი `config.toml`-ის `[sumeragi]` ცხრილში დააყენეთ `role = "observer"`. იხილეთ [დამკვირვებელი კვანძის დამატება](/ka/guide/configure/peer-management.md#add-an-observer).
+2. მისი `config.toml`-ის `[sumeragi]` ცხრილში დააყენეთ `role = "observer"` და მიაღებინეთ ის ვალიდატორებს. ორივეს ხსნის [დამკვირვებელი კვანძის დამატება](/ka/guide/configure/peer-management.md#add-an-observer).
 3. შექმენით იგივე ობიექტები, რაც ვალიდატორისთვის. დამკვირვებელი ხმას არასდროს აძლევს, ამიტომ `sumeragi-first-boot`-ის ნაცვლად ტოკენი `sumeragi-reanchor` შექმენით.
 4. TLS-ით დაცული Ingress ან დატვირთვის ბალანსერი დამკვირვებლის 8080 პორტზე მიმართეთ.
 

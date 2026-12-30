@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /guide/advanced/kubernetes.md
-translation_source_hash: 188d80eeb7386f028c452b886ef76fe088360d19843f074fff599987b7c6d0ca
+translation_source_hash: d1589056165d72a9957796f07a1ce8c884c3673b1a9ea453f2a39f5eed37dace
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -198,7 +198,7 @@ iroha --config ./network/client.toml --fee-payer authority \
 İctimai trafiki validatorlara göndərməyin. Onun üçün bir və ya bir neçə müşahidəçi işə salın:
 
 1. Müşahidəçinin fayllarını `kagami node init` ilə yaradın və şəbəkə fayllarını yuxarıdakı kimi kopyalayın.
-2. Onun `config.toml` faylının `[sumeragi]` cədvəlində `role = "observer"` təyin edin. [Müşahidəçinin əlavə edilməsi](/az/guide/configure/peer-management.md#add-an-observer) bölməsinə baxın.
+2. Onun `config.toml` faylının `[sumeragi]` cədvəlində `role = "observer"` təyin edin və validatorların onu qəbul etməsini təmin edin. Hər ikisi [Müşahidəçinin əlavə edilməsi](/az/guide/configure/peer-management.md#add-an-observer) bölməsində izah olunur.
 3. Validatorda olduğu kimi eyni obyektləri yaradın. Müşahidəçi heç vaxt səs vermir, ona görə `sumeragi-first-boot` əvəzinə `sumeragi-reanchor` tokenini yaradın.
 4. TLS ilə qorunan Ingress və ya yük balanslaşdırıcısını müşahidəçinin 8080 portuna yönəldin.
 

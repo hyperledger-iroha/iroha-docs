@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/consensus.md
-translation_source_hash: 60e2af98e430e7b67a8e0bfb19d0d918e829d2bddbbcd7de6cf3f0e976e83c15
+translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -70,7 +70,7 @@ Sumeragi 每次將帳本推進一個區塊高度。在每個高度，會有一�
 
 觀察者對等節點可以同步已提交的區塊，但不會提議、投票，也不計入提交的法定人數。如果部署需要本機查詢容量、索引、監控或區域性區塊複寫，但不想增加投票驗證節點的數量，請使用觀察者。在節點設定中設定 `sumeragi.role = "observer"`。驗證節點預設最多維持與 64 個觀察者的連線；若要提高上限，請變更 `sumeragi.max_observers`。
 
-為觀察節點配置獨立的金鑰和儲存空間，使用原本已簽署的創世區塊和可信任的網路對等節點。選擇一種啟動方式。四個驗證節點仍需三票才能提交區塊。提供讀取服務前，請與驗證節點核對已套用的區塊高度和區塊雜湊值。
+為觀察節點配置獨立的金鑰和儲存空間，使用原本已簽署的創世區塊和可信任的網路對等節點。在 `permissioned` 網路中，驗證節點也必須將觀察節點列入 `trusted_peers`；請參閱[讓驗證節點接受觀察者](/zh-hant/guide/configure/peer-management.md#let-the-validators-accept-it)。選擇一種啟動方式。四個驗證節點仍需三票才能提交區塊。提供讀取服務前，請與驗證節點核對已套用的區塊高度和區塊雜湊值。
 
 ```toml
 [sumeragi]

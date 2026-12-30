@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /guide/advanced/kubernetes.md
-translation_source_hash: 188d80eeb7386f028c452b886ef76fe088360d19843f074fff599987b7c6d0ca
+translation_source_hash: d1589056165d72a9957796f07a1ce8c884c3673b1a9ea453f2a39f5eed37dace
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -198,7 +198,7 @@ iroha --config ./network/client.toml --fee-payer authority \
 אל תשלחו תעבורה ציבורית למאמתים. הריצו עבורה משקיף אחד או יותר:
 
 1. צרו את הקבצים של המשקיף באמצעות `kagami node init`, והעתיקו את קובצי הרשת כמתואר למעלה.
-2. הגדירו `role = "observer"` בטבלה `[sumeragi]` שב-`config.toml` שלו. ראו [הוספת משקיף](/he/guide/configure/peer-management.md#add-an-observer).
+2. הגדירו `role = "observer"` בטבלה `[sumeragi]` שב-`config.toml` שלו, וגרמו למאמתים לקבל אותו. [הוספת משקיף](/he/guide/configure/peer-management.md#add-an-observer) מסביר את שני הדברים.
 3. צרו את אותם אובייקטים כמו עבור מאמת. משקיף לעולם אינו מצביע, ולכן צרו את האסימון `sumeragi-reanchor` במקום `sumeragi-first-boot`.
 4. הפנו Ingress או מאזן עומסים עם TLS אל פורט 8080 של המשקיף.
 

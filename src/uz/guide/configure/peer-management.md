@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /guide/configure/peer-management.md
-translation_source_hash: 6ed26ead9ad8123010965123e2d074eb8c68b77e38697f08f5823af4c9db4618
+translation_source_hash: 1ada0b0b694c8d15c568ed8e11af01b576f586fcdd452e344f16f05764a73c22
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -72,7 +72,9 @@ Postkvant ML-DSA-65 kalitlaridan foydalanadigan validatorlar uchun har bir xostd
 
 ## Kuzatuvchi qo‘shish {#add-an-observer}
 
-Ishlab turgan tarmoqqa istalgan vaqtda kuzatuvchi qo‘shishingiz mumkin. Unga ro‘yxatdan o‘tish, validatorlarning roziligi yoki boshqa tugunlarni qayta ishga tushirish kerak emas. Unga kerak bo‘lgan to‘rtta faylda faqat ochiq qiymatlar bor.
+Ishlab turgan tarmoqqa istalgan vaqtda kuzatuvchi qo‘shishingiz mumkin. Uni zanjirda ro‘yxatdan o‘tkazish kerak emas. Unga kerak bo‘lgan to‘rtta faylda faqat ochiq qiymatlar bor.
+
+`permissioned` tarmog‘ida validatorlar ham kuzatuvchiga ishonishi kerak: uni validatorlarning `trusted_peers` ro‘yxatiga qo‘shing va bitta validatorni qayta ishga tushiring. `npos` tarmog‘i har qanday kuzatuvchini qabul qiladi.
 
 Bu misollarda `./network` — `kagami network create` yaratgan katalog, `203.0.113.9` esa yangi xost manzili. Keyin solishtira olish uchun avval tarmoq holatini yozib oling:
 
@@ -100,7 +102,9 @@ curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
    printf '\n[sumeragi]\nrole = "observer"\n' >> ./observer/config.toml
    ```
 
-3. Konfiguratsiyani tekshiring va tugunni ishga tushiring:
+3. `permissioned` tarmog‘ida [validatorlar uni qabul qiladigan qiling](#let-the-validators-accept-it).
+
+4. Konfiguratsiyani tekshiring va tugunni ishga tushiring:
 
    ```bash
    iroha3d --config ./observer/config.toml --check-config
@@ -116,7 +120,7 @@ curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
      --api-address 0.0.0.0:8080
    ```
 
-   So‘ngra tarmoq fayllarini xuddi shu tarzda nusxalang va rolni belgilang.
+   So‘ngra xuddi shu tarzda tarmoq fayllarini nusxalang, rolni belgilang va validatorlar kuzatuvchini qabul qiladigan qiling.
 
 2. Bitta konteynerni ishga tushiring. Obrazdagi Iroha versiyasi tarmoqdagi bilan bir xil bo‘lishi shart:
 
@@ -140,6 +144,23 @@ curl -fsS -H 'Accept: application/json' http://203.0.113.7:8080/status |
    docker logs --follow iroha-observer
    ```
 
+### Validatorlar kuzatuvchini qabul qiladigan qilish {#let-the-validators-accept-it}
+
+Bu qadam faqat `permissioned` tarmog‘ida kerak. `kagami node init` kuzatuvchi uchun `validator:` qatorini chiqargan. `=` belgisidan oldingi qism uning ochiq kaliti va manzilidir. Bu qismni har bir validatordagi `network.toml` faylining ro‘yxatiga qo‘shing:
+
+```toml
+trusted_peers = [
+  # Keep the lines of the validators, and add the observer:
+  "ea0130…@203.0.113.9:1337",
+]
+```
+
+So‘ngra bitta validatorni qayta ishga tushiring va uning balandligi boshqalarnikiga tenglashguncha kuting. U kuzatuvchiga bo‘lgan ishonchini boshqa validatorlarga yetkazadi, shuning uchun ular kuzatuvchini qayta ishga tushmasdan qabul qiladi. Ular buni faqat xotirada saqlaydi, shuning uchun faylni hammasida o‘zgartiring. Ular uni keyingi qayta ishga tushganda o‘qiydi.
+
+Kuzatuvchining egalik isbotini `trusted_peers_pop` ga qo‘shmang. Bu ro‘yxatda faqat validatorlar ko‘rsatiladi. Isboti bo‘lmagan ishonchli tugun kuzatuvchi hisoblanadi.
+
+Validatorlar kuzatuvchiga ishonmasa, ularning jurnallarida `Dropping untrusted observer in permissioned network` ko‘rinadi, kuzatuvchining `/readyz` manzili esa `503` javobini beradi.
+
 ### Uning boshqalarga yetib olganini tekshiring {#check-that-it-has-caught-up}
 
 Kuzatuvchi zanjirni genezisdan boshlab yuklab oladi va bajaradi. Uning balandligini validator balandligi bilan solishtiring:
@@ -161,9 +182,7 @@ So‘ngra tarmoqni avvalgi holati bilan solishtiring:
 | Validatordagi `peers` | 3 | 4 | 3 |
 | Blok uchun kerakli ovozlar | 3 | 3 | 3 |
 
-Kuzatuvchi tarmoqning nosozliklarga chidamliligini oshirmaydi ham, kamaytirmaydi ham.
-
-Kuzatuvchining egalik isbotini `trusted_peers_pop` ga qo‘shmang. Bu ro‘yxatda faqat validatorlar ko‘rsatiladi. Isboti bo‘lmagan ishonchli tugun kuzatuvchi hisoblanadi.
+Kuzatuvchi tarmoqning nosozliklarga chidamliligini oshirmaydi ham, kamaytirmaydi ham. Zanjirda ro‘yxatdan o‘tmagan kuzatuvchi o‘zining `/status` javobida `peers` uchun har doim `0` ko‘rsatadi.
 
 Tugunga qaysi tugunlar ulanishi mumkinligini cheklash uchun `network.allowlist_only = true` ni belgilang va ularning ochiq kalitlarini `network.allow_keys` da sanab o‘ting. `network.deny_keys` alohida tugunlarni bloklaydi.
 
@@ -176,7 +195,7 @@ docker stop iroha-observer
 docker rm iroha-observer
 ```
 
-Zanjirda hech narsa o‘zgarmaydi, chunki kuzatuvchi hech qachon ro‘yxatdan o‘tmagan. Uni keyinroq yana ishga tushirmoqchi bo‘lsangiz, katalogini saqlab qo‘ying. Aks holda katalogni o‘chiring, chunki unda maxfiy kalitlar bor.
+Zanjirda hech narsa o‘zgarmaydi, chunki kuzatuvchi hech qachon ro‘yxatdan o‘tmagan. Uni keyinroq yana ishga tushirmoqchi bo‘lsangiz, katalogini saqlab qo‘ying. Aks holda katalogni o‘chiring, chunki unda maxfiy kalitlar bor. Shuningdek, validatorlardagi `trusted_peers` ro‘yxatidan kuzatuvchining qatorini olib tashlang.
 
 ## Nechta tugun qo‘shish yoki olib tashlash mumkin {#how-many-nodes-you-can-add-or-remove}
 

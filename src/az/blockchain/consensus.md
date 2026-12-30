@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/consensus.md
-translation_source_hash: 60e2af98e430e7b67a8e0bfb19d0d918e829d2bddbbcd7de6cf3f0e976e83c15
+translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -70,7 +70,7 @@ Hər ikisi üçün sahiblik sübutu, yəni operatorda şəxsi açarın olduğunu
 
 Müşahidəçi qovşaqlar təsdiqlənmiş blokları sinxronlaşdıra bilər, lakin təklif vermir, səs vermir və təsdiqləmə kvorumunda sayılmır. Yerləşdirməyə səs verən validatorların sayını artırmadan lokal sorğu tutumu, indeksləmə, monitorinq və ya blokların regional təkrarlanması lazım olduqda müşahidəçilərdən istifadə edin. Qovşaq konfiqurasiyasında `sumeragi.role = "observer"` təyin edin. Validatorlar standart olaraq ən çoxu 64 müşahidəçi ilə bağlantı saxlayır; limiti artırmaq üçün `sumeragi.max_observers` dəyərini dəyişin.
 
-Öz açarı və yaddaş sahəsi olan müşahidəçi düyünü əlavə edin. İmzalanmış ilkin blokun əslini və şəbəkənin etibarlı düyünlərini göstərin. Bir işəsalma üsulu seçin. Dörd təsdiqləyici düyün olduqda əvvəlki kimi üç səs tələb olunur. Oxuma sorğularına xidmət göstərməzdən əvvəl son tətbiq edilmiş blokun hündürlüyünü və heşini validatordakı dəyərlərlə tutuşdurun.
+Öz açarı və yaddaş sahəsi olan müşahidəçi düyünü əlavə edin. İmzalanmış ilkin blokun əslini və şəbəkənin etibarlı düyünlərini göstərin. `permissioned` şəbəkəsində təsdiqləyici düyünlər də müşahidəçini `trusted_peers` siyahısına daxil etməlidir; [Validatorların müşahidəçini qəbul etməsi](/az/guide/configure/peer-management.md#let-the-validators-accept-it) bölməsinə baxın. Bir işəsalma üsulu seçin. Dörd təsdiqləyici düyün olduqda əvvəlki kimi üç səs tələb olunur. Oxuma sorğularına xidmət göstərməzdən əvvəl son tətbiq edilmiş blokun hündürlüyünü və heşini validatordakı dəyərlərlə tutuşdurun.
 
 ```toml
 [sumeragi]

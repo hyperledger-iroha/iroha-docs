@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /guide/advanced/kubernetes.md
-translation_source_hash: 188d80eeb7386f028c452b886ef76fe088360d19843f074fff599987b7c6d0ca
+translation_source_hash: d1589056165d72a9957796f07a1ce8c884c3673b1a9ea453f2a39f5eed37dace
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -198,7 +198,7 @@ iroha --config ./network/client.toml --fee-payer authority \
 Нийтийн урсгалыг баталгаажуулагчид руу бүү илгээ. Түүнд зориулж нэг эсвэл хэд хэдэн ажиглагч ажиллуулна уу:
 
 1. Ажиглагчийн файлуудыг `kagami node init`-ээр үүсгэж, сүлжээний файлуудыг дээрхтэй адил хуулна уу.
-2. Түүний `config.toml`-ийн `[sumeragi]` хүснэгтэд `role = "observer"` тохируулна уу. [Ажиглагч нэмэх](/mn/guide/configure/peer-management.md#add-an-observer) хэсгийг үзнэ үү.
+2. Түүний `config.toml`-ийн `[sumeragi]` хүснэгтэд `role = "observer"` тохируулж, баталгаажуулагчдад түүнийг хүлээн авахуулна уу. Хоёуланг нь [Ажиглагч нэмэх](/mn/guide/configure/peer-management.md#add-an-observer) хэсэгт тайлбарласан.
 3. Баталгаажуулагчийнхтай ижил объектуудыг үүсгэнэ үү. Ажиглагч хэзээ ч санал өгдөггүй тул `sumeragi-first-boot`-ийн оронд `sumeragi-reanchor` тэмдэг файлыг үүсгэнэ үү.
 4. TLS-тэй Ingress эсвэл ачаалал тэнцвэржүүлэгчийг ажиглагчийн 8080 порт руу чиглүүлнэ үү.
 

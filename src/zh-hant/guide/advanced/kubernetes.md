@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/advanced/kubernetes.md
-translation_source_hash: 188d80eeb7386f028c452b886ef76fe088360d19843f074fff599987b7c6d0ca
+translation_source_hash: d1589056165d72a9957796f07a1ce8c884c3673b1a9ea453f2a39f5eed37dace
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -198,7 +198,7 @@ iroha --config ./network/client.toml --fee-payer authority \
 請勿將公開流量傳送到驗證節點。請為公開流量執行一個或多個觀察者：
 
 1. 使用 `kagami node init` 建立觀察者的檔案，並依上述方式複製網路檔案。
-2. 在其 `config.toml` 的 `[sumeragi]` 表格中設定 `role = "observer"`。請參閱[新增觀察者](/zh-hant/guide/configure/peer-management.md#add-an-observer)。
+2. 在其 `config.toml` 的 `[sumeragi]` 表格中設定 `role = "observer"`，並讓驗證節點接受它。[新增觀察者](/zh-hant/guide/configure/peer-management.md#add-an-observer)說明了這兩個步驟。
 3. 建立與驗證節點相同的物件。觀察者從不投票，因此請建立標記檔案 `sumeragi-reanchor`，而不是 `sumeragi-first-boot`。
 4. 讓啟用 TLS 的 Ingress 或負載平衡器指向觀察者的 8080 連接埠。
 

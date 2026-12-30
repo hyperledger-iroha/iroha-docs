@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/consensus.md
-translation_source_hash: 60e2af98e430e7b67a8e0bfb19d0d918e829d2bddbbcd7de6cf3f0e976e83c15
+translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -70,7 +70,7 @@ Sumeragi 每次将账本推进一个区块高度。在每个高度，由一个�
 
 作为观察者的对等节点可以同步已提交的区块，但不提议、不投票，也不计入提交所需的法定人数。如果部署需要本地查询能力、索引、监控或区域区块复制，而又不想增加投票验证节点的数量，应使用观察节点。在节点配置中设置 `sumeragi.role = "observer"`。默认情况下，一个验证节点最多与 64 个观察节点保持连接；更改 `sumeragi.max_observers` 可以提高该限制。
 
-为观察节点配置独立的密钥和存储空间，使用原来签名的创世区块和可信的网络对等节点。选择一种启动方式。四个验证节点仍需三票才能提交区块。提供读取服务前，请与验证节点核对已应用的区块高度和区块哈希值。
+为观察节点配置独立的密钥和存储空间，使用原来签名的创世区块和可信的网络对等节点。在 `permissioned` 网络中，验证节点也必须将观察节点列入 `trusted_peers`；参见[让验证节点接受观察节点](/zh-hans/guide/configure/peer-management.md#let-the-validators-accept-it)。选择一种启动方式。四个验证节点仍需三票才能提交区块。提供读取服务前，请与验证节点核对已应用的区块高度和区块哈希值。
 
 ```toml
 [sumeragi]
