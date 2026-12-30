@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /cookbook/multisig.md
-translation_source_hash: 927d52724f2d7e06212da3d3808abc3309ab1a9e7732be186d1933cf708290c9
+translation_source_hash: 23df88c176603b12479760af692e127363fe93fea2946ce908f5ce5e86a6f0de
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -244,7 +244,10 @@ await submit(
   buildProposeMultisigInstruction({
     accountId: multisigAccountId,
     spec,
+    // In TypeScript, put `// @ts-expect-error` here: the SDK types lack this field.
     proposalNonce,
+    // The node needs this value. It can be at most the limit of the policy.
+    transactionTtlMs: 3_600_000,
     instructions: [
       buildSetAccountKeyValueInstruction({
         accountId: multisigAccountId,

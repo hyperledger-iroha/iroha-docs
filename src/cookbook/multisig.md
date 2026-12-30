@@ -261,7 +261,10 @@ await submit(
   buildProposeMultisigInstruction({
     accountId: multisigAccountId,
     spec,
+    // In TypeScript, put `// @ts-expect-error` here: the SDK types lack this field.
     proposalNonce,
+    // The node needs this value. It can be at most the limit of the policy.
+    transactionTtlMs: 3_600_000,
     instructions: [
       buildSetAccountKeyValueInstruction({
         accountId: multisigAccountId,
