@@ -1938,6 +1938,7 @@ const SEMANTIC_FALSE_FRIEND_RULES: Readonly<Record<string, readonly SemanticFals
     {
       source: /\bvalidators?\b/iu,
       localized: /\bvalidators?\b/iu,
+      unlessSource: /^\s*<<<\s+\S+\s*$/u,
       description: 'consensus validator left in English prose',
     },
     {

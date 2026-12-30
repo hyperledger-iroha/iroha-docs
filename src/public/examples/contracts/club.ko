@@ -1,0 +1,24 @@
+seiyaku Club {
+    permission Member;
+
+    state int visits;
+
+    hajimari() {
+        visits = 0;
+    }
+
+    // Everybody can call this function. It gives the caller the Member permission.
+    kotoage fn join() authorize(anyone) {
+        ledger::seiyaku::grant_permission(account: context::authority(), permission: Member);
+    }
+
+    // Only an account with the Member permission can call this function.
+    kotoage fn enter() authorize(Member) -> int {
+        visits = visits + 1;
+        return visits;
+    }
+
+    view fn total_visits() authorize(anyone) -> int {
+        return visits;
+    }
+}

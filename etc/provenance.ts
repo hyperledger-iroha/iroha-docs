@@ -33,7 +33,13 @@ export interface CommandArtifact extends ArtifactBase {
   inputs: string[]
 }
 
-export type ProvenanceArtifact = CopyArtifact | RenderArtifact | CommandArtifact
+/** A file that the docs extractor registered for its id derives from several files of the pinned tree. */
+export interface ExtractArtifact extends ArtifactBase {
+  kind: 'extract'
+  sources: string[]
+}
+
+export type ProvenanceArtifact = CopyArtifact | RenderArtifact | CommandArtifact | ExtractArtifact
 
 /**
  * What scheduled refreshes follow: the newest GitHub-verified commit on `branch`, or a release tag

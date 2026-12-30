@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /reference/peer-config/index.md
-translation_source_hash: e38a9deb1287321a1043c2c114899fcb79fb95bd7a354f3b61f58786256f00b0
+translation_source_hash: 7be44b04ed4efa65ac68e8808b3c152ca1410cd7c638215b424c10935024f37e
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -33,7 +33,7 @@ address = "127.0.0.1:8080"
 
 ## テンプレート {#template}
 
-各パラメーターの詳しい説明については、[パラメーター](./params.md)のリファレンスを参照してください。
+[設定パラメーター](./params.md)では、よく使う設定を説明しています。[すべてのノード設定](./all-parameters.md)には、すべての設定と、不明な設定、名前が変わった設定、削除された設定の扱いを掲載しています。
 
 ::: details `peer.template.toml`
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 4182a33e7a7cea698e811beecde6af0cf763966b0fbc34fdfe9fef0c9086d9ee
+translation_source_hash: 1b0e2dca507d5ffe8c4f621f7c87804bf435c1fa0217ec2ed065cb0b886484cb
 translation_status: machine-validated
 translation_engine: reviewed-delta+gpt-6.3-astra+claude-opus-5-6+human-reviewed
 
@@ -21,7 +21,7 @@ import ParamTable from './ParamTable.vue';
 - མཐུད་མཚམས་ཀྱིས་ངོ་མ་ཤེས་པའི་ལྡེ་མིག་ཡོད་མི་ཡིག་སྣོད་ངོས་ལེན་མི་འབད།
 - སྒྲིག་སྟངས་འདི་ཚུ་མཐུད་མཚམས་གཅིག་ལུ་རྐྱངམ་ཅིག་འཇུགཔ་ཨིན། སྡེབ་ཚན་བཟོ་བའི་དུས་མཚམས་བཟུམ་གྱི་ བདེན་དཔྱད་པ་ཆ་མཉམ་ལུ་གཅིག་མཚུངས་དགོ་པའི་ལམ་ལུགས་ཚུ་ [འགོ་ཐོག་སྡེབ་ཚན](/dz/reference/genesis.md) ལས་འོངམ་ཨིན།
 
-ཞབས་ཏོག་གི་དབྱེ་ཚན་ལ་ལུ་ནང་ ཤོག་ལེབ་འདི་ནང་སྟོན་མི་ལས་ལྡེ་མིག་ལེ་ཤ་གིས་མངམ་ཡོད། དེ་ཚུ་ཆ་མཉམ་ [རིམ་སྒྲིག་གི་འབྱུང་ཁུངས་ཀོཌི](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_config/src/parameters/user.rs) ནང་ངེས་འཛིན་འབད་དེ་ཡོད།
+ཤོག་ལེབ་འདི་ནང་ བཀོལ་སྤྱོད་པ་མང་ཤོས་ཀྱིས་བསྒྱུར་མི་སྒྲིག་སྟངས་ཚུ་འགྲེལ་བཤད་བརྐྱབ་སྟེ་ཡོད། སྒྲིག་སྟངས་གཞན་ཆ་མཉམ་གྱི་དོན་ལུ་ འཚོལ་བཏུབ་པའི་ཐོ་ཡིག་ [མཐུད་མཚམས་ཀྱི་སྒྲིག་སྟངས་ཆ་མཉམ](./all-parameters.md) ལག་ལེན་འཐབ།
 
 [[toc]]
 

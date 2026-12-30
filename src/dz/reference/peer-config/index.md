@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /reference/peer-config/index.md
-translation_source_hash: e38a9deb1287321a1043c2c114899fcb79fb95bd7a354f3b61f58786256f00b0
+translation_source_hash: 7be44b04ed4efa65ac68e8808b3c152ca1410cd7c638215b424c10935024f37e
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra+claude-opus-5-6
 ---
@@ -33,7 +33,7 @@ address = "127.0.0.1:8080"
 
 ## དཔེ་གཞི {#template}
 
-ཚད་བཟུང་རེ་རེའི་འགྲེལ་བཤད་ཁ་གསལ་ལུ་ [ཚད་བཟུང་ཚུ](./params.md) གི་གཞི་བསྟུན་བལྟ།
+[རིམ་སྒྲིག་གི་ཚད་བཟུང་](./params.md) ནང་སྤྱིར་བཏང་གི་སྒྲིག་སྟངས་ཚུ་འགྲེལ་བཤད་བརྐྱབ་སྟེ་ཡོད། [མཐུད་མཚམས་ཀྱི་སྒྲིག་སྟངས་ཆ་མཉམ](./all-parameters.md) ནང་སྒྲིག་སྟངས་རེ་རེ་ཐོ་བཀོད་འབད་ཡོདཔ་དང་ ངོ་མ་ཤེས་མི་དང་མིང་བསྒྱུར་མི་ བཏོན་བཀོག་མི་སྒྲིག་སྟངས་ཚུ་ལུ་ག་ཅི་འབྱུངམ་ཨིན་ན་ཡང་སྟོན་ཡོད།
 
 ::: details `peer.template.toml`
 

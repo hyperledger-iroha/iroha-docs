@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /reference/peer-config/index.md
-translation_source_hash: e38a9deb1287321a1043c2c114899fcb79fb95bd7a354f3b61f58786256f00b0
+translation_source_hash: 7be44b04ed4efa65ac68e8808b3c152ca1410cd7c638215b424c10935024f37e
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -33,7 +33,7 @@ address = "127.0.0.1:8080"
 
 ## Shablon {#template}
 
-Har bir parametrning batafsil tavsifi uchun [Parametrlar](./params.md) ma’lumotnomasiga qarang.
+[Konfiguratsiya parametrlari](./params.md) sahifasida keng tarqalgan sozlamalar tushuntiriladi. [Tugunning barcha sozlamalari](./all-parameters.md) sahifasida har bir sozlama hamda noma’lum, nomi o‘zgartirilgan va olib tashlangan sozlamalar bilan nima sodir bo‘lishi ko‘rsatiladi.
 
 ::: details `peer.template.toml`
 

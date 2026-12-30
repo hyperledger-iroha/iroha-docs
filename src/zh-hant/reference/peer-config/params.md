@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 4182a33e7a7cea698e811beecde6af0cf763966b0fbc34fdfe9fef0c9086d9ee
+translation_source_hash: 1b0e2dca507d5ffe8c4f621f7c87804bf435c1fa0217ec2ed065cb0b886484cb
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 
@@ -21,7 +21,7 @@ import ParamTable from './ParamTable.vue';
 - 節點會拒絕包含未知鍵的檔案。
 - 這些設定只屬於單一節點。所有驗證節點都必須共用的規則，例如區塊節奏，則來自[創世區塊](/zh-hant/reference/genesis.md)。
 
-部分服務區段的鍵遠比本頁所列的更多。[設定原始碼](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_config/src/parameters/user.rs)定義了所有的鍵。
+本頁說明大多數維運人員會變更的設定。其他所有設定都可以在支援搜尋的[節點的所有設定](./all-parameters.md)清單中找到。
 
 [[toc]]
 

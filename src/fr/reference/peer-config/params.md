@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 4182a33e7a7cea698e811beecde6af0cf763966b0fbc34fdfe9fef0c9086d9ee
+translation_source_hash: 1b0e2dca507d5ffe8c4f621f7c87804bf435c1fa0217ec2ed065cb0b886484cb
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 
@@ -21,7 +21,7 @@ Cette page énumère les réglages d’un nœud `iroha3d`. La plupart des nœuds
 - Le nœud rejette un fichier qui contient une clé inconnue.
 - Ces réglages sont propres à un seul nœud. Les règles que tous les validateurs doivent partager, comme la cadence des blocs, proviennent du [bloc de genèse](/fr/reference/genesis.md).
 
-Certaines sections de service comptent bien plus de clés que cette page n’en montre. Le [code source de la configuration](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_config/src/parameters/user.rs) les définit toutes.
+Cette page explique les réglages que la plupart des opérateurs modifient. Pour tout autre réglage, utilisez la liste avec recherche de [tous les paramètres du nœud](./all-parameters.md).
 
 [[toc]]
 

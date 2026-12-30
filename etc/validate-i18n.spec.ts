@@ -1658,6 +1658,18 @@ describe('i18n validation', () => {
     )
   })
 
+  test('allows Azerbaijani include lines whose file name is an English term', async () => {
+    const english = '# Example\n\n<<< @/public/examples/kubernetes/validator.yaml\n'
+    const { sourceRoot, hash } = await fixture(english)
+    await mkdir(path.join(sourceRoot, 'az', 'guide'), { recursive: true })
+    await writeFile(
+      path.join(sourceRoot, 'az', 'guide', 'index.md'),
+      `---\ntranslation_locale: az\ntranslation_source: /guide/index.md\ntranslation_source_hash: ${hash}\ntranslation_status: machine-validated\n---\n# Nümunə {#example}\n\n<<< @/public/examples/kubernetes/validator.yaml\n`,
+    )
+
+    expect(await validateI18n({ sourceRoot, locales: [azerbaijaniLocale] })).toEqual([])
+  })
+
   test('rejects Azerbaijani bytes rendered as bits', async () => {
     const english = '# Encoding\n\nThe payload bytes are retained for audit.\n'
     const { sourceRoot, hash } = await fixture(english)

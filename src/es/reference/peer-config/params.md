@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 4182a33e7a7cea698e811beecde6af0cf763966b0fbc34fdfe9fef0c9086d9ee
+translation_source_hash: 1b0e2dca507d5ffe8c4f621f7c87804bf435c1fa0217ec2ed065cb0b886484cb
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 
@@ -21,7 +21,7 @@ En esta página se enumeran los ajustes de un nodo `iroha3d`. La mayoría de los
 - El nodo rechaza un archivo que contenga una clave desconocida.
 - Estos ajustes son locales de un nodo. Las reglas que todos los validadores deben compartir, como la cadencia de bloques, proceden del [bloque génesis](/es/reference/genesis.md).
 
-Algunas secciones de servicios tienen muchas más claves de las que muestra esta página. El [código fuente de la configuración](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_config/src/parameters/user.rs) las define todas.
+En esta página se explican los ajustes que cambia la mayoría de los operadores. Para cualquier otro ajuste, usa la lista con búsqueda de [todos los ajustes del nodo](./all-parameters.md).
 
 [[toc]]
 

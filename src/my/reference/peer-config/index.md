@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /reference/peer-config/index.md
-translation_source_hash: e38a9deb1287321a1043c2c114899fcb79fb95bd7a354f3b61f58786256f00b0
+translation_source_hash: 7be44b04ed4efa65ac68e8808b3c152ca1410cd7c638215b424c10935024f37e
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra+claude-opus-5-6
 ---
@@ -33,7 +33,7 @@ address = "127.0.0.1:8080"
 
 ## ပုံစံဖိုင် {#template}
 
-ပါရာမီတာတစ်ခုစီ၏ အသေးစိတ်ဖော်ပြချက်ကို [ပြင်ဆင်သတ်မှတ်ချက် ပါရာမီတာများ](./params.md) ကိုးကားချက်တွင် ကြည့်ပါ။
+[ပြင်ဆင်သတ်မှတ်ချက် ပါရာမီတာများ](./params.md) တွင် အသုံးများသည့် ဆက်တင်များကို ရှင်းပြထားသည်။ [နုဒ်ဆက်တင်အားလုံး](./all-parameters.md) တွင် ဆက်တင်တိုင်းကို စာရင်းပြုစုထားပြီး မသိသည့်၊ အမည်ပြောင်းထားသည့်နှင့် ဖယ်ရှားထားသည့် ဆက်တင်များ ပါလျှင် မည်သို့ဖြစ်မည်ကိုလည်း ဖော်ပြထားသည်။
 
 ::: details `peer.template.toml`
 

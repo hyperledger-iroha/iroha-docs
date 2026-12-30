@@ -152,6 +152,52 @@ async function runCompiler(compiler: string, args: string[], cwd: string): Promi
   await executeFile(compiler, args, { cwd, timeout: 60_000, maxBuffer: 4 * 1024 * 1024, encoding: 'utf8' })
 }
 
+/** Contracts that pages include or offer for download, and the test modules that call them. */
+const CONTRACT_DIRECTORY = path.join('src', 'public', 'examples', 'contracts')
+const CONTRACT_TEST_DIRECTORY = path.join('etc', 'contracts')
+
+async function kotodamaFiles(directory: string): Promise<string[]> {
+  const names = await readdir(directory).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') return []
+    throw error
+  })
+  return names
+    .filter((name) => name.endsWith('.ko'))
+    .sort()
+    .map((name) => path.join(directory, name))
+}
+
+function compilerFailure(error: unknown): string {
+  const detail = error instanceof Error ? error.message : String(error)
+  const stdout = typeof error === 'object' && error !== null && 'stdout' in error ? String(error.stdout) : ''
+  const stderr = typeof error === 'object' && error !== null && 'stderr' in error ? String(error.stderr) : ''
+  return [detail, stdout, stderr].filter(Boolean).join('\n').slice(0, 4096)
+}
+
+/** Checks the contract files, runs their tests and reports a contract that has no test. */
+export async function validateContractFiles(
+  repositoryRoot: string,
+  compiler: string,
+  run: CompilerRunner = runCompiler,
+): Promise<{ contracts: number; issues: string[] }> {
+  const issues: string[] = []
+  const contracts = await kotodamaFiles(path.join(repositoryRoot, CONTRACT_DIRECTORY))
+  const tests = await kotodamaFiles(path.join(repositoryRoot, CONTRACT_TEST_DIRECTORY))
+  const tested = new Set(tests.map((filename) => path.basename(filename, '.test.ko')))
+  for (const filename of [...contracts, ...tests]) {
+    const route = path.relative(repositoryRoot, filename).split(path.sep).join('/')
+    const contract = contracts.includes(filename)
+    if (contract && !tested.has(path.basename(filename, '.ko'))) issues.push(`${route}: the contract has no test`)
+    try {
+      await run(compiler, [contract ? 'check' : 'test', '--format', 'json', filename], repositoryRoot)
+      await run(compiler, ['fmt', '--check', filename], repositoryRoot)
+    } catch (error) {
+      issues.push(`${route}: ${compilerFailure(error)}`)
+    }
+  }
+  return { contracts: contracts.length, issues: issues.sort() }
+}
+
 /** Additional compiler qualification; ordinary site validation never fetches or builds Iroha. */
 export async function validateKotodamaExamples(
   repositoryRoot: string,
@@ -222,13 +268,8 @@ export async function validateKotodamaExamples(
         )
         await run(compiler, ['fmt', '--check', filename], programDirectory)
       } catch (error) {
-        const detail = error instanceof Error ? error.message : String(error)
-        const stdout = typeof error === 'object' && error !== null && 'stdout' in error ? String(error.stdout) : ''
-        const stderr = typeof error === 'object' && error !== null && 'stderr' in error ? String(error.stderr) : ''
-        for (const owner of owners)
-          issues.push(
-            `${owner.route}:${owner.line}: ${[detail, stdout, stderr].filter(Boolean).join('\n').slice(0, 4096)}`,
-          )
+        const failure = compilerFailure(error)
+        for (const owner of owners) issues.push(`${owner.route}:${owner.line}: ${failure}`)
       }
     }
   } finally {
@@ -246,12 +287,17 @@ async function main() {
   if (args.length !== 2 || args[0] !== '--koto' || !args[1]) {
     throw new Error('Usage: pnpm validate:kotodama --koto /absolute/path/to/koto')
   }
-  const result = await validateKotodamaExamples(process.cwd(), path.resolve(args[1]))
-  if (result.issues.length > 0) {
-    for (const issue of result.issues) console.error(issue)
+  const compiler = path.resolve(args[1])
+  const files = await validateContractFiles(process.cwd(), compiler)
+  const result = await validateKotodamaExamples(process.cwd(), compiler)
+  const issues = [...files.issues, ...result.issues]
+  if (issues.length > 0) {
+    for (const issue of issues) console.error(issue)
     process.exitCode = 1
   } else {
-    console.log(`Validated ${result.examples} Kotodama examples (${result.uniquePrograms} distinct programs).`)
+    console.log(
+      `Validated ${result.examples} Kotodama examples (${result.uniquePrograms} distinct programs) and ${files.contracts} contract files.`,
+    )
   }
 }
 

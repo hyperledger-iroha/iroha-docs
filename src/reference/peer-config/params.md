@@ -15,7 +15,7 @@ This page lists the settings of an `iroha3d` node. Most nodes set only their add
 - The node rejects a file that contains an unknown key.
 - These settings are local to one node. Rules that all validators must share, such as block cadence, come from the [genesis block](/reference/genesis.md).
 
-Some service sections have many more keys than this page shows. The [configuration source](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_config/src/parameters/user.rs) defines all of them.
+This page explains the settings that most operators change. For every other setting, use the searchable list of [all node settings](./all-parameters.md).
 
 [[toc]]
 

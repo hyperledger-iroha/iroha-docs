@@ -56,6 +56,10 @@ export default {
       defineAsyncComponent(async () => import('./components/CompatibilityMatrixTableIcon.vue')),
     )
     app.component(
+      'ConfigReferenceTable',
+      defineAsyncComponent(() => import('./components/ConfigReferenceTable.vue')),
+    )
+    app.component(
       'ToriiApiConsole',
       defineAsyncComponent(() => import('./components/ToriiApiConsole.vue')),
     )

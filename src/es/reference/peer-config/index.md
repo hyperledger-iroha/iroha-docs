@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /reference/peer-config/index.md
-translation_source_hash: e38a9deb1287321a1043c2c114899fcb79fb95bd7a354f3b61f58786256f00b0
+translation_source_hash: 7be44b04ed4efa65ac68e8808b3c152ca1410cd7c638215b424c10935024f37e
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -33,7 +33,7 @@ address = "127.0.0.1:8080"
 
 ## Plantilla {#template}
 
-Para ver una descripción detallada de cada parámetro, consulta la referencia [Parámetros de configuración](./params.md).
+[Parámetros de configuración](./params.md) explica los ajustes habituales. [Todos los ajustes del nodo](./all-parameters.md) enumera todos los ajustes e indica qué ocurre con los desconocidos, los renombrados y los eliminados.
 
 ::: details `peer.template.toml`
 

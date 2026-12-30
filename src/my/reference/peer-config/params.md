@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 4182a33e7a7cea698e811beecde6af0cf763966b0fbc34fdfe9fef0c9086d9ee
+translation_source_hash: 1b0e2dca507d5ffe8c4f621f7c87804bf435c1fa0217ec2ed065cb0b886484cb
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra+claude-opus-5-6
 
@@ -21,7 +21,7 @@ import ParamTable from './ParamTable.vue';
 - မသိသည့်ကီး ပါသောဖိုင်ကို နုဒ်က ငြင်းပယ်သည်။
 - ဤဆက်တင်များသည် နုဒ်တစ်ခုတည်းအတွက် ဖြစ်သည်။ ဘလောက်ထုတ်နှုန်းကဲ့သို့ အတည်ပြုသူအားလုံး တူညီစွာ လိုက်နာရမည့် စည်းမျဉ်းများကို [မူလဘလောက်](/my/reference/genesis.md) မှ ရယူသည်။
 
-ဝန်ဆောင်မှုအပိုင်းအချို့တွင် ဤစာမျက်နှာ၌ ဖော်ပြထားသည်ထက် များစွာပိုသော ကီးများရှိသည်။ [ပြင်ဆင်သတ်မှတ်ချက် မူရင်းကုဒ်](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_config/src/parameters/user.rs) တွင် အားလုံးကို သတ်မှတ်ထားသည်။
+ဤစာမျက်နှာတွင် အော်ပရေတာအများစု ပြောင်းလဲလေ့ရှိသည့် ဆက်တင်များကို ရှင်းပြထားသည်။ အခြားဆက်တင်အားလုံးအတွက် ရှာဖွေနိုင်သည့် [နုဒ်ဆက်တင်အားလုံး](./all-parameters.md) စာရင်းကို သုံးပါ။
 
 [[toc]]
 

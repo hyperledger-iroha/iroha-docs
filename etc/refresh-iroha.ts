@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { spawnSync } from 'node:child_process'
-import { RENDERERS, renderGenesisTypes } from './generated-references'
+import { EXTRACTORS, RENDERERS, renderGenesisTypes } from './generated-references'
 import { render as renderDataModelSchema } from './schema'
 import {
   IROHA_GITHUB_REPOSITORY,
@@ -206,6 +206,14 @@ export async function refreshIroha(
       const output = runGenerator(artifact, sourceDirectory, dependencies)
       return { artifact, source: undefined, content: renderGeneratedArtifact(artifact, output) }
     }
+    if (artifact.kind === 'extract') {
+      const extractor = EXTRACTORS[artifact.id]
+      if (!extractor) throw new Error(`No trusted extractor is registered for artifact ${artifact.id}`)
+      const sources = new Map(
+        artifact.sources.map((source) => [source, git(['show', `${commit}:${source}`]).toString('utf8')]),
+      )
+      return { artifact, source: undefined, content: Buffer.from(extractor(sources)) }
+    }
     const source = git(['show', `${commit}:${artifact.source}`])
     if (artifact.kind === 'copy') return { artifact, source, content: source }
     const renderer = RENDERERS[artifact.id]
@@ -217,7 +225,7 @@ export async function refreshIroha(
 
   for (const { artifact, source, content } of outputs) {
     artifact.sha256 = sha256(content)
-    if (artifact.kind !== 'command' && source) artifact.source_sha256 = sha256(source)
+    if ((artifact.kind === 'copy' || artifact.kind === 'render') && source) artifact.source_sha256 = sha256(source)
     await writeAtomic(resolveInsideRepository(repositoryRoot, artifact.target), content)
     console.log(`Refreshed ${artifact.id} -> ${artifact.target}`)
   }

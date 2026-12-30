@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { RENDERERS } from './generated-references'
+import { EXTRACTORS, RENDERERS } from './generated-references'
 import {
   IROHA_REPOSITORY,
   PROVENANCE_PATH,
@@ -22,6 +22,11 @@ const ARTIFACT_KEYS = {
   copy: ['id', 'kind', 'source', 'source_sha256', 'target', 'sha256'],
   render: ['id', 'kind', 'source', 'source_sha256', 'target', 'sha256'],
   command: ['id', 'kind', 'command', 'inputs', 'target', 'sha256'],
+  extract: ['id', 'kind', 'sources', 'target', 'sha256'],
+}
+
+function isSafeSource(source: unknown): boolean {
+  return typeof source === 'string' && source !== '' && !path.isAbsolute(source) && !source.includes('..')
 }
 
 function unknownKeys(value: object, allowed: string[]): string[] {
@@ -104,7 +109,7 @@ export async function validateProvenance(repositoryRoot: string): Promise<string
     if (!SHA256_PATTERN.test(artifact.sha256)) errors.push(`${artifact.id}: sha256 must be lowercase SHA-256`)
 
     if (artifact.kind === 'copy' || artifact.kind === 'render') {
-      if (!artifact.source || path.isAbsolute(artifact.source) || artifact.source.includes('..')) {
+      if (!isSafeSource(artifact.source)) {
         errors.push(`${artifact.id}: ${artifact.kind} source must be a safe repository-relative path`)
       }
       if (!SHA256_PATTERN.test(artifact.source_sha256)) {
@@ -122,6 +127,13 @@ export async function validateProvenance(repositoryRoot: string): Promise<string
       }
       if (!Array.isArray(artifact.inputs) || artifact.inputs.length === 0) {
         errors.push(`${artifact.id}: inputs must document the generator source`)
+      }
+    } else if (artifact.kind === 'extract') {
+      if (!Array.isArray(artifact.sources) || artifact.sources.length === 0 || !artifact.sources.every(isSafeSource)) {
+        errors.push(`${artifact.id}: sources must be safe repository-relative paths`)
+      }
+      if (!Object.hasOwn(EXTRACTORS, artifact.id)) {
+        errors.push(`${artifact.id}: no extractor is registered for this artifact`)
       }
     } else {
       errors.push(`${artifactId}: unsupported artifact kind`)

@@ -1,0 +1,44 @@
+// The test runner cannot answer ledger queries, so `level_of` needs a real network.
+module LabelsTests {
+    koto_test { target: "../../src/public/examples/contracts/labels.ko" }
+
+    fixture shop {
+        actor("editor");
+        actor("alice");
+        actor("bob");
+        register_account("alice");
+        register_account("bob");
+        grant_seiyaku_permission("editor", "Editor");
+        grant_seiyaku_effect_permission("set_account_metadata:alice");
+        grant_seiyaku_effect_permission("set_account_metadata:bob");
+    }
+
+    #[test(fixture = "shop")]
+    fn sets_one_account() {
+        let alice = test::actor_account(actor: "alice");
+        test::invoke_kotoage_as(
+            actor: "editor",
+            kotoage: "set_level",
+            arguments: {
+                customer: alice,
+                level: 2,
+            },
+        );
+    }
+
+    #[test(fixture = "shop")]
+    fn sets_a_list_of_accounts() {
+        let List<AccountId, 16> customers = [
+            test::actor_account(actor: "alice"),
+            test::actor_account(actor: "bob"),
+        ];
+        test::invoke_kotoage_as(
+            actor: "editor",
+            kotoage: "set_level_for_all",
+            arguments: {
+                customers: customers,
+                level: 3,
+            },
+        );
+    }
+}

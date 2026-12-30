@@ -5,13 +5,15 @@ import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { ALL_LOCALES } from '../../../etc/locales'
 import { TORII_LABELS } from './torii-labels'
+import { CONFIG_LABELS } from './config-labels'
+import { codeSegments, groupSettings, isConfigReference } from './config-settings'
 import { MATRIX_LABELS } from './matrix-labels'
 import { hasRecordedResults } from './matrix-results'
 import { generatorCommand, generatorTargets } from './torii-generator'
 
 describe('reference components', () => {
   test.each(ALL_LOCALES)('provides complete labels for $key', ({ key }) => {
-    for (const labels of [TORII_LABELS, MATRIX_LABELS]) {
+    for (const labels of [TORII_LABELS, MATRIX_LABELS, CONFIG_LABELS]) {
       expect(Object.keys(labels[key])).toEqual(Object.keys(labels.root))
       for (const text of Object.values(labels[key])) expect(text.trim()).not.toBe('')
     }
@@ -23,6 +25,27 @@ describe('reference components', () => {
     expect(hasRecordedResults([{ results: ['no-data', 'no-data'] }])).toBe(false)
     expect(hasRecordedResults([{ results: ['no-data', 'failed'] }])).toBe(true)
     expect(hasRecordedResults([{ results: ['ok', 'no-data'] }])).toBe(true)
+  })
+
+  test('filters node settings by every word and groups them by table', () => {
+    const settings = [
+      { path: 'chain', type: 'string', default: 'required', env: 'CHAIN' },
+      { path: 'torii.address', type: 'socket address', default: 'required', doc: 'Listening address.' },
+      { path: 'torii.peers[].key', type: 'string', default: 'none', doc: 'Peer key.' },
+    ]
+    expect(groupSettings(settings, '').map(({ name, settings }) => [name, settings.length])).toEqual([
+      ['', 1],
+      ['torii', 2],
+    ])
+    expect(groupSettings(settings, 'TORII listening')).toEqual([{ name: 'torii', settings: [settings[1]] }])
+    expect(groupSettings(settings, 'torii chain')).toEqual([])
+    expect(isConfigReference({ settings })).toBe(true)
+    expect(isConfigReference({ settings: [{ path: 'chain' }] })).toBe(false)
+    expect(codeSegments('Use `file` here')).toEqual([
+      { text: 'Use ', code: false },
+      { text: 'file', code: true },
+      { text: ' here', code: false },
+    ])
   })
 
   // Execute exactly what Copy command returns with local stand-ins for Node and pnpm.

@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, test } from 'vitest'
-import { collectKotodamaExamples, validateKotodamaExamples } from './validate-kotodama'
+import { collectKotodamaExamples, validateContractFiles, validateKotodamaExamples } from './validate-kotodama'
 
 const SOURCE = 'seiyaku Counter { view fn count() authorize(anyone) -> int { 7 } }\n'
 const roots: string[] = []
@@ -222,5 +222,46 @@ describe('Kotodama documentation compilation', () => {
       'src/guide.md:2: test assertion failed\n{"failed":1}',
       'src/ja/guide.md:2: test assertion failed\n{"failed":1}',
     ])
+  })
+})
+
+describe('Kotodama contract files', () => {
+  async function contractFixture(tested: boolean) {
+    const root = await fixture()
+    const contracts = path.join(root, 'src', 'public', 'examples', 'contracts')
+    await mkdir(contracts, { recursive: true })
+    await writeFile(path.join(contracts, 'counter.ko'), SOURCE)
+    if (!tested) return root
+    await mkdir(path.join(root, 'etc', 'contracts'), { recursive: true })
+    await writeFile(path.join(root, 'etc', 'contracts', 'counter.test.ko'), 'module CounterTests { }\n')
+    return root
+  }
+
+  test('checks each contract, runs its tests and checks the format of both files', async () => {
+    const calls: string[][] = []
+    const result = await validateContractFiles(await contractFixture(true), '/koto', async (_, args) => {
+      calls.push([args[0], path.basename(args.at(-1)!)])
+    })
+    expect(result).toEqual({ contracts: 1, issues: [] })
+    expect(calls).toEqual([
+      ['check', 'counter.ko'],
+      ['fmt', 'counter.ko'],
+      ['test', 'counter.test.ko'],
+      ['fmt', 'counter.test.ko'],
+    ])
+  })
+
+  test('reports a failed command and a contract without a test', async () => {
+    const result = await validateContractFiles(await contractFixture(false), '/koto', async () => {
+      throw Object.assign(new Error('exit 1'), { stderr: 'type mismatch' })
+    })
+    expect(result.issues).toEqual([
+      'src/public/examples/contracts/counter.ko: exit 1\ntype mismatch',
+      'src/public/examples/contracts/counter.ko: the contract has no test',
+    ])
+  })
+
+  test('accepts a repository without contract files', async () => {
+    expect(await validateContractFiles(await fixture(), '/koto')).toEqual({ contracts: 0, issues: [] })
   })
 })

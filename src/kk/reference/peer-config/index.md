@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /reference/peer-config/index.md
-translation_source_hash: e38a9deb1287321a1043c2c114899fcb79fb95bd7a354f3b61f58786256f00b0
+translation_source_hash: 7be44b04ed4efa65ac68e8808b3c152ca1410cd7c638215b424c10935024f37e
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -33,7 +33,7 @@ address = "127.0.0.1:8080"
 
 ## Үлгі {#template}
 
-Әр параметрдің толық сипаттамасын [Параметрлер](./params.md) анықтамасынан қараңыз.
+[Конфигурация параметрлері](./params.md) бетінде жиі қолданылатын параметрлер түсіндіріледі. [Түйіннің барлық параметрлері](./all-parameters.md) бетінде барлық параметр тізіліп, белгісіз, атауы өзгертілген және алып тасталған параметрлермен не болатыны көрсетіледі.
 
 ::: details `peer.template.toml`
 

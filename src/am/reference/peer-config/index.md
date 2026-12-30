@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /reference/peer-config/index.md
-translation_source_hash: e38a9deb1287321a1043c2c114899fcb79fb95bd7a354f3b61f58786256f00b0
+translation_source_hash: 7be44b04ed4efa65ac68e8808b3c152ca1410cd7c638215b424c10935024f37e
 translation_status: machine-validated
 translation_engine: bing-translator-llm+gpt-6.3-astra+claude-opus-5-6
 ---
@@ -33,7 +33,7 @@ address = "127.0.0.1:8080"
 
 ## አብነት {#template}
 
-ስለ እያንዳንዱ ግቤት ዝርዝር ማብራሪያ ለማግኘት [የውቅር ግቤቶች](./params.md) የሚለውን ማጣቀሻ ይመልከቱ።
+[የውቅር ግቤቶች](./params.md) የተለመዱትን ቅንብሮች ያብራራል። [ሁሉም የኖድ ቅንብሮች](./all-parameters.md) እያንዳንዱን ቅንብር ይዘረዝራል። የማይታወቁ፣ ስማቸው የተቀየረና የተወገዱ ቅንብሮች ሲኖሩ ምን እንደሚከሰትም ያሳያል።
 
 ::: details `peer.template.toml`
 

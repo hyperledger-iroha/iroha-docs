@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 4182a33e7a7cea698e811beecde6af0cf763966b0fbc34fdfe9fef0c9086d9ee
+translation_source_hash: 1b0e2dca507d5ffe8c4f621f7c87804bf435c1fa0217ec2ed065cb0b886484cb
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra+claude-opus-5-6
 
@@ -21,7 +21,7 @@ import ParamTable from './ParamTable.vue';
 - Төйөн билдәһеҙ асҡыс булған файлды кире ҡаға.
 - Был көйләүҙәр бер төйөндә генә ғәмәлдә. Бөтә валидаторҙар өсөн дә уртаҡ булырға тейешле ҡағиҙәләр, мәҫәлән, блоктарҙы сығарыу йышлығы, [генезис блогынан](/ba/reference/genesis.md) алына.
 
-Ҡайһы бер хеҙмәт бүлектәрендә асҡыстар был биттә күрһәтелгәнгә ҡарағанда күпкә күберәк. Уларҙың бөтәһе лә [конфигурацияның сығанаҡ кодында](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_config/src/parameters/user.rs) билдәләнгән.
+Был биттә күпселек операторҙар үҙгәрткән параметрҙар аңлатыла. Ҡалған параметрҙарҙың барыһын да эҙләү мөмкинлеге булған [төйөндөң бөтә параметрҙары](./all-parameters.md) исемлегенән табығыҙ.
 
 [[toc]]
 

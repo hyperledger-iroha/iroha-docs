@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 4182a33e7a7cea698e811beecde6af0cf763966b0fbc34fdfe9fef0c9086d9ee
+translation_source_hash: 1b0e2dca507d5ffe8c4f621f7c87804bf435c1fa0217ec2ed065cb0b886484cb
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 
@@ -21,7 +21,7 @@ import ParamTable from './ParamTable.vue';
 - 节点拒绝包含未知键的文件。
 - 这些设置只对单个节点有效。所有验证节点必须共享的规则（例如出块间隔）来自[创世区块](/zh-hans/reference/genesis.md)。
 
-某些服务部分的键远多于本页所列。[配置源码](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_config/src/parameters/user.rs)定义了所有键。
+本页说明大多数运维人员会更改的设置。其他所有设置都可以在支持搜索的[节点的全部设置](./all-parameters.md)列表中查找。
 
 [[toc]]
 

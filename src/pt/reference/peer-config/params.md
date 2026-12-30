@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 4182a33e7a7cea698e811beecde6af0cf763966b0fbc34fdfe9fef0c9086d9ee
+translation_source_hash: 1b0e2dca507d5ffe8c4f621f7c87804bf435c1fa0217ec2ed065cb0b886484cb
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 
@@ -21,7 +21,7 @@ Esta página lista as configurações de um nó `iroha3d`. A maioria dos nós de
 - O nó rejeita um arquivo que contenha uma chave desconhecida.
 - Estas configurações são locais de um nó. As regras que todos os validadores devem compartilhar, como a cadência dos blocos, vêm do [bloco gênesis](/pt/reference/genesis.md).
 
-Algumas seções de serviços têm muito mais chaves do que esta página mostra. O [código-fonte da configuração](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_config/src/parameters/user.rs) define todas elas.
+Esta página explica as configurações que a maioria dos operadores altera. Para qualquer outra configuração, use a lista pesquisável de [todas as configurações do nó](./all-parameters.md).
 
 [[toc]]
 

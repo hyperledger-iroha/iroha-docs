@@ -10,6 +10,7 @@ import { validateProvenance } from './validate-provenance'
 const OLD = 'a'.repeat(40)
 const NEW = 'b'.repeat(40)
 const REF = 'refs/heads/optimizations'
+const USER_SETTINGS = 'pub struct Root {\n    /// Name of the chain.\n    chain: WithOrigin<String>,\n}\n'
 
 async function fixture() {
   const root = await mkdtemp(path.join(os.tmpdir(), 'iroha-docs-refresh-'))
@@ -157,6 +158,37 @@ describe('Iroha reference refresh', () => {
       source_sha256: sha256(table),
       sha256: sha256(rendered),
     })
+    expect(await validateProvenance(root)).toEqual([])
+  })
+
+  test('extracts one reference from several pinned files', async () => {
+    const root = await fixture()
+    const manifestPath = path.join(root, 'provenance', 'iroha.json')
+    const manifest = JSON.parse(await read(root, 'provenance/iroha.json')) as IrohaProvenance
+    const sources = ['crates/iroha_config/src/parameters/user.rs', 'crates/iroha_config/src/parameters/defaults.rs']
+    manifest.artifacts.push({
+      id: 'config-parameters',
+      kind: 'extract',
+      sources,
+      target: 'src/public/config-parameters.json',
+      sha256: sha256('stale'),
+    })
+    await writeFile(manifestPath, JSON.stringify(manifest))
+    const source = fakeSource(NEW)
+    const run = source.dependencies.run
+    const requested: string[] = []
+    source.dependencies.run = (command, args, cwd) => {
+      const file = sources.find((name) => args.includes(`${NEW}:${name}`))
+      if (!file) return run(command, args, cwd)
+      requested.push(file)
+      return Buffer.from(file.endsWith('user.rs') ? USER_SETTINGS : '')
+    }
+
+    await refreshIroha(root, { sourceDirectory: '/iroha', pin: { commit: NEW, ref: REF } }, source.dependencies)
+
+    expect(requested).toEqual(sources)
+    const { settings } = JSON.parse(await read(root, 'src/public/config-parameters.json'))
+    expect(settings).toMatchObject([{ path: 'chain', default: 'required' }])
     expect(await validateProvenance(root)).toEqual([])
   })
 

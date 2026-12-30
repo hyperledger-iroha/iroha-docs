@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 4182a33e7a7cea698e811beecde6af0cf763966b0fbc34fdfe9fef0c9086d9ee
+translation_source_hash: 1b0e2dca507d5ffe8c4f621f7c87804bf435c1fa0217ec2ed065cb0b886484cb
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra+claude-opus-5-6
 
@@ -21,7 +21,7 @@ import ParamTable from './ParamTable.vue';
 - ኖዱ የማይታወቅ ቁልፍ የያዘ ፋይል ውድቅ ያደርጋል።
 - እነዚህ ቅንብሮች ለአንድ ኖድ ብቻ ያገለግላሉ። ሁሉም አረጋጋጮች ሊጋሩ የሚገባቸው እንደ ብሎኮች የሚመረቱበት የጊዜ ልዩነት ያሉ ደንቦች የሚገኙት ከ[ጀነሲስ ብሎክ](/am/reference/genesis.md) ነው።
 
-አንዳንድ የአገልግሎት ክፍሎች በዚህ ገጽ ላይ ከሚታዩት የበለጡ ብዙ ቁልፎች አሏቸው። ሁሉም በ[ውቅሩ ምንጭ ኮድ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_config/src/parameters/user.rs) ውስጥ ተገልጸዋል።
+ይህ ገጽ አብዛኞቹ ኦፕሬተሮች የሚቀይሯቸውን ቅንብሮች ያብራራል። ለሌሎቹ ቅንብሮች በሙሉ ፍለጋ የሚቻልበትን [የሁሉም የኖድ ቅንብሮች](./all-parameters.md) ዝርዝር ይጠቀሙ።
 
 [[toc]]
 

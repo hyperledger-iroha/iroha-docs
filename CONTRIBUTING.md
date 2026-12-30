@@ -154,6 +154,9 @@ fence and every static contract source embedded in JavaScript or TypeScript:
 pnpm validate:kotodama --koto /absolute/path/to/koto
 ```
 
+The same command checks the contract files in `src/public/examples/contracts` and
+runs their tests from `etc/contracts`. Each contract file needs a test.
+
 This optional qualification uses the explicitly supplied compiler and checks
 formatting with the same executable. It does not fetch or build Iroha, and the
 normal site checks remain independent of an Iroha checkout. A fence can declare

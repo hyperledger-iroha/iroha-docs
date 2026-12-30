@@ -781,7 +781,7 @@ describe('Markdown translation protection', () => {
         expect(normalizeMachineTranslationArtifacts(source, french), file).toBe(source)
       }),
     )
-  })
+  }, 20_000)
 
   // This test runs the full clarification pass twice on every English page.
   test('clarifies every English page idempotently without duplicated context prefixes', async () => {

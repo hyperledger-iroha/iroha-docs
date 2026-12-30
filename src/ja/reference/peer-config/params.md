@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 4182a33e7a7cea698e811beecde6af0cf763966b0fbc34fdfe9fef0c9086d9ee
+translation_source_hash: 1b0e2dca507d5ffe8c4f621f7c87804bf435c1fa0217ec2ed065cb0b886484cb
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 
@@ -21,7 +21,7 @@ import ParamTable from './ParamTable.vue';
 - ノードは、不明なキーを含むファイルを拒否します。
 - これらの設定は、1 つのノードに固有のものです。ブロックの間隔など、すべてのバリデーターが共有しなければならないルールは、[ジェネシスブロック](/ja/reference/genesis.md)で定められます。
 
-一部のサービスセクションには、このページに記載されているよりもはるかに多くのキーがあります。すべてのキーは[設定のソースコード](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_config/src/parameters/user.rs)で定義されています。
+このページでは、ほとんどの運用者が変更する設定を説明しています。その他の設定については、検索できる[すべてのノード設定](./all-parameters.md)の一覧をご利用ください。
 
 [[toc]]
 

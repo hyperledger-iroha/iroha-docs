@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 4182a33e7a7cea698e811beecde6af0cf763966b0fbc34fdfe9fef0c9086d9ee
+translation_source_hash: 1b0e2dca507d5ffe8c4f621f7c87804bf435c1fa0217ec2ed065cb0b886484cb
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 
@@ -21,7 +21,7 @@ import ParamTable from './ParamTable.vue';
 - Узел отклоняет файл, который содержит неизвестный ключ.
 - Эти параметры локальны для одного узла. Правила, общие для всех валидаторов, например интервал между блоками, задаются в [генезис-блоке](/ru/reference/genesis.md).
 
-В некоторых разделах сервисов гораздо больше ключей, чем показано на этой странице. Все они определены в [исходном коде конфигурации](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_config/src/parameters/user.rs).
+На этой странице объясняются параметры, которые меняет большинство операторов. Все остальные параметры ищите в списке [всех параметров узла](./all-parameters.md) с функцией поиска.
 
 [[toc]]
 

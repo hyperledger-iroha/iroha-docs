@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 4182a33e7a7cea698e811beecde6af0cf763966b0fbc34fdfe9fef0c9086d9ee
+translation_source_hash: 1b0e2dca507d5ffe8c4f621f7c87804bf435c1fa0217ec2ed065cb0b886484cb
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 
@@ -21,7 +21,7 @@ Bu səhifədə `iroha3d` qovşağının ayarları sadalanır. Qovşaqların əks
 - Qovşaq naməlum açar olan faylı rədd edir.
 - Bu ayarlar bir qovşaq üçün lokaldır. Blok ritmi kimi bütün validatorların paylaşmalı olduğu qaydalar [genezis blokundan](/az/reference/genesis.md) gəlir.
 
-Bəzi xidmət bölmələrində bu səhifədə göstəriləndən daha çox açar var. Onların hamısı [konfiqurasiyanın mənbə kodunda](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_config/src/parameters/user.rs) müəyyən edilir.
+Bu səhifə operatorların əksəriyyətinin dəyişdirdiyi ayarları izah edir. Qalan bütün ayarlar üçün axtarış imkanı olan [qovşağın bütün ayarları](./all-parameters.md) siyahısından istifadə edin.
 
 [[toc]]
 

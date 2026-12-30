@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /reference/peer-config/index.md
-translation_source_hash: e38a9deb1287321a1043c2c114899fcb79fb95bd7a354f3b61f58786256f00b0
+translation_source_hash: 7be44b04ed4efa65ac68e8808b3c152ca1410cd7c638215b424c10935024f37e
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
@@ -33,7 +33,7 @@ address = "127.0.0.1:8080"
 
 ## سانچہ {#template}
 
-ہر پیرامیٹر کی تفصیل کے لیے [پیرامیٹرز](./params.md) کا حوالہ دیکھیں۔
+[کنفیگریشن پیرامیٹرز](./params.md) عام سیٹنگز کی وضاحت کرتا ہے۔ [نوڈ کی تمام سیٹنگز](./all-parameters.md) میں ہر سیٹنگ درج ہے، اور یہ بھی کہ نامعلوم، نام بدلی ہوئی اور ہٹائی گئی سیٹنگز کا کیا ہوتا ہے۔
 
 ::: details `peer.template.toml`
 

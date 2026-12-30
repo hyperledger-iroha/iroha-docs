@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /reference/peer-config/index.md
-translation_source_hash: e38a9deb1287321a1043c2c114899fcb79fb95bd7a354f3b61f58786256f00b0
+translation_source_hash: 7be44b04ed4efa65ac68e8808b3c152ca1410cd7c638215b424c10935024f37e
 translation_status: machine-validated
 translation_engine: bing-translator-llm+claude-opus-5-6
 ---
@@ -33,7 +33,7 @@ address = "127.0.0.1:8080"
 
 ## Шаблон {#template}
 
-Подробное описание каждого параметра см. в справочнике [Параметры](./params.md).
+В разделе [Параметры конфигурации](./params.md) объясняются распространённые параметры. В разделе [Все параметры узла](./all-parameters.md) перечислены все параметры и сказано, что происходит с неизвестными, переименованными и удалёнными.
 
 ::: details `peer.template.toml`
 

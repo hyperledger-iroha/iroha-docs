@@ -33,7 +33,7 @@ address = "127.0.0.1:8080"
 
 ## Template
 
-For a detailed description of each parameter, please refer to the [Parameters](./params.md) reference.
+[Configuration Parameters](./params.md) explains the common settings. [All Node Settings](./all-parameters.md) lists every setting and what happens to unknown, renamed and removed ones.
 
 ::: details `peer.template.toml`
 

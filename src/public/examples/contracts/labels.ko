@@ -1,0 +1,34 @@
+seiyaku Labels {
+    permission Editor;
+
+    const Name SHOP = Name::parse("shop");
+
+    // Change one field of one account.
+    kotoage fn set_level(AccountId customer, int level) authorize(Editor) {
+        ledger::account::set_metadata(account: customer, key: SHOP, value: json { level: level });
+    }
+
+    // Change the field of up to 16 accounts. If one change fails, none is made.
+    kotoage fn set_level_for_all(List<AccountId, 16> customers, int level) authorize(Editor) {
+        for customer in customers {
+            ledger::account::set_metadata(
+                account: customer,
+                key: SHOP,
+                value: json { level: level },
+            );
+        }
+    }
+
+    // Return 0 if the account does not exist or has no level.
+    view fn level_of(AccountId customer) authorize(anyone) -> int {
+        match ledger::query::account(customer) {
+            Option::some(account) => {
+                match account.metadata.get_json(SHOP) {
+                    Option::some(shop) => shop.get_int("level").unwrap_or(0),
+                    Option::none => 0,
+                }
+            },
+            Option::none => 0,
+        }
+    }
+}

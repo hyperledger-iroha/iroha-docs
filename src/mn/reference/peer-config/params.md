@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 4182a33e7a7cea698e811beecde6af0cf763966b0fbc34fdfe9fef0c9086d9ee
+translation_source_hash: 1b0e2dca507d5ffe8c4f621f7c87804bf435c1fa0217ec2ed065cb0b886484cb
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 
@@ -21,7 +21,7 @@ import ParamTable from './ParamTable.vue';
 - Зангилаа танигдаагүй түлхүүр агуулсан файлаас татгалзана.
 - Эдгээр тохиргоо зөвхөн нэг зангилаанд үйлчилнэ. Блокийн хэмнэл гэх мэт бүх баталгаажуулагчид ижил байх ёстой дүрмийг [генезис блокоос](/mn/reference/genesis.md) авна.
 
-Зарим үйлчилгээний хэсэг энэ хуудсанд үзүүлснээс хамаагүй олон түлхүүртэй. [Тохиргооны эх код](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_config/src/parameters/user.rs) тэдгээрийг бүгдийг тодорхойлно.
+Энэ хуудас ихэнх операторын өөрчилдөг тохиргоог тайлбарлана. Бусад бүх тохиргоог [Зангилааны бүх тохиргоо](./all-parameters.md) хуудасны хайлттай жагсаалтаас үзнэ үү.
 
 [[toc]]
 

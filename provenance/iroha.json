@@ -140,6 +140,39 @@
       "source_sha256": "0df9a5e298a8855c82a9af48d29505140dcad777e25513074abd5515544fc019",
       "target": "src/snippets/ivm-syscalls.md",
       "sha256": "9a23508d7de0d3fcd9d35988b76b6197199006761c35e753d0573376b80e665e"
+    },
+    {
+      "id": "config-parameters",
+      "kind": "extract",
+      "sources": [
+        "crates/iroha_config/src/parameters/user.rs",
+        "crates/iroha_config/src/parameters/user/amx_relay.rs",
+        "crates/iroha_config/src/parameters/user/app_routed_read_config.rs",
+        "crates/iroha_config/src/parameters/user/kagemusha_enrollment.rs",
+        "crates/iroha_config/src/parameters/user/kura.rs",
+        "crates/iroha_config/src/parameters/user/legacy_genesis.rs",
+        "crates/iroha_config/src/parameters/user/musubi_publication_installation.rs",
+        "crates/iroha_config/src/parameters/user/runtime_checkpoint.rs",
+        "crates/iroha_config/src/parameters/user/sccp.rs",
+        "crates/iroha_config/src/parameters/user/socket_addr.rs",
+        "crates/iroha_config/src/parameters/user/sorafs_recovery.rs",
+        "crates/iroha_config/src/parameters/user/stream_token_admission.rs",
+        "crates/iroha_config/src/parameters/user/stream_token_signer.rs",
+        "crates/iroha_config/src/parameters/user/torii_https_transport.rs",
+        "crates/iroha_config/src/parameters/user/torii_peer_geo.rs",
+        "crates/iroha_config/src/parameters/user/torii_soranet_privacy_ingest.rs",
+        "crates/iroha_config/src/parameters/user/torii_tx_history.rs",
+        "crates/iroha_service_model/src/sorafs.rs",
+        "crates/iroha_data_model/src/sorafs/moderation_ledger.rs",
+        "crates/sorafs_manifest/src/gateway_compliance.rs",
+        "crates/iroha_config/src/kura.rs",
+        "crates/iroha_config/src/snapshot.rs",
+        "crates/iroha_config/src/logger.rs",
+        "crates/iroha_config/src/parameters/actual.rs",
+        "crates/iroha_config/src/parameters/defaults.rs"
+      ],
+      "target": "src/public/config-parameters.json",
+      "sha256": "74db937ff7f10be2dd4a441f47503435773a39aacef853e035c6602f79d68bb7"
     }
   ]
 }
