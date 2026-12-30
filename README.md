@@ -27,7 +27,7 @@ pnpm build
 pnpm serve
 ```
 
-The build caps Node's old-space heap at 6 GiB. Static syntax-highlighted code
+The build caps Node's old-space heap at 7 GiB. Static syntax-highlighted code
 is compiled as one HTML literal per fence so the multilingual site can keep
 its full local search index within that budget.
 
