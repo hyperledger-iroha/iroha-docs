@@ -2733,7 +2733,7 @@ export function normalizeMachineTranslationArtifacts(content: string, locale: Do
       [/\bquer(?:y|ies)\b/iu, GEORGIAN_QUERY_FALSE_FRIEND_REPLACEMENTS],
       [/\balias(?:es)?\b/iu, GEORGIAN_ALIAS_FALSE_FRIEND_REPLACEMENTS],
       [/\bledgers?\b/iu, GEORGIAN_LEDGER_FALSE_FRIEND_REPLACEMENTS],
-      [/\bdataspaces?\b/iu, GEORGIAN_DATASPACE_FALSE_FRIEND_REPLACEMENTS],
+      [/\bdata\s*spaces?\b/iu, GEORGIAN_DATASPACE_FALSE_FRIEND_REPLACEMENTS],
       [GEORGIAN_COMPUTING_HOST_SOURCE, GEORGIAN_COMPUTING_HOST_FALSE_FRIEND_REPLACEMENTS],
       [/\bquotes?\b/iu, GEORGIAN_FEE_QUOTE_FALSE_FRIEND_REPLACEMENTS],
     ]

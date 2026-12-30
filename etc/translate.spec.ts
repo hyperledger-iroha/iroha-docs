@@ -619,7 +619,7 @@ describe('Markdown translation protection', () => {
       'მოთხოვნის შედეგი',
     )
     expect(
-      normalizeMachineTranslationArtifacts('მონაცემთა ბაზის საიდუმლო', georgian, 'Bind the dataspace alias.'),
+      normalizeMachineTranslationArtifacts('მონაცემთა ბაზის საიდუმლო', georgian, 'Bind the data space alias.'),
     ).toBe('მონაცემთა სივრცის ალიასი')
     expect(normalizeMachineTranslationArtifacts('წიგნის მასპინძელი', georgian, 'Restart the ledger host.')).toBe(
       'რეესტრის ჰოსტი',

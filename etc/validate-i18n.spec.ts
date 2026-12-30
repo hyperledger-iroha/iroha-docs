@@ -1187,10 +1187,10 @@ describe('i18n validation', () => {
     },
     {
       locale: simplifiedChineseLocale,
-      english: 'Each dataspace has an independent policy.',
+      english: 'Each data space has an independent policy.',
       localized: '每个数据库都有独立的策略。',
       heading: '数据空间',
-      description: 'dataspace rendered as a database',
+      description: 'data space rendered as a database',
     },
     {
       locale: simplifiedChineseLocale,
@@ -1299,10 +1299,10 @@ describe('i18n validation', () => {
     },
     {
       locale: georgianLocale,
-      english: 'Connect to the Nexus dataspace.',
-      localized: 'დაუკავშირდით Nexus მონაცემთა ბაზას.',
+      english: 'Connect to the SORA Nexus data space.',
+      localized: 'დაუკავშირდით SORA Nexus მონაცემთა ბაზას.',
       heading: 'Nexus',
-      description: 'dataspace rendered as a database',
+      description: 'data space rendered as a database',
     },
     {
       locale: armenianLocale,

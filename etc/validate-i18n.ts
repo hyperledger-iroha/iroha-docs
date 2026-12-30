@@ -1375,9 +1375,9 @@ const SEMANTIC_FALSE_FRIEND_RULES: Readonly<Record<string, readonly SemanticFals
       description: 'ledger asset rendered as a device or apparatus',
     },
     {
-      source: /\bdataspaces?\b/iu,
+      source: /\bdata\s*spaces?\b/iu,
       localized: /მონაცემთა ბაზ\p{L}*/iu,
-      description: 'dataspace rendered as a database',
+      description: 'data space rendered as a database',
     },
     {
       source: /[\s\S]/u,
@@ -2271,9 +2271,9 @@ const SEMANTIC_FALSE_FRIEND_RULES: Readonly<Record<string, readonly SemanticFals
       description: 'protocol lane rendered as a road or railway lane',
     },
     {
-      source: /\bdataspaces?\b/iu,
+      source: /\bdata\s*spaces?\b/iu,
       localized: /数据库/u,
-      description: 'dataspace rendered as a database',
+      description: 'data space rendered as a database',
     },
     {
       source: /\bprojections?\b/iu,
@@ -2401,9 +2401,9 @@ const SEMANTIC_FALSE_FRIEND_RULES: Readonly<Record<string, readonly SemanticFals
       description: 'protocol lane rendered as a road or railway lane',
     },
     {
-      source: /\bdataspaces?\b/iu,
+      source: /\bdata\s*spaces?\b/iu,
       localized: /資料庫/u,
-      description: 'dataspace rendered as a database',
+      description: 'data space rendered as a database',
     },
     {
       source: /\bprojections?\b/iu,
