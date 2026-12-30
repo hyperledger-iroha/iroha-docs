@@ -1,12 +1,14 @@
 ---
 translation_locale: pt
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 613e81510c9de1bf341e545521fc27fa6a5e145ea3bbaab41664e95199ffbf35
+translation_source_hash: d97e71169077fff167bcf3be62c4216d1ca5c1fb07058f4e2f8b644ea35e24c2
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Instalar Iroha 3 {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/pt/reference/binaries.md)
 
 Esta página aborda o fluxo de instalação atual para o toolchain e binários Iroha 3 usando o espaço de trabalho upstream `hyperledger-iroha/iroha`.
 
@@ -25,32 +27,40 @@ git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
 
+### Ambiente de desenvolvimento opcional com Nix {#optional-nix-development-shell}
+
+Se usar Nix, abra o ambiente na raiz do repositório. O Fenix fornece a versão estável do Rust, que pode diferir da versão em `rust-toolchain.toml`. Este comando mantém `flake.lock` intacto, portanto as dependências sem versão fixa podem mudar entre execuções.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+Para adicionar uma ferramenta, procure `devShells.default` em [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269). Em `nativeBuildInputs`, escreva `jq` em uma linha separada após `pkg-config`. Execute `exit`, abra o ambiente novamente e confira a versão com `jq --version`.
+
 ## 3. Construir o Espaço de Trabalho {#_3-build-the-workspace}
 
 Construa tudo:
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 Para uma compilação menor voltada para operadores, compile apenas os binários principais:
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Construir a partir do código-fonte](/pt/reference/binaries.md#build-from-source)
 
 Os binários resultantes são gravados em `target/debug/` ou `target/release/`.
 
 ## 4. Verifique as Ferramentas Instaladas {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 Os quatro binários que você normalmente usará são:

@@ -1,5 +1,7 @@
 # Launch Iroha 3
 
+[`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
+
 This page walks through the current local-network flow for Iroha 3 using the
 default workspace assets from the upstream repository.
 
@@ -8,7 +10,7 @@ default workspace assets from the upstream repository.
 Generate a four-peer localnet from the current Kagami code:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 The output directory contains matching peer configs, `genesis.json`,
@@ -23,7 +25,7 @@ For a native local smoke test, start the generated peers directly:
 For a containerized run, generate Compose from the same localnet directory:
 
 ```bash
-cargo run --bin kagami -- docker \
+kagami docker \
   --peers 4 \
   --config-dir ./localnet \
   --image hyperledger/iroha:dev \
@@ -56,7 +58,7 @@ curl http://127.0.0.1:8080/status/blocks
 You can immediately point the CLI at the bundled client config:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## 3. Nexus Profile
@@ -67,7 +69,7 @@ The repository also ships a SORA Nexus-oriented config profile under
 To run a native peer with the Nexus profile:
 
 ```bash
-./target/release/iroha3d --sora --config ./defaults/nexus/config.toml
+iroha3d --sora --config ./defaults/nexus/config.toml
 ```
 
 Use `defaults/nexus/client.toml` for CLI access to that profile.

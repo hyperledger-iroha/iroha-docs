@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /blockchain/instructions.md
-translation_source_hash: ade5ba2b693de7e798490be0947099d0306d9565b88550e201dccd181810fb18
+translation_source_hash: 4298629ae4dec6d4c87480cdd2c7e5d9820fd3d9d6ecffaa1579cb28be43ae8c
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Iroha ညွှန်ကြားမှု လုပ်ငန်းများ {#iroha-special-instructions}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 [Iroha အလုပ်လုပ်ပုံ](/my/blockchain/iroha-explained) အကြောင်းပြောတဲ့အခါ ပြောခဲ့တာက Iroha ညွှန်ကြားမှု လုပ်ဆောင်ချက်တွေဟာ ကမ္ဘာ့အခြေအနေကို ပြောင်းလဲဖို့ တစ်ခုတည်းသောနည်းလမ်းပါ။ ဒီတော့ ဘယ်လို ညွှန်ပြချက်မျိုးလဲ။ `Register<Account>` နဲ့ `Mint<Numeric>` ဆိုတဲ့ ညွှန်ကြားချက်တွေကို ခင်ဗျားတို့ မြင်နိုင်ကြမှာပါ။
 
@@ -66,7 +68,7 @@ ISI ကို ကြည့်ဖို့ အခြားနည်းလမ်�
 ဤစာမျက်နှာတွင်ပြထားသောဥပမာများသည် သင်သည် upstream Iroha လုပ်ငန်းခွင်မှ command များကို default ဒေသခံ client ဖွဲ့စည်းမှုနှင့်ဆန့်ကျင်၍ run လုပ်နေသည်ဟု ယူဆပါ
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml <command>
+iroha --config ./defaults/client.toml <command>
 ```
 
 `iroha` ဘိုင်နရီကို တပ်ဆင်ထားပါက `iroha --config ./defaults/client.toml` ကို အသုံးပြုပါ။ အောက်ပါ နေရာထိန်းကိရိယာတွေကို ကွန်ရက်ထဲက တန်ဖိုးတွေနဲ့ အစားထိုးပါ။
@@ -98,7 +100,7 @@ testnet မှ ရင်းနှီးမြှုပ်နှံထားသ�
 ```bash
 printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
 
-cargo run --bin iroha -- \
+iroha \
   --config ./taira.client.toml \
   --metadata ./taira.tx-metadata.json \
   <command>
@@ -109,12 +111,12 @@ cargo run --bin iroha -- \
 `EnsureAlias` သည် ဒိုမင်များနှင့် ၎င်းတို့၏ SNS ငှားရမ်းမှုများကို ဖန်တီးရန်အတွက် ပုံမှန် ပထမအကြိမ် ထုတ်ဝေခြင်းလမ်းကြောင်းဖြစ်သည်။ ၎င်းသည် တိကျသော ဒေတာနေရာ၊ ပိုင်ရှင်၊ ငှားရန်သက်တမ်းကို ကြေညာချက်အရ ချည်နှောင်ထားသည်။ နောက်ပြီး လိုအပ်တဲ့အခြေအနေအားလုံးကို အက်တမ်နည်းဖြင့် ဖန်တီး (သို့) ပြင်ဆင်ပါ။ စစ်ဆေးထားတဲ့ `POST /v1/aliases/setup/plan` API အဆုံးမှတ် (သို့) ကိုက်ညီသော CLI အလုပ်ဖြစ်စဉ်ကို အသုံးပြုပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./domain.intent.json \
   --plan-file ./domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup apply --plan-file ./domain.plan.json
 ```
 
@@ -160,39 +162,39 @@ blockchain အရာဝတ္ထုများကို မှတ်ပုံ�
 သာမန်ဒိုမင်ကို စီစဉ်ပြီး အသုံးချပါ၊ ဒီနောက် domain ကို မလိုအပ်တော့တဲ့အခါမှာ မှတ်ပုံတင်ခြင်းမရှိပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup apply --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger domain unregister --id docs.universal
 ```
 
 မှတ်ပုံတင်စာရင်းများနှင့် မှတ်ပုံတင်ခြင်းမရှိသော စာရင်းများ
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger account register --id "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger account unregister --id "$BOB"
 ```
 
 မှတ်ပုံတင်ခြင်းနှင့် မမှတ်ပုံတင်ခြင်းဆိုင်ရာ အရင်းအမြစ်အနက်ကောက်ချက်များ
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger asset definition register \
   --id "$ASSET_DEF" \
   --name docs_token \
   --alias docs_token#docs.universal \
   --scale 0
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger asset definition unregister --id "$ASSET_DEF"
 ```
 
@@ -200,51 +202,51 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 
 ```bash
 printf '{"kind":"badge","level":"intro"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger nft register --id 'badge$docs.universal'
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger nft unregister --id 'badge$docs.universal'
 ```
 
 မှတ်ပုံတင်ခြင်းနှင့် မမှတ်ပုံတင်ခြင်းဆိုင်ရာ အခန်းကဏ္ဍ:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger role register --id operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger role unregister --id operators
 ```
 
 Register နှင့် unregister trigger များ။ Trigger မှတ်ပုံတင်သည် compiled IVM bytecode သို့မဟုတ် serialized ညွှန်ကြားချက်စာရင်းကိုလိုအပ်သည်။ ဤဥပမာသည် `Log` ညွှန်ပြချက်ကို CLI ဖြင့်တည်ဆောက်ပြီး trigger မှတ်ပုံတွင် pipes ကို:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml -o \
+iroha --config ./defaults/client.toml -o \
   ledger transaction ping --log-level INFO --msg "hourly cleanup" |
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger trigger register --id hourly_cleanup \
   --instructions-stdin \
   --filter time \
   --time-start 5m \
   --time-period-ms 3600000
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger trigger unregister --id hourly_cleanup
 ```
 
 Network peers တွေကို မှတ်ပုံတင်ပြီး မမှတ်ပုံတင်ပါ။ Generate ကို BLS သော့နဲ့ PoP နှင့်အတူ `kagami` သင့်မှာ မရှိသေးဘူးဆိုရင်-
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./peer-key
 PEER_KEY=$(tr -d '\n' < ./peer-key/public.key)
 PEER_POP=$(tr -d '\n' < ./peer-key/pop.hex)
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger peer register --key "$PEER_KEY" --pop "$PEER_POP"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger peer unregister --key "$PEER_KEY"
 ```
 
@@ -270,13 +272,13 @@ Blockchain အရင်းအမြစ်များကို ထုတ်ဝ�
 ကိန်းဂဏန်းအရင်းအမြစ်များကို ထုတ်ပေးခြင်းနှင့် ဖျက်ဆီးခြင်း၊
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger asset mint \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 100
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger asset burn \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -286,10 +288,10 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 trigger repeat တွေကို ထုတ်ပေးပြီး ဖျက်ဆီးပေးပါ
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger trigger mint --id hourly_cleanup --repetitions 5
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger trigger burn --id hourly_cleanup --repetitions 1
 ```
 
@@ -302,7 +304,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 ကိန်းဂဏန်းအရင်းအမြစ်များ လွှဲပြောင်းခြင်း
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger asset transfer \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -313,13 +315,13 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 Transfer domain၊ asset definition နဲ့ NFT ပိုင်ဆိုင်မှု:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger domain transfer --id docs.universal --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger asset definition transfer --id "$ASSET_DEF" --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger nft transfer --id 'badge$docs.universal' --from "$ALICE" --to "$BOB"
 ```
 
@@ -348,10 +350,10 @@ Native escrow ညွှန်ကြားချက်များသည် block
 အကောင့်တစ်ခုပေါ်က အခန်းကဏ္ဍကို ထောက်ပံ့ပြီး ရုပ်သိမ်းခြင်း
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger account role grant --id "$BOB" --role operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger account role revoke --id "$BOB" --role operators
 ```
 
@@ -359,11 +361,11 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 
 ```bash
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger account permission grant --id "$BOB"
 
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger account permission revoke --id "$BOB"
 ```
 
@@ -371,11 +373,11 @@ printf '{"name":"CanSetParameters","payload":null}\n' |
 
 ```bash
 printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger role permission grant --id operators
 
 printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger role permission revoke --id operators
 ```
 
@@ -387,10 +389,10 @@ Metadata `set` command တွေမှာ Standard input ကနေ JSON တန�
 
 ```bash
 printf '"production"\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger domain meta set --id docs.universal --key environment
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger domain meta remove --id docs.universal --key environment
 ```
 
@@ -398,19 +400,19 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 
 ```bash
 printf '{"display_name":"Alice"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger account meta set --id "$ALICE" --key profile
 
 printf '{"issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger asset definition meta set --id "$ASSET_DEF" --key issuer
 
 printf '{"color":"blue"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger nft meta set --id 'badge$docs.universal' --key traits
 
 printf '{"owner":"ops"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger trigger meta set --id hourly_cleanup --key owner
 ```
 
@@ -422,7 +424,7 @@ Standard input မှာ single parameter JSON object တစ်ခုကို �
 
 ```bash
 printf '{"Sumeragi":{"BlockTimeMs":1000}}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger parameter set
 ```
 
@@ -434,10 +436,10 @@ printf '{"Sumeragi":{"BlockTimeMs":1000}}\n' |
 
 ```bash
 printf '["<BASE64_EXECUTE_TRIGGER_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger transaction stdin
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger events trigger-execute --timeout 30s
 ```
 
@@ -452,7 +454,7 @@ Iroha သည် software execution environment နှင့် executor integrat
 `Log` ညွှန်ကြားချက်ကို ping အကူနဲ့တင်ပြပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger transaction ping --log-level INFO --msg "hello from docs"
 ```
 
@@ -460,13 +462,13 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 
 ```bash
 printf '["<BASE64_CUSTOM_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger transaction stdin
 ```
 
 IVM bytecode file တစ်ခုမှ အကောင်အထည်ဖော်သူကို အဆင့်မြှင့်တင်ပါ။
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ops executor upgrade --path ./target/ivm/executor.ivm
 ```

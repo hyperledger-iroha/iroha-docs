@@ -14,13 +14,14 @@ import ParamTable from './ParamTable.vue';
 
 ### `chain` <Badge text="required" /> {#param-chain-id}
 
-Chain ID that must be included in each transaction. Used to prevent replay
-attacks.
+Set `chain` to the operator’s chosen `ChainId`. Use 1–128 case-sensitive
+ASCII characters. Begin and end with a letter or digit. The label can also
+contain `.`, `_`, `:`, and `-` between those characters.
 
-A replay attack is an attempt to submit a valid transaction to a different
-network than the one it was intended for. Because the `chain` is part of
-the signed transaction payload, a transaction signed for one chain is
-rejected by peers that use another chain ID.
+For replay protection, every transaction outside genesis includes the
+`NetworkId` in its signed payload. Peers derive this ID from the hash of the
+genesis block header. They reject transactions signed for another `NetworkId`
+even when the `chain` labels match.
 
 <param-table type=string env=CHAIN />
 

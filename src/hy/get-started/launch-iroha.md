@@ -1,12 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 63eed8f987d33a487bb6329266eacbc09d10bb429027413997957579e31e80b4
+translation_source_hash: db0f6f898e6da00ed80dc4c628403b0087c8f94b6ba144661828a082882f4ea9
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Լանչում Iroha 3 {#launch-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
 Այս էջը անցնում է Iroha 3 համար տեղական ցանցի ընթացիկ հոսքի միջոցով ՝ օգտագործելով վերածնային պահեստից ստացված աշխատանքային տարածության նախնական ակտիվները:
 
@@ -15,7 +17,7 @@ translation_engine: nllb-200-ct2
 Ներկայումս Kagami կոդից ստեղծեք չորս հանգույց localnet:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Արտադրման ցուցակը պարունակում է համընկնում զուգահեռ կոնֆիգներ, `genesis.json`, `genesis.signed.nrt`, `client.toml` եւ օգնական սցենարները:
@@ -29,7 +31,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 Կոնտեյներով գործարկման համար Compose-ի ֆայլը ստեղծեք նույն `localnet` գրացուցակից.
 
 ```bash
-cargo run --bin kagami -- docker \
+kagami docker \
   --peers 4 \
   --config-dir ./localnet \
   --image hyperledger/iroha:dev \
@@ -62,7 +64,7 @@ curl http://127.0.0.1:8080/status/blocks
 Դուք կարող եք անմիջապես ուղղել CLI փաթեթավորված հաճախորդի կարգավորման:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## 3. Nexus Պրոֆիլ {#_3-nexus-profile}
@@ -72,7 +74,7 @@ SORA Nexus ուղղված կոնֆիգերի պրոֆիլը նաեւ ուղար�
 Nexus պրոֆիլով ներկառուցված հանգույցային կապ գործարկելու համար'
 
 ```bash
-./target/release/iroha3d --sora --config ./defaults/nexus/config.toml
+iroha3d --sora --config ./defaults/nexus/config.toml
 ```
 
 Օգտագործեք `defaults/nexus/client.toml` տվյալ պրոֆիլին հասնելու համար CLI:

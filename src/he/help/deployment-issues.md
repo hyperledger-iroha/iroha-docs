@@ -1,11 +1,13 @@
 ---
 translation_locale: he
 translation_source: /help/deployment-issues.md
-translation_source_hash: c220e127bc8081c9b457dfd67101aa44fb80d79c461cc7a7eda99584d74a8f19
+translation_source_hash: 56af94258a77154d2db32374dce0a472c4bed784421e7162499ced5cdbb87781
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 # פתרון בעיות בהפעלה {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/he/reference/binaries.md)
 
 סעיף זה מציע עצות לפתרון בעיות בפריסות Iroha 3. אם הבעיה שאתם חווים אינה מתוארת כאן, פנו אלינו באמצעות [Telegram](https://t.me/hyperledgeriroha).
 
@@ -14,7 +16,7 @@ translation_engine: nllb-200-ct2
 עבור יישומים מקומיים וניסויים, מעדיפים ארטפקטים שנוצרו על ידי Kagami במקום קובצי צמתים כתובים ידנית:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 תיק המוצר מכיל קונפיגציות הצומת שלות, חומר גנזה, תסריטים התחלה, ו README לקו הבנייה של Iroha 3 .
@@ -33,7 +35,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 השתמשו במעקב הקונפיגציה כאשר הדיימון קורא יותר מעמד TOML:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker ו- Compose {#docker-and-compose}
@@ -41,8 +43,8 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 יצר תור על פי ההוצאת של הרשת המקומית הנוכחית Kagami כך שתדברי קו הפקודה וקובצי הקונפיגציה יתאימו לקוד הנמלא:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
@@ -71,7 +73,7 @@ docker compose -f ./docker-compose.yml up
 פיתוחים פרטיים או מקומיים Iroha 3 שמשתמשים ב Nexus, SoraFS או זרימות מרובות קווי צריכים להפעיל את הדיימון הסטנדרטי עם הפרופיל סורה פעיל:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 השתמשו באותו פרופיל באופן עקבי בין המאמתים ברשת אחת.

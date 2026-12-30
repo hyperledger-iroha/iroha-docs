@@ -1,16 +1,26 @@
 ---
 translation_locale: ru
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Устранение неполадок конфигурации {#troubleshooting-configuration-issues}
 
+[`iroha` · `iroha3d` · `kagami`](/ru/reference/binaries.md)
+
 Этот раздел предлагает советы по устранению неполадок при настройке Iroha 3. Убедитесь, что вы сначала [проверил ключи](./overview.md#check-the-keys), так как это является самой частой причиной проблем в Iroha.
 
 Если описанная здесь проблема не соответствует вашей, свяжитесь с нами через [Телеграм](https://t.me/hyperledgeriroha).
+
+Когда нет работы, цепочка не создаёт пустых блоков. Если в очереди есть транзакции, проверьте нагрузку на валидаторы, синхронизацию часов и сетевые соединения. Срок действия ограничен меньшим из двух значений — сроком в подписанной транзакции и лимитом очереди. Клиент может прекратить ожидание раньше. Перед повторной отправкой проверьте статус по хешу исходной транзакции.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Устаревший генезис блокчейна на настройке Docker Compose {#outdated-genesis-on-a-docker-compose-setup}
 
@@ -25,8 +35,8 @@ translation_engine: bing-translator-llm
 Способ устранения такой проблемы зависит от использования Iroha. Если это базовая демонстрация и вам не нужно сохранять данные сетевых узлов, сгенерируйте заново подходящую локальную сеть или пакет Docker Compose с помощью Kagami:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
 ```
 
 Затем удалите состояние старого контейнера и перезапустите с восстановленных файлов `genesis.signed.nrt`, сетевого узла `config.toml` и `client.toml`.

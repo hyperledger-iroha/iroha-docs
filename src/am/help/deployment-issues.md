@@ -1,12 +1,14 @@
 ---
 translation_locale: am
 translation_source: /help/deployment-issues.md
-translation_source_hash: c220e127bc8081c9b457dfd67101aa44fb80d79c461cc7a7eda99584d74a8f19
+translation_source_hash: 56af94258a77154d2db32374dce0a472c4bed784421e7162499ced5cdbb87781
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # የማሰማራት ችግሮችን መላ መፈለግ {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
 
 ይህ ክፍል ለ Iroha 3 ማሰማራት የመላ መፈለጊያ ምክሮችን ይሰጣል። እያጋጠመዎት ያለው ችግር እዚህ ካልተገለጸ፣ በ[ቴሌግራም](https://t.me/hyperledgeriroha) በኩል ያግኙን።
 
@@ -15,7 +17,7 @@ translation_engine: bing-translator-llm
 ለአካባቢያዊ እና ለሙከራ ማሰማራት፣ በእጅ ከተጻፉ የአውታረ መረብ አቻ ፋይሎች ይልቅ በ Kagami የተፈጠሩ አርቲፋክቶችን ይምረጡ -
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 የተፈጠረው ማውጫ የአውታረ መረብ አቻ ውቅሮችን፣ የብሎክቼይን ጀነሲስ ቁሳቁሶችን፣ የመነሻ ስክሪፕቶችን እና README ለ Iroha 3 የግንባታ መስመር ይዟል።
@@ -34,7 +36,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 ዴሞን ከአንድ በላይ TOML ንብርብር ሲያነብ የማዋቀሪያ ፍለጋን ይጠቀሙ -
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker እና ያፃፉ {#docker-and-compose}
@@ -42,8 +44,8 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 የትእዛዝ መስመር ክርክሮች እና አዋቅር ፋይሎች ከተፈተሸው ኮድ ጋር እንዲዛመዱ ከአሁኑ Kagami localnet ውፅዓት ያቅርቡ
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
@@ -72,7 +74,7 @@ docker compose -f ./docker-compose.yml up
 Nexus፣ SoraFS ወይም ባለብዙ መስመር ፍሰቶችን የሚጠቀሙ የግል ወይም የአካባቢ Iroha 3 ማሰማራቶች መደበኛውን ዴሞን በሶራ መገለጫ መጀመር አለባቸው -
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 በተመሳሳይ አውታረ መረብ ውስጥ ባሉ አረጋጋጮች ላይ ተመሳሳዩን መገለጫ በቋሚነት ይጠቀሙ።

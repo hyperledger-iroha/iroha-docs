@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /blockchain/consensus.md
-translation_source_hash: fdc9a35ac2e43acda076104063b5a364feb5060a70473b51cf016b8adb1306d3
+translation_source_hash: 055afc3f0cfb8268bbe1ef3327bff80719ef9a17a7113d00e018f9759cf4fcb0
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -36,6 +36,38 @@ Sumeragi የብሎክቼይን መዝገብን በአንድ ጊዜ አንድ ብ
 የመጀመሪያ ልቀት ፕሮቶኮል ከ4 እስከ 31 አረጋጋጮች ያሉት ትክክለኛ `3f + 1` የድምጽ መስጫ ኮሚቴ ብቻ ይፈቅዳል። ስለዚህ ትክክለኛ መጠኖች 4፣ 7፣ 10 እና የመሳሰሉት እስከ 31 ናቸው። ለ `n = 3f + 1`፣ የባይዛንታይን ጥፋት በጀት `f` እና የፕሮቶኮል ማጠናቀቂያ ምልአተ ጉባኤ `2f + 1` ነው። የብሎክቼይን ጀነሲስ ማመንጨት እና ጅምር ማረጋገጫ ማንኛውንም ሌላ የኮሚቴ ጂኦሜትሪ ውድቅ ያደርጋሉ።
 
 የታዛቢዎች አውታረመረብ እኩዮች የተጠናቀቁ ብሎኮችን ማመሳሰል ይችላሉ፣ ነገር ግን ወደ የጋራ መግባባት ማጠናቀቂያ ምልአተ ጉባኤ ሀሳብ አያቀርቡም፣ አይመርጡም ወይም አይቆጠሩም። ማሰማራት የአካባቢ መጠይቅ አቅም፣ መረጃ ጠቋሚ ወይም ክትትል ሲፈልግ ታዛቢዎችን ይጠቀሙ። ወይም የድምጽ መስጫ አረጋጋጮችን ቁጥር ሳይጨምሩ የክልል ብሎክ ማባዛት።
+
+የራሱ ቁልፍና ማከማቻ ያለው ታዛቢ ይጨምሩ። በፊርማ የተረጋገጠውን የመጀመሪያ መነሻ ብሎክና የታመኑ የመረብ አቻዎችን ይጠቀሙ። አንድ የማስነሻ ዘዴ ይምረጡ። ለአራት አረጋጋጮች አሁንም ሦስት ድምፆች ያስፈልጋሉ። የንባብ ጥያቄዎችን ከማስተናገድዎ በፊት የመጨረሻውን ተግባራዊ የሆነ ብሎክ ከፍታና ሃሽ ከአረጋጋጭ መረጃ ጋር ያነጻጽሩ።
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+ምዝገባ ፈቃድ ይጠይቃል፣ የመምረጥ መብትም አይሰጥም። ታዛቢውን ከማስወገድዎ በፊት አዲስ የንባብ ጥያቄ መቀበል ያቁሙና የተጀመሩት እስኪያልቁ ይጠብቁ። የአሁኑንና በመጠባበቅ ላይ ያለውን ኮሚቴ አባላት ይፈትሹ፣ ከዚያም ታዛቢውን ያቁሙ። መልሶ ለማግኘት ማከማቻውን ያስቀምጡ። ንቁ አረጋጋጭ ለማስወገድ በቅድሚያ የተፈቀደ የኮሚቴ ሽግግር ያስፈልጋል።
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### ለውጦችን እና መልሶ ማግኛዎችን ይመልከቱ {#view-changes-and-recovery}
 

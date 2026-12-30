@@ -24,6 +24,17 @@ describe('translation audit English detection', () => {
     expect(untranslatedEnglishRuns(source, target)).toEqual(['exact production build'])
   })
 
+  test('preserves target casing and matches horizontal whitespace and Unicode case equivalents', () => {
+    expect(untranslatedEnglishRuns('Uſe\t  trusted Keys', 'Use trusted\tKEYS')).toEqual(['Use trusted KEYS'])
+  })
+
+  test('requires source word boundaries and rejects runs across line breaks', () => {
+    for (const source of ['éexact build', 'exact build\u0301', 'exact\nbuild', 'exact builder']) {
+      expect(untranslatedEnglishRuns(source, 'exact build')).toEqual([])
+    }
+    expect(untranslatedEnglishRuns('exact build', 'exact\nbuild')).toEqual([])
+  })
+
   test('does not report ASCII words that are native to the selected locale', () => {
     expect(auditableEnglishLeakageWords('es', 'Use the real local profile.', 'Use el perfil local real.')).toEqual([])
     expect(

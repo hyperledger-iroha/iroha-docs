@@ -1,12 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /guide/configure/genesis.md
-translation_source_hash: a6b8b2b02e0074e6c90d9aa9337af3e2496a02beb2f57f575dc0780014df04b2
+translation_source_hash: 9d4388f2b5e863bad5fa00a62587abb4f87c37f0e91bca1104fb7fc34e7990cf
 translation_status: machine-validated
 translation_engine: google-translate
 ---
 
 # Գենեզիս {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
 Գենեզիսը սահմանում է շղթայի սկզբնական վիճակը:Խմբագրելի աղբյուրը ա JSON դրսևորվում է, և ան Iroha 3 հանգույցը սպառում է ստորագրված Norito գործարքի ֆայլ:
 
@@ -21,7 +23,7 @@ translation_engine: google-translate
 Վերին հոսքի պահոցը ուղարկում է լռելյայն մանիֆեստը `defaults/genesis.json`. Kagami- ստեղծված ցանցերը գրում են իրենց սեփական մանիֆեստը և ստորագրված գործարքը ելքային գրացուցակ.
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Ստեղծվածը `README.md` այդ գրացուցակում գրանցում է ճշգրիտ ֆայլերը և գործարկում հրամաններ ընտրված պրոֆիլի համար:
@@ -43,8 +45,8 @@ public_key = "ed0120..."
 Եթե ​​դուք խմբագրում եք մանիֆեստը ձեռքով, հաստատեք և ստորագրեք այն նախքան հանգույցները սկսելը.
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt
 ```

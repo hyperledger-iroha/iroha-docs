@@ -1,12 +1,14 @@
 ---
 translation_locale: am
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 613e81510c9de1bf341e545521fc27fa6a5e145ea3bbaab41664e95199ffbf35
+translation_source_hash: d97e71169077fff167bcf3be62c4216d1ca5c1fb07058f4e2f8b644ea35e24c2
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Iroha 3 ን ጫን {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
 
 ይህ ገጽ የአሁኑን የመጫኛ የስራ ሂደት ለ Iroha 3 የመሳሪያ ሰንሰለት እና ሁለትዮሽ የላይኛውን `hyperledger-iroha/iroha` የስራ ቦታ ይሸፍናል።
 
@@ -25,32 +27,40 @@ git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
 
+### አማራጭ የNix ልማት አካባቢ {#optional-nix-development-shell}
+
+Nix የሚጠቀሙ ከሆነ የልማት አካባቢውን ከኮድ ማከማቻው ዋና አቃፊ ይክፈቱ። Fenix የሚያቀርበው የRust የተረጋጋ ስሪት በ`rust-toolchain.toml` ውስጥ ከተገለጸው ስሪት ሊለይ ይችላል። ይህ ትዕዛዝ `flake.lock`ን ሳይቀይር ስለሚተው ስሪታቸው ያልተወሰነ ጥገኝነቶች በየጊዜው ሊለወጡ ይችላሉ።
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+መሣሪያ ለመጨመር በ[`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) ውስጥ `devShells.default`ን ያግኙ። በ`nativeBuildInputs` ዝርዝር ውስጥ ከ`pkg-config` በኋላ `jq`ን በተለየ መስመር ይጨምሩ። `exit`ን ያስኪዱ፣ አካባቢውን እንደገና ይክፈቱና ስሪቱን በ`jq --version` ያረጋግጡ።
+
 ## 3. የስራ ቦታን ይገንቡ {#_3-build-the-workspace}
 
 ሁሉንም ነገር ይገንቡ
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 ለአነስተኛ ኦፕሬተር ላይ ያተኮረ ግንባታ፣ ዋናዎቹን ሁለትዮሽ ብቻ ያጠናቅሩ -
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[ከምንጩ ይገንቡ](/am/reference/binaries.md#build-from-source)
 
 የተገኙት ሁለትዮሽ ወደ `target/debug/` ወይም `target/release/` ተጽፏል።
 
 ## 4. የተጫኑትን መሳሪያዎች ያረጋግጡ {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 ብዙውን ጊዜ የሚጠቀሙባቸው አራት ሁለትዮሽ -

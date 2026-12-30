@@ -1,12 +1,14 @@
 ---
 translation_locale: ru
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 6da8a0abddc9723b16477a935a3953ebd497300f02eadd635e4e38027a11d095
+translation_source_hash: 7b6766959fe3a1882fd6b20188a6ceb1d3ac25a976d17b14230cdb686f16a675
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Конфигурация клиента {#client-configuration}
+
+[`iroha` · `iroha3d` · `kagami`](/ru/reference/binaries.md)
 
 Iroha, CLI и SDK клиенты используют конфигурацию TOML. Репозиторий поставляет текущий стандарт по умолчанию в `defaults/client.toml`; сгенерированные локальные сети также записывают соответствующий `client.toml` в свой выходной каталог.
 
@@ -84,11 +86,11 @@ queue_root = "./queue"
 Для одноразовых локальных сетей предпочтительнее использовать Kagami, потому что он записывает соответствующие конфигурации Iroha 3, генезис блокчейна, скрипты и README:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Используйте сгенерированный `./localnet/client.toml` с CLI:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```

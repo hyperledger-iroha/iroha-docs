@@ -1,12 +1,14 @@
 ---
 translation_locale: he
 translation_source: /blockchain/domains.md
-translation_source_hash: 5e52579436a181d76c83fa549991e56064ae57349b7109d5c41ec7953e5cbb2e
+translation_source_hash: 8605a98701c7741baca2853dcf8c60075fa66e8d97cbd3c9a3e49bfc055f169f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # תחומים {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/he/reference/binaries.md)
 
 תחומים נקראים חללי שמות רשומים ב `World`. במודל הנתונים הנוכחי Iroha 3 תחום מוסמך על ידי החלל הנתונים המקור שלו, כך שהזהים הקנוני הוא:
 
@@ -15,6 +17,19 @@ domain.dataspace
 ```
 
 לדוגמה, `payments.universal` שם את תחום ה- `payments` בתוך חלל הנתונים `universal`.
+
+במרחב נתונים אחד יכולים שני בנקים להחזיק כל אחד בתחום משלו. כך גם סניפים של אותו בנק. תוכנית הטבות משותפת יכולה להפקיד את ניהול התחום שלה בידי חשבון יחיד. בדקו בנפרד לאיזה חשבון מפנה כל כינוי. התאמה בין השמות המקומיים לבדה אינה מוכיחה שמדובר באותו חשבון.
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## מבנה {#structure}
 
@@ -34,15 +49,15 @@ domain.dataspace
 ליצור כוונה `AliasSetupPlanRequestV1` ללא סוד עם שירות SDK או חיבור, ואז לגרום ל- CLI לתכנן את זה נגד מצב חיה ולגיש את התוכנית המדויקת:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 ה־intent מזהה את `payments.universal`, את מרחב הנתונים המספרי שלו, את הבעלים הקנוני לפי I105, את תקופת רכישת החכירה ואת כוונת המדיניות/התשלום הנוכחית. נקודת הקצה של המתכנן היא `POST /v1/aliases/setup/plan`; התוכנית המתקבלת קשורה לשרשרת, לסמכות, למצב ול־epoch. הסרת domain עדיין משתמשת ב־[`Unregister`](/he/blockchain/instructions.md#un-register).

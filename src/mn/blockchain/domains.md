@@ -1,12 +1,14 @@
 ---
 translation_locale: mn
 translation_source: /blockchain/domains.md
-translation_source_hash: 5e52579436a181d76c83fa549991e56064ae57349b7109d5c41ec7953e5cbb2e
+translation_source_hash: 8605a98701c7741baca2853dcf8c60075fa66e8d97cbd3c9a3e49bfc055f169f
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Домэйнууд {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
 
 Доменууд нь `World`-д бүртгэгдсэн нэрлэсэн нэрийн сангууд юм. Одоогийн Iroha 3 өгөгдлийн загварт домен нь түүний эцэг өгөгдлийн сангаар тодорхойлогддог тул ганц протоколын стандарт танигч нь:
 
@@ -15,6 +17,19 @@ domain.dataspace
 ```
 
 Жишээлбэл, `payments.universal` нь `universal` өгөгдлийн сангийн доторх `payments` домэйныг нэрлэдэг.
+
+Нэг өгөгдлийн орон зайд хоёр банк тус тусдаа домэйн эзэмшиж болно. Салбарууд ч мөн адил өөрийн домэйнтэй байж болно. Хамтарсан урамшууллын хөтөлбөрийн домэйныг нэг дансанд хариуцуулж болно. Хоч нэр бүр аль дансыг зааж байгааг тусад нь тодорхойлоорой. Зөвхөн дотоод нэр нь таарч байгаагаар нэг данс мөн гэж үзэх боломжгүй.
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## Бүтэц {#structure}
 
@@ -34,15 +49,15 @@ domain.dataspace
 Нууцгүй `AliasSetupPlanRequestV1` зорилгыг SDK эсвэл нэвтрэх үйлчилгээтэй үүсгэж, дараа нь CLI-д үүнийг амьд төлөвт төлөвлүүлж, яг тэр төлөвлөгөөг илгээ:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 Зорилго нь `payments.universal`, түүний тоон датаспейс, каноник I105 эзэмшигч, түрээс авах хугацаа болон одоогийн бодлого/төлбөрийн үнийн хамгаалалтыг тодорхойлно. Төлөвлөгчийн төгсгөлийн цэг нь `POST /v1/aliases/setup/plan`; буцаасан төлөвлөгөө нь тухайн сүлжээ, эрх бүхий этгээд, төлөв болон эцсийн хугацаатай холбогдоно. Домэйн устгахад [`Unregister`](/mn/blockchain/instructions.md#un-register)-ийг хэвээр ашиглана.

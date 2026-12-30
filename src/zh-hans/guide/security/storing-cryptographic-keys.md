@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 168ee24e84f9225e81365658018717155476ae1508fefba5e0234e0bf6feefbd
+translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review
 ---
 
 # 存储加密密钥 {#storing-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hans/reference/binaries.md)
 
 私钥可以授权执行其对应权限主体获准的任何操作。绝不能共享私钥。种子材料、恢复秘密、Bearer 令牌和导出的密钥文件都必须受到同等级别的保护。
 
@@ -25,7 +27,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review
 对于本地开发、受控测试或安全的保管交接，可以将密钥导出到权限受限的文件。在受支持的 Unix 平台上，使用 `kagami` 生成新的密钥目录：
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 父目录必须存在。目标目录必须是新目录，或已经由当前用户所有；其模式必须为 `0700`，不得包含符号链接，并且必须为空。Kagami 以 `0600` 模式写入 `public.key` 和 `private.key`；`--pop` 还会写入 `pop.hex`。如果 Kagami 无法强制执行这些仅所有者文件系统规则，该命令会在相应平台上失败。

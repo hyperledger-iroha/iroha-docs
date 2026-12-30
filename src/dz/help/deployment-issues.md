@@ -1,11 +1,13 @@
 ---
 translation_locale: dz
 translation_source: /help/deployment-issues.md
-translation_source_hash: c220e127bc8081c9b457dfd67101aa44fb80d79c461cc7a7eda99584d74a8f19
+translation_source_hash: 56af94258a77154d2db32374dce0a472c4bed784421e7162499ced5cdbb87781
 translation_status: machine-validated
 translation_engine: human-reviewed
 ---
 # ཞབས་ཏོག་གི་དཀའ་ངལ་སེལ་ཐབས་ {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/dz/reference/binaries.md)
 
 འ་ནི་ཐིག་ཁྲམ་འདི་ནང་ལུ་ Iroha 3 ལག་ལེན་ཚུ་གི་དོན་ལུ་ དཀའ་ངལ་སེལ་ཐབས་ཀྱི་བསླབ་བྱ་ཚུ་ གྲོས་འདེབས་འབདཝ་ཨིན། ཁྱོད་ཀྱིས་མྱོང་དོ་ཡོད་པའི་དཀའ་ངལ་འདི་ ནཱ་ལུ་མི་བཤད་པ་ཅིན་ ང་བཅས་དང་གཅིག་ཁར་ [Telegram](https://t.me/hyperledgeriroha) ཟེར་མི་ཁ་ཐུག་ལས་འབྲེལ་བ་འཐབ་ཚུགས།
 
@@ -14,7 +16,7 @@ translation_engine: human-reviewed
 ས་གནས་དང་ བརྟག་དཔྱད་ལག་ལེན་ཚུ་གི་དོན་ལུ་ ལག་ཐོག་ལས་བྲིས་མི་ འདྲ་མཉམ་ཡིག་སྣོད་ཚུ་ཚབ་ལུ་ Kagami གིས་ བཟོ་སྐྲུན་འབད་མི་ ཨེ་རེ་ཕ་ཀེཊ་ཚུ་ གདམ་ཁ་རྐྱབ་དགོ།
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 བཟོ་སྐྲུན་འབད་མིའི་ཐོ་ཡིག་ནང་ མཐུད་མཚམས་བཟོ་ཐངས་ཚུ་, འབྱུང་ཁུངས་ཀྱི་དོན་ཆས་, འགོ་འདྲེན་འཐབ་ནིའི་ ཡིག་འབྲུ་ཚུ་ དེ་ལས་ README གི་དོན་ལུ་ Iroha 3 སྒྲིག་འཇུག་གི་ཐོ་བཀོད་ཡོདཔ་ཨིན།
@@ -33,7 +35,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 ཌེ་མཱོན་གྱིས་ TOML བང་རིམ་གཅིག་ལས་ལྷག་སྟེ་ལྷག་པའི་སྐབས་ རིམ་སྒྲིག་རྗེས་འདེད་ལག་ལེན་འཐབ།
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker དང་ མཉམ་འབྲེལ་འབད་ {#docker-and-compose}
@@ -41,8 +43,8 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 བཟོ་སྐྲུན་འབད་ ད་ལྟོའི་ Kagami ས་གནས་བརྟག་དཔྱད་དྲ་རྒྱ ཐོན་ཐོ་བཀོད་ནང་ལས་ བསྡུ་སྒྲིག་རྐྱབས་ དེ་འབདཝ་ལས་ བཀའ་རྒྱ་གི་གྲལ་རིམ་གྱི་ གྲོས་བསྡུར་དང་ གཞི་སྒྲིག་ཡིག་སྣོད་ཚུ་ ཐོ་བཀོད་འབད་ཚར་མི་ ལས་རིམ་ཨང་རྟགས ལུ་ མཐུན་པ་འོང་།
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
@@ -71,7 +73,7 @@ docker compose -f ./docker-compose.yml up
 Nexus, SoraFS ཡང་ན་ ལེན་ལམ་མང་རབས་ཅིག་ལག་ལེན་འཐབ་མི་ སྒེར་གྱི་དང་ཡང་ན་ ས་གནས་ཀྱི་ Iroha 3 ལག་ལེན་གྱིས་ Sora གསལ་ཐོ ཤུགས་ཅན་སྦེ་སྤྱོད་ཐོག་ལས་ རང་བཞིན་གྱི་ ཌེ་མོན འགོ་བཙུགས་དགོ།
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 ཡོངས་འབྲེལ་གཅིག་ནང་ བདེན་དཔྱད་འབད་མི་ཚུ་གི་བར་ན་ གསལ་སྡུད་གཅིགཔོ་འདི་ རྟག་བརྟན་སྦེ་ལག་ལེན་འཐབ།

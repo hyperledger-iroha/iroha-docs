@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /blockchain/rwas.md
-translation_source_hash: 8d64a9a17c93f60306c279e8656e6edde8ce5dd024e742218bfb9572b7438bb0
+translation_source_hash: aa044ac8e3c64e75473d598bd6d66adae864344a76dd9f3d0563c1ee92400a30
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review
 ---
@@ -132,8 +132,8 @@ curl -fsS https://taira.sora.org/openapi.json \
 ```python
 from iroha_python import create_torii_client
 
-client = create_torii_client("https://taira.sora.org")
-openapi = client.request_json("GET", "/openapi.json", expected_status=(200,))
+probe = create_torii_client("https://taira.sora.org")
+openapi = probe.request_json("GET", "/openapi.json", expected_status=(200,))
 
 rwa_paths = sorted(
     path for path in openapi.get("paths", {}) if path.startswith("/v1/rwas")
@@ -153,9 +153,10 @@ for path in rwa_paths:
 from iroha_python import TransactionConfig, TransactionDraft
 
 config = TransactionConfig(
-    chain_id=CHAIN_ID,
+    network_id=TAIRA_NETWORK_ID,
+    fee_payment=BASE_FEE_PAYMENT,
     authority=alice,
-    metadata={**TX_METADATA, "source": "rwa-docs"},
+    metadata={**APP_METADATA, "source": "rwa-docs"},
 )
 
 draft = TransactionDraft(config)
@@ -184,7 +185,7 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
@@ -206,6 +207,40 @@ for lot in page.items:
     print(lot.id, lot.primary_reference, lot.owned_by, lot.quantity)
 ```
 
+### Үзлэгийг баталгаажуулж, төлбөрийг хуваарилах {#verify-an-inspection-and-split-fees}
+
+Шинэ баримт болон хөтчийг идэвхжүүлсэн зангилаа ашиглана уу. Alice нэг гүйлгээгээр зохиогчид хоёр, зуучлагчид нэг нэгж `ROSE_ASSET` төлөөд барааны багцын бүх 100 нэгжийг Bob руу шилжүүлнэ. Сүлжээний хураамжийг тусад нь нөөцлөөрэй.
+
+<<< @/example_code/certified_receipt.py
+
+Жишээнд байцаагчийн ажлыг дуурайлган харуулав. Бодитоор хүлээлгэн өгөхдөө тайлан болон гарын үсэгтэй мэдэгдлийг сүлжээнээс гадуур хадгалж, байцаагчийн нийтийн түлхүүрийг бие даасан сувгаар авна уу. Клиент гарын үсгийг шалгана. Бүртгэлд мэдэгдлийн хэшийг хадгална.
+
+```python
+from iroha_python import generate_ed25519_keypair
+
+delivery = Delivery(
+    lot_id="<generated-warehouse-lot-id>",
+    buyer=bob,
+    asset_id=ROSE_ASSET,
+    creator="<creator-account-id>",
+    broker="<broker-account-id>",
+)
+report = b"DXB-01: 100 units of copper inspected"
+inspector = generate_ed25519_keypair()
+trusted_key = inspector.public_key
+signature = inspector.sign(delivery.statement(config, report))
+draft, digest = delivery.prepare(client, config, report, trusted_key, signature)
+
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
+print(envelope.hash_hex())
+client.submit_transaction_envelope_and_wait(envelope)
+updated = client.get_explorer_rwa_detail_typed(delivery.lot_id)
+if updated.owned_by != bob or updated.metadata.get("delivery") != digest:
+    raise RuntimeError("Check the transaction and explorer height")
+```
+
+`Applied` төлөвийн дараа эзэмшигч, хэш болон уг гүйлгээний хоёр орлогыг шалгана уу. Хугацаа дуусвал дахин оролдохын өмнө харуулсан хэшээр хайна уу.
+
 ### Сэтгэврийн хугацаатай шилжүүлэн суулгах {#transfer-with-a-temporary-hold}
 
 Урьдчилсан мэдээллийг ашигла RWA ID Энэ зангилаасаа эргэн иржээ. Энэ жишээ нь `alice` эзэмшигч гэж үздэг бөгөөд мөн `hold_enabled`-ийн хяналтын тоног төхөөрөмжөөр тохируулж байна.
@@ -216,26 +251,22 @@ warehouse_lot_id = (
     "0123456789abcdef0123456789abcdef$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 
 draft.transfer_rwa(warehouse_lot_id, quantity="10", destination=bob)
 draft.hold_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
 Сүлжээнээс гадуурх процесс амжилттай дууссаны дараа `ReleaseRwa`-г илгээнэ үү:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 draft.release_rwa(warehouse_lot_id, quantity="5")
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
@@ -244,9 +275,7 @@ client.submit_transaction_envelope_and_wait(envelope)
 Хяналт, метадэтгэг нь тусдаа байдаг. Хяналтын захиргааны бодлогын хяналтыг ашиглаж, хэрэгслийн болон аудиторын үзүүлэлтэд шаардлагатай баримтуудын метадэтгийг:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 
 draft.set_rwa_controls(
     warehouse_lot_id,
@@ -266,7 +295,7 @@ draft.set_rwa_key_value(
     "sha256:2b1c7a4e...",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
@@ -275,12 +304,10 @@ client.submit_transaction_envelope_and_wait(envelope)
 Төлөөлж буй сүлжээнээс гадуурх хөрөнгийг хүргэсэн, хэрэглэсэн, ашиглалтаас гаргасан эсвэл өөр байдлаар эргэлтээс хассан бол `RedeemRwa`-г илгээнэ үү. Энэ нь илгээсэн хэмжээг багцаас бүрмөсөн хасна. Багцын `redeem_enabled` нь идэвхтэй, гарын үсэг зурагч нь эзэмшигч эсвэл хянагч байх ёстой.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 draft.redeem_rwa(warehouse_lot_id, quantity="1")
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
@@ -289,9 +316,7 @@ client.submit_transaction_envelope_and_wait(envelope)
 Сүлжээнээс гадуурх шалгалтын үеэр эзэмшигчийн ердийн үйлдлүүдийг хаах шаардлагатай бол `FreezeRwa`-г илгээнэ үү. Гарын үсэг зурагч нь хянагч, багцын `freeze_enabled` нь идэвхтэй байх ёстой.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 draft.freeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -303,16 +328,14 @@ draft.set_rwa_key_value(
     },
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
 Шалгалт амжилттай дууссаны дараа `UnfreezeRwa`-г илгээнэ үү:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 draft.unfreeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -320,7 +343,7 @@ draft.set_rwa_key_value(
     {"status": "cleared", "case_id": "OPS-2026-0042"},
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
@@ -329,9 +352,7 @@ client.submit_transaction_envelope_and_wait(envelope)
 RWA хэсгээр төлбөрийн тоог `primary_reference` болон метрийн өгөгдлийг хадгалах замаар фактураар танилцуулна. бүртгэл хийсний дараа дамжуулалт, нөхөн төлбөр авахын тулд үүсгэсэн ID-ийг ашиглана.
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 draft.register_rwa(
     {
         "domain": "receivables.universal",
@@ -358,7 +379,7 @@ draft.register_rwa(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
@@ -370,12 +391,10 @@ invoice_lot_id = (
     "fedcba9876543210fedcba9876543210$receivables.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 draft.transfer_rwa(invoice_lot_id, quantity="50000", destination=bob)
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
@@ -383,11 +402,13 @@ client.submit_transaction_envelope_and_wait(envelope)
 
 ```python
 draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=bob, metadata=TX_METADATA)
+    TransactionConfig(
+        network_id=TAIRA_NETWORK_ID, authority=bob, fee_payment=BASE_FEE_PAYMENT
+    )
 )
 draft.redeem_rwa(invoice_lot_id, quantity="50000")
 
-envelope = draft.sign_with_keypair(bob_pair)
+envelope, quote = draft.quote_and_sign(client, bob_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
@@ -401,9 +422,7 @@ carbon_lot_id = (
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$carbon.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 draft.redeem_rwa(carbon_lot_id, quantity="250")
 draft.set_rwa_key_value(
     carbon_lot_id,
@@ -411,7 +430,7 @@ draft.set_rwa_key_value(
     "sorafs://certificates/carbon-credit-2026-001-retired.json",
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
@@ -425,9 +444,7 @@ warehouse_lot_id_2 = (
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb$commodities.universal"
 )
 
-draft = TransactionDraft(
-    TransactionConfig(chain_id=CHAIN_ID, authority=alice, metadata=TX_METADATA)
-)
+draft = TransactionDraft(config)
 draft.merge_rwas(
     {
         "parents": [
@@ -445,7 +462,7 @@ draft.merge_rwas(
     }
 )
 
-envelope = draft.sign_with_keypair(alice_pair)
+envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 

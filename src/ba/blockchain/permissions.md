@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /blockchain/permissions.md
-translation_source_hash: 1a12b47fa14bb011c9a916e70a1a8b5c083061880e1564a0be861c13cf562a77
+translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -98,6 +98,21 @@ let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
 Рөхсәтте тикшереүҙе актив башҡарыусы үтәй. Башланғыс башҡарыусы индерелгән рөхсәт раҫлаусыларҙы һәм токен билдәләрен бирә, ә селтәр ҡулланылған башҡарыусыны яңыртып, сәйәсәтте үҙгәртә ала.
 
 Валидаторҙар раҫлау вердикты бирә. Белешмә биреүсе операция рөхсәт итә ала, уны сәбәп менән кире ҡаға ала, йәки әгәр операция был валидаторҙың сиктәрендә булмаһа, уны ситтә ҡалдыра ала. һайланған судья күрһәтмәләрҙең, һорауҙарҙың һәм белдереүҙәрҙең дауам итеүен хәл итер өсөн ошо ҡарарҙарҙы берләштерә.
+
+Актив билдәләмәһенең хужаһы эш хаҡын иҫәпләү бүлегенә бер генә алыусы өсөн актив сығарырға рөхсәт итә ала. Икенсе алыусы өсөн актив сығарыу һорауының кире ҡағылыуын тикшерегеҙ. Ролдәр аша киңерәк хоҡуҡтар бирелмәгәненә инанығыҙ. Хатта хужаның үҙенә лә ризалыҡ алырға кәрәк булһа, башҡарыусының сәйәсәте актив сығарыуҙың бөтә ысулдарын да үҙ эсенә алырға тейеш.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## Яҡшы һорауҙар {#supported-queries}
 

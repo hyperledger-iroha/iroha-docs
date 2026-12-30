@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/genesis.md
-translation_source_hash: ac6bad693ed382dede0818132b8649fe14726283508da897a32eea417e5bbb28
+translation_source_hash: 487e4a71f1000483fef1419470a6b6b417a195db8b78866cbc8d3409309e5068
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # 創世記參考 {#genesis-reference}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hant/reference/binaries.md)
 
 在當前 Iroha 3 工作流程，一個 `genesis.json` 清單描述了第一個 網路啟動時將套用的事務和引數。
 
@@ -37,7 +39,7 @@ translation_engine: nllb-200-ct2
 使用 Kagami 生成模板：
 
 ```bash
-cargo run -p iroha_kagami -- genesis generate \
+kagami genesis generate \
   --consensus-mode npos \
   --ivm-dir defaults \
   --genesis-public-key <PUBLIC_KEY> > genesis.json
@@ -50,7 +52,7 @@ cargo run -p iroha_kagami -- genesis generate \
 編輯並驗證後 JSON, 將其簽署到可部署的 `.nrt` 堵塞：
 
 ```bash
-cargo run -p iroha_kagami -- genesis sign genesis.json \
+kagami genesis sign genesis.json \
   --private-key-file <MODE_0600_PRIVATE_KEY_FILE> \
   --out-file genesis.signed.nrt
 ```

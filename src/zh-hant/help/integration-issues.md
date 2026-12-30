@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hant
 translation_source: /help/integration-issues.md
-translation_source_hash: c5f169e423806fa2a9e9d198971588d1aa0b199a28d64e8b089b9f81727550a5
+translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # 解決整合問題 {#troubleshooting-integration-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hant/reference/binaries.md)
 
 這個節目提供瞭解決問題的建議 Iroha 3 如果您所遇到的問題不詳細介紹,請透過 [電報](https://t.me/hyperledgeriroha).
 
@@ -21,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 對於 CLI 檢查,明確傳遞相同的檔案:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 如果對等節點走進 Docker 或Kubernetes,使用客戶端程序可訪問的主機或服務地址. `127.0.0.1` 在容器內,不是主機.
@@ -50,7 +52,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 使用 `--output-format text` 在除錯 CLI 命令時,以便更容易讀取錯誤:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
 ```
 
 ## 查詢返回空結果 {#queries-return-empty-results}
@@ -65,7 +67,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml --output-format text le
 對於域名檢查,請從最廣泛的查詢開始:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## 事件或區塊流早點停止 {#event-or-block-streams-stop-early}
@@ -73,8 +75,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
 區塊和事件流的示例依賴於 Torii 流媒體端點. 檢查對等節點仍然執行,然後使用時間限測試:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 對於 HTTP 整合,將端點路徑與當前的 [Torii 端點引用](/zh-hant/reference/torii-endpoints.md)進行比較.

@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c070c86b715b36079a7b6a47de2e31144187d7ebc6309f294a346be61a372660
+translation_source_hash: 483610eee9533b1246e9743c7ddb4fb05131f2a9fa7a3f6f544aab940883ac34
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -27,7 +27,7 @@ translation_engine: bing-translator-llm
 عرض المساعدة على المستوى الأعلى:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --help
+iroha --config ./localnet/client.toml --help
 ```
 
 يتم تنظيم CLI في مجموعات القيادة العليا التالية:
@@ -109,18 +109,18 @@ iroha --config ./taira.client.toml \
 قم بسرد جميع النطاقات:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 يستخدم إنشاء النطاق العادي مخطط الاسم المستعار الإعلاني؛ لا يحتوي الأمر `ledger domain` على الأمر الفرعي `register`. حضّر نية `AliasSetupPlanRequestV1` خالية من الأسرار لـ `docs.universal` باستخدام SDK أو خدمة الإعداد الخاصة بك، ثم خطط وطبقها:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./localnet/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
@@ -129,14 +129,14 @@ cargo run --bin iroha -- --config ./localnet/client.toml \
 أرسل معاملة تنبيه بسيطة:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
+iroha --config ./localnet/client.toml ledger transaction ping --msg "hello from iroha"
 ```
 
 اقرأ كتلة حديثة أو اشترك في أحداث الكتل:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 ## ٥. أوامر المشغل {#_5-operator-commands}
@@ -146,7 +146,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
 ```bash
 : "${OPERATOR_KEY_FILE:=./secrets/operator.key}"
 
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi status
@@ -155,7 +155,7 @@ cargo run --bin iroha -- \
 قائمة انتظار غير موثوقة، سير عمل معالجة البرمجيات، الانتخابات، وتشخيص مسارات التنفيذ:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi diagnostics
@@ -164,7 +164,7 @@ cargo run --bin iroha -- \
 شهادات النصاب الأعلى والمقفلة للاتفاقية:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi qc
@@ -173,7 +173,7 @@ cargo run --bin iroha -- \
 معلمات الإجماع على السلسلة:
 
 ```bash
-cargo run --bin iroha -- \
+iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
   --output-format text ops sumeragi params
@@ -189,5 +189,5 @@ cargo run --bin iroha -- \
 لإعادة إنشاء لقطة كاملة لمساعدة Markdown من نسخة المصدر، نفّذ:
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```

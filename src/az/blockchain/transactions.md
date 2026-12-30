@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/transactions.md
-translation_source_hash: 6381e93ada6191d15b11f7359e983e5c3dac49e69323b20da09959d5e04331f9
+translation_source_hash: cf34d264da6c6ae74f2bf215633cc2eec024f92bb15e689b5ac1be8ebad00e4b
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -17,6 +17,21 @@ Tamamlanmış bloka daxil edilmiş əməliyyat, icra nəticəsi ilə birlikdə, 
 Məxfilik qoruyucu aktiv köçürmələri üçün baxın [Anonim Əməliyyatlar](./anonymous-transactions.md). Anonim əməliyyatlar açıq hesabdan hesab balans dəyişiklikləri əvəzinə qorunan aktiv qeydləri, kriptoqrafik öhdəlik dəyərləri, nullifierlər və sıfır-bilik sübutlarından istifadə edir.
 
 Seçilmiş şəffaf icra təsirləri üzərində sübut üçün baxın [FastPQ](./fastpq.md). FastPQ normal əməliyyat icrasından sonra icra şahidlərini istifadə edir və dəstəklənən vəziyyət keçidləri üçün deterministik sübut paketləri yaradır.
+
+Ağacın üç yarpağı varsa, sonuncu heş dəyişmədən yuxarı səviyyəyə keçir. Yoxlayıcıya eyni valideyn düyünü paylaşan qonşu düyünün heşi lazımdır. O, həm kökün, həm də yarpaqların sayının həqiqiliyini təsdiqləməlidir. Aralıq heşləri keşdə saxlamaq sonrakı sübutlar üçün tələb olunan hesablamaları azaldır. İcra nəticəsini ayrıca yoxlayın.
+
+Yaddaşda `MerkleTree` mövcud olmayan düyünləri `None` ilə işarələyir. Hətta boş xana da yaddaşda yer tutur. Ağac mövcud olmayan düyünün yerinə heç vaxt sıfırlardan ibarət heş qoymur. Hər iki alt düyün yoxdursa, valideyn düyünün heşi hesablanmır.
+
+```text
+       H(AB, C)
+        /    \
+ AB = H(A, B)  C
+      /  \     |
+     A    B    C
+
+leaf_count = 3
+proof(C) = [None, Left(AB)]
+```
 
 ## Bu iş axınını Taira üzərində işə sal {#try-it-on-taira}
 

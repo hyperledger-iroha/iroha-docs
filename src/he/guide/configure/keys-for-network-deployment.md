@@ -1,12 +1,14 @@
 ---
 translation_locale: he
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 9c9d3bcf68364768385cf1049d4595d6305d0556c2be2ec651dd30c04424da15
+translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review
 ---
 
 # מפתחות לשימוש ברשתים {#keys-for-network-deployment}
+
+[`iroha` · `iroha3d` · `kagami`](/he/reference/binaries.md)
 
 כל רשת צריכה חומר מפתח נפרד עבור לקוחות, צמתים, חתימת גנזה, ו, עבור פרופילים של NPoS או Nexus, זהויות אישור BLS.
 
@@ -21,13 +23,13 @@ translation_engine: nllb-200-ct2+codex-semantic-review
 עבור השימוש המקומי או במבחן, תן Kagami ליצור את כל הקבצים האלה יחד:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 עבור רשת או פרופיל קיים, השתמשו בזרם המובנה:
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## ליצור זוגות מפתחות בודדות {#generate-individual-key-pairs}
@@ -35,14 +37,14 @@ cargo run --bin kagami -- wizard
 השתמשו ב־`kagami keys` לחומר מפתחות עצמאי:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 עבור חומר של מאמת BLS, כללו הוכחת החזקה:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 

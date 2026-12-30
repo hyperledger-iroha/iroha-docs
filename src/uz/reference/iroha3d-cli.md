@@ -1,17 +1,19 @@
 ---
 translation_locale: uz
 translation_source: /reference/iroha3d-cli.md
-translation_source_hash: bf4a63b05a149f0c935190b63cdb838b0a0265e99baedfc9b5bf00a9e621b108
+translation_source_hash: 90dfd9c9b379c2801aa40a76363137aaf69cfb94797a9fe7e8276b2cd3382383
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # `iroha3d` CLI {#iroha3d-cli}
 
+[`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
+
 `iroha3d` standart Iroha 3 tarmoq peer dæmonidir. Cargo paketi `irohad` deb nomlangan, shuning uchun binarni manba-kod ishlash nusxasidan quyidagicha chaqiring:
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 Jamoat Taira testnet uchun, chiqarilgan tasvir `iroha3d_taira` ni ishlatadi. U bir xil CLI ni qabul qiladi, lekin qo'shimcha ravishda kanonikni ham majburlaydi Taira zanjir, validator, saqlash va ish vaqti imzolovchi profili. Dasturiy bajarish muhitining litsenziyalari ochilmasdan Taira konfiguratsiyasini quyidagicha tekshiring:
@@ -108,5 +110,5 @@ iroha3d --fastpq-execution-mode gpu \
 Yuqoridagi parametrlar xulosasi joriy `iroha3d` argument ta'riflariga nisbatan tekshirilgan. Tekshirilgan holda yaratilgan yordam nuqtai nazari ma'lumotlar ko'rinishi, uning kelib chiqishi holati kutish rejimida bo'lgani sababli, ataylab ko‘rsatilmaydi. Checkoutingiz uchun aniq yordamni ko‘rish uchun quyidagini bajaring:
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

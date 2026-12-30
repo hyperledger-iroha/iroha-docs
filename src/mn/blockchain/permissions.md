@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /blockchain/permissions.md
-translation_source_hash: 1a12b47fa14bb011c9a916e70a1a8b5c083061880e1564a0be861c13cf562a77
+translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -98,6 +98,21 @@ let grant_role_tx = TransactionBuilder::new(chain_id, mouse_id)
 Зөвшөөрлийн шалгалтуудыг идэвхтэй гүйцэтгэгч хэрэгжүүлдэг. Урьдчилсан тохиргоотой гүйцэтгэгч нь суулгасан зөвшөөрлийн шалгагчид болон токений тодорхойлолтуудыг өгдөг бөгөөд сүлжээ нь ашиглаж буй гүйцэтгэгчээ шинэчлэх замаар бодлогыг өөрчилж болно.
 
 Баталгаажуулагчид баталгаажуулалтын дүгнэлт гаргадаг. Баталгаажуулагч нэг үйлдлийг зөвшөөрч болно, шалтгаан зааж татгалзаж болно, эсвэл үйлдэл нь тухайн баталгаажуулагчийн эрхлэх хүрээнээс гадна бол орхиж болно. Сонгогдсон шүүгч эдгээр дүгнэлтийг нэгтгэн заавар, лавлагаа, эсвэл илэрхийлэл цааш үргэлжлэх эсэхийг шийддэг.
+
+Хөрөнгийн тодорхойлолтын эзэмшигч цалингийн албанд зөвхөн нэг хүлээн авагчид зориулж хөрөнгө гаргах эрх олгож болно. Өөр хүлээн авагчид зориулсан хүсэлт буцаагдаж байгаа эсэх, мөн үүргээр дамжуулан илүү өргөн эрх олгосон эсэхийг шалгаарай. Эзэмшигч хүртэл зөвшөөрөл авах ёстой бол гүйцэтгэгчийн бодлого хөрөнгө гаргах бүх аргыг хамрах шаардлагатай.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## Дэмжигдсэн асуултууд {#supported-queries}
 

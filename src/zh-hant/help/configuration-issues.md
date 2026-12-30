@@ -1,16 +1,26 @@
 ---
 translation_locale: zh-hant
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # 解決配置問題 {#troubleshooting-configuration-issues}
 
+[`iroha` · `iroha3d` · `kagami`](/zh-hant/reference/binaries.md)
+
 本節提供 Iroha 3 配置的故障解決技巧.請先檢查 [鍵](./overview.md#check-the-keys),因為這是 Iroha 中最常見的問題.
 
 如果您所遇到的問題未被描述在這裡,請透過 [電報](https://t.me/hyperledgeriroha)聯絡我們.
+
+閒置的鏈不會產生空區塊。若有工作正在排隊，請檢查驗證節點的負載、時鐘和網路連線。交易的實際有效期限取簽章指定的有效期限與佇列上限中較短者。用戶端可能在交易到期前就已逾時。重試前請先查詢原交易的雜湊值。
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## 在 Docker Compose 設定上過時的創世 {#outdated-genesis-on-a-docker-compose-setup}
 
@@ -25,8 +35,8 @@ translation_engine: nllb-200-ct2
 解決此類問題的方法取決於使用 Iroha.如果這是一個基本的演示程式,並且不需要儲存對等節點資料,請重建與 Kagami 相匹配的本地網路或 Docker Compose 捆綁:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
 ```
 
 然後從再生的 `genesis.signed.nrt`,對等節點`config.toml`和 `client.toml`檔案中刪除舊容器狀態,重新啟動.

@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/instructions.md
-translation_source_hash: ade5ba2b693de7e798490be0947099d0306d9565b88550e201dccd181810fb18
+translation_source_hash: 4298629ae4dec6d4c87480cdd2c7e5d9820fd3d9d6ecffaa1579cb28be43ae8c
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review
 ---
 
 # Iroha 特殊指令 {#iroha-special-instructions}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hant/reference/binaries.md)
 
 當我們談到 [如何 Iroha 運營](/zh-hant/blockchain/iroha-explained), 我們說 Iroha 特殊指示是改變世界狀態的唯一方法.我們有什麼特殊指令呢?在本教程中,你已經看到了幾條指令: `Register<Account>` 和 `Mint<Numeric>`.
 
@@ -66,7 +68,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review
 本頁範例假設您從上游 Iroha 工作區執行命令，並以預設的本機使用者端設定為目標：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml <command>
+iroha --config ./defaults/client.toml <command>
 ```
 
 如果已安裝 `iroha` 二進位檔，請改用 `iroha --config ./defaults/client.toml`。請將下列預留位置替換為您網路中的值：
@@ -98,7 +100,7 @@ iroha --config ./taira.client.toml ledger asset get \
 ```bash
 printf '{"gas_asset_id":"%s"}\n' "$TAIRA_FEE_ASSET" > taira.tx-metadata.json
 
-cargo run --bin iroha -- \
+iroha \
   --config ./taira.client.toml \
   --metadata ./taira.tx-metadata.json \
   <command>
@@ -109,12 +111,12 @@ cargo run --bin iroha -- \
 `EnsureAlias` 是首個版本中建立網域及其 SNS 租約的普通路徑。它以宣告方式繫結確切的資料空間、擁有者、租期和報價保護，然後以原子方式建立或修復所有必要狀態。請使用經過驗證的 `POST /v1/aliases/setup/plan` 端點或對應的 CLI 工作流程：
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./domain.intent.json \
   --plan-file ./domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup apply --plan-file ./domain.plan.json
 ```
 
@@ -160,39 +162,39 @@ RWA 批次是透過專門的 `RegisterRwa`指令建立的.當前程式碼不顯�
 規劃和應用普通域設定,然後在不再需要時取消域名註冊:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./docs-domain.intent.json \
   --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup apply --plan-file ./docs-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger domain unregister --id docs.universal
 ```
 
 登記和登出帳戶:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger account register --id "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger account unregister --id "$BOB"
 ```
 
 註冊和退出註冊資產定義:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger asset definition register \
   --id "$ASSET_DEF" \
   --name docs_token \
   --alias docs_token#docs.universal \
   --scale 0
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger asset definition unregister --id "$ASSET_DEF"
 ```
 
@@ -200,51 +202,51 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 
 ```bash
 printf '{"kind":"badge","level":"intro"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger nft register --id 'badge$docs.universal'
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger nft unregister --id 'badge$docs.universal'
 ```
 
 登記和退出登記的角色:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger role register --id operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger role unregister --id operators
 ```
 
 註冊和取消註冊的觸發器.觸發器註冊需要編譯 IVM 位元組碼或序列指令列表.本示例使用 CLI 構建一個 `Log` 指令,並將其輸入到觸發器登記中:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml -o \
+iroha --config ./defaults/client.toml -o \
   ledger transaction ping --log-level INFO --msg "hourly cleanup" |
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger trigger register --id hourly_cleanup \
   --instructions-stdin \
   --filter time \
   --time-start 5m \
   --time-period-ms 3600000
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger trigger unregister --id hourly_cleanup
 ```
 
 註冊和退出註冊的對等節點. 如果您尚未擁有 BLS 金鑰,則將 PoP 和 `kagami` 發明:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./peer-key
 PEER_KEY=$(tr -d '\n' < ./peer-key/public.key)
 PEER_POP=$(tr -d '\n' < ./peer-key/pop.hex)
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger peer register --key "$PEER_KEY" --pop "$PEER_POP"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger peer unregister --key "$PEER_KEY"
 ```
 
@@ -270,13 +272,13 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 鑄鑄造和銷毀數值資產:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger asset mint \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
   --quantity 100
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger asset burn \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -286,10 +288,10 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 鑄鑄造和銷毀觸發器重複:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger trigger mint --id hourly_cleanup --repetitions 5
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger trigger burn --id hourly_cleanup --repetitions 1
 ```
 
@@ -302,7 +304,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 轉移數值資產:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger asset transfer \
   --definition "$ASSET_DEF" \
   --account "$ALICE" \
@@ -313,13 +315,13 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 轉讓域名,資產定義和 NFT 所有權:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger domain transfer --id docs.universal --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger asset definition transfer --id "$ASSET_DEF" --from "$ALICE" --to "$BOB"
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger nft transfer --id 'badge$docs.universal' --from "$ALICE" --to "$BOB"
 ```
 
@@ -348,10 +350,10 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 授予和撤銷一個帳戶的角色:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger account role grant --id "$BOB" --role operators
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger account role revoke --id "$BOB" --role operators
 ```
 
@@ -359,11 +361,11 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 
 ```bash
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger account permission grant --id "$BOB"
 
 printf '{"name":"CanSetParameters","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger account permission revoke --id "$BOB"
 ```
 
@@ -371,11 +373,11 @@ printf '{"name":"CanSetParameters","payload":null}\n' |
 
 ```bash
 printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger role permission grant --id operators
 
 printf '{"name":"CanRegisterDomain","payload":null}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger role permission revoke --id operators
 ```
 
@@ -387,10 +389,10 @@ printf '{"name":"CanRegisterDomain","payload":null}\n' |
 
 ```bash
 printf '"production"\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger domain meta set --id docs.universal --key environment
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger domain meta remove --id docs.universal --key environment
 ```
 
@@ -398,19 +400,19 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 
 ```bash
 printf '{"display_name":"Alice"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger account meta set --id "$ALICE" --key profile
 
 printf '{"issuer":"docs"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger asset definition meta set --id "$ASSET_DEF" --key issuer
 
 printf '{"color":"blue"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger nft meta set --id 'badge$docs.universal' --key traits
 
 printf '{"owner":"ops"}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger trigger meta set --id hourly_cleanup --key owner
 ```
 
@@ -422,7 +424,7 @@ printf '{"owner":"ops"}\n' |
 
 ```bash
 printf '{"Sumeragi":{"BlockTimeMs":1000}}\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger parameter set
 ```
 
@@ -434,10 +436,10 @@ CLI 可以直接記錄觸發器,並訂閱觸發執行事件.它不提供輸入`e
 
 ```bash
 printf '["<BASE64_EXECUTE_TRIGGER_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger transaction stdin
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger events trigger-execute --timeout 30s
 ```
 
@@ -452,7 +454,7 @@ Iroha 還揭示了執行階段和執行器整合的較低階別指示:
 提交一個 `Log` 指令與助手:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ledger transaction ping --log-level INFO --msg "hello from docs"
 ```
 
@@ -460,13 +462,13 @@ cargo run --bin iroha -- --config ./defaults/client.toml \
 
 ```bash
 printf '["<BASE64_CUSTOM_INSTRUCTION_BOX>"]\n' |
-  cargo run --bin iroha -- --config ./defaults/client.toml \
+  iroha --config ./defaults/client.toml \
   ledger transaction stdin
 ```
 
 升級執行器從編譯的 IVM 位元組碼檔案中:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   ops executor upgrade --path ./target/ivm/executor.ivm
 ```

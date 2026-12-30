@@ -1,12 +1,14 @@
 ---
 translation_locale: kk
 translation_source: /guide/configure/genesis.md
-translation_source_hash: a6b8b2b02e0074e6c90d9aa9337af3e2496a02beb2f57f575dc0780014df04b2
+translation_source_hash: 9d4388f2b5e863bad5fa00a62587abb4f87c37f0e91bca1104fb7fc34e7990cf
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # блокчейн генерациясы {#genesis}
+
+[`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
 
 блокчейн генезис бастапқы тізбек күйін анықтайды. Редакцияланатын көз JSON техникалық манифест болып табылады, және Iroha 3 түйін қол қойылған Norito транзакция файлын тұтынады.
 
@@ -21,7 +23,7 @@ translation_engine: bing-translator-llm
 Жоғарыдағы репозиторий `defaults/genesis.json` мекенжайында әдепкі техникалық манифесті жеткізеді. Kagami-генерацияланған желілер өздерінің техникалық манифестін және қол қойылған транзакциясын шығыс каталогына жазады:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Сол каталогта жасалған `README.md` таңдалған профиль үшін нақты файлдар мен іске қосу командаларын тіркейді.
@@ -43,8 +45,8 @@ public_key = "ed0120..."
 Егер сіз техникалық манифесті қолмен өңдесеңіз, желі серіктестерін бастамас бұрын оны тексеріп, қол қойыңыз:
 
 ```bash
-cargo run --bin kagami -- genesis validate ./genesis.json
-cargo run --bin kagami -- genesis sign ./genesis.json \
+kagami genesis validate ./genesis.json
+kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
   --out-file ./genesis.signed.nrt
 ```

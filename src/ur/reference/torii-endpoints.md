@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
+translation_source_hash: c865cd9d27df49ab32c255bcd167ff4322e60f9248d720cb64e69000fd5d19ee
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -415,7 +415,7 @@ Accept: application/json
 
 ## ٹیلی میٹری پروفائلز {#telemetry-profiles}
 
-اختتامی نقطہ نظر کی نمائش نوڈ کی `telemetry.profile` ترتیب پر منحصر ہے۔ موجودہ ترتیب پانچ پروفائل سطحوں کو بے نقاب کرتی ہے:
+اختتامی نقطہ نظر کی نمائش نوڈ کی `telemetry_profile` ترتیب پر منحصر ہے۔ موجودہ ترتیب پانچ پروفائل سطحوں کو بے نقاب کرتی ہے:
 
 |پروفائل |`/status` |`/metrics` |ڈویلپرز کے راستے |
 | ----------- | --------- | ---------- | ---------------- |

@@ -118,6 +118,21 @@ operation, deny it with a reason, or skip it if the operation is outside of
 that validator's scope. The selected judge combines those verdicts to
 decide whether the instruction, query, or expression may proceed.
 
+The definition owner can authorize payroll to mint for one recipient. Test that a second recipient is rejected and check for broader grants through roles. A rule requiring even the owner to obtain approval needs an executor policy covering every mint path.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
+
 ## Supported Queries
 
 Permission tokens and roles can be queried.

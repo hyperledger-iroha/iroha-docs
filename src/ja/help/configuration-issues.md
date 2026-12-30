@@ -1,16 +1,26 @@
 ---
 translation_locale: ja
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # 設定問題のトラブルシューティング {#troubleshooting-configuration-issues}
 
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
+
 このセクションでは、Iroha 3 の設定に関するトラブルシューティングのヒントを提供します。まず [鍵を確認した](./overview.md#check-the-keys) を確認してください。これは Iroha における問題の最も一般的な原因です。
 
 もしあなたが経験している問題がここに記載されていない場合は、[テレグラム](https://t.me/hyperledgeriroha) を通じてお問い合わせください。
+
+処理対象がないチェーンでは空ブロックは生成されません。キューに処理待ちの項目がある場合は、バリデータの負荷、時刻、接続状況を確認してください。有効期間には署名済みの有効期間とキューの時間制限のうち短い方が適用されます。有効期限より先にクライアントがタイムアウトすることがあります。再試行する前に、元のハッシュを使ってトランザクションの状態を確認してください。
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Docker Compose 設定での古いブロックチェーンジェネシス {#outdated-genesis-on-a-docker-compose-setup}
 
@@ -25,8 +35,8 @@ Iroha の Docker Compose バージョンを使用しているときに、ネッ�
 このような問題をトラブルシューティングする方法は、Iroha の使用に依存します。これは基本的なデモであり、ネットワークピアのデータを保持する必要がない場合、Kagami を使用して、対応する localnet または Docker Compose バンドルを再生成してください：
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
 ```
 
 次に、古いコンテナの状態を削除し、再生成された`genesis.signed.nrt`、ネットワークピア`config.toml`のファイル、および`client.toml`から再起動します。

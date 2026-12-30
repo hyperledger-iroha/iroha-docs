@@ -1,12 +1,14 @@
 ---
 translation_locale: mn
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 63eed8f987d33a487bb6329266eacbc09d10bb429027413997957579e31e80b4
+translation_source_hash: db0f6f898e6da00ed80dc4c628403b0087c8f94b6ba144661828a082882f4ea9
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Эхлүүлэх Iroha 3 {#launch-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
 
 Энэ хуудас нь Iroha 3 хувьд дээд түвшний агуулахын анхны ажлын орчны нөөцүүдийг ашиглан одоогийн орон нутгийн сүлжээний урсгалыг тайлбарлаж өгдөг.
 
@@ -15,7 +17,7 @@ translation_engine: bing-translator-llm
 Одоогийн Kagami кодоос дөрвөн түнштэй localnet үүсгээрэй:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Гаралтын директорид тохирсон сүлжээний түншийн тохиргоо болох `genesis.json`, `genesis.signed.nrt`, `client.toml` болон туслах скриптүүд агуулагдаж байна.
@@ -29,7 +31,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 Контейнерт ажиллуулахын тулд ижил localnet директороос Compose-г үүсгээрэй:
 
 ```bash
-cargo run --bin kagami -- docker \
+kagami docker \
   --peers 4 \
   --config-dir ./localnet \
   --image hyperledger/iroha:dev \
@@ -62,7 +64,7 @@ curl http://127.0.0.1:8080/status/blocks
 Та CLI-ийг багцлагдсан клиент тохиргоонд шууд зааж болно:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## 3. Nexus Хувийн мэдээлэл {#_3-nexus-profile}
@@ -72,7 +74,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
 Nexus профайлаар дотоод сүлжээний холбоотныг ажиллуулахын тулд:
 
 ```bash
-./target/release/iroha3d --sora --config ./defaults/nexus/config.toml
+iroha3d --sora --config ./defaults/nexus/config.toml
 ```
 
 Тэр профайлд нэвтрэхийн тулд `defaults/nexus/client.toml`-ийг CLI ашиглаарай.

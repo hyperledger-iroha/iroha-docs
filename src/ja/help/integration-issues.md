@@ -1,12 +1,14 @@
 ---
 translation_locale: ja
 translation_source: /help/integration-issues.md
-translation_source_hash: c5f169e423806fa2a9e9d198971588d1aa0b199a28d64e8b089b9f81727550a5
+translation_source_hash: ac2f50e3c732b34981c8a812ac2eb1c9d388667c801e93f153d041e45b4e307a
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # 統合の問題のトラブルシューティング {#troubleshooting-integration-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
 このセクションでは、Iroha 3 統合のトラブルシューティングのヒントを提供します。ここに記載されていない問題が発生した場合は、[テレグラム](https://t.me/hyperledgeriroha)を通じてお問い合わせください。
 
@@ -21,7 +23,7 @@ torii_url = "http://127.0.0.1:8080/"
 CLI チェックの場合、同じファイルを明示的に渡してください:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ネットワークピアが Docker または Kubernetes で実行されている場合、クライアントプロセスから到達可能なホストまたはサービスのアドレスを使用してください。コンテナ内の `127.0.0.1` はホストマシンではありません。
@@ -50,7 +52,7 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=5' \
 エラーを読みやすくするために、CLI コマンドをデバッグする際は `--output-format text` を使用してください:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
+iroha --config ./localnet/client.toml --output-format text ledger transaction ping --msg "hello"
 ```
 
 ## クエリは空の結果を返します {#queries-return-empty-results}
@@ -65,7 +67,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml --output-format text le
 ドメインチェックの場合は、最も広いクエリから始めます:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## イベントまたはブロックストリームが早期に停止する {#event-or-block-streams-stop-early}
@@ -73,8 +75,8 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
 ブロックとイベントストリームの例は、Torii のストリーミング API エンドポイントを使用します。ピアが引き続き稼働していることを確認してから、タイムアウトを指定してテストします:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-cargo run --bin iroha -- --config ./localnet/client.toml ledger events block
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
 ```
 
 HTTP 統合については、現在の [Torii API エンドポイント参照](/ja/reference/torii-endpoints.md) と API エンドポイントパスを比較してください。

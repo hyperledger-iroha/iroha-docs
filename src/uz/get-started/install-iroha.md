@@ -1,12 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 613e81510c9de1bf341e545521fc27fa6a5e145ea3bbaab41664e95199ffbf35
+translation_source_hash: d97e71169077fff167bcf3be62c4216d1ca5c1fb07058f4e2f8b644ea35e24c2
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Iroha 3 ni o'rnatish {#install-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
 
 Ushbu sahifa Iroha 3 asboblar toʻplami va baytlar fayllarini yuqori darajadagi `hyperledger-iroha/iroha` ish maydoni orqali hozirgi oʻrnatish ish jarayonini qamrab oladi.
 
@@ -25,32 +27,40 @@ git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 ```
 
+### Ixtiyoriy Nix dasturlash muhiti {#optional-nix-development-shell}
+
+Nix ishlatsangiz, muhitni repozitoriyning ildiz jildidan oching. Fenix taqdim etadigan Rust barqaror versiyasi `rust-toolchain.toml` faylidagi versiyadan farq qilishi mumkin. Ushbu buyruq `flake.lock` faylini o‘zgartirmaydi, shuning uchun versiyasi belgilanmagan bog‘liqliklar har safar o‘zgarishi mumkin.
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' develop --no-write-lock-file .#default
+rustc --version
+cargo --version
+```
+
+Vosita qo‘shish uchun [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) faylidan `devShells.default` bo‘limini toping. `nativeBuildInputs` ro‘yxatida `pkg-config` dan keyin alohida satrga `jq` kiriting. `exit` buyrug‘ini bajaring, muhitni qayta oching va versiyani `jq --version` orqali tekshiring.
+
 ## 3. Ish joyini qurish {#_3-build-the-workspace}
 
 Hammamizni qur:
 
 ```bash
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 Kichikroq operatorga yo'naltirilgan qurilish uchun, faqat asosiy binar fayllarni kompilyatsiya qiling:
 
-```bash
-cargo build --release \
-  -p irohad --bin iroha3d --bin iroha3d_taira \
-  -p iroha_cli --bin iroha \
-  -p iroha_kagami --bin kagami
-```
+[Manbadan yarating](/uz/reference/binaries.md#build-from-source)
 
 Hosil bo'lgan ikkilik fayllar `target/debug/` yoki `target/release/` ga yoziladi.
 
 ## 4. O‘rnatilgan Asboblarni Tekshiring {#_4-verify-the-installed-tools}
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 Siz odatda ishlatasiz to'rtta ikkilik fayllar quyidagilar:

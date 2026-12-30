@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/permissions.md
-translation_source_hash: 1a12b47fa14bb011c9a916e70a1a8b5c083061880e1564a0be861c13cf562a77
+translation_source_hash: 0ab80cd1c579fd9ccf0e29fc1ad5ef2d1647b509cb148f8c7e01e206a65a420d
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -98,6 +98,21 @@ La liste exacte des jetons est soutenue par la source dans le [Référence des j
 Les contrôles d'autorisation sont appliqués par l'exécuteur actif. L'exécuteur par défaut fournit les validateurs de permission intégrés et les définitions de jetons, et un réseau peut modifier la politique en mettant à jour l'exécuteur qu'il utilise.
 
 Les validateurs renvoient un verdict de validation. Un validateur peut autoriser une opération, la refuser avec une raison, ou l'ignorer si l'opération est en dehors de son domaine de compétence. Le juge sélectionné combine ces verdicts pour décider si l'instruction, la requête ou l'expression peut continuer.
+
+Le propriétaire de la définition peut autoriser le service de paie à émettre pour un seul destinataire. Vérifiez le rejet d’un deuxième destinataire et recherchez les droits plus étendus accordés par les rôles. Si même le propriétaire doit obtenir une approbation, la politique de l’exécuteur doit couvrir toutes les voies d’émission.
+
+```rust
+use iroha_data_model::isi::Grant;
+use iroha_executor_data_model::permission::asset::CanMintAssetToAccount;
+
+let grant = Grant::account_permission(
+    CanMintAssetToAccount {
+        asset_definition: points_id,
+        account: beneficiary_id,
+    },
+    payroll_id,
+);
+```
 
 ## Requêtes prises en charge {#supported-queries}
 

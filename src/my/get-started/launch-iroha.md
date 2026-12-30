@@ -1,12 +1,14 @@
 ---
 translation_locale: my
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 63eed8f987d33a487bb6329266eacbc09d10bb429027413997957579e31e80b4
+translation_source_hash: db0f6f898e6da00ed80dc4c628403b0087c8f94b6ba144661828a082882f4ea9
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # လွှတ်တင်ခြင်း Iroha 3 {#launch-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
 ဤစာမျက်နှာသည် Iroha 3 အတွက် လက်ရှိ ဒေသတွင်းကွန်ရက် စီးဆင်းမှုကို Upstream သိုလှောင်ရုံမှ အလိုအလျောက် workspace အရင်းအမြစ်များကိုအသုံးပြုခြင်းဖြင့် ဖြတ်သန်းသည်။
 
@@ -15,7 +17,7 @@ translation_engine: nllb-200-ct2
 လက်ရှိ Kagami ကုဒ်မှ peer လေးခုပါ localnet ကို ထုတ်လုပ်ပါ -
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 အထွက် directory တွင် ကိုက်ညီသော peer ပြင်ဆင်သတ်မှတ်မှုများ၊ `genesis.json`၊ `genesis.signed.nrt`၊ `client.toml` နှင့် အကူ script များ ပါဝင်သည်။
@@ -29,7 +31,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 Container ဖြင့် လုပ်ဆောင်ရန် ထို localnet ဖိုင်တွဲ မှပင် Compose ကို ထုတ်လုပ်ပါ -
 
 ```bash
-cargo run --bin kagami -- docker \
+kagami docker \
   --peers 4 \
   --config-dir ./localnet \
   --image hyperledger/iroha:dev \
@@ -62,7 +64,7 @@ curl http://127.0.0.1:8080/status/blocks
 CLI ကို အတူပါလာသော client ပြင်ဆင်သတ်မှတ်မှုသို့ ချက်ချင်း ညွှန်နိုင်သည် -
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## 3. SORA Nexus ပရိုဖိုင် {#_3-nexus-profile}
@@ -72,7 +74,7 @@ Repository တွင် `defaults/nexus/` အောက်၌ SORA Nexus အခ�
 SORA Nexus ပရိုဖိုင်ဖြင့် မူရင်း peer ကို လုပ်ဆောင်ရန် -
 
 ```bash
-./target/release/iroha3d --sora --config ./defaults/nexus/config.toml
+iroha3d --sora --config ./defaults/nexus/config.toml
 ```
 
 CLI သို့ ဝင်ရောက်ရန်အတွက် `defaults/nexus/client.toml` ကို အသုံးပြုပါ။

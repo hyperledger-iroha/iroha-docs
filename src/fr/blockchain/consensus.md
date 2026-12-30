@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/consensus.md
-translation_source_hash: fdc9a35ac2e43acda076104063b5a364feb5060a70473b51cf016b8adb1306d3
+translation_source_hash: 055afc3f0cfb8268bbe1ef3327bff80719ef9a17a7113d00e018f9759cf4fcb0
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -36,6 +36,38 @@ Les votes sont de petits messages de consensus signés. Ils se réfèrent au blo
 Le protocole de première version n’admet qu’un comité de vote exact de taille `3f + 1`, compris entre 4 et 31 validateurs. Les tailles valides sont donc 4, 7, 10, et ainsi de suite jusqu’à 31. Pour `n = 3f + 1`, la tolérance aux fautes byzantines vaut `f` et le quorum de validation `2f + 1`. La génération de la genèse et la validation au démarrage rejettent toute autre taille de comité.
 
 Les pairs observateurs du réseau peuvent synchroniser les blocs validés, mais ils ne proposent pas, ne votent pas et ne comptent pas pour le quorum de validation. Utilisez des observateurs lorsqu'un déploiement a besoin de capacité de requête locale, d'indexation, de surveillance ou de réplication régionale des blocs sans augmenter le nombre de validateurs votants.
+
+Ajoutez un observateur avec sa propre clé, son stockage, le bloc de genèse signé d’origine et des pairs de confiance. Choisissez un mode de démarrage. Avec quatre validateurs, il faut toujours trois voix. Avant de servir les lectures, comparez la hauteur appliquée et le hachage du bloc à ceux d’un validateur.
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+L’enregistrement exige une autorisation et ne donne pas le droit de vote. Avant le retrait, terminez les lectures en cours, vérifiez les compositions actuelle et prévue du comité puis arrêtez l’observateur. Conservez ses données pour la reprise. Le retrait d’un validateur actif exige au préalable une transition autorisée du comité.
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### Changements de vue et récupération {#view-changes-and-recovery}
 

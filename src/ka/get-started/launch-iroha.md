@@ -1,12 +1,14 @@
 ---
 translation_locale: ka
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 63eed8f987d33a487bb6329266eacbc09d10bb429027413997957579e31e80b4
+translation_source_hash: db0f6f898e6da00ed80dc4c628403b0087c8f94b6ba144661828a082882f4ea9
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # გაშვება Iroha 3 {#launch-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/ka/reference/binaries.md)
 
 ეს გვერდი გადის მიმდინარე ადგილობრივი ქსელის ნაკადში Iroha 3 გამოყენებით სამუშაო სივრცის დეფოლტური აქტივები ზემოთ განლაგებული რეპროდუქციისგან.
 
@@ -15,7 +17,7 @@ translation_engine: nllb-200-ct2
 მიმდინარე Kagami კოდიდან შექმენით ოთხკვანძიანი ლოკალური ქსელი:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 გამომავალი დირექტორი შეიცავს შედარებულ ქსელის კვანძთა კონფიგურაციებს, `genesis.json`, `genesis.signed.nrt`, `client.toml` და დამხმარე სcripts.
@@ -29,7 +31,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 კონტეინერიზებული განხორციელებისათვის, შეიქმნას Compose იმავე localnet დირექტორიდან:
 
 ```bash
-cargo run --bin kagami -- docker \
+kagami docker \
   --peers 4 \
   --config-dir ./localnet \
   --image hyperledger/iroha:dev \
@@ -62,7 +64,7 @@ curl http://127.0.0.1:8080/status/blocks
 თქვენ შეგიძლიათ დაუყოვნებლივ მიუთითოთ CLI შეკრული კლიენტის კონფიგურაციის:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## 3. Nexus პროფილი {#_3-nexus-profile}
@@ -72,7 +74,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
 Nexus პროფილის მქონე მშობლიური ქსელის პერის ჩასატარებლად:
 
 ```bash
-./target/release/iroha3d --sora --config ./defaults/nexus/config.toml
+iroha3d --sora --config ./defaults/nexus/config.toml
 ```
 
 გამოიყენეთ `defaults/nexus/client.toml` ამ პროფილისთვის CLI წვდომისათვის.

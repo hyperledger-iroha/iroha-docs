@@ -1,10 +1,12 @@
 # `iroha3d` CLI
 
+[`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
+
 `iroha3d` is the standard Iroha 3 peer daemon. The Cargo package is named
 `irohad`, so invoke the binary from a source checkout with:
 
 ```shell
-cargo run -p irohad --bin iroha3d -- --config path/to/config.toml
+iroha3d --config path/to/config.toml
 ```
 
 For the public Taira testnet, the release image uses `iroha3d_taira`. It accepts
@@ -116,5 +118,5 @@ rendered while its provenance status is pending. To inspect the exact help for
 your checkout, run:
 
 ```shell
-cargo run --locked -p irohad --bin iroha3d -- --help
+iroha3d --help
 ```

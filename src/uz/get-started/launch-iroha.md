@@ -1,12 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 63eed8f987d33a487bb6329266eacbc09d10bb429027413997957579e31e80b4
+translation_source_hash: db0f6f898e6da00ed80dc4c628403b0087c8f94b6ba144661828a082882f4ea9
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Ishga tushurish Iroha 3 {#launch-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
 
 Ushbu sahifa Iroha 3 uchun joriy mahalliy tarmoq oqimini yuqori darajadagi repozitoriyadan olingan standart ish maydoni aktivlaridan foydalanib tushuntirib beradi.
 
@@ -15,7 +17,7 @@ Ushbu sahifa Iroha 3 uchun joriy mahalliy tarmoq oqimini yuqori darajadagi repoz
 Joriy Kagami kodidan to‘rt tugunli localnet hosil qiling:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Chiqarish papkasi mos keluvchi tarmoq hamkasbi konfiguratsiyalarini, `genesis.json`, `genesis.signed.nrt`, `client.toml`, va yordamchi skriptlarni o'z ichiga oladi.
@@ -29,7 +31,7 @@ Mahalliy mahalliy foydalanish testi uchun, yaratilgan tarmoq ishtirokchilarini t
 Konteynerlashtirilgan ish uchun, xuddi shu localnet papkasidan Compose yarating:
 
 ```bash
-cargo run --bin kagami -- docker \
+kagami docker \
   --peers 4 \
   --config-dir ./localnet \
   --image hyperledger/iroha:dev \
@@ -62,7 +64,7 @@ curl http://127.0.0.1:8080/status/blocks
 Siz darhol CLI ni biriktirilgan mijoz konfiguratsiyasiga yo'naltirishingiz mumkin:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## 3. Nexus Profil {#_3-nexus-profile}
@@ -72,7 +74,7 @@ Ombor shuningdek `defaults/nexus/` ostida SORA Nexus-ga yo'naltirilgan konfigura
 Nexus profil bilan mahalliy tarmoq ishtirokchisini ishga tushirish uchun:
 
 ```bash
-./target/release/iroha3d --sora --config ./defaults/nexus/config.toml
+iroha3d --sora --config ./defaults/nexus/config.toml
 ```
 
 Ushbu profilga kirish uchun `defaults/nexus/client.toml` dan CLI foydalaning.

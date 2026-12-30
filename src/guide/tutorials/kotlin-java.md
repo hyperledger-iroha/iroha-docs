@@ -51,6 +51,112 @@ All Kotlin modules enforce JDK 8 API compatibility at compile time with
 `-Xjdk-release=8`, even though the build toolchain itself uses JDK 21. Do not
 use JDK 9+ APIs in SDK code.
 
+## Transfers and block streams in Java
+
+Use `core-jvm` directly from Java. `Ledger.transfer` prepares a transfer of `1.25` units. Pass the source asset ID and the recipient’s `I105` address. Include the result in a transaction, then sign and submit it.
+
+`Ledger.watch` delivers live `Applied` events as JSON. Use a client with a `StreamingTransportExecutor` and close the stream when finished.
+
+```java
+import java.util.Collections;
+import java.util.function.Consumer;
+import org.hyperledger.iroha.sdk.client.stream.*;
+import org.hyperledger.iroha.sdk.core.model.Executable;
+import org.hyperledger.iroha.sdk.core.model.InstructionBox;
+import org.hyperledger.iroha.sdk.core.model.instructions.TransferWirePayloadEncoder;
+
+final class Ledger {
+    static Executable transfer(String sourceAssetId, String recipientI105) {
+        InstructionBox transfer = TransferWirePayloadEncoder.encodeAssetTransfer(
+            sourceAssetId, "1.25", recipientI105);
+        return Executable.instructions(Collections.singletonList(transfer));
+    }
+
+    static ToriiEventStream watch(ToriiEventStreamClient client,
+                                  Consumer<String> onBlock, Consumer<Throwable> onFailure) {
+        String filter = "{\"op\":\"eq\",\"args\":[\"block_status\",\"Applied\"]}";
+        ToriiEventStreamOptions options = ToriiEventStreamOptions.builder()
+            .putQueryParameter("filter", filter).build();
+        return client.openSseStream("/v1/events/sse", options, new ToriiEventStreamListener() {
+            @Override public void onEvent(ServerSentEvent frame) {
+                ToriiStreamException error = frame.terminalStreamError();
+                if (error != null) throw error;
+                onBlock.accept(frame.data);
+            }
+
+            @Override public void onError(Throwable error) {
+                onFailure.accept(error);
+            }
+        });
+    }
+}
+```
+
+For complete blocks, use `setWebSocketConnector` with an authenticated connector and the `CanReadAllLedgerData` permission. Supply a canonical uncompressed Norito `BlockSubscriptionRequest` with a positive starting height. Copy the fragments until `last` is true, then decode the `BlockMessage` with your own codec. Close the session when finished.
+
+```java
+import java.nio.ByteBuffer;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import org.hyperledger.iroha.sdk.client.websocket.*;
+
+final class Blocks {
+    static ToriiWebSocketSession open(ToriiWebSocketClient client, byte[] request,
+            BiConsumer<ByteBuffer, Boolean> onChunk, Consumer<Throwable> onFailure) {
+        return client.connect("/v1/blocks/stream", null, new ToriiWebSocketListener() {
+            @Override public void onOpen(ToriiWebSocketSession session) {
+                session.sendBinary(ByteBuffer.wrap(request), true).whenComplete((unused, error) -> {
+                    if (error != null) {
+                        session.close();
+                        onFailure.accept(error);
+                    }
+                });
+            }
+
+            @Override public void onBinary(ToriiWebSocketSession session, ByteBuffer data, boolean last) {
+                onChunk.accept(data, last);
+            }
+
+            @Override public void onError(ToriiWebSocketSession session, Throwable error) {
+                onFailure.accept(error);
+            }
+        });
+    }
+}
+```
+
+On Android (API 26+), declare `android.permission.INTERNET` and implement the three abstract methods. The generation counter prevents callbacks from an earlier session from updating the screen.
+
+```java
+import android.app.Activity;
+import org.hyperledger.iroha.sdk.client.stream.ToriiEventStream;
+import org.hyperledger.iroha.sdk.client.stream.ToriiEventStreamClient;
+
+abstract class BlockActivity extends Activity {
+    private ToriiEventStream stream;
+    private int generation;
+
+    protected abstract ToriiEventStreamClient client();
+    protected abstract void showBlock(String json);
+    protected abstract void showError(Throwable error);
+
+    @Override protected void onStart() {
+        super.onStart();
+        int active = ++generation;
+        stream = Ledger.watch(client(),
+            json -> runOnUiThread(() -> { if (generation == active) showBlock(json); }),
+            error -> runOnUiThread(() -> { if (generation == active) showError(error); }));
+    }
+
+    @Override protected void onStop() {
+        ++generation;
+        if (stream != null) stream.close();
+        stream = null;
+        super.onStop();
+    }
+}
+```
+
 ## Build and Test
 
 Run the portable JVM tests:

@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hant
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 63eed8f987d33a487bb6329266eacbc09d10bb429027413997957579e31e80b4
+translation_source_hash: db0f6f898e6da00ed80dc4c628403b0087c8f94b6ba144661828a082882f4ea9
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # 啟動 Iroha 3 {#launch-iroha-3}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hant/reference/binaries.md)
 
 本頁面透過使用上游儲存庫中的預設工作空間資產來檢視 Iroha 3 的當前本地網路流動.
 
@@ -15,7 +17,7 @@ translation_engine: nllb-200-ct2
 從當前的 Kagami 程式碼生成一個四對子本地網路:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 輸出目錄包含相匹配的對等節點配置, `genesis.json`, `genesis.signed.nrt`, `client.toml`和輔助指令碼.
@@ -29,7 +31,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 在一個容器執行中,從同一 localnet目錄生成 Compose:
 
 ```bash
-cargo run --bin kagami -- docker \
+kagami docker \
   --peers 4 \
   --config-dir ./localnet \
   --image hyperledger/iroha:dev \
@@ -62,7 +64,7 @@ curl http://127.0.0.1:8080/status/blocks
 您可以立即將 CLI 指向捆綁的客戶端配置:
 
 ```bash
-cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
+iroha --config ./localnet/client.toml ledger domain list all
 ```
 
 ## 3. Nexus 個人資料 {#_3-nexus-profile}
@@ -72,7 +74,7 @@ cargo run --bin iroha -- --config ./localnet/client.toml ledger domain list all
 執行一個具有 Nexus 配置檔案的原生對等節點:
 
 ```bash
-./target/release/iroha3d --sora --config ./defaults/nexus/config.toml
+iroha3d --sora --config ./defaults/nexus/config.toml
 ```
 
 使用 `defaults/nexus/client.toml`來獲取 CLI 該配置檔案.

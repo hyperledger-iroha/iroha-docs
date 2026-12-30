@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/assets.md
-translation_source_hash: c80e6025007653b355d373394465d04adefc1221c8f34d9008f1c9cbabd3dc40
+translation_source_hash: 3f0d3821a752f8819f1fc86db8ae0711ff393f0cd517b26c3eab1846bcd26437
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -37,6 +37,15 @@ Bir `Asset` aşağıdakılardan ibarətdir:
 - `value`: bir `Numeric` balans
 
 Hesab sahibi tək protokol-standartlı və domeni olmayan şəxsdir. Aktiv tərifi, məsələn `payments.universal` kimi dataspace-səlahiyyətli bir domen altında layihələndirilə bilər.
+
+Aktivin tərifi əvvəlcə onu qeydiyyatdan keçirmiş hesaba məxsus olur. İlkin blokda tərifi xəzinədarlığa, domeni isə saxlayıcıya verin. Şəbəkə işə düşdükdən sonra aktiv buraxmaq səlahiyyəti xəzinədarlıqda qalır. Domenin ötürülməsi aktiv buraxmaq hüququ vermir və müştəri hesablarındakı qalıqları başqa hesaba köçürmür.
+
+```rust
+let assign_issuer = Transfer::asset_definition(
+    bootstrap_id.clone(), points_id, treasury_id,
+);
+let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
+```
 
 ## Aktivlərin buraxılması siyasəti {#mintability}
 

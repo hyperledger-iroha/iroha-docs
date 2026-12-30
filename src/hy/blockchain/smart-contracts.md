@@ -8,7 +8,6 @@ translation_engine: nllb-200-ct2
 
 # Խելացի պայմանագրեր {#smart-contracts}
 
-
 Iroha գործարքները կատարում են `Executable` օգտակար բեռներ: Ներկայիս տվյալների մոդելը աջակցում է հետեւյալը.
 
 - `Executable::Instructions`: Iroha հատուկ հրահանգների կարգավորված հավաքածու

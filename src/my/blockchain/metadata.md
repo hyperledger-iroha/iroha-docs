@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /blockchain/metadata.md
-translation_source_hash: 20e78492bf757147f2c9afed2d3b51639bc79913d3d8e4351193b6011f5469c2
+translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a3b3d0b08b
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -56,6 +56,109 @@ Metadata ကို Iroha ညွှန်ကြားမှု လုပ်ဆေ
 - [`RemoveKeyValue`](/my/blockchain/instructions.md#setkeyvalue-removekeyvalue) သော့ကို ဖယ်ရှားတယ်။
 
 Transaction တင်သွင်းသည့် authority အကောင့်တွင် လက်ရှိ runtime ၏ စစ်ဆေးသူ က လိုအပ်သည့် ခွင့်ပြုချက် ရှိရမည်။ ပုံမှန်ခွင့်ပြုချက်များကို [ခွင့်ပြုချက် Token များ](/my/reference/permissions.md) တွင် ကြည့်ပါ။
+
+ငွေလုံလောက်စွာ ဖြည့်ထားသော စမ်းသပ်အကောင့်နှင့် မက်တာဒေတာသော့အသစ်ကို သုံးပါ။ ရေးသွင်းလိုက်လျှင် ယခင်တန်ဖိုးကို အစားထိုးသည်။ ဖတ်ရှုခွင့်နှင့် မက်တာဒေတာ ပြင်ဆင်ခွင့်ကို ခွဲခြားစစ်ဆေးပါ။ ဥပမာတစ်ခုစီကို သီးခြားလုပ်ဆောင်ပြီး လက်မှတ်ထိုးရန် သော့များကို ပရိုဂရမ်လုပ်ဆောင်ချိန်၌သာ ပေးပို့ပါ။
+
+```bash
+printf '%s\n' '{"tier":2}' |
+  iroha --config "$IROHA_CONFIG" --fee-payer authority \
+    account meta set --id "$ACCOUNT_ID" --key demoProfile
+iroha --config "$IROHA_CONFIG" account meta get --id "$ACCOUNT_ID" --key demoProfile
+iroha --config "$IROHA_CONFIG" --fee-payer authority \
+  account meta remove --id "$ACCOUNT_ID" --key demoProfile
+```
+
+```js
+import {
+  buildSetAccountKeyValueInstruction, field, quoteAndSignTransaction,
+} from "@iroha/iroha-js"
+
+async function demoMetadata(torii, networkId, authority, privateKey) {
+  const key = "demoProfile"
+  const canonicalAuth = { accountId: authority, privateKey }
+
+  async function submit(instruction) {
+    const signed = await quoteAndSignTransaction(torii, {
+      networkId, authority, privateKey, instructions: [instruction],
+      feePayment: { payer: "authority", chargeLimits: [] },
+    }, { canonicalAuth })
+    await torii.submitTransactionAndWait(signed.signedTransaction)
+  }
+
+  await submit(buildSetAccountKeyValueInstruction({
+    accountId: authority, key, value: { tier: 2 },
+  }))
+  const page = await torii.accounts.list(
+    { filter: field("id").eq(authority), limit: 1 }, { canonicalAuth },
+  )
+  const row = page.items.find(item => item.id === authority)
+  const value = row?.metadata?.[key]
+  if (!value || typeof value !== "object" || Array.isArray(value) || value.tier !== 2) {
+    throw new Error("Check the metadata read")
+  }
+  await submit({ RemoveKeyValue: { Account: { object: authority, key } } })
+}
+```
+
+```python
+from iroha_python import TransactionDraft
+
+def demo_metadata(client, config, private_key):
+    key = "demoProfile"
+
+    def submit(draft):
+        envelope, _ = draft.quote_and_sign(client, private_key)
+        client.submit_transaction_envelope_and_wait(envelope)
+
+    submit(TransactionDraft(config).set_account_key_value(key, {"tier": 2}))
+    row = client.find_account(config.authority)
+    if row is None or (row.get("metadata") or {}).get(key) != {"tier": 2}:
+        raise ValueError("Check the metadata read")
+    submit(TransactionDraft(config).remove_account_key_value(key))
+```
+
+မှတ်ပုံတင်ထားသော လက်မှတ်ရေးထိုးသူများသည် `FindAccountById` ဖြင့် မိမိတို့၏ မက်တာဒေတာကို ဖတ်နိုင်သည်။ `CanReadAccountData` သည် သတ်မှတ်ထားသော အကောင့်တစ်ခု၏ မက်တာဒေတာ ကီးများနှင့် တန်ဖိုးအားလုံးကို ဖတ်ခွင့်ပြုသည်။ `CanReadAllLedgerData` သည် အကောင့်အားလုံးအတွက် အကျုံးဝင်သည်။ စိတ်ကြိုက်ပြင်ဆင်ထားသော လုပ်ဆောင်ချက်စနစ်က ဖတ်ခွင့်ကို ထပ်မံကန့်သတ်နိုင်သည်။ မူလစနစ်ဖြင့် မိမိအကောင့်မှ အခြားအကောင့်သို့ အကွက်များရွှေ့ရန် လက်ခံမည့်အကောင့်အတွက် `CanModifyAccountMetadata` ခွင့်ပြုချက် လိုအပ်သည်။
+
+ဤ Rust ဥပမာတွင် ငွေလွှဲမှုတစ်ခုတည်းဖြင့် မတူညီသော အကောင့်နှစ်ခုအကြား ဒေတာအကွက်နှစ်ခုကို ရွှေ့သည်။ အစောပိုင်းဖတ်ရှုမှုမှာ သီးခြားဖြစ်ပြီး ဦးတည်ရာရှိ တန်ဖိုးများကို အစားထိုးမိနိုင်သည်။ တစ်ချိန်တည်းတွင် ရေးသွင်းမှုများ ရှိနိုင်လျှင် လုပ်ဆောင်နေစဉ် တန်ဖိုးများက မျှော်မှန်းထားသည့်အတိုင်း ရှိမရှိ စစ်ဆေးပါ။ ဤဥပမာတွင် [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/b1742e86fd3885b0ffb8ce2b81ca0839e51e88c7/crates/iroha/src/blocking.rs#L436-L453) ကို အသုံးပြုသည်။
+
+```rust
+use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
+use iroha_model_base::name::Name;
+
+fn move_demo_metadata(
+    client: &iroha::blocking::Client,
+    source: AccountId,
+    destination: AccountId,
+) -> eyre::Result<()> {
+    eyre::ensure!(source != destination, "choose two different accounts");
+    let fee = || FeePaymentIntent::authority(Vec::new(), None);
+    let label: Name = "demoLabel".parse()?;
+    let active: Name = "demoActive".parse()?;
+    client.submit_all(
+        [
+            SetKeyValue::account(source.clone(), label.clone(), Json::new("east")),
+            SetKeyValue::account(source.clone(), active.clone(), Json::new(true)),
+        ],
+        fee(),
+    )?;
+
+    let account = client
+        .client()
+        .query_single(FindAccountById::new(source.clone()))?;
+    let mut changes = Vec::<InstructionBox>::new();
+    for key in [label, active] {
+        let value = account
+            .metadata()
+            .get(&key)
+            .cloned()
+            .ok_or_else(|| eyre::eyre!("missing source key"))?;
+        changes.push(SetKeyValue::account(destination.clone(), key.clone(), value).into());
+        changes.push(RemoveKeyValue::account(source.clone(), key).into());
+    }
+    client.submit_all(changes, fee())?;
+    Ok(())
+}
+```
 
 ## ဖြစ်ရပ်များ {#events}
 

@@ -1,16 +1,26 @@
 ---
 translation_locale: mn
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Тохиргооны асуудлыг шийдвэрлэх {#troubleshooting-configuration-issues}
 
+[`iroha` · `iroha3d` · `kagami`](/mn/reference/binaries.md)
+
 Энэ хэсэг нь Iroha 3 тохиргооны алдааг оношлох зөвлөмжүүдийг санал болгодог. Юуны түрүүнд [түлхүүрүүдийг шалгасан](./overview.md#check-the-keys)-ыг хийхийг баталгаажуулна уу, учир нь энэ нь Iroha-д гардаг хамгийн нийтлэг асуудлын эх үүсвэр юм.
 
 Хэрэв та тулгарч буй асуудал энд тодорхойлогдоогүй бол [Телеграм](https://t.me/hyperledgeriroha) хаягаар бидэнтэй холбогдоно уу.
+
+Гүйлгээ байхгүй үед хэлхээ хоосон блок үүсгэдэггүй. Хүлээгдэж буй гүйлгээ байвал баталгаажуулагчдын ачаалал, цагийн тохиргоо болон сүлжээний холболтыг шалгаарай. Гарын үсэг зурсан гүйлгээний хүчинтэй хугацаа болон дараалалд хүлээх хугацааны хязгаарын аль богино нь үйлчилнэ. Клиентийн хүлээх хугацаа үүнээс өмнө дуусаж болно. Дахин илгээхийн өмнө анхны гүйлгээний хешээр төлөвийг нь шалгаарай.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Docker Compose тохиргоонд хуучирсан блокчэйн үүсгэл {#outdated-genesis-on-a-docker-compose-setup}
 
@@ -25,8 +35,8 @@ translation_engine: bing-translator-llm
 Ийм асуудлыг шийдвэрлэх арга Iroha-ийн хэрэглээнээс хамаарна. Хэрэв энэ нь энгийн демо бөгөөд та сүлжээний түншийн өгөгдлийг хадгалах шаардлагагүй бол Kagami-оор нийцэж буй localnet эсвэл Docker Compose багцыг дахин үүсгээрэй:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
 ```
 
 Дараа нь хуучин контейнерын төлөвийг устгаж, дахин үүсгэсэн `genesis.signed.nrt`, сүлжээний түнш `config.toml` файлууд, ба `client.toml`–аас дахин эхлүүлнэ үү.

@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /reference/binaries.md
-translation_source_hash: 3d1cddb466092770376bcb150963d5df29a6ebc5cf6e670baa3a5c277082fdab
+translation_source_hash: ecd674127aaf7142b74649daf0ad9d487604512c3fa9e4b14fdbcf30078dd6ab
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -20,10 +20,11 @@ translation_engine: bing-translator-llm
 Дээд урсгалын ажлын орчны үндэснээс:
 
 ```bash
-cargo build --release \
+cargo build --locked --release \
   -p irohad --bin iroha3d --bin iroha3d_taira \
   -p iroha_cli --bin iroha \
   -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
 ```
 
 Нээлтийн бинар файлууд дараа нь `target/release/` дээр байрлах болно.
@@ -31,10 +32,10 @@ cargo build --release \
 Командын самбарыг шалгахын тулд:
 
 ```bash
-./target/release/iroha3d --help
-./target/release/iroha3d_taira --help
-./target/release/iroha --help
-./target/release/kagami --help
+iroha3d --help
+iroha3d_taira --help
+iroha --help
+kagami --help
 ```
 
 ## Сангаас шууд ажиллуул {#run-directly-from-the-repository}
@@ -42,10 +43,10 @@ cargo build --release \
 Хэрэв та ямар нэг зүйлийг дэлхий даяар суулгахыг хүсэхгүй бол `cargo run` ашиглаарай:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --help
-cargo run -p irohad --bin iroha3d_taira -- --help
-cargo run --bin iroha -- --help
-cargo run --bin kagami -- --help
+cargo run --locked --release -p irohad --bin iroha3d -- --help
+cargo run --locked --release -p irohad --bin iroha3d_taira -- --help
+cargo run --locked --release -p iroha_cli --bin iroha -- --help
+cargo run --locked --release -p iroha_kagami --bin kagami -- --help
 ```
 
 ## Docker Зураг {#docker-image}
@@ -67,8 +68,8 @@ docker run -t hyperledger/iroha:dev kagami --help
 Сүлжээний ижил зэрэглэлийн системийг эхлүүлэхийн тулд эхлээд localnet ба Compose файлыг үүсгээрэй:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 

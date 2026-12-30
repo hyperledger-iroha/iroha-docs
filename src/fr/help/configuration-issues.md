@@ -1,16 +1,26 @@
 ---
 translation_locale: fr
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Résolution des problèmes de configuration {#troubleshooting-configuration-issues}
 
+[`iroha` · `iroha3d` · `kagami`](/fr/reference/binaries.md)
+
 Cette section propose des conseils pour résoudre les problèmes de configuration d’Iroha 3. Commencez par [vérifier les clés](./overview.md#check-the-keys), car elles constituent la cause la plus fréquente de problèmes dans Iroha.
 
 Si le problème que vous rencontrez n'est pas décrit ici, contactez-nous via [Télégramme](https://t.me/hyperledgeriroha).
+
+Une chaîne inactive ne produit pas de blocs vides. Si des opérations attendent, vérifiez la charge, les horloges et la connectivité des validateurs. La durée de validité signée et la limite de la file s’appliquent au premier terme atteint. Le client peut cesser d’attendre plus tôt. Consultez le hachage initial avant de réessayer.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Genèse obsolète dans une configuration Docker Compose {#outdated-genesis-on-a-docker-compose-setup}
 
@@ -25,8 +35,8 @@ Vérifiez la défaillance avec ces étapes :
 La manière de résoudre un tel problème dépend de l'utilisation de Iroha. Si c'est une démonstration de base et que vous n'avez pas besoin de conserver les données des pairs du réseau, régénérez un localnet correspondant ou un bundle Docker Compose avec Kagami :
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
 ```
 
 Supprimez ensuite l’ancien état des conteneurs et redémarrez avec le fichier `genesis.signed.nrt`, les fichiers `config.toml` des pairs et le fichier `client.toml` régénérés.

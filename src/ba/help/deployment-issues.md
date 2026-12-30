@@ -1,11 +1,13 @@
 ---
 translation_locale: ba
 translation_source: /help/deployment-issues.md
-translation_source_hash: c220e127bc8081c9b457dfd67101aa44fb80d79c461cc7a7eda99584d74a8f19
+translation_source_hash: 56af94258a77154d2db32374dce0a472c4bed784421e7162499ced5cdbb87781
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 # Деployment проблемаларын хәл итеү {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
 Был бүлектә Iroha 3 урынлаштырыуҙар өсөн проблемаларҙы хәл итеү буйынса кәңәштәр бирелә. Әгәр һеҙ кисергән мәсьәлә бында һүрәтләнмәгән икән, беҙгә [Telegram](https://t.me/hyperledgeriroha) аша мөрәжәғәт итегеҙ.
 
@@ -14,7 +16,7 @@ translation_engine: nllb-200-ct2
 Урындағы һәм һынау эштәрен башҡарыу өсөн Kagami тарафынан сығарылған артефакттарҙы ҡулдан яҙылған файлдар урынына өҫтөнлөк бирегеҙ:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Булдырылған каталогта пир конфигурациялары, генез материалы, старт скрипттары һәм README өсөн Iroha 3 төҙөлөш һыҙығы бар.
@@ -33,7 +35,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 TOML ҡатламынан күберәк уҡығанда конфигурация эҙләүҙе ҡулланыу:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker һәм Композиция {#docker-and-compose}
@@ -41,8 +43,8 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 Генерациялау Хәҙерге Kagami локаль селтәр сығымынан яҙыу, шуға күрә команда һыҙығы аргументтары һәм конфигурация файлдар иҫкәртелгән кодҡа тап килә:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
@@ -71,7 +73,7 @@ Kubernetes өсөн һәр validator-ҙы торош һаҡлаусы инфра
 Шәхси йәки урындағы Iroha 3 урынлаштырыуҙар, уларҙа Nexus, SoraFS йәки күп юллы ағымдар ҡулланыла, стандарт демоны Sora профиле менән эшләй башлай:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 Бер үк селтәрҙәге валидаторҙар араһында бер үк профилде ҡулланыу.

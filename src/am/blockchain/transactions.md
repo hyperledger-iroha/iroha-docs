@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /blockchain/transactions.md
-translation_source_hash: 6381e93ada6191d15b11f7359e983e5c3dac49e69323b20da09959d5e04331f9
+translation_source_hash: cf34d264da6c6ae74f2bf215633cc2eec024f92bb15e689b5ac1be8ebad00e4b
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -17,6 +17,21 @@ translation_engine: bing-translator-llm
 ግላዊነትን ለመጠበቅ የንብረት እንቅስቃሴ፣ [ስም-አልባ ግብይቶች](./anonymous-transactions.md) የሚለውን ይመልከቱ። ማንነታቸው ያልታወቁ ግብይቶች ከህዝብ መለያ-ወደ-መለያ ቀሪ ሂሳብ ለውጦች ይልቅ የተከለሉ የንብረት ማስታወሻዎችን፣ ክሪፕቶግራፊያዊ ኮሚትመንቶችን፣ ከዝርዝሮችን እና ዜሮ-እውቀት ማረጋገጫዎችን ይጠቀማሉ።
 
 በተመረጡ ግልጽ የማስፈጸሚያ ውጤቶች ላይ ማረጋገጫ ለማግኘት [FastPQ](./fastpq.md) ይመልከቱ። FastPQ ከመደበኛ የግብይት አፈፃፀም በኋላ የማስፈጸሚያ ምስክሮችን ይጠቀማል እና ለሚደገፉ የስቴት ሽግግሮች ዲተርሚኒስቲክ የማረጋገጫ ስብስቦችን ይገነባል።
+
+ዛፉ ሦስት ቅጠሎች ሲኖሩት የመጨረሻው ሃሽ ሳይቀየር ወደ ላይኛው ደረጃ ያልፋል። አረጋጋጩ የአንድ ወንድም አንጓ ሃሽ ያስፈልገዋል። የሥሩንም ሆነ የቅጠሎቹን ብዛት ትክክለኛነት ማረጋገጥ አለበት። መካከለኛ ሃሾችን በጊዜያዊ ማኅደር ማስቀመጥ ለቀጣይ ማስረጃዎች የሚያስፈልገውን ስሌት ይቀንሳል። የአፈጻጸሙን ውጤት ለብቻው ያረጋግጡ።
+
+በማህደረ ትውስታ ውስጥ `MerkleTree` የሌሉትን አንጓዎች በ`None` ይወክላል። ባዶ ቦታም ቢሆን የማህደረ ትውስታ ቦታ ይይዛል። ዛፉ በሌለ አንጓ ፈንታ ዜሮዎችን ብቻ የያዘ ሃሽ ፈጽሞ አይጠቀምም። ሁለቱም ልጅ አንጓዎች ከሌሉ የወላጅ አንጓው ሃሽ አይሰላም።
+
+```text
+       H(AB, C)
+        /    \
+ AB = H(A, B)  C
+      /  \     |
+     A    B    C
+
+leaf_count = 3
+proof(C) = [None, Left(AB)]
+```
 
 ## ይህንን የስራ ፍሰት በ Taira ላይ ያሂዱ {#try-it-on-taira}
 

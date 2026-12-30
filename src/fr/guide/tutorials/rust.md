@@ -1,12 +1,14 @@
 ---
 translation_locale: fr
 translation_source: /guide/tutorials/rust.md
-translation_source_hash: 98b0c3a193c6dfe8b266bcc498d7016426cf2f838a7bf7ebfbef145ffdcc7944
+translation_source_hash: a2ba157727e77df8174c02e750b8a596953190912ba7cae53d3d4f0b3a1dc9d9
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Rust {#rust}
+
+[`iroha` · `iroha3d` · `kagami`](/fr/reference/binaries.md)
 
 L'implémentation Rust se trouve dans l'espace de travail principal et reste le moyen le plus direct de travailler avec la base de code Iroha 3.
 
@@ -26,12 +28,13 @@ Pour l'état actuel du projet, commencez par la référence CLI et l'espace de t
 git clone https://github.com/hyperledger-iroha/iroha.git
 cd iroha
 cargo build --workspace
+export PATH="$PWD/target/debug:$PATH"
 ```
 
 Exécutez le client de référence avec la configuration client par défaut enregistrée :
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 ## Essayer Taira Lecture seule {#try-taira-read-only}
@@ -39,7 +42,7 @@ cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
 Depuis le même espace de travail, essayez l'assistant de diagnostic public Taira :
 
 ```bash
-cargo run --bin iroha -- taira doctor \
+iroha taira doctor \
   --public-root https://taira.sora.org \
   --json
 ```
@@ -76,7 +79,7 @@ Pour les flux de travail d'entiercement gérés par grand livre, voir [Compte s�
 Vous pouvez régénérer une vue de données locale CLI à un instant donné avec :
 
 ```bash
-cargo run -p iroha_cli --bin iroha -- tools markdown-help > crates/iroha_cli/CommandLineHelp.md
+iroha tools markdown-help > crates/iroha_cli/CommandLineHelp.md
 ```
 
 ## Notes {#notes}

@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: c7ef599ef355c213c861e6443ea4696440c7faf0759e96ef43d8e9b0549f8e9f
+translation_source_hash: c865cd9d27df49ab32c255bcd167ff4322e60f9248d720cb64e69000fd5d19ee
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -416,7 +416,7 @@ API エンドポイントが型付き Norito を直接受け入れるまたは�
 
 ## テレメトリープロファイル {#telemetry-profiles}
 
-API エンドポイントの可視性は、ノードの `telemetry.profile` 設定によって決まります。現在の構成では、5つのプロファイルレベルが公開されています：
+API エンドポイントの可視性は、ノードの `telemetry_profile` 設定によって決まります。現在の構成では、5つのプロファイルレベルが公開されています：
 
 |プロフィール| `/status` | `/metrics` |開発者ルート|
 | ----------- | --------- | ---------- | ---------------- |

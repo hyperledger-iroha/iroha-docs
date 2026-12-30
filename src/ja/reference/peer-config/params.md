@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /reference/peer-config/params.md
-translation_source_hash: 027486a17e7624cc301f939429baf9ea9ed1259564c3b99b8dc63cce17a7b26e
+translation_source_hash: 1ddc548f72909c1005fef3e39ca1595747293a3101854d75f7021561650172ee
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 
@@ -20,9 +20,9 @@ import ParamTable from './ParamTable.vue';
 
 ### `chain` <Badge text="required" /> {#param-chain-id}
 
-各トランザクションに含める必要があるチェーンID。リプレイ攻撃を防ぐために使用される。
+`chain` に運用者が選んだ `ChainId` を設定します。大文字と小文字を区別する 1～128 文字の ASCII 文字列を使います。先頭と末尾は英字または数字にします。その間には `.`、`_`、`:`、`-` も使えます。
 
-リプレイ攻撃とは、有効な取引を意図されたネットワークとは異なるネットワークに送信しようとする試みです。`chain`が署名済み取引のペイロードの一部であるため、あるチェーン用に署名された取引は、別のチェーンIDを使用するネットワークのピアによって拒否されます。
+リプレイ攻撃を防ぐため、ジェネシスブロック以外のすべてのトランザクションは署名対象に `NetworkId` を含めます。ピアはジェネシスブロックのヘッダーのハッシュからこの ID を導出します。`chain` のラベルが同じでも、別の `NetworkId` に対して署名されたトランザクションは拒否します。
 
 <param-table type=string env=CHAIN />
 

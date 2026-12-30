@@ -1,12 +1,14 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/domains.md
-translation_source_hash: 5e52579436a181d76c83fa549991e56064ae57349b7109d5c41ec7953e5cbb2e
+translation_source_hash: 8605a98701c7741baca2853dcf8c60075fa66e8d97cbd3c9a3e49bfc055f169f
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 
 # Domenlar {#domains}
+
+[`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
 
 Domenlar — `World` da ro‘yxatdan o‘tgan nomlar makonlari. Joriy Iroha 3 ma’lumotlar modelida domen ota ma’lumotlar makoni bilan aniqlashtiriladi, shu sabab kanonik identifikator quyidagicha:
 
@@ -15,6 +17,19 @@ domain.dataspace
 ```
 
 Masalan, `payments.universal` — `universal` ma’lumotlar makonidagi `payments` domeni.
+
+Bitta ma’lumotlar makonida ikki bank alohida domenlarga egalik qilishi mumkin. Filiallar ham o‘z domenlariga ega bo‘lishi mumkin. Umumiy mukofotlash dasturi domenini boshqarishni bitta hisobga topshirish mumkin. Har bir taxallus qaysi hisobga ishora qilishini alohida aniqlang. Mahalliy nomlarning mos kelishi hisoblar aynan bir xil ekanini isbotlamaydi.
+
+```text
+north.paynet    → north_bank_id
+east.paynet     → east_branch_id
+south.paynet    → south_bank_id
+rewards.paynet  → program_id
+
+sam@north.paynet    → AccountId A
+sam@south.paynet    → AccountId B
+sam@rewards.paynet  → AccountId A
+```
 
 ## Tuzilishi {#structure}
 
@@ -34,15 +49,15 @@ Oddiy domen yaratishda deklarativ taxallus sozlash jarayoni ishlatiladi. U SNS i
 SDK yoki foydalanuvchini qabul qilish xizmati orqali sirsiz `AliasSetupPlanRequestV1` niyatini tuzing, keyin CLI yordamida uni jonli holatga nisbatan rejalashtirib, hosil bo‘lgan aniq rejani yuboring:
 
 ```bash
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml \
+iroha --config ./defaults/client.toml \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-cargo run --bin iroha -- --config ./defaults/client.toml ledger domain list all
+iroha --config ./defaults/client.toml ledger domain list all
 ```
 
 Niyat `payments.universal`, uning raqamli ma’lumotlar makoni, kanonik I105 egasi, ijara muddati va joriy siyosat/haq narxi himoyasini belgilaydi. Rejalashtiruvchi yo‘nalishi — `POST /v1/aliases/setup/plan`; u qaytargan reja zanjir, vakolat, holat va oxirgi muddatga bog‘langan. Domenni olib tashlash uchun hamon [`Unregister`](/uz/blockchain/instructions.md#un-register) ishlatiladi.

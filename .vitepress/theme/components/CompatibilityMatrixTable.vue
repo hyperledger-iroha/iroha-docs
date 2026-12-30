@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useTask } from '@vue-kakuyaku/core'
-import { withBase } from 'vitepress'
+import { useData, withBase } from 'vitepress'
 import { computed } from 'vue'
+import { RequestFailure, requestError } from '../request-error'
 import CompatibilityMatrixTableIcon, { type Status } from './CompatibilityMatrixTableIcon.vue'
 
 const REQUEST_TIMEOUT_MS = 10_000
@@ -74,10 +75,7 @@ function isMatrix(value: unknown): value is Matrix {
   )
 }
 
-function toErrorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message
-  return String(error)
-}
+const { localeIndex } = useData()
 
 async function fetchMatrix(): Promise<Matrix> {
   const controller = new AbortController()
@@ -90,19 +88,19 @@ async function fetchMatrix(): Promise<Matrix> {
     })
 
     if (!response.ok) {
-      throw new Error(`Endpoint returned ${response.status} ${response.statusText}`.trim())
+      throw new RequestFailure({ status: response.status })
     }
 
     const data: unknown = await response.json()
 
     if (!isMatrix(data)) {
-      throw new Error('Endpoint returned an unsupported compatibility matrix format')
+      throw new RequestFailure('format')
     }
 
     return data
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') {
-      throw new Error(`Endpoint did not respond within ${REQUEST_TIMEOUT_MS / 1000} seconds`)
+      throw new RequestFailure({ timeoutMs: REQUEST_TIMEOUT_MS })
     }
 
     throw error
@@ -158,7 +156,7 @@ const matrixSource = computed(() => {
 
 const rejectionReason = computed(() => {
   if (!task.state.rejected) return null
-  return toErrorMessage(task.state.rejected.reason)
+  return requestError(localeIndex.value, 'compat-matrix.json', task.state.rejected.reason)
 })
 </script>
 
@@ -246,7 +244,6 @@ const rejectionReason = computed(() => {
       class="compat-error"
       role="alert"
     >
-      <strong>Compatibility matrix data is unavailable.</strong>
       <span>{{ rejectionReason }}</span>
     </div>
   </div>

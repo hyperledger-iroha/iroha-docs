@@ -1,12 +1,14 @@
 ---
 translation_locale: kk
 translation_source: /help/deployment-issues.md
-translation_source_hash: c220e127bc8081c9b457dfd67101aa44fb80d79c461cc7a7eda99584d74a8f19
+translation_source_hash: 56af94258a77154d2db32374dce0a472c4bed784421e7162499ced5cdbb87781
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # Орнату мәселелерін шешу {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
 
 Бұл бөлім Iroha 3 енгізулеріне арналған ақауларды жою кеңестерін ұсынады. Егер сізге туындаған мәселе мұнда сипатталмаған болса, бізбен [Телеграм](https://t.me/hyperledgeriroha) арқылы хабарласыңыз.
 
@@ -15,7 +17,7 @@ translation_engine: bing-translator-llm
 Жергілікті және тестілеу орнатылымдары үшін қолмен жазылған желілік түйін файлдарына қарағанда Kagami жасаған артефактілерді таңдаңыз:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 Жасалған каталог желілік түйін конфигурацияларын, блокчейннің басын материалдарын, бастау скрипттерін және Iroha 3 жинақ желісі үшін README қамтиды.
@@ -34,7 +36,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 Демон бірнеше TOML қабатты оқығанда конфигурацияны бақылауды қолданыңыз:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker және Құрастыру {#docker-and-compose}
@@ -42,8 +44,8 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 Ағымдағы Kagami localnet нәтижесінен Compose жасаңыз, сонда командалық жол аргументтері мен конфигурация файлдары тексерілген кодқа сәйкес болады:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
@@ -72,7 +74,7 @@ Kubernetes үшін әрбір валидациялаушыны күйге тә�
 Жеке немесе жергілікті Iroha 3 орналастырулар, Nexus, SoraFS немесе көпжолақты ағындарды қолданатын болса, стандартты демонды Sora профилімен қосылған түрде іске қосуы керек:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 Бірдей желідегі валидаторларда бір профильді үнемі қолданыңыз.

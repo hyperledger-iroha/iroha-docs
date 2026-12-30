@@ -1,11 +1,13 @@
 ---
 translation_locale: zh-hans
 translation_source: /help/deployment-issues.md
-translation_source_hash: c220e127bc8081c9b457dfd67101aa44fb80d79c461cc7a7eda99584d74a8f19
+translation_source_hash: 56af94258a77154d2db32374dce0a472c4bed784421e7162499ced5cdbb87781
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
 # 解决部署问题 {#troubleshooting-deployment-issues}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hans/reference/binaries.md)
 
 本节为 Iroha 3 部署提供了故障解决技巧.如果您遇到的问题没有描述在这里,请通过 [电报](https://t.me/hyperledgeriroha)联系我们
 
@@ -14,7 +16,7 @@ translation_engine: nllb-200-ct2
 对于本地和测试部署,优先使用 Kagami 生成的构件而不是手写的对等节点文件:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 生成的目录包含对等节点配置,创世材料,启动脚本以及 README 为 Iroha 3 构建线.
@@ -33,7 +35,7 @@ cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
 如果 daemon 阅读超过一个 TOML 层时,请使用配置追踪:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config
 ```
 
 ## Docker 和复合 {#docker-and-compose}
@@ -41,8 +43,8 @@ cargo run -p irohad --bin iroha3d -- --config ./config.toml --trace-config
 生成 从当前的 Kagami localnet输出中编写,以便命令行参数和配置文件与已检查出来的代码匹配:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
 docker compose -f ./docker-compose.yml up
 ```
 
@@ -71,7 +73,7 @@ docker compose -f ./docker-compose.yml up
 使用 Nexus,SoraFS 或多行道流的私人或本地 Iroha 3 部署应启动标准大emon,Sora配置文件已实现:
 
 ```bash
-cargo run -p irohad --bin iroha3d -- --config ./config.toml --sora
+iroha3d --config ./config.toml --sora
 ```
 
 在同一网络中的验证器中,使用相同的配置文件.

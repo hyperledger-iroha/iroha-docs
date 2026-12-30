@@ -1,11 +1,21 @@
 # Troubleshooting Configuration Issues
 
+[`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
+
 This section offers troubleshooting tips for Iroha 3 configuration. Make sure you
 [checked the keys](./overview.md#check-the-keys) first, as it is the most
 common source of issues in Iroha.
 
 If the issue you are experiencing is not described here, contact us via
 [Telegram](https://t.me/hyperledgeriroha).
+
+An idle chain produces no empty blocks. If work is queued, check validator load, clocks and connectivity. Expiry uses the shorter of the signed lifetime and the queue limit. A client timeout can precede expiry. Check the original hash before retrying.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## Outdated genesis on a Docker Compose setup
 
@@ -32,8 +42,8 @@ basic demo and you do not need to preserve peer data, regenerate a matching
 localnet or Docker Compose bundle with Kagami:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
 ```
 
 Then remove the old container state and restart from the regenerated

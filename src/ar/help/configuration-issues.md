@@ -1,16 +1,26 @@
 ---
 translation_locale: ar
 translation_source: /help/configuration-issues.md
-translation_source_hash: 4b96a4f740203aace2e8c091ed89156146ba117e23eff1d08f3bbb01de92f24a
+translation_source_hash: b89b94c8aa62a4f86dc0876831db3f51fbd25a9c0d039873ede2a4b2dc6f43d5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # استكشاف مشكلات التكوين {#troubleshooting-configuration-issues}
 
+[`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
+
 يقدم هذا القسم نصائح لحل المشكلات المتعلقة بتكوين Iroha 3. تأكد من [تحقق من المفاتيح](./overview.md#check-the-keys) أولاً، حيث إنه المصدر الأكثر شيوعًا للمشكلات في Iroha.
 
 إذا لم يتم وصف المشكلة التي تواجهها هنا، فاتصل بنا عبر [تليغرام](https://t.me/hyperledgeriroha).
+
+لا تنتج السلسلة الخاملة كتلًا فارغة. إذا كانت هناك عمليات في قائمة الانتظار، فافحص الحمل على عقد التحقق وساعاتها واتصالاتها. تتحدد الصلاحية بالمدة الأقصر بين مدة الصلاحية الموقّعة والحد الزمني لقائمة الانتظار. قد تنتهي مهلة العميل قبل انتهاء الصلاحية. تحقّق من حالة المعاملة باستخدام قيمة تجزئتها الأصلية قبل إعادة المحاولة.
+
+```toml
+[transaction]
+time_to_live_ms = 180000
+status_timeout_ms = 120000
+```
 
 ## البلوكتشين الأساسي القديم على إعداد Docker Compose {#outdated-genesis-on-a-docker-compose-setup}
 
@@ -25,8 +35,8 @@ translation_engine: bing-translator-llm
 تختلف طريقة استكشاف مثل هذه المشكلة بناءً على استخدام Iroha. إذا كان هذا عرضًا تجريبيًا أساسيًا ولا تحتاج إلى الاحتفاظ ببيانات أقران الشبكة، فقم بإعادة إنشاء localnet أو حزمة Docker Compose المطابقة باستخدام Kagami:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
-cargo run --bin kagami -- docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
+kagami localnet --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml
 ```
 
 ثم قم بإزالة حالة الحاوية القديمة وأعد التشغيل من الملفات المعاد توليدها `genesis.signed.nrt`، ونظير الشبكة `config.toml`، و `client.toml`.

@@ -1,12 +1,14 @@
 ---
 translation_locale: hy
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: f3d08a8e7fe7569ef783b93bccdc900ca74b85179a749b48b96c32028c749233
+translation_source_hash: 1470fad884ad91c0adbd721bc6d21eb86bd18ee4c975f6083a6c4862721ff049
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review
 ---
 
 # Քրիպտոգրաֆիկ բանալիներ ստեղծելը {#generating-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/hy/reference/binaries.md)
 
 Օգտագործեք `kagami keys`՝ Iroha 3-ի client, peer և validator բանալիների նյութ ստեղծելու համար։
 
@@ -15,7 +17,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review
 Iroha-ի սկզբնաղբյուրի checkout-ից.
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 Ծնող գրացուցակը պետք է նախապես գոյություն ունենա։ Նպատակային գրացուցակը պետք է լինի նոր կամ արդեն պատկանի ընթացիկ օգտատիրոջը, ունենա `0700` ռեժիմ, չպարունակի խորհրդանշական հղումներ և լինի դատարկ։ `kagami`-ն `0600` ռեժիմով գրում է `public.key` և `private.key` ֆայլերը և չի արտածում բանալու նյութը։ `--pop`-ի դեպքում այն նաև գրում է `pop.hex`։
@@ -33,7 +35,7 @@ cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
 Ձեր build-ի աջակցած ճշգրիտ ալգորիթմները ստուգեք հետևյալ հրամանով.
 
 ```bash
-cargo run --bin kagami -- keys --help
+kagami keys --help
 ```
 
 ## Դետերմինիստական զարգացման բանալիները {#deterministic-development-keys}
@@ -41,7 +43,7 @@ cargo run --bin kagami -- keys --help
 Վերարտադրելի թեստային տվյալներ-ների համար փոխանցեք 32-բայթանոց seed՝ կոդավորված 64 տասնվեցական նիշերով։ Ընդունվում է ոչ պարտադիր `0x` նախածանցը.
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --seed-hex 1111111111111111111111111111111111111111111111111111111111111111 \
   --out-dir ./fixture-client-key
 ```
@@ -53,7 +55,7 @@ Seed-ը մասնավոր բանալու նյութ է։ Դետերմինիստա
 Iroha 3-ի հանգույցների կոնսենսուսի նույնություններն օգտագործում են BLS-normal բանալիներ։ BLS-normal բանալի և տիրապետման ապացույց (PoP) ստեղծեք հետևյալ հրամանով.
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
@@ -70,5 +72,5 @@ PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 Kagami-ի ամբողջական ստեղծված օգնության համար.
 
 ```bash
-cargo run -p iroha_kagami -- advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
 ```

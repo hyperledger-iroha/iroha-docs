@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /blockchain/consensus.md
-translation_source_hash: fdc9a35ac2e43acda076104063b5a364feb5060a70473b51cf016b8adb1306d3
+translation_source_hash: 055afc3f0cfb8268bbe1ef3327bff80719ef9a17a7113d00e018f9759cf4fcb0
 translation_status: machine-validated
 translation_engine: nllb-200-ct2
 ---
@@ -35,6 +35,38 @@ Sumeragi מפעיל את ההדף קדימה בגובה של בלוק אחד ב�
 הפרוטוקול של הגרסה הראשונה מאפשר רק ועדת הצבעה מדויקת בגודל `3f + 1`, ובה 4 עד 31 validators. לכן הגדלים התקינים הם 4, 7, 10 וכן הלאה עד 31. כאשר `n = 3f + 1`, תקציב התקלות הביזנטיות הוא `f` וקוורום ה־commit הוא `2f + 1`. יצירת Genesis ואימות האתחול דוחים כל מבנה ועדה אחר.
 
 עמיתי observer יכולים להסתנכרן עם בלוקים שעברו commit, אך אינם מציעים, מצביעים או נספרים בקוורום ה־commit. השתמשו ב־observers כאשר פריסה זקוקה לשאילתות מקומיות, אינדוקס, ניטור או שכפול אזורי של בלוקים בלי להגדיל את מספר ה־validators המצביעים.
+
+הוסיפו צומת משקיף עם מפתח ואחסון משלו, בלוק הבראשית החתום המקורי ועמיתים מהימנים ברשת. בחרו שיטת הפעלה אחת. כאשר יש ארבעה מאמתים עדיין נדרשים שלושה קולות. לפני שתתחילו לשרת בקשות קריאה, השוו את הגובה ואת ערך הגיבוב של הבלוק האחרון שהוחל לנתונים אצל אחד המאמתים.
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+הרישום דורש הרשאה ואינו מקנה זכות הצבעה. לפני הסרת המשקיף הפסיקו לקבל בקשות קריאה חדשות, המתינו לסיום הקריאות הפעילות ובדקו את הרכב הוועדה הנוכחית ואת הרכב הוועדה הממתינה לכניסה לתפקיד. לאחר מכן כבו את המשקיף. שמרו את האחסון שלו לצורכי שחזור. כדי להסיר מאמת פעיל יש להשלים תחילה מעבר מאושר להרכב ועדה חדש.
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### צפו בשינויים והתאוששות {#view-changes-and-recovery}
 

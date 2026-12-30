@@ -678,6 +678,7 @@ const THEME_LOCALES = Object.fromEntries(
         permalinkTo: locale.theme.permalinkTo,
         copyCode: locale.theme.copyCode,
         copied: locale.theme.copied,
+        copyFailed: locale.theme.copyFailed,
       },
     },
   ]),
@@ -815,6 +816,7 @@ export default defineConfig({
       permalinkTo: ROOT_LOCALE.theme.permalinkTo,
       copyCode: ROOT_LOCALE.theme.copyCode,
       copied: ROOT_LOCALE.theme.copied,
+      copyFailed: ROOT_LOCALE.theme.copyFailed,
     },
 
     nav: nav(),

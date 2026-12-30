@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /blockchain/consensus.md
-translation_source_hash: fdc9a35ac2e43acda076104063b5a364feb5060a70473b51cf016b8adb1306d3
+translation_source_hash: 055afc3f0cfb8268bbe1ef3327bff80719ef9a17a7113d00e018f9759cf4fcb0
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -36,6 +36,38 @@ Sumeragi блокчэйн бүртгэлийг нэг блок өндөрөөр 
 Эхний хувилбарын протокол нь зөвхөн яг `3f + 1` санал өгдөг хороо, 4-өөс 31 баталгаажуулагч хүртэлх тоотойг хүлээн зөвшөөрдөг. Иймд хүчинтэй хэмжээ нь 4, 7, 10, …, 31 байна. `n = 3f + 1`-ын хувьд Византийн алдааны төсөв нь `f` бөгөөд протоколын эцсийн баталгаажлалтын кворум нь `2f + 1` юм. Блокчэйн үүсгэж эхлэх үеийн бүтцийн баталгаажуулалт нь өөр ямар ч хорооны геометрийг татгалздаг.
 
 Ажиглагч зангилаа баталгаажсан блокуудыг синхрончилж болох ч санал оруулахгүй, санал өгөхгүй, commit кворумд тооцогдохгүй. Санал өгдөг баталгаажуулагчийн тоог нэмэлгүйгээр дотоод асуулгын хүчин чадал, индексжүүлэлт, хяналт эсвэл бүс нутгийн блокийн хуулбар хэрэгтэй үед ажиглагч ашиглана.
+
+Өөрийн түлхүүр, хадгалах сантай ажиглагч зангилаа нэмнэ. Анх гарын үсэг зурсан эхний блок болон сүлжээний итгэмжлэгдсэн зангилаануудыг зааж өгнө. Ажиллуулах нэг аргыг сонгоорой. Дөрвөн баталгаажуулагчтай бол урьдын адил гурван санал шаардлагатай. Унших хүсэлт хүлээн авахаас өмнө хамгийн сүүлд хэрэглэсэн блокийн өндөр болон хешийг баталгаажуулагчийнхтай тулгаж шалгаарай.
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+Бүртгүүлэхэд зөвшөөрөл шаардлагатай. Бүртгүүлснээр санал өгөх эрх үүсэхгүй. Ажиглагчийг хасахын өмнө унших шинэ хүсэлт хүлээн авахаа зогсоож, өмнөх хүсэлтүүд дуусахыг хүлээнэ. Хорооны одоогийн болон хүчин төгөлдөр болохыг хүлээж буй бүрэлдэхүүнийг шалгаад ажиглагчийг зогсооно. Дараа нь сэргээх боломжтой байлгахын тулд өгөгдлийн санг нь хадгална. Идэвхтэй баталгаажуулагчийг хасахын тулд эхлээд хорооны бүрэлдэхүүнийг зохих зөвшөөрлийн дагуу өөрчлөх ёстой.
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### View солих ба сэргээх {#view-changes-and-recovery}
 

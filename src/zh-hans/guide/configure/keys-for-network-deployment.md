@@ -1,12 +1,14 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 9c9d3bcf68364768385cf1049d4595d6305d0556c2be2ec651dd30c04424da15
+translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review
 ---
 
 # 网络部署的关键 {#keys-for-network-deployment}
+
+[`iroha` · `iroha3d` · `kagami`](/zh-hans/reference/binaries.md)
 
 每个网络都需要针对客户,对等节点,创世签名和NPoS或 Nexus 个人资料, BLS 验证者身份.
 
@@ -21,13 +23,13 @@ translation_engine: nllb-200-ct2+codex-semantic-review
 在本地或测试部署中,让 Kagami 将所有这些文件生成在一起:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 对于现有网络或配置文件,使用导向流程:
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## 创建单个关键对 {#generate-individual-key-pairs}
@@ -35,14 +37,14 @@ cargo run --bin kagami -- wizard
 使用 `kagami keys` 生成独立的密钥材料：
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 对于 BLS 验证器密钥材料，还要包含持有证明：
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 

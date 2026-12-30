@@ -1,12 +1,14 @@
 ---
 translation_locale: ar
 translation_source: /guide/configure/keys-for-network-deployment.md
-translation_source_hash: 9c9d3bcf68364768385cf1049d4595d6305d0556c2be2ec651dd30c04424da15
+translation_source_hash: 31591ce0f8c8b0d98150220cbc399cd7be1db2dffe33021052e1a1c90b894ad5
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
 
 # مفاتيح نشر الشبكة {#keys-for-network-deployment}
+
+[`iroha` · `iroha3d` · `kagami`](/ar/reference/binaries.md)
 
 كل شبكة تحتاج إلى مواد مفتاح مميزة للعملاء، نظراء الشبكة، توقيع التأسيس للبلوكتشين، ولكل من ملفات تعريف NPoS أو Nexus، هويات المدققين BLS.
 
@@ -21,13 +23,13 @@ translation_engine: bing-translator-llm
 للنشر المحلي أو التجريبي، دع Kagami يولد كل هذه الملفات معًا:
 
 ```bash
-cargo run --bin kagami -- localnet --peers 4 --out-dir ./localnet
+kagami localnet --peers 4 --out-dir ./localnet
 ```
 
 بالنسبة لشبكة أو ملف شخصي موجود، استخدم التدفق الإرشادي:
 
 ```bash
-cargo run --bin kagami -- wizard
+kagami wizard
 ```
 
 ## إنشاء أزواج مفاتيح فردية {#generate-individual-key-pairs}
@@ -35,14 +37,14 @@ cargo run --bin kagami -- wizard
 استخدم `kagami keys` لمواد المفتاح المستقلة:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 \
+kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
 لمواد المُصدّق BLS، قم بتضمين إثبات الملكية:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm bls_normal --pop \
+kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 

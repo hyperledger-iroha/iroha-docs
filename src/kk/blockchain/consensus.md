@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /blockchain/consensus.md
-translation_source_hash: fdc9a35ac2e43acda076104063b5a364feb5060a70473b51cf016b8adb1306d3
+translation_source_hash: 055afc3f0cfb8268bbe1ef3327bff80719ef9a17a7113d00e018f9759cf4fcb0
 translation_status: machine-validated
 translation_engine: bing-translator-llm
 ---
@@ -36,6 +36,38 @@ Daýys berýler - kіşkentay qol qoyýly kelіsім хabarlary. Olár usyngan b
 Бірінші нұсқаның хаттамасы тек дәл `3f + 1` дауыс беру комитетіне рұқсат береді, 4-тен 31-ге дейінгі валидаторлардан тұрады. Сол себепті жарамды мөлшерлер 4, 7, 10 және солай жалғаса отырып 31-ге дейін. `n = 3f + 1` үшін византийдық қате бюджеті `f` және хаттама соңғы шешім қабылдау кворумы `2f + 1`. Блокчейннің генезисін жасау және іске қосу тексерулері басқа комитет геометриясын қабылдамайды.
 
 Бақылаушы желідегі әріптестер аяқталған блоктарды синхрондай алады, бірақ олар ұсыныс жасамайды, дауыс бермейді немесе консенсус соңғылау кворумына есептелмейді. Егер орналастыруға жергілікті сұраныс мүмкіндігі, индекстеу, бақылау қажет болса, бақылаушыларды пайдаланыңыз. немесе дауыс беретін тіркеушілердің санын арттырмай аймақтық блокты көшіру.
+
+Өз кілті мен сақтау орны бар бақылаушы түйінді қосыңыз. Бастапқы қол қойылған генезис блогын және желідегі сенімді түйіндерді көрсетіңіз. Іске қосудың бір тәсілін таңдаңыз. Төрт валидатор болғанда бұрынғыдай үш дауыс қажет. Оқу сұрауларын қабылдамас бұрын соңғы қолданылған блоктың биіктігі мен хешін валидатордағы деректермен салыстырыңыз.
+
+```toml
+[sumeragi]
+role = "observer"
+```
+
+```bash
+iroha3d --config "$OBSERVER_CONFIG" --check-config
+iroha3d --config "$OBSERVER_CONFIG"
+```
+
+```bash
+docker run -d --name iroha-observer --network "$PEER_NETWORK" \
+  -v "$OBSERVER_CONFIG_DIR:/config:ro" -v "$OBSERVER_DATA_DIR:/node" \
+  --entrypoint iroha3d "$IROHA_IMAGE" --config /config/observer.toml
+docker logs --tail 50 iroha-observer
+```
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
+  --key "$PEER_KEY" --pop "$PEER_POP"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
+
+Тіркелуге рұқсат қажет. Тіркелудің өзі дауыс беру құқығын бермейді. Бақылаушыны алып тастамас бұрын жаңа оқу сұрауларын қабылдауды тоқтатып, орындалып жатқан сұраулардың аяқталуын күтіңіз. Комитеттің қазіргі және күшіне енуін күтіп тұрған құрамдарын тексеріп, содан кейін бақылаушыны тоқтатыңыз. Қалпына келтіру үшін оның деректерін сақтаңыз. Белсенді валидаторды алып тастау үшін алдымен комитет құрамын тиісті рұқсатпен өзгерту керек.
+
+```bash
+iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
+iroha --config "$ADMIN_CONFIG" ledger peer list all
+```
 
 ### Өзгерістерді қарау және қалпына келтіру {#view-changes-and-recovery}
 

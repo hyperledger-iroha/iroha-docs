@@ -1,12 +1,14 @@
 ---
 translation_locale: ur
 translation_source: /guide/security/storing-cryptographic-keys.md
-translation_source_hash: 168ee24e84f9225e81365658018717155476ae1508fefba5e0234e0bf6feefbd
+translation_source_hash: 84a383fe74bdb8f61a0bc643feacc56d6348151c433342f9fc85e28ad989c158
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+codex-semantic-review
 ---
 
 # کرپٹوگرافک چابیاں ذخیرہ کرنا {#storing-cryptographic-keys}
+
+[`iroha` · `iroha3d` · `kagami`](/ur/reference/binaries.md)
 
 ایک نجی کلید اپنی متعلقہ اتھارٹی کو اجازت یافتہ ہر کارروائی کی منظوری دے سکتی ہے۔ نجی کلید کبھی کسی کے ساتھ شیئر نہ کریں۔ بیج کا مواد، بازیابی کے راز، بیئرر ٹوکن اور برآمد شدہ کلیدی فائلیں اسی احتیاط سے محفوظ رکھیں۔
 
@@ -25,7 +27,7 @@ translation_engine: nllb-200-ct2+codex-semantic-review
 مقامی ترقی، کنٹرول شدہ ٹیسٹ یا محفوظ تحویلی منتقلی کے لیے کلید کو محدود اجازتوں والی فائل میں برآمد کیا جا سکتا ہے۔ کسی معاون Unix پلیٹ فارم پر `kagami` کے ساتھ نئی کلیدی ڈائرکٹری بنائیں:
 
 ```bash
-cargo run --bin kagami -- keys --algorithm ed25519 --out-dir ./client-key
+kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
 اصل ڈائرکٹری موجود ہونی چاہیے۔ ہدف نئی ڈائرکٹری ہو یا پہلے سے موجودہ صارف کی ملکیت ہو، اس کا موڈ `0700` ہو، اس میں علامتی روابط نہ ہوں اور وہ خالی ہو۔ Kagami، `public.key` اور `private.key` کو موڈ `0600` کے ساتھ لکھتا ہے؛ `--pop`، `pop.hex` بھی لکھتا ہے۔ جہاں Kagami صرف مالک تک محدود فائل سسٹم کے قواعد نافذ نہ کر سکے وہاں کمانڈ ناکام ہو جاتی ہے۔
