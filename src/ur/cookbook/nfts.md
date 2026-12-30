@@ -10,7 +10,7 @@ translation_engine: nllb-200-ct2
 
 ## نتیجہ {#outcome}
 
-Taira کی NFT state کا معائنہ کریں، پھر تیار کردہ مقامی نیٹ ورک پر ایک منفرد NFT کو register، update اور transfer کریں اور اس پر استفسار کریں۔ workflow مکمل qualified `name$domain.dataspace` NFT ID اور canonical I105 owner IDs استعمال کرتا ہے۔
+Taira پر NFT کی حالت دیکھیں۔ پھر بنائے گئے مقامی نیٹ ورک پر ایک منفرد NFT رجسٹر کریں، اسے اپ ڈیٹ کر کے منتقل کریں اور اس کی معلومات دوبارہ پڑھیں۔ یہ طریقہ مکمل `name$domain.dataspace` NFT ID اور مالکان کے معیاری I105 IDs استعمال کرتا ہے۔
 
 ## لازمی شرائط {#prerequisites}
 

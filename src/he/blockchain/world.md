@@ -19,7 +19,7 @@ translation_engine: nllb-200-ct2
 - סימני רשות לכל החשבונות
 - [שרשרת מבקרי תקופת הפעולה ](/he/blockchain/permissions.md#runtime-validators)
 
-בעת רישום או ביטול רישום של דומיינים, צמתים או תפקידים, `World` הוא היעד של [ההוראה](/he/blockchain/instructions.md).
+כאשר רושמים או מסירים רישום של תחומים, צמתים או תפקידים, `World` הוא היעד של [הוראת הרישום או ביטול הרישום](/he/blockchain/instructions.md).
 
 ## תצוגת מצב העולם (WSV) {#world-state-view-wsv}
 

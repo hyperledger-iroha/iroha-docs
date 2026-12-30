@@ -66,9 +66,6 @@ function shouldProtectUppercaseIdentifier(value: string): boolean {
  */
 export function clarifyTechnicalTranslationSource(source: string): string {
   const protectedSource = protectMachineTranslationLiterals(source)
-  // When API is already a protected source identifier, adding more copies
-  // would change the exact count required of the translated document.
-  const apiPrefix = /\bAPI\b/u.test(source) ? '' : 'API '
   const humanCallContext =
     /\b(?:Kaigi|WebRTC|audio|video|phone|telephone|meeting|conference|margin call)\b/iu.test(source) ||
     /\bcall (?:metadata|record|roster|ID|lifecycle|creation|name|room|participant|relay|signal(?:ing)?)\b/iu.test(
@@ -199,8 +196,13 @@ export function clarifyTechnicalTranslationSource(source: string): string {
     )
     .replace(/\btime events\b/giu, 'time-based event notifications')
     .replace(/\bEvents are emitted\b/gu, 'Typed event notifications are emitted')
-    .replace(/(?<![\p{L}\p{N}_/.`<>-])endpoints?(?![\p{L}\p{N}_/`<>-]|\.[\p{L}\p{N}])/giu, (word) =>
-      apiPrefix ? `${apiPrefix}${word.toLowerCase()}` : word,
+    .replace(
+      /(?<!network )(?<!API )(?<![\p{L}\p{N}_/.`<>-])endpoints(?![\p{L}\p{N}_/`<>-]|\.[\p{L}\p{N}])/giu,
+      'network endpoints',
+    )
+    .replace(
+      /(?<!network )(?<!API )(?<![\p{L}\p{N}_/.`<>-])endpoint(?![\p{L}\p{N}_/`<>-]|\.[\p{L}\p{N}])/giu,
+      'network endpoint',
     )
     .replace(
       /(?<!software )(?<![\p{L}\p{N}_/.`<>-])runtimes(?![\p{L}\p{N}_/`<>-]|\.[\p{L}\p{N}])/giu,
@@ -451,15 +453,21 @@ export function clarifyTechnicalTranslationSource(source: string): string {
       .replace(/\bCall (?=(?:the|an?|this|that)\b)/gu, 'Invoke ')
       .replace(/\bhost calls\b/giu, 'host-function invocations')
       .replace(/\bcontract calls\b/giu, 'contract invocations')
-      .replace(/\bread-only calls\b/giu, `read-only ${apiPrefix}requests`)
-      .replace(/\bservice calls\b/giu, `service ${apiPrefix}requests`)
+      .replace(/\bread-only calls\b/giu, 'read-only service requests')
+      .replace(/\bservice calls\b/giu, 'service requests')
       .replace(/\bnetwork calls\b/giu, 'network requests')
       .replace(/\bcalls\b/giu, 'technical invocations')
       .replace(/\bcall\b/giu, 'technical invocation')
   }
 
+  // `API` is deliberately protected as a technical acronym, so its marker
+  // hides the prefix from the endpoint lookbehind above. Preserve an explicit
+  // API endpoint exactly after restoring literals.
   return protectedSource
     .restore(clarified)
+    .replace(/\bAPI network endpoints\b/gu, 'API endpoints')
+    .replace(/\bAPI network endpoint\b/gu, 'API endpoint')
+    .replace(/\b(An|an) network endpoint\b/gu, (_match, article: string) => `${article[0]} network endpoint`)
     .replace(/\bsoftware execution environment environment\b/giu, 'software execution environment')
     .replace(/\bconsensus finalization consensus quorum\b/giu, 'consensus finalization quorum')
     .replace(/\bcryptographic commitment value cryptographic hash\b/giu, 'cryptographic hash of the binding value')
@@ -919,7 +927,7 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
       'Күп һыҙатлы башҡарыу һәр һыҙат субъекты өсөн өҫтәмә рәүештә детерминистик файҙалы йөккә хужалыҡ итеү хешын һәм һыҙатҡа хас RBC экземпляры хешын сығара. Был идентификаторҙар һыҙат тәҡдимдәре менән сертификаттарын глобаль йөрөтөүсе менән бәйләй; улар айырым глобаль консенсус сессияһы түгел. Блок төйөндә ғәмәлдәге commit сертификаты һәм уға тап килгән файҙалы йөк урындағы һаҡлағыста булғанда ғына финаллаша.',
     '- membership or access records': '- ағзалыҡ йәки инеү хоҡуғы яҙмалары',
     'An empty `items` array is a valid response on a public testnet. It means there are no NFTs in the current page, not that NFT instructions are unavailable.':
-      'Буш `items` массивы асыҡ тест селтәрендә дөрөҫ яуап булып тора. Был NFTs менән эшләү күрһәтмәләре мөмкин түгеллеген түгел, ә хәҙерге биттә NFT-лар юҡлығын аңлата.',
+      'Буш `items` массивы асыҡ тест селтәрендә дөрөҫ яуап булып тора. Был NFT күрһәтмәләре мөмкин түгеллеген түгел, ә хәҙерге биттә NFTs юҡлығын аңлата.',
     '| `Account` | Account lifecycle, metadata, alias, and identity events |':
       '| `Account` | Иҫәп яҙмаһының тормош циклы, метадатаһы, ҡушаматы һәм идентификация ваҡиғалары |',
     'Accounts are registered and unregistered with the generic [`Register` and `Unregister`](/blockchain/instructions.md#un-register) instructions. The active runtime validator decides who can create accounts and which permission tokens or roles are required.':
@@ -1826,7 +1834,7 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     'A decoder must enforce the expected discriminant.':
       'decoder သည် မျှော်မှန်းထားသော discriminant ကို မဖြစ်မနေ စစ်ဆေးရမည်။',
     'Choosing an endpoint or chain ID does not implicitly choose the address profile.':
-      'endpoint သို့မဟုတ် chain ID ကို ရွေးခြင်းက လိပ်စာပုံစံ ကို အလိုအလျောက် ရွေးပေးခြင်းမဟုတ်ပါ။',
+      'endpoint သို့မဟုတ် chain ID ကို ရွေးချယ်ခြင်းက လိပ်စာပရိုဖိုင်ကို အလိုအလျောက် ရွေးပေးခြင်း မဟုတ်ပါ။',
     "The Taira form applies Taira's sentinel to the same payload:":
       'Taira ပုံစံသည် တူညီသော payload ပေါ်တွင် Taira sentinel ကို အသုံးပြုသည်:',
     'The `convert`, `normalize`, and `audit` commands operate on the lower-level `AccountAddress` codec.':
@@ -1842,9 +1850,9 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     'All multi-byte integers below are unsigned and `big-endian`.':
       'အောက်ပါ multi-byte integer အားလုံးသည် unsigned ဖြစ်ပြီး `big-endian` ဖြစ်သည်။',
     'Use the compact form when the raw public-key payload is at most 255 bytes:':
-      'raw အများသုံးသော့ပါဒေတာ သည် 255 ဘိုက်အထိသာ ရှိပါက compact form ကို အသုံးပြုပါ:',
+      'အများသုံးကီး payload အကြမ်းသည် အများဆုံး ၂၅၅ ဘိုက်ရှိလျှင် ကျစ်လျစ်သောပုံစံကို အသုံးပြုပါ။',
     '| `public_key` | `key_len` bytes | Raw public-key payload   |':
-      '| `public_key` | `key_len` ဘိုက် | raw အများသုံးသော့ပါဒေတာ |',
+      '| `public_key` | `key_len` ဘိုက် | အများသုံးသော့၏ မူလဘိုက်ဒေတာ |',
     'Keys longer than 255 bytes use the extended form:':
       '255 ဘိုက်ထက်ရှည်သော key များသည် extended form ကို အသုံးပြုသည်:',
     'An extended encoding is not canonical for a key that fits the compact form.':
@@ -1854,7 +1862,7 @@ const CURATED_EXACT_TRANSLATIONS: Readonly<Record<string, Readonly<Record<string
     'A valid policy has at least one member, positive weights, no duplicate public keys, and a threshold from `1` through the sum of member weights.':
       'မှန်ကန်သော policy တစ်ခုတွင် အနည်းဆုံး member တစ်ဦး၊ သုညထက်ကြီးသော weight များ၊ duplicate public key မရှိခြင်းနှင့် `1` မှ member weight စုစုပေါင်းအထိရှိသည့် threshold တစ်ခု ပါရမည်။',
     "Canonical construction sorts members by the signing algorithm's stable name, a zero separator byte, and then the raw public-key bytes.":
-      'Canonical construction သည် member များကို signing algorithm ၏ stable name၊ zero separator byte၊ ထို့နောက် raw အများသုံးသော့ဘိုက်များ အလိုက် စီစဉ်သည်။',
+      'စံသတ်မှတ်တည်ဆောက်မှုတွင် အဖွဲ့ဝင်များကို လက်မှတ်ထိုး algorithm ၏ တည်ငြိမ်သောအမည်၊ သုညခြားနားဘိုက်နှင့် ထို့နောက် အများသုံးကီးဘိုက်အကြမ်းများအလိုက် အစဉ်လိုက်စီသည်။',
     'For an untrusted string, a conforming application should:':
       'မယုံကြည်ရသော string တစ်ခုအတွက် စံနှုန်းနှင့်ကိုက်ညီသော application သည် အောက်ပါတို့ကို လုပ်ဆောင်သင့်သည်:',
     '1. Trim only permitted transport whitespace around the complete value.':
@@ -2634,7 +2642,14 @@ function protectMachineTranslationLiterals(content: string): { masked: string; r
     return marker
   }
 
-  let masked = content.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[^\n]*(?:\n|$)/gmu, protect)
+  // Protect full technical link labels before clarifying words such as "crate".
+  let masked = content
+  for (const link of directMarkdownLinks(content).reverse()) {
+    if (isPreservedTechnicalLinkLabel(link.label.trim())) {
+      masked = masked.slice(0, link.labelStart) + protect(link.label) + masked.slice(link.labelEnd)
+    }
+  }
+  masked = masked.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[^\n]*(?:\n|$)/gmu, protect)
   masked = masked.replace(/(`+)([\s\S]*?)\1/gu, protect)
   masked = masked.replace(/\$\$[\s\S]*?\$\$/gu, protect)
   masked = masked.replace(/\\\[[\s\S]*?\\\]/gu, protect)
@@ -3796,11 +3811,13 @@ function sha256(content: string): string {
 
 /** Return exact technical tokens whose spelling translations must preserve. */
 export function technicalIdentifiers(source: string): Map<string, number> {
-  // Translation joins soft wraps and strips prose emphasis. Count the same
-  // identifiers on both sides of those Markdown-only changes.
-  source = source
-    .replace(/\bSORA[ \t]*\r?\n[ \t]*Nexus\b/gu, 'SORA Nexus')
-    .replace(/(?<!\w)_([A-Z][A-Za-z0-9]*)_(?!\w)/gu, '$1')
+  // Translation joins soft-wrapped prose and may omit emphasis delimiters.
+  // Count identifiers in the same visible prose on both sides; keep code literal.
+  const text = markdownTranslationUnits(source)
+    .map((unit) =>
+      unit.translate && unit.content.includes('_') ? removeTranslatableEmphasis(unit.content) : unit.content,
+    )
+    .join('')
   const counts = new Map<string, number>()
   for (const pattern of [
     TECHNICAL_TERM_PATTERN,
@@ -3808,16 +3825,16 @@ export function technicalIdentifiers(source: string): Map<string, number> {
     UPPERCASE_IDENTIFIER_PATTERN,
     DOMAIN_NAME_PATTERN,
   ]) {
-    for (const match of source.matchAll(pattern)) {
+    for (const match of text.matchAll(pattern)) {
       if (pattern === UPPERCASE_IDENTIFIER_PATTERN && !shouldProtectUppercaseIdentifier(match[0])) continue
       counts.set(match[0], (counts.get(match[0]) ?? 0) + 1)
     }
   }
-  const irohaVersionMatches = source.match(/\bIroha 3\b/gu) ?? []
+  const irohaVersionMatches = text.match(/\bIroha 3\b/gu) ?? []
   if (irohaVersionMatches.length > 0) {
     counts.set('Iroha', (counts.get('Iroha') ?? 0) + irohaVersionMatches.length)
   }
-  const nexusMatches = source.match(/\bNexus\b/gu) ?? []
+  const nexusMatches = text.match(/\bNexus\b/gu) ?? []
   if (nexusMatches.length > 0) counts.set('Nexus', nexusMatches.length)
   return counts
 }

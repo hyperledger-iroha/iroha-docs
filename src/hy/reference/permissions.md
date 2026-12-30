@@ -24,8 +24,8 @@ translation_engine: nllb-200-ct2
 |`CanRegisterAccount` |Հաշիվ |Գրանցեք հաշիվ:|
 |`CanUnregisterAccount` |Հաշիվ |Անհամապատասխանեք հաշիվը:|
 |`CanModifyAccountMetadata` |Հաշիվ |Փոխել հաշիվի մետադատները: |
-| `CanUnregisterAssetDefinition` | Ակտիվի սահմանում | Չեղարկել ակտիվի սահմանման գրանցումը։ |
-| `CanModifyAssetDefinitionMetadata` | Ակտիվի սահմանում | Փոփոխել ակտիվի սահմանման մետատվյալները։ |
+| `CanUnregisterAssetDefinition` | Ակտիվի սահմանում | Հանել ակտիվի սահմանումը գրանցումից։ |
+| `CanModifyAssetDefinitionMetadata` | Ակտիվի սահմանում | Փոխել ակտիվի սահմանման մետատվյալները։ |
 |`CanMintAssetWithDefinition` |Գույք |Մինետային ակտիվներ՝ հատուկ սահմանման համար: |
 |`CanBurnAssetWithDefinition` |Գույք |Սառել ակտիվները հատուկ սահմանման համար: |
 |`CanTransferAssetWithDefinition` |Գույք |Տրանսֆերային ակտիվներ՝ հատուկ սահմանման համար: |

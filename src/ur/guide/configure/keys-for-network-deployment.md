@@ -41,7 +41,7 @@ kagami keys --algorithm ed25519 \
   --out-dir ./client-key
 ```
 
-BLS توثیق کنندہ کے مواد کے ساتھ Proof-of-Possession بھی شامل کریں:
+توثیقی نوڈ کی BLS کلیدوں کے ساتھ ان پر تصرف کا ثبوت بھی شامل کریں:
 
 ```bash
 kagami keys --algorithm bls_normal --pop \
