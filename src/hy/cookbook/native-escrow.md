@@ -1,36 +1,38 @@
 ---
 translation_locale: hy
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: 32c7d3bd7e2dd991028562313309ddb2a5b620e2d54d16de571a9f7041a064ea
+translation_source_hash: 35364aa01ed8ab70a5a59da244701d31ff440d3958d2c4e47eac88957f8dbb05
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+claude-opus-5-5
 ---
-# Բնական ակտիվների վարկավճարը {#native-asset-escrow}
 
-## Արդյունքը {#outcome}
+# Ակտիվների ներկառուցված էսքրոու {#native-asset-escrow}
 
-Ընտրեք շուկայական պահպանակի եւ նպատակային կապակցված ակտիվների փակման միջեւ, գործարկեք ընթացիկ տիպավորված կյանքի ցիկլը Rust կամ Python, միացրեք յուրաքանչյուր փակման փորձը այն մնացած գումարի վրա, որը իրականում նկատել եք, եւ կազմեք բնօրինակ Kotodama պահպանակային մակերեսը JavaScript:
+## Արդյունք {#outcome}
 
-## Նախադրյալներ {#prerequisites}
+Ընտրություն կատարեք առևտրային հարթակի էսքրոուի և նպատակային հաշվին կապված ակտիվի արգելափակման միջև, Rust-ով կամ Python-ով անցեք ընթացիկ տիպավորված կենսացիկլը, արգելափակման յուրաքանչյուր կրկնափորձ կապեք իրականում դիտարկած մնացած գումարի հետ և JavaScript-ից կոմպիլացրեք Kotodama-ի ներկառուցված էսքրոուի ինտերֆեյսը։
 
-- Թվային ակտիվի սահմանում եւ բացող/վաճառող, որը ունի բավարար քանակություն:
-- Ֆինանսավորված, մեկ բանալիով I105 հաճախորդներ յուրաքանչյուր կողմի համար, որը ներկայացնում է քայլ։ Օգտագործեք լիազոր հաշվի կողմից վճարվող ընթացիկ `fee_payment` մտադրություն, որի վճարային ակտիվը համընկնում է Taira-ի faucet-ի ընթացիկ քաղաքականության հրապարակած ակտիվի հետ; մի՛ ներդրեք փաստաթղթերից վերցված ակտիվի ID։
-- Ներկայումս Rust կամ Python SDK _ ից Iroha commit `c8c872461e92f04325c350cdd952f4276e96f9dc`.
-- JavaScript կոմպիլերային օրինակի համար, Node.js 24 գումարած տեղական կառուցված `@iroha/iroha-js` փաթեթ եւ դրա ներկառուցված `iroha_js_host`; հետեւեք [JavaScript SDK աղբյուրի շինարարության կարգավորմանը](/hy/guide/tutorials/javascript.md#build-from-source): Բրաուզերի շինարարությունները պետք է ապահովեն `compilerUrl` ՝ փոխարենը ներբեռնելու ներկառուցված հոստը:
-- Taira-ը պետք է ընդունի ակտիվների փոխանցման եւ գրավման հրահանգները: Գույքի սեփականատերերը կարող են օգտագործել սովորական կյանքի ցիկլը, երբ իրենց ակտիվային քաղաքականությունը դա թույլ է տալիս; վեճի լուծումը պահանջում է գլոբալ `CanResolveEscrowDispute` թույլտվություն: Օգտագործեք ստեղծված տեղական ցանց, երբ բացակայել է անհրաժեշտ հանրային ցանցի լիազոր հաշիվը:
+## Նախապայմաններ {#prerequisites}
 
-Շուկայի պահպանակային մոդելներ վաճառող, գնորդ, վճարման եւ թողարկումից դուրս: Գնացական բանալիները անվանում են նպատակակետ եւ ընտրանքային տարբերակի թողարկման լիազոր հաշիվ. նրանք աջակցում են մասնակի հանմանը, չեղյալ հայտարարմանը եւ ժամկետի ավարտին:
+- Ակտիվի թվային սահմանում և էսքրոուն ստեղծող/վաճառող, որն ունի բավարար քանակ։
+- Միջոցներ ունեցող, մեկ բանալիով I105 հաշիվ՝ քայլ ուղարկող յուրաքանչյուր կողմի համար։ Յուրաքանչյուր կողմ վճարում է իր գործարքների ցանցային միջնորդավճարը։
+- Ընթացիկ Rust կամ Python SDK՝ Iroha-ի `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76` քոմիթից։
+- JavaScript կոմպիլյատորի օրինակի համար՝ Node.js 24, ինչպես նաև տեղում կառուցված `@iroha/iroha-js` փաթեթը և դրա նատիվ `iroha_js_host`-ը. հետևեք [JavaScript SDK-ի սկզբնական կոդից կառուցման ցուցումներին](/hy/guide/tutorials/javascript.md#build-from-source)։ Դիտարկիչի համար կառուցվածքները նատիվ հոսթը բեռնելու փոխարեն պետք է տրամադրեն `compilerUrl`։
+- Գեներացված տեղային ցանց [Iroha-ի գործարկում](/hy/get-started/launch-iroha.md) էջից կամ մեկ այլ ցանց, որտեղ կողմերն ունեն ակտիվը։ Ակտիվի տերերը կարող են օգտագործել սովորական կենսացիկլը, երբ դա թույլ է տալիս իրենց ակտիվի քաղաքականությունը։ Վեճը լուծելու համար պահանջվում է `CanResolveEscrowDispute` գլոբալ թույլտվությունը։
+
+Առևտրային հարթակի էսքրոուն մոդելավորում է վաճառողին, գնորդին, արտաշղթայական վճարումը և ապաարգելափակումը։ Ընդհանուր արգելափակումները նշում են նպատակային հաշիվը և, ըստ ցանկության, ապաարգելափակող առանձին հաշիվ. դրանք աջակցում են մասնակի դուրսբերման, չեղարկման և ժամկետի լրացման։
 
 ## Քայլեր {#steps}
 
-### 1. Rust-ով լրացրեք շուկայական պահպանումը: {#_1-complete-a-marketplace-escrow-with-rust}
+### 1. Առևտրային հարթակի էսքրոուի ամբողջական կատարում Rust-ով {#_1-complete-a-marketplace-escrow-with-rust}
 
-Այս ֆունկցիան ստանում է իրական տիպված IDs եւ հաճախորդներ: Այն բացում է 40 միավոր, թույլ է տալիս գնորդին ընդունել եւ նշել վճարումը դուրս շղթայից, ապա թույլ է տալիս վաճառողին ազատել պահպանումը: Յուրաքանչյուր ներկայացում անվանում է լիազոր հաշվի վճարման վճարողի միջոցով `FeePaymentIntent`.
+Այս ֆունկցիան ստանում է իրական տիպավորված ID-ներ և կլիենտներ։ Այն էսքրոու է բացում 40 միավորի համար, թույլ է տալիս գնորդին ընդունել առաջարկը և նշել արտաշղթայական վճարումը, ապա վաճառողին՝ ապաարգելափակել պահառության տակ գտնվող միջոցները։ Յուրաքանչյուր ուղարկում `FeePaymentIntent`-ի միջոցով նշում է, որ միջնորդավճարը վճարում է լիազորող հաշիվը, իսկ `submit`-ը վերադառնում է, երբ գործարքն արդեն Applied է։
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
     blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -40,7 +42,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -71,11 +72,28 @@ fn complete_marketplace_escrow(
 }
 ```
 
-Պահառության հաշիվը կառավարում է գրանցամատյանը։ Ակտիվ փոխանցելու սովորական թույլտվությունը որևէ մեկին իրավունք չի տալիս միջոցներ դուրս բերել գործող պահառությունից՝ շրջանցելով պայմանական դեպոնացման ընթացակարգը։
+`EscrowId::new(Hash::new("your-offer-name"))`-ը անունից ստանում է էսքրոուի ID։ Պահառության հաշիվը կառավարում է մատյանը։ Ակտիվի փոխանցման սովորական թույլտվության թոքեն տրամադրելը հնարավորություն չի տալիս գործող պահառությունից միջոցներ դուրս բերել էսքրոուի կենսացիկլից դուրս։
 
-### 2. Բացեք եւ մասամբ նկարեք Python-ով ընդհանուր փակումը: {#_2-open-and-partially-draw-a-generic-lock-with-python}
+### 2. Ընդհանուր արգելափակման ստեղծում և մասնակի դուրսբերում Python-ով {#_2-open-and-partially-draw-a-generic-lock-with-python}
 
-Ազատման լիազոր հաշիվը մինչև դուրսբերումը հարցումով կարդում է ստորագրված բնիկ գրառումը։ Հենց այդ `remaining_amount`-ի փոխանցումն ապահովում է լավատեսական զուգահեռություն: հնացած զուգահեռ հայտը մերժվում է՝ պահառության միջոցները երկու անգամ դուրս գրելու փոխարեն։ `client`-ը `ToriiClient` է, որը ստեղծված է `local_signing_context=LocalSigningContext(network_id)`-ով և ցանցի `chain_discriminant`-ով; գործարքների օգնականները ցանցի նույնականությունը վերցնում են այդ համատեքստից, իսկ ստորագրված հարցումները՝ որպես `network_id`։
+Մասնակի դուրսբերումից առաջ ապաարգելափակող հաշիվը ստորագրված հարցումով կարդում է ներկառուցված գրառումը։ Հենց այդ `remaining_amount`-ի փոխանցումն ապահովում է լավատեսական զուգահեռություն. հնացած զուգահեռ հարցումը մերժվում է, և պահառության միջոցները երկու անգամ չեն նվազեցվում։
+
+Կլիենտը ստեղծեք մեկ կոնկրետ ցանցի համար, ինչպես [Python-ի ձեռնարկում](/hy/guide/tutorials/python.md)՝
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+Ֆունկցիան ընդունում է այդ կլիենտը, կողմերի հաշիվների ID-ները և գաղտնի բանալիների չմշակված բայթերը։ SDK-ն մատյանի էսքրոուի ID-ն ստանում է `escrow_id` տեքստը հեշավորելով։
 
 ```python
 import secrets
@@ -93,21 +111,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
-    network_id = client.local_signing_context.network_id
 
     client.open_asset_lock_and_wait(
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -119,14 +135,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
-        authority=release_authority,
         network_id=network_id,
+        authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -134,8 +149,8 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
-        authority=release_authority,
         network_id=network_id,
+        authority=release_authority,
         private_key=release_private_key,
     )
 
@@ -146,9 +161,11 @@ def open_and_draw_lock(
     return escrow_id, after
 ```
 
-Գլխավոր էջ Python SDK կարող է ավտոմատ կերպով հարցում կատարել, երբ `expected_remaining_amount` բաց թողնվում է, սակայն դիտարկված արժեքը անցնելով՝ ստորագրված տնտեսական նախադրյալը տեսանելի է դառնում դիմման կոդում:
+Միջնորդավճարը վճարում է ստորագրող հաշիվը, եթե `fee_payment` չեք փոխանցում։
 
-Rust փակման հոսքերի համար ընթացիկ շինարարները պահանջում են նաեւ դիտարկված քանակը.
+Python SDK-ն կարող է ինքնաբերաբար հարցում կատարել, երբ `expected_remaining_amount`-ը բաց է թողնված, բայց դիտարկված արժեքը փոխանցելիս ստորագրված տնտեսական նախապայմանը տեսանելի է դառնում հավելվածի կոդում։
+
+Rust-ում արգելափակումների հետ աշխատելիս ընթացիկ կոնստրուկտորները նույնպես պահանջում են դիտարկված գումարը՝
 
 ```rust
 let before = opener
@@ -172,13 +189,13 @@ opener.submit(
 )?;
 ```
 
-`DrawdownAssetLock::new`-ն ընդունում է արգելափակումը, գումարը և դիտարկված մնացորդային գումարը; `CancelAssetLock::new`-ն ընդունում է արգելափակումը և դիտարկված մնացորդային գումարը։ Ռեեստրը մերժում է այս հրահանգներից ցանկացածը, եթե մնացորդային գումարը մինչ այդ փոխվել է։
+`DrawdownAssetLock::new`-ն ընդունում է երեք արժեք, իսկ `CancelAssetLock::new`-ը՝ երկու։ Երկուսն էլ մերժում են հարցումը, երբ արգելափակված է այլ գումար։
 
-### 3. Kotodama գրավման մակերեսը կազմեք JavaScript-ից: {#_3-compile-the-kotodama-escrow-surface-from-javascript}
+### 3. Kotodama-ի էսքրոուի ինտերֆեյսի կոմպիլացում JavaScript-ից {#_3-compile-the-kotodama-escrow-surface-from-javascript}
 
 JavaScript-ին պետք չէ հորինել անտիպ բնիկ հրահանգներ։ Ընթացիկ կոմպիլյատորը Kotodama-ին տրամադրում է ռեեստրի էսքրոուի ներկառուցված ֆունկցիաները; տեղակայումն այնուհետև հետևում է [Խելացի պայմանագրի կառուցում և տեղակայում](./smart-contracts.md) էջին։ `open_offer` մուտքի կետը `authorize(Admin)` է, ուստի կատարողը պահանջում է, որ այն կանչողն ունենա `CanUseContractPermission` տեղակայված հասցեի և `permission: "Admin"`-ի համար։
 
-Պահպանեք հետեւյալը՝ `native_escrow.ko`:
+Պահպանեք սա որպես `native_escrow.ko`՝
 
 ```kotodama
 seiyaku NativeEscrowAitai {
@@ -202,7 +219,7 @@ seiyaku NativeEscrowAitai {
 }
 ```
 
-Պահպանեք հետեւյալը որպես `compile-native-escrow.mjs` եւ օգտագործեք այն, որպեսզի կազմեք ճիշտ աղբյուրը Node.js-ից:
+Հետևյալը պահպանեք որպես `compile-native-escrow.mjs` և օգտագործեք Node.js-ից հենց այդ սկզբնական կոդը կոմպիլացնելու համար՝
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -222,44 +239,44 @@ console.log({
 })
 ```
 
-Գործարկեք այն աղբյուրի վրա կառուցված փաթեթավորման միջավայրից, որը նկարագրված է նախապայմաններում.
+Գործարկեք այն նախապայմաններում նկարագրված միջավայրից, որտեղ փաթեթը կառուցված է սկզբնական կոդից՝
 
 ```bash
 node ./compile-native-escrow.mjs
 ```
 
-## Փորձարկել {#verify}
+## Ստուգում {#verify}
 
-Պաշտոնական պահպանումների համար կատարեք հարցում `FindAssetEscrowById` եւ երկու կողմերի ակտիվները թողարկվելուց հետո: Գրանցումը պետք է լինի `Released`, նշեք ընդունող գնորդի անունը եւ ցույց տվեք, որ մնացած պահպանումը չկա: Վերեւում գտնվող Python կոճակի համար պահպանեք վերադարձված ID եւ կրկնել ստորագրված հարցումը.
+Առևտրային հարթակի էսքրոուի դեպքում ապաարգելափակումից հետո հարցումով կարդացեք `FindAssetEscrowById`-ը և երկու կողմերի ակտիվների մնացորդները։ Գրառումը պետք է լինի `Released`, նշի առաջարկն ընդունած գնորդին և ցույց տա, որ պահառության տակ ոչինչ չի մնացել։ Վերը բերված Python արգելափակման համար պահպանեք վերադարձված ID-ն և կրկնեք ստորագրված հարցումը՝
 
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
-    network_id=client.local_signing_context.network_id,
     private_key=release_private_key,
 )
 assert escrow_status(record) == "Locked"
 assert Decimal(str(record["remaining_amount"])) == Decimal("6")
 ```
 
-Բացի այդ, կատարեք հարցում նպատակակետի ակտիվների պահպանումը եւ հաստատեք, որ այն ավելացել է չորս միավորով: Գործարքի ստուգումը առանց գրառման արձանագրության եւ նպատակակետային հետագա վիճակի լիարժեք չէ ստուգում.
+Հարցումով ստուգեք նաև նպատակային հաշվի ակտիվի մնացորդը և համոզվեք, որ այն ավելացել է չորս միավորով։ Գործարքի անդորրագիրն առանց էսքրոուի գրառման և նպատակային հաշվի՝ գործողությունից հետո ունեցած վիճակի ամբողջական ստուգում չէ։
 
 ## Խնդիրների լուծում {#troubleshooting}
 
-- `Not permitted` բացման ընթացքում սովորաբար նշանակում է, որ լիազոր հաշիվը չի կարող ընտրված ակտիվը տեղափոխել պահպանում: վեճերի լուծումը ունի առանձին գլոբալ `CanResolveEscrowDispute` մուտք:
+- Բացելիս `Not permitted`-ը սովորաբար նշանակում է, որ լիազորող հաշիվը չի կարող ընտրված ակտիվը փոխանցել պահառության։ Վեճերի լուծման համար գործում է առանձին գլոբալ `CanResolveEscrowDispute` սահմանափակումը։
 - `asset lock remaining amount changed since the drawdown was prepared` (կամ `...since the cancellation was prepared`) սխալը լավատեսական զուգահեռության կոնֆլիկտ է։ Կրկին հարցումով կարդացեք գրառումը, որոշեք՝ արդյոք մյուս դուրսբերումը/չեղարկումը նախատեսված էր, և նոր հրահանգ ստորագրեք միայն այն դեպքում, եթե նոր վիճակն ընդունելի է։
-- Միայն կարգավորված ազատագրման լիազոր հաշիվը կարող է հանել վստահելի բանալին: Կայքը չի կարող ազատագրել այն միայն այն պատճառով, որ նա կստանա միջոցները:
-- Շուկայում թողարկումը վավեր է միայն ընդունման եւ վճարման ուղարկված վիճակի հետո, չեղյալ հայտարարությունը սահմանափակվում է նախորդ կյանքի ցիկլային վիճակների հետ:
-- Գործադրանքի ավարտը օգտագործում է հեղինակավոր գրառման ժամանակը: Մի վերաբերվեք տեղական պատային ժամացույցի ժամանակահատվածին որպես ապացույց, որ `ExpireAssetLock` կանցնի:
-- Հաշվարկի ձախողումը պատկանում է այն կողմին, որը ներկայացրել է այդ կենսամյակային փուլը: Հիմնադրամի գնորդը, վաճառողը / բացողը եւ ազատագրման իրավունքը անկախ են Taira:
+- Վստահելի արգելափակումից միջոցներ կարող է դուրս բերել միայն կազմաձևված ապաարգելափակող հաշիվը։ Նպատակային հաշիվը չի կարող ապաարգելափակել այն միայն այն պատճառով, որ ստանալու է միջոցները։
+- Առևտրային հարթակի էսքրոուի ապաարգելափակումը վավեր է միայն այն բանից հետո, երբ առաջարկն ընդունված է, իսկ վճարումը՝ նշված որպես ուղարկված. չեղարկումը հնարավոր է միայն կենսացիկլի ավելի վաղ վիճակներում։
+- Ժամկետի լրանալը որոշվում է մատյանի ժամանակով, և որոշիչը հենց դա է։ Տեղային ժամացույցով ժամանակի սպառումը մի համարեք ապացույց, որ `ExpireAssetLock`-ը կհաջողվի։
+- Միջնորդավճարի ձախողումը վերաբերում է կենսացիկլի տվյալ քայլն ուղարկող կողմին։ Գնորդի, վաճառողի կամ էսքրոուն ստեղծողի և ապաարգելափակող հաշվի միջոցները համալրեք առանձին-առանձին։
 
-## Աղբյուրը եւ դրա հետ կապված փաստաթղթերը {#source-and-related-docs}
+## Սկզբնական կոդ և հարակից փաստաթղթեր {#source-and-related-docs}
 
-- [Սահմանված commit վրա ստուգման ներկառուցված մոդելը ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/isi/escrow.rs)
-- [Native escrow ինտեգրման փորձարկումները փակված commit վրա](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/native_escrow.rs)
-- [Python գրավյալ հաճախորդի մեթոդները փակված commit վրա](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/python/iroha_python/src/iroha_python/client.py)
-- [Kotodama ներքին պահապանների նմուշը փակված commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_lang/src/samples/native_escrow.ko)
-- [Բնային ակտիվների պահպանում](/hy/blockchain/escrow.md)
-- [Գործունակ ակտիվներ](./fungible-assets.md)
-- [թույլտվություններ եւ դերակատարություններ](./permissions-and-roles.md)
+- [Ներկառուցված էսքրոուի հրահանգների մոդելը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_data_model/src/isi/escrow.rs)
+- [Ներկառուցված էսքրոուի ինտեգրացիոն թեստերը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/native_escrow.rs)
+- [Python կլիենտի էսքրոուի մեթոդները ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/python/iroha_python/src/iroha_python/client.py)
+- [Kotodama-ի ներկառուցված էսքրոուի նմուշը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [Ակտիվների ներկառուցված էսքրոու](/hy/blockchain/escrow.md)
+- [Փոխարինելի ակտիվներ](./fungible-assets.md)
+- [Թույլտվություններ և դերեր](./permissions-and-roles.md)

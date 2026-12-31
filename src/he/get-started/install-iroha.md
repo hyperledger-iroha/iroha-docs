@@ -1,34 +1,37 @@
 ---
 translation_locale: he
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
+translation_source_hash: 9c589fef462b564540b59427aaaeffe205d86b8c082ee52c32399cae098f6fc0
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
 
-# להתקין Iroha 3 {#install-iroha-3}
+# התקנת Iroha 3 {#install-iroha-3}
 
 [`iroha` · `iroha3d` · `kagami`](/he/reference/binaries.md)
 
-דף זה מכסה את זרימת העבודה הנוכחית להתקנה של שרשרת הכלים Iroha 3 והשניות המשתמשות במרחב עבודה `hyperledger-iroha/iroha` מקדימה.
+בדף הזה מתואר תהליך ההתקנה הנוכחי של ערכת הכלים והקבצים הבינאריים של Iroha 3 מתוך ה-workspace של מאגר המקור `hyperledger-iroha/iroha`.
 
-להתקנה ישירות על המארח, פעלו לפי הוראות Rust שבהמשך. להפעלת ארבעה מאמתים באמצעות Docker, התחילו במדריך [הפעלת Iroha 3](/he/get-started/launch-iroha.md).
+להתקנה ישירות על המארח, פעלו לפי הוראות Rust שבהמשך. להפעלת ארבעה מאמתים באמצעות Docker, התחילו במדריך [הפעלת Iroha 3](/he/get-started/launch-iroha.md#docker-kit).
 
-## 1. תנאים מוקדמים {#_1-prerequisites}
+## 1. דרישות מוקדמות {#_1-prerequisites}
 
-תקין את זה קודם:
+התקינו קודם את אלה:
 
-- [rustup](https://www.rust-lang.org/tools/install), כך שרשרת הכלים `rust-toolchain.toml` המחוברת (`1.99.1`) מותקנת באופן אוטומטי
+- [rustup](https://www.rust-lang.org/tools/install), כדי שערכת הכלים המקובעת ב-`rust-toolchain.toml` (`1.99.1`) תותקן אוטומטית
 - `git`
-- באופן אופציונלי, Docker ו Docker Compose עבור ההתחלה המהירה המקומית של מספר צמתים
+- אופציונלי: Docker עם Compose v2 ב-Linux, לרשת המקומית בקונטיינרים
+- אופציונלי: Python 3.11 ומעלה ו-[ripgrep](https://github.com/BurntSushi/ripgrep), לבדיקות של תורמי קוד
 
-## 2. מקלון את החלל העבודה {#_2-clone-the-workspace}
+## 2. שכפול ה-workspace {#_2-clone-the-workspace}
 
 ```bash
 git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
+git checkout --detach ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76
 ```
+
+הריצו `make doctor` בעותק קוד המקור כדי לקבל רשימה של כל מה שחסר, עם הפקודה שמתקינה אותו.
 
 ### סביבת פיתוח אופציונלית עם Nix {#optional-nix-development-shell}
 
@@ -40,45 +43,65 @@ rustc --version
 cargo --version
 ```
 
-כדי להוסיף כלי, חפשו את `devShells.default` בקובץ [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269). ברשימה `nativeBuildInputs` הוסיפו את `jq` בשורה נפרדת אחרי `pkg-config`. הריצו `exit`, פתחו מחדש את הסביבה ובדקו את הגרסה בעזרת `jq --version`.
+כדי להוסיף כלי, חפשו את `devShells.default` בקובץ [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/flake.nix#L261-L281). ברשימה `nativeBuildInputs` הוסיפו את `jq` בשורה נפרדת אחרי `pkg-config`. הריצו `exit`, פתחו מחדש את הסביבה ובדקו את הגרסה בעזרת `jq --version`.
 
-## 3. לבנות את מרחב העבודה {#_3-build-the-workspace}
+## 3. בניית ה-workspace {#_3-build-the-workspace}
 
-לבנות הכל:
+בנו יחד את הדמון, את לקוח שורת הפקודה ואת כלי הרשת, ואז הוסיפו אותם ל-`PATH`:
 
 ```bash
-cargo build --workspace
+cargo build --locked -p irohad -p iroha_cli -p iroha_kagami
 export PATH="$PWD/target/debug:$PATH"
 ```
 
-עבור מבנה קטן יותר ממוקד על המפעיל, תרכיב רק את השולשאות העיקריות:
+`kagami` מפעיל ובודק את `iroha3d` שנמצא לידו, ולכן בנו את שניהם מאותו עותק של קוד המקור.
 
-[בנייה ממקור](/he/reference/binaries.md#build-from-source)
+לעבודה עם חבילות חוזים, בנו גם את כלי Kotodama:
 
-השניים המוצאים נכתבים ל- `target/debug/` או `target/release/`.
+```bash
+cargo build --locked -p musubi -p kotodama_toolchain
+```
 
-## 4. לבדוק את הכלים המקימים {#_4-verify-the-installed-tools}
+לקבצים בינאריים ממוטבים, הוסיפו `--release` והשתמשו ב-`target/release` במקום:
+
+```bash
+cargo build --locked --release \
+  -p irohad --bin iroha3d --bin iroha3d_taira \
+  -p iroha_cli --bin iroha \
+  -p iroha_kagami --bin kagami
+```
+
+הקבצים הבינאריים שנוצרים נכתבים אל `target/debug/` או אל `target/release/`.
+
+`cargo build --workspace` מהדר כל crate ונמשך כ-20 דקות. הוא דרוש רק כשעובדים על Iroha עצמה.
+
+## 4. בדיקת הכלים המותקנים {#_4-verify-the-installed-tools}
 
 ```bash
 iroha3d --help
 iroha3d_taira --help
 iroha --help
 kagami --help
+iroha tools version
 ```
 
-ארבעת השניים שתשתמשו בהם בדרך כלל הם:
+אלה הקבצים הבינאריים שתשתמשו בהם בדרך כלל:
 
-- `iroha3d` עבור דיימון סטנדרטי צומת
-- `iroha3d_taira` למוצא ההסכם הקנוני Taira
-- `iroha` עבור גישה ל- CLI ל- Torii ולנקודות הסיום של המפעיל
-- `kagami` עבור מפתחות, פרופיל גנזיס ופרופילים של רשת מקומית.
+| קובץ בינארי | למה הוא משמש |
+| --- | --- |
+| `iroha3d` | הפעלת עמית |
+| `iroha3d_taira` | הפעלת מאמת של Taira עם פריסת הרשת הקבועה שלה |
+| `iroha` | קריאת ספר החשבונות, שליחת עסקאות ותשאול נקודות קצה למפעילים |
+| `kagami` | הפעלת רשתות מקומיות, פריסת חוזים ויצירת מפתחות ובלוק בראשית |
+| `musubi` | בנייה, בדיקה, פריסה וקריאה של חבילות חוזים ב-Kotodama |
+| `koto` | בדיקה, הידור, הרצת בדיקות ועיצוב של קובצי מקור עצמאיים ב-Kotodama |
 
-## 5. רשת מקומית אופציונלית ודרך Docker {#_5-optional-localnet-and-docker-path}
+## 5. אופציונלי: רשת מקומית ו-Docker {#_5-optional-localnet-and-docker-path}
 
-זרימת ה-localnet הנוכחית בתמיכה במקור נוצרת על ידי Kagami. היא כותבת קונפיג'ים של צמתים, ארטיפקטים של גנזיס, קונפיגור לקלינט, תסריטים של עוזר, וקובץ Compose אופציונלי שמתאים לקוד המוצא:
+Kagami יוצר רשתות מקומיות שמתאימות לקוד שבעותק המקור:
 
-- `kagami localnet up` לרשת מקומית מנוהלת ש־Kagami מפעיל ומפקח עליה
-- `kagami localnet generate` לסקריפטים מקומיים להפעלת עמיתים ישירות במערכת
-- `kagami docker` עבור Docker Compose שנוצר מפריט רשת מקומית.
+- `kagami localnet up` מפעיל ומנהל עבורכם רשת של ארבעה מאמתים
+- `kagami localnet generate` כותב לתיקייה שתבחרו את קובצי התצורה של העמיתים, את בלוק הבראשית החתום, את תצורת הלקוח ואת סקריפטי ההפעלה והעצירה
+- `kagami docker` כותב קובץ Docker Compose עבור תיקייה שנוצרה
 
-המשך עם [שיגור Iroha 3](/he/get-started/launch-iroha.md).
+המשיכו אל [הפעלת Iroha 3](/he/get-started/launch-iroha.md).

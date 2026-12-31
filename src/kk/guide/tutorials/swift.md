@@ -1,19 +1,24 @@
 ---
 translation_locale: kk
 translation_source: /guide/tutorials/swift.md
-translation_source_hash: a2aac90377f040f9b5ff25d7cd65e8206af9a2660500de23b57c585f56500f38
+translation_source_hash: e5e59681f450d31f38e61ec1ad33725706461e2de40360c3fa57a53098a566c6
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
+
 # Swift және iOS {#swift-and-ios}
 
-Жоғары деңгейлі жұмыс кеңістігі арқылы жіберілген Swift SDK — бұл `IrohaSwift/` астындағы `IrohaSwift` Swift пакеті. Оның пакет техникалық манифесті үш кітапхана өнімін анықтайды — `IrohaSwift`, `IrohaSwiftMobileTransports` және `IrohaSwiftTransferUI` — және iOS 15+ және macOS 12+ нұсқаларына Swift құралдар 5.9 көмегімен бағытталған.
+[Аударымды орындау](/kk/guide/tutorials/index.md#run-the-transfer)
 
-Пакет жергілікті `NoritoBridge` бинарлық нысанға байланысты. Пакетті шешу `../dist/NoritoBridge.xcframework` құрамын құрастырудан бұрын тексереді, ал транзакция немесе Connect крипто жолдары жергілікті белгілер жүктелмегенде bridge-unavailable қателіктерін шығарады.
+Негізгі жұмыс кеңістігімен жеткізілетін Swift SDK — `IrohaSwift/` ішіндегі `IrohaSwift` Swift пакеті. Оның пакет манифесті үш кітапхана өнімін — `IrohaSwift`, `IrohaSwiftMobileTransports` және `IrohaSwiftTransferUI` — анықтайды және Swift tools 5.9 арқылы iOS 15+ пен macOS 12+ жүйелеріне арналған.
 
-## Swift Бағдарламаны Басқару Құралы {#swift-package-manager}
+Оны iPhone, iPad немесе Mac қолданбасынан тізілім күйін оқу, транзакцияларды құрастыру және оларға қол қою, түпкіліктілікті күту, оқиғаларды ағынмен алу және әмиянға қосылу үшін пайдаланыңыз.
 
-Тексерілген жұмыс кеңістігіне қарсы әзірлеу кезінде SwiftPM нысанын жергілікті `IrohaSwift/` пакет каталогына нұсқаңыз. `Package.swift` пайдаланған пакет идентификаторы: `IrohaSwift`:
+Пакет нативті `NoritoBridge` екілік нысанына тәуелді. Пакетті анықтау кезеңі құрастырудан бұрын `NoritoBridge.xcframework` артефактісін тексереді, ал нативті символдар жүктелмесе, транзакция немесе Connect криптография функциялары көпірдің қолжетімсіздігі туралы қате шығарады.
+
+## Swift пакет менеджері {#swift-package-manager}
+
+Жұмыс кеңістігінің жергілікті көшірмесімен әзірлегенде SwiftPM-ге жергілікті `IrohaSwift/` пакет каталогын көрсетіңіз. `Package.swift` пайдаланатын пакет идентификаторы — `IrohaSwift`:
 
 ```swift
 dependencies: [
@@ -29,16 +34,27 @@ targets: [
 ]
 ```
 
-Қосымшаңыз үшін жолды реттеңіз. `examples/ios/ConnectMinimalApp/Package.swift` дәл сол тәуелділікті `../../../IrohaSwift` салыстырмалы жолымен көрсетеді.
+Жолды қолданбаңызға сай өзгертіңіз. Пакетті репозиторий көшірмесінің ішінде қалдырыңыз: ол `vendor/nearby` және `vendor/boringssl-swiftpm` ішіндегі бастапқы код пакеттерін пайдаланады.
 
-Пакетті шешер алдында ағымдағы нативті көпірді құрастырыңыз. Жергілікті әзірлеу және тесттер үшін мұны жұмыс алаңының түбірінен іске қосыңыз:
+### Нативті көпірді құрастыру {#build-the-native-bridge}
+
+Сізге толық Xcode, Python 3.12 және Apple платформаларының нысандары бар Rust 1.99.1 қажет. Алдымен Rust тәуелділіктерін жүктеп алыңыз, себебі құрастыру офлайн орындалады:
 
 ```bash
 cd /path/to/iroha
-python3.12 scripts/test_swift_local.py
+cargo fetch --locked
+
+export MOBILE_SDK_WALLET_RUNTIME_AUTHORITY=application-release-v1
+export MOBILE_SDK_WALLET_RUNTIME_TRUST_ED25519_HEX='<public-key-hex>'
+python3.12 scripts/build_norito_local_integration.py
+export MOBILE_SDK_APPLE_ARTIFACT_DIR="$PWD/target/norito-bridge-local/artifacts"
 ```
 
-Шығарылым құрастырулары `make bridge-xcframework` арқылы `dist/NoritoBridge.xcframework` жасайды; бұл команда `SOURCE_DATE_EPOCH`, `NORITO_BRIDGE_OUT_DIR`, `NORITO_BRIDGE_BUILD_DIR`, `NORITO_BRIDGE_ARCHIVE_OUTPUT` және `MOBILE_SDK_CARGO_LOCKFILE` айнымалыларын талап етеді. `IrohaSwift/Package.swift` көпірді `../dist/NoritoBridge.xcframework` ретінде көрсетеді.
+Екі `MOBILE_SDK_WALLET_RUNTIME` мәні қолданба қабылдайтын Kagemusha әмиян файлдарына кім қол қоятынын таңдайды: уәкілетті тараптың атауы және оның ашық Ed25519 кілті, 64 кіші әріпті он алтылық цифр түрінде.
+
+Скрипт `NoritoBridge.xcframework` артефактісін macOS, iOS құрылғылары және iOS симуляторы үшін құрастырады. Нәтиже өз машинаңызда әзірлеуге ғана арналған. Оны пайдаланбас бұрын [Репозиторий көшірмесіндегі Swift интеграциясы](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/docs/norito_bridge_release.md#checkout-local-swift-integration) құжатындағы тексеру қадамдарын аяқтаңыз. Сол құжатта шығарылатын қолданбаға арналған құрастыру да сипатталған.
+
+`MOBILE_SDK_APPLE_ARTIFACT_DIR` айнымалысын Xcode немесе `swift build` іске қосылатын ортада орнатыңыз. Онсыз пакет репозиторийдегі `dist/NoritoBridge.xcframework` артефактісін іздейді.
 
 Оның орнына жарияланған көпірді пайдалану үшін SwiftPM пакетті шешпес бұрын сәйкес `NoritoBridge` мұрағатын тұтынушы тексергішімен орнатыңыз. Ол үшін шығарушы коммиттің немесе оның тек бекітулерді механикалық түрде жаңартатын дәл еншілес коммитінің таза көшірмесі, сол көшірменің `Cargo.lock` файлының тек оқуға арналған сыртқы көшірмесі, Python 3.10+ және Apple командалық жол құралдары қажет, бірақ шығарушының Rust құралдар жинағы қажет емес. Мұрағаттың SHA-256 мәнін және толық шығарушы коммитті жүктелген файлдың өзінен емес, тәуелсіз аутентификацияланған шығарылым дәлелдерінен алыңыз:
 
@@ -53,29 +69,55 @@ python3 -I -S -B scripts/validate_norito_bridge_archive.py \
   --install-dir /absolute/path/to/clean-release-checkout/dist
 ```
 
-`IrohaSwift/VERSION` пакет пен мұрағаттың нұсқасын белгілейді. Алғашқы қол қойылған ашық шығарылым әлі жарияланбаған. [NoritoBridge тұтынушысын орнату](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/norito_bridge_release.md#consumer-installation) бөлімін қараңыз.
+`IrohaSwift/VERSION` пакет пен мұрағаттың нұсқасын белгілейді. Алғашқы қол қойылған ашық шығарылым әлі жарияланбаған. [NoritoBridge тұтынушысын орнату](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/docs/norito_bridge_release.md#consumer-installation) бөлімін қараңыз.
 
 ## Жылдам бастау {#quickstart}
+
+Swift SDK қол қойылған сұраныстарды тек HTTPS арқылы жібереді. Ол `http://127.0.0.1` мекенжайын қоса алғанда, кез келген `http://` мекенжайына аккаунттың тіркелгі деректерін қосудан бас тартады. Сондықтан мысалдар жалпыға ашық Taira сынақ желісін пайдаланады, онда сізге [қаржыландырылған аккаунт](/kk/cookbook/connect-to-taira.md) қажет. Жергілікті желіні пайдалану үшін оның Torii портының алдына TLS проксиін қойыңыз.
+
+### Қосылу {#connect}
 
 ```swift
 import Foundation
 import IrohaSwift
 
-let torii = ToriiClient(baseURL: URL(string: "http://127.0.0.1:8080")!)
-let sdk = IrohaSDK(baseURL: torii.baseURL)
+// Read these from your app's configuration and secure storage.
+let networkId = try NetworkId(literal: networkIdLiteral)
+let keypair = try Keypair(privateKeyBytes: privateKeyData)
 
-let keypair = try Keypair.generate()
-let accountId = try keypair.accountId()
+let networkPrefix = TairaTestnetProfile.i105Discriminant
+let accountId = try keypair.accountId(networkPrefix: networkPrefix)
+let auth = ToriiCanonicalRequestAuth(
+    accountId: accountId,
+    privateKey: keypair.privateKeyBytes
+)
 
-if #available(iOS 15.0, macOS 12.0, *) {
-    let balances = try await torii.accountAssets(of: accountId).page()
-    print("balances:", balances)
+let torii = ToriiClient(
+    baseURL: TairaTestnetProfile.toriiBaseURL,
+    localSigningContext: ToriiLocalSigningContext(networkId: networkId),
+    canonicalRequestAuth: auth
+)
+let sdk = IrohaSDK(toriiClient: torii)
+```
+
+`networkIdLiteral` — желінің генезис блогының хэші. Ол `hash:` деп басталады. `networkPrefix` — мекенжай префиксі: Taira желісінде 369, әдепкі бойынша 753. `Keypair.generate()` жаңа Ed25519 кілтін жасайды.
+
+### Оқу {#read}
+
+```swift
+let status = try await torii.getStatusSnapshot()
+print(status.status.peers, status.status.queueSize)
+
+for try await balance in torii.accountAssets(of: accountId).items(ToriiListQuery(limit: 100)) {
+    print(balance.asset, balance.quantity)
 }
 ```
 
-## Сынап көріңіз Taira Тек оқу үшін {#try-taira-read-only}
+`items` цикл келесі бетке жеткенде сол бетті сұратады. `page` бір бетті оқып, `items`, `nextCursor` және `total` мәндерін қайтарады. `domains`, `accounts`, `assetDefinitions`, `nfts`, `rwas`, `transactions`, `accountTransactions(of:)` және `assetHolders(of:)` дәл осылай жұмыс істейді.
 
-Құрылғы не симулятор ашық Taira соңғы нүктесіне жете алатынын растау үшін қарапайым HTTP тексеруінен бастаңыз:
+## Taira желісін тек оқу режимінде сынап көру {#try-taira-read-only}
+
+Құрылғының немесе симулятордың жалпыға ашық Taira соңғы нүктесіне жете алатынын растау үшін қарапайым HTTP тексеруінен бастаңыз:
 
 ```swift
 import Foundation
@@ -93,98 +135,181 @@ if #available(iOS 15.0, macOS 12.0, *) {
 }
 ```
 
-Сіз UI және қайта әрекет ету әрекетін жасап жатқанда `https://taira.sora.org/v1/assets/definitions?limit=5` үшін сол `URLSession` тексеруді пайдаланыңыз. Қолданба сендірілген сақтау орнынан криптографиялық қолтаңба материалын жүктегеннен және есептік жазба Taira-те қаржыландырылғаннан кейін ғана `IrohaSDK` жіберу көмекшілеріне ауысу жасаңыз.
+UI мен қайталау тәртібін құрастырып жатқанда `https://taira.sora.org/v1/assets/definitions?limit=5` үшін дәл сол `URLSession` тексеруін пайдаланыңыз. `IrohaSDK` жіберу көмекші функцияларына қолданба қол қою материалын қорғалған қоймадан жүктегеннен кейін және аккаунтта Taira желісінде қаражат болғаннан кейін ғана ауысыңыз.
 
-Транзакция құру және жіберу үшін `IrohaSDK` көмегін пайдаланыңыз. Бұл жергілікті көпірмен қолдаулы транзакция кодтағышын шақырады:
+## Жіберу және растау {#submit-and-confirm}
+
+Транзакцияны құрастырып, жіберу үшін `IrohaSDK` көмекші функцияларын пайдаланыңыз. Олар нативті көпірге негізделген транзакция кодтауышын шақырады:
 
 ```swift
-let transfer = TransferRequest(
-    networkId: try NetworkId(literal: "<exact-network-id>"),
-    authority: accountId,
-    assetDefinitionId: "66owaQmAQMuHxPzxUN3bqZ6FJfDa",
-    quantity: "1",
-    destination: accountId,
-    description: "demo",
-    feePayment: .authority(chargeLimits: [], gasLimit: nil)
-)
+let createdAt = torii.recommendedCreationTimeMs()
 
-if #available(iOS 15.0, macOS 12.0, *) {
-    let status = try await sdk.submitAndWait(
-        transfer: transfer,
-        keypair: keypair
+let quoted = try await InstructionTransactionV1.quotedPayload(
+    draftFeePayment: .authority(chargeLimits: [], gasLimit: nil),
+    client: torii,
+    transactionKey: keypair,
+    canonicalAuth: auth,
+    chainDiscriminant: networkPrefix
+) { feePayment in
+    try IrohaSDK.buildTransferPayload(
+        transfer: TransferRequest(
+            networkId: networkId,
+            authority: accountId,
+            assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+            quantity: "1",
+            destination: recipientId,
+            feePayment: feePayment
+        ),
+        creationTimeMs: createdAt
     )
-    print(status.status.kind)
+}
+
+let message = InstructionTransactionV1.signingMessage(payload: quoted.payload)
+let envelope = try InstructionTransactionV1.envelope(
+    payload: quoted.payload,
+    signature: try keypair.sign(message),
+    ed25519PublicKey: keypair.publicKey
+)
+print("Submitting", envelope.hashHex)
+
+let result = try await sdk.submitAndWait(
+    envelope: envelope,
+    pollOptions: PipelineStatusPollOptions(timeout: 60)
+)
+print(result.status.kind, result.status.blockHeight ?? 0)
+```
+
+Нобайдағы комиссия оны қол қоятын аккаунт төлейтінін білдіреді. `quotedPayload` транзакцияны құрастырып, оның нақты комиссиясын Torii-ден сұрайды және қайтарылған шектеулермен қайта құрастырады. Содан кейін сіз сол мазмұнға қол қойып, жібересіз. Желі қол қойылған шектеулерден артық комиссияны ешқашан алмайды. Бұл көмекші функцияға Ed25519 кілті қажет.
+
+`submitAndWait` транзакция `Applied` болғанда қайтады.
+
+Комиссияның қауіпсіз ең жоғарғы мәнін алдын ала білсеңіз, оны сұранысқа алынатын соманың шегі ретінде енгізіп, қысқарақ түрін пайдаланыңыз. Оған қол қойылған сұраныс қажет емес:
+
+```swift
+let maximumFee = try FeeChargeLimit(
+    kind: .nexus,
+    assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+    maxAmount: "1"
+)
+let transfer = TransferRequest(
+    networkId: networkId,
+    authority: accountId,
+    assetDefinitionId: TairaTestnetProfile.xorAssetDefinitionId,
+    quantity: "1",
+    destination: recipientId,
+    feePayment: .authority(chargeLimits: [maximumFee], gasLimit: nil)
+)
+let applied = try await sdk.submitAndWait(transfer: transfer, keypair: keypair)
+```
+
+`TransferRequest`, `MintRequest` және `BurnRequest` қол қоймас бұрын канондық аккаунт ID мәндерін және префикссіз канондық Base58 актив анықтамасы ID мәндерін тексереді.
+
+## Оқиғаларды ағынмен алу {#stream-events}
+
+::: warning
+`streamEvents(filter:)` әдісі `ToriiEventFields` ішіндегі өрістер бойынша сүзгі қабылдайды. Ағындар тек нақты уақытта жұмыс істейді және өткен оқиғаларды қайта жібермейді. Ағынды транзакцияны жібермес бұрын ашыңыз, ал қайта қосылған соң транзакция мәртебесін оқыңыз.
+:::
+
+```swift
+for try await message in torii.streamTransactionStatusEvents(hashHex: envelope.hashHex) {
+    print(message.event.status, message.event.rejectionCode?.rawValue ?? "")
 }
 ```
 
-`TransferRequest`, `MintRequest` және `BurnRequest` қол қою алдында канондық есептік жазба идентификаторларын және канондық, префикссіз Base58 актив анықтамасы идентификаторларын тексереді.
+## Қателерді өңдеу {#handle-errors}
 
-## Табиғи сенімгерлік есеп {#native-escrow}
+| Қате | Мағынасы |
+| --- | --- |
+| `ToriiClientError.api` | Torii сұранысты қабылдамады. Оның мәнінде `code`, `message` және `details` бар. |
+| `ToriiClientError.invalidQuery` | Сұрау жарамсыз. SDK оны жіберген жоқ. |
+| `ToriiClientError.dataModelMismatch`, `.transactionSchemaMismatch` | SDK мен түйін әртүрлі ревизиялардан алынған. |
+| `PipelineStatusError.failure` | Транзакция `Rejected` немесе `Expired` мәртебесімен аяқталды. |
+| `PipelineStatusError.timeout` | Нәтиже белгісіз. Хэшті тексеріңіз; жаңа транзакция жібермеңіз. |
+
+## Кіріктірілген эскроу {#native-escrow}
 
 Swift нарықтық эскроу нұсқауларын `NativeEscrowInstructionBuilders` немесе сәйкес `IrohaSDK.build*Escrow*` көмекшілері арқылы Norito JSON жүктемелері ретінде жасайды. Мысалдар және дауды шешуші рұқсат токені үшін [Туынды активтерді сенімхатта сақтау](/kk/blockchain/escrow.md#swift-and-ios)-ге қараңыз.
 
 ## Қол қою {#signing}
 
-`Keypair` - бұл Ed25519 ыңғайлылығы API. Басқа алгоритмдер үшін `defaultSigningAlgorithm` көмегімен `IrohaSDK` құрыңыз және `generateSigningKey()` немесе `signingKey(fromSeed:)` қолданыңыз:
+`Keypair` — Ed25519 алгоритміне арналған ыңғайлы API. Басқа алгоритмдер үшін `IrohaSDK` нысанының `generateSigningKey()` немесе `signingKey(fromSeed:)` әдісін пайдаланыңыз. `IrohaSDK` нысанын жасағанда басқа `defaultSigningAlgorithm` бермесеңіз, олар ML-DSA-65 кілтін жасайды:
 
 ```swift
-let pqSdk = IrohaSDK(
-    baseURL: torii.baseURL,
-    defaultSigningAlgorithm: .mlDsa
+let signingKey = try sdk.generateSigningKey()
+let pqAccountId = try AccountId.makeI105(
+    publicKey: signingKey.publicKey(),
+    algorithm: signingKey.algorithm.wireName,
+    networkPrefix: networkPrefix
 )
-let signingKey = try pqSdk.generateSigningKey()
 ```
 
-`SigningAlgorithm` enum қазіргі уақытта Ed25519, secp256k1, BLS кәдімгі және кіші нұсқаларды, ML-DSA, GOST R 34.10-2012 параметрлер жинақтарын және SM2 қамтиды. Ed25519 ыңғайлылық жолынан тыс жерде жергілікті көпірді қолдау қажет.
+Кілтті `sdk.buildSignedTransfer(transfer:signingKey:)` әдісіне беріп, содан кейін қайтарылған конвертті жіберіңіз.
 
-## Қосу {#connect}
+`SigningAlgorithm` тізбелеуі Ed25519, secp256k1, BLS алгоритмінің normal және small нұсқаларын, ML-DSA-65, ML-DSA-87, GOST R 34.10-2012 параметрлер жинақтарын, SM2 және SM3 хэші бар Aigis-sig2 алгоритмін қамтиды. Ed25519 ыңғайлы жолынан тыс жағдайда нативті көпірдің қолдауы қажет.
 
-Connect клиенті Swift кодында жүзеге асырылған, крипто және frame кодектерін `NoritoBridge` қамтамасыз етеді:
+## Connect арқылы қосылу {#connect-1}
+
+Connect клиенті Swift бастапқы кодында іске асырылған, ал оның криптографиясы мен кадр кодектері `NoritoBridge` негізінде жұмыс істейді:
 
 ```swift
-let sessionID = Data(repeating: 0, count: 32) // replace with the session bytes
-let sid = "<session-id-from-/v1/connect/session>"
+let appKeys = try ConnectCrypto.generateKeyPair()
+let created = try await torii.createConnectSession(
+    networkID: networkId,
+    appPublicKey: appKeys.publicKey,
+    nonce: nonce // 16 random bytes
+)
 let request = try ConnectClient.makeWebSocketRequest(
-    baseURL: URL(string: "https://node.example")!,
-    sid: sid,
+    baseURL: torii.baseURL,
+    sid: created.sid,
     role: .app,
-    token: "<token>"
+    token: created.tokenApp
 )
 
-let client = ConnectClient(request: request)
-await client.start()
-
-let keyPair = try ConnectCrypto.generateKeyPair()
+let connect = ConnectClient(request: request)
 let session = try ConnectSession(
-    networkID: try NetworkId(literal: "<exact-network-id>"),
-    appPublicKey: keyPair.publicKey,
+    networkID: networkId,
+    appKeyPair: appKeys,
     nonce: nonce,
-    relayToken: "<token>",
-    client: client
+    relayToken: created.tokenRelay,
+    client: connect
 )
+await connect.start()
+
+try await session.sendOpen(open: ConnectOpen(
+    appPublicKey: appKeys.publicKey,
+    appMetadata: ConnectAppMetadata(name: "Demo app", iconURL: nil, description: nil),
+    constraints: ConnectConstraints(networkID: networkId),
+    permissions: ConnectPermissions(methods: ["SIGN_REQUEST_TX"])
+))
+for try await event in session.eventStream() {
+    print("connect event:", event)
+}
 ```
 
-`ConnectSession` ашу және жабу басқару элементтерін, шифрланған деректер контейнерін оқу, бағыттау кілттерін, ағынды басқаруды, оқиға ағындарын, баланс ағындарын және диагностикалық журналдарды басқарады.
+Қолданба кілттері — аккаунт кілттері емес, осы сеансқа жаңадан жасалған ML-KEM-768 кілттері.
+
+`ConnectSession` ашу мен жабу басқару хабарларын, шифрланған конверттерді оқуды, бағыт кілттерін, ағынды реттеуді, оқиға ағындарын, баланс ағындарын және диагностика журналдарын өңдейді.
 
 ## Ағымдағы қамту {#current-coverage}
 
-Swift көзі қазіргі уақытта мыналарды қамтиды:
+Swift бастапқы коды қазір мыналарды қамтиды:
 
-- `ToriiClient` HTTP есеп-шоттар, активтер, лақап аттар, шолушы беттері, RWA, келісімшарттар, көп қолды, басқару, жазылымдар, деректер қолжетімділігі, құпия активтер, түйін/жүру уақыты күйі, денсаулық, көрсеткіштер, және SSE ағындары үшін көмекшілер
-- `IrohaSDK` аудару, шығару, жою, ZK активін тіркеу, метадеректер, идентификатор талаптары, көпқолтаңбалы тіркеу, келісімшарт орналастыру және басқару бюллетеньдері үшін транзакция құрастырушылары мен жіберу/сұрау көмекшілері
-- `PendingTransactionQueue` және `FilePendingTransactionQueue` арқылы күтуші транзакциялар кезегін қолдау
-- тіркелгі-мекенжай және I105 көмекшілері арқылы `AccountAddress` және `AccountId`
-- Ed25519, secp256k1, ML-DSA, BLS, GOST, және SM2 қолтаңба беттері, қажет болған жағдайда жергілікті көпірді қолдаумен
-- нарық және анонимді эскроу үшін жергілікті эскроу нұсқаулығының жүктемесін құрастыру құралдары
-- WebSocket, frame, crypto, session, queue, replay және диагностика көмекшілерін қосу
-- KAGEMUSHA V1 сым пішімінің көмекші құралдары және нативті әмиянның Advance провайдері, тіркелу, қалпына келтіру мен қабылданған алмасу шақыруларына арналған iPhone платформа адаптері
-- SoraFS, мәліметтердің қолжетімділігі және дәлел-қосымша көмекшілері
+- аккаунттарға, активтерге, бүркеншік аттарға, шолғыш беттеріне, RWA, келісімшарттарға, көп қолтаңбаға, басқаруға, жазылымдарға, деректер қолжетімділігіне, құпия активтерге, түйін/орындау ортасының мәртебесіне, жай-күйге, метрикаларға және SSE ағындарына арналған `ToriiClient` HTTP көмекші функциялары
+- аударым, эмиссия, жою, ZK активін тіркеу, метадеректер, идентификаторға өтінімдер, көп қолтаңбалы аккаунтты тіркеу, келісімшартты орналастыру және басқару бюллетеньдері үшін `IrohaSDK` транзакция құрастырушылары, жіберу және мәртебе сұрау көмекші функциялары
+- `PendingTransactionQueue` және `FilePendingTransactionQueue` арқылы күтудегі транзакциялар кезегін қолдау
+- `AccountAddress` және `AccountId` арқылы аккаунт мекенжайы мен I105 көмекші функциялары
+- Ed25519, secp256k1, ML-DSA, BLS, GOST және SM2 қол қою интерфейстері, қажет жерде нативті көпір қолдауымен
+- маркетплейс эскроуы мен актив құлпының күшін жоюға арналған кіріктірілген эскроу нұсқауы мазмұнының құрастырушылары
+- Connect үшін WebSocket, кадр, криптография, сеанс, кезек, қайта жіберу және диагностика көмекші функциялары
+- Kagemusha әмиянының V1 хабарлары, тіркеуі және iPhone кілт қоймасы, сондай-ақ оларды тасымалдайтын QR, Nearby және NFC арналары
+- Kaigi қоңырауының нұсқаулары және құпия қоңырау дәлелдемелері; [Kaigi авторизациясы](/kk/guide/tutorials/kaigi.md) бөлімін қараңыз
+- SoraFS, деректер қолжетімділігі және дәлелдеме тіркемелері үшін көмекші функциялар
 
-## API Мысалдар {#api-examples}
+## API мысалдары {#api-examples}
 
-Жалпы қолдану үшін `IrohaSwift/Sources/IrohaSwift` пайдаланыңыз және сол дереккөз нұсқасынан сынақтан өткізілген қолдану мысалдары үшін `IrohaSwift/Tests/IrohaSwiftTests` пайдаланыңыз.
+Жалпыға ашық іске асырылымды `IrohaSwift/Sources/IrohaSwift` ішінен, ал дәл сол бастапқы код ревизиясындағы тексерілген қолдану мысалдарын `IrohaSwift/Tests/IrohaSwiftTests` ішінен қараңыз.
 
-## Дерек көздері {#source-references}
+## Бастапқы код сілтемелері {#source-references}
 
 - `IrohaSwift/Package.swift`
 - `IrohaSwift/VERSION`

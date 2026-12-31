@@ -1,43 +1,76 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/consensus.md
-translation_source_hash: 7f285ca9cc10af379224b8fd634397a9a22d4d4638dd635cf17e5a8130434066
+translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
 
 # Consensus {#consensus}
 
-Les transactions entrent dans une file d'attente avant que Sumeragi ne les propose dans un bloc. Les validateurs valident et exécutent indépendamment la proposition, puis signent uniquement la transition d'état qu'ils peuvent reproduire. Un bloc est validé après que le quorum requis de validateurs est d'accord sur ce résultat et que la charge utile correspondante est disponible.
+Les transactions entrent dans une file d’attente avant que Sumeragi ne les propose dans un bloc. Les validateurs valident et exécutent la proposition de façon indépendante, puis ne signent que la transition d’état qu’ils peuvent reproduire. Un bloc est finalisé une fois que le quorum de validateurs requis s’accorde sur ce résultat et que la charge utile correspondante est disponible.
 
-Tous les réseaux Iroha 3 utilisent des manifestes techniques et des morceaux RS16 de disponibilité des données signés, ainsi qu'une récupération par un organisme certifié. La disponibilité des données est une exigence de consensus, et non une fonctionnalité de déploiement optionnelle.
+Tous les réseaux Iroha 3 utilisent des manifestes et des fragments RS16 signés pour la disponibilité des données, ainsi que la récupération de corps de bloc certifiés. La disponibilité des données est une exigence du consensus, pas une fonction de déploiement facultative.
+
+Cette page explique comment les validateurs se mettent d’accord sur un bloc, ce qu’ils font lorsqu’un leader ou une charge utile manque, et comment observer ce processus sur un réseau en fonctionnement.
 
 ## Sumeragi {#sumeragi}
 
-Sumeragi est le moteur de consensus tolérant aux fautes byzantines de Iroha. Il prend les transactions de la file d'attente, fait en sorte que les pairs du réseau de validateurs s'accordent sur le même bloc ordonné, et ne finalise ce bloc qu'après qu'un nombre suffisant de validateurs aient reproduit le même résultat et signé le certificat d'engagement du consensus.
+Sumeragi est le moteur de consensus d’Iroha, tolérant aux pannes byzantines. Il prend des transactions dans la file d’attente, amène les pairs validateurs à s’accorder sur le même bloc ordonné et ne finalise ce bloc qu’une fois que suffisamment de validateurs ont reproduit le même résultat et signé le certificat Commit.
 
-### Proposition et chemin de commit {#proposal-and-commit-path}
+### De la proposition à la finalisation {#proposal-and-commit-path}
 
-Sumeragi fait progresser le registre d’une hauteur de bloc à la fois. À chaque hauteur, un validateur est le proposant de la vue courante. Il prélève les transactions admissibles dans la file d’attente, construit un bloc candidat et annonce sa proposition à l’ensemble actif des validateurs. Les chaînes inactives ne produisent aucun bloc vide.
+Sumeragi fait avancer le registre d’une hauteur de bloc à la fois. À chaque hauteur, un validateur joue le rôle de leader pour la vue en cours. Le leader prélève les transactions admissibles dans la file d’attente, construit un bloc candidat et annonce la proposition à l’ensemble des validateurs actifs.
 
-Le même pipeline de traitement Sumeragi est utilisé à la fois dans les déploiements avec permission et dans ceux utilisant le Proof-of-Stake Nominé (NPoS) :
+Les propositions suivent le travail à effectuer. Un leader ne propose jamais de bloc vide ; un réseau inactif reste donc à la même hauteur jusqu’à ce qu’il y ait une transaction à inclure.
 
-1. Un validateur propose un bloc à partir des transactions en attente.
-2. Les validateurs valident la proposition en exécutant les transactions contre le même état mondial.
-3. Les validateurs échangent des votes et des certificats de quorum de consensus pour la hauteur et la vue actuelles.
-4. Une fois que le quorum de validation est atteint, les pairs du réseau valident le bloc et mettent à jour leur état du monde.
+Chaque tour, c’est-à-dire une vue d’une hauteur donnée, place le comité dans un ordre que tous les validateurs calculent eux-mêmes :
 
-Les validateurs ne signent que les données qu'ils peuvent reproduire localement. Avant de voter, un validateur vérifie que la proposition appartient à la chaîne, à la hauteur et à la vue prévues ; que les signatures et les limites des transactions respectent les règles du protocole ; que le routage de la voie d'exécution et la validation de l'exécutant soient déterministes ; et que l'exécution de la charge utile produit la transition d'état attendue. Si le résultat local diffère, le validateur rejette la proposition au lieu de voter pour elle.
+| Rôle | Qui | Tâche |
+| ---------- | ---------------------------------------------- | ------------------------------------------------------- |
+| Leader | Le premier validateur de l’ordre | Construit le bloc et l’envoie à tous les autres membres |
+| Ensemble A | Les `2f + 1` premiers validateurs, leader compris | Vote dans le cas normal |
+| Collecteur de votes (proxy tail) | Le dernier validateur de l’ensemble A | Recueille les votes et diffuse chaque certificat |
+| Ensemble B | Les `f` validateurs restants | Vérifie et stocke le bloc, et vote si l’ensemble A est lent |
 
-Les votes sont de petits messages de consensus signés. Ils se réfèrent au bloc proposé, à la hauteur, à la vue et à l'identité du validateur. Les signatures vérifiées forment des certificats de quorum de préparation et d'engagement du consensus. Un certificat de commit de consensus est la preuve durable que suffisamment de validateurs ont observé le même résultat pour le même bloc. Les validateurs de l'ensemble A envoient normalement leurs votes Prepare et Commit à la queue proxy (proxy tail) du tour, qui agrège exactement le nombre de votes égaux requis et diffuse le certificat. Si un certificat tarde, les validateurs de l'ensemble B votent aussi auprès de la queue proxy ; en dernier recours, chaque validateur diffuse son vote et tout validateur peut agréger le certificat.
+La position de leader passe au validateur suivant à chaque hauteur, puis de nouveau après chaque vue qui échoue. Un validateur dont le tour a été sauté dans des blocs finalisés récents est placé derrière les autres pendant un certain temps, 128 blocs par défaut.
+
+<CommitteeBloom controls />
+
+Mettez un validateur hors ligne pour voir comment les autres réagissent. Le comité continue de fonctionner tant qu’au moins `2f + 1` validateurs sont en ligne.
+
+Le même pipeline Sumeragi sert dans les déploiements à permissions et dans les déploiements en preuve d’enjeu avec nomination (Nominated Proof-of-Stake, NPoS) :
+
+1. Le leader signe une proposition et l’envoie à tous les autres membres, avec les fragments signés de la charge utile.
+2. Chaque membre reconstruit la charge utile, la vérifie, la stocke durablement et exécute les transactions sur le même état mondial.
+3. Les membres de l’ensemble A envoient un vote Prepare au collecteur de votes. Le vote indique le hash du bloc et le résultat d’exécution.
+4. Le collecteur de votes combine `2f + 1` votes concordants en un certificat Prepare et le diffuse.
+5. Les membres de l’ensemble A qui détiennent le certificat Prepare envoient un vote Commit au collecteur de votes.
+6. Le collecteur de votes combine `2f + 1` votes concordants en un certificat Commit et le diffuse. Le bloc est définitif.
+7. Chaque membre écrit le bloc dans son stockage de blocs, met à jour son état mondial et commence la hauteur suivante.
+
+Si les certificats n’arrivent pas à temps, d’autres validateurs interviennent avant que la vue ne soit abandonnée. D’abord, l’ensemble B envoie lui aussi ses votes au collecteur. Si cela ne suffit pas, chaque membre diffuse ses votes à tout le comité, et n’importe quel membre peut construire le certificat.
+
+Les validateurs ne signent que des données qu’ils peuvent reproduire localement. Avant de voter, un validateur vérifie que la proposition appartient à la chaîne, à la hauteur et à la vue attendues, qu’elle provient du leader de cette vue, que la charge utile correspond à son manifeste signé, et que les signatures et les limites des transactions sont valides. La proposition n’indique pas le résultat attendu. Chaque validateur calcule le résultat et le place dans son propre vote. Des votes pour des résultats différents ne s’additionnent jamais en un même certificat ; un validateur qui calcule autre chose ne peut donc pas changer l’issue.
+
+Les votes sont de petits messages de consensus signés. Ils désignent l’instance du réseau, l’époque, la hauteur, la vue, le hash du bloc, le résultat d’exécution et le validateur. Les signatures vérifiées forment les certificats de quorum Prepare et Commit. Un certificat Commit est la preuve durable qu’un nombre suffisant de validateurs a observé le même résultat pour le même bloc.
+
+Tous les membres d’un comité signent avec le même algorithme. Iroha en prend en charge deux pour les clés de consensus, et la genèse fixe ce choix :
+
+| Algorithme | Nom dans `kagami` | Certificat |
+| ---------------------- | ------------- | -------------------------------------------------------------- |
+| BLS-normal (BLS12-381) | `bls_normal` | Les signatures sont combinées en une seule valeur de 96 octets |
+| ML-DSA-65 | `ml-dsa` | Post-quantique ; contient une signature de 3 309 octets par signataire |
+
+Tous deux exigent une preuve de possession, c’est-à-dire une signature qui prouve que l’opérateur détient la clé privée. Un comité qui mélange les deux algorithmes est rejeté. Un réseau NPoS démarré avec BLS-normal peut passer à ML-DSA-65 à une limite d’époque, au moyen du paramètre `validator_voting_upgrade_v1` contrôlé par la gouvernance. Ce passage est irréversible.
 
 ### Quorum et observateurs {#quorum-and-observers}
 
-Le protocole de la première version n’admet qu’un comité votant de taille exactement `3f + 1`, comprenant de 4 à 31 validateurs. Les tailles valides sont donc 4, 7, 10, et ainsi de suite jusqu’à 31. Pour `n = 3f + 1`, le nombre de fautes byzantines tolérées est `f` et le quorum de commit est `2f + 1`. La génération de la genèse et la validation au démarrage rejettent toute autre taille de comité. Chaque PrepareQC, CommitQC et TimeoutCert contient exactement `q = n - f` votes de validateurs de poids égal ; tout ensemble de signataires excédant ce nombre est rejeté.
+Le protocole de la première version n’admet qu’un comité votant d’exactement `3f + 1` membres, de 4 à 31 validateurs. Les tailles valides sont donc 4, 7, 10, et ainsi de suite jusqu’à 31. Pour `n = 3f + 1`, le nombre de défaillances byzantines tolérées est `f` et le quorum de Commit est `2f + 1`. Chaque validateur dispose d’un vote de même poids, quelle que soit sa mise. La génération de la genèse et la validation au démarrage rejettent toute autre composition de comité.
 
-Les pairs observateurs du réseau peuvent synchroniser les blocs validés, mais ils ne proposent pas, ne votent pas et ne comptent pas pour le quorum de validation. Utilisez des observateurs lorsqu'un déploiement a besoin de capacité de requête locale, d'indexation, de surveillance ou de réplication régionale des blocs sans augmenter le nombre de validateurs votants.
+Les pairs observateurs peuvent synchroniser les blocs finalisés, mais ils ne proposent pas, ne votent pas et ne comptent pas dans le quorum de Commit. Utilisez des observateurs lorsqu’un déploiement a besoin de capacité de requête locale, d’indexation, de supervision ou de réplication régionale des blocs sans augmenter le nombre de validateurs votants. Définissez `sumeragi.role = "observer"` dans la configuration du nœud. Par défaut, un validateur maintient des connexions avec 64 observateurs au plus ; modifiez `sumeragi.max_observers` pour relever cette limite.
 
-Ajoutez un observateur avec sa propre clé, son stockage, le bloc de genèse signé d’origine et des pairs de confiance. Choisissez un mode de démarrage. Avec quatre validateurs, il faut toujours trois voix. Avant de servir les lectures, comparez la hauteur appliquée et le hachage du bloc à ceux d’un validateur.
+Ajoutez un observateur avec sa propre clé, son stockage, le bloc de genèse signé d’origine et des pairs de confiance. Dans un réseau `permissioned`, les validateurs doivent aussi indiquer l’observateur dans `trusted_peers` ; voir [Faire accepter l’observateur par les validateurs](/fr/guide/configure/peer-management.md#let-the-validators-accept-it). Choisissez un mode de démarrage. Avec quatre validateurs, il faut toujours trois voix. Avant de servir les lectures, comparez la hauteur appliquée et le hachage du bloc à ceux d’un validateur.
 
 ```toml
 [sumeragi]
@@ -57,6 +90,8 @@ docker logs --tail 50 iroha-observer
 ```
 
 ```bash
+# Optional: an observer runs without registration. Register the key only if the
+# peer should be able to become a validator candidate on an NPoS network.
 iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer register \
   --key "$PEER_KEY" --pop "$PEER_POP"
 iroha --config "$ADMIN_CONFIG" ledger peer list all
@@ -65,61 +100,118 @@ iroha --config "$ADMIN_CONFIG" ledger peer list all
 L’enregistrement exige une autorisation et ne donne pas le droit de vote. Avant le retrait, terminez les lectures en cours, vérifiez les compositions actuelle et prévue du comité puis arrêtez l’observateur. Conservez ses données pour la reprise. Le retrait d’un validateur actif exige au préalable une transition autorisée du comité.
 
 ```bash
+# Only if you registered the key.
 iroha --config "$ADMIN_CONFIG" --fee-payer authority ledger peer unregister --key "$PEER_KEY"
 iroha --config "$ADMIN_CONFIG" ledger peer list all
 ```
 
 ### Changements de vue et récupération {#view-changes-and-recovery}
 
-Une vue est la tentative de Sumeragi de finaliser une hauteur avec un proposeur et un calendrier donnés. Si la proposition, la charge, le vote ou la validation n’avance plus, le cadenceur du consensus peut faire passer la hauteur à une vue ultérieure. Un changement de vue ne réécrit pas un bloc validé : il modifie la façon dont les validateurs tentent d’achever la hauteur en attente et reporte le quorum ou la preuve de validation les plus élevés connus afin d’éviter des blocs contradictoires.
+Une vue est une tentative de Sumeragi pour finaliser une hauteur avec un leader et un calendrier donnés. Si la progression de la proposition, de la charge utile, des votes ou de la finalisation se bloque, le régulateur de rythme (pacemaker) peut faire passer la hauteur à une vue ultérieure. Un changement de vue ne réécrit pas un bloc finalisé. Il change la façon dont les validateurs tentent de terminer la hauteur non finalisée, en reprenant la preuve de quorum ou de Commit la plus élevée connue, afin que les pairs ne finalisent pas de blocs contradictoires.
 
-La récupération de la charge utile est distincte de la décision de finalité. Un pair du réseau pourrait recevoir un certificat de quorum ou de validation du consensus avant d'avoir la totalité de la charge utile du bloc. Dans ce cas, le pair du réseau demande des fragments de charge utile signés RS16 ou un corps certifié, vérifie les octets récupérés par rapport aux hachages cryptographiques annoncés, et ce n'est qu'ensuite qu'il applique le bloc à l'état du monde et à Kura.
+Les validateurs déclenchent le changement avec des votes d’expiration (Timeout) signés. Chacun d’eux transporte le certificat Prepare le plus élevé que le validateur a vu. `2f + 1` de ces votes forment un certificat d’expiration, qui lance la vue suivante avec le leader suivant. Si le certificat d’expiration contient un certificat Prepare, le nouveau leader doit proposer de nouveau ce même bloc. Sinon, il peut en proposer un nouveau.
+
+Le délai d’expiration de la première vue est de 2 secondes pour quatre validateurs et de 3 secondes pour les comités plus grands. Il augmente de moitié à chaque vue qui échoue, jusqu’à 30 secondes. Définissez `sumeragi.view_timeout_base_ms` et `sumeragi.view_timeout_max_ms` pour modifier ces valeurs.
+
+La récupération de la charge utile est distincte de la décision de finalité. Un pair peut recevoir un certificat de quorum ou un certificat Commit avant de disposer de la charge utile complète du bloc. Dans ce cas, il demande des fragments RS16 signés de la charge utile ou un corps certifié, vérifie les octets récupérés par rapport aux hashs annoncés et n’applique qu’ensuite le bloc à l’état mondial et à Kura.
+
+Chaque validateur conserve aussi un petit enregistrement de sûreté de ce qu’il a signé, afin qu’un redémarrage ne puisse jamais lui faire signer deux votes contradictoires. Cet enregistrement est stocké à côté du stockage de blocs, dans `<store directory>-sumeragi-records`.
+
+::: warning Ne restaurez jamais les enregistrements de sûreté depuis une sauvegarde
+
+Excluez les enregistrements de sûreté des sauvegardes et ne les copiez jamais sur un autre hôte. Si vous restaurez une image disque qui les contient, démarrez le nœud une fois avec `iroha3d --sumeragi-storage-restored`.
+
+:::
 
 ### Modes de consensus {#consensus-modes}
 
 Le mode sélectionné détermine la formation et le fonctionnement de l’ensemble des validateurs. Il est déclaré dans la genèse signée au moyen de [`consensus_mode`](/fr/reference/genesis.md) et figé dans le contexte de chaque hauteur. La configuration locale `[sumeragi]` sélectionne le rôle du nœud, la garde des clés de signature, les chemins des enregistrements de sûreté ainsi que les dérogations documentées aux délais et à la synchronisation. Les limites de blocs et de transactions, le mode de consensus et la cadence proviennent de la genèse signée et de l’état validé. Les validateurs doivent partager la même genèse signée, la même topologie, les mêmes données de pairs de confiance et les mêmes paramètres Sumeragi effectifs.
 
-|Mode|Meilleure adaptation|Ensemble de validateurs|Focus opérationnel|
-| ------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-|Avec permission|Réseaux privés, de consortium ou gérés par un opérateur|Les validateurs proviennent de la topologie des pairs de confiance convenue pour le déploiement|Maintenez identiques sur tous les validateurs la genèse signée, les pairs de confiance, leurs clés et les paramètres de Sumeragi|
-| NPoS | Réseaux publics ou orientés SORA Nexus dont la validation suit les règles de nomination et de mise en jeu | Les validateurs sont sélectionnés par le profil NPoS, généralement par époques, et doivent posséder des clés BLS accompagnées de preuves de possession | Maintenir la cohérence entre les instantanés des mises, les entrées signées des époques et élections, les PoPs des validateurs et la cadence immuable des blocs sur tout le réseau |
+| Mode | Usage le plus adapté | Ensemble de validateurs | Priorité d’exploitation |
+| ------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| À permissions | Réseaux privés, de consortium ou gérés par des opérateurs | Les validateurs listés dans la genèse signée. Ils ne changent pas | Garder tous les validateurs sur la même genèse signée et les mêmes pairs de confiance, clés de pair et paramètres Sumeragi |
+| NPoS | Réseaux publics ou orientés SORA Nexus où la validation dépend d’une politique de nomination et de mise | La genèse liste les premiers validateurs. Les époques suivantes les élisent parmi les candidats enregistrés dont la mise propre est suffisante | Garder alignés sur tout le réseau les instantanés de mise, les entrées signées d’époque et d’élection, les PoPs des validateurs et la cadence immuable des blocs |
 
-::: tip Mode autorisé
+::: tip Mode à permissions
 
-Utilisez le mode autorisé lorsque la liste des validateurs est un choix opérationnel explicite. C’est le point de départ habituel pour les réseaux Iroha auto-hébergés car les changements de membres sont des actions délibérées de gouvernance ou d’administrateur. La règle opérationnelle importante est que chaque validateur doit fonctionner avec la même vue de la genèse de la blockchain, des pairs réseau de confiance, des BLS preuves de possession et des paramètres Sumeragi. Un seul pair du réseau avec une topologie différente ou un bloc de genèse de blockchain signé peut empêcher le réseau de s'engager.
+Utilisez le mode à permissions lorsque la liste des validateurs est un choix d’exploitation explicite. C’est le point de départ habituel des réseaux Iroha que vous hébergez vous-même. Les validateurs font partie de la genèse signée ; utiliser d’autres validateurs revient donc à créer un nouveau réseau. Enregistrer un autre pair ne lui donne jamais de droit de vote. Tous les validateurs doivent fonctionner avec la même genèse signée et les mêmes paramètres Sumeragi. Un validateur dont la genèse est différente appartient à un autre réseau et ses votes ne comptent pas.
+
+:::
+
+::: tip Mode NPoS
+
+Utilisez le mode NPoS lorsque le profil de déploiement prévoit que la participation des validateurs dépend de l’état des nominations et des mises. Les déploiements publics de SORA Nexus utilisent NPoS, et leurs profils générés contiennent les identités des validateurs, les preuves de possession, les réglages d’époque et les paramètres NPoS de Sumeragi nécessaires au démarrage. Un changement d’époque peut remplacer l’ensemble actif de validateurs à des hauteurs définies ; les opérateurs doivent donc superviser à la fois la santé du consensus et l’état des mises ou des nominations qui détermine la prochaine liste.
 
 :::
 
-::: tip mode NPoS
+### Époques et élections {#epochs-and-elections}
 
-Utilisez le mode NPoS lorsque le profil de déploiement s'attend à ce que la participation des validateurs soit déterminée par la nomination et l'état des mises. Les déploiements publics SORA Nexus utilisent NPoS, et leurs profils générés incluent les identités des validateurs BLS, les preuves de possession, les paramètres d'époque, et les paramètres NPoS Sumeragi nécessaires au démarrage. Les changements d'époque peuvent remplacer l'ensemble de validateurs actif à des hauteurs définies, donc les opérateurs doivent surveiller à la fois la santé du consensus et l'état des mises ou des nominations qui alimentent le prochain roster.
+Une époque est un nombre fixe de blocs, 3 600 par défaut, pendant lequel le comité NPoS reste le même. Au dernier bloc de l’époque `E`, le réseau élit le comité de l’époque `E + 2`, ce qui laisse une époque entière aux validateurs élus pour se préparer. La mise détermine qui peut être élu. Elle ne donne pas plus de votes à un validateur.
 
-:::
+Les validateurs actuels certifient chaque changement de comité. Si les validateurs élus ne sont pas tous prêts à la limite d’époque, le changement est annulé et le comité actuel continue. Le réseau ne s’arrête pas.
+
+Un validateur qui signe deux messages contradictoires crée un élément de preuve contre lui-même. Les leaders incluent ces éléments dans les blocs, à raison de huit signalements au plus par bloc, et `iroha ops sumeragi evidence list` les affiche. En mode NPoS, le registre applique une pénalité sur la mise après un délai.
+
+[Validateurs et staking](/fr/blockchain/staking.md) explique les élections, les récompenses, les pénalités et les réglages sur la chaîne. La rotation des validateurs entre époques n’est pas encore qualifiée pour les réseaux de production.
 
 ## Consensus multivoie {#multilane-consensus}
 
 Les espaces de données définissent les environnements des données, de l’autorité, des politiques et des applications. Leurs voies ajoutent de la capacité de diffusion et de certification. Les catalogues sont distincts : `nexus.dataspace_catalog` définit les espaces de données et `nexus.lane_catalog` définit les voies, chacune référençant un espace de données. Plusieurs voies peuvent partager le même espace de données.
 
-Pour l’exécution globale publique, la voie `0` est séquencée par l’instance Sumeragi globale. Chaque autre génération active de voie exécute une instance distincte du même cœur Sumeragi, avec son comité et ses paramètres de consensus fixés. Son bloc certifié contient un lot ordonné de transactions dont l’admission est vérifiée par rapport à un point d’ancrage global validé. La certification d’une voie ne modifie pas l’état global.
+Chaque réseau possède une voie `0`, que la chaîne globale séquence elle-même. Une chaîne peut aussi faire fonctionner des voies supplémentaires lorsque le paramètre de chaîne `sumeragi_lane_policy`, contrôlé par la gouvernance, les définit. Chaque voie supplémentaire est une instance Sumeragi distincte, avec son propre comité, ses propres hauteurs et ses propres certificats.
 
-La chaîne globale fusionne les blocs certifiés suivants de chaque voie, dans la continuité des précédents. L’exécution du bloc global résultant applique ces transactions dans l’ordre canonique, et le CommitQC global finalise cette exécution. Un certificat de voie seul ne suffit donc pas à affirmer qu’une transaction a modifié l’état global. L’identité de la voie, sa génération, la fraîcheur du point d’ancrage, la garde des sources et les limites contiguës de fusion restent vérifiées pendant toute la récupération et l’exécution.
+Une voie certifie des lots de transactions. Elle ne modifie jamais l’état mondial. La chaîne globale désigne les prochains blocs de voie certifiés dans son propre bloc, et chaque validateur global exécute ensuite leurs transactions l’une après l’autre, dans le même ordre. C’est le certificat Commit global qui rend définitive une transaction de voie.
 
-La politique `sumeragi_lane_policy` validée gouverne les voies fixes, les routes, les comités et l’ajustement automatique de capacité. Un catalogue de configuration seul n’active pas une voie de consensus. Les cibles précises d’espaces de données doivent correspondre à une voie admise ; une route privée indisponible est rejetée au lieu d’être exécutée comme du travail universel. Les lots complets du plan de contrôle empruntent la voie `0` pour permettre la progression des transitions de catalogue et d’activation.
+Les voies ajoutent donc de la capacité pour accepter, propager et certifier des transactions. Elles n’ajoutent pas de capacité d’exécution : la chaîne globale exécute toujours tout.
 
 Une racine d’espace de données signée indépendamment constitue une frontière d’exécution distincte, avec son propre état et sa finalité locale. Enregistrer une entrée au catalogue des espaces de données ne crée pas cette racine. L’atomicité entre racines utilise le protocole AMX distinct. La qualification monétaire et celle du réseau complet pour cette voie restent à établir pour le candidat épinglé.
 
-Consultez, à la révision épinglée, [l’implémentation des voies](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/sumeragi/lanes/mod.rs), [le contrat des voies](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/sumeragi_lanes.md), [le contrat des espaces de données indépendants](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/sumeragi.md) et [l’état de qualification](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/sumeragi_goals.md).
+[Voies et espaces de données](/fr/blockchain/lanes-and-dataspaces.md) explique comment les transactions atteignent une voie, comment la chaîne globale fusionne les blocs de voie, quand les voies s’ouvrent et se ferment, et comment les espaces de données dotés de leur propre chaîne font évoluer la capacité d’exécution.
 
-## Disponibilité des données et récupération de la charge utile {#data-availability-and-payload-recovery}
+Consultez, à la révision épinglée, [l’implémentation des voies](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/sumeragi/lanes/mod.rs), [le contrat des voies](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_lanes.md), [le contrat des espaces de données indépendants](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi.md) et [l’état de qualification](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_goals.md).
 
-Sumeragi V1 assure la disponibilité globale des charges utiles au moyen de messages RS16 signés `PayloadManifest` et `PayloadChunk`. Le chef envoie le manifeste signé et chaque ligne signée à tous les autres membres du comité ainsi qu’aux membres qui rejoignent le comité suivant. Un validateur ne peut voter Prepare qu’après avoir reconstruit le corps canonique, validé le manifeste et les hachages des fragments, stocké durablement le corps et terminé la validation déterministe. Un pair auquel il manque des lignes les demande avec `PayloadRequest`. La récupération des corps certifiés et la synchronisation des blocs fournissent une procédure de récupération bornée lorsqu’un pair apprend la finalité avant de recevoir le corps.
+## Disponibilité des données et récupération des charges utiles {#data-availability-and-payload-recovery}
 
-Chaque instance de voie possède son propre contexte authentifié de disponibilité et de certificats. Les vérifications de fusion globale lient son lot certifié et sa charge utile d’origine à la génération et au point d’ancrage attendus. Un pair n’applique la finalité globale que si la charge utile globale correspondante et un CommitQC valide sont disponibles localement.
+Avant de voter, un validateur doit détenir la charge utile du bloc. Le leader découpe la charge utile en lignes et ajoute des lignes de parité avec RS16, un code d’effacement de Reed-Solomon : tout sous-ensemble de lignes assez grand suffit pour reconstruire la charge utile.
 
-Utilisez les interfaces de l'opérateur authentifié plutôt qu'un point de terminaison RBC API séparé :
+La disposition recommandée utilise des lignes de 256 KiB, groupées en bandes de quatre lignes de données et deux lignes de parité. Quatre lignes quelconques d’une bande suffisent à la reconstruire ; en perdre deux est donc sans conséquence. Une charge utile peut atteindre 16 MiB.
 
-- `iroha --operator-private-key-file <path> --output-format text ops sumeragi status` rapporte la hauteur, la vue, la phase, les certificats et l'état de vivacité autoritatifs.
-- `iroha --operator-private-key-file <path> --output-format text ops sumeragi diagnostics` fournit des diagnostics sans valeur d’autorité sur la pression exercée sur la file d’attente des transactions, l’état de l’élection NPoS et le statut des manifestes de gouvernance des voies.
-- Les séries Prometheus par instance telles que `sumeragi_fetch_requests_total` (`kind="body"` pour les corps manquants, `kind="sync"` pour le rattrapage), `sumeragi_view_changes_total`, `sumeragi_round_stage` et `sumeragi_dropped_total` portent une étiquette `lane` et distinguent la récupération des corps manquants, les changements de vue et les rejets des files d’attente bornées ; voir [Performance et métriques](/fr/guide/advanced/metrics.md).
+<ShardRecovery />
 
-Les magasins de blocs des voies conservent les lots certifiés et les enregistrements sources nécessaires à la fusion et à la récupération. Leur cycle de vie suit la génération de voie validée ; un nom de répertoire de stockage n’autorise ni une nouvelle voie ni une nouvelle racine d’exécution.
+Le leader signe le `PayloadManifest` et chaque `PayloadChunk`, puis les envoie à tous les autres membres : d’abord les lignes de données, puis les lignes de parité. Un validateur ne peut émettre un vote Prepare qu’après avoir reconstruit le corps canonique, validé le manifeste et les hashs des fragments, stocké le corps durablement et terminé la validation déterministe. Un membre à qui il manque encore des lignes les demande aux autres membres.
+
+Un certificat prouve qu’un quorum s’est mis d’accord. Il ne transporte pas la charge utile. Un pair qui apprend la finalité avant d’avoir reçu le corps, par exemple un pair qui était hors ligne, récupère les certificats et les lignes signées, les vérifie et applique les blocs dans l’ordre des hauteurs.
+
+## Superviser le consensus {#monitor-consensus}
+
+Demandez à un pair sa vision du consensus. Ces commandes lisent des routes d’opérateur et exigent donc une clé d’opérateur acceptée par le nœud :
+
+| Commande | Affiche |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `iroha ops sumeragi status` | La hauteur, la vue, l’étape, le leader, le collecteur de votes, les hauteurs finalisée et appliquée, et la raison pour laquelle le nœud ne signe pas |
+| `iroha ops sumeragi lanes` | L’enregistrement sur la chaîne de chaque voie supplémentaire et l’état de l’instance propre à la voie |
+| `iroha ops sumeragi diagnostics` | Des détails sur la file d’attente, le pipeline et NPoS pour le dépannage ; ces valeurs ne prouvent pas la finalité |
+| `iroha ops sumeragi params` | Les paramètres Sumeragi de la chaîne ; le nœud doit utiliser le profil de télémétrie `developer` ou `full` |
+| `iroha ops sumeragi evidence list` | Les signalements enregistrés de signatures contradictoires |
+
+```bash
+iroha --config ./client.toml \
+  --operator-private-key-file /absolute/path/operator.key \
+  --output-format text ops sumeragi status
+```
+
+Dans le statut, `halted` signifie que le nœud s’est arrêté pour préserver la sûreté, par exemple parce que son enregistrement de sûreté est endommagé ou parce qu’il a calculé un résultat différent du résultat certifié. Un nœud arrêté nécessite l’intervention d’un opérateur.
+
+Prometheus présente le même état dans le temps. À l’exception de la file d’attente, chaque série porte une étiquette `lane` : `global` pour la chaîne globale, ou le numéro de la voie.
+
+| Métrique | Utilisez-la pour voir |
+| --------------------------------------------------------- | --------------------------------------------------------------------- |
+| `sumeragi_committed_height`, `sumeragi_applied_height` | La progression, et le retard de l’application sur la finalité |
+| `sumeragi_round_view`, `sumeragi_view_changes_total` | Les leaders ou les liens défaillants |
+| `sumeragi_round_stage` | Les tours où l’ensemble B ou tout le comité a dû intervenir |
+| `sumeragi_commit_latency_ms`, `sumeragi_apply_latency_ms` | Le temps jusqu’à la finalité et le temps de mise à jour de l’état |
+| `sumeragi_fetch_requests_total` | Les demandes de blocs (`kind="sync"`) ou de corps (`kind="body"`) manquants |
+| `sumeragi_tx_queue_depth`, `sumeragi_tx_queue_saturated` | Une file d’attente qui se remplit plus vite que les blocs ne la vident |
+| `sumeragi_halted` | Un nœud arrêté, avec la raison `reason` |
+
+Voir [Performances et métriques](/fr/guide/advanced/metrics.md) pour savoir comment collecter et lire les métriques.

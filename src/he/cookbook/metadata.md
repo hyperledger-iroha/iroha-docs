@@ -1,27 +1,28 @@
 ---
 translation_locale: he
 translation_source: /cookbook/metadata.md
-translation_source_hash: 88298912f083d79a9fdfe5e8d0a89d49acb97d814d3871db0c874cb40db5342b
+translation_source_hash: d4c7b77be004e905f43e26ecc6f0f0ccf7528a82d1d1f34f53351c53e96c87a4
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5
+translation_engine: nllb-200-ct2+claude-opus-5-6+claude-opus-5-5
 ---
-# מטא־נתונים {#metadata}
+
+# מטא-נתונים {#metadata}
 
 ## תוצאה {#outcome}
 
-קראו מטא־נתונים ב־Taira, הגדירו ואמתו ערך מטא־נתונים אחד של חשבון בעסקה שמשלמת עמלה במפורש, ואז הסירו שוב את הערך. הפרידו בין מטא־נתונים של עצם בפנקס לבין מטא־נתונים של עסקה.
+קראו מטא-נתונים ב-Taira, הגדירו ואמתו ערך מטא-נתונים אחד של חשבון בעסקה שמשלמת עמלה במפורש, והסירו שוב את הערך. מטא-נתונים הם מפה קטנה של ערכי JSON שנשמרת בחשבון, בדומיין, בהגדרת נכס, ב-NFT או בטריגר.
 
-## תנאים מוקדמים {#prerequisites}
+## דרישות מוקדמות {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 או חדש יותר, וה־CLI העדכני של `iroha`.
-- קובץ `taira.client.toml` של חשבון ממומן, מתוך [חיבור ל־Taira](./connect-to-taira.md).
-- סמכות לשינוי המטא־נתונים של חשבון היעד. הדוגמה פונה לחשבון הסמכות המוגדר עצמו; חשבון אחר דורש הרשאה מדויקת.
+- `curl`, `jq`, Python 3.11 ואילך וה-CLI הנוכחי `iroha`.
+- קובץ `taira.client.toml` של חשבון שיש בו יתרה, מתוך [התחברות ל-Taira](./connect-to-taira.md).
+- סמכות על המטא-נתונים של חשבון היעד. הדוגמה פונה לחשבון החותם שבתצורה עצמו; חשבון אחר דורש הרשאה מדויקת.
 
 ## שלבים {#steps}
 
-### 1. קראו מטא־נתונים ללא חותם {#_1-read-metadata-without-a-signer}
+### 1. קריאת מטא-נתונים בלי חותם {#_1-read-metadata-without-a-signer}
 
-מטא־נתונים הם מפה מאומתת מערכי `Name` ל־JSON. מפות ריקות ופלט מסונן ריק הם תוצאות תקינות.
+מטא-נתונים הם מיפוי בדוק מ-`Name` ל-JSON. מיפויים ריקים ופלט מסונן ריק הם תוצאות תקינות.
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
@@ -35,31 +36,25 @@ curl -fsS -H 'Accept: application/json' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-השתמשו במטא־נתונים לשדות קטנים של תיאור או אינדוקס. אחסנו מטענים גדולים מחוץ לפנקס, ושמרו במקומם תקציר, URI או הפניה ל־SoraFS.
+השתמשו במטא-נתונים לשדות קטנים של תיאור או אינדוקס. שמרו מטענים גדולים מחוץ לספר החשבונות, ואחסנו במקומם תקציר, URI או הפניה ל-SoraFS.
 
-### 2. גזרו את חשבון היעד {#_2-derive-the-target-account}
+### 2. גזירת חשבון היעד {#_2-derive-the-target-account}
 
-קראו רק את המפתח הציבורי מתצורת Taira והמירו אותו לצורת I105 הקנונית ללא דומיין.
+קראו מתצורת Taira רק את המפתח הציבורי והמירו אותו לצורת I105 הקנונית בלי דומיין.
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
 )"
 ```
 
-### 3. הגדירו ערך JSON אחד {#_3-set-one-json-value}
+### 3. הגדרת ערך JSON אחד {#_3-set-one-json-value}
 
-ערך ה־JSON שנקרא מהקלט הסטנדרטי הופך לערך `cookbook_profile` של החשבון. ה־metadata של העסקה, שמצורף באמצעות `--metadata <file>`, הוא מפה נפרדת במעטפת העסקה ולעולם אינו בוחר עמלות: את זה עושים `--fee-payer` והצעת העמלה המדויקת של ה־CLI, והלקוח דוחה metadata של עסקה שמכיל את המפתחות `gas_asset_id`, `gas_limit` או `fee_sponsor`.
+ה-JSON שנקרא מן הקלט הסטנדרטי נעשה הערך `cookbook_profile` של החשבון. הוא חייב להיות [JSON קנוני](/he/blockchain/metadata.md#json-input-for-the-cli): מפתחות ממוינים, בלי רווחים ובלי מעבר שורה בסוף. האפשרות הגלובלית `--metadata <PATH>` שונה: היא מצרפת מפה לעסקה עצמה, לא לחשבון.
 
 ```bash
-printf '%s\n' \
+printf '%s' \
   '{"display_name":"Cookbook signer","tier":"testnet","version":1}' \
   | iroha --config ./taira.client.toml \
       --machine \
@@ -71,15 +66,15 @@ printf '%s\n' \
 
 ה־CLI מקבל הצעת עמלה מדויקת, בנכס העמלה של Taira, לפני החתימה, ולאחר מכן מגיש וממתין לסופיות Applied לפני שהוא חוזר.
 
-::: warning גבול ההרשאות
+::: warning גבול ההרשאה
 
-ה־executor הפעיל מחליט מי רשאי לשנות כל אובייקט. עדכון חשבון אחר דורש בדרך כלל `CanModifyAccountMetadata`; לדומיינים, להגדרות נכסים, ל־NFTs ולטריגרים יש הרשאות metadata משלהם, הספציפיות ליעד. אם Taira לא העניקה את הסמכות הנדרשת, הריצו את אותן פקודות חשבון עם `./localnet/client.toml` והחליפו את ה־ID הקנוני מסוג I105 של הסמכות ב־localnet שנוצר. שמרו על בחירה מקומית מפורשת של משלם העמלה.
+רכיב הביצוע של הרשת מחליט מי רשאי לשנות כל אובייקט. עדכון של חשבון אחר דורש בדרך כלל את `CanModifyAccountMetadata`; לדומיינים, להגדרות נכסים, ל-NFT ולטריגרים יש הרשאות מטא-נתונים משלהם, לפי היעד. כדי לתרגל באופן מקומי, הריצו את אותן פקודות עם `./localnet/client.toml` ועם מזהה I105 הקנוני של אותו חשבון.
 
 :::
 
-### 4. הסירו את המפתח {#_4-remove-the-key}
+### 4. הסרת המפתח {#_4-remove-the-key}
 
-תחילה קראו את הערך שקובע, ואז שלחו עסקה נפרדת להסרתו.
+קראו קודם את הערך שאושר סופית, ואז שלחו עסקת הסרה נפרדת.
 
 ```bash
 iroha --config ./taira.client.toml --machine account meta get \
@@ -97,11 +92,11 @@ iroha --config ./taira.client.toml \
   --key cookbook_profile
 ```
 
-ביישומי Python, הבונים המקבילים בעלי הטיפוס הם `Instruction.set_account_key_value` ו־`Instruction.remove_account_key_value`; שלחו אותם עם מטא־נתוני העסקה ועם מסייע ההמתנה מתוך [המדריך ל־Python](/he/guide/tutorials/python.md#shared-setup).
+ביישומי Python, פונקציות הבנייה התואמות עם טיפוסים הן `Instruction.set_account_key_value` ו-`Instruction.remove_account_key_value`; שלחו אותן באמצעות כלי העזר הממתין מתוך [המדריך המעשי ל-Python](/he/guide/tutorials/python.md#shared-setup).
 
 ## אימות {#verify}
 
-לאחר עסקת ההגדרה, `meta get` חייב להחזיר את העצם עם `version: 1`. לאחר ההסרה, חיפוש ישיר לא אמור עוד להחזיר ערך:
+אחרי עסקת ההגדרה, `meta get` חייבת להחזיר את האובייקט עם `version: 1`. אחרי ההסרה, חיפוש ישיר כבר לא אמור להחזיר ערך:
 
 ```bash
 iroha --config ./taira.client.toml --machine account get \
@@ -117,22 +112,22 @@ else
 fi
 ```
 
-קריאת החשבון הנפרדת מבדילה בין מפתח מטא־נתונים חסר לבין תקלה ברשת או בחשבון. קוד ייצור צריך גם לאמת את ערך ה־JSON המלא לאחר הגדרתו.
+הקריאה הנפרדת של החשבון מבחינה בין מפתח מטא-נתונים חסר לבין כשל ברשת או בחשבון. קוד בסביבת ייצור צריך גם לאמת את ערך ה-JSON המלא אחרי ההגדרה שלו.
 
 ## פתרון בעיות {#troubleshooting}
 
-- הקלט הסטנדרטי חייב להכיל ערך JSON תקין אחד. מחרוזות דורשות מירכאות של JSON; עצמים ומערכים חייבים להיות במבנה תקין.
-- מפתחות מטא־נתונים הם ערכי `Name` ורגישים לאותיות גדולות וקטנות לאחר הפענוח. שמרו על אוצר מפתחות קבוע, במקום ליצור מפתחות עם גרסאות לכל שינוי בסכמה.
-- `--metadata` הוא מטא־נתונים של העסקה; הוא אינו מגדיר מטא־נתונים של עצם בפנקס. לשם כך השתמשו בתת־הפקודה `meta set` של הישות.
-- שליחה מוצלחת שאחריה נקרא ערך ישן עשויה לנבוע מעיכוב בהפצה. המתינו לסופיות במצב Applied ונסו שוב את השאילתה לפני שליחה חוזרת.
-- דחיית הרשאה מזהה את עצם היעד ואת גבול הסמכות. תרגלו מקומית או בקשו את האסימון המדויק; אל תעבירו נתוני יישום פרטיים לשדה מטא־נתונים ציבורי כדי לעקוף בקרת גישה.
-- לעולם אל תשמרו במטא־נתונים מפתחות פרטיים, מזהים אישיים גולמיים, אסימוני גישה או מסמכים גדולים.
+- הקלט הסטנדרטי חייב להכיל ערך JSON תקין אחד. מחרוזות זקוקות למרכאות של JSON; אובייקטים ומערכים חייבים להיות בנויים כהלכה.
+- מפתחות מטא-נתונים הם ערכי `Name`, והם תלויי רישיות אחרי הניתוח. שמרו על אוצר מפתחות יציב, ואל תיצרו מפתחות עם מספר גרסה לכל שינוי בסכמה.
+- `--metadata` הוא מטא-נתונים של העסקה; הוא אינו קובע מטא-נתונים של אובייקט בספר החשבונות. לכך השתמשו בפקודת המשנה `meta set` של הישות.
+- ערך ישן מיד אחרי כתיבה יכול לנבוע מכך שהקריאה הגיעה לצומת שמפגר בבלוק אחד. נסו שוב את השאילתה לפני שאתם שולחים מחדש.
+- דחייה בגלל הרשאות מזהה את אובייקט היעד ואת גבול הסמכות. תרגלו באופן מקומי או בקשו את האסימון המדויק; אל תעבירו נתונים פרטיים של היישום לשדה מטא-נתונים ציבורי כדי לעקוף בקרת גישה.
+- לעולם אל תאחסנו במטא-נתונים מפתחות פרטיים, מזהים אישיים גולמיים, אסימוני גישה או מסמכים גדולים.
 
-## מקור ותיעוד קשור {#source-and-related-docs}
+## קוד המקור ומסמכים קשורים {#source-and-related-docs}
 
-- [בדיקות אינטגרציה של שאילתות מטא־נתונים בקומיט המקובע](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/queries/metadata.rs)
-- [בוני העסקאות של Python SDK בקומיט המקובע](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/python/iroha_python/README.md)
+- [בדיקות אינטגרציה של שאילתות מטא-נתונים בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/queries/metadata.rs)
+- [פונקציות הבנייה לעסקאות של ה-SDK של Python בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/python/iroha_python/README.md)
 - [מטא-נתונים](/he/blockchain/metadata.md)
-- [בחירת מטא־נתונים ואחסון בפנקס](/he/guide/configure/metadata-and-store-assets.md)
-- [מדריך ההוראות](/he/reference/instructions.md)
+- [מטא-נתונים ובחירת האחסון בספר החשבונות](/he/guide/configure/metadata-and-store-assets.md)
+- [חומר עזר על הוראות](/he/reference/instructions.md)
 - [אסימוני הרשאה](/he/reference/permissions.md)

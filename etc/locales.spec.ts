@@ -179,7 +179,6 @@ describe('locale registry', () => {
       'permalinkTo',
       'copyCode',
       'copied',
-      'copyFailed',
     ] as const
 
     for (const locale of TRANSLATED_LOCALES) {

@@ -1,36 +1,38 @@
 ---
 translation_locale: uz
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: 32c7d3bd7e2dd991028562313309ddb2a5b620e2d54d16de571a9f7041a064ea
+translation_source_hash: 35364aa01ed8ab70a5a59da244701d31ff440d3958d2c4e47eac88957f8dbb05
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+claude-opus-5-5
 ---
-# Mahalliy aktiv eskrousi {#native-asset-escrow}
+
+# Aktivlar uchun o‘rnatilgan eskrou {#native-asset-escrow}
 
 ## Natija {#outcome}
 
-Bozor eskrousi bilan manzilga bog‘langan aktiv qulfi orasidan tanlang, joriy turlangan hayotiy siklni Rust yoki Python orqali bajaring, qulf bo‘yicha har bir qayta urinishni o‘zingiz kuzatgan qoldiq miqdoriga bog‘lang va mahalliy Kotodama eskrou sathini JavaScript orqali kompilyatsiya qiling.
+Savdo maydonchasi eskrousi yoki oluvchisi oldindan belgilangan aktiv qulfini tanlang, joriy tiplangan hayot siklini Rust yoki Python yordamida bajaring, qulf bo‘yicha har bir qayta urinishni o‘zingiz haqiqatda ko‘rgan qolgan summaga bog‘lang va o‘rnatilgan Kotodama eskrou interfeysini JavaScript yordamida kompilyatsiya qiling.
 
-## Oldindan shartlar {#prerequisites}
+## Dastlabki talablar {#prerequisites}
 
-- Raqamli aktiv ta’rifi va yetarli miqdorga ega ochuvchi/sotuvchi.
-- Har bir bosqichni yuboradigan tomon uchun mablag‘ bilan ta’minlangan, bitta kalitli I105 mijoz. To‘lov aktivi joriy Taira krani siyosati e’lon qiladigan aktivga mos keladigan, vakolat hisobi to‘laydigan amaldagi `fee_payment` niyatidan foydalaning; hujjatlardan ko‘chirilgan aktiv identifikatorini kiritmang.
-- Iroha’ning `c8c872461e92f04325c350cdd952f4276e96f9dc` commitidagi joriy Rust yoki Python SDK.
-- JavaScript kompilyatori misoli uchun Node.js 24, mahalliy qurilgan `@iroha/iroha-js` paketi va uning mahalliy `iroha_js_host` komponenti; [JavaScript SDK ni manbadan qurish sozlamasi](/uz/guide/tutorials/javascript.md#build-from-source) bo‘yicha ishlang. Brauzer qurilmalari mahalliy xostni yuklash o‘rniga `compilerUrl` berishi kerak.
-- Taira aktiv o‘tkazish va eskrou ko‘rsatmalarini qabul qilishi kerak. Aktiv siyosati ruxsat bersa, aktiv egalari oddiy hayotiy sikldan foydalana oladi; nizoni hal qilish uchun global `CanResolveEscrowDispute` ruxsati kerak. Ochiq tarmoqda zarur vakolat bo‘lmasa, yaratilgan mahalliy tarmoqdan foydalaning.
+- Sonli aktiv ta’rifi va yetarli miqdorga ega sotuvchi yoki qulfni yaratadigan hisob.
+- Qadam yuboradigan har bir tomon uchun mablag‘ kiritilgan, bitta kalitli I105 hisobi. Har bir tomon o‘z tranzaksiyalarining tarmoq komissiyasini to‘laydi.
+- Iroha-ning `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76` kommitidagi joriy Rust yoki Python SDK.
+- JavaScript kompilyatori misoli uchun Node.js 24 hamda mahalliy yig‘ilgan `@iroha/iroha-js` paketi va uning nativ `iroha_js_host` moduli; [JavaScript SDK to‘plamini manba kodidan yig‘ish](/uz/guide/tutorials/javascript.md#build-from-source) bo‘limiga amal qiling. Brauzer yig‘malari nativ xostni yuklash o‘rniga `compilerUrl` ni berishi shart.
+- [Iroha-ni ishga tushirish](/uz/get-started/launch-iroha.md) sahifasida yaratilgan mahalliy tarmoq yoki tomonlarda aktiv bor boshqa tarmoq. Aktiv siyosati ruxsat bersa, aktiv egalari odatdagi hayot siklidan foydalanishi mumkin. Nizoni hal qilish uchun global `CanResolveEscrowDispute` ruxsati kerak.
 
-Bozor eskrousi sotuvchi, xaridor, reyestrdan tashqari to‘lov va mablag‘ni chiqarishni modellashtiradi. Umumiy qulflar manzilni ko‘rsatadi va ixtiyoriy ravishda alohida chiqarish vakolatini belgilaydi; ular qisman yechish, bekor qilish va muddat tugashini qo‘llab-quvvatlaydi.
+Savdo maydonchasi eskrousi sotuvchi, xaridor, zanjirdan tashqari to‘lov va mablag‘ni chiqarishni modellashtiradi. Umumiy qulflarda oluvchi va ixtiyoriy ravishda alohida chiqarish vakolatiga ega hisob ko‘rsatiladi; ular qisman yechib olish, bekor qilish va muddat tugashini qo‘llab-quvvatlaydi.
 
 ## Qadamlar {#steps}
 
-### 1. Rust bilan bozor eskrousini yakunlash {#_1-complete-a-marketplace-escrow-with-rust}
+### 1. Rust yordamida savdo maydonchasi eskrousini yakunlash {#_1-complete-a-marketplace-escrow-with-rust}
 
-Bu funksiya haqiqiy turlangan identifikatorlar va mijozlarni oladi. U 40 birlik uchun eskrou ochadi, xaridorga uni qabul qilish va reyestrdan tashqari to‘lov yuborilganini belgilash imkonini beradi, so‘ng sotuvchi saqlovdagi mablag‘ni chiqaradi. Har bir yuborish `FeePaymentIntent` orqali vakolat hisobini to‘lovchi sifatida ko‘rsatadi.
+Bu funksiya haqiqiy tiplangan identifikatorlar va mijozlarni qabul qiladi. U 40 birlik uchun eskrou ochadi, xaridorga uni qabul qilish va zanjirdan tashqaridagi to‘lovni belgilash imkonini beradi, so‘ngra sotuvchi saqlanayotgan mablag‘ni chiqaradi. Har bir yuborishda komissiyani vakolatli hisob to‘lashi `FeePaymentIntent` orqali ko‘rsatiladi, `submit` esa tranzaksiya Applied holatiga o‘tgandan keyin qaytadi.
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
     blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -40,7 +42,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -71,11 +72,28 @@ fn complete_marketplace_escrow(
 }
 ```
 
-Saqlov hisobini reyestr boshqaradi. Oddiy aktiv o‘tkazish tokenini berish faol saqlovdan eskrou hayotiy sikli tashqarisida mablag‘ yechish imkonini bermaydi.
+`EscrowId::new(Hash::new("your-offer-name"))` nomdan eskrou identifikatorini hosil qiladi. Saqlovchi hisobni reyestr boshqaradi. Oddiy aktiv o‘tkazish ruxsatini berish faol saqlanayotgan mablag‘ni eskrou hayot siklidan tashqarida yechib olish imkonini bermaydi.
 
-### 2. Python bilan umumiy qulfni ochish va qisman yechish {#_2-open-and-partially-draw-a-generic-lock-with-python}
+### 2. Python yordamida umumiy qulf yaratish va undan qisman yechib olish {#_2-open-and-partially-draw-a-generic-lock-with-python}
 
-Chiqarish vakolati mablag‘ni yechishdan oldin imzolangan mahalliy yozuvni so‘raydi. Aynan shu `remaining_amount` ni uzatish optimistik parallel bajarishni ta’minlaydi: eskirgan parallel so‘rov saqlovdan ikki marta yechish o‘rniga rad etiladi. `client` — `local_signing_context=LocalSigningContext(network_id)` va tarmoqning `chain_discriminant` qiymati bilan yaratilgan `ToriiClient`; tranzaksiya yordamchilari tarmoq identifikatorini shu kontekstdan oladi, imzolangan so‘rovlar esa uni `network_id` sifatida qabul qiladi.
+Chiqarish vakolatiga ega hisob mablag‘ yechib olishdan oldin o‘rnatilgan qulf yozuvini imzolangan so‘rov bilan o‘qiydi. Aynan shu `remaining_amount` qiymatini berish optimistik parallellik nazoratini ta’minlaydi: eskirgan parallel so‘rov saqlanayotgan mablag‘ni ikki marta yechib olish o‘rniga rad etiladi.
+
+[Python o‘quv qo‘llanmasida](/uz/guide/tutorials/python.md) ko‘rsatilganidek, aynan bitta tarmoq uchun mijoz yarating:
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+Funksiya shu mijozni, tomonlarning hisob identifikatorlarini va maxfiy kalitlarning xom baytlarini qabul qiladi. SDK `escrow_id` matnini xeshlab, reyestrdagi eskrou identifikatorini hosil qiladi.
 
 ```python
 import secrets
@@ -93,21 +111,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
-    network_id = client.local_signing_context.network_id
 
     client.open_asset_lock_and_wait(
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -119,14 +135,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
-        authority=release_authority,
         network_id=network_id,
+        authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -134,8 +149,8 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
-        authority=release_authority,
         network_id=network_id,
+        authority=release_authority,
         private_key=release_private_key,
     )
 
@@ -146,9 +161,11 @@ def open_and_draw_lock(
     return escrow_id, after
 ```
 
-`expected_remaining_amount` berilmasa, Python SDK uni avtomatik so‘rashi mumkin; ammo kuzatilgan qiymatni uzatish imzolangan iqtisodiy shartni ilova kodida yaqqol ko‘rsatadi.
+`fee_payment` berilmasa, komissiyani imzolovchi hisob to‘laydi.
 
-Rust qulf oqimlarida ham joriy konstruktorlar kuzatilgan miqdorni talab qiladi:
+`expected_remaining_amount` ko‘rsatilmasa, Python SDK qiymatni avtomatik so‘rab olishi mumkin, lekin o‘zingiz ko‘rgan qiymatni berish imzolangan iqtisodiy dastlabki shartni ilova kodida ko‘rinadigan qiladi.
+
+Rust qulf jarayonlarida joriy konstruktorlar ham ko‘rilgan summani talab qiladi:
 
 ```rust
 let before = opener
@@ -172,13 +189,13 @@ opener.submit(
 )?;
 ```
 
-`DrawdownAssetLock::new` qulfni, miqdorni va kuzatilgan qoldiq miqdorni oladi; `CancelAssetLock::new` esa qulfni va kuzatilgan qoldiq miqdorni oladi. Qoldiq miqdor bundan oldin o‘zgargan bo‘lsa, reyestr ikkala ko‘rsatmadan istalganini rad etadi.
+`DrawdownAssetLock::new` uchta, `CancelAssetLock::new` esa ikkita qiymat oladi. Qulfda boshqa miqdor turgan bo‘lsa, ikkalasi ham so‘rovni rad etadi.
 
-### 3. Kotodama eskrou sathini JavaScript orqali kompilyatsiya qilish {#_3-compile-the-kotodama-escrow-surface-from-javascript}
+### 3. JavaScript orqali Kotodama eskrou interfeysini kompilyatsiya qilish {#_3-compile-the-kotodama-escrow-surface-from-javascript}
 
 JavaScript turlanmagan mahalliy ko‘rsatmalarni o‘zi tuzishi shart emas. Joriy kompilyator reyestr eskrousining ichki funksiyalarini Kotodama’ga taqdim etadi; joylashtirish esa [Aqlli shartnomani yaratish va joylashtirish](./smart-contracts.md) bo‘yicha bajariladi. `open_offer` kirish nuqtasi `authorize(Admin)` bilan belgilangan, shuning uchun ijrochi uni chaqiruvchidan joylashtirilgan manzil va `permission: "Admin"` uchun `CanUseContractPermission` ruxsatiga ega bo‘lishni talab qiladi.
 
-Buni `native_escrow.ko` sifatida saqlang:
+Buni `native_escrow.ko` nomida saqlang:
 
 ```kotodama
 seiyaku NativeEscrowAitai {
@@ -202,7 +219,7 @@ seiyaku NativeEscrowAitai {
 }
 ```
 
-Quyidagini `compile-native-escrow.mjs` nomi bilan saqlang va aynan shu manbani Node.js orqali kompilyatsiya qilish uchun ishlating:
+Quyidagini `compile-native-escrow.mjs` nomida saqlang va undan aynan shu manba kodini Node.js yordamida kompilyatsiya qilish uchun foydalaning:
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -222,7 +239,7 @@ console.log({
 })
 ```
 
-Uni oldindan shartlarda ta’riflangan, manbadan qurilgan paket muhitida ishga tushiring:
+Uni dastlabki talablarda tavsiflangan, manba kodidan yig‘ilgan paket muhitida ishga tushiring:
 
 ```bash
 node ./compile-native-escrow.mjs
@@ -230,36 +247,36 @@ node ./compile-native-escrow.mjs
 
 ## Tekshirish {#verify}
 
-Bozor eskrousi uchun chiqarishdan keyin `FindAssetEscrowById` va ikkala tomonning aktiv qoldiqlarini so‘rang. Yozuv `Released` bo‘lishi, qabul qilgan xaridorni ko‘rsatishi va saqlovda qoldiq yo‘qligini bildirishi kerak. Yuqoridagi Python qulfi uchun qaytarilgan identifikatorni saqlang va imzolangan so‘rovni takrorlang:
+Savdo maydonchasi eskrousi uchun mablag‘ chiqarilgandan keyin `FindAssetEscrowById` ni va ikkala tomonning aktiv balanslarini so‘rang. Yozuv `Released` holatida bo‘lishi, taklifni qabul qilgan xaridorni ko‘rsatishi va saqlashda mablag‘ qolmaganini bildirishi shart. Yuqoridagi Python qulfi uchun qaytarilgan identifikatorni saqlab qo‘ying va imzolangan so‘rovni takrorlang:
 
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
-    network_id=client.local_signing_context.network_id,
     private_key=release_private_key,
 )
 assert escrow_status(record) == "Locked"
 assert Decimal(str(record["remaining_amount"])) == Decimal("6")
 ```
 
-Manzildagi aktiv qoldig‘ini ham so‘rang va u to‘rt birlikka oshganini tasdiqlang. Eskrou yozuvi va manzilning amaldan keyingi holatisiz tranzaksiya kvitansiyasi to‘liq tekshiruv emas.
+Oluvchining aktiv balansini ham so‘rang va u to‘rt birlikka oshganini tasdiqlang. Eskrou yozuvi va oluvchining amaldan keyingi holatisiz tranzaksiya kvitansiyasining o‘zi to‘liq tekshiruv emas.
 
 ## Muammolarni bartaraf etish {#troubleshooting}
 
-- Ochish paytidagi `Not permitted` odatda vakolat hisobi tanlangan aktivni saqlovga o‘tkaza olmasligini anglatadi. Nizoni hal qilish alohida global `CanResolveEscrowDispute` ruxsati bilan himoyalangan.
+- Ochish paytidagi `Not permitted` odatda vakolatli hisob tanlangan aktivni saqlashga o‘tkaza olmasligini bildiradi. Nizoni hal qilish uchun alohida global `CanResolveEscrowDispute` ruxsati kerak.
 - `asset lock remaining amount changed since the drawdown was prepared` (yoki `...since the cancellation was prepared`) xatosi optimistik parallel bajarish ziddiyatidir. Yozuvni qayta so‘rang, boshqa yechish yoki bekor qilish mo‘ljallanganligini aniqlang va yangi holat maqbul bo‘lsagina yangi ko‘rsatmani imzolang.
-- Ishonchli qulfdan faqat sozlangan chiqarish vakolati mablag‘ yecha oladi. Manzil mablag‘ni olishi uning qulfni chiqarishiga vakolat bermaydi.
-- Bozor eskrousidagi chiqarish faqat qabul qilish va to‘lov yuborilgan holatidan keyin yaroqli; bekor qilish oldingi hayotiy sikl holatlari bilan cheklanadi.
-- Muddat tugashi reyestrning ishonchli vaqtiga asoslanadi. Mahalliy tizim soatidagi taymautni `ExpireAssetLock` o‘tishining isboti deb qabul qilmang.
-- To‘lov xatosi o‘sha hayotiy sikl bosqichini yuborayotgan tomonga tegishli. Taira’da xaridor, sotuvchi/ochuvchi va chiqarish vakolatini alohida-alohida mablag‘ bilan ta’minlang.
+- Ishonchli qulfdan faqat sozlangan chiqarish vakolatiga ega hisob mablag‘ yechib olishi mumkin. Oluvchi mablag‘ni o‘zi olishi sababli uni chiqara olmaydi.
+- Savdo maydonchasida mablag‘ni chiqarish faqat taklif qabul qilingan va “to‘lov yuborildi” holati belgilangandan keyin mumkin; bekor qilish esa faqat hayot siklining oldingi holatlarida mumkin.
+- Muddat tugashi reyestrning ishonchli vaqtiga qarab aniqlanadi. Mahalliy tizim soati bo‘yicha taym-autni `ExpireAssetLock` muvaffaqiyatli bajarilishining isboti deb hisoblamang.
+- Komissiya xatosi hayot siklining shu qadamini yuborgan tomonga tegishli. Xaridor, sotuvchi (qulfni yaratgan hisob) va chiqarish vakolatiga ega hisobga alohida-alohida mablag‘ kiriting.
 
 ## Manba va tegishli hujjatlar {#source-and-related-docs}
 
-- [Mahkamlangan commitdagi mahalliy eskrou ko‘rsatmalari modeli](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/isi/escrow.rs)
-- [Mahkamlangan commitdagi mahalliy eskrou integratsiya sinovlari](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/native_escrow.rs)
-- [Mahkamlangan commitdagi Python eskrou mijoz usullari](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/python/iroha_python/src/iroha_python/client.py)
-- [Mahkamlangan commitdagi Kotodama mahalliy eskrou namunasi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_lang/src/samples/native_escrow.ko)
-- [Mahalliy aktiv eskrousi](/uz/blockchain/escrow.md)
-- [Almashtiriladigan aktivlar](./fungible-assets.md)
+- [Qat’iy belgilangan kommitdagi o‘rnatilgan eskrou ko‘rsatmalari modeli](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_data_model/src/isi/escrow.rs)
+- [Qat’iy belgilangan kommitdagi o‘rnatilgan eskrou integratsiya testlari](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/native_escrow.rs)
+- [Qat’iy belgilangan kommitdagi Python eskrou mijozi metodlari](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/python/iroha_python/src/iroha_python/client.py)
+- [Qat’iy belgilangan kommitdagi Kotodama o‘rnatilgan eskrou namunasi](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [Aktivlar uchun o‘rnatilgan eskrou](/uz/blockchain/escrow.md)
+- [O‘zaro almashtiriladigan aktivlar](./fungible-assets.md)
 - [Ruxsatlar va rollar](./permissions-and-roles.md)

@@ -1,61 +1,68 @@
 ---
 translation_locale: ur
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c5cf4a7e6b3300777e293d16ed765ec54876b27bbf8b03d7ba05e55cff186d33
+translation_source_hash: db27ebb5b45b64258ef64bfbd303100b5660f532cc1ff0ca06ce1569cf1168bb
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
-# Iroha 3 کے ذریعے CLI پر کام کریں {#operate-iroha-3-via-cli}
 
-`iroha` بائنری Iroha 3 کے لئے کمانڈ لائن کلائنٹ ہے۔ اس کا استعمال لیجر کی حیثیت سے استفسار کرنے ، لین دین جمع کروانے اور آپریٹر اختتامی پوائنٹس کی جانچ پڑتال کرنے کے لئے کریں۔
+# CLI سے Iroha 3 چلائیں {#operate-iroha-3-via-cli}
 
-## 1۔ ضروریات {#_1-prerequisites}
+`iroha` بائنری Iroha 3 کا کمانڈ لائن کلائنٹ ہے۔ اسے لیجر کی حالت کی کوئری کرنے، ٹرانزیکشنز جمع کرانے، اور آپریٹر اینڈ پوائنٹس کا معائنہ کرنے کے لیے استعمال کریں۔
 
-دستاویز میں درج ماخذ ورژن پر [Iroha](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc) کی چیک آؤٹ شدہ کاپی سے، چار پیئرز والا مقامی نیٹ ورک بنائیں اور شروع کریں:
+## 1. پیشگی ضروریات {#_1-prerequisites}
 
-```bash
-cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
-export PATH="$PWD/target/debug:$PATH"
-cargo run --locked --bin kagami -- localnet generate --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
-bash ./localnet/start.sh
-```
+پہلے مقامی نیٹ ورک شروع کریں:
 
-نیچے دی گئی مثالیں اس کی تیار کردہ کلائنٹ ترتیب، `./localnet/client.toml`، استعمال کرتی ہیں۔
+- [Iroha 3 شروع کریں](./launch-iroha.md)
 
-## بنیادی CLI سیٹ اپ۔ {#_2-basic-cli-setup}
-
-سب سے اوپر سطح کی مدد دکھائیں:
+نیچے کی مثالیں فرض کرتی ہیں کہ `iroha` آپ کے `PATH` پر ہے، اور وہ [Iroha 3 شروع کریں](./launch-iroha.md) میں بنائے گئے مقامی نیٹ ورک کی تیار کردہ کلائنٹ کنفیگریشن استعمال کرتی ہیں:
 
 ```bash
-iroha --config ./localnet/client.toml --help
+./localnet/client.toml
 ```
 
-CLI مندرجہ ذیل اعلیٰ سطح کے کمانڈ گروپوں میں منظم ہے:
+## 2. CLI کا بنیادی سیٹ اپ {#_2-basic-cli-setup}
 
-- `account`، اکاؤنٹ پڑھنے اور تبدیل کرنے کے لیے
-- `explorer`، مشترک فلٹرز اور صفحہ بندی والی ایکسپلورر فیڈز کے لیے
-- `tx`، لین دین کی حیثیت اور متعلقہ معاون کاموں کے لیے
-- `ledger` لیجر پر پڑھنے اور لکھنے کے لئے
-- `trigger`، ٹرگر پڑھنے، لکھنے اور چلانے کے لیے
-- `ops` آپریٹرز کی تشخیص کے لئے
-- `app` اپلی کیشن API کے معاونین کے لئے
-- `contract`، معاہدے کی کالز، ویوز اور مقامی ڈیبگنگ کے لیے؛ تنصیب `kagami contract deploy` یا `musubi deploy` سے کریں
-- `tools` تشخیصی اور ڈویلپر افادیتوں کے لئے
-- `dataspace`، ڈیٹا اسپیس کی تعریف کا منصوبہ بنانے، اسے لاگو کرنے اور جانچنے کے لیے
-- `taira`، Taira کی تشخیص اور اکاؤنٹ متعارف کرانے کے لیے
-- `offline`، آف لائن انکوڈرز، رپورٹس اور تشخیص کے لیے
-- `soracloud`، Soracloud ایپ پلیٹ فارم کے معاون کاموں کے لیے
-- `sccp`، SORA Cross-Chain Protocol میں پڑھنے، منتقلی اور ثبوتوں کے لیے
+اعلیٰ سطح کی مدد دیکھیں:
 
-لین دین بھیجنے والی ہر کمانڈ کو واضح فیس ادا کنندہ، مثلاً `--fee-payer authority`، درکار ہوتا ہے؛ CLI دستخط سے پہلے درست فیس معلوم کرتا ہے۔
+```bash
+iroha --help
+```
 
-`--output-format text` کو انسانی پڑھنے کے قابل آپریٹر کی پیداوار اور `--machine` کو سخت آٹومیشن موڈ کے لئے استعمال کریں۔
+ہر گروپ اور کمانڈ کی اپنی مدد موجود ہے، مثلاً `iroha ledger asset --help`۔ CLI ان اعلیٰ سطحی کمانڈ گروپس میں منظم ہے:
 
-## 3۔ پبلک Taira ٹیسٹ نیٹ کی کوشش کریں۔ {#_3-try-the-public-taira-testnet}
+| گروپ | کس کام کے لیے |
+| --- | --- |
+| `account` | اکاؤنٹس، ان کا میٹا ڈیٹا، کردار، اجازتیں اور تاریخچہ |
+| `ledger` | ڈومینز، اثاثے، NFT، کردار، پیرامیٹرز، ملٹی سگ اکاؤنٹس، بلاکس اور ایونٹس |
+| `tx` | ٹرانزیکشن کا اسٹیٹس، بیچز، اور ٹرانزیکشن کے معاون ٹولز |
+| `explorer` | فلٹرز اور صفحہ بندی کے ساتھ ایکسپلورر فیڈز |
+| `trigger` | ٹرگرز رجسٹر کرنا، ان کا معائنہ کرنا اور انہیں چلانا |
+| `contract` | کنٹریکٹ کوڈ، عرفی نام، کالز، ویو فنکشنز اور مقامی ڈیبگنگ |
+| `app` | ایپ API کے معاون ٹولز، جیسے عرفی نام کا سیٹ اپ اور گورننس |
+| `dataspace` | ڈیٹا اسپیس کی تعریف کا منصوبہ بنانا، اسے لاگو کرنا اور جانچنا |
+| `ops` | آپریٹر کے لیے تشخیص |
+| `taira` | Taira ٹیسٹ نیٹ: تشخیص، فاسیٹ اور آن بورڈنگ |
+| `tools` | ایڈریس کی تبدیلی، کلیدوں کے معاون ٹولز، اور ڈیولپرز کے دیگر ٹولز |
+| `offline`، `soracloud`، `sccp` | آف لائن انکوڈرز اور رپورٹس، SoraCloud ایپ سروسز، اور SORA کی کراس چین منتقلیاں اور ثبوت |
 
-آپ مقامی ہم منصب کو چلانے یا دستخط کرنے سے پہلے صرف پڑھنے کے لئے Taira چیک کی کوشش کرسکتے ہیں۔ یہ کمانڈ عوامی Torii JSON راستوں کا استعمال کرتے ہیں اور ٹیسٹ نیٹ XOR خرچ نہیں کرتے۔
+گلوبل آپشنز گروپ کے نام سے پہلے آتے ہیں:
 
-چیک کریں Taira کی حیثیت:
+| آپشن | اثر |
+| --- | --- |
+| `--config <PATH>` | کلائنٹ کنفیگریشن منتخب کرتا ہے |
+| `--fee-payer authority` | دستخط کرنے والا اکاؤنٹ ٹرانزیکشن فیس ادا کرتا ہے؛ ہر جمع کرائی گئی ٹرانزیکشن کے لیے فیس ادا کنندہ واضح طور پر بتانا لازم ہے |
+| `--output-format text` یا `json` | آؤٹ پٹ فارمیٹ منتخب کرتا ہے؛ ٹرمینل میں ڈیفالٹ ٹیکسٹ ہے اور پائپ میں JSON |
+| `--machine` | سخت آٹومیشن موڈ: JSON آؤٹ پٹ، اور کنفیگریشن کا کوئی متبادل نہیں |
+
+اگر آپ چاہتے ہیں کہ فیس اسپانسر ادا کرے تو `--fee-payer sponsor` کو اسپانسر کے `--fee-program` اور `--fee-program-revision` کے ساتھ استعمال کریں۔
+
+## 3. عوامی Taira ٹیسٹ نیٹ آزمائیں {#_3-try-the-public-taira-testnet}
+
+مقامی پیئر چلانے یا دستخط کنندہ بنانے سے پہلے آپ Taira پر صرف پڑھنے والی جانچ آزما سکتے ہیں۔ یہ کمانڈز Torii کے عوامی JSON روٹس استعمال کرتی ہیں اور ٹیسٹ نیٹ XOR خرچ نہیں کرتیں۔
+
+Taira کا اسٹیٹس جانچیں:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -69,54 +76,87 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=10' \
   | jq -r '.items[].id'
 ```
 
-چند اثاثوں کی تعریفیں اور ان کی موجودہ فراہمی درج کریں:
+اثاثوں کی چند تعریفیں اور ان کی موجودہ کل رسد دیکھیں:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=10' \
   | jq -r '.items[] | [.id, .name, .mintable, .total_quantity] | @tsv'
 ```
 
-اگر آپ کے پاس موجودہ `iroha` بائنری ہے، تو Taira تشخیصی مددگار چلائیں:
+اگر آپ کے پاس موجودہ `iroha` بائنری ہے تو Taira کا تشخیصی معاون ٹول چلائیں:
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-`taira.client.toml` صرف تب بنائیں جب آپ دستخط شدہ کمانڈز آزمانے کے لیے تیار ہوں۔ ترتیب، فوسیٹ اور بنیادی جانچ کے عمل کے لیے [SORA Nexus ڈیٹا اسپیسز سے اتصال](/ur/get-started/sora-nexus-dataspaces.md) دیکھیں۔ جب تک اکاؤنٹ فوسیٹ کے فیس والے اثاثے سے فنڈ نہ ہو، Taira میں لکھنے کی کمانڈز نہ چلائیں۔
+`taira.client.toml` صرف اس وقت بنائیں جب آپ دستخط شدہ کمانڈز آزمانے کے لیے تیار ہوں۔ کنفیگریشن کے لیے [SORA Nexus ڈیٹا اسپیسز سے جڑیں](/ur/get-started/sora-nexus-dataspaces.md) اور فاسیٹ کے لیے [Taira پر ٹیسٹ نیٹ XOR حاصل کریں](/ur/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) دیکھیں۔ جب تک فاسیٹ اکاؤنٹ میں رقم نہ ڈال دے، Taira پر لکھنے والی کمانڈز نہ چلائیں۔
 
-Taira CLI کی فیس ادا کرنے والی ہر مثال کے لیے [Taira پر ٹیسٹ نیٹ XOR حاصل کریں](/ur/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) میں پیشگی تیاری والے فوسیٹ عمل سے دستخط کنندہ کو فنڈ کریں، پھر بیلنس جانچیں:
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET="$(
-  curl -fsS https://taira.sora.org/v1/accounts/faucet/policy \
-    | jq -er '.asset_definition_id'
-)"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-اگر فوسیٹ کا راستہ `502` لوٹائے تو انتظار کریں اور دوبارہ کوشش کریں۔ یہ عوامی ٹیسٹ نیٹ کی دستیابی کا مسئلہ ہے، اکاؤنٹ کی کلیدیں دوبارہ بنانے کا اشارہ نہیں۔
-
-بیلنس نظر آنے کے بعد `--fee-payer authority` کے ساتھ تحریری کارروائیاں بھیجیں۔ CLI دستخط سے پہلے Taira کے فیس والے اثاثے میں درست فیس معلوم کرتا ہے:
+بیلنس نظر آنے کے بعد ایک چھوٹی ٹرانزیکشن بھیجیں:
 
 ```bash
-iroha --config ./taira.client.toml \
-  --fee-payer authority \
-  tx ping --msg "hello from faucet-funded taira"
+iroha --config ./taira.client.toml --fee-payer authority \
+  tx ping --msg "hello from taira"
 ```
 
-## 4۔ بنیادی لیجر کمانڈز {#_4-basic-ledger-commands}
+## 4. لیجر کی بنیادی کمانڈز {#_4-basic-ledger-commands}
 
-تمام ڈومینز درج کریں:
+تمام ڈومینز کی فہرست دیکھیں:
 
 ```bash
 iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
-عام ڈومین کی تخلیق میں اعلاناتی عرفی منصوبہ ساز کا استعمال ہوتا ہے۔ `ledger domain` کمانڈ میں کوئی `register` ذیلی کمانڈ نہیں ہے۔ اپنی SDK یا آن بورڈنگ سروس کے ساتھ `docs.universal` کے لئے خفیہ فری `AliasSetupPlanRequestV1` نیت تیار کریں ، پھر اس کی منصوبہ بندی اور لاگو کریں:
+فہرست دکھانے والی کمانڈز کے آپشنز مشترک ہیں: `--filter`، `--sort`، `--select`، `--limit` اور `--cursor`۔ مثال کے طور پر، اثاثوں کی تعریفیں صرف دو فیلڈز کے ساتھ دکھائیں:
+
+```bash
+iroha --config ./localnet/client.toml \
+  ledger asset definition list --select id,name --limit 10
+```
+
+کلائنٹ اکاؤنٹ کا XOR بیلنس پڑھیں:
+
+```bash
+ACCOUNT="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)")"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal --account "$ACCOUNT"
+```
+
+ایک سادہ ping ٹرانزیکشن بھیجیں:
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+ٹرانزیکشن جمع کرانے والی کمانڈ فیس کا تخمینہ لیتی ہے، دستخط کرتی ہے، جمع کراتی ہے، اور ٹرانزیکشن کے لاگو ہونے تک انتظار کرتی ہے۔ رسید میں اس کا `hash` ہوتا ہے۔ ٹرانزیکشن کو دوبارہ دیکھنے کے لیے اسے استعمال کریں:
+
+```bash
+iroha --config ./localnet/client.toml tx status --hash '<HASH>'
+```
+
+کوئی حالیہ بلاک پڑھیں یا بلاک ایونٹس کو سبسکرائب کریں:
+
+```bash
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
+```
+
+`ledger events` ہر ایونٹ کو Base64 میں انکوڈ شدہ Norito کی صورت میں دکھاتا ہے۔ ایونٹس کو JSON میں پڑھنے کے لیے [ایونٹ اسٹریم روٹ](/ur/cookbook/stream-events.md) استعمال کریں۔
+
+### ڈومین بنائیں {#create-a-domain}
+
+ڈومین ایک لیز پر لیا گیا نام ہے، اس لیے `ledger domain` میں کوئی `register` کمانڈ نہیں۔ Musubi والیٹ ایک سال کے کرائے کا تخمینہ لیتا ہے، اسے ادا کرتا ہے، اور ڈومین کو آپ کے اکاؤنٹ کے نام رجسٹر کرتا ہے:
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+`import` دستخط کنندہ کو `local` نام سے Musubi کے نجی والیٹ اسٹور میں کاپی کرتا ہے۔ `--wallet` کے بغیر دونوں کمانڈز `default` نامی والیٹ استعمال کرتی ہیں۔
+
+`iroha` کلائنٹ یہی کام ایک JSON انٹینٹ سے بھی کر سکتا ہے جس کا آپ پہلے جائزہ لیتے ہیں۔ [SNS رجسٹرار API](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sns/registrar_api.md) انٹینٹ کی وضاحت کرتا ہے۔ منصوبے کو ایک منٹ کے اندر لاگو کریں، ورنہ اسے دوبارہ بنائیں:
 
 ```bash
 iroha --config ./localnet/client.toml \
@@ -128,28 +168,14 @@ iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
-ارادہ ڈیٹا اسپیس ID، کینونیکل مالک اکاؤنٹ، لیز کی مدت اور موجودہ تخمینے کی حفاظتی شرط مقرر کرتا ہے۔ منصوبہ ساز موجودہ حالت کی تصدیق کرتا ہے اور بھیجنے کے لیے عین ایٹمی `EnsureAlias` منصوبہ واپس کرتا ہے۔ دوسرے نیٹ ورک سے حفاظتی قدریں دستی طور پر نقل نہ کریں۔
+انٹینٹ میں ڈیٹا اسپیس آئی ڈی، کینونیکل مالک اکاؤنٹ، لیز کی مدت، اور موجودہ تخمینے کا گارڈ پن ہوتے ہیں۔ کسی دوسرے نیٹ ورک سے گارڈ کی قدریں ہاتھ سے کاپی نہ کریں۔
 
-ایک سادہ پینگ لین دین بھیجیں:
+## 5. آپریٹر کمانڈز {#_5-operator-commands}
 
-```bash
-iroha --config ./localnet/client.toml --fee-payer authority tx ping --msg "hello from iroha"
-```
-
-کسی حالیہ بلاک کو پڑھیں یا بلاک ایونٹس پر سبسکرائب کریں:
+اتفاقِ رائے کی آپریٹر کمانڈز کے لیے ایسی کلید درکار ہے جسے ویلیڈیٹرز قبول کرتے ہوں۔ اسے `client.toml` سے باہر رکھیں اور صرف مالک کے لیے قابلِ رسائی فائل واضح طور پر دیں۔ پاتھ مطلق ہونا چاہیے۔ تیار کردہ مقامی نیٹ ورک میں ایسی کلید شامل ہوتی ہے:
 
 ```bash
-iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-iroha --config ./localnet/client.toml ledger events block
-```
-
-## 5۔ آپریٹر کمانڈز {#_5-operator-commands}
-
-اتفاقِ رائے کے آپریٹر کی کمانڈز کے لیے اجازت کی فہرست میں موجود رن ٹائم کلید لازم ہے۔ اسے `client.toml` سے باہر رکھیں اور صرف مالک کی رسائی والی فائل کا مطلق راستہ دیں:
-
-```bash
-# The generated localnet writes its allow-listed operator key here.
-: "${OPERATOR_KEY_FILE:=$PWD/localnet/runtime/operator-signer.key}"
+OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
 
 iroha \
   --config ./localnet/client.toml \
@@ -157,7 +183,7 @@ iroha \
   --output-format text ops sumeragi status
 ```
 
-غیر مجاز قطار، پائپ لائن، انتخابی اور لین تشخیص:
+قطار، پائپ لائن، انتخاب اور لین کی غیر مستند تشخیص:
 
 ```bash
 iroha \
@@ -166,7 +192,7 @@ iroha \
   --output-format text ops sumeragi diagnostics
 ```
 
-کمیٹ شدہ اتفاقِ رائے کی لینز اور اس نوڈ کی مثالوں کی حیثیت:
+اتفاقِ رائے کی لینز اور ہر لین میں اس نوڈ کی حالت:
 
 ```bash
 iroha \
@@ -175,24 +201,31 @@ iroha \
   --output-format text ops sumeragi lanes
 ```
 
-چین پر اتفاق رائے کے پیرامیٹرز:
+ویلیڈیٹر کی بدعملی کے ریکارڈ شدہ شواہد:
 
 ```bash
 iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format text ops sumeragi params
+  --output-format text ops sumeragi evidence list
 ```
 
-## 6۔ آگے کہاں جانا ہے؟ {#_6-where-to-go-next}
-
-- [SDK ٹیوٹوریلز](/ur/guide/tutorials/)
-- [Torii اختتام پوائنٹس](/ur/reference/torii-endpoints.md)
-- [Iroha بائنریوں کے ساتھ کام کرنا](/ur/reference/binaries.md)
-- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/README.md)
-
-ماخذ کی ورکنگ کاپی سے مدد کا مکمل Markdown اسنیپ شاٹ پرنٹ کرنے کے لیے چلائیں:
+بعض آپریٹر کمانڈز، جیسے `ops sumeragi params`، کے لیے ایسا نوڈ بھی درکار ہے جس کا [ٹیلی میٹری پروفائل](/ur/reference/torii-endpoints.md#telemetry-profiles) `developer` یا `full` ہو۔ تیار کردہ مقامی نیٹ ورک `extended` استعمال کرتا ہے۔ آپریٹر کلید کے بغیر آن چین پیرامیٹرز پڑھنے کے لیے یہ استعمال کریں:
 
 ```bash
-iroha tools markdown-help > iroha-cli-help.md
+iroha --config ./localnet/client.toml ledger parameter list all
+```
+
+## 6. آگے کہاں جائیں {#_6-where-to-go-next}
+
+- [عملی مثالیں](/ur/cookbook/)
+- [SDK ٹیوٹوریلز](/ur/guide/tutorials/)
+- [Torii اینڈ پوائنٹس](/ur/reference/torii-endpoints.md)
+- [Iroha بائنریز کے ساتھ کام کرنا](/ur/reference/binaries.md)
+- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/README.md)
+
+کمانڈز کا مکمل حوالہ ایک Markdown فائل میں لکھنے کے لیے یہ چلائیں:
+
+```bash
+iroha tools markdown-help > ./iroha-cli.md
 ```

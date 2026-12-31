@@ -1,38 +1,48 @@
 ---
 translation_locale: ba
 translation_source: /guide/tutorials/python.md
-translation_source_hash: a067f3d2989b344946785308c9c7377d07a9d256cca8ac26fccfc58b9995cfc1
+translation_source_hash: 859d622bdf81a15060ee6ea7f54e8462f6451ccb8022ad642cacca76ee22a4d8
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra+claude-opus-5-6
 ---
+
 # Python {#python}
 
-Ҡоролтай Python SDK өҫкө ағымындағы эш урынында `iroha-python`. Тәүгеһе Iroha 3 сығарыу маҡсаттары ағымдағы Torii һәм Norito өҫкө йөҙҙәр. һылтанма версияһы йәки сығанаҡ үҙгәртеп ҡороу һеҙҙең интеграция өсөн ҡулланылған SDK һәм node бер үк сериализация форматы ревизияһында ҡалһын.
+[Күсермәне башҡарыу](/ba/guide/tutorials/index.md#run-the-transfer)
 
-Маҡсатлы халыҡ аҫтындағы аноним уҡыу миҫалдары Taira на сайте `https://taira.sora.org`. Маршрут уҡырға ғына мөмкин һәм барыбер кананик иҫәп яҙмаһы ҡултамғаһы йәки тура селтәр операторының ҡултамғаһын талап итә. был миҫалдар айырым билдәләнә. мутация миҫалдары транзакция өлгөләре һәм реаль талап Taira вәкәләтле иҫәп, шәхси асҡыс, түләүҙе яҙыу ниәте, етерлек тест селтәре XOR, һәм уларҙың тапшырылыуынан алда маҡсатлы маршрут талап иткән аутентификация.
+`iroha-python` — Python SDK. Уны реестр торошон уҡыу, транзакциялар төҙөү һәм уларға ҡул ҡуйыу, тулыһынса раҫланыуҙы көтөү һәм ваҡиғаларҙы ағым аша алыу өсөн ҡулланығыҙ. Уға Python 3.10 йәки яңыраҡ версия кәрәк. Тапшырыу форматы икеһендә лә бер үк булһын өсөн уны төйөн менән бер үк сығанаҡ код редакцияһынан йыйығыҙ.
 
-Миҫалдарҙы ошо тәртиптә килтерегеҙ:
+[Тиҙ башлау](#quickstart) миҫалы локаль селтәрҙә эшләй. Артабанғы миҫалдар `https://taira.sora.org` адресындағы асыҡ Taira селтәренә тәғәйенләнгән. Маршрут уҡыуға ғына тәғәйенләнһә лә, аккаунттың каноник ҡултамғаһын йәки тап ошо селтәр операторының ҡултамғаһын талап итә ала. Бындай миҫалдар айырым билдәләнгән. Торошто үҙгәрткән миҫалдар — транзакция ҡалыптары. Уларҙы ебәреү өсөн Taira селтәрендәге ысын вәкәләтле аккаунт, йәшерен асҡыс, комиссия түләү ниәтенең тибы билдәләнгән яҙмаһы, һынау селтәрендә етерлек XOR һәм маҡсатлы маршрут талап иткән аутентификация кәрәк.
 
-|Этап |Taira халыҡҡа ҡаршы йүгереү? |Һеҙгә нимә кәрәк ?|
+Миҫалдарҙы түбәндәге тәртиптә ҡулланығыҙ:
+
+| Этап | Асыҡ Taira селтәрендә эшләтергәме? | Нимә кәрәк |
 | --------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-|Анонимдар саҡырыуҙарҙы уҡый .|Эйе .|Python пакет плюс селтәргә инеү |
-|Бухгалтер йәки оператор тарафынан раҫланған уҡыуҙар |Тик үҙегеҙҙең танылған шәхесегеҙ менән генә .|Дөрөҫ Taira `NetworkId` һәм тейешле иҫәп йәки оператор асҡысы |
-|Урындағы ҡултамға төҙөүселәр һәм инструкциялар |`submit()` тиклем селтәргә саҡырыу юҡ. |Native киңәйтеү һәм һеҙҙең асҡыс материалы |
-|Транзакцияларҙы һәм хеҙмәт саҡырыуҙарын күсереү |Үҙегеҙҙең аҡсалата иҫәбенә генә файҙаланығыҙ .|Хакимиәттең иҫәбенә, шәхси асҡысы, аныҡ Taira `NetworkId`, типланған түләү маҡсаты, түләү активтары балансы һәм маршрут билдәләре |
-|Фрейм кодектары, крипто һәм GPU ярҙамсылары тоташтырығыҙ |Урындағы ғына |GPU ярҙамсыларына шулай уҡ CUDA һәләтле backend кәрәк. |
+| Аноним уҡыу саҡырыуҙары | Эйе | Урынлаштырылған SDK wheel пакеттары һәм селтәргә инеү мөмкинлеге |
+| Аккаунт йәки оператор исеменән аутентификация үтеп уҡыу | Үҙегеҙҙең рөхсәт алған таныу мәғлүмәттәрегеҙ менән генә | Taira селтәренең теүәл `NetworkId` ҡиммәте һәм тейешле аккаунт йәки оператор асҡысы |
+| Локаль ҡул ҡуйыу һәм инструкция төҙөү саралары | `submit()` саҡырылғанға тиклем селтәргә мөрәжәғәт ителмәй | Платформаға хас киңәйтмә һәм үҙегеҙҙең асҡыс мәғлүмәттәрегеҙ |
+| Торошто үҙгәрткән транзакциялар һәм хеҙмәт саҡырыуҙары | Үҙегеҙҙең аҡса һалынған аккаунтығыҙ менән генә | Вәкәләтле аккаунт, йәшерен асҡыс, Taira селтәренең теүәл `NetworkId` ҡиммәте, тибы билдәләнгән комиссия түләү ниәте, комиссия түләү активының балансы һәм маршрут токендары |
+| Connect кадрҙары кодектары, криптография һәм GPU өсөн ярҙамсы функциялар | Локаль мөхиттә генә | Платформаға хас киңәйтмә, GPU өсөн ярҙамсы функцияларға шулай уҡ CUDA менән эшләй алған иҫәпләү модуле кәрәк |
 
-## Инсталляция {#install}
+## Урынлаштырыу {#install}
 
-Пакеттың метамәғлүмәт исеме `iroha-python`. Ябайлаштырылған PyPI ҡуйыу тере Taira селтәренә тап килә тип уйламағыҙ. Интеграция маҡсаттарығыҙҙы бер үк өҫкө ағымынан төҙөлгән тәгәрмәс йәки сығанаҡ иҫкәртеүен ҡуйығыҙ:
+Ике wheel пакетын да Iroha репозиторийының тамыр каталогында төйөнөгөҙ ҡулланған редакциянан йыйығыҙ. Платформаға хас wheel пакеты өсөн Rust ҡоралдар йыйылмаһының нығытылған версияһы кәрәк:
 
 ```bash
-python -m pip install /path/to/iroha_python-*.whl
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --require-hashes -r python/iroha_python/requirements-ci.lock
+cd python/iroha_native
+IROHA_PYTHON_SKIP_RUNTIME_LINK=1 maturin build --release --out ../../dist/python-native
+cd ../..
+python -m pip install --no-build-isolation python/norito_py python/iroha_torii_client
+python -m pip wheel --no-build-isolation --no-deps python/iroha_python -w dist/python-sdk
+python -m pip install dist/python-native/*.whl dist/python-sdk/*.whl
 ```
 
-Проектығыҙ төп репозиторийҙың эш киңлеген туранан-тура ҡулланһа, `Instruction`, `TransactionDraft`, ҡул ҡуйыу, криптография, SoraFS-тың натив ярҙамсылары, GPU ярҙамсылары йәки Connect кадр кодектары ҡулланылған миҫалдарҙы эшләтер алдынан Python бәйлелектәрен урынлаштырығыҙ һәм натив киңәйтеүҙе төҙөгөҙ. Төп репозиторийҙың `python/iroha_python/README.md` файлындағы төҙөү командаһын ҡулланығыҙ, һуңынан натив экспорттарҙың йөкләнеүен тикшерегеҙ:
+WebSockets аша ағым менән эшләү өсөн шулай уҡ `ws` өҫтәмәһе урынлаштырған `websocket-client` пакеты кәрәк. Платформаға хас китапхананан экспортланған функцияларҙың тейәлеүен тикшерегеҙ:
 
 ```bash
-cd python/iroha_python
 python - <<'PY'
 from iroha_python import Instruction, generate_ed25519_keypair
 
@@ -41,35 +51,135 @@ print(generate_ed25519_keypair().public_key.hex())
 PY
 ```
 
-Әгәр `create_torii_client` импорты үтәлмәй, әммә `Instruction` йәки `generate_ed25519_keypair` уңышһыҙлыҡҡа осраһа, саф Python пакеты бар, ләкин урындағы оҙайтыу юҡ.
+Аккаунт конструкторҙары, I105 форматына теүәл тап килеүҙе талап иткән синтаксик анализаторҙар, инструкция төҙөү саралары, ҡул ҡуйыу, криптографик ғәмәлдәр, SoraFS-тың платформа өсөн йыйылған ярҙамсы функциялары, GPU өсөн ярҙамсы функциялар һәм Connect кадрҙарының кодектары өсөн платформаға ярашлы итеп йыйылған wheel пакеты кәрәк. Аккаунтты тикшергәндә был сығарылыштағы бөтә асҡыс алгоритмдары ҡабул ителә. Ҡул ҡуйыусыларҙың ауырлыҡтарын иҫәпкә алған күп ҡултамға сәйәсәттәре лә тулыһынса күрһәтелгән булһа, ҡабул ителә. Юлдың башында йәки аҙағында бушлыҡ символдары булһа йә асҡыстарҙың форматы дөрөҫ булмаһа, аккаунт кире ҡағыла. Платформа модуле ярҙамында тикшереү мөмкинлеге булмаһа, ғәмәл хата тураһындағы хәбәр менән тамамлана. Айырым `iroha-torii-client` пакеты платформа өсөн йыйылған wheel пакеты булмағанда ла аноним HTTP һорауҙары ебәрә ала, әммә аккаунттар менән эшләү өсөн уға барыбер ошо пакет кәрәк.
 
-## Тиҙерәк старт {#quickstart}
+## Тиҙ башлау {#quickstart}
 
-Йәмәғәт, уҡырға ғына мөмкин булған Taira һуңғы нөктәләре менән башларға:
+Был программа [Локаль селтәр әҙерләү](/ba/guide/tutorials/index.md#prepare-a-local-network) бүлегендәге үҙгәреүсәндәрҙе ҡуллана.
+
+### Тоташыу {#connect}
 
 ```python
+import os
+
 from iroha_python import (
+    Ed25519KeyPair,
+    F,
+    Instruction,
+    LocalSigningContext,
+    NetworkId,
+    ToriiCanonicalRequestAuth,
+    TransactionConfig,
+    TransactionDraft,
+    authority_fee_payment,
     create_torii_client,
 )
 
-client = create_torii_client("https://taira.sora.org")
+CHAIN_DISCRIMINANT = 753
 
-# Public reads do not need an authority or private key.
-status = client.request_json("GET", "/status", expected_status=(200,))
-accounts = client.accounts.list(limit=5)
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+pair = Ed25519KeyPair.from_private_key_hex(os.environ["IROHA_PRIVATE_KEY_HEX"])
+account_id = pair.account_id(discriminant=CHAIN_DISCRIMINANT)
 
-print(status["build"]["version"])
-for account in accounts.items:
-    print(account.id)
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    canonical_request_auth=ToriiCanonicalRequestAuth(
+        network_id=network_id.literal,
+        account_id=account_id,
+        signer=pair.sign,
+        public_key=pair.public_key,
+    ),
+    chain_discriminant=CHAIN_DISCRIMINANT,
+)
 ```
 
-## Бергә урынлаштырыу {#shared-setup}
+`chain_discriminant` — аккаунт ID-тарында адрес префиксы итеп ҡулланылған һан. Булдырылған локаль селтәрҙә ул 753, ә Taira селтәрендә 369 була.
 
-Мутацияланған шаблондар өсөн ошо көйләүҙе ҡулланығыҙ. тапшырыу алдынан һәр урынды Taira авторитеты, шәхси асҡысы, токен һәм актив / иҫәп-хисапҡа IDs алмаштырығыҙ.
+### Уҡыу {#read}
 
-`authority` - транзакцияға ҡул ҡуйған иҫәп һәм `private_key` уға тап килергә тейеш. Транзакциялар Taira-тың теүәл генезистарҙан алынған `NetworkId` менән бәйләнә; UUID сылбыры ғәмәлгә ашырыу этикеты булып тора, транзакция идентификацияһы түгел. Түләүҙәр түләү ниәте тип яҙылған һәм теүәл туранан-тура комиссия иҫәбе ҡуллана, заявканың метамәғлүмәтенә ҡарамаҫтан.
+```python
+status = client.request_json("GET", "/status", expected_status=(200,))
+print("block", status["blocks"])
 
-Төмәндәге һүҙмә-һүҙ - хәҙерге ҡуйылған Taira генез идентификацияһы. Тест селтәрен ҡабатлау уны үҙгәртә ала, шуға күрә уны ҡул ҡуйған ҡулланыу профиленән яңыртығыҙ һәм уны UUID сылбырҙан бер ҡасан да һығымта яһамағыҙ.
+for holding in client.accounts.assets(account_id).iter(limit=100):
+    print(holding.asset, holding.quantity)
+
+definition = os.environ["IROHA_ASSET_DEFINITION"]
+print("balance", client.asset_balance(account_id, definition))
+```
+
+### Ебәреү һәм раҫлау {#submit-and-confirm}
+
+```python
+draft = TransactionDraft(
+    TransactionConfig(
+        network_id=network_id,
+        authority=account_id,
+        fee_payment=authority_fee_payment(
+            charge_limits=[{"kind": "nexus", "asset_definition_id": definition, "max_amount": "1"}]
+        ),
+        chain_discriminant=CHAIN_DISCRIMINANT,
+    )
+)
+draft.transfer_asset_quantity(
+    f"{definition}#{account_id}", "1", os.environ["IROHA_RECIPIENT"]
+)
+
+envelope = draft.sign(pair.private_key)
+tx_hash = envelope.hash_hex()
+print("submitting", tx_hash)
+
+final = client.submit_transaction_envelope_and_wait(envelope, timeout=60)
+print("applied in block", final["status"]["block_height"])
+```
+
+`quote_and_sign` өсөн HTTPS кәрәк. Был урындағы HTTP селтәрендә `charge_limits` комиссияның иң юғары күләмен 1 XOR итеп билдәләй. Ошо сик менән транзакцияға ҡул ҡуйыу өсөн `draft.sign` һәм Ed25519 йәшерен асҡысын ҡулланығыҙ.
+
+Транзакция `Applied` статусын алғас, `submit_transaction_envelope_and_wait` һөҙөмтәне ҡайтара. Ебәрер алдынан хешты һаҡлағыҙ. Тоташыу өҙөлһә йәки көтөү ваҡыты үтһә, яңы транзакция ебәрмәйенсә статусты яңынан уҡығыҙ:
+
+```python
+print(client.get_transaction_status(tx_hash))
+```
+
+### Ваҡиғаларҙы ағым аша алыу {#stream-events}
+
+::: warning
+Ағым реаль ваҡытта ғына эшләй. Ул асылғанға тиклем булған ваҡиғаларҙы ебәрмәй, шуға күрә транзакцияны ебәрер алдынан уны икенсе башҡарыу ағымында асығыҙ.
+:::
+
+```python
+watch = (F.tx_hash == tx_hash) & F.tx_status.in_("Approved", "Rejected")
+
+for event in client.stream_events(filter=watch, timeout=60, max_retries=0):
+    print(event.hash, event.status, event.rejection_code)
+    break
+```
+
+### Хаталарҙы эшкәртеү {#handle-errors}
+
+| Айырмалы осраҡ | Мәғәнәһе |
+| --- | --- |
+| `ToriiError` | Torii һорауҙы кире ҡаҡты. `status`, `code`, `message` һәм `reject_code` ҡырҙарын уҡығыҙ. |
+| `ToriiQueryError`, `ListQueryError` | Коллекцияны уҡыу һорауы яраҡһыҙ. |
+| `TransactionStatusError` | Транзакция кире ҡағылған йәки уның мөҙҙәте бөткән. `hash_hex` һәм `status` ҡырҙарын уҡығыҙ. |
+| `SseStreamError` | Ваҡиғалар ағымы хата менән тамамланды. `code` һәм `dropped_messages` ҡырҙарын уҡығыҙ. |
+
+Ҡултамғалы транзакция ебәрелгәндән һуң килеп сыҡҡан хатаның `signed_transaction_hash_hex` атрибуты була. Һөҙөмтәне шуның буйынса табығыҙ.
+
+## Уртаҡ көйләүҙәр {#shared-setup}
+
+Торошто үҙгәрткән ҡалыптар өсөн ошо көйләүҙәрҙе ҡулланығыҙ. Ебәрер алдынан бөтә тултырыу урындарына үҙегеҙ йәйелдергән системалағы Taira вәкәләтле аккаунтын, йәшерен асҡысты, токенды, активтарҙың һәм аккаунттарҙың ID ҡиммәттәрен ҡуйығыҙ.
+
+`authority` — транзакцияға ҡул ҡуйған аккаунт, `private_key` уға тап килергә тейеш. Миҫалдарҙа аккаунт ID-һы асҡыстан алына. Транзакциялар Taira генезис блогынан алынған теүәл `NetworkId` ҡиммәтенә бәйләнә. Сылбыр UUID-һы йәйелдереү тамғаһы булып тора, ул транзакцияның идентификаторы түгел. Комиссиялар өсөн, ҡушымта метамәғлүмәттәренә бәйһеҙ рәүештә, түләү ниәтенең тибы билдәләнгән яҙмаһы һәм комиссияның ағымдағы шарттарҙа алдан иҫәпләнгән теүәл күләме ҡулланыла. Түбәндәге ваҡытлы ҡиммәттәр яңылыш ебәрелмәһен өсөн махсус рәүештә яраҡһыҙ итеп бирелгән.
+
+Taira башланғыс торошона ҡайтарылғанда селтәр ID-һы үҙгәрә. Үҙегеҙҙәге ҡиммәтте селтәр хәбәр иткән һәм оператор иғлан иткән ҡиммәттәр менән сағыштырығыҙ:
+
+```bash
+curl -fsS https://taira.sora.org/v1/accounts/capabilities \
+  -H 'Accept: application/json' \
+  | jq '{network_id, network_prefix}'
+```
 
 ```python
 from iroha_python import (
@@ -85,9 +195,9 @@ from iroha_python import (
 )
 
 TORII_URL = "https://taira.sora.org"
-TAIRA_NETWORK_ID = NetworkId.parse(
-    "hash:4978D0BD15FC32B834672B27BBD8A03653B1DF060A1EEE7E9374D29AF3886D91#6774"
-)
+# The network_id that the command above prints. It starts with "hash:".
+TAIRA_NETWORK_ID = NetworkId.parse("<TAIRA_NETWORK_ID>")
+TAIRA_DISCRIMINANT = 369
 AUTH_TOKEN = None
 
 # Replace these placeholders with the real signing keys for your accounts.
@@ -95,18 +205,21 @@ alice_pair = Ed25519KeyPair.from_private_key(bytes.fromhex("<alice-private-key-h
 bob_pair = Ed25519KeyPair.from_private_key(bytes.fromhex("<bob-private-key-hex>"))
 
 # The authority string must identify the same account as the private key.
-alice = "<alice-account-id>"
-bob = "<bob-account-id>"
+alice = alice_pair.account_id(discriminant=TAIRA_DISCRIMINANT)
+bob = bob_pair.account_id(discriminant=TAIRA_DISCRIMINANT)
 
 canonical_auth = ToriiCanonicalRequestAuth(
     network_id=TAIRA_NETWORK_ID.literal,
     account_id=alice,
     signer=alice_pair.sign,
+    public_key=alice_pair.public_key,
 )
 
-ROSE_DEFINITION = "<rose-asset-definition-id>"  # canonical unprefixed Base58
-ROSE_ASSET = "<rose-asset-id>"
-BADGE_NFT = "badge$wonderland.universal"
+# An asset definition ID is a Base58 string. A balance adds the owner's account.
+ROSE_DEFINITION = "<rose-asset-definition-id>"
+ROSE_ASSET = f"{ROSE_DEFINITION}#{alice}"
+WONDERLAND = "wonderland.universal"
+BADGE_NFT = f"badge${WONDERLAND}"
 
 APP_METADATA = {"source": "python-docs"}
 # Torii replaces the empty maxima with an exact, validated live fee quote before
@@ -118,6 +231,7 @@ client = ToriiClient(
     local_signing_context=LocalSigningContext(TAIRA_NETWORK_ID),
     canonical_request_auth=canonical_auth,
     auth_token=AUTH_TOKEN,
+    chain_discriminant=TAIRA_DISCRIMINANT,
 )
 
 
@@ -127,6 +241,7 @@ def submit(*instructions):
             network_id=TAIRA_NETWORK_ID,
             authority=alice,
             fee_payment=BASE_FEE_PAYMENT,
+            chain_discriminant=TAIRA_DISCRIMINANT,
             metadata=APP_METADATA,
         )
     )
@@ -138,13 +253,13 @@ def submit(*instructions):
     return envelope, fee_quote, status
 ```
 
-`Instruction.*` бары тик конструкция инструкцияһы файҙалы йөкләмәләрен саҡыра. `submit()` - был урында SDK туранан-тура түләү комиссия иҫәбе ала, теүәл цитацияланған файҙалы йөкләнешкә ҡул ҡуя, уны Torii адресына ебәрә һәм статус көтә.
+`Instruction.*` саҡырыуҙары инструкцияның файҙалы мәғлүмәттәрен генә төҙөй. Тап `submit()` саҡырылғанда SDK комиссияның әлеге мәлгә алдан иҫәпләнгән күләмен ала, тап шул иҫәпләүҙә ҡулланылған файҙалы мәғлүмәттәргә ҡул ҡуя, уларҙы Torii-ға ебәрә һәм статусты көтә.
 
-## Һалымдар һәм газ {#fees-and-gas}
+## Комиссиялар һәм газ {#fees-and-gas}
 
-Write transaction-дар typed `FeePaymentIntent` һәм финансланған fee asset balance талап итә. Taira-ла public faucet testnet XOR-ҙы финансләй. Python SDK үҙгәрмәгән unsigned payload-ты теүәл fee quote алыу өсөн Torii-ға ебәрә, quote-тың payer йәки payload-ты алмаштырмағанын тикшерә һәм quoted intent-ҡа ҡул ҡуя. Fee һайлауҙы transaction metadata-һына һалмағыҙ.
+Яҙыу транзакцияларына тибы билдәләнгән `FeePaymentIntent` һәм комиссия түләү активының балансында етерлек аҡса кәрәк. Taira селтәрендә токендар таратыуҙың асыҡ хеҙмәте һынау өсөн XOR бирә. Python SDK комиссияның теүәл күләмен алдан иҫәпләтеү өсөн ҡул ҡуйылмаған, үҙгәрешһеҙ файҙалы мәғлүмәттәрҙе Torii-ға ебәрә, иҫәпләүҙә түләүсе йәки файҙалы мәғлүмәттәр алмаштырылмағанын тикшерә һәм комиссияһы иҫәпләнгән ниәткә ҡул ҡуя. Комиссияны һайлау мәғлүмәттәрен транзакция метамәғлүмәттәренә индермәгеҙ.
 
-Ҡоролтай `submit()` өҫтәмә ярҙамсы баштан уҡ хакимиәт тарафынан түләнгән ниәт менән башлана, уның түләү сиктәре атайлап буш тора. `quote_and_sign()` ҡул ҡуйғанға тиклем уларҙы тере комиссия иҫәбе тултырығыҙ:
+Өҫтәге `submit()` ярҙамсы функцияһы тәүҙә комиссияны вәкәләтле аккаунт түләүен күҙ уңында тотҡан ниәтте ҡуллана. Унда алынасаҡ түләүҙең сиктәре махсус буш ҡалдырылған. `quote_and_sign()` ҡул ҡуйыр алдынан уларҙы әлеге мәлгә алдан иҫәпләнгән комиссия тураһындағы яуаптан алып тултыра:
 
 ```python
 draft = TransactionDraft(
@@ -152,6 +267,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=authority_fee_payment(charge_limits=[]),
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata={"source": "python-fee-example"},
     )
 )
@@ -169,22 +285,19 @@ for limit in fee_quote["intent"]["value"]["charge_limits"]:
     print(limit["asset_definition_id"], limit["max_amount"])
 ```
 
-Яҙыуҙар ебәрер алдынан, хакимиәт иҫәбенә түләү активтарының етерлек булыуын тикшерегеҙ. Төп faucet һәм актив ID селтәргә хас; был Taira формаһы:
+Яҙыу ғәмәлдәрен ебәрер алдынан вәкәләтле аккаунтта комиссия түләү өсөн етерлек актив булыуына инанығыҙ. Актив ID-һы һәр селтәр өсөн айырым, Taira селтәрендә был — XOR:
 
 ```python
 FEE_ASSET_DEFINITION = "6TEAJqbb8oEPmLncoNiMRbLEK6tw"
-# Fail before submitting if the signer cannot pay gas.
-fee_assets = client.accounts.assets(alice).list(
-    filter=F.asset == FEE_ASSET_DEFINITION,
-    limit=10,
-)
-if not fee_assets.items:
+
+# Fail before submitting if the signer cannot pay the fee.
+if client.asset_balance(alice, FEE_ASSET_DEFINITION) == 0:
     raise RuntimeError("fund the authority account with the Taira fee asset first")
 ```
 
-Иҫәптең баланстарын һынау аҡсаһы биреү хеҙмәте аҡса күсергән комиссия активы билдәләмәһе буйынса һөҙөгөҙ. Ағымдағы хаҡ тәҡдиме `FEE_ASSET_DEFINITION` менән түләтеүен тикшерегеҙ; транзакция был активты метамәғлүмәттәр аша һайламай.
+Комиссия күләмен алдан иҫәпләүҙең ағымдағы һөҙөмтәһендә түләү өсөн `FEE_ASSET_DEFINITION` активы күрһәтелгәнен тикшерегеҙ. Транзакция был активты метамәғлүмәттәр аша һайламай.
 
-Ҡулланма метамәғлүмәттәре ирекле һәм түләүле семантикаға эйә түгел:
+Ҡушымта метамәғлүмәттәре мотлаҡ түгел һәм комиссияға йоғонто яһамай:
 
 ```python
 APP_METADATA = {"source": "python-docs"}
@@ -194,75 +307,80 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
 ```
 
-Әгәр һеҙ түләү ниәтен онотһағыҙ, көтөлмәгән актив өсөн комиссия иҫәбе ҡабул итһәгеҙ, комиссия иҫәбе яһағандан һуң файҙалы йөкләмәне үҙгәртһәгеҙ йәки финансланмаған иҫәб менән ҡул ҡуйһағыҙ, транзакцияны тапшырырға ярамай.
+Комиссия түләү ниәтен күрһәтмәһәгеҙ, көтөлмәгән актив өсөн алдан иҫәпләнгән комиссияны ҡабул итһәгеҙ, комиссия иҫәпләнгәндән һуң файҙалы мәғлүмәттәрҙе үҙгәртһәгеҙ йәки аҡсаһы булмаған аккаунт исеменән ҡул ҡуйһағыҙ, транзакцияны ебәрергә ярамай.
 
-## Аноним Taira уҡый {#anonymous-taira-reads}
+## Taira-ла аноним уҡыу {#anonymous-taira-reads}
 
-Был саҡырыуҙарҙа Taira маршруттар ҡулланыла, уларҙың каталог сиктәре аноним рәүештә уҡыла:
+Был саҡырыуҙар Taira каталогында аноним уҡыуға рөхсәт бирелгән маршруттарҙы ҡуллана:
 
 ```python
-client = create_torii_client("https://taira.sora.org")
+public_client = create_torii_client("https://taira.sora.org", chain_discriminant=369)
 
 # Use raw requests for endpoints that do not need a typed wrapper.
-status = client.request_json("GET", "/status", expected_status=(200,))
-parameters = client.request_json("GET", "/v1/parameters", expected_status=(200,))
+status = public_client.request_json("GET", "/status", expected_status=(200,))
+parameters = public_client.request_json("GET", "/v1/parameters", expected_status=(200,))
 
-# Collection pages parse cursors and rows into typed records.
-accounts = client.accounts.list(limit=1, include_total=True)
-domains = client.domains.list(limit=1, include_total=True)
-definitions = client.asset_definitions.list(limit=1, include_total=True)
+# Collections parse pages and records into dataclasses.
+accounts = public_client.accounts.list(limit=1)
+domains = public_client.domains.list(limit=1)
+definitions = public_client.asset_definitions.list(limit=1, include_total=True)
 
 # These calls inspect live node subsystems without mutating state.
-time_now = client.get_time_now()
+time_now = public_client.get_time_now()
 
 print(status["build"]["version"])
 print(parameters["sumeragi"]["block_cadence_ms"])
-print(accounts.total, domains.total, definitions.total)
+print(len(accounts.items), len(domains.items), definitions.total)
 print(time_now.now_ms)
 ```
 
-`/v1/time/status` һәм һәр `/v1/sumeragi/*` оператор күсермәһе, хәлде үҙгәртмәһә лә, тап ошо селтәргә бәйләнгән оператор ҡултамғаһын талап итә. Аноним төйөн статусы өсөн `request_json("GET", "/status")` ҡулланығыҙ; консенсус йәки урындағы сәғәт диагностикаһы өсөн аҫтағы оператор көйләүҙәрен ҡулланығыҙ. Connect сеансы статусы айырым протокол маршруты булып тора һәм ошо сеанстың идара итеү токенын талап итә.
+Һорауҙа `include_total=True` тип күрһәтелгәндә генә биттә `total` ҡыры була.
 
-## Төҙөүселәргә күрһәтмәләр {#instruction-builders}
+`/v1/time/status` һәм `/v1/sumeragi/*` аша алынған оператор өсөн тәғәйенләнгән һәр торош күсермәһе, торошто үҙгәртмәһә лә, тап ошо селтәр операторының ҡултамғаһын талап итә. Төйөн статусының файҙалы мәғлүмәттәрен аноним рәүештә алыу өсөн `request_json("GET", "/status")` ҡулланығыҙ, ә консенсусҡа йәки төйөндөң локаль сәғәтенә диагностика үткәреү өсөн түбәндәге оператор көйләүҙәрен ҡулланығыҙ. Connect сеансының статусы протоколдың айырым маршруты аша алына һәм шул сеанс менән идара итеү токенын талап итә.
 
-Ҡоролтай SDK иң киң таралған инструкция ғаиләләр өсөн типлаштырылған төҙөүселәр һәм JSON Беренсе класлы булмаған варианттар өсөн ҡотолоу люкаһы Python Төмәндәге өҙөктәр - мутациялы транзакция өлгөләрен һәм улар асыҡланмаған Taira Ҡул ҡуйыу өсөн иҫәп юҡ.
+## Инструкция төҙөү саралары {#instruction-builders}
 
-Типталы ярҙамсыларға өҫтөнлөк бирәләр: улар нормализациялана Python ҡиммәттәре һәм ғәмәлһеҙ формаларҙа иртәрәк уңышһыҙлыҡ. `Instruction.from_json` тик инструкция варианты кәрәк саҡта ғына Python ярҙамсыһы әле.
+SDK иң йыш ҡулланылған инструкция төркөмдәре өсөн типтары билдәләнгән төҙөү сараларын тәҡдим итә. Башҡа инструкцияларҙы CLI-ҙан йәки икенсе SDK-нан [импортларға](#json-escape-hatch) мөмкин. Түбәндәге код өҙөктәре — реестрға үҙгәрештәр индерә торған транзакция ҡалыптары. Был транзакциялар Taira асыҡ һынау селтәренә ебәрелмәгән, сөнки бының өсөн ҡул ҡуйыусы аккаунт кәрәк.
 
-|Уҡытыу ғаиләһе |Python йөҙө |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|Регистрация | `register_account`, `register_asset_definition`, `register_rwa`, `register_time_trigger`, `register_precommit_trigger`; `register_domain` genesis/bootstrap инструменттары өсөн тәғәйенләнгән |
-|Теркәлмәгеҙ |`unregister_trigger`; башҡа варианттар өсөн ҡулланыу `Instruction.from_json` |
-|Минт/Борн |`mint_asset_quantity`, `burn_asset_quantity`, `mint_trigger_repetitions`, `burn_trigger_repetitions` |
-|Трансфер | `transfer_asset_quantity`, `transfer_domain`, `transfer_asset_definition`, `transfer_nft`, `transfer_rwa`, `force_transfer_rwa`                                                              |
-|Метамәғлүмәттәр һәм контроль |`set_account_key_value`, `remove_account_key_value`, `set_rwa_controls`, `set_rwa_key_value`, `remove_rwa_key_value` |
-|RWA тормош циклы | `merge_rwas`, `redeem_rwa`, `freeze_rwa`, `unfreeze_rwa`, `hold_rwa`, `release_rwa`                                                                                                         |
-|ExecuteTrigger |`execute_trigger` |
-|Репо/расселле киңәйтеүҙәре |`repo_initiate`, `repo_unwind`, `repo_margin_call`, `settlement_dvp`, `settlement_pvp` |
-|Протоколға индерелгән актив йоҙаҡтары |`open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, `expire_asset_lock`, өҫтәүенә клиент ярҙамсылары `*_and_wait` |
-|Grant/Revocate, SetParameter, Log, Custom, Upgrade, һәм ҡағиҙә булараҡ теркәлгән / теркәлмәгән варианттар |`Instruction.from_json` йәки `TransactionBuilder.add_instruction_json` каноник `InstructionBox` JSON |
+Типтары билдәләнгән ярҙамсы функциялар булһа, уларға өҫтөнлөк бирегеҙ. Улар Python ҡиммәттәрен нормалләштерә һәм структура дөрөҫ булмаһа, эште шунда уҡ хата менән туҡтата. Python ярҙамсы функцияһы булмаған инструкция варианты кәрәк булғанда ғына `Instruction.from_json` ҡулланығыҙ.
 
-Эскроу рәүешендәге шартлы түләүҙәр өсөн [протоколға индерелгән актив эскроуын](/ba/blockchain/escrow.md#python-asset-locks) ҡарағыҙ. Python әлеге ваҡытта дөйөм актив бикләүҙәре өсөн тулы хоҡуҡлы ярҙамсыларҙы тәҡдим итә; баҙар һәм шартлы эскроу ярҙамсылары әлегә тулы хоҡуҡлы Python методтары түгел.
+| Инструкциялар төркөмө | Python интерфейсы |
+| --- | --- |
+| Теркәү | `register_account`, `register_asset_definition`, `register_dataspace_asset_definition`, `register_rwa`, `register_time_trigger`, `register_precommit_trigger`, `register_scheduled_contract_call`. `register_domain` генезис блогын булдырыу һәм селтәрҙе тәүге тапҡыр эшләтеп ебәреү ҡоралдары өсөн тәғәйенләнгән |
+| Теркәлгәндәр иҫәбенән сығарыу | `unregister_trigger` |
+| Сығарыу һәм юҡ итеү | `mint_asset_quantity`, `burn_asset_quantity`, `mint_trigger_repetitions`, `burn_trigger_repetitions` |
+| Күсереү | `transfer_asset_quantity`, `transfer_asset_batch`, `transfer_domain`, `transfer_asset_definition`, `transfer_nft`, `transfer_rwa`, `force_transfer_rwa` |
+| Метамәғлүмәттәр һәм идара итеү саралары | `set_account_key_value`, `remove_account_key_value`, `set_asset_transfer_availability`, `set_rwa_controls`, `set_rwa_key_value`, `remove_rwa_key_value` |
+| Рөхсәттәр | `grant_account_permission`, `revoke_account_permission` |
+| RWA-ның йәшәү циклы | `merge_rwas`, `redeem_rwa`, `freeze_rwa`, `unfreeze_rwa`, `hold_rwa`, `release_rwa` |
+| ExecuteTrigger | `execute_trigger` |
+| Репо һәм иҫәпләшеү өсөн киңәйтеүҙәр | `repo_initiate`, `repo_unwind`, `repo_margin_call`, `settlement_dvp`, `settlement_pvp` |
+| Активтарҙы реестрҙа бикләү | `open_asset_lock`, `drawdown_asset_lock`, `cancel_asset_lock`, `expire_asset_lock` һәм клиенттың `*_and_wait` ярҙамсы методтары |
+| Шартлы эскроу | `open_conditional_escrow`, `attest_escrow_condition`, `expire_conditional_escrow` һәм клиенттың `*_and_wait` ярҙамсы методтары |
+| Контрактты саҡырыу | `TransactionDraft.add_contract_call` |
+| Ролдәр, NFT теркәү, параметрҙар һәм башҡа варианттар | Кодланған инструкция менән `Instruction.from_json` |
 
-### Домендар булдырығыҙ, ә һуңынан иҫәптәр һәм активтар теркәгеҙ {#set-up-domains-then-register-accounts-and-assets}
+Эскроу рәүешендәге шартлы түләүҙәр тураһында [Активтар өсөн реестрҙағы эскроу](/ba/blockchain/escrow.md#python-asset-locks) бүлеген ҡарағыҙ. Python-да активтарҙы дөйөм тәртиптә бикләү һәм шартлы эскроу өсөн ярҙамсы функциялар бар, әммә сауҙа майҙансығы эскроуы өсөн бындай функциялар юҡ.
 
-Ғәҙәти домен булдырыу декларатив псевдонимы планер аша үтә, шуға күрә SNS ҡуртымға алыу, хужа мөмкинлектәрен, комиссия иҫәбе һаҡлау һәм домен торошо бергә тикшерелә. `AliasSetupPlanRequestV1` маҡсаты менән һеҙҙең SDK йәки инеү сервисы, һуңынан ҡулланыу `iroha app alias setup plan` һәм `iroha app alias setup apply`. Баҫмағыҙ `Instruction.register_domain` ҡулланыу транзакцияһынан; был төҙөүсе остается для генезис/bootstrap инструментов.
+### Домендарҙы көйләү, унан аккаунттар һәм активтарҙы теркәү {#set-up-domains-then-register-accounts-and-assets}
 
-Домен булдырыу планы раҫланғандан һуң, доменға ҡараған объекттарҙы теркәгеҙ. Taira кеүек уртаҡ селтәрҙә һеҙгә тәғәйенләнгән домен һәм иҫәп-хисап исемдәр арауығын ҡулланығыҙ.
+Ғәҙәти доменды псевдонимдарҙы декларатив планлаштырыу ҡоралы аша булдыралар. Шул рәүешле SNS ҡуртымын, хужаның вәкәләттәрен, хаҡты сикләү шарттарын һәм домен торошон бер юлы тикшерәләр. Үҙегеҙҙең SDK йәки ҡулланыусыларҙы тоташтырыу хеҙмәте ярҙамында йәшерен мәғлүмәттәрһеҙ `AliasSetupPlanRequestV1` ниәтен төҙөгөҙ, шунан `iroha app alias setup plan` һәм `iroha app alias setup apply` командаларын ҡулланығыҙ. Ғәҙәттәге башҡарыусы генезис блогынан һуң `Instruction.register_domain` инструкцияһын кире ҡаға.
+
+Доменды көйләү планы реестрҙа раҫланғас, доменға ҡараған объекттарҙы теркәгеҙ. Taira кеүек уртаҡ селтәрҙә үҙегеҙгә бүленгән доменды һәм аккаунт исемдәре киңлеген ҡулланығыҙ.
 
 ```python
 # The domain and its SNS lease already exist before this transaction.
 submit(
-    Instruction.register_account(alice, {"display_name": "Alice"}),
     Instruction.register_account(bob, {"display_name": "Bob"}),
     Instruction.register_asset_definition(
         ROSE_DEFINITION,
-        owning_domain=None,
+        owning_domain=WONDERLAND,
         balance_scope_policy="Global",
         name="Rose",
         scale=2,
@@ -272,11 +390,11 @@ submit(
 )
 ```
 
-`mintable` ҡабул итә `Infinitely`, `Once`, `Not`, йәки `Limited(n)` Мәғлүмәт моделе ҡабул ителгән ҡиммәттәр. `scale` сикләнмәгән һанлы актив өсөн.
+Яңы билдәләмәнең хужаһы — транзакцияның вәкәләтле аккаунты. `balance_scope_policy` ҡиммәте — `Global` йәки `DataspaceRestricted`. `mintable` өсөн мәғлүмәттәр моделе рөхсәт иткән `Infinitely`, `Once`, `Not` йәки `Limited(n)` ҡиммәттәрен күрһәтергә мөмкин. Һанлы активтың аныҡлығына сикләү ҡуймаһағыҙ, `scale` параметрын төшөрөп ҡалдырығыҙ.
 
-### Минтлау, яндырылған һәм күсерелгән мөлкәт {#mint-burn-and-transfer-assets}
+### Актив берәмектәрен сығарыу, юҡ итеү һәм күсереү {#mint-burn-and-transfer-assets}
 
-Был саҡырыуҙар ғәмәлдә булған активты ҡуллана ID. Тәүҙә активтың билдәләмәһен теркәп, һуңынан конкрет активты төҙөй. ID актив хужаһы булған иҫәпкә.
+Был саҡырыуҙарҙа ғәмәлдәге активтың ID-һы ҡулланыла. Тәүҙә актив билдәләмәһен теркәгеҙ, шунан актив хужаһының аккаунты өсөн аныҡ активтың ID-һын төҙөгөҙ. Форматы — `<definition-id>#<account-id>`. Баланс бер мәғлүмәт киңлеге менән сикләнһә, аҙағына `#dataspace:<id>` өҫтәгеҙ.
 
 ```python
 # Increase the account's asset balance.
@@ -289,20 +407,20 @@ submit(Instruction.transfer_asset_quantity(ROSE_ASSET, "25.50", bob))
 submit(Instruction.burn_asset_quantity(ROSE_ASSET, "10.00"))
 ```
 
-### Трансфер биләмәһе {#transfer-ownership}
+### Хужалыҡ хоҡуғын тапшырыу {#transfer-ownership}
 
-Хужалыҡ күсереүҙәр үҙгәрә кем доменды контролдә тота, актив билдәләмәһе йәки NFT. ғәмәлдәге хужаны транзакция власы булараҡ ҡулланырға.
+Эйәлек хоҡуғын күсереү домен, актив билдәләмәһе йәки NFT менән кем идара итеүен үҙгәртә. Транзакцияның вәкәләтле аккаунты итеп хәҙерге эйәһен күрһәтегеҙ.
 
 ```python
 # The first argument is the current owner; the last is the new owner.
-submit(Instruction.transfer_domain(alice, "wonderland.universal", bob))
+submit(Instruction.transfer_domain(alice, WONDERLAND, bob))
 submit(Instruction.transfer_asset_definition(alice, ROSE_DEFINITION, bob))
 submit(Instruction.transfer_nft(alice, BADGE_NFT, bob))
 ```
 
-### Метамәғлүмәттәрҙе йыйыу һәм алып ташлау {#set-and-remove-metadata}
+### Метамәғлүмәттәрҙе билдәләү һәм алып ташлау {#set-and-remove-metadata}
 
-Метамәғлүмәт ҡиммәттәре JSON форматына сериализациялана алырға тейеш. `TransactionDraft` ҡулланғанда, `TransactionConfig` эсендәге вәкәләтле иҫәп ғәҙәттәге маҡсатлы иҫәпкә әйләнә.
+Метамәғлүмәттәрҙең ҡиммәттәрен JSON форматында сериализациялап булырға тейеш. `TransactionDraft` ҡулланғанда, айырым күрһәтелмәһә, `TransactionConfig` эсендәге вәкәләтле аккаунт маҡсатлы аккаунт була.
 
 ```python
 # Values are encoded as JSON metadata under the target account.
@@ -318,7 +436,7 @@ submit(
 submit(Instruction.remove_account_key_value(alice, "profile"))
 ```
 
-Юғары кимәлдәге проект ярҙамсыһы күләмһеҙ рәүештә транзакция власына йүнәлтелгән:
+Айырым күрһәтелмәһә, ҡаралама менән эшләү өсөн юғары кимәлдәге ярҙамсы функция транзакцияның вәкәләтле аккаунтына йүнәлтелә:
 
 ```python
 draft = TransactionDraft(
@@ -326,6 +444,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -334,9 +453,11 @@ draft.set_account_key_value("nickname", "Queen Alice")
 draft.remove_account_key_value("nickname")
 ```
 
-### Реаль донъя активтары {#real-world-assets}
+### Реаль донъялағы активтар {#real-world-assets}
 
-RWA ярҙамсылары актив-специфик метамәғлүмәттәр, килеп сығыу һәм контроллер сәйәсәте өсөн JSON сериялаштырыла торған файҙалы йөкләмәләрҙе ҡуллана. `register_rwa` `id` йәки `owner` ҡабул итмәй: үтәү ваҡыты `RwaId` тыуҙыра, ә транзакция органы башланғыс хужа була.
+Ғәҙәттәге башҡарыусы RWA инструкцияларын кире ҡаға, шуға күрә был миҫалдар өсөн башҡарыусыһы уларҙы ҡабул иткән селтәр кәрәк. [Реаль донъялағы активтар](/ba/blockchain/rwas.md) бүлеген ҡарағыҙ.
+
+RWA ярҙамсы функциялары активҡа хас метамәғлүмәттәр, уның килеп сығышы һәм контролёр сәйәсәте өсөн JSON форматында сериализациялап булған файҙалы мәғлүмәттәрҙе ҡуллана. `register_rwa` функцияһы `id` йәки `owner` ҡабул итмәй. `RwaId` идентификаторын башҡарыу мөхите булдыра, ә тәүге эйә булып транзакцияның вәкәләтле аккаунты тора.
 
 ```python
 draft = TransactionDraft(
@@ -344,6 +465,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -374,16 +496,14 @@ draft.register_rwa(
 )
 ```
 
-Теркәлеү операцияһы commit үтәгәндән һуң, `FindRwas`, `/v1/rwas`, RWA ваҡиғаһын йәки генерацияланған ID табыу өсөн ҡуйылған эҙләүсе маршрутын ҡулланығыҙ:
+Теркәү транзакцияһы реестрҙа раҫланғас, булдырылған ID-ны табыу өсөн `FindRwas`, `/v1/rwas`, RWA ваҡиғаһы йәки күҙәткес маршруттары йыйылмаһын ҡулланығыҙ:
 
 ```python
-page = client.rwas.list(limit=20)
-
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.status)
 ```
 
-Артабанғы операцияларҙа барлыҡҡа килгән `hash$domain` ID ҡулланыла:
+Артабанғы ғәмәлдәрҙә булдырылған `hash$domain` форматындағы ID ҡулланыла:
 
 ```python
 registered_rwa_id = (
@@ -396,6 +516,7 @@ draft = TransactionDraft(
         network_id=TAIRA_NETWORK_ID,
         authority=alice,
         fee_payment=BASE_FEE_PAYMENT,
+        chain_discriminant=TAIRA_DISCRIMINANT,
         metadata=APP_METADATA,
     )
 )
@@ -453,11 +574,11 @@ draft.force_transfer_rwa(
 )
 ```
 
-Тулы күсереүҙәр ғәмәлдәге партияла `owned_by` үҙгәрә ала. Өҫтәмә күсеүҙәр һәм берләшеүҙәр һөҙөмтәһендә балаларҙың күплеге барлыҡҡа килә.
+Тулыһынса күсергәндә ғәмәлдәге лоттың `owned_by` ҡиммәте үҙгәрергә мөмкин. Өлөшләтә күсергәндә һәм берләштергәндә башланғыс лоттарҙан яңы лоттар булдырыла.
 
-### Ҡатҡандар {#triggers}
+### Триггерҙар {#triggers}
 
-Ҡулланырға trigger теркәү ярҙамсылары, әгәр башҡарыу ҡушымтаһы башҡа инструкция эҙмә-эҙлекле:
+Триггерҙың башҡарылма өлөшө итеп инструкцияларҙың башҡа бер эҙмә-эҙлелеге бирелһә, триггерҙы теркәү өсөн ярҙамсы функцияларҙы ҡулланығыҙ:
 
 ```python
 # The trigger executable is just another instruction payload.
@@ -485,29 +606,30 @@ register_precommit = Instruction.register_precommit_trigger(
 )
 submit(register_precommit)
 
-# Trigger execution and repetition changes are also transactions.
-submit(Instruction.execute_trigger("hourly_reward", args={"reason": "manual"}))
+# Repetition changes and removal are also transactions.
 submit(Instruction.mint_trigger_repetitions("hourly_reward", 5))
 submit(Instruction.burn_trigger_repetitions("hourly_reward", 1))
 submit(Instruction.unregister_trigger("hourly_reward"))
 ```
 
-Torii шулай уҡ REST ярҙамсыларын ҡуҙғатҡыс инвентарь өсөн асыҡлай:
+`Instruction.execute_trigger(trigger_id, args=...)` тик саҡырыу буйынса эшләгән триггерҙы ғына эшләтеп ебәрә. Ваҡыт буйынса һәм блокты реестрҙа раҫлар алдынан эшләгән триггерҙар өсөн реестр был инструкцияны кире ҡаға. Python-да саҡырыу буйынса эшләгән триггерҙы теркәүсе ярҙамсы функция юҡ, шуға күрә уны [триггерҙарға арналған практик миҫалда](/ba/cookbook/triggers.md) күрһәтелгәнсә CLI аша теркәгеҙ.
+
+Torii-ҙа теркәлгән триггерҙар исемлеген ҡайтарған маршрут юҡ. Төйөн операторы [оператор клиенты](#governance-runtime-and-admin-surfaces) аша триггерҙарҙың үтәлеп бөткән саҡырыуҙары тарихын уҡый ала:
 
 ```python
-# Inventory helpers are reads; they do not unregister or execute triggers.
-registered = client.list_triggers_typed(limit=20)
-for trigger in registered.items:
-    print(trigger.id, trigger.authority)
-
-details = client.get_trigger_typed("precommit_reward")
+runs = operator_client.list_trigger_completions(
+    trigger_id="precommit_reward",
+    limit=20,
+)
+for run in runs.items:
+    print(run.block_height, run.trigger_id, run.outcome, run.message)
 ```
 
-Стриггерҙар исемлеге саҡырыуҙары тик уҡырға йәки тикшереү өсөн генә. Теркәү, башҡарыу, ҡабатлау үҙгәртеүҙәре һәм теркәүҙән баш тартыу - мутациялы операциялар.
+`outcome` ҡиммәте — `Success` йәки `Failure`. Теркәлгән триггерҙарҙы белеү өсөн CLI йәки Rust SDK аша уҡыу һорауын ебәрегеҙ.
 
-### Репо һәм иҫәп-хисап буйынса күрһәтмәләр {#repo-and-settlement-instructions}
+### Репо һәм иҫәпләшеү инструкциялары {#repo-and-settlement-instructions}
 
-Репо һәм ике яҡлы хәл итеү ярҙамсылары ҡул менән эшләнмәгән Norito файҙалы йөкләмәләрһеҙ доменға ярашлы инструкция варианттарын өҫтәй:
+Репо килешеүҙәре һәм ике яҡлы иҫәпләшеү өсөн ярҙамсы функциялар Norito файҙалы мәғлүмәттәрен ҡулдан төҙөмәйенсә билдәле бер өлкәгә хас инструкция варианттарын өҫтәргә мөмкинлек бирә:
 
 ```python
 from iroha_python import (
@@ -524,20 +646,28 @@ config = TransactionConfig(
     network_id=TAIRA_NETWORK_ID,
     authority=alice,
     fee_payment=BASE_FEE_PAYMENT,
+    chain_discriminant=TAIRA_DISCRIMINANT,
     # Keep repo and settlement examples bounded by a short TTL.
     ttl_ms=120_000,
     metadata=APP_METADATA,
 )
 draft = TransactionDraft(config)
 
+CASH = "<cash-asset-definition-id>"
+BOND = "<bond-asset-definition-id>"
+
 # Each repo leg describes one side of the financing agreement.
-cash = RepoCashLeg(asset_definition_id="usd#wonderland", quantity="1000")
+cash = RepoCashLeg(asset_definition_id=CASH, quantity="1000")
 collateral = RepoCollateralLeg(
-    asset_definition_id="bond#wonderland",
+    asset_definition_id=BOND,
     quantity="1050",
     metadata={"isin": "ABC123"},
 )
-governance = RepoGovernance(haircut_bps=1500, margin_frequency_secs=86_400)
+governance = RepoGovernance(
+    haircut_bps=1500,
+    margin_frequency_secs=86_400,
+    allow_early_repayment=True,
+)
 
 # Domain-specific draft methods append the corresponding instructions.
 draft.repo_initiate(
@@ -547,23 +677,25 @@ draft.repo_initiate(
     cash_leg=cash,
     collateral_leg=collateral,
     rate_bps=250,
-    maturity_timestamp_ms=1_704_000_000_000,
+    maturity_timestamp_ms=1_900_000_000_000,
     governance=governance,
 )
-draft.repo_margin_call("daily_repo")
-# Unwind uses the immutable counterparties, legs, and maturity stored on-chain.
-draft.repo_unwind("daily_repo")
+
+# Later transactions refer to the agreement by its ID. Unwind uses the immutable
+# counterparties, legs, and maturity stored on-chain:
+#   Instruction.repo_margin_call("daily_repo")
+#   Instruction.repo_unwind("daily_repo")
 
 # DVP/PVP settlement plans encode ordering and atomicity for both legs.
 delivery = SettlementLeg(
-    asset_definition_id="bond#wonderland",
+    asset_definition_id=BOND,
     quantity="10",
     from_account=alice,
     to_account=bob,
     metadata={"isin": "ABC123"},
 )
 payment = SettlementLeg(
-    asset_definition_id="usd#wonderland",
+    asset_definition_id=CASH,
     quantity="1000",
     from_account=bob,
     to_account=alice,
@@ -574,14 +706,14 @@ plan = SettlementPlan(
 )
 
 draft.settlement_dvp(
-    settlement_id="trade_dvp",
+    settlement_id=f"trade_dvp${alice}",
     delivery_leg=delivery,
     payment_leg=payment,
     plan=plan,
     metadata={"desk": "rates"},
 )
 draft.settlement_pvp(
-    settlement_id="trade_pvp",
+    settlement_id=f"trade_pvp${bob}",
     primary_leg=payment,
     counter_leg=delivery,
 )
@@ -590,46 +722,52 @@ envelope, fee_quote = draft.quote_and_sign(client, alice_pair.private_key)
 client.submit_transaction_envelope_and_wait(envelope)
 ```
 
-### JSON Ҡотҡарылыу капкаһы {#json-escape-hatch}
+Иҫәпләшеүҙең ID-һы — `<reference>$<account>`. Бында иҫәпләшеү ваҡытында балансынан актив берәмектәре алынасаҡ аккаунт күрһәтелә. Инструкцияны ебәрер алдынан балансынан актив берәмектәре алынасаҡ башҡа һәр аккаунт вәкәләтле аккаунтҡа тап ошо шарттарҙа иҫәпләшеү өсөн `CanExecuteSettlement` рөхсәтен бирергә тейеш.
 
-Әгәр Python ярҙамсы юҡ, аҙыҡ-түлек каноник мәғлүмәттәр моделе `InstructionBox` JSON үҙ эсенә `Instruction.from_json`. Был тәҡдим ителгән юл `Grant`, `Revoke`, `SetParameter`, `Log`, `Custom`, `Upgrade`, пирлек/ роле/NFT теркәү, һәм триггер булмаған теркәлмәгән варианттар шул ярҙамсылары тип яҙылғанға тиклем.
+### JSON аша запас юл {#json-escape-hatch}
+
+Python-да тейешле ярҙамсы функция булмаһа, инструкцияны башҡа ҡорал менән төҙөп, импортлағыҙ. `Instruction.from_json` CLI-ҙың `--emit-instructions` параметры менән сығарған кодланған формаһын ҡабул итә. Ул — кодланған инструкцияның Base64 форматындағы яҙмаһын үҙ эсенә алған JSON юлы. `Grant`, `Register` йәки `SetParameter` өсөн ҡулдан яҙылған JSON объектын был метод ҡабул итмәй.
 
 ```python
-from iroha_python import Instruction
+import json
+import subprocess
 
-# Copy this payload from Rust/CLI tooling or from a pinned data-model schema.
-instruction_box_json = """
-{
-  "<InstructionVariant>": {
-    "...": "..."
-  }
-}
-"""
+# Any `iroha` command that builds instructions works here.
+command = ["iroha", "--emit-instructions", "<ledger-command>", "<arguments>"]
+output = subprocess.run(command, check=True, capture_output=True, text=True)
 
-instruction = Instruction.from_json(instruction_box_json)
-submit(instruction)
+instructions = [
+    Instruction.from_json(json.dumps(item), chain_discriminant=TAIRA_DISCRIMINANT)
+    for item in json.loads(output.stdout)
+]
+submit(*instructions)
 ```
 
-Транзакция сигендә яҙылған проект юлын һаҡлағыҙ: ул `NetworkId`, түләү ниәте һәм ҡул ҡуйылғанға тиклем комиссия иҫәбе үҙгәрешһеҙлеген һаҡлай. туранан-тура `TransactionBuilder` ҡулланыу бер үк ҡиммәттәрҙе өҫтәп тере комиссия иҫәбе асыҡ раҫланыуын талап итә, шуға күрә был заявка коды өсөн ҡыҫҡа юл түгел.
+`Instruction.from_norito_bytes` шул уҡ кодланған инструкцияны байттар рәүешендә ҡабул итә. Инструкцияларҙы үҙегеҙ ышанған ҡоралдан ғына импортлағыҙ, сөнки кодланған форманан инструкцияның нимә эшләгәне күренмәй.
 
-Яратҡан йәки үтә күренмәле булмаған күрһәтмәләр өсөн JSON аша ҡайтыу һәм һынау мәғлүмәттәрен һаҡлау алдынан:
+Транзакцияны рәсмиләштергәндә тибы билдәләнгән ҡаралама менән эшләү ысулын һаҡлағыҙ. Ул теүәл `NetworkId` ҡиммәтен, комиссия түләү ниәтен һәм комиссияны мотлаҡ ҡул ҡуйғанға тиклем иҫәпләү ҡағиҙәһен һаҡлай. `TransactionBuilder` менән туранан-тура эшләгәндә шул уҡ ҡиммәттәр кәрәк, өҫтәүенә комиссияның әлеге мәлгә алдан иҫәпләнгән күләмен айырым тикшерергә тура килә. Шуға күрә был ысул ҡушымта кодын ябайлаштырмай.
+
+Автоматик рәүештә булдырылған йәки эстәлеге күренмәгән инструкцияларҙы һынау мәғлүмәттәре итеп һаҡлар алдынан JSON форматына һәм унан кире әйләндерегеҙ:
 
 ```python
 # Round trips are useful for validating fixtures generated by another tool.
 payload = Instruction.mint_asset_quantity(ROSE_ASSET, "1").to_json()
-same_instruction = Instruction.from_json(payload)
-print(same_instruction.as_dict())
+same_instruction = Instruction.from_json(
+    payload, chain_discriminant=TAIRA_DISCRIMINANT
+)
+assert same_instruction.to_json() == payload
 ```
 
-## Транзакциялар эш ағымдары {#transaction-workflows}
+## Транзакциялар менән эшләү тәртибе {#transaction-workflows}
 
-`TransactionDraft` ҡул ҡуйыу алдынан бер нисә инструкция төҙөгән ҡушымталар өсөн ҡулланығыҙ. Проект һеҙгә транзакция кимәлендәге көйләүҙәрҙе, мәҫәлән `ttl_ms`, `nonce` һәм метамәғлүмәттәрҙе бер урында һаҡларға мөмкинлек бирә, һуңынан бер тапҡыр ҡул ҡуйығыҙ:
+Ҡул ҡуйыр алдынан бер нисә инструкция төҙөгән ҡушымталарҙа `TransactionDraft` ҡулланығыҙ. Ҡаралама транзакция кимәлендәге `ttl_ms`, `nonce` һәм метамәғлүмәттәр кеүек көйләүҙәрҙе бер урында тотоп, аҙаҡ бер генә тапҡыр ҡул ҡуйырға мөмкинлек бирә:
 
 ```python
 config = TransactionConfig(
     network_id=TAIRA_NETWORK_ID,
     authority=alice,
     fee_payment=BASE_FEE_PAYMENT,
+    chain_discriminant=TAIRA_DISCRIMINANT,
     # TTL and nonce are transaction-level properties shared by all instructions.
     ttl_ms=120_000,
     nonce=1,
@@ -642,7 +780,7 @@ draft = TransactionDraft(config)
 draft.register_account(bob, metadata={"role": "user"})
 draft.register_asset_definition(
     ROSE_DEFINITION,
-    owning_domain=None,
+    owning_domain=WONDERLAND,
     balance_scope_policy="Global",
     name="Rose",
     scale=2,
@@ -658,7 +796,7 @@ status = client.wait_for_transaction_status(envelope.hash_hex(), timeout=30)
 print(receipt, status)
 ```
 
-Тикшереү, аудит йәки аҡса янсығы тапшырыу өсөн детерминистик манифесты экспортлау:
+Ҡарап сығыу, аудит үткәреү йәки янсыҡҡа тапшырыу өсөн детерминистик манифест экспортлағыҙ:
 
 ```python
 import json
@@ -674,7 +812,7 @@ Path("transaction_manifest.json").write_text(
 )
 ```
 
-Әгәр маҡсатлы юл кәрәк булһа, ҡултамға ҡуйыу алдынан линейканың конфиденциаллығын иҫбатлауҙы ҡуйып тороғоҙ:
+Маҡсатлы һыҙат талап итһә, ҡул ҡуйыр алдынан һыҙаттың конфиденциаллек иҫбатлауын беркетегеҙ:
 
 ```python
 # Attach the proof before signing so it is covered by the transaction hash.
@@ -690,27 +828,38 @@ draft.add_lane_privacy_merkle_proof(
 envelope, fee_quote = draft.quote_and_sign(client, alice_pair.private_key)
 ```
 
-## Һорауҙар {#queries}
+## Уҡыу һорауҙары {#queries}
 
-JSON һүҙлектәре урынына типланған һорау ярҙамсылары мәғлүмәт кластары кире ҡайтара. Улар башлауҙың иң ябай ысулы, сөнки SDK страницаларҙы һәм дөйөм яҙма ҡырҙарын анализлай:
+Коллекциялар эшкәртелмәгән JSON һүҙлектәре урынына мәғлүмәт кластарының экземплярҙарын ҡайтара. Бөтә коллекцияларҙың да методтары бер үк:
+
+| Метод | Һөҙөмтә |
+| --- | --- |
+| `list(filter=, sort=, limit=, cursor=, include_total=)` | `items` һәм `next_cursor` булған бер бит |
+| `iter(...)` | шартҡа тап килгән бөтә юлдар, битләп |
+| `rows(select=, aggregate=, ...)` | һайланған йәки берләштереп иҫәпләнгән ҡырҙары булған JSON объекттарының бер бите |
+| `count(filter)` | шартҡа тап килгән юлдар һаны |
 
 ```python
-# Collection pages expose `.items`, `.next_cursor`, and `.total` (with include_total=True).
-accounts = client.accounts.list(limit=25, sort="id")
-for account in accounts.items:
+from iroha_python import F
+
+page = client.accounts.list(sort="id", limit=25)
+for account in page.items:
     print(account.id, account.metadata)
 
-domains = client.domains.list(limit=10, include_total=True)
-definitions = client.asset_definitions.list(limit=10, include_total=True)
-print(domains.total, definitions.total)
+if page.next_cursor:
+    page = client.accounts.list(sort="id", limit=25, cursor=page.next_cursor)
+
+print(client.domains.count())
 ```
 
-Torii endpoint-ы өсөн әле типланған wrapper булмаһа, дөйөм һорау ярҙамсыларын ҡулланығыҙ:
+Клиентта `accounts`, `domains`, `asset_definitions`, `nfts`, `rwas`, `transactions`, `repo_agreements`, `subscription_plans`, `subscriptions`, `contract_activity` һәм `contract_events` коллекциялары бар. Тарихты һаҡлаған коллекцияларҙа, мәҫәлән, `transactions` коллекцияһында, тәртип үҙгәрмәй. Яҙмалар яңынан иҫкегә табан теҙелә, `sort` һәм `include_total` параметрҙары ҡабул ителмәй.
+
+Torii мөрәжәғәт нөктәһенең типтары билдәләнгән тышсаһы булмаһа, һорауҙар өсөн дөйөм ярҙамсы методтарҙы ҡулланығыҙ:
 
 ```python
 from urllib.request import Request, urlopen
 
-# Drop to raw JSON when you need an endpoint before a typed helper exists.
+# Read raw JSON from an endpoint that has no typed helper.
 payload = client.request_json("GET", "/v1/parameters", expected_status=(200,))
 
 # Prometheus exposition is served at `/metrics` when telemetry is `extended`
@@ -720,42 +869,49 @@ with urlopen(request, timeout=5) as response:
     metrics = response.read().decode("utf-8")
 ```
 
-Бухгалтер иҫәбенә инвентарь ярҙамсылары өсөн иҫәп-хисап идентификаторы SDK нормализатор.Канникаль ҡулланығыҙ I105 иҫәбенә IDs йәки селтәрҙәге ҡушаматтар; әгәр блоктарҙы тикшереүсе йәки сыма һуңғы пункт кире ҡайтарыусы ID тип SDK кире ҡаҡһа, уны каноник иҫәпкә һалалар. ID Яҡшы ярҙамсыларҙы саҡырыр алдынан:
+Айырым аккаунттың үҙ коллекциялары бар. Аккаунттың I105 форматындағы каноник ID-һын тапшырығыҙ:
 
 ```python
-# These helpers expect a canonical account ID or an alias the SDK can normalize.
-assets = client.accounts.assets(alice).list(limit=10)
+holdings = client.accounts.assets(alice).list(filter=F.quantity > 0, limit=10)
 transactions = client.accounts.transactions(alice).list(limit=5)
 permissions = client.accounts.permissions(alice).list(limit=20)
 
-print(len(assets.items), len(transactions.items), len(permissions.items))
+print(len(holdings.items), len(transactions.items), len(permissions.items))
 ```
+
+`client.asset_definitions.holders(definition_id)` активҡа эйә булған аккаунттар исемлеген ҡайтара.
 
 ## Ваҡиғалар {#events}
 
-Ағым ярҙамсылары ғәҙәттә JSON мәғлүмәт йөгөн декодлай. SSE ваҡиғаһының исеме, идентификаторы, ҡабатлап ҡарау кәңәше һәм эшкәртелмәгән мәғлүмәт йөгө кәрәк булғанда `with_metadata=True` тапшырығыҙ. Каноник `/v1/events/sse` ағымы тик ағымдағы ваҡиғаларҙы бирә: ҡабат уйнатыу IDs-ын сығармай һәм ҡабат уйнатыу журналын һаҡламай, шуға күрә был ярҙамсылар курсор йәки дауам итеү аргументын бирмәй. Яңынан тоташыу яңы яҙылыуҙы башлай һәм арала өҙөклөк булыуы мөмкин; реестрҙың тулы тарихы кәрәк булғанда билдәле бейеклектән башлап `/v1/blocks/stream` ҡулланығыҙ. Был миҫалдар ағымдағы ваҡиғаларҙы көтә, шуға күрә уларҙы ағым ҡабыҙылған һәм әүҙем булған төйөндә эшләтегеҙ.
+`stream_events` һәр ваҡиға өсөн тибы билдәләнгән яҙма ҡайтара, мәҫәлән, `TransactionEvent`, `BlockEvent` йәки `ProofVerifiedEvent`. Башҡа төрҙәге ваҡиғалар `GenericEvent` рәүешендә килә. SSE ваҡиғаһының исеме, идентификаторы, ҡабатлап ҡарау буйынса кәңәш һәм эшкәртелмәгән файҙалы мәғлүмәттәр кәрәк булһа, `with_metadata=True` тип күрһәтегеҙ. Каноник `/v1/events/sse` ағымы ваҡиғаларҙы улар булған мәлдә генә ебәрә. Ул ҡабат ебәреү өсөн ID бирмәй һәм ҡабат ебәреү журналын һаҡламай, шуға күрә был ярҙамсы методтарҙа курсорҙы күрһәтеү йәки өҙөлгән урындан дауам итеү өсөн аргументтар юҡ. Яңынан тоташҡанда яңы яҙылыу башлана, һәм ҡайһы бер ваҡиғалар төшөп ҡалыуы мөмкин. Реестрҙың тулы тарихы кәрәк булһа, билдәле бейеклектән башлап `/v1/blocks/stream` ағымын ҡулланығыҙ.
+
+Фильтрҙа `tx_status`, `tx_hash`, `tx_block_height`, `tx_lane_id`, `tx_dataspace_id`, `block_status`, `block_height`, `proof_backend`, `proof_call_hash` һәм `proof_envelope_hash` ҡырҙарын ҡулланырға мөмкин. Триггер ваҡиғалары өсөн фильтр юҡ. Был миҫалдар ваҡиғаларҙың реаль ваҡытта килеүен көтә, шуға күрә уларҙы ағымы ҡабыҙылған һәм эшләп торған төйөндә башҡарығыҙ.
 
 ```python
 from iroha_python import F, SseStreamError
 
-# Narrow the stream to proof events with the expected backend and call hash.
-proof_filter = (F.proof_backend == "halo2/ipa") & (F.proof_call_hash == "deadbeef" * 8)
-
+# Narrow the stream to one proof backend.
 try:
-    for event in client.stream_events(filter=proof_filter, with_metadata=True):
+    for event in client.stream_events(
+        filter=F.proof_backend == "halo2/ipa", with_metadata=True
+    ):
         print(event.id, event.event, event.data)
         break
 except SseStreamError as error:
     print(error.code, error.dropped_messages, error.replay_available)
 
-for tx_event in client.stream_events(filter=F.tx_status == "Queued"):
-    print(tx_event)
+for event in client.stream_events(filter=F.tx_status.in_("Approved", "Rejected")):
+    print(event.hash, event.status, event.rejection_code)
+    break
+
+for event in client.stream_events(filter=F.block_status == "Committed"):
+    print(event.status)
     break
 ```
 
-## Ключтар һәм адрестар {#keys-and-addresses}
+## Асҡыстар һәм адрестар {#keys-and-addresses}
 
-SDK һәр ҡултамға алгоритмы өсөн урындағы имзалау ярҙамсыларын аса. Был ярҙамсылар Taira-ға мөрәжәғәт итмәй, әммә уларға native киңәйтеү кәрәк:
+SDK платформаға хас киңәйтмәгә компиляциялап индерелгән һәр ҡултамға алгоритмы өсөн локаль ҡул ҡуйыуҙың ярҙамсы функцияларын тәҡдим итә. Был функциялар Taira-ға мөрәжәғәт итмәй, әммә уларға платформаға хас киңәйтмә мотлаҡ кәрәк:
 
 ```python
 from iroha_python import (
@@ -772,10 +928,11 @@ ed_pair = derive_keypair_from_seed(b"alice", ED25519_ALGORITHM)
 signature = ed_pair.sign(b"payload")
 assert verify(ED25519_ALGORITHM, ed_pair.public_key, b"payload", signature)
 
-# Canonical AccountId/I105 identity is derived only from the controller key.
-# This constructor currently requires `domain`; canonical identity ignores it
-# and AccountAddress.from_account emits a domainless address.
-address = AccountAddress.from_account(domain="wonderland", public_key=ed_pair.public_key)
+# The account ID is derived only from the controller key.
+address = AccountAddress.from_account(
+    public_key=ed_pair.public_key,
+    algorithm=ED25519_ALGORITHM,
+)
 print(address.canonical_hex())
 print(address.to_i105(0x02F1))
 
@@ -785,7 +942,9 @@ print(confidential.as_hex())
 print(hash_blake2b_32(b"payload").hex())
 ```
 
-`supported_crypto_algorithms()` ҡулланып, тәгәрмәсегеҙ нимәгә булышлыҡ итә икәнен күрерһегеҙ. Дөйөм ярҙамсылары каноник алгоритм этикеткаларын ҡуллана һәм Ed25519, secp256k1, ML-DSA, GOST, BLS һәм SM2 өсөн эшләй:
+Башҡа алгоритм күрһәтмәһәгеҙ, `generate_keypair()`, `derive_keypair_from_seed()` һәм `AccountAddress.from_account()` ML-DSA-65 (`ml-dsa`) алгоритмын ҡуллана. `draft.quote_and_sign()` һәм `draft.sign()` Ed25519 асҡыстарын ғына ҡабул итә.
+
+Үҙегеҙҙең wheel пакетығыҙ ниндәй алгоритмдарҙы хуплауын `supported_crypto_algorithms()` ярҙамында ҡарағыҙ. Универсаль ярҙамсы функциялар алгоритмдарҙың каноник тамғаларын ҡуллана һәм, йыйылмаға компиляциялап индерелгән булһалар, Ed25519, secp256k1, ML-DSA, GOST, BLS һәм SM2 алгоритмдары менән эшләй:
 
 ```python
 from iroha_python import (
@@ -841,9 +1000,9 @@ for algorithm in supported_crypto_algorithms():
     assert restored == keypair
 ```
 
-### Ҡытай SM Криптографияһы {#chinese-sm-cryptography}
+### Ҡытайҙың SM криптографияһы {#chinese-sm-cryptography}
 
-Ҡоролтай Python SDK дөйөм икеһе лә асыҡлана SM2 ярҙамсылары һәм SM2-ҡайһы уңайлылыҡ ярҙамсылары. SM2 маҡсатлы селтәр көтөп алған айырымлау идентификаторы:
+Python SDK универсаль SM2 ярҙамсы функцияларын да, SM2 өсөн генә тәғәйенләнгән уңайлы ярҙамсы функцияларҙы ла тәҡдим итә. Маҡсатлы селтәр көткән SM2 айырыу идентификаторын төйөндөң мөмкинлектәре тураһындағы иғландан һайлағыҙ:
 
 ```python
 from iroha_python import (
@@ -880,7 +1039,7 @@ print(pair.public_key_sec1_hex)
 print(pair.public_key_multihash)
 ```
 
-`crypto.sm.enabled` индексы үҙенең ағымдағы сәйәсәтендә SM-ауылы алгоритмдарын ҡабул итәме, юҡмы икәнен күрһәтә. Шул уҡ реклама SM хеш сәйәсәтен һәм тиҙләтеү статусын үҙ эсенә ала, был SM2-махсус ағымдарҙы булдырыуҙы хәл иткәндә файҙалы:
+`crypto.sm.enabled` төйөндөң ғәмәлдәге сәйәсәте буйынса SM төркөмөндәге алгоритмдарҙы ҡабул итеү-итмәүен күрһәтә. Шул уҡ иғланда SM хешлау сәйәсәте һәм тиҙләтеү статусы бирелә. Был SM2 өсөн махсус эш процестарын ҡабыҙыу-ҡабыҙмауҙы хәл иткәндә файҙалы:
 
 ```python
 capabilities = client.get_node_capabilities_typed(canonical_auth=canonical_auth)
@@ -895,11 +1054,11 @@ else:
     print("SM crypto is not enabled by this node")
 ```
 
-Authenticated capability payload-ты deployed node өсөн authoritative тип ҡабул итегеҙ. `crypto.sm.enabled` true булып, advertised signing policy уны рөхсәт иткәндә генә SM2-signed transaction ебәрегеҙ.
+Мөмкинлектәр тураһындағы ысынлығы раҫланған файҙалы мәғлүмәттәрҙе йәйелдерелгән төйөн өсөн төп сығанаҡ тип иҫәпләгеҙ. `crypto.sm.enabled` ҡабыҙылғанда һәм иғлан ителгән ҡул ҡуйыу сәйәсәте рөхсәт иткәндә генә SM2 менән ҡул ҡуйылған транзакцияны ебәрегеҙ.
 
-### GOST һәм "Кванттан һуңғы асҡыстар" {#gost-and-post-quantum-keys}
+### GOST һәм постквант асҡыстары {#gost-and-post-quantum-keys}
 
-Дөйөм крипто ҡулланыу API өсөн GOST R 34.10-2012 параметрҙар йыйылмалары һәм ML-DSA (`ml-dsa`) пост-квант ҡултамғалары. шул уҡ асҡыс пар объекты ҡултамға, тикшереү һәм күп hash экспорты менән шөғөлләнә:
+GOST R 34.10-2012 параметрҙар йыйылмалары һәм ML-DSA (`ml-dsa`) постквант ҡултамғалары өсөн универсаль криптография API интерфейсын ҡулланығыҙ. Асҡыстар парының бер үк объекты ҡул ҡуйыуҙы, ҡултамғаны тикшереүҙе һәм мультихеш форматында экспортлауҙы башҡара:
 
 ```python
 from iroha_python import (
@@ -917,19 +1076,16 @@ from iroha_python.address import AccountAddress
 CHAIN_DISCRIMINANT = 0x02F1
 message = b"iroha gost and post-quantum example"
 
-# Crypto helpers use canonical labels; account addresses use compact aliases.
-# Every `domain=` argument below is ignored when the canonical AccountId/I105
-# address is encoded.
-GOST_ADDRESS_ALIASES = {
-    GOST_3410_2012_256_PARAMSET_A_ALGORITHM: "gost-256-a",
-    GOST_3410_2012_256_PARAMSET_B_ALGORITHM: "gost-256-b",
-    GOST_3410_2012_256_PARAMSET_C_ALGORITHM: "gost-256-c",
-    GOST_3410_2012_512_PARAMSET_A_ALGORITHM: "gost-512-a",
-    GOST_3410_2012_512_PARAMSET_B_ALGORITHM: "gost-512-b",
-}
+GOST_ALGORITHMS = (
+    GOST_3410_2012_256_PARAMSET_A_ALGORITHM,
+    GOST_3410_2012_256_PARAMSET_B_ALGORITHM,
+    GOST_3410_2012_256_PARAMSET_C_ALGORITHM,
+    GOST_3410_2012_512_PARAMSET_A_ALGORITHM,
+    GOST_3410_2012_512_PARAMSET_B_ALGORITHM,
+)
 
 # Derive and verify one local keypair for every GOST parameter set.
-for crypto_algorithm, address_algorithm in GOST_ADDRESS_ALIASES.items():
+for crypto_algorithm in GOST_ALGORITHMS:
     keypair = derive_keypair_from_seed(
         f"docs:{crypto_algorithm}".encode(),
         crypto_algorithm,
@@ -939,10 +1095,8 @@ for crypto_algorithm, address_algorithm in GOST_ADDRESS_ALIASES.items():
     assert verify(crypto_algorithm, keypair.public_key, message, signature)
 
     address = AccountAddress.from_account(
-        domain="wonderland",
         public_key=keypair.public_key,
-        # Account addresses use compact curve aliases for GOST parameter sets.
-        algorithm=address_algorithm,
+        algorithm=crypto_algorithm,
     )
     print(crypto_algorithm)
     print(address.canonical_hex())
@@ -954,16 +1108,15 @@ mldsa_keypair = derive_keypair_from_seed(b"docs:ml-dsa", ML_DSA_ALGORITHM)
 mldsa_signature = mldsa_keypair.sign(message)
 assert verify(ML_DSA_ALGORITHM, mldsa_keypair.public_key, message, mldsa_signature)
 post_quantum_address = AccountAddress.from_account(
-    domain="wonderland",
     public_key=mldsa_keypair.public_key,
-    algorithm="ml-dsa",
+    algorithm=ML_DSA_ALGORITHM,
 )
 print(post_quantum_address.canonical_hex())
 print(post_quantum_address.to_i105(CHAIN_DISCRIMINANT))
 print(mldsa_keypair.prefixed_public_key_multihash)
 ```
 
-Gate GOST һәм пост-квантовый ағымдар узелдың аутентификацияланған, типланған мөмкинлектәре рекламаһында:
+GOST һәм постквант алгоритмдары менән эшләргә төйөндөң мөмкинлектәре тураһындағы ысынлығы раҫланған, тибы билдәләнгән иғланға ҡарап ҡына рөхсәт итегеҙ:
 
 ```python
 capabilities = client.get_node_capabilities_typed(
@@ -973,27 +1126,19 @@ sm = capabilities.crypto.sm if capabilities.crypto else None
 # Nodes advertise the signing algorithms they will accept for transactions.
 allowed = set(sm.allowed_signing if sm else ())
 
-GOST_ALGORITHMS = {
-    "gost3410-2012-256-paramset-a",
-    "gost3410-2012-256-paramset-b",
-    "gost3410-2012-256-paramset-c",
-    "gost3410-2012-512-paramset-a",
-    "gost3410-2012-512-paramset-b",
-}
-
 # Local support is not enough; submit only when the node advertises support.
-supports_gost = bool(allowed & GOST_ALGORITHMS)
+supports_gost = bool(allowed.intersection(GOST_ALGORITHMS))
 supports_post_quantum = "ml-dsa" in allowed
 supports_sm2 = "sm2" in allowed and bool(sm and sm.enabled)
 
 print(supports_gost, supports_post_quantum, supports_sm2)
 ```
 
-Төйөн һеҙгә кәрәкле алгоритмды иғлан итмәһә, асҡысты тик урындағы йәки селтәрһеҙ эш ағымдары өсөн ҡулланығыҙ. Шул алгоритм менән ҡул ҡуйылған транзакцияларҙы был төйөнгә ебәрмәгеҙ. Асыҡ Taira тикшереүе ваҡытында GOST һәм ML-DSA төп Python китапханаһында SDK криптография ярҙамсылары булараҡ бар ине, ләкин төйөн уларҙы транзакцияларға ҡул ҡуйыу өсөн иғлан итмәгәйне.
+Төйөн һеҙгә кәрәкле алгоритмды хуплауын белдермәһә, асҡысты локаль эшләгәндә йәки селтәргә тоташмайынса ғына ҡулланығыҙ. Был алгоритм менән ҡул ҡуйылған транзакцияларҙы ул төйөнгә ебәрмәгеҙ.
 
-## Конфигурацияланған клиенттар булдырыу {#config-aware-client-creation}
+## Конфигурация нигеҙендә клиент булдырыу {#config-aware-client-creation}
 
-Файлдан узел көйләмәләрен уҡығанда `resolve_torii_client_config` ҡулланһағыҙ, әммә барыбер мөхиткә йәки һынауға ҡарата өҫтөнлөклө талаптарға мохтаж:
+Ҡушымтағыҙ төйөн көйләүҙәрен файлдан уҡыһа, әммә ҡайһы бер ҡиммәттәрҙе мөхиткә йәки һынауға ярашлы алмаштырырға кәрәк булһа, `resolve_torii_client_config` ҡулланығыҙ:
 
 ```python
 import json
@@ -1015,11 +1160,15 @@ client = create_torii_client(
 )
 ```
 
-## Абонементтар {#subscriptions}
+## Яҙылыуҙар {#subscriptions}
 
-`iroha_python.ToriiClient` ҡулланған уртаҡ Torii клиенттан яҙылыу һәм проект төҙөүселәр мираҫ ала. Һәр мутация тәнгә бәйләнгән каноник иҫәп яҙмаһына ҡултамға менән ҡабул ителә һәм имзаланмаған транзакция проектын кире ҡайтара. Torii бер ҡасан да шәхси асҡыс ҡабул итмәй һәм проектты һеҙҙең өсөн ебәрмәй.
+Яҙылыуҙарҙы уҡыу методтары һәм ҡаралама төҙөү ҡоралдары `iroha_python.ToriiClient` ҡулланған уртаҡ Torii клиентынан күсә. Һәр үҙгәртеү һорауы үҙенең төп өлөшөнә бәйләнгән каноник аккаунт ҡултамғаһы менән ҡабул ителә һәм ҡул ҡуйылмаған ҡаралама ҡайтара. Torii бер ҡасан да йәшерен асҡыс ҡабул итмәй һәм һеҙҙең урынға ҡараламаны ебәрмәй.
 
 ```python
+# A plan ID is an asset definition ID. A subscription ID is an NFT ID.
+PLAN_ID = "<plan-asset-definition-id>"
+SUBSCRIPTION_ID = "compute-001$subscriptions.universal"
+
 # The plan defines billing cadence, retry policy, and usage pricing.
 usage_plan = {
     "provider": alice,
@@ -1038,7 +1187,7 @@ usage_plan = {
         "detail": {
             "unit_price": "0.024",
             "unit_key": "compute_ms",
-            "asset_definition": "usd#wonderland",
+            "asset_definition": CASH,
         },
     },
 }
@@ -1046,7 +1195,7 @@ usage_plan = {
 # The provider authorizes preparation of a plan-registration draft.
 plan_draft = client.create_subscription_plan(
     authority=alice,
-    plan_id="compute#wonderland",
+    plan_id=PLAN_ID,
     plan=usage_plan,
     canonical_auth=canonical_auth,
 )
@@ -1055,40 +1204,46 @@ bob_canonical_auth = ToriiCanonicalRequestAuth(
     network_id=TAIRA_NETWORK_ID.literal,
     account_id=bob,
     signer=bob_pair.sign,
+    public_key=bob_pair.public_key,
 )
 
 # The subscriber authorizes preparation of a subscription-creation draft.
 subscription_draft = client.create_subscription(
     authority=bob,
-    subscription_id="sub-001",
-    plan_id="compute#wonderland",
+    subscription_id=SUBSCRIPTION_ID,
+    plan_id=PLAN_ID,
     canonical_auth=bob_canonical_auth,
 )
 
 # Usage and charge-now operations also return unsigned transaction drafts.
 usage_draft = client.record_subscription_usage(
-    "sub-001",
+    SUBSCRIPTION_ID,
     authority=alice,
     unit_key="compute_ms",
     delta="3600000",
     canonical_auth=canonical_auth,
 )
 charge_draft = client.charge_subscription_now(
-    "sub-001",
+    SUBSCRIPTION_ID,
     authority=alice,
     canonical_auth=canonical_auth,
 )
 
-for draft in (plan_draft, subscription_draft, usage_draft, charge_draft):
-    assert draft.submitted is False
-    print(draft.transaction_payload_b64, draft.signing_message_b64)
+# Plan and usage drafts carry a complete unsigned transaction.
+for prepared in (plan_draft, usage_draft):
+    assert prepared.submitted is False
+    print(prepared.transaction_payload_b64, prepared.signing_message_b64)
+
+# Creation and lifecycle drafts carry only the instructions.
+for prepared in (subscription_draft, charge_draft):
+    print(prepared.action, prepared.tx_instructions)
 ```
 
-Һәр йөкләмәне һәм ҡул ҡуйыу тураһындағы хәбәрҙе тейешле иҫәптең урындағы аҡса янсығына тапшырыу, унда һоралған операцияны раҫлау, ҡул ҡуйылған транзакцияны йыйыу һәм уны ғәҙәти транзакция үткәргес аша ебәреү. Python SDK ҡултамғалау хәбәренең кире ҡайтарылған файҙалы йөклөктөң каноник хэшиғы булыуын раҫлай, әммә аҡса янсығы транзакцияны декодлау һәм ҡултамғалауға тиклем раҫлау өсөн яуаплы булып ҡала.
+План йәки ҡулланыу тураһындағы ҡаралама өсөн файҙалы мәғлүмәттәрҙе һәм ҡул ҡуйыласаҡ хәбәрҙе үҙгәртмәйенсә тейешле аккаунттың локаль янсығына тапшырығыҙ, шунда һоралған ғәмәлде тикшерегеҙ, ҡул ҡуйылған транзакцияны йыйығыҙ һәм уны ғәҙәти транзакцияларҙы эшкәртеү конвейеры аша ебәрегеҙ. Python SDK ҡул ҡуйыласаҡ хәбәрҙең ҡайтарылған файҙалы мәғлүмәттәрҙең каноник хешы булыуын тикшерә, әммә ҡул ҡуйыр алдынан транзакцияны декодлау һәм хуплау өсөн янсыҡ яуаплы булып ҡала. Python SDK-ла башҡа ҡараламаларҙағы `tx_instructions` йөкмәткеһен транзакцияға өҫтәй торған ярҙамсы функция юҡ.
 
-## Ҡатнашыу {#connect}
+## Connect {#connect-1}
 
-URIs-ны локаль рәүештә төҙөү һәм анализлау. Connect идентификаторы SID-ны теүәл `NetworkId`, ҡушымтаның асыҡ асҡысын һәм nonce менән бәйләй:
+Connect URI адрестарын локаль рәүештә төҙөгөҙ һәм уларға синтаксик анализ яһағыҙ. Connect таныу мәғлүмәттәре SID-ты теүәл `NetworkId` ҡиммәтенә, ҡушымтаның асыҡ асҡысына һәм бер тапҡыр ҡулланыла торған һанға бәйләй:
 
 ```python
 from iroha_python.connect import create_connect_session_preview, parse_connect_uri
@@ -1105,7 +1260,7 @@ assert parsed.network_id.literal == TAIRA_NETWORK_ID.literal
 assert parsed.app_public_key == preview.app_key_pair.public_key
 ```
 
-Тап шул күреүҙе маҡсатлы узел Connect-ты асыҡлағанда ғына теркәп ҡуйығыҙ. Сессион булдырыуҙа дүрт роль үҙенсәлекле йөрөтөүсе токен кире ҡайтарыла. Сессиялағы статус маршруты идара итеү токенын талап итә; дөйөм статус оператор маршруты булып тора.
+Тап ошо алдан ҡарау мәғлүмәттәрен маҡсатлы төйөн Connect менән эшләү мөмкинлеген биргәндә генә теркәгеҙ. Сеанс булдырғанда дүрт токен ҡайтарыла, һәр береһе уны күрһәтеүсегә билдәле бер роль хоҡуҡтарын бирә. Айырым сеанстың статусын алыу маршруты өсөн идара итеү токены кәрәк, ә дөйөм статусты алыу — оператор маршруты.
 
 ```python
 from iroha_python import (
@@ -1163,37 +1318,55 @@ close_frame = ConnectFrame(
 close_payload = encode_connect_frame(close_frame)
 ```
 
-Белем алыуҙан һуң хәбәрҙәрҙе хәлдең торошо менән шифрлау:
+Янсыҡ яуап итеп ML-KEM-768 менән шифрланған тексты үҙ эсенә алған `ConnectControlApprove` кадрын ебәрә. Тәүҙә янсыҡтың ҡултамғаһын тикшерегеҙ. Шунан алдан ҡарау өсөн булдырылған йәшерен асҡыс ярҙамында сеанс асҡыстарын тергеҙегеҙ һәм торошо һаҡланған сеанс аша хәбәрҙәрҙе шифрлағыҙ:
 
 ```python
 from iroha_python import (
-    ConnectDirection,
     ConnectSession,
     ConnectSessionKeys,
     ConnectSignRequestRawPayload,
 )
+from iroha_python.connect import verify_connect_approval_signature
 
-# Derive symmetric session keys from both parties' keys and the session ID.
-keys = ConnectSessionKeys.derive(
-    local_private_key=bytes.fromhex("11" * 32),
-    peer_public_key=bytes.fromhex("22" * 32),
-    sid=bytes.fromhex("33" * 32),
-)
-session = ConnectSession(
-    sid=bytes.fromhex("33" * 32),
-    keys=keys,
-)
-# Encrypt application payloads after the session is approved.
-encrypted = session.encrypt_app_to_wallet(
-    ConnectSignRequestRawPayload(domain_tag="SIGN", payload=b"hash")
-)
-state = session.snapshot_state().to_dict()
-print(encrypted.sequence, state)
+
+def open_session(bootstrap, approval):
+    preview = bootstrap.preview
+    if not verify_connect_approval_signature(
+        network_id=preview.network_id,
+        sid=preview.sid_bytes,
+        app_public_key=preview.app_key_pair.public_key,
+        nonce=preview.nonce,
+        wallet_ciphertext=approval.wallet_ciphertext,
+        account_id=approval.account_id,
+        account_public_key=approval.account_public_key,
+        permissions=approval.permissions,
+        proof=approval.proof,
+        relay_token=bootstrap.tokens.relay,
+        algorithm=approval.algorithm,
+        signature=approval.signature,
+    ):
+        raise ValueError("the wallet approval is not valid")
+
+    keys = ConnectSessionKeys.decapsulate(
+        private_key=preview.app_key_pair.private_key,
+        wallet_ciphertext=approval.wallet_ciphertext,
+        sid=preview.sid_bytes,
+    )
+    return ConnectSession(sid=preview.sid_bytes, keys=keys)
+
+
+def request_signature(session, message: bytes):
+    # Encrypt application payloads after the session is approved.
+    encrypted = session.encrypt_app_to_wallet(
+        ConnectSignRequestRawPayload(domain_tag="SIGN", payload=message)
+    )
+    # Keep the counters, so that a restarted app never reuses a sequence number.
+    return encrypted, session.snapshot_state().to_dict()
 ```
 
-## Идара итеү, идара итеү ваҡыты һәм администраторҙар өҫкө йөҙө {#governance-runtime-and-admin-surfaces}
+## Идара итеү, башҡарыу мөхите һәм администратор интерфейстары {#governance-runtime-and-admin-surfaces}
 
-Вәкәләтле иҫәп уҡыуҙар иҫәбенә аутентификациялана. [Бергә урынлаштырыу](#shared-setup), һәр ярҙамсы саҡырыу бәйләргә Taira Дөрөҫөн генә әйткәндә , генездан алынған `NetworkId`:
+Идара итеү мәғлүмәттәрен уҡыу өсөн аккаунт исеменән аутентификация үтергә кәрәк. [Уртаҡ көйләүҙәр](#shared-setup) бүлегендәге вәкәләтле аккаунтты һәм асҡыстар парын ҡулланып, һәр ярҙамсы функция саҡырыуын Taira генезис блогынан алынған теүәл `NetworkId` ҡиммәтенә бәйләгеҙ:
 
 ```python
 # Governance reads return either current settings or typed not-found wrappers.
@@ -1221,7 +1394,7 @@ print(abi, abi_hash, runtime_metrics)
 print(capabilities.abi_version)
 ```
 
-Операторҙы уҡыу өсөн айырым клиент булдырығыҙ. Ойоштороу ваҡытында рөхсәт ителгән оператор асҡысын йөкләгеҙ һәм уны Taira ның теүәл `NetworkId` менән бәйләгеҙ; йөрөтөүсе билдәләр һәм `x-api-token` был ҡултамғаны алмаштырмай:
+Оператор исеменән уҡыу өсөн айырым клиент булдырығыҙ. Рөхсәт исемлегендәге оператор асҡысын эш ваҡытында тейәгеҙ һәм уны Taira селтәренең теүәл `NetworkId` ҡиммәтенә бәйләгеҙ. Күрһәтеүсегә хоҡуҡ биргән токендар ҙа, `x-api-token` да был ҡултамғаны алмаштырмай:
 
 ```python
 import os
@@ -1270,9 +1443,9 @@ if scheduled is not None:
     attestation = operator_client.attest_runtime_upgrade_typed(scheduled.id_hex)
 ```
 
-Оператор ҡултамғаһы сылбырҙа бер ниндәй ҙә рөхсәт бирмәй. Тәҡдим транзакцияһына `CanProposeRuntimeChangeSet` кәрәк, ә раҫланған `runtime_upgrade_policy_v1` уның иҫкәртеү срогын билдәләй. Хупланған тәҡдимгә раҫланған `runtime_provenance_policy_v1` күрһәткән ышаныслы ҡул ҡуйыусыларҙың сик һаны кәрәк. Һәр тәҡдим өсөн хуплауҙы мотлаҡ итеү өсөн шулай уҡ хупланған тәҡдим инструкцияһын әүҙемләштерергә һәм база тәҡдимен сикләргә кәрәк. Төйөн үҙенең релизы башҡара алған вариҫ һайлауын ғына һәм тик уның асҡысы комитет ағзаһы булғанда ғына аттестациялай. Әүҙемләштереү саҡырыуы юҡ. Үҙгәреш көсөнә ингән бейеклектең башында [әүҙемләштереү тикшереүҙәре](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/change_set.rs#L354-L461) ағымдағы комитеттың барлыҡ ағзаларынан дөрөҫ аттестациялар булыуын һәм иҫкәртеү срогының үтеүен талап итә. Үҙгәрештәр йыйылмаһын ағымдағы һайлауға һаман да ҡулланып булырға тейеш, һәм ул хупланған күсеүҙәрҙе ҡулланырға тейеш. Асыҡ актив эскроуҙары һәм дауам иткән AMX ҡатнашыуҙары өсөн [ғәмәлдәге тамамлау юлдары](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/runtime/obligations.rs#L527-L628) һаҡланырға тейеш. Тикшереүҙәрҙең береһе генә лә уңышһыҙ булһа, үҙгәрештәр йыйылмаһы көсөн юғалта. Әгәр төйөндөң релизы килеп сыҡҡан һайлауҙы башҡара алмаһа, төйөн блокты башҡарғансы туҡтай.
+Оператор ҡултамғаһы блокчейнда бер ниндәй ҙә рөхсәт бирмәй. Тәҡдимде индергән аккаунтҡа `CanProposeRuntimeChangeSet` рөхсәте кәрәк. Төйөн башҡарыу мөхитенең үҙ сығарылышы башҡара торған киләһе билдәләмәләр йыйылмаһын ғына таныҡлай һәм быны асҡысы комитет ағзаһы булғанда ғына эшләй. Әүҙемләштереү саҡырыуы юҡ: хупланған үҙгәрештәр тупланмаһын селтәр үҙе әүҙемләштерә. Алдан хәбәр итеү мөҙҙәтен, раҫлау ҡултамғаларын һәм әүҙемләштереү ҡағиҙәләрен [Үҙгәрештәр тупланмаһы үтә торған этаптар](/ba/blockchain/governance.md#stages-of-a-change-set) бүлегендә ҡарағыҙ.
 
-## Статусы, консенсус һәм селтәр телеметрияһы {#status-consensus-and-network-telemetry}
+## Статус, консенсус һәм селтәр телеметрияһы {#status-consensus-and-network-telemetry}
 
 ```python
 # `/status` is the public node snapshot endpoint on Taira.
@@ -1281,7 +1454,7 @@ print(status["blocks"], status["txs_approved"])
 
 # Sumeragi and time-status endpoints use the operator client configured above.
 sumeragi = operator_client.get_sumeragi_status_typed()
-print(sumeragi.committed_height, sumeragi.applied_height)
+print(sumeragi.height, sumeragi.view, sumeragi.committed_height)
 
 time_now = client.get_time_now()
 time_status = operator_client.get_time_status()
@@ -1296,31 +1469,32 @@ if connect_status is not None:
     print(connect_status.enabled, connect_status.sessions_active)
 ```
 
-## SoraFS, UAID һәм Kaigi ярҙамсылары {#sorafs-uaid-and-kaigi-helpers}
+## SoraFS, UAID һәм Kaigi өсөн ярҙамсы функциялар {#sorafs-uaid-and-kaigi-helpers}
 
 Был ярҙамсылар маҡсатлы төйөн тейешле SORA Nexus нөктәләрен асҡанда ҡулланыла ала. Буш исемлектәрҙе дөрөҫ яуап тип ҡабул итегеҙ: асыҡ Taira-ла маршрут әүҙем булып, миҫал манифесты йә UAID өсөн мәғлүмәт булмауы мөмкин.
 
 ```python
-# SoraFS status queries are reads scoped by manifest and status.
+# SoraFS status queries are reads scoped by manifest and status. The result is
+# the Norito-encoded response.
 por_status = client.get_sorafs_por_status(manifest_hex="ab" * 32, status="verified")
-print(len(por_status))
+print(len(por_status), "bytes")
 
 # UAID helpers inspect wallet and data space bindings for one identifier.
 uaid = "uaid:" + "aabb" * 16
 bindings = client.get_uaid_bindings_typed(uaid)
-manifests = client.uaid_manifests(uaid).list(
-    filter=(F.dataspace_id == 11) & (F.status == "Active"),
-)
-print(len(bindings.dataspaces), len(manifests.items))
+print(len(bindings.dataspaces))
+
+for record in client.uaid_manifests(uaid).iter(filter=F.dataspace_id == 11):
+    print(record.manifest_hash, record.status)
 
 # Kaigi relay health is an operator snapshot, even though it is read-only.
 health = operator_client.get_kaigi_relays_health_typed()
 print(health.healthy_total, health.failovers_total)
 ```
 
-## Norito RPC һәм GPU Ярҙамсылары {#norito-rpc-and-gpu-helpers}
+## Norito RPC һәм GPU өсөн ярҙамсы функциялар {#norito-rpc-and-gpu-helpers}
 
-`NoritoRpcClient` ҡулланығыҙ, әгәр һеҙҙә Norito байттар бар һәм бинар Torii һуңғы нөктәһен саҡырырға кәрәк. Миҫалға элекке транзакция өлгөһөнән ҡул ҡуйылған конверт талап ителә:
+Ҡулығыҙҙа Norito байттары булып, Torii-ҙың бинар мөрәжәғәт нөктәһен саҡырырға кәрәк булһа, `NoritoRpcClient` ҡулланығыҙ. Миҫал өсөн алдағы транзакция ҡалыбынан алынған ҡултамғалы конверт кәрәк:
 
 ```python
 from iroha_python import NoritoRpcClient, NoritoRpcConfig
@@ -1334,7 +1508,7 @@ with NoritoRpcClient(NoritoRpcConfig(TORII_URL, timeout=5.0)) as rpc:
     print(len(response_bytes))
 ```
 
-CUDA ярҙамсылары backend булмағанда `None` кире ҡайтарыр, шуға күрә ғаризалар скаляр тормошҡа ашырыуҙарға кире төшә:
+Иҫәпләү модуле булмаһа, CUDA ярҙамсы функциялары `None` ҡайтара. Был ҡушымталарға запас вариант итеп скаляр иҫәпләү ысулдарына күсергә мөмкинлек бирә:
 
 ```python
 from iroha_python import bn254_add_cuda, cuda_available, poseidon2_cuda
@@ -1345,23 +1519,26 @@ if cuda_available():
     print(bn254_add_cuda((1, 0, 0, 0), (2, 0, 0, 0)))
 ```
 
-## Хәҙерге яҡтыртыу {#current-coverage}
+## Әлеге мөмкинлектәр {#current-coverage}
 
-Python SDK инде түбәндәге ярҙамсыларҙы үҙ эсенә ала:
+Python SDK-ла түбәндәге ярҙамсы саралар бар:
 
-- Torii тапшырыу, статус, һорау һәм идара итеүсе ағымдары
-- дөйөм ISI һәм доменға ярашлы киңәйтеүҙәр өсөн типлаштырылған инструкция төҙөүселәре
-- Транзакция проекттары, манифесттар, ҡултамғалау һәм ҡул ҡуйылған транзакция конверты эш ағымдары
-- тура ваҡиғалар ағымдары һәм типлаштырылған фильтрҙар; commit ителгән блок ағымдары тулы тарихты бирә
-- Torii яҙылыуҙарын уҡыу һәм ҡул ҡуйылмаған транзакция өлгөләрен төҙөү ярҙамсылары
-- иҫәп адресы, бөтә алгоритм ҡултамғалау ярҙамсылары, күп һанлы шашкалар менән ҡайтыуҙар, SM2, GOST, ML-DSA, BLS һәм серле асҡыстар менән идара итеү.
-- URIs, сессиялар, кадрҙар, шифрлау ярҙамсылары һәм реестр администраторы тоташтырыу
-- төйөн ошо мөмкинлектәрҙе биргәндә, идара итеү, башҡарыу мөхитен яңыртыу, Sumeragi, төйөн менән идара итеү, SoraFS, UAID һәм Kaigi нөктәләренең программа ҡаплауҙары
+- Torii аша транзакциялар ебәреү, статусты алыу, уҡыу һорауҙарын башҡарыу һәм идара итеү
+- киң ҡулланылған ISI һәм билдәле бер өлкәгә хас киңәйтмәләр өсөн тибы билдәләнгән инструкция төҙөү саралары
+- транзакция ҡараламалары, манифестар, ҡул ҡуйыу һәм ҡултамғалы транзакция конверттары менән эшләү
+- реаль ваҡыттағы ваҡиғалар ағымдары һәм тибы билдәләнгән фильтрҙар. Реестрҙа раҫланған блоктар ағымдары тулы тарихты бирә
+- яҙылыуҙарҙы уҡыу һәм уларҙың ҡул ҡуйылмаған ҡараламаларын төҙөү
+- Kaigi аша йәшерен һәм тибы билдәләнгән шылтыратыуҙарҙы төҙөү ҡоралдары. [Kaigi](/ba/guide/tutorials/kaigi.md) бүлеген ҡарағыҙ
+- аккаунт адресы, бөтә алгоритмдар өсөн ҡул ҡуйыуҙың ярҙамсы функциялары, мультихеш форматына һәм унан кире әйләндереү, SM2, GOST, ML-DSA, BLS һәм конфиденциаль асҡыстар менән эшләү
+- Connect URI, сеанстар, кадрҙар, шифрлау өсөн ярҙамсы функциялар һәм реестр менән идара итеү
+- төйөн тейешле мөмкинлектәрҙе биргән осраҡта идара итеү, башҡарыу мөхитен яңыртыу, Sumeragi, төйөн менән идара итеү, SoraFS, UAID һәм Kaigi мөрәжәғәт нөктәләре өсөн тышсалар
 
-## Үрге йүнәлештәге белешмәләр {#upstream-references}
+Унда Kagemusha офлайн аҡса янсығы ла, сауҙа майҙансығы эскроуын төҙөү ҡоралдары ла, комиссияны алдан иҫәпләп, Ed25519-ҙан башҡа асҡыс менән ҡул ҡуя торған ярҙамсы функция ла юҡ.
+
+## Төп репозиторийҙағы сығанаҡтар {#upstream-references}
 
 - `python/iroha_python/README.md`
 - `python/iroha_python/DESIGN.md`
 - `python/iroha_python/src/iroha_python`
 
-Был файлдар Python өҫкө йөҙө өсөн дөрөҫлөктө сығанағы булып тора тығыҙ эш урыны ревизияһы.
+Эш киңлегенең нығытылған редакцияһында Python интерфейсы тураһында иң ышаныслы мәғлүмәтте тап ошо файлдар бирә.

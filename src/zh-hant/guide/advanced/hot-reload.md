@@ -1,35 +1,56 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/advanced/hot-reload.md
-translation_source_hash: 6edc0185196ab8e77ef8552723e05bf37cca1a088da86e2a43d441d58e779c11
+translation_source_hash: 91f0e14003500476c8b367cb9fd9f254a0f431c2eec05f3ae49dd6a312a21df2
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
-# 熱的過載 Iroha 在一個 Docker 集裝箱 {#hot-reload-iroha-in-a-docker-container}
 
-熱重載僅適用於本機除錯。 請參閱 [啟動 Iroha 3](/zh-hant/get-started/launch-iroha.md)，使用同一版本的執行檔，在 Docker 中建置並啟動四個驗證節點。
+# 在 Docker 容器中熱重新載入 Iroha {#hot-reload-iroha-in-a-docker-container}
 
-## 取代對等節點二進位制 {#replace-the-peer-binary}
+[`iroha` · `iroha3d` · `kagami`](/zh-hant/reference/binaries.md)
 
-從上游工作空間構建一個與Linux相容的 daemon二進位制:
+熱重新載入僅限用於本機偵錯。對於一般的本機開發，建議重新建置映像檔，或以全新的 Kagami 檔案包重新啟動所產生的 Docker Compose 整組服務。
+
+請參閱 [啟動 Iroha 3](/zh-hant/get-started/launch-iroha.md#docker-kit)，使用同一版本的執行檔，在 Docker 中建置並啟動四個驗證節點。
+
+## 替換對等節點二進位檔 {#replace-the-peer-binary}
+
+從上游工作區建置 Linux 常駐程式二進位檔。建置目標必須與映像檔的 CPU 類型及 C 程式庫相符，例如：
 
 ```bash
-cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-musl
+cargo build --locked --release -p irohad --bin iroha3d --target x86_64-unknown-linux-gnu
 ```
 
-複製到執行的對等節點容器中,然後重新啟動該容器:
+將其複製到執行中的對等節點容器，然後重新啟動該容器：
 
 ```bash
-docker cp target/x86_64-unknown-linux-musl/release/iroha3d <container>:/usr/local/bin/iroha3d
+docker cp target/x86_64-unknown-linux-gnu/release/iroha3d <container>:/usr/local/bin/iroha3d
 docker restart <container>
 ```
 
-使用 `docker ps` 找出容器，並在替換常駐程式前確認它在映像檔中的路徑。
+所有對等節點都必須執行相同的 Iroha 修訂版。協定或執行政策不同的對等節點會拒絕互相連線。
 
-## 在一次性網路中重複創世紀 {#recommit-genesis-in-a-disposable-network}
+使用 `docker ps` 確認容器名稱。在所產生的整組服務中，對等節點容器由 `./docker-compose.yml` 定義。
 
-使用新的創世區塊時，節點的儲存空間必須是空的。 依序執行 `python3 poc.py down` 和 `python3 poc.py up` 以重新啟動同一個網路。請將 `state/` 與其四個 Docker 儲存卷一併保留。
+## 在可捨棄的網路中重新提交創世區塊 {#recommit-genesis-in-a-disposable-network}
 
-## 使用定製配置 {#use-custom-configuration}
+對等節點只有在其儲存空間為空時才會提交創世區塊。對於可隨時捨棄的 Docker 網路，請停止整組容器，刪除舊的檔案包及其狀態，產生新的檔案包，然後重新啟動：
 
-目前的對等節點設定採用 TOML 格式。Kagami 會為每個驗證者寫入一個 `peerN.toml`，並附帶 `genesis.signed.nrt`、`genesis.public_key` 與 `genesis.expected_hash`；由 `kagami docker` 產生的 Compose 檔案會將它們掛載到容器中。請重新產生，而不要手動複製檔案，然後重新啟動對等節點。請將產生的檔案放在一起；混用不同 Kagami 執行所產生的檔案，可能導致還原序列化或共識失敗。
+```bash
+docker compose -f ./docker-compose.yml down
+rm -rf ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+docker compose -f ./docker-compose.yml up
+```
+
+這會刪除舊網路的帳本。如範例所示，將 Compose 檔案放在檔案包目錄之外。`kagami docker` 僅支援 BLS-normal 驗證節點，這也是 `localnet generate` 的預設值。
+
+如果網路的狀態必須保留，請勿替換其創世區塊。
+
+## 使用自訂設定 {#use-custom-configuration}
+
+對等節點設定採用 TOML 格式。產生的檔案包為每個對等節點提供一個檔案，即 `peer0.toml` 到 `peer3.toml`。Compose 檔案會內嵌每個設定檔及其雜湊值，並從 `./localnet/nodes/` 掛載對等節點的金鑰與狀態。
+
+若要變更設定，請編輯 `./localnet` 中的對等節點檔案，加上 `--force` 再次執行 `kagami docker`，然後重新啟動整組容器。不要編輯容器內的副本。產生的檔案必須放在一起：如果設定與已簽署的創世區塊不符，節點會拒絕該設定。

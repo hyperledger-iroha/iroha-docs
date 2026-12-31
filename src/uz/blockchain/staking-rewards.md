@@ -1,10 +1,11 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/staking-rewards.md
-translation_source_hash: a5cfb9a0f9b4911348d2f3b293a47d2f582b375d6c3682b635f94b480893cd04
+translation_source_hash: d4630f9a80485c498524ec05311769980fa62e9892d61d497d703823c2d1eaae
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # Steyking mukofotlari {#staking-rewards}
 
 SORA Nexus moliyalashtirilgan validator mukofotlarini o‘sha validatorni nominatsiya qilgan hisoblar bilan avtomatik ravishda bo‘lishadi. Validatorlar va xazina operatorlari oluvchilar ro‘yxatini yubormaydi.
@@ -21,11 +22,9 @@ Garovdan chiqarish uchun so‘ralgan miqdor qo‘mitada ushlab turish yoki jarim
 
 ## Mukofotlar qanday taqsimlanadi {#how-rewards-are-divided}
 
-Validator komissiyasi nolga teng. Validatorning tavsifiy metama’lumotlari komissiya belgilay olmaydi.
-
-Mukofotga loyiq steyklar o‘zgarmas bo‘lib, validatorda `20`, bir nominatorda `30` va boshqasida `50` bo‘lsa, `100` XOR mukofot mos ravishda `20`, `30` va `50` XOR qilib taqsimlanadi.
-
 Steyklari bir xil bo‘lgan ketma-ket xizmat bloklari guruh hosil qiladi. Validatorning kichik birliklardagi yalpi mukofoti `G` va umumiy xizmat sanog‘i `T` bo‘lsa, `P` dan `C` gacha bo‘lgan jamlangan xizmat sanoqlarini qamrab olgan guruh `floor(G*C/T) - floor(G*P/T)` oladi.
+
+Har bir guruhdan avval validatorning operator ulushi to‘lanadi. Qolgani — guruh taqsimlaydigan summa. Validator bu ulushni ro‘yxatdan o‘tayotganda belgilaydi. Misol uchun [Mukofotlar](/uz/blockchain/staking.md#rewards) bo‘limiga qarang.
 
 Har bir guruh o‘z summasini aniq steyk miqdorlari asosida mutanosib taqsimlaydi. Qolgan kichik birliklar eng katta kasr qoldiqlariga beriladi, tenglik holatlari esa hisoblarning kanonik tartibi bo‘yicha hal qilinadi. Har bir kichik birlik saqlanib qoladi.
 
@@ -49,4 +48,4 @@ Steyking ulushlari tarixining yopilgan sahifalari va mukofot kvitansiyalari blok
 
 Oyning qolgan havolalari faqat moliyalashtirish va mukofot hisoblash to‘liq yakunlanib, hamyonlar hisob-kitobining doimiy yozuvi o‘sha oy uchun boshqa komissiya mablag‘i kelmasligini tasdiqlagandan so‘ng o‘chiriladi. Arxiv mavjud bo‘lmasa, ishlov berish qoldiqlarni yoki to‘lov talablarini qisman o‘zgartirmasdan kutadi. Qayd etilgan mukofot huquqlarining muddati tugamaydi.
 
-Mahkamlangan nomzod relizda avtomatik moliyalashtirilgan konvertatsiya va bir nechta nominator imzolagan talablarni haqiqiy ko‘p tugunli tarmoqda malaka sinovidan o‘tkazish hali ochiq masala bo‘lib qolmoqda. Mahkamlangan [ochiq yo‘lak steykingi spetsifikatsiyasi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/nexus_public_lanes.md) va [mukofot hisoblanishining amalga oshirilishi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/validation_fee_rewards.rs) bilan tanishing.
+Mahkamlangan nomzod relizda avtomatik moliyalashtirilgan konvertatsiya va bir nechta nominator imzolagan talablarni haqiqiy ko‘p tugunli tarmoqda malaka sinovidan o‘tkazish hali ochiq masala bo‘lib qolmoqda. Mahkamlangan [ochiq yo‘lak steykingi spetsifikatsiyasi](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/nexus_public_lanes.md) va [mukofot hisoblanishining amalga oshirilishi](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/validation_fee_rewards.rs) bilan tanishing.

@@ -328,6 +328,6 @@ does not solve that incentive problem.
 
 For basic language and test syntax, see the [Kotodama tour](./kotodama.md).
 The same contract and test are tracked at the pinned commit as
-[`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.ko)
+[`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.ko)
 and
-[`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.test.ko).
+[`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.test.ko).

@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: iroha-scripts
+data:
+  prepare.sh: |
+    # Copy the node files to the volume, then wait for a decision about the first start.
+    set -eu
+    node=/var/lib/iroha/node
+    state="$node/state"
+
+    install -d -o 1001 -g 1001 -m 0700 "$node" "$node/secrets" "$state"
+    for file in /files/*; do
+      install -o 1001 -g 1001 -m 0600 "$file" "$node/${file##*/}"
+    done
+    for file in /keys/*; do
+      install -o 1001 -g 1001 -m 0600 "$file" "$node/secrets/${file##*/}"
+    done
+
+    has_history() {
+      [ -e "$state/kura-sumeragi-records" ] || [ -e "$state/kura-sumeragi-installation.log" ]
+    }
+    has_token() {
+      [ -f "$state/sumeragi-first-boot" ] || [ -f "$state/sumeragi-reanchor" ] ||
+        [ -f "$state/sumeragi-storage-restored" ]
+    }
+    if [ "$WAIT_FOR_DECISION" = always ] || ! has_history; then
+      echo "Waiting for one of these files in $state:"
+      echo "  sumeragi-first-boot        new network, and this key has never signed"
+      echo "  sumeragi-reanchor          observer, or a validator that lost its volume"
+      echo "  sumeragi-storage-restored  volume restored from a snapshot or a clone"
+      until has_token; do sleep 2; done
+    fi
+
+  start.sh: |
+    # Start the node. Each token applies to one start only.
+    set -eu
+    umask 077
+    cd /var/lib/iroha/node
+    history=no
+    if [ -e state/kura-sumeragi-records ] || [ -e state/kura-sumeragi-installation.log ]; then
+      history=yes
+    fi
+
+    flag=
+    if [ -f state/sumeragi-first-boot ]; then
+      if [ "$history" = yes ]; then
+        echo "This validator already has a history. Delete state/sumeragi-first-boot." >&2
+        exit 1
+      fi
+      flag=--sumeragi-assert-fresh-key
+    elif [ -f state/sumeragi-storage-restored ]; then
+      flag=--sumeragi-storage-restored
+    fi
+    rm -f state/sumeragi-first-boot state/sumeragi-reanchor state/sumeragi-storage-restored
+    sync
+    exec iroha3d --config config.toml $flag
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: iroha-validators
+spec:
+  # A network of 3f + 1 validators stays available while at most f are down.
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: iroha
+      app.kubernetes.io/component: validator

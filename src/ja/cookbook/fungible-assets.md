@@ -1,25 +1,26 @@
 ---
 translation_locale: ja
 translation_source: /cookbook/fungible-assets.md
-translation_source_hash: ae0604c0e82db0a908e7ffc44c97f56b58fe2b5bb87553ded48562e8f9fcd36a
+translation_source_hash: 47472fee2a30c391514e7f0dd2018d5bc332986b809feaf637fd090b1f980eea
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
+
 # 代替可能資産 {#fungible-assets}
 
-## 結果 {#outcome}
+## 達成できること {#outcome}
 
-稼働中の Taira の資産定義を確認し、生成されたローカルネットワーク上で発行、転送、破棄、および残高確認のフローを完了します。このレシピでは、正規の接頭辞なしの Base58 資産定義ID、ドメインなしの I105 アカウントID、および明示的な手数料支払いを使用します。
+独自のトークンを作成します。Taira で稼働中の資産定義を調べ、生成されたローカルネットワークで資産の登録、ミント、移転、バーンを行い、残高を確認します。このレシピでは、プレフィックスのない正規の Base58 資産定義 ID、ドメインで修飾されたエイリアス、ドメインを含まない I105 アカウント ID、明示的な手数料の支払いを使用します。
 
 ## 前提条件 {#prerequisites}
 
-- `curl`、`jq`、Python 3.11以降、Node.js 24、そして現在の `iroha` および `kagami` CLIs。
-- 読み取り専用 Taira アクセス。
-- 書き込みの手順には、`kagami localnet generate --peers 4 --out-dir ./localnet` で生成し、`--asset-definition-id 66owaQmAQMuHxPzxUN3bqZ6FJfDa` を追加したローカルネットワークを使用します。これにより、`./localnet/client.toml` と、`http://127.0.0.1:8080` 上の Torii が提供されます。
+- `curl`、`jq`、Node.js 24、および最新の `iroha`、`kagami`、`musubi` のバイナリ。
+- Taira への読み取り専用アクセス。
+- 書き込みの手順では、[Iroha の起動](/ja/get-started/launch-iroha.md)で生成したローカルネットワーク。`./localnet/client.toml` があり、Torii が `http://127.0.0.1:8080` で動作しているもの。
 
-## ステップ {#steps}
+## 手順 {#steps}
 
-### 1. 暗号署名者なしで Taira 定義を検査する {#_1-inspect-taira-definitions-without-a-signer}
+### 1. 署名者なしで Taira の定義を調べる {#_1-inspect-taira-definitions-without-a-signer}
 
 資産の定義には、不透明なBase58 ID、表示名、資産発行ポリシー、数値スケール、オプションの別名、所有者、オプションの所有ドメインまたはデータスペース、残高ポリシー、および総数量が含まれます。具体的な残高には、保有しているアカウントとオプションのデータスペーススコープも含まれます。
 
@@ -53,50 +54,73 @@ for (const definition of items) {
 
 :::
 
-`node taira-assets.mjs`で JavaScript フォームを実行します。公開資産IDは素のBase58値です。`cookbook_credit#wonderland.universal`のような読みやすい値は、これらのIDのいずれかに解決されるエイリアスです。
+JavaScript 版は `node taira-assets.mjs` で実行します。公開される資産 ID は、何も付いていない Base58 値です。`cookbook_credit#docs.universal` のような読みやすい値は、これらの ID のいずれかに解決されるエイリアスです。
 
-### 2. ローカル認証プリンシパルと宛先を準備する {#_2-prepare-the-local-authority-and-destination}
+### 2. ローカルの認可主体と宛先を準備する {#_2-prepare-the-local-authority-and-destination}
 
-生成された設定の公開鍵からローカル認証プリンシパルを導出し、新しい受信者アカウント用の鍵ペアを作成して登録します。秘密鍵は表示されません。
+すべての資産定義は、その作成者が所有するドメインに属します。ローカルのクライアントアカウント用にドメインを取得します：
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+クライアントのアカウント ID を公開鍵から導出し、資産を受け取る 2 つ目のアカウントを作成します。秘密鍵が出力されることはありません。
 
 ```bash
 LOCAL_CONFIG='./localnet/client.toml'
 
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
+SOURCE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+SOURCE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$SOURCE_KEY")"
 
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-SOURCE_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/asset-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/asset-accounts/alice.toml)"
+DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
 
-kagami keys --out-dir ./cookbook-recipient
-DESTINATION_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert \
-    "$(cat ./cookbook-recipient/public.key)"
-)"
 iroha --config "$LOCAL_CONFIG" \
   --machine --fee-payer authority \
   account register --id "$DESTINATION_ACCOUNT"
 ```
 
-### 3. クライアントが所有する数値定義を使用する {#_3-use-a-client-owned-numeric-definition}
+このネットワークですでに別のレシピを実行している場合は、`musubi`、`kagami`、`account register` の各コマンドを省略し、変数だけを設定してください。
 
-ジェネシス以外では、定義は署名者が所有するドメイン（`--domain` で指定する所有ドメイン）の下に登録されますが、生成されたローカルネットのクライアントはドメインを所有していません。`--asset-definition-id` を指定して生成したローカルネットには、この定義がすでに存在します。ジェネシスがスケール制約なしでこの定義を登録し、クライアントを所有者に設定し、クライアントに 1,000,000,000 単位を発行しています。
+### 3. 数値資産の定義を登録する {#_3-register-a-numeric-definition}
+
+`cookbook_credit#docs.universal` のようなエイリアスを使うと、Base58 ID の代わりに読みやすい名前を使用できます。ドメインの所有者は、そのドメインの資産エイリアスを管理する権限を自分に付与できます：
+
+```bash
+printf '%s' '{
+  "name": "CanManageAssetDefinitionAlias",
+  "payload": {"scope":{"scope":"domain","value":"docs.universal"}}
+}' | iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account permission grant --id "$SOURCE_ACCOUNT"
+```
+
+CLI が受け付ける `payload` は、空白を含まない[正規の JSON](/ja/blockchain/metadata.md#json-input-for-the-cli) だけです。
+
+定義を登録します。スケール `2` では、小数点以下 2 桁まで使用できます。`--mint-once` を省略すると、既定の `Infinitely` ポリシーのままになります。
 
 ```bash
 ASSET_DEFINITION_ID='66owaQmAQMuHxPzxUN3bqZ6FJfDa'
+ASSET_ALIAS='cookbook_credit#docs.universal'
 
-iroha --config "$LOCAL_CONFIG" ledger asset definition get \
-  --id "$ASSET_DEFINITION_ID"
+iroha --config "$LOCAL_CONFIG" \
+  --machine \
+  --fee-payer authority \
+  ledger asset definition register \
+  --id "$ASSET_DEFINITION_ID" \
+  --domain docs.universal \
+  --name cookbook_credit \
+  --description 'Local cookbook credit' \
+  --alias "$ASSET_ALIAS" \
+  --scale 2
 ```
 
-そのIDを Taira で再利用しないでください。パブリックブロックチェーンネットワークへの登録には、新しい標準的なID、自分のアカウントが所有する所有ドメイン（`ledger asset definition register` に `--domain` として渡します）、エイリアスを使う場合はその `CanManageAssetDefinitionAlias` の付与、そして手数料の資金が必要です。
+この ID は、プライベートネットワーク用の例です。Taira 上の定義には、固有の ID と、自分のアカウントがそのネットワークでリースしているドメインが必要です。Rust では、`AssetDefinitionId::derive_from_components(domain, name)` を使って、ドメインと資産名から有効な ID を導出できます。
 
-### 4. 発行、譲渡、および破棄 {#_4-mint-transfer-and-burn}
+### 4. ミント、移転、バーンを行う {#_4-mint-transfer-and-burn}
 
 すべての書き込みコマンドでは、手数料支払者として認可主体を明示的に指定します。CLI は署名前に対象トランザクションの正確な手数料見積もりを提示し、既定では完了を待機します。
 
@@ -124,9 +148,9 @@ iroha --config "$LOCAL_CONFIG" \
   --quantity 10.00
 ```
 
-破壊後、元の残高 `1000000064.50`、宛先の残高 `25.50`、および合計数量 `1000000090.00` を確認してください。
+バーンの後は、移転元の残高が `64.50`、移転先の残高が `25.50`、総量が `90.00` になります。
 
-::: warning 許可境界
+::: warning 権限の境界
 
 Taira では、すべての書き込みに `--fee-payer authority` を使用してください。CLI は署名前に、Taira の手数料資産で表した正確な手数料の見積もりを提示します。登録には定義の `--domain` を所有していることが必要で、エイリアスにはさらに `CanManageAssetDefinitionAlias` が必要です。発行には、定義を所有しているか、`CanMintAssetWithDefinition` または `CanMintAssetToAccount` を保持していることが必要です。転送と破棄には、元の残高に対する権限が必要です。フォーセットから資金提供されたアカウントが、自動的に発行者になるわけではありません。
 
@@ -134,7 +158,7 @@ Taira では、すべての書き込みに `--fee-payer authority` を使用し�
 
 ## 確認する {#verify}
 
-両方の具体的な残高を読み、その後に定義を読みなさい。これらの事後状態のクエリが成功基準であり、提出プロトコルの結果記録だけでは成功基準とはなりません。
+両方の具体的な残高を読み取り、続いて定義を読み取ります。成功の判断基準は、この実行後の状態のクエリです。送信のレシートだけでは成功とはいえません。最後のコマンドは、すべての保有者を一覧表示します：
 
 ```bash
 iroha --config "$LOCAL_CONFIG" ledger asset get \
@@ -147,24 +171,28 @@ iroha --config "$LOCAL_CONFIG" ledger asset get \
 
 iroha --config "$LOCAL_CONFIG" ledger asset definition get \
   --id "$ASSET_DEFINITION_ID"
+
+iroha --config "$LOCAL_CONFIG" ledger asset holders \
+  --definition-alias "$ASSET_ALIAS" --select account_id,quantity
 ```
 
-アプリケーションのアサーションは、バイナリ浮動小数点値ではなく固定小数点の値として数値を比較し、アカウントだけでなく定義IDも検証する必要があります。
+アプリケーションのアサーションでは、数値を 2 進浮動小数点値ではなく固定小数点の 10 進数として比較し、アカウントだけでなく定義 ID も検証してください。
 
 ## トラブルシューティング {#troubleshooting}
 
-- `#` を含む ID はエイリアスまたは具体的な残高リテラルであり、標準的な資産定義 ID ではありません。`--definition` にはベアの Base58 値を使用するか、`--definition-alias` にはバウンドされたエイリアスを渡してください。
-- `Scale` エラーは、数量が定義で許可されているよりも多くの小数桁を持っていることを意味します。
-- `Mintability` の拒否とは、`Once`、`Not`、または `Limited(n)` のポリシーが発行を使い果たしたか、許可されていないことを意味します。履歴を書き換えないでください。定義クエリで返されたポリシーを使用してください。
-- ステップ2では宛先アカウントを明示的に登録するため、アカウントの受け入れ方式が `ExplicitOnly` の場合でも転送は機能します。同様の名前の CLI ガードはアカウントや残高を登録せず、別の命令を追加する代わりに中止します。
-- 手数料の拒否は、通常の指示が成功する前に発生します。支払者を選択し、CLI の手数料見積もりに示された手数料資産と上限額を確認したうえで、その残高を検証してください。
-- 同じローカルネットで再実行すると以前の残高から始まり、`kagami keys` は既存の `./cookbook-recipient` を拒否します。新たに生成されたローカルネットを起動してそのディレクトリを削除するか、絶対値ではなく残高の変化を比較してください。Base58 IDの代わりに不正なランダム文字列を置き換えてはいけません。
+- `#` を含む ID は、エイリアスまたは具体的な残高のリテラルであり、正規の資産定義 ID ではありません。`--definition` には Base58 の値だけを指定するか、バインド済みのエイリアスを `--definition-alias` で渡してください。
+- `Scale` エラーは、数量の小数部の桁数が、定義で許可された桁数を超えていることを意味します。
+- `Mintability` による拒否は、`Once`、`Not`、`Limited(n)` のいずれかのポリシーによって、ミントの回数が使い切られたか、ミントが許可されていないことを意味します。履歴を書き換えないでください。定義のクエリが返すポリシーに従ってください。
+- 既定では、未登録のアカウント ID への移転によって、そのアカウントが作成されます。ネットワークによってはこの機能を無効にできるため、ステップ 2 で先に移転先を登録しています。
+- `Can't register asset definition` は、署名者が `--domain` のドメインを所有していないことを意味します。`CanManageAssetDefinitionAlias` に関するエラーは、エイリアスの権限が付与されていないことを意味します。
+- 手数料による拒否は、命令が実行される前に発生します。支払者を選択し、その XOR 残高を確認してください。
+- 固定のローカル定義が以前の実行ですでに存在する場合は、新しいローカルネットワークを生成して起動するか、既存の状態のまま続行してください。Base58 の ID の代わりに、不正な形式のランダムな文字列を使用することは決してしないでください。
 
 ## ソースと関連ドキュメント {#source-and-related-docs}
 
-- [固定されたソースコードリビジョンでのアセットライフサイクル統合テスト](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/asset.rs)
-- [Rust ピン留めされたソースコードのリビジョンでのアセット構築例](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha/examples/tutorial.rs)
+- [固定されたコミットにおける資産ライフサイクルの統合テスト](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/asset.rs)
+- [固定されたコミットにおける Rust の資産構築の例](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/examples/tutorial.rs)
 - [資産](/ja/blockchain/assets.md)
-- [指示](/ja/blockchain/instructions.md)
-- [許可トークン](/ja/reference/permissions.md)
+- [命令](/ja/blockchain/instructions.md)
+- [権限トークン](/ja/reference/permissions.md)
 - [JavaScript と TypeScript](/ja/guide/tutorials/javascript.md)

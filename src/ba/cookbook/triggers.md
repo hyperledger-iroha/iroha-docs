@@ -1,33 +1,35 @@
 ---
 translation_locale: ba
 translation_source: /cookbook/triggers.md
-translation_source_hash: 946309958fe4e23a7454206b1eb4557f8e853171ce4e04d5373cb36f46b13970
+translation_source_hash: b4574cd0a71332f561282b920749adf6d0ffce75192fca91780a319a9c4ca550
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5
+translation_engine: nllb-200-ct2+gpt-6.3-astra+claude-opus-5-5
 ---
-# Ҡатҡандар {#triggers}
+
+# Триггерҙар {#triggers}
 
 ## Һөҙөмтә {#outcome}
 
-Taira менән сикләнгән саҡырыу ҡуҙғатҡысын теркәгеҙ, уны бер тапҡыр башҡарғыҙ, Ҡулланылған тамамланыуын көтөгөҙ һәм блок тарихынан уның уңышлы үтәлеүен раҫлағыҙ.
+Бәләкәй программаны реестрҙа һаҡлағыҙ һәм уны һуңыраҡ эшләтеп ебәрегеҙ. Һеҙ өс тапҡыр үтәлә алған триггерҙы теркәрһегеҙ, уны бер тапҡыр башҡарырһығыҙ, транзакцияның Applied статусында тулыһынса раҫланыуын көтөрһөгөҙ һәм реестрҙа раҫланған блоктар тарихынан триггерҙың уңышлы үтәлеп бөткәнен тикшерерһегеҙ.
 
-## Шарттар {#prerequisites}
+## Алдан үтәлергә тейешле шарттар {#prerequisites}
 
-- [Taira-ға тоташыу](./connect-to-taira.md) битенән финансланған ҡул ҡуйыусы, `taira.client.toml` һәм `TAIRA_ACCOUNT_ID`. Яҙыуҙар `--fee-payer authority` ҡуллана; CLI ҡул ҡуйыр алдынан теүәл комиссияны Taira-ның түләү активында иҫәпләп күрһәтә.
-- Taira өсөн ҡуҙғытыусы теркәлергә рөхсәт `TAIRA_ACCOUNT_ID` һәм һөҙөмтәле аккумулятор үтәй. `CanRegisterTrigger` күләмдә `authority` һәм `CanExecuteTrigger` күләмдә `trigger`.
-- Әгәр был бирелгән рөхсәттәр юҡ икән, локаль селтәр һәм уның администратор клиентын файҙаланығыҙ. Шулай уҡ ҡуҙғытыусы хакимиәтенә ҡуҙғатыусының үтәйәсәк күрһәтмәләре буйынса бөтә рөхсәт кәрәк.
+- [Iroha-ны эшләтеп ебәреү](/ba/get-started/launch-iroha.md) бүлеге буйынса булдырылған локаль селтәр, уның `./localnet/client.toml` файлы һәм `iroha` CLI-ҙың ағымдағы версияһы.
+- Үтәлеп бөткән ғәмәлдәр тарихын уҡыу өсөн селтәр операторының асҡысы. Булдырылған селтәрҙә ул `./localnet/runtime/operator-signer.key` файлында һаҡлана.
+
+Аккаунт үҙ триггерҙарын махсус рөхсәтһеҙ теркәй, эшләтеп ебәрә һәм юя ала. Практик миҫалды Taira-ла башҡарыу өсөн `taira.client.toml` файлын ҡулланығыҙ һәм үтәлеү һөҙөмтәһен 3-сө аҙымда тасуирланғанса уҡығыҙ.
 
 ```bash
-CONFIG=./taira.client.toml
+CONFIG=./localnet/client.toml
+OPERATOR_KEY="$PWD/localnet/runtime/operator-signer.key"
 TRIGGER_ID=cookbook_by_call_log
-test -n "$TAIRA_ACCOUNT_ID"
 ```
 
 ## Аҙымдар {#steps}
 
-### 1. Инструкция ярҙамында ҡуҙғатҡысты теркәгеҙ. {#_1-register-an-instruction-backed-trigger}
+### 1. Инструкцияға нигеҙләнгән триггерҙы теркәү {#_1-register-an-instruction-backed-trigger}
 
-`--instructions-stdin` `--emit-instructions` баҫтырған JSON инструкциялар массивын ҡабул итә. `tx ping` бер `Log` инструкцияһын сығара, һәм ул был миҫалды икенсе реестр объектының рөхсәттәренә түгел, ә ҡуҙғатҡыс авторизацияһына йүнәлтә.
+Триггерҙың ғәмәле, уны ҡасан башҡарырға икәнен билдәләгән фильтры, ҡабатлауҙар һаны һәм вәкәләтле аккаунты бар. `--emit-instructions` команданың инструкцияларын ебәреү урынына сығара, шуға күрә ғәмәл итеп CLI-ҙың теләһә ниндәй яҙыу командаһын ҡулланырға мөмкин. Миҫал ҡыҫҡа булһын өсөн журналға бер хәбәр яҙабыҙ:
 
 ```bash
 iroha --config "$CONFIG" --emit-instructions \
@@ -38,36 +40,43 @@ iroha --config "$CONFIG" --emit-instructions \
     --id "$TRIGGER_ID" \
     --instructions-stdin \
     --repeats 3 \
-    --authority "$TAIRA_ACCOUNT_ID" \
     --filter execute
 ```
 
-Ҡурсаусы иң күп өс тапҡыр эшләй ала. Уның раҫланған власы, уны үтәгән саҡырыусы түгел, ә хәрәкәттәге күрһәтмәләргә рөхсәт бирә.
+`--filter execute` кемдер саҡырғанда ғына эшләгән триггер булдыра. Башҡа фильтрҙар — башланыу ваҡытын һәм, кәрәк булһа, ҡабатланыу осорон күрһәтеү өсөн `time`, шулай уҡ аккаунт йәки актив үҙгәреүе кеүек реестр ваҡиғалары өсөн `data`.
 
-### 2. Ҡотҡарылыу алдынан декларацияны тикшерегеҙ {#_2-inspect-the-declaration-before-execution}
+Триггерҙың вәкәләтле аккаунты ғәмәл составындағы инструкцияларҙы үтәүгә рөхсәт бирә. `--authority` параметрын тапшырмаһағыҙ, был вазифаны ҡул ҡуйыусы башҡара.
+
+### 2. Башҡарғансы билдәләмәне тикшереү {#_2-inspect-the-declaration-before-execution}
 
 ```bash
-iroha --config "$CONFIG" trigger get --id "$TRIGGER_ID"
 iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
 Тағы бер комиссия түләгәнсе I105 вәкәләтле иҫәбен, башҡарыу фильтрын, ҡалған ҡабатлауҙарҙы һәм `executable` эсендәге берҙән-бер кодланған инструкцияны раҫлағыҙ.
 
-### 3. Ике ҡатламды ла үтәгеҙ һәм көтөгөҙ {#_3-execute-and-wait-for-both-layers}
+### 3. Башҡарыу һәм ике ҡатламды ла көтөү {#_3-execute-and-wait-for-both-layers}
 
-Ғәмәлгә ашырыу транзакцияһы һәм ҡуҙғатыу хәрәкәте айырым иҫбатлауҙар бар. `--wait` ҡулланылған транзакция тамамланыуын көтә; `--trace` шулай уҡ үтәү ваҡыты диагностикаһы тураһында хәбәр итә.
+Транзакцияның һәм триггер ғәмәленең һөҙөмтәләре айырым. `--wait` транзакция Applied статусын алғансы көтә. `--trace` блоктар тарихынан триггерҙың үтәлеп бөтөүе хаҡындағы яҙманы ла уҡый. Бының өсөн оператор асҡысы кәрәк:
 
 ```bash
 iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
   --fee-payer authority \
-  trigger execute \
+  trigger execute "$TRIGGER_ID" \
   --wait \
   --trace \
-  --timeout-ms 60000 \
-  "$TRIGGER_ID"
+  --timeout-ms 60000
 ```
 
-Rust клиенттары шул уҡ ике типлы инструкцияны төҙөй. Бында `authority` — `AccountId`, ә `client` — шул иҫәп исеменән ҡул ҡуйған `iroha::blocking::Client`; `submit` Applied һуңғы торошона етеүен көтә:
+Селтәрҙә оператор булмаһағыҙ, асҡысты һәм `--trace` параметрын төшөрөп ҡалдырығыҙ. Триггерҙы эшләтеп ебәрер алдынан икенсе терминалда ошо команданы эшләтеп ебәрегеҙ:
+
+```bash
+iroha --config "$CONFIG" trigger completed watch \
+  --id "$TRIGGER_ID" --limit 1 --timeout-ms 60000
+```
+
+Rust клиенттары типтары билдәләнгән шул уҡ ике инструкцияны төҙөй. Бында `client` — `authority` ҡырында күрһәтелгән `AccountId` исеменән ҡул ҡуйыусы `iroha::blocking::Client`:
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -83,16 +92,21 @@ let action = Action::new(
 )?;
 let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-client.submit(Register::trigger(Trigger::new(trigger_id.clone(), action)), fee.clone())?;
+client.submit(
+    Register::trigger(Trigger::new(trigger_id.clone(), action)),
+    fee.clone(),
+)?;
 client.submit(ExecuteTrigger::new(trigger_id), fee)?;
 ```
 
 ## Тикшереү {#verify}
 
-Блоктарҙы тулыландырыу өсөн тапшырылған блоктар тарихын сканерлағыҙ һәм декрементталған ҡабатлау һанын тикшерегеҙ:
+Реестрҙа раҫланған блоктар тарихынан триггерҙың үтәлеп бөтөүе хаҡындағы яҙманы уҡығыҙ һәм ҡабатлауҙар һанының кәмеүен тикшерегеҙ:
 
 ```bash
-iroha --config "$CONFIG" trigger completed list \
+iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
+  trigger completed list \
   --id "$TRIGGER_ID" \
   --outcome success \
   --limit 5
@@ -100,21 +114,28 @@ iroha --config "$CONFIG" trigger completed list \
 iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-Кәм тигәндә бер тамамланыу уңыш тураһында хәбәр итергә тейеш. Trigger ике үтәлеше ҡалған килеш әүҙем булып ҡалырға тейеш. Trigger-ҙың уңышлы тамамланыуы булмаған уңышлы submission етерлек тикшереү түгел.
+Кәм тигәндә бер тамамланыу ваҡиғаһы уңышлы һөҙөмтә тураһында хәбәр итергә тейеш. Триггер әүҙем килеш ҡалырға һәм тағы ике тапҡыр үтәлә алырға тейеш. Триггер уңышлы үтәлмәһә, транзакцияның уңышлы ебәрелеүе генә тикшереү өсөн етмәй.
+
+Эшегеҙҙе тамамлағас, триггерҙы юйығыҙ:
+
+```bash
+iroha --config "$CONFIG" --fee-payer authority \
+  trigger unregister --id "$TRIGGER_ID"
+```
 
 ## Проблемаларҙы хәл итеү {#troubleshooting}
 
-- Теркәү рөхсәт ителмәгән тип кире ҡаҡҡан, тимәк, ҡул ҡуйған кеше өсөн `CanRegisterTrigger` юҡ. Ҡулланыуға айырым тәғәйенләнгән `CanExecuteTrigger` токен талап ителә.
-- Транзакция Ҡулланылғанға барып етергә мөмкин, ә ҡуҙғытыу акцияһы уңышһыҙлыҡ тураһында хәбәр итә. тамамлау һөҙөмтәһен һәм хатаны уҡығыҙ; һуңынан һәр ҡушылған инструкция өсөн ҡуҙғытыусы хакимиәтенең рөхсәттәре тикшерегеҙ.
-- `Trigger with id … not found` теркәү транзакцияһы кире ҡағылған йәки башҡа Torii / сылбыр конфигурацияһын тормошҡа ашырыу өсөн ҡулланылған була.
-- Ҡабатлауҙар нульгә еткәндә, тағы ла күберәк ҡабатлауҙар яһау - тағы бер өҫтөнлөклө яҙыу. Был рецептты бер туҡтауһыҙ ҡуҙғатырға ярамай.
-- Тазалыҡ өсөн `trigger unregister --id "$TRIGGER_ID"` был аккумулятор өсөн `CanUnregisterTrigger` талап итә, өҫтәүенә түләүҙе һайлай.
+- `Can't register trigger owned by another account` хатаһы `--authority` параметрында ҡул ҡуйыусының аккаунтынан башҡа аккаунт күрһәтелгәнен аңлата. Бының өсөн аталған аккаунтҡа ҡарата `CanRegisterTrigger` рөхсәте кәрәк. Икенсе аккаунтҡа һеҙҙең триггерҙы эшләтеп ебәреү өсөн `CanExecuteTrigger`, ә юйыу өсөн `CanUnregisterTrigger` рөхсәте кәрәк.
+- Триггер ғәмәле хата менән тамамланһа ла, транзакция Applied статусын алыуы мөмкин. Тамамланыу һөҙөмтәһен һәм хатаны уҡығыҙ, шунан триггерҙың вәкәләтле аккаунтына триггерға индерелгән һәр инструкцияны үтәргә рөхсәт бирелгәнме икәнен тикшерегеҙ.
+- Триггер табылмаһа, тимәк, теркәү кире ҡағылған йәки һеҙ башҡа селтәрҙе ҡулланаһығыҙ.
+- Оператор вәкәләте тураһындағы хата асҡыс файлының булмауын, уға юлдың абсолют булмауын йәки төйөндөң асҡысты ҡабул итмәүен аңлата.
+- Ҡабатлауҙар һаны нулгә еткәс, селтәр триггерҙы юя. Уға тиклем `trigger mint --id "$TRIGGER_ID" --repetitions 3` командаһы менән ҡабатлауҙар өҫтәгеҙ йәки триггерҙы яңынан теркәгеҙ.
 
-## Сығанаҡ һәм уның менән бәйле документтар {#source-and-related-docs}
+## Сығанаҡ код һәм бәйле документтар {#source-and-related-docs}
 
-- [Беркетелгән коммитта саҡырыу буйынса триггерҙарҙың интеграция һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/triggers/by_call_trigger.rs)
-- [Кисә һәм ҡуҙғатыу интеграцияһы һынауҙар ҡуйылған commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/events_and_triggers.rs)
-- [Триггер инструкцияһын ҡуйылған commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs) буйынса үтәү
+- [Беркетелгән коммитта саҡырыу буйынса эшләгән триггерҙың интеграция һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/triggers/by_call_trigger.rs)
+- [Беркетелгән коммитта ваҡиғалар һәм триггерҙар өсөн интеграция һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/events_and_triggers.rs)
+- [Беркетелгән коммитта триггер инструкцияларын үтәү](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
 - [Триггерҙар](/ba/blockchain/triggers.md)
-- [Триггерҙар миҫалдары](/ba/blockchain/trigger-examples.md)
-- [ваҡиғалар](./stream-events.md)
+- [Триггер миҫалдары](/ba/blockchain/trigger-examples.md)
+- [Ваҡиғалар](./stream-events.md)

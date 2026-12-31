@@ -1,53 +1,55 @@
 ---
 translation_locale: pt
 translation_source: /guide/best-practices/application-development.md
-translation_source_hash: 045e2819368106c5da6ee47610c59a3500db312f4901108c0d9e36a027a50a95
+translation_source_hash: 20b7e66009dd74a3457bf74d5adc293126779db1ce9751636b9ae0479e4a4e97
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-source-title-amendment
+translation_engine: bing-translator-llm+claude-opus-5-6+reviewed-source-title-amendment
 ---
-# Desenvolvimento de Aplicativos {#application-development}
 
-Iroha as aplicações devem tornar o comportamento de transação explícito, manter o estado de assinatura contido e usar consultas e eventos de maneiras que sejam fáceis de observar em produção.
+# Desenvolvimento de aplicações {#application-development}
 
-## Configuração do Cliente {#client-setup}
+As aplicações do Iroha devem tornar explícito o comportamento das transações, manter contido o estado de assinatura e usar consultas e eventos de maneiras fáceis de observar em produção.
 
-- Armazene a configuração do cliente fora do código-fonte da aplicação. Carregue o ID da cadeia, Torii URL, a conta de assinatura e as configurações de transação a partir da configuração específica do ambiente.
-- Mantenha os arquivos `client.toml` separados para localnet, Taira, Minamoto e redes privadas. Um signatário criptográfico do testnet copiado nunca deve se tornar um signatário criptográfico do mainnet.
-- Defina os tempos de vida das transações e os tempos limite de status deliberadamente. Um tempo de vida muito curto pode expirar com oscilações normais da rede, enquanto um muito longo pode dificultar a compreensão de envios duplicados.
-- Use `nonce = true` apenas quando transações repetidas devem ter hashes criptográficos distintos. Para operações comerciais idempotentes, armazene e reutilize um ID de solicitação de aplicativo para que as tentativas possam ser rastreadas.
+## Configuração do cliente {#client-setup}
 
-Consulte [Configuração do Cliente](/pt/guide/configure/client-configuration.md) para os campos atuais de TOML.
+- Armazene a configuração do cliente fora do código-fonte da aplicação. Carregue o ID da cadeia, o ID da rede, a URL do Torii, a conta de assinatura e as configurações de transação a partir de uma configuração específica do ambiente.
+- Mantenha arquivos `client.toml` separados para a rede local, a Taira, a Minamoto e as redes privadas. Um signatário copiado da rede de testes nunca deve se tornar um signatário da rede principal.
+- Defina de forma deliberada o tempo de vida das transações e os timeouts de status. Um tempo de vida muito curto pode expirar com a variação normal da rede, enquanto um muito longo pode dificultar a análise de envios duplicados.
+- Use `nonce = true` somente quando transações repetidas precisarem ter hashes distintos. Para operações de negócio idempotentes, armazene e reutilize um ID de requisição da aplicação, para que as novas tentativas sejam rastreáveis.
+
+Consulte [Configuração do cliente](/pt/guide/configure/client-configuration.md) para ver os campos TOML atuais.
 
 ## Transações {#transactions}
 
-- Construa transações a partir de instruções digitadas SDK sempre que possível, em vez de cargas JSON brutas ou montadas em strings.
-- Preflight importante escreve com consultas somente de leitura: existência da conta, saldos de ativos, estado de permissão, disponibilidade de ativo de taxa e estado do objeto alvo.
-- Registre o hash criptográfico da transação, a conta principal de autorização, o resumo da instrução e a mudança de estado esperada antes de enviar.
-- Trate `Rejected`, `Expired` e resultados de tempo esgotado de maneira diferente. Um tempo esgotado significa que o cliente não observou um status final; isso não prova que a rede ignorou a transação.
-- Após uma gravação bem-sucedida, verifique o estado resultante com uma consulta ou ponto de verificação de evento que corresponda à operação comercial.
+- Sempre que possível, monte transações a partir de instruções tipadas do SDK em vez de JSON bruto ou cargas úteis montadas com strings.
+- Escolha quem paga a taxa de cada transação: a autoridade ou um patrocinador.
+- Faça a verificação prévia das escritas importantes com consultas somente leitura: existência da conta, saldos de ativos, estado das permissões, disponibilidade do ativo da taxa e estado do objeto de destino.
+- Registre o hash da transação, a conta de autoridade, o resumo das instruções e a mudança de estado esperada antes do envio.
+- Trate de forma diferente os resultados `Rejected`, `Expired` e de timeout. Um timeout significa que o cliente não observou um status definitivo; ele não prova que a rede ignorou a transação.
+- Após uma escrita bem-sucedida, verifique o estado resultante com uma consulta ou um checkpoint de eventos que corresponda à operação de negócio.
 
-Para a mecânica da transação, veja [Transações](/pt/blockchain/transactions.md).
+Para conhecer a mecânica das transações, consulte [Transações](/pt/blockchain/transactions.md).
 
-## Consultas e Eventos {#queries-and-events}
+## Consultas e eventos {#queries-and-events}
 
-- Use consultas para o estado atual e fluxos de eventos para notificações de mudança. Evite substituir o tratamento de eventos por consultas amplas repetidas.
-- Paginar consultas iteráveis amplas, como listagens de contas, ativos e blocos.
-- Prefira filtros estreitos para assinaturas e gatilhos. Filtros amplos são úteis para diagnóstico, mas podem adicionar execução desnecessária e processamento no lado do cliente.
-- Mantenha as verificações rápidas somente de leitura separadas dos testes de transações assinadas para facilitar o diagnóstico da disponibilidade do endpoint.
+- Use consultas para obter o estado atual e streams de eventos para receber notificações de mudanças. Evite substituir o tratamento de eventos por consultas amplas repetidas.
+- Use paginação em consultas iteráveis amplas, como listagens de contas, ativos e blocos.
+- Prefira filtros restritos para inscrições e gatilhos. Filtros amplos são úteis para diagnósticos, mas podem acrescentar execução desnecessária e processamento desnecessário no cliente.
+- Mantenha as verificações rápidas somente leitura separadas dos testes com transações assinadas, para que seja mais fácil diagnosticar a disponibilidade dos endpoints.
 
-Veja [Consultas](/pt/blockchain/queries.md), [Eventos](/pt/blockchain/events.md) e [Filtros](/pt/blockchain/filters.md).
+Consulte [Consultas](/pt/blockchain/queries.md), [Eventos](/pt/blockchain/events.md) e [Filtros](/pt/blockchain/filters.md).
 
-## Desenvolvimento Assistido por Agente {#agent-assisted-development}
+## Desenvolvimento assistido por agentes {#agent-assisted-development}
 
-- Permita que os agentes inspecionem documentos, código SDK e o estado da rede apenas leitura antes de pedir que escrevam código de transação.
-- Mantenha os testes em rede ao vivo como opt-in atrás de uma flag de ambiente, como `TAIRA_LIVE=1`.
-- Não cole chaves privadas, material de recuperação de conta, tokens API ou cabeçalhos de autenticação encaminhados nos prompts.
-- Exigir um plano de transação antes que qualquer agente envie uma transação de teste ao vivo na testnet. O plano deve nomear a rede, o principal de autorização, as instruções, o ativo de taxa, as leituras prévias, o resultado esperado e o comportamento de nova tentativa.
+- Deixe que os agentes examinem a documentação, o código do SDK e o estado da rede em modo somente leitura antes de pedir que escrevam código de transações.
+- Mantenha os testes em redes ativas como opcionais, habilitados por uma flag de ambiente como `TAIRA_LIVE=1`.
+- Não cole em prompts chaves privadas, material de recuperação de contas, tokens de API nem cabeçalhos de autenticação encaminhados.
+- Exija um plano de transação antes que qualquer agente envie uma transação real à rede de testes. O plano deve indicar a rede, a autoridade, as instruções, o ativo da taxa, as leituras de verificação prévia, o resultado esperado e o comportamento de novas tentativas.
 
 Para o fluxo de trabalho do Taira MCP, consulte [Desenvolver sobre SORA Nexus: Taira e Minamoto](/pt/get-started/sora-nexus-dataspaces.md#taira-mcp-for-agents).
 
-## SDK Higiene {#sdk-hygiene}
+## Boas práticas com o SDK {#sdk-hygiene}
 
-- Fixe SDK e versões binárias juntas usando o [Matriz de Compatibilidade](/pt/reference/compatibility-matrix.md).
-- Mantenha o código do cliente gerado, trechos e exemplos sincronizados com a revisão de workspace upstream fixada.
-- Adicione testes de unidade para o código de construção de transações e testes de integração para os menores caminhos de leitura e escrita dos quais sua aplicação depende.
+- Fixe juntas as versões do SDK e dos binários usando a [Matriz de compatibilidade](/pt/reference/compatibility-matrix.md).
+- Mantenha o código de cliente gerado, os trechos de código e os exemplos sincronizados com a revisão fixada do workspace upstream.
+- Adicione testes de unidade para o código que monta transações e testes de integração para os menores caminhos de leitura e escrita de que sua aplicação depende.

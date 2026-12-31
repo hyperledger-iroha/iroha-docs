@@ -5,6 +5,22 @@ is tracked on-chain. In Iroha, an RWA is a registered ledger lot with a
 generated identifier, an owner account, a quantity, business metadata,
 provenance, and optional lifecycle controls.
 
+::: warning
+
+The default executor rejects every RWA instruction, also in the genesis block. On a
+network that uses it, you can read RWA data, but the queries return nothing because
+nobody can register a lot. To use RWAs, a network must install an
+[executor](/blockchain/permissions.md#runtime-validators) that admits
+`RwaInstructionBox`. The rest of this page describes what the instructions do on
+such a network.
+
+:::
+
+To represent an off-chain asset on a network with the default executor, use a
+[numeric asset](/blockchain/assets.md) for a divisible quantity, an
+[NFT](/blockchain/nfts.md) for a single item, or a
+[bond](/blockchain/financial-instruments.md#bonds) for debt.
+
 RWAs are different from numeric asset balances:
 
 - a numeric asset is a fungible balance held by an account
@@ -64,7 +80,7 @@ after the transaction commits.
 
 Common RWA workflows include:
 
-| Operation                                  | Implemented behavior                                                                                                       |
+| Operation                                  | Behavior                                                                                                                   |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
 | `RegisterRwa`                              | Create a generated-ID lot in a domain; the transaction authority becomes `owned_by`.                                       |
 | `TransferRwa`                              | Move quantity to another account. A full transfer can change `owned_by`. A partial transfer creates a separate child lot with a generated ID. |
@@ -73,12 +89,15 @@ Common RWA workflows include:
 | `FreezeRwa`                                | Block ordinary owner operations. Requires a configured controller and `freeze_enabled`.                                    |
 | `UnfreezeRwa`                              | Re-enable ordinary owner operations. Requires a configured controller and `freeze_enabled`.                                |
 | `RedeemRwa`                                | Permanently subtract quantity from circulation. The owner or a controller may submit it when `redeem_enabled` is true.     |
-| `MergeRwas`                                | Combine quantities from parent lots with the same domain and spec into a generated child lot.                              |
+| `MergeRwas`                                | Combine quantities from parent lots with the same domain and spec into a generated child lot. The child has no controls.   |
 | `ForceTransferRwa`                         | Move quantity through a controller flow. Requires a configured controller and `force_transfer_enabled`.                    |
 | `SetRwaControls`                           | Replace the lot control policy. Requires the owner or a controller.                                                        |
 | `SetKeyValue<Rwa>` / `RemoveKeyValue<Rwa>` | Update lot metadata. Requires the owner or a controller; frozen lots require a controller.                                 |
 
-There is no `UnregisterRwa` instruction in the current code. Retire an
+Held quantity cannot be transferred, merged, redeemed, or force-transferred. While
+a lot is frozen, only a controller can transfer, merge, or redeem it.
+
+There is no `UnregisterRwa` instruction. Retire an
 off-chain lot with `RedeemRwa` when the represented quantity is delivered,
 consumed, settled, or otherwise removed from circulation.
 
@@ -93,7 +112,7 @@ the lot:
 - SoraFS paths or manifest references for larger evidence bundles
 - maturity, jurisdiction, or compliance tags used by off-chain services
 
-The implemented `RwaControlPolicy` has these fields:
+`RwaControlPolicy` has these fields:
 
 ```json
 {
@@ -107,9 +126,7 @@ The implemented `RwaControlPolicy` has these fields:
 ```
 
 Controller accounts and roles can perform only the operations enabled by the
-corresponding boolean flags. The current control payload contains controller
-identities and operation flags. Transfer allow-lists and nested `transfers`
-rules are outside this payload.
+corresponding boolean flags. The policy has no transfer allow-list.
 
 ## Queries, Events, and APIs
 
@@ -131,7 +148,7 @@ the exact response shape exposed by a node.
 Check whether public Taira currently has registered RWA lots:
 
 ```bash
-curl -fsS 'https://taira.sora.org/v1/rwas?limit=5' \
+curl -fsS 'https://taira.sora.org/v1/rwas?limit=5&include_total=true' \
   | jq '{total, rwa_ids: [.items[].id]}'
 ```
 
@@ -142,15 +159,39 @@ curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/rwas") or startswith("/v1/explorer/rwas"))'
 ```
 
-Empty `items` output is expected when no public lots have been registered yet.
-Registration, transfer, hold, freeze, and redemption are signed transactions.
+Empty `items` output is expected when the network has no lots. Registration,
+transfer, hold, freeze, and redemption are signed transactions.
 
 ## Try It
 
 The examples below use the Python SDK surfaces from
 [Shared Setup](/guide/tutorials/python.md#shared-setup). Replace the
 account IDs, private keys, and generated lot IDs with values from your own
-network before submitting a transaction.
+network before submitting a transaction. The examples that change the ledger work
+only on a network whose executor admits RWA instructions.
+
+They share two helpers. `NETWORK_ID` and `CHAIN_DISCRIMINANT` identify your network,
+and `authority_fee_payment` makes the signing account pay the fee:
+
+```python
+from iroha_python import TransactionConfig, TransactionDraft, authority_fee_payment
+
+
+def new_draft(authority):
+    return TransactionDraft(
+        TransactionConfig(
+            network_id=NETWORK_ID,
+            chain_discriminant=CHAIN_DISCRIMINANT,
+            authority=authority,
+            fee_payment=authority_fee_payment(charge_limits=[]),
+        )
+    )
+
+
+def submit_draft(draft, key_pair):
+    envelope, _quote = draft.quote_and_sign(client, key_pair.private_key)
+    return client.submit_transaction_envelope_and_wait(envelope)
+```
 
 ### Discover RWA API Routes
 
@@ -160,8 +201,8 @@ routes are enabled:
 ```python
 from iroha_python import create_torii_client
 
-probe = create_torii_client("https://taira.sora.org")
-openapi = probe.request_json("GET", "/openapi.json", expected_status=(200,))
+torii = create_torii_client("https://taira.sora.org")
+openapi = torii.request_json("GET", "/openapi.json", expected_status=(200,))
 
 rwa_paths = sorted(
     path for path in openapi.get("paths", {}) if path.startswith("/v1/rwas")
@@ -182,16 +223,7 @@ The business receipt number goes in `primary_reference`; the ledger ID is
 generated after the transaction commits.
 
 ```python
-from iroha_python import TransactionConfig, TransactionDraft
-
-config = TransactionConfig(
-    network_id=TAIRA_NETWORK_ID,
-    fee_payment=BASE_FEE_PAYMENT,
-    authority=alice,
-    metadata={**APP_METADATA, "source": "rwa-docs"},
-)
-
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "commodities.universal",
@@ -217,25 +249,23 @@ draft.register_rwa(
     }
 )
 
-envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
-After the transaction commits, list generated RWA IDs. Chain-state routes
-expose the canonical IDs; use events or explorer detail routes when you
-need to match an ID back to `primary_reference` or metadata:
+After the transaction commits, list the lots that the account owns to find the
+generated RWA ID:
 
 ```python
-page = client.list_rwas_typed(limit=20, offset=0)
+from iroha_python import F
 
-for lot in page.items:
-    print(lot.id)
+for lot in client.rwas.iter(filter=F.owned_by == alice):
+    print(lot.id, lot.quantity, lot.is_frozen)
 ```
 
-Explorer-enabled nodes can also return richer projections:
+Nodes that enable the explorer routes can also return the business reference:
 
 ```python
-page = client.list_explorer_rwas_typed(domain="commodities.universal")
+page = client.explorer_rwas.list(filter=F.domain == "commodities.universal", limit=25)
 
 for lot in page.items:
     print(lot.id, lot.primary_reference, lot.owned_by, lot.quantity)
@@ -245,13 +275,80 @@ for lot in page.items:
 
 Use a fresh receipt and a node with the explorer enabled. In one transaction, Alice pays two units of `ROSE_ASSET` to the creator and one to the broker, then transfers all 100 units of the lot to Bob. Fund network fees separately.
 
-<<< @/example_code/certified_receipt.py
+```python
+"""Prepare a certified transfer of the 100-unit warehouse receipt."""
+
+import json
+from dataclasses import dataclass
+from hashlib import sha256
+
+from iroha_python import TransactionDraft, verify_ed25519
+
+
+@dataclass(frozen=True)
+class Delivery:
+    lot_id: str
+    buyer: str
+    asset_id: str
+    creator: str
+    broker: str
+
+    def statement(self, config, report: bytes) -> bytes:
+        terms = {
+            "purpose": "warehouse-delivery-v1",
+            "network": config.network_id.literal,
+            "lot": self.lot_id,
+            "receipt": "warehouse-receipt-001",
+            "quantity": "100",
+            "report_sha256": sha256(report).hexdigest(),
+            "seller": config.authority,
+            "buyer": self.buyer,
+            "payment_asset": self.asset_id,
+            "royalty": {"to": self.creator, "amount": "2"},
+            "commission": {"to": self.broker, "amount": "1"},
+        }
+        return json.dumps(terms, sort_keys=True, separators=(",", ":")).encode()
+
+    def prepare(self, client, config, report, issuer_key, signature):
+        message = self.statement(config, report)
+        if not verify_ed25519(issuer_key, message, signature):
+            raise ValueError("Invalid inspection signature")
+        if len({config.authority, self.buyer, self.creator, self.broker}) != 4:
+            raise ValueError("Use four distinct accounts for this example")
+
+        terms = json.loads(message)
+        lot = client.get_explorer_rwa_detail_typed(self.lot_id)
+        if (
+            lot.id != self.lot_id
+            or lot.primary_reference != terms["receipt"]
+            or lot.owned_by != config.authority
+            or lot.quantity != terms["quantity"]
+            or lot.held_quantity != "0"
+            or lot.is_frozen
+            or "delivery" in lot.metadata
+        ):
+            raise ValueError("Expected the original, available warehouse lot")
+
+        draft = TransactionDraft(config)
+        digest = sha256(message).hexdigest()
+        draft.set_rwa_key_value(self.lot_id, "delivery", digest)
+        for leg in (terms["royalty"], terms["commission"]):
+            draft.transfer_asset_quantity(self.asset_id, leg["amount"], leg["to"])
+        draft.transfer_rwa(self.lot_id, quantity=terms["quantity"], destination=self.buyer)
+        return draft, digest
+```
 
 This example simulates the inspector. For a real delivery, keep the report and signed statement off-chain and obtain the inspector’s public key independently. The client verifies the signature. The ledger records the digest.
 
 ```python
 from iroha_python import generate_ed25519_keypair
 
+config = TransactionConfig(
+    network_id=NETWORK_ID,
+    chain_discriminant=CHAIN_DISCRIMINANT,
+    authority=alice,
+    fee_payment=authority_fee_payment(charge_limits=[]),
+)
 delivery = Delivery(
     lot_id="<generated-warehouse-lot-id>",
     buyer=bob,
@@ -287,23 +384,21 @@ warehouse_lot_id = (
     "0123456789abcdef0123456789abcdef$commodities.universal"
 )
 
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 
 draft.transfer_rwa(warehouse_lot_id, quantity="10", destination=bob)
 draft.hold_rwa(warehouse_lot_id, quantity="5")
 
-envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
 Submit `ReleaseRwa` after the off-chain process succeeds:
 
 ```python
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.release_rwa(warehouse_lot_id, quantity="5")
 
-envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
 ### Add Controls and Audit Metadata
@@ -312,7 +407,7 @@ Controls and metadata are separate. Use controls for controller policy, and
 metadata for facts that applications or auditors need to display:
 
 ```python
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 
 draft.set_rwa_controls(
     warehouse_lot_id,
@@ -332,8 +427,7 @@ draft.set_rwa_key_value(
     "sha256:2b1c7a4e...",
 )
 
-envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
 ### Redeem or Retire Quantity
@@ -344,11 +438,10 @@ subtracts the submitted quantity from the lot. The lot must have
 `redeem_enabled`. The signer must be the owner or a controller.
 
 ```python
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.redeem_rwa(warehouse_lot_id, quantity="1")
 
-envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
 ### Freeze During Compliance Review
@@ -358,7 +451,7 @@ operations. The signer must be a controller. The lot must have
 `freeze_enabled`.
 
 ```python
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.freeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -370,14 +463,13 @@ draft.set_rwa_key_value(
     },
 )
 
-envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
 Submit `UnfreezeRwa` after the review passes:
 
 ```python
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.unfreeze_rwa(warehouse_lot_id)
 draft.set_rwa_key_value(
     warehouse_lot_id,
@@ -385,8 +477,7 @@ draft.set_rwa_key_value(
     {"status": "cleared", "case_id": "OPS-2026-0042"},
 )
 
-envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
 ### Invoice Receivable
@@ -396,7 +487,7 @@ Represent an invoice as an RWA lot by storing the invoice number in
 for transfer and redemption.
 
 ```python
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.register_rwa(
     {
         "domain": "receivables.universal",
@@ -423,8 +514,7 @@ draft.register_rwa(
     }
 )
 
-envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
 When the receivable is financed or paid, use the generated invoice lot ID:
@@ -435,25 +525,19 @@ invoice_lot_id = (
     "fedcba9876543210fedcba9876543210$receivables.universal"
 )
 
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.transfer_rwa(invoice_lot_id, quantity="50000", destination=bob)
 
-envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
 Redeem the represented amount after off-chain settlement:
 
 ```python
-draft = TransactionDraft(
-    TransactionConfig(
-        network_id=TAIRA_NETWORK_ID, authority=bob, fee_payment=BASE_FEE_PAYMENT
-    )
-)
+draft = new_draft(bob)
 draft.redeem_rwa(invoice_lot_id, quantity="50000")
 
-envelope, quote = draft.quote_and_sign(client, bob_pair.private_key)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, bob_pair)
 ```
 
 ### Carbon Credit Retirement
@@ -467,7 +551,7 @@ carbon_lot_id = (
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$carbon.universal"
 )
 
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.redeem_rwa(carbon_lot_id, quantity="250")
 draft.set_rwa_key_value(
     carbon_lot_id,
@@ -475,8 +559,7 @@ draft.set_rwa_key_value(
     "sorafs://certificates/carbon-credit-2026-001-retired.json",
 )
 
-envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
 ### Merge Two Lots
@@ -491,7 +574,7 @@ warehouse_lot_id_2 = (
     "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb$commodities.universal"
 )
 
-draft = TransactionDraft(config)
+draft = new_draft(alice)
 draft.merge_rwas(
     {
         "parents": [
@@ -509,8 +592,7 @@ draft.merge_rwas(
     }
 )
 
-envelope, quote = draft.quote_and_sign(client, alice_pair.private_key)
-client.submit_transaction_envelope_and_wait(envelope)
+submit_draft(draft, alice_pair)
 ```
 
 For the full Python transaction example, see

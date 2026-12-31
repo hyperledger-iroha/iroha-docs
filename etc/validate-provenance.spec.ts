@@ -50,6 +50,23 @@ describe('artifact provenance validation', () => {
     expect(await validateProvenance(await fixture())).toEqual([])
   })
 
+  test('checks the sources and the extractor of an extracted artifact', async () => {
+    const root = await fixture()
+    const extract = (id: string, sources: string[]) =>
+      editManifest(root, (manifest) => {
+        const { target, sha256: digest } = manifest.artifacts[0]
+        manifest.artifacts = [{ id, kind: 'extract', sources, target, sha256: digest }]
+      })
+    await extract('config-parameters', ['crates/iroha_config/src/parameters/user.rs'])
+    expect(await validateProvenance(root)).toEqual([])
+    await extract('config-parameters', ['../secret.rs'])
+    expect(await validateProvenance(root)).toEqual([
+      'config-parameters: sources must be safe repository-relative paths',
+    ])
+    await extract('unregistered', ['crates/iroha_config/src/parameters/user.rs'])
+    expect(await validateProvenance(root)).toEqual(['unregistered: no extractor is registered for this artifact'])
+  })
+
   test('accepts a pin taken from a tracked release tag', async () => {
     const root = await fixture()
     await editManifest(root, (manifest) => {

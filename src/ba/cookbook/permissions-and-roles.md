@@ -1,85 +1,88 @@
 ---
 translation_locale: ba
 translation_source: /cookbook/permissions-and-roles.md
-translation_source_hash: 40fe8b19344d8eff66b178dc8576e2e049fef50bd3212fbddc5c0d5f7f37fa03
+translation_source_hash: 9008fda63969030764f8c3b4cb217396613ecb9d444f1bed78ea037c77b85a08
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5
+translation_engine: nllb-200-ct2+gpt-6.3-astra+claude-opus-5-5
 ---
-# Иреклелек һәм ролдәр {#permissions-and-roles}
+
+# Рөхсәттәр һәм ролдәр {#permissions-and-roles}
 
 ## Һөҙөмтә {#outcome}
 
-Бер иҫәп яҙмаһында метамәғлүмәттәрҙе яңыртыу өсөн рөхсәт биреүсе ролде булдырығыҙ, уны делегатҡа бүлегеҙ, делегацияланған яҙыуҙы иҫбатлағыҙ һәм тейешле Rust тип яҙылған күрһәтмәләр күрһәтегеҙ.
+Икенсе аккаунтҡа үҙ аккаунтығыҙҙың метамәғлүмәттәрен яңыртырға ғына рөхсәт итегеҙ. Һеҙ ҡулланыу даирәһе сикләнгән бер рөхсәтте туранан-тура бирерһегеҙ, тапшырылған вәкәләт буйынса яҙыу мөмкинлеген иҫбатларһығыҙ һәм рөхсәтте кире алырһығыҙ. Шунан шул уҡ рөхсәтте күп тапҡыр ҡулланып булған ролгә индерерһегеҙ.
 
-## Шарттар {#prerequisites}
+## Алдан үтәлергә тейешле шарттар {#prerequisites}
 
-- [Taira-ға тоташыу](./connect-to-taira.md) битенән финансланған Taira клиенты.
-- `TARGET_ACCOUNT` һәм `DELEGATE_ACCOUNT` каноникаға ҡуйылған I105 иҫәбенә IDs.
-- Ҡул ҡуйыусы иҫәптә `CanManageRoles` булырға тейеш һәм ул даирәһе сикләнгән рөхсәтте тапшыра алырға тейеш: йә ул `TARGET_ACCOUNT`-тың үҙе, йә уның был иҫәп өсөн `CanModifyAccountMetadata` рөхсәте инде бар. Taira-ла был — рөхсәт менән сикләнгән административ операция. Генерацияланған локаль селтәрҙең клиентында `CanManageRoles` юҡ, шуға күрә рецептҡа генезисы был рөхсәтте биргән селтәр кәрәк.
+- [Iroha-ны эшләтеп ебәреү](/ba/get-started/launch-iroha.md) бүлеге буйынса булдырылған локаль селтәр, уның `./localnet/client.toml` файлы, шулай уҡ `iroha` һәм `kagami` башҡарылма файлдары.
+- `jq`.
+- Ролдәр менән эшләү аҙымдары өсөн `CanManageRoles` рөхсәтенә эйә булған ҡул ҡуйыусы кәрәк. Был рөхсәт генезис блогында бирелә. Автоматик рәүештә булдырылған локаль селтәрҙә ул бирелмәй. [Генезис блогының конфигурацияһы](/ba/guide/configure/genesis.md) бүлеген ҡарағыҙ.
 
-```bash
-CONFIG=./taira.client.toml
-ROLE_ID=cookbook_metadata_editors
-test -n "$TARGET_ACCOUNT"
-test -n "$DELEGATE_ACCOUNT"
-```
-
-Яҙыуҙы иҫбатлағанда делегат өсөн икенсе клиент конфигурацияһын ҡулланыу:
+Һеҙ башҡаға файҙаланырға рөхсәт иткән аккаунт — селтәрҙең клиент аккаунты. Вәкил өсөн аккаунт булдырығыҙ һәм уға комиссиялар өсөн бер аҙ XOR ебәрегеҙ. Күсереү барышында аккаунт та теркәлә:
 
 ```bash
-DELEGATE_CONFIG=./taira.delegate.toml
+CONFIG=./localnet/client.toml
+TARGET_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")"
+TARGET_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$TARGET_KEY")"
+
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir ./localnet/permission-accounts --names delegate
+DELEGATE_CONFIG=./localnet/permission-accounts/delegate.toml
+DELEGATE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$DELEGATE_CONFIG")"
+DELEGATE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$DELEGATE_KEY")"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger asset transfer --definition-alias xor#universal \
+  --account "$TARGET_ACCOUNT" --to "$DELEGATE_ACCOUNT" --quantity 100
 ```
 
 ## Аҙымдар {#steps}
 
-### 1. Буш роль яҙыу {#_1-register-an-empty-role}
+### 1. Бер аккаунт менән сикләнгән рөхсәт биреү {#_1-grant-a-permission-scoped-to-one-account}
 
-Торошто үҙгәрткән һәр CLI командаһы комиссия түләүсене асыҡтан-асыҡ атай. CLI ҡул ҡуйыр алдынан теүәл комиссияны Taira-ның түләү активында иҫәпләп күрһәтә.
-
-```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  ledger role register --id "$ROLE_ID"
-```
-
-### 2. маҡсатлы иҫәбкә сикләнгән рөхсәт өҫтәгеҙ {#_2-add-a-permission-scoped-to-the-target-account}
-
-Рөхсәт билдәләре JSON объекттары тип яҙылған. иҫәпте `payload` эсендә I105 ID булараҡ һаҡлағыҙ; был тығыҙ өлкәлә псевдоним ғәмәлдә булмай.
+Рөхсәт токендары — типтары билдәләнгән JSON объекттары. `payload` эсендә аккаунтты I105 ID-һы рәүешендә күрһәтегеҙ. Форматҡа ҡәтғи талап ҡуйылған был ҡырҙа псевдоним ҡулланып булмай.
 
 ```bash
 jq -cn --arg account "$TARGET_ACCOUNT" \
-  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' |
-  iroha --config "$CONFIG" \
-    --fee-payer authority \
-    ledger role permission grant --id "$ROLE_ID"
+  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' \
+  > can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission grant --id "$DELEGATE_ACCOUNT" < can-edit-target.json
 ```
 
-### 3. Делегатҡа бурыс йөкмәтергә {#_3-assign-the-role-to-the-delegate}
+Аккаунт үҙенең метамәғлүмәттәре менән үҙе идара итә, шуға күрә был рөхсәтте администратор ҡатнашлығынһыҙ икенсе аккаунтҡа бирә ала.
+
+### 2. Вәкилгә бирелгән рөхсәтте ҡулланыу {#_2-exercise-the-delegated-permission}
+
+Яҙыу өсөн вәкилдең ҡул ҡуйыусыһын һәм комиссия түләү балансын ҡулланығыҙ. JSON ҡиммәттәре стандарт инеү ағымынан уҡыла.
 
 ```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  account role grant \
-  --id "$DELEGATE_ACCOUNT" \
-  --role "$ROLE_ID"
-```
-
-Ролдәр һәм уларҙың бирелгән рөхсәттәре тамамланмай, уларға инеү кәрәк булмағас, уларҙы асыҡтан-асыҡ алып ташларға.
-
-### 4. Делегацияланған рөхсәт менән файҙаланығыҙ {#_4-exercise-the-delegated-permission}
-
-Яҙыу өсөн делегаттың ҡултамғаһын һәм түләүҙәр балансын ҡулланығыҙ. JSON ҡиммәттәр стандарт инеүҙән уҡыла.
-
-```bash
-printf '"delegated"\n' |
-  iroha --config "$DELEGATE_CONFIG" \
-    --fee-payer authority \
+printf '"delegated"' |
+  iroha --config "$DELEGATE_CONFIG" --fee-payer authority \
     account meta set \
     --id "$TARGET_ACCOUNT" \
     --key cookbook_access
 ```
 
-Ошо уҡ модель Rust клиенттары өсөн дә бар. Бында `client` — `registrar_account` исеменән ҡул ҡуйған `iroha::blocking::Client`; CLI ағымындағы кеүек үк, был иҫәп ролдең башланғыс хужаһы була. Өс иҫәп үҙгәреүсәне лә инде анализланған `AccountId` ҡиммәттәре:
+### 3. Рөхсәтте ролгә индереү {#_3-put-the-permission-in-a-role}
+
+Роль — исеме булған рөхсәттәр йыйылмаһы. Бер нисә аккаунтҡа бер үк хоҡуҡтар кәрәк булғанда роль ҡулланығыҙ. Ҡул ҡуйыусыға `CanManageRoles` рөхсәте кәрәк. `ledger role register` буш роль булдыра һәм уны ҡул ҡуйыусыға тәғәйенләй. Киләһе командалар рөхсәтте өҫтәй һәм ролде вәкилгә тәғәйенләй:
+
+```bash
+ROLE_ID=cookbook_metadata_editors
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role register --id "$ROLE_ID"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role permission grant --id "$ROLE_ID" < can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account role grant --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+Rust клиенттарында ла шул уҡ моделде ҡулланырға мөмкин. Бында `client` — `registrar_account` исеменән ҡул ҡуйған `iroha::blocking::Client`. CLI аша эшләгәндәге кеүек үк, был аккаунт ролдең тәүге хужаһы булып китә. Өс аккаунт үҙгәреүсеһенең дә ҡиммәттәре алдан уҡ уҡылып, `AccountId` тибына килтерелгән:
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -101,37 +104,62 @@ client.submit_all::<InstructionBox>(
 )?;
 ```
 
-## Тикшереү {#verify}
+### 4. Файҙаланыу хоҡуғын кире алыу {#_4-revoke-the-access}
 
-Делегаттың ғәмәлдәге рөхсәттәрен (ролдәр аша бирелгәндәрен дә) уҡығыҙ, һуңынан делегат яҙған теүәл ҡиммәтте уҡығыҙ:
+Рөхсәттәрҙең һәм ролдәрҙең ғәмәлдә булыу мөҙҙәте сикләнмәгән. Файҙаланыу хоҡуғы кәрәкмәй башлағас, уларҙы кире алығыҙ:
 
 ```bash
-iroha --config "$CONFIG" --machine account permission list \
-  --id "$DELEGATE_ACCOUNT" --all \
-  | jq -e --arg account "$TARGET_ACCOUNT" \
-    '.items | any(.name == "CanModifyAccountMetadata"
-      and .payload.account == $account)'
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission revoke --id "$DELEGATE_ACCOUNT" < can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account role revoke --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+Роль булдырмаһағыҙ, икенсе команданы төшөрөп ҡалдырығыҙ.
+
+## Тикшереү {#verify}
+
+2-се аҙымдан һуң рөхсәтте һәм вәкил яҙған теүәл ҡиммәтте уҡығыҙ:
+
+```bash
+iroha --config "$CONFIG" account permission list --id "$DELEGATE_ACCOUNT"
 
 iroha --config "$CONFIG" account meta get \
   --id "$TARGET_ACCOUNT" \
   --key cookbook_access
 ```
 
-Делегаттың ғәмәлдәге рөхсәттәрендә `TARGET_ACCOUNT` менән сикләнгән `CanModifyAccountMetadata` булырға тейеш, ә метамәғлүмәтте уҡыу `"delegated"` ҡайтарырға тейеш. Torii ҡул ҡуйылған һорауҙар аша ролдәр исемлеген биреүҙән баш тарта, шуға күрә тәғәйенләүҙе ғәмәлдәге рөхсәттәр исемлеге аша тикшерәләр.
+Рөхсәттәр исемлегендә `TARGET_ACCOUNT` менән сикләнгән `CanModifyAccountMetadata` булырға, ә метамәғлүмәттәрҙе уҡығанда `"delegated"` ҡиммәте ҡайтарылырға тейеш.
+
+3-сө аҙымдан һуң ролде тәғәйенләү тураһындағы мәғлүмәтте ике яҡтан да уҡығыҙ:
+
+```bash
+iroha --config "$CONFIG" account role list --id "$DELEGATE_ACCOUNT"
+
+iroha --config "$CONFIG" --machine account permission list \
+  --id "$DELEGATE_ACCOUNT" --all \
+  | jq -e --arg account "$TARGET_ACCOUNT" \
+    '.items | any(.name == "CanModifyAccountMetadata"
+      and .payload.account == $account)'
+```
+
+4-се аҙымдан һуң 2-се аҙымдағы яҙыу ғәмәлен ҡабатлағыҙ. Селтәр уны кире ҡағырға тейеш.
 
 ## Проблемаларҙы хәл итеү {#troubleshooting}
 
-- Ролде теркәгәндә, мөхәррирләгәндә йәки тәғәйенләгәндә килеп сыҡҡан `Not permitted` хатаһы ҡул ҡуйыусыла кәрәкле Taira вәкәләте булмауын аңлата. Даирәһе сикләнгән токенды глобаль токенға алмаштырмағыҙ; теүәл рөхсәтте һорағыҙ.
-- `payload` янында `account` урынлаштырылған, I105 урынына ID исеме бирелгән, йәки JSON хаҡы ике тапҡыр күрһәтелгән.
-- Комиссия буйынса кире ҡағыу шул аҙымды тапшырған ҡул ҡуйыусыға ҡарай. Менеджерҙы һәм делегатты һәр комиссия иҫәбендә күрһәтелгән түләү активында айырым-айырым финансланығыҙ.
-- Уңышлы роль биреү уның токендарында кодланған киңлек өҫтөнлөк итмәй. Был роль рөхсәт йөкләмәһендә исемләнгән иҫәпте генә үҙгәртә ала.
+- `Can't register role` хатаһы ҡул ҡуйыусының `CanManageRoles` рөхсәте булмауын аңлата. Сикләнгән рөхсәтте киңерәк рөхсәткә алмаштырмағыҙ. Кәрәкле рөхсәтте селтәр операторынан һорағыҙ.
+- Рөхсәт биргәндә хата хәбәрендә шул рөхсәттең исеме күрһәтелһә, ҡул ҡуйыусы уның файҙалы мәғлүмәттәрендә күрһәтелгән объект менән идара итмәй. Рөхсәтте ул ҡағылған аккаунт йәки ошо рөхсәткә эйә булған аккаунт ҡына башҡаларға бирә ала.
+- Файҙалы мәғлүмәттәрҙе анализлау хатаһы ғәҙәттә `account` ҡырының `payload` ҡыры менән бер кимәлгә ҡуйылыуын, I105 ID-һы урынына псевдоним бирелеүен йәки JSON ҡиммәтенең ике тапҡыр тырнаҡ эсенә алыныуын аңлата.
+- Комиссияға бәйле кире ҡағыу шул аҙымда транзакция ебәргән ҡул ҡуйыусыға ҡағыла. Идара итеүсенең һәм вәкилдең баланстарын айырым-айырым тулыландырығыҙ.
+- Икенсе аккаунттың ролдәрен йәки рөхсәттәрен уҡыу өсөн шул аккаунтҡа ҡарата `CanReadAccountData` йәки `CanReadAllLedgerData` рөхсәте кәрәк.
 - Таҙартыу өсөн `account role revoke`, һуңынан `ledger role permission revoke`, ә аҙаҡтан `ledger role unregister` командаларын эшләтегеҙ; һәр береһе айырым яҙыу булып тора һәм `--fee-payer authority` үҙ эсенә алырға тейеш.
 
-## Сығанаҡ һәм уның менән бәйле документтар {#source-and-related-docs}
+## Сығанаҡ код һәм бәйле документтар {#source-and-related-docs}
 
-- [Роль интеграцияһына һынауҙар ҡуйылған commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/roles.rs)
-- [Ирекле интеграция һынауҙары ҡуйылған commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/permissions.rs)
-- [Пинк commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) ҡуйылған рөхсәт мәғлүмәттәр моделендә төҙөлгән
-- [Рөхсәт һәм ролдәр](/ba/blockchain/permissions.md)
-- [Рөхсәт биреү билдәһе шиғыры](/ba/reference/permissions.md)
-- [Метамәғлүмәттәре](./metadata.md)
+- [Беркетелгән коммитта ролдәр өсөн интеграция һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/roles.rs)
+- [Беркетелгән коммитта рөхсәттәр өсөн интеграция һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/permissions.rs)
+- [Беркетелгән коммитта системаға индерелгән рөхсәттәрҙең мәғлүмәттәр моделе](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs)
+- [Рөхсәттәр һәм ролдәр](/ba/blockchain/permissions.md)
+- [Рөхсәт токендары буйынса белешмә](/ba/reference/permissions.md)
+- [Метамәғлүмәттәр](./metadata.md)

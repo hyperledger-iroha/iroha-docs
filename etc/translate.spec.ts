@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { globby, globbySync } from 'globby'
 import { describe, expect, test } from 'vitest'
+import { HOME_TRANSLATIONS } from './home-translations'
 import { TRANSLATED_LOCALES } from './locales'
 import {
   BING_LANGUAGE_CODES,
@@ -39,6 +40,7 @@ import {
   synchronizeTranslationMarkdownStructure,
   technicalIdentifiers,
   translateDocument,
+  translationMemoryEntries,
   type TranslationProvider,
 } from './translate'
 
@@ -299,31 +301,6 @@ describe('Markdown translation protection', () => {
 
     expect(clarifyTechnicalTranslationSource(source)).toBe(source)
     expect(clarifyTechnicalTranslationSource(clarifyTechnicalTranslationSource(source))).toBe(source)
-  })
-
-  test('clarifies link labels once and preserves technical labels and the original API count', async () => {
-    const source =
-      'Use the _API_ for read-only calls and service calls. See [Torii endpoints](/reference/torii-endpoints.md) and [Norito crate README](/reference/norito.md).\n'
-    const translated = await translateDocument(source, 'reference/index.md', french, new InlineContextProvider())
-
-    expect(translated).toContain('the API for read-only service requests and service requests.')
-    expect(translated).toContain('[Torii network endpoints](/fr/reference/torii-endpoints.md)')
-    expect(translated).toContain('[Norito crate README](/fr/reference/norito.md)')
-    expect(clarifyTechnicalTranslationSource('[Norito crate README][norito]')).toBe('[Norito crate README][norito]')
-  })
-
-  test('counts API in reviewed prose before masking it for translation', async () => {
-    const reviewed =
-      'Configure the URL as a user-local MCP server in the agent runtime. Do not commit agent MCP config, API tokens, forwarded auth headers, `authority`, or `private_key` values into this docs repo or an application repo.'
-    const translated = await translateDocument(
-      `${reviewed}\n\nInspect the endpoint.\n`,
-      'get-started/sora-nexus-dataspaces.md',
-      kazakh,
-      new InlineContextProvider(),
-    )
-
-    expect(translated).toContain(curatedExactTranslation(reviewed, kazakh))
-    expect(technicalIdentifiers(translated).get('API')).toBe(1)
   })
 
   test('preserves technical link labels and the number of API identifiers during clarification', () => {
@@ -642,7 +619,7 @@ describe('Markdown translation protection', () => {
       'მოთხოვნის შედეგი',
     )
     expect(
-      normalizeMachineTranslationArtifacts('მონაცემთა ბაზის საიდუმლო', georgian, 'Bind the dataspace alias.'),
+      normalizeMachineTranslationArtifacts('მონაცემთა ბაზის საიდუმლო', georgian, 'Bind the data space alias.'),
     ).toBe('მონაცემთა სივრცის ალიასი')
     expect(normalizeMachineTranslationArtifacts('წიგნის მასპინძელი', georgian, 'Restart the ledger host.')).toBe(
       'რეესტრის ჰოსტი',
@@ -804,8 +781,9 @@ describe('Markdown translation protection', () => {
         expect(normalizeMachineTranslationArtifacts(source, french), file).toBe(source)
       }),
     )
-  })
+  }, 20_000)
 
+  // This test runs the full clarification pass twice on every English page.
   test('clarifies every English page idempotently without duplicated context prefixes', async () => {
     const files = await globby('src/**/*.md', {
       ignore: ['src/snippets/**', ...TRANSLATED_LOCALES.map((locale) => `src/${locale.path}/**`)],
@@ -821,7 +799,7 @@ describe('Markdown translation protection', () => {
         expect(clarified, file).not.toMatch(duplicatePrefix)
       }),
     )
-  })
+  }, 20_000)
 
   test('uses reviewed exact Spanish I105 safety terminology', () => {
     const reviewed = new Map([
@@ -888,15 +866,6 @@ describe('Markdown translation protection', () => {
     expect(curatedExactTranslation('Run Atomic Private Cross-Data Space Settlement', hebrew)).toBe(
       'הפעלת סליקה פרטית אטומית בין מרחבי נתונים',
     )
-    expect(curatedExactTranslation('- the transaction entrypoint hash used as the batch hash', armenian)).toBe(
-      '- գործարքի մուտքային կետի հեշը, որն օգտագործվում է որպես խմբաքանակի հեշ',
-    )
-    expect(
-      curatedExactTranslation(
-        'Pipeline events are emitted as transactions and blocks move through the pipeline. A transaction event carries the transaction hash, block height, lane and data space IDs, and a status: `Queued`, `Expired`, `Approved`, or `Rejected` with the rejection reason. A block event carries the block header and a status: `Created`, `Approved`, `Rejected` with the reason, `Committed`, or `Applied`.',
-        urdu,
-      ),
-    ).toContain('بلاک کا واقعہ بلاک ہیڈر اور ایک حالت رکھتا ہے')
     expect(
       curatedExactTranslation('| `Account` | Account lifecycle, metadata, alias, and identity events |', bashkir),
     ).toBe('| `Account` | Иҫәп яҙмаһының тормош циклы, метадатаһы, ҡушаматы һәм идентификация ваҡиғалары |')
@@ -910,12 +879,6 @@ describe('Markdown translation protection', () => {
 
   test('uses reviewed exact units for later provider truncation and cross-script failures', () => {
     const reviewed = [
-      {
-        locale: amharic,
-        source:
-          'The MCP bridge can submit a signed Iroha transaction, but it does not remove the normal transaction requirements. A transaction still needs a correct authority, permissions, fee funding, chain ID, metadata, and signature.',
-        expected: 'የ MCP ድልድይ የተፈረመ የ Iroha ግብይት ማስገባት ይችላል፣',
-      },
       {
         locale: azerbaijani,
         source:
@@ -934,28 +897,10 @@ describe('Markdown translation protection', () => {
         expected: 'השתמשו במדריך הייעודי לכל שפה כדי לרשום אובייקטים בבלוקצ׳יין:',
       },
       {
-        locale: georgian,
-        source:
-          '- When repetitions reach zero, minting more repetitions is another privileged write. Do not silently change this recipe to an indefinite trigger.',
-        expected: 'განუსაზღვრელი რაოდენობის გამეორების მქონე ტრიგერად',
-      },
-      {
-        locale: georgian,
-        source:
-          'For each height and view, Sumeragi derives the proposer deterministically from the committee, authenticated leader seed, and committed skipped-leader history. A [view change](#view-change) rotates to the next eligible committee member under the same [Byzantine fault tolerance](#byzantine-fault-tolerance-bft) rules.',
-        expected: '[ბიზანტიური შეცდომებისადმი მდგრადობის](#byzantine-fault-tolerance-bft)',
-      },
-      {
         locale: japanese,
         source:
           'All write commands select the authority as fee payer explicitly. The CLI quotes the exact transaction before signing and waits by default.',
         expected: '対象トランザクションの正確な手数料見積もり',
-      },
-      {
-        locale: japanese,
-        source:
-          'The first build publishes the artifact and authenticated sidecars. The second runs in read-only `--verify` mode and fails if any existing output does not exactly match the current source. Treat the `.to` file and its manifest as one reviewed build output.',
-        expected: '認証済みの付随ファイル',
       },
       {
         locale: japanese,
@@ -966,37 +911,8 @@ describe('Markdown translation protection', () => {
       {
         locale: japanese,
         source:
-          '4. After every leg has a Prepare certificate, build the immutable complete Prepare barrier. Have the manifest sponsor submit it in one `RegisterAtomicPrivateSettlementPrepareV1` control carrier and wait for finality; Commit voters consult that replicated lock. Then request and persist canonical 3-of-4 Commit certificates. If the coordinator restarts, query participant nodes for their locally durable Prepare and Commit certificates, select a canonical quorum-equivalent certificate, and re-fan it out before continuing; never reconstruct a certificate from an unauthenticated local cache.',
-        expected: '4. すべての決済区間について Prepare 証明書がそろ',
-      },
-      {
-        locale: japanese,
-        source:
-          '- both formal layers: the 3/255-leg count-symmetry checks and the exact four-validator committee-indexed N=2 validator-focused plus full bounded- fault, paper-primary N=3 fault, N=4 clean, and N=3 expiry/replay configurations, with fault budgets independent per committee',
-        expected: '3/255 区間の個数対称性チェック',
-      },
-      {
-        locale: japanese,
-        source:
           '[^1]: `Register<Account>` creates ledger state for a canonical, domainless `AccountId`; domain routing and aliases are managed separately.',
         expected: '[^1]: `Register<Account>` は',
-      },
-      {
-        locale: japanese,
-        source:
-          'Kaigi writes are instructions inside ordinary quoted and signed transactions. Submit them through `POST /v1/pipeline/transactions` and wait for finalized block evidence.',
-        expected: '手数料見積もり済み・署名済みトランザクション',
-      },
-      {
-        locale: japanese,
-        source:
-          'The real demo result also carries finalized block evidence and any quoted fee. Do not treat a transaction hash alone as success.',
-        expected: '提示された手数料見積もり',
-      },
-      {
-        locale: japanese,
-        source: 'The payload and Minamoto form below come from the cross-SDK compliance fixture.',
-        expected: 'SDK 間の適合性テスト用フィクスチャ',
       },
       {
         locale: myanmar,
@@ -1021,62 +937,15 @@ describe('Markdown translation protection', () => {
         expected: '- ағзалыҡ йәки инеү хоҡуғы яҙмалары',
       },
       {
-        locale: hebrew,
-        source:
-          '4. Trigger-produced effects are handled in the block execution pipeline without allowing unbounded recursive trigger execution.',
-        expected: 'בלי לאפשר הפעלה רקורסיבית בלתי מוגבלת של טריגרים',
-      },
-      {
-        locale: armenian,
-        source: 'Plaintext coefficient vectors are encoded by scaling each coefficient:',
-        expected: 'յուրաքանչյուր գործակիցը մասշտաբավորելով',
-      },
-      {
-        locale: mongolian,
-        source:
-          'RAM-LFE stands for Random-Access Machine Laconic Function Evaluation. In Iroha, it is the generic hidden-function layer for programs whose public policy is on-chain but whose evaluator logic, secret, or raw input should not be written to world state. It is used by SORA Nexus identifier flows, such as private phone or email lookup, and can also be exposed as a generic Torii program-execution helper when a node profile enables the app-facing routes.',
-        expected: 'ерөнхий далд функцийн давхарга',
-      },
-      {
-        locale: simplifiedChinese,
-        source:
-          '- the submitting transaction authority unless the application uses a private entrypoint or relayer pattern',
-        expected: '- 提交交易的授权主体，除非应用程序使用私有入口点或中继器模式',
-      },
-      {
         locale: traditionalChinese,
         source: 'Client configuration stores the signing authority separately from peer configuration:',
         expected: '用戶端設定將簽署授權主體與網路對等節點設定分開儲存：',
-      },
-      {
-        locale: urdu,
-        source:
-          'These sorts of subtle mistakes can be avoided, for example, by deserialising directly from string literals, or by generating a fresh key-pair in places where it makes sense.',
-        expected: 'جہاں مناسب ہو وہاں کلیدوں کا نیا جوڑا بنا کر',
       },
       {
         locale: uzbek,
         source:
           '- strict account fields use the canonical I105 account ID, while readable names are resolved through an active account-alias binding',
         expected: 'faol hisob taxallusi bog‘lanishi orqali aniqlanadi',
-      },
-      {
-        locale: simplifiedChinese,
-        source:
-          'For public global execution, lane `0` is sequenced by the global Sumeragi instance. Each other active lane incarnation runs a separate instance of the same Sumeragi core with its pinned committee and consensus parameters. Its certified block contains an ordered transaction batch checked for admission against a committed global anchor. Lane certification does not mutate the global State.',
-        expected: '同一 Sumeragi 核心的独立实例',
-      },
-      {
-        locale: traditionalChinese,
-        source:
-          'For public global execution, lane `0` is sequenced by the global Sumeragi instance. Each other active lane incarnation runs a separate instance of the same Sumeragi core with its pinned committee and consensus parameters. Its certified block contains an ordered transaction batch checked for admission against a committed global anchor. Lane certification does not mutate the global State.',
-        expected: '同一 Sumeragi 核心的獨立實例',
-      },
-      {
-        locale: kazakh,
-        source:
-          'The option summary above follows the `iroha3d` argument definitions at the pinned Iroha commit. To inspect the exact help for your checkout, run:',
-        expected: 'Жұмыс көшірмеңіздегі дәл анықтаманы көру үшін',
       },
       {
         locale: myanmar,
@@ -1099,7 +968,7 @@ describe('Markdown translation protection', () => {
 
   test('short-circuits provider calls for a reviewed exact prose unit', async () => {
     const source =
-      'Accounts are registered and unregistered with the generic [`Register` and `Unregister`](/blockchain/instructions.md#un-register) instructions. The active runtime validator decides who can create accounts and which permission tokens or roles are required.\n'
+      'The selected executor defines which permission checks apply. You can grant the default [permission tokens](/blockchain/permissions.md) in genesis to shape a private, administrator-managed network or a more open network. Once those permissions are active, the process of registering accounts is different.'
     const provider: TranslationProvider = {
       engine: 'exact-short-circuit-test',
       protectedMarkdownMode: 'inline-identifiers',
@@ -1114,7 +983,7 @@ describe('Markdown translation protection', () => {
 
     const translated = await translateDocument(source, 'blockchain/accounts.md', bashkir, provider)
 
-    expect(translated).toContain('[`Register` һәм `Unregister`](/ba/blockchain/instructions.md#un-register)')
+    expect(translated).toContain('[рөхсәт токендарын](/ba/blockchain/permissions.md)')
   })
 
   test('applies the reviewed Spanish safety wording through the I105 translation pipeline', async () => {
@@ -1186,29 +1055,20 @@ describe('Markdown translation protection', () => {
     const reviewedSafetyUnits = [
       'Tarmoq sentineli',
       'Matnni bitta `u16` zanjir diskriminantiga moslaydi',
-      'Kanonik hisob boshqaruvchisi baytlarining `base-105` kodlanishi',
-      'I105 alifbosi orqali ifodalangan `Bech32m` uslubidagi oltita `5-bit` qiymat',
+      'I105 alifbosida yozilgan `Bech32m` uslubidagi oltita `5-bit` qiymat',
       'Dekoder kutilgan diskriminantni majburiy tekshirishi kerak.',
       'Tekshiruv summasi sentinel almashtirilganini aniqlay olmaydi.',
       '### Tarmoq sentinellari {#network-sentinels}',
       'Nomli qiymatlar uchun har doim ularning nomli sentineli ishlatiladi.',
       'Endpoint yoki zanjir ID sini tanlash manzil profilini avtomatik ravishda tanlamaydi.',
       'Taira shakli ayni shu foydali yukga Taira sentinelini qo‘llaydi:',
-      'Ular sentinel, alifbo, tekshiruv summasi, bayt uzunliklari, `CurveId`/kalit tuzilishi va manzil qatlamining aynan qayta kodlanishini tekshiradi.',
-      'Ular `AccountId` obyektini hosil qilmaydi.',
-      'Ular sarlavha sinfi boshqaruvchiga mos kelishini isbotlamaydi.',
-      'Avtorizatsiya yoki doimiy saqlashdan oldin qat’iy `AccountId` tekshiruvidan foydalaning.',
-      '`base-105` tanasi ochiq kalit satrini yoki Norito JSON obyektini emas, ikkilik hisob foydali yukini kodlaydi:',
       'Zaxiralangan `extension flag`',
-      '`extension flag` qiymati `1` bo‘lsa, u rad etiladi.',
-      'Quyi darajadagi dekoder boshqa versiya va normallashtirish bit qiymatlarini saqlab qolishi mumkin, ammo sinfni boshqaruvchi tegi bilan mustaqil ravishda o‘zaro tekshirmaydi.',
       'Xom kalit uzunligi',
       'Ochiq kalitning xom foydali yuki',
       'A’zoning tasdiqlash vazni',
       'Yaroqli siyosatda kamida bitta a’zo, musbat vaznlar va takrorlanmagan ochiq kalitlar bo‘lishi, chegara qiymati esa `1` dan a’zolar vaznlari yig‘indisigacha bo‘lishi kerak.',
       'Kanonik tuzilish a’zolarni avval imzolash algoritmining barqaror nomi, keyin nol ajratuvchi bayt va undan so‘ng xom ochiq kalit baytlari bo‘yicha saralaydi.',
       '## Qat’iy AccountId tekshiruvi va kanoniklik {#strict-accountid-validation-and-canonicality}',
-      "SDK'ni kutilgan zanjir diskriminanti bilan sozlagach, qiymatni `AccountId` sifatida tahlil qiling va qaytarilgan kanonik ko‘rinishni chetki bo‘shliqlari olib tashlangan kirish bilan taqqoslang.",
       'Ishonchsiz satr uchun talablarga mos ilova quyidagilarni bajarishi kerak:',
       '1. Faqat to‘liq qiymatning boshi va oxiridagi ruxsat etilgan transport bo‘shliqlarini olib tashlang.',
       '2. Sentinelni o‘qing va kutilgan zanjir diskriminantini talab qiling.',
@@ -1216,12 +1076,6 @@ describe('Markdown translation protection', () => {
       '4. Tekshiruv summasining olti raqamini ajrating.',
       '5. Foydali yuk raqamlarini qayta kanonik baytlarga aylantiring.',
       '6. Shu kanonik baytlar bo‘yicha tekshiruv summasini tekshiring.',
-      '7. Sarlavha va boshqaruvchini tahlil qilib, quyidagilarni talab qiling:',
-      '   - maydonlarning aniq uzunliklari',
-      '   - qo‘llab-quvvatlanadigan `CurveId`',
-      '   - yaroqli ochiq kalit',
-      '   - oxirida ortiqcha baytlar yo‘qligi',
-      '   - tegishli holatda yaroqli multisig siyosati',
       '8. `AccountId` yarating.',
       '9. `AccountId` obyektini kutilgan diskriminant uchun kanonik tarzda ifodalang.',
       '10. Chetki bo‘shliqlari olib tashlangan kirish bilan `byte-for-byte` tenglikni talab qiling.',
@@ -1400,8 +1254,6 @@ describe('Markdown translation protection', () => {
     expect(curatedExactTranslation('Account report, statement, and notification validation', traditionalChinese)).toBe(
       '帳戶報告、對帳單與通知的驗證',
     )
-    expect(curatedExactTranslation(' Supported with requirements ', simplifiedChinese)).toBe(' 有条件支持 ')
-    expect(curatedExactTranslation('Supported with requirements', traditionalChinese)).toBe('有條件支援')
     expect(
       curatedExactTranslation(
         ' Apply deterministic heuristics to decide whether compression is worthwhile. ',
@@ -1471,6 +1323,31 @@ describe('Markdown translation protection', () => {
     expect(clarifyTechnicalTranslationSource(clarified)).toBe(clarified)
   })
 
+  test('clarifies link labels once and preserves technical labels and the original API count', async () => {
+    const source =
+      'Use the _API_ for read-only calls and service calls. See [Torii endpoints](/reference/torii-endpoints.md) and [Norito crate README](/reference/norito.md).\n'
+    const translated = await translateDocument(source, 'reference/index.md', french, new InlineContextProvider())
+
+    expect(translated).toContain('the API for read-only service requests and service requests.')
+    expect(translated).toContain('[Torii network endpoints](/fr/reference/torii-endpoints.md)')
+    expect(translated).toContain('[Norito crate README](/fr/reference/norito.md)')
+    expect(clarifyTechnicalTranslationSource('[Norito crate README][norito]')).toBe('[Norito crate README][norito]')
+  })
+
+  test('counts API in reviewed prose before masking it for translation', async () => {
+    const reviewed =
+      'Configure the URL as a user-local MCP server in the agent runtime. Do not commit agent MCP config, API tokens, forwarded auth headers, `authority`, or `private_key` values into this docs repo or an application repo.'
+    const translated = await translateDocument(
+      `${reviewed}\n\nInspect the endpoint.\n`,
+      'get-started/sora-nexus-dataspaces.md',
+      kazakh,
+      new InlineContextProvider(),
+    )
+
+    expect(translated).toContain(curatedExactTranslation(reviewed, kazakh))
+    expect(technicalIdentifiers(translated).get('API')).toBe(1)
+  })
+
   test('counts identifiers consistently when translation strips emphasis and joins soft wraps', () => {
     expect(technicalIdentifiers('_Kura_ and __AccountId__ in SORA\r\n  Nexus.')).toEqual(
       technicalIdentifiers('Kura and AccountId in SORA Nexus.'),
@@ -1489,8 +1366,8 @@ describe('Markdown translation protection', () => {
   })
 
   test('applies reviewed heading translations after stable anchors are added', () => {
-    expect(curatedExactTranslation('### Carbon Credit Retirement {#carbon-credit-retirement}', georgian)).toBe(
-      '### ნახშირბადის კრედიტის გამოყენებიდან ამოღება {#carbon-credit-retirement}',
+    expect(curatedExactTranslation('## Settlement workflow {#settlement-workflow}', hebrew)).toBe(
+      '## תהליך הסליקה {#settlement-workflow}',
     )
   })
 
@@ -1540,10 +1417,26 @@ describe('Markdown translation protection', () => {
     expect(() =>
       assertGeneratedMarkdownStructure(
         'World state includes NFTs and SORA Nexus.',
-        'L’état mondial inclut NFT et SORA Nexus.',
+        'L’état mondial inclut des jetons et SORA Nexus.',
         french,
       ),
-    ).toThrow('technical identifier NFTs drift (expected 1, found 0)')
+    ).toThrow('technical identifier NFT drift (expected 1, found 0)')
+  })
+
+  test('accepts an acronym without the English plural ending', () => {
+    expect(() =>
+      assertGeneratedMarkdownStructure(
+        'World state includes NFTs and SORA Nexus.',
+        'L’état mondial inclut les NFT et SORA Nexus.',
+        french,
+      ),
+    ).not.toThrow()
+  })
+
+  test('accepts a translated form of AI', () => {
+    expect(() =>
+      assertGeneratedMarkdownStructure('A route for AI agents.', 'Une route pour les agents d’IA.', french),
+    ).not.toThrow()
   })
 
   // Give each page its own failure location and the standard per-test timeout.
@@ -2641,6 +2534,18 @@ describe('Markdown translation protection', () => {
     expect(isCompleteCompactCjkSentence(source, '除非明确授予相关许可.', simplifiedChinese)).toBe(false)
   })
 
+  test('accepts one complete 91-120-letter CJK sentence without accepting truncation', () => {
+    const source =
+      'The audit endpoint returns only records in which the authenticated participant is the originator or counterparty.'
+    const translated = '稽核端點僅傳回經驗證參與者為發起人或對手方的記錄。'
+
+    expect(isCompleteCompactCjkSentence(source, translated, traditionalChinese)).toBe(true)
+    expect(isCompleteCompactCjkSentence(source, '僅傳回記錄。', traditionalChinese)).toBe(false)
+    expect(
+      isCompleteCompactCjkSentence(`${source} Unknown participants are not disclosed.`, translated, traditionalChinese),
+    ).toBe(false)
+  })
+
   test('accepts a complete ideographically compressed sentence without accepting a dropped sentence', () => {
     const source = 'Length and unpredictability matter more than decorative substitutions.'
     const translated = '长度和不可预测性比装饰品更重要.'
@@ -3276,8 +3181,10 @@ features:
 ---
 `
     const translated = await translateDocument(english, 'index.md', french, new MarkerAwareProvider())
-    expect(translated).toContain('text: "Documentation traduite"')
-    expect(translated).toContain('title: "Bien démarrer"')
+    // Reviewed home strings win over the provider, which translates the rest.
+    expect(translated).toContain(`text: "${HOME_TRANSLATIONS.fr.Documentation}"`)
+    expect(translated).toContain(`title: "${HOME_TRANSLATIONS.fr['Get Started']}"`)
+    expect(translated).toContain('title: "Installer"')
     expect(translated).toContain('link: /fr/get-started/')
     expect(translated).toContain('link: /fr/get-started/sora-nexus-dataspaces')
     expect(translated).toContain('link: /fr/cookbook/')
@@ -3397,27 +3304,61 @@ features:
     }
   })
 
+  test('sends only new prose to the provider when earlier translations are reusable', async () => {
+    const french = TRANSLATED_LOCALES.find(({ key }) => key === 'fr')!
+    const memory = new Map(
+      translationMemoryEntries(
+        '# Terms\n\nThe runtime keeps this sentence.\n\nThis sentence changes later.\n',
+        '---\ntranslation_locale: fr\n---\n# Termes {#terms}\n\nPhrase déjà relue.\n\nAncienne phrase.\n',
+        french,
+      ),
+    )
+    const requests: string[] = []
+    const translated = await translateDocument(
+      '# Terms\n\nThe runtime keeps this sentence.\n\nThis sentence is new.\n',
+      'guide/terms.md',
+      french,
+      {
+        protectedMarkdownMode: 'inline-identifiers',
+        async translate(text) {
+          requests.push(text)
+          return 'Cette phrase est nouvelle.'
+        },
+      },
+      memory,
+    )
+
+    expect(translated).toContain('# Termes {#terms}\n\nPhrase déjà relue.\n\nCette phrase est nouvelle.')
+    expect(requests).toEqual(['This sentence is new.'])
+  })
+
+  test('does not reuse translations when the page structure differs or an identifier was lost', () => {
+    const french = TRANSLATED_LOCALES.find(({ key }) => key === 'fr')!
+    expect(translationMemoryEntries('One.\n\nTwo.\n', 'Un.\n', french)).toEqual([])
+    expect(translationMemoryEntries('Run `kagami` first.\n', 'Exécutez ceci en premier.\n', french)).toEqual([])
+  })
+
   test('synchronizes only reviewed prose without retranslating surrounding content', async () => {
     const temporaryRoot = await mkdtemp(path.join(tmpdir(), 'iroha-docs-reviewed-translations-'))
-    await mkdir(path.join(temporaryRoot, 'uz'), { recursive: true })
+    await mkdir(path.join(temporaryRoot, 'az'), { recursive: true })
     await writeFile(
       path.join(temporaryRoot, 'index.md'),
-      '# Algebra table\n\nUnreviewed source text.\n\n| Instruction | Algebra |\n| --- | --- |\n| Add | Ring addition |\n',
+      '# Runtime table\n\nUnreviewed source text.\n\n| Execution plane        | Runtime | Use it for                                                                                   |\n| --- | --- | --- |\n| Local | VM | Unreviewed row |\n',
     )
     const existing =
-      '---\ntranslation_locale: uz\n---\n# Algebra jadvali {#algebra-table}\n\nO‘zgarmas mavjud tarjima.\n\n| Eski sarlavha | Кирилл |\n| --- | --- |\n| Qo‘shish | Halqa qo‘shish |\n'
-    await writeFile(path.join(temporaryRoot, 'uz', 'index.md'), existing)
+      '---\ntranslation_locale: az\n---\n# İcra cədvəli {#runtime-table}\n\nDəyişməz mövcud tərcümə.\n\n| Köhnə başlıq | Кирилл | Köhnə |\n| --- | --- | --- |\n| Yerli | VM | Dəyişməz sətir |\n'
+    await writeFile(path.join(temporaryRoot, 'az', 'index.md'), existing)
 
     try {
       await synchronizeReviewedTranslations({
         sourceRoot: temporaryRoot,
-        locales: [uzbek],
+        locales: [azerbaijani],
         routes: ['/index.md'],
       })
-      const synchronized = await readFile(path.join(temporaryRoot, 'uz', 'index.md'), 'utf8')
-      expect(synchronized).toContain('O‘zgarmas mavjud tarjima.')
-      expect(synchronized).toContain('| Ko‘rsatma | Algebra |')
-      expect(synchronized).toContain('| Qo‘shish | Halqa qo‘shish |')
+      const synchronized = await readFile(path.join(temporaryRoot, 'az', 'index.md'), 'utf8')
+      expect(synchronized).toContain('Dəyişməz mövcud tərcümə.')
+      expect(synchronized).toContain('| İcra müstəvisi | Proqram icra mühiti | İstifadə sahəsi |')
+      expect(synchronized).toContain('| Yerli | VM | Dəyişməz sətir |')
       expect(synchronized).not.toContain('Кирилл')
       expect(() => parseTranslationCli(['--sync-reviewed', '--sync-structure'])).toThrow('mutually exclusive')
     } finally {

@@ -1,0 +1,84 @@
+module ExchangeTests {
+    koto_test {
+        target: "../../src/public/examples/contracts/exchange.ko",
+    }
+
+    const AssetDefinitionId XOR = AssetDefinitionId::parse("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
+    const AssetDefinitionId POINTS = AssetDefinitionId::parse("66owaQmAQMuHxPzxUN3bqZ6FJfDa");
+    const Name OFFER = Name::parse("offer1");
+
+    fixture market {
+        actor("alice");
+        actor("bob");
+        set_balance("alice", AssetDefinitionId::parse("66owaQmAQMuHxPzxUN3bqZ6FJfDa"), 10);
+        set_balance("bob", AssetDefinitionId::parse("62Fk4FPcMuLvW5QjDGNF2a4jAmjM"), 100);
+        grant_seiyaku_transfer_effect_permission(
+            "alice",
+            AssetDefinitionId::parse("66owaQmAQMuHxPzxUN3bqZ6FJfDa"),
+        );
+        grant_seiyaku_transfer_effect_permission(
+            "bob",
+            AssetDefinitionId::parse("62Fk4FPcMuLvW5QjDGNF2a4jAmjM"),
+        );
+    }
+
+    fn publish() {
+        test::invoke_kotoage_as(
+            actor: "alice",
+            kotoage: "offer",
+            arguments: {
+                id: OFFER,
+                sells: POINTS,
+                sells_amount: 3,
+                wants: XOR,
+                wants_amount: 6,
+            },
+        );
+    }
+
+    #[test(fixture = "market")]
+    fn exchanges_both_assets_and_closes_the_offer() {
+        publish();
+        test::invoke_kotoage_as(actor: "bob", kotoage: "accept", arguments: { id: OFFER });
+        let still_open = test::invoke_kotoage(kotoage: "is_open", arguments: { id: OFFER });
+        test::assert(!still_open, message: "an accepted offer is closed");
+    }
+
+    #[test(fixture = "market")]
+    fn the_seller_can_cancel() {
+        publish();
+        test::invoke_kotoage_as(actor: "alice", kotoage: "cancel", arguments: { id: OFFER });
+        let still_open = test::invoke_kotoage(kotoage: "is_open", arguments: { id: OFFER });
+        test::assert(!still_open, message: "a cancelled offer is closed");
+    }
+
+    // Alice has 10 points. The payment to her must not remain when her own transfer fails.
+    #[test(fixture = "market")]
+    fn an_offer_without_cover_changes_nothing() {
+        test::invoke_kotoage_as(
+            actor: "alice",
+            kotoage: "offer",
+            arguments: {
+                id: OFFER,
+                sells: POINTS,
+                sells_amount: 11,
+                wants: XOR,
+                wants_amount: 6,
+            },
+        );
+        test::expect_any_reject_as(actor: "bob", kotoage: "accept", arguments: { id: OFFER });
+        let still_open = test::invoke_kotoage(kotoage: "is_open", arguments: { id: OFFER });
+        test::assert(still_open, message: "a failed exchange leaves the offer open");
+    }
+
+    #[test(fixture = "market")]
+    fn only_the_seller_can_cancel() {
+        publish();
+        test::expect_reject_as(
+            actor: "bob",
+            kotoage: "cancel",
+            arguments: { id: OFFER },
+            expected: ExchangeError::NotSeller,
+        );
+    }
+}

@@ -1,10 +1,11 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
+translation_source_hash: 83878998fdefbaba16d090eb6d1e0549824f3b3c041b9fc9c4afc61bfb45cda0
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # סיור בשפת Kotodama {#kotodama-language-tour}
 
 Kotodama מהדרת קוד מקור `.ko` לקוד בייט `.to` עבור המכונה הווירטואלית של Iroha (IVM). `seiyaku` הוא חוזה פרוס עם נקודות כניסה ציבוריות בעלות שם, מצב עמיד וכללי גישה מפורשים. `module` מכיל הצהרות מקור לשימוש חוזר שחבילה יכולה לייצא.
@@ -61,7 +62,7 @@ koto doc --builtins
 
 פרופיל הבנייה המוגדר כברירת מחדל הוא `dev`, והפלטים נכתבים תחת `target/kotodama/dev`: `counter.to`, `counter.manifest.json` וקובצי לוואי הממופתחים לפי גיבוב, הכוללים את מפת המקור. ארטיפקט ה־`.to` קושר את הממשק שהצומת מקבל. המניפסט ומפת המקור שלו מאפשרים לכלים לקודד קריאות ולהסביר כשלים מול אותו ארטיפקט בדיוק.
 
-המופע שנפרס נשאר ממתין עד שפונקציית האתחול `hajimari` שלו מסתיימת. החשבון שמפעיל אותה זקוק להרשאה [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) עבור כתובת החוזה שנפרס והבורר המדויק שלה. הבעלים הנוכחי של המופע שהוא חשבון יכול להעניק את `Increment` כ־`CanUseContractPermission` עבור הכתובת שנפרסה לחשבונות שרשאים לקרוא ל־`increment`. גם מי שכבר מחזיק בהרשאה שהוענקה כך רשאי להעניק אותה לאחרים. כל אחד רשאי להפעיל את `current`, משום שההצהרה שלו אומרת במפורש `authorize(anyone)`. הענקה עבור כתובת פרוסה אחת אינה פותחת כתובת אחרת, גם אם שתיהן מריצות קוד בייט זהה.
+המופע שנפרס נשאר ממתין עד שפונקציית האתחול `hajimari` שלו מסתיימת. החשבון שמפעיל אותה זקוק להרשאה [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs) עבור כתובת החוזה שנפרס והבורר המדויק שלה. הבעלים הנוכחי של המופע שהוא חשבון יכול להעניק את `Increment` כ־`CanUseContractPermission` עבור הכתובת שנפרסה לחשבונות שרשאים לקרוא ל־`increment`. גם מי שכבר מחזיק בהרשאה שהוענקה כך רשאי להעניק אותה לאחרים. כל אחד רשאי להפעיל את `current`, משום שההצהרה שלו אומרת במפורש `authorize(anyone)`. הענקה עבור כתובת פרוסה אחת אינה פותחת כתובת אחרת, גם אם שתיהן מריצות קוד בייט זהה.
 
 ## מילות המפתח הממותגות {#the-branded-keywords}
 
@@ -223,7 +224,7 @@ koto test trace counter.test.ko
 | `grant_seiyaku_permission(account, permission)` | הענקת הרשאה מוצהרת אחת של מופע היעד. |
 | `grant_seiyaku_lifecycle_permission(account, hook)` | הענקת גישה ל־hook מוצהר אחד של מחזור החיים. |
 | `grant_seiyaku_effect_permission(permission)` | מתן הרשאת ספר חשבונות לישות של חוזה היעד. |
-| `grant_seiyaku_transfer_effect_permission(account, asset_definition, dataspace)` | מתן אפשרות לישות היעד להעביר את יתרת הנכס בהיקף הזה. |
+| `grant_seiyaku_transfer_effect_permission(account, asset_definition[, dataspace])` | מתן אפשרות לישות היעד להעביר את יתרת הנכס הזאת; השמיטו את `dataspace` עבור היתרה הגלובלית. |
 | `state_set(path, value)` | זריעת ערך עמיד מקודד אחד תחת מופע היעד. |
 | `upgrade_from("previous.to")` | אימות המצב הקודם שנזרע והכנת היעד הנוכחי כקוד חלופי. |
 | `vrf_epoch_seed(epoch, seed)` | זריעת זרע ה־VRF בן 32 הבייטים של תקופה מדויקת אחת; תקופות שלא נזרעו נשארות חסרות. |
@@ -243,4 +244,4 @@ koto build --upgrade-from previous.to counter.ko
 
 תקלות זמן ריצה נושאות סוג תקלה מתוך קבוצה סגורה, גיבוב קוד, זהות נקודת כניסה ומיקום ביצוע. מפת מקור תואמת ממפה היסט של הוראה למקור. כשלים מקוננים שומרים את המיקום של החוזה שבו נוצרו. דחיות יישום נומינליות נשארות נפרדות מתקלות VM.
 
-המקור הנורמטיבי הוא [מפרט השפה Kotodama V1](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kotodama_grammar.md) המקובע; `koto --help` ו־`koto <command> --help` מפרטים כל אפשרות. המשיכו עם [חבילות Musubi](./musubi.md), [המדריך לדטרמיניזם ואקראיות](./randomness.md) ו[מחזור החיים של חוזים חכמים](../../blockchain/smart-contracts.md).
+המקור הנורמטיבי הוא [מפרט השפה Kotodama V1](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/kotodama_grammar.md) המקובע; `koto --help` ו־`koto <command> --help` מפרטים כל אפשרות. המשיכו עם [חבילות Musubi](./musubi.md), [המדריך לדטרמיניזם ואקראיות](./randomness.md) ו[מחזור החיים של חוזים חכמים](../../blockchain/smart-contracts.md).

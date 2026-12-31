@@ -1,10 +1,11 @@
 ---
 translation_locale: fr
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
+translation_source_hash: 83878998fdefbaba16d090eb6d1e0549824f3b3c041b9fc9c4afc61bfb45cda0
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # Visite guidée du langage Kotodama {#kotodama-language-tour}
 
 Kotodama compile le code source `.ko` en bytecode `.to` pour la machine virtuelle d'Iroha (IVM). Un `seiyaku` est un contrat déployé doté de points d'entrée publics nommés, d'un état durable et de règles d'accès explicites. Un `module` contient des déclarations de source réutilisables qu'un paquet peut exporter.
@@ -61,7 +62,7 @@ koto doc --builtins
 
 Le profil de compilation par défaut est `dev`, et les sorties sont placées sous `target/kotodama/dev` : `counter.to`, `counter.manifest.json` et des fichiers annexes indexés par hachage qui incluent la carte des sources. L'artefact `.to` lie l'interface que le nœud admet. Son manifeste et sa carte des sources permettent aux outils d'encoder les appels et d'expliquer les échecs par rapport à cet artefact exact.
 
-L'instance déployée reste en attente jusqu'à ce que sa fonction d’initialisation `hajimari` se termine ; le compte qui exécute cette fonction a besoin pour cela de l'autorisation [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) pour l’adresse déployée et le sélecteur exact de la fonction. Le compte propriétaire actuel de l'instance peut accorder `Increment` sous la forme `CanUseContractPermission`, pour l'adresse déployée, aux comptes autorisés à appeler `increment`. Quiconque détient déjà cette même autorisation peut la déléguer. Tout le monde peut invoquer `current`, car sa déclaration indique explicitement `authorize(anyone)`. Un octroi pour une adresse déployée n'ouvre pas une autre adresse, même si les deux exécutent un bytecode identique.
+L'instance déployée reste en attente jusqu'à ce que sa fonction d’initialisation `hajimari` se termine ; le compte qui exécute cette fonction a besoin pour cela de l'autorisation [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs) pour l’adresse déployée et le sélecteur exact de la fonction. Le compte propriétaire actuel de l'instance peut accorder `Increment` sous la forme `CanUseContractPermission`, pour l'adresse déployée, aux comptes autorisés à appeler `increment`. Quiconque détient déjà cette même autorisation peut la déléguer. Tout le monde peut invoquer `current`, car sa déclaration indique explicitement `authorize(anyone)`. Un octroi pour une adresse déployée n'ouvre pas une autre adresse, même si les deux exécutent un bytecode identique.
 
 ## Les mots clés de marque {#the-branded-keywords}
 
@@ -223,7 +224,7 @@ Les contrôles du jeu de test sont :
 |`grant_seiyaku_permission(account, permission)` |Accorder une autorisation déclarée de l'instance cible. |
 |`grant_seiyaku_lifecycle_permission(account, hook)` |Accorder l'accès à un hook de cycle de vie déclaré. |
 |`grant_seiyaku_effect_permission(permission)` |Donner au sujet du contrat cible une autorisation du registre. |
-|`grant_seiyaku_transfer_effect_permission(account, asset_definition, dataspace)` |Laissez le sujet cible transférer ce solde de l'actif visé. |
+| `grant_seiyaku_transfer_effect_permission(account, asset_definition[, dataspace])` | Permettre au sujet cible de transférer ce solde d'actif ; omettez `dataspace` pour le solde global. |
 |`state_set(path, value)` |Préremplir une valeur durable encodée sous l'instance cible. |
 |`upgrade_from("previous.to")` |Valider l'état antérieur prérempli et préparer la cible actuelle comme code de remplacement. |
 | `vrf_epoch_seed(epoch, seed)` | Définir la graine VRF de 32 octets d'une époque exacte ; les époques sans graine restent absentes. |
@@ -243,4 +244,4 @@ Le compilateur signale un code de diagnostic avec sa plage dans le source et une
 
 Les erreurs d'exécution comportent un type d'erreur issu d'un ensemble fermé, le hachage du code, l'identité du point d'entrée et la position d'exécution. Une carte des sources correspondante résout un décalage d'instruction vers le source. Les échecs imbriqués conservent l'emplacement du contrat d'origine. Les rejets applicatifs nominaux restent distincts des erreurs de la VM.
 
-La référence normative est la version épinglée de la [spécification du langage Kotodama V1](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kotodama_grammar.md) ; `koto --help` et `koto <command> --help` listent toutes les options. Poursuivez avec les [paquets Musubi](./musubi.md), le [tutoriel sur le déterminisme et l'aléa](./randomness.md) et le [cycle de vie des contrats intelligents](../../blockchain/smart-contracts.md).
+La référence normative est la version épinglée de la [spécification du langage Kotodama V1](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/kotodama_grammar.md) ; `koto --help` et `koto <command> --help` listent toutes les options. Poursuivez avec les [paquets Musubi](./musubi.md), le [tutoriel sur le déterminisme et l'aléa](./randomness.md) et le [cycle de vie des contrats intelligents](../../blockchain/smart-contracts.md).

@@ -1,25 +1,26 @@
 ---
 translation_locale: ba
 translation_source: /cookbook/fungible-assets.md
-translation_source_hash: ae0604c0e82db0a908e7ffc44c97f56b58fe2b5bb87553ded48562e8f9fcd36a
+translation_source_hash: 47472fee2a30c391514e7f0dd2018d5bc332986b809feaf637fd090b1f980eea
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
-# Ҡатмарлы активтар {#fungible-assets}
+
+# Үҙ-ара алмаштырыла торған активтар {#fungible-assets}
 
 ## Һөҙөмтә {#outcome}
 
-Эшләп торған Taira актив билдәләмәләрен тикшерегеҙ һәм генерацияланған локаль селтәрҙә сығарыу, күсереү, яндырыу һәм баланс тикшереү ағымын үтәгеҙ. Рецепт префикһыҙ каноник Base58 актив билдәләмәһе ID-ларын, доменһыҙ I105 иҫәп ID-ларын һәм комиссияны асыҡтан-асыҡ түләүҙе ҡуллана.
+Үҙ токенығыҙҙы булдырығыҙ. Taira-лағы ғәмәлдәге актив билдәләмәләрен ҡарап сығығыҙ, шунан үҙегеҙ булдырған локаль селтәрҙә активты теркәгеҙ, уның берәмектәрен сығарығыҙ, күсерегеҙ һәм юҡ итегеҙ, баланстарҙы тикшерегеҙ. Был практик миҫалда актив билдәләмәләренең префиксһыҙ Base58 форматындағы каноник ID ҡиммәттәре, домен күрһәтелгән псевдонимдар һәм аккаунттарҙың доменһыҙ I105 ID ҡиммәттәре ҡулланыла, комиссияны түләү ысулы асыҡтан-асыҡ күрһәтелә.
 
-## Шарттар {#prerequisites}
+## Алдан үтәлергә тейешле шарттар {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 йәки унан һуңғы версия, Node.js 24 һәм хәҙерге `iroha` һәм `kagami` CLIs (командалар юлы ҡоралдары).
-- Taira уҡырға ғына инеү мөмкинлеге.
-- Яҙыу аҙымдары өсөн: `kagami localnet generate --peers 4 --out-dir ./localnet` командаһы менән, уға `--asset-definition-id 66owaQmAQMuHxPzxUN3bqZ6FJfDa` өҫтәп, булдырылған локаль селтәр. Ул `./localnet/client.toml` файлын һәм `http://127.0.0.1:8080` адресындағы Torii-ны бирә.
+- `curl`, `jq`, Node.js 24 һәм `iroha`, `kagami`, `musubi` башҡарылма файлдарының ағымдағы версиялары.
+- Taira-ла уҡыу хоҡуғы ғына.
+- Яҙыу аҙымдары өсөн — [Iroha-ны эшләтеп ебәреү](/ba/get-started/launch-iroha.md) бүлеге буйынса булдырылған локаль селтәр, уның `./localnet/client.toml` файлы һәм `http://127.0.0.1:8080` адресында эшләгән Torii.
 
 ## Аҙымдар {#steps}
 
-### 1. Taira билдәләмәләрен ҡултамғасыһыҙ тикшерегеҙ. {#_1-inspect-taira-definitions-without-a-signer}
+### 1. Taira-лағы билдәләмәләрҙе ҡул ҡуйыусыһыҙ ҡарау {#_1-inspect-taira-definitions-without-a-signer}
 
 Актив билдәләмәләрендә үтә күренмәҫ Base58 ID, күрһәтелә торған исем, сығарыу мөмкинлеге сәйәсәте, һанлы масштаб, ирекле ҡушамат, хужа, ирекле хужа домен йәки мәғлүмәттәр киңлеге, баланс сәйәсәте һәм дөйөм күләм була. Конкрет баланс шулай уҡ уның тотоусы иҫәбен һәм ирекле мәғлүмәттәр киңлеге даирәһен үҙ эсенә ала.
 
@@ -53,52 +54,75 @@ for (const definition of items) {
 
 :::
 
-JavaScript формаһын `node taira-assets.mjs` менән үтәгеҙ. Йәмәғәт активтары IDs буш Base58 ҡиммәттәре; уҡый торған ҡиммәт, мәҫәлән, `cookbook_credit#wonderland.universal` - ошоларҙың береһе IDs тип билдәләнгән исем.
+JavaScript вариантын `node taira-assets.mjs` командаһы менән эшләтеп ебәрегеҙ. Активтарҙың асыҡ ID ҡиммәттәре — префиксһыҙ Base58 яҙмалары. `cookbook_credit#docs.universal` кеүек уҡырға уңайлы ҡиммәт — ошо ID араһынан береһен табыу өсөн ҡулланылған псевдоним.
 
-### 2. Урындағы хакимиәтте һәм тәғәйенләнешен әҙерләгеҙ {#_2-prepare-the-local-authority-and-destination}
+### 2. Локаль вәкәләтле аккаунтты һәм алыусыны әҙерләү {#_2-prepare-the-local-authority-and-destination}
 
-Генерацияланған конфигурациялағы асыҡ асҡыс нигеҙендә локаль вәкәләтле иҫәпте сығарып алығыҙ, һуңынан яңы алыусы иҫәп өсөн асҡыстар парын булдырығыҙ һәм был иҫәпте теркәгеҙ. Бер генә шәхси асҡыс та экранға сығарылмай.
+Һәр актив билдәләмәһе уны булдырыусының доменына ҡарай. Локаль клиент аккаунты өсөн домен алығыҙ:
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+Клиенттың асыҡ асҡысынан уның аккаунт ID-һын иҫәпләп сығарығыҙ, шунан активты ҡабул итәсәк икенсе аккаунт булдырығыҙ. Йәшерен асҡыстар экранға сығарылмай.
 
 ```bash
 LOCAL_CONFIG='./localnet/client.toml'
 
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
+SOURCE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+SOURCE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$SOURCE_KEY")"
 
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-SOURCE_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/asset-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/asset-accounts/alice.toml)"
+DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
 
-kagami keys --out-dir ./cookbook-recipient
-DESTINATION_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert \
-    "$(cat ./cookbook-recipient/public.key)"
-)"
 iroha --config "$LOCAL_CONFIG" \
   --machine --fee-payer authority \
   account register --id "$DESTINATION_ACCOUNT"
 ```
 
-### 3. Клиентҡа ҡараған һанлы билдәләмәне ҡулланығыҙ {#_3-use-a-client-owned-numeric-definition}
+Был селтәрҙә башҡа практик миҫалды үтәгән булһағыҙ, `musubi`, `kagami` һәм `account register` командаларын төшөрөп ҡалдырығыҙ, үҙгәреүселәргә генә ҡиммәт бирегеҙ.
 
-Генезистан тыш билдәләмә ҡул ҡуйыусыға ҡараған хужа `--domain` аҫтында теркәлә, ә генерацияланған локаль селтәрҙең клиенты бер доменға ла хужа түгел. `--asset-definition-id` менән генерацияланған локаль селтәрҙә был билдәләмә инде бар: генезис уны сикләнмәгән масштаб менән теркәгән, клиентты уның хужаһы иткән һәм клиентҡа 1 000 000 000 берәмек сығарған.
+### 3. Һанлы актив билдәләмәһен теркәү {#_3-register-a-numeric-definition}
+
+`cookbook_credit#docs.universal` кеүек псевдоним Base58 форматындағы ID урынына уҡырға уңайлы исем ҡулланырға мөмкинлек бирә. Домен хужаһы ошо доменда актив псевдонимдары менән идара итеү рөхсәтен үҙенә үҙе бирә ала:
+
+```bash
+printf '%s' '{
+  "name": "CanManageAssetDefinitionAlias",
+  "payload": {"scope":{"scope":"domain","value":"docs.universal"}}
+}' | iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account permission grant --id "$SOURCE_ACCOUNT"
+```
+
+CLI `payload` ҡиммәтен буш араларһыҙ [каноник JSON](/ba/blockchain/metadata.md#json-input-for-the-cli) форматында ғына ҡабул итә.
+
+Билдәләмәне теркәгеҙ. Аныҡлыҡ өсөн `2` ҡиммәте өтөрҙән һуң ике цифр яҙырға мөмкинлек бирә. `--mint-once` параметрын төшөрөп ҡалдырһағыҙ, ғәҙәттәге `Infinitely` сәйәсәте һаҡлана.
 
 ```bash
 ASSET_DEFINITION_ID='66owaQmAQMuHxPzxUN3bqZ6FJfDa'
+ASSET_ALIAS='cookbook_credit#docs.universal'
 
-iroha --config "$LOCAL_CONFIG" ledger asset definition get \
-  --id "$ASSET_DEFINITION_ID"
+iroha --config "$LOCAL_CONFIG" \
+  --machine \
+  --fee-payer authority \
+  ledger asset definition register \
+  --id "$ASSET_DEFINITION_ID" \
+  --domain docs.universal \
+  --name cookbook_credit \
+  --description 'Local cookbook credit' \
+  --alias "$ASSET_ALIAS" \
+  --scale 2
 ```
 
-Был ID-ны Taira-ла ҡабат ҡулланмағыҙ. Асыҡ селтәрҙә теркәү өсөн яңы каноник ID, һеҙҙең иҫәбегеҙгә ҡараған хужа домен (`ledger asset definition register` командаһына `--domain` итеп бирелә), һәр ҡушамат өсөн бирелгән `CanManageAssetDefinitionAlias` рөхсәте һәм комиссия өсөн финанслау кәрәк.
+Был ID ябыҡ селтәр өсөн миҫал итеп бирелгән. Taira-ла билдәләмәгә үҙ ID-һы һәм аккаунтығыҙ шул селтәрҙә ҡуртымға алған домен кәрәк. Rust телендә `AssetDefinitionId::derive_from_components(domain, name)` доменығыҙ һәм актив исеме буйынса дөрөҫ ID иҫәпләп сығара.
 
-### 4. Минт, күсермә һәм яндырыу {#_4-mint-transfer-and-burn}
+### 4. Сығарыу, күсереү һәм юҡ итеү {#_4-mint-transfer-and-burn}
 
-Барлыҡ яҙыу командалары, түләүсе итеп вәкәләтле иҫәпте асыҡтан-асыҡ һайлай. CLI килешеүгә ҡул ҡуйылғанға тиклем теүәл транзакцияны иҫкә ала һәм ҡағиҙә буйынса көтөп ҡала.
+Бөтә яҙыу командаларында ла комиссияны түләүсе итеп вәкәләтле аккаунт аныҡ күрһәтелә. CLI ҡул ҡуйыр алдынан тап ошо транзакция өсөн комиссияны алдан иҫәпләтә һәм, айырым күрһәтелмәһә, һөҙөмтәне көтә.
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -124,7 +148,7 @@ iroha --config "$LOCAL_CONFIG" \
   --quantity 10.00
 ```
 
-Янғандан һуң сығанаҡ балансын `1000000064.50`, тәғәйенләнешендәге балансты `25.50` һәм дөйөм күләмде `1000000090.00` көтөгөҙ.
+Берәмектәрҙе юҡ иткәндән һуң сығанаҡ баланс `64.50`, алыусының балансы `25.50`, ә берәмектәрҙең дөйөм һаны `90.00` булырға тейеш.
 
 ::: warning Рөхсәт сиктәре
 
@@ -134,7 +158,7 @@ Taira-ла һәр яҙыу өсөн `--fee-payer authority` ҡулланығыҙ
 
 ## Тикшереү {#verify}
 
-Тәүҙә ике аныҡ балансты ла, унан һуң активтың билдәләмәһен уҡығыҙ. Операциянан һуңғы хәл буйынса ошо һорауҙар уңышты күрһәтә. Ебәреү квитанцияһы ғына быны раҫламай.
+Ике аккаунттағы активтың да ғәмәлдәге балансын, шунан билдәләмәне уҡығыҙ. Уңышты ғәмәлдән һуңғы торошто уҡыу һорауҙарының һөҙөмтәләре буйынса билдәләйҙәр. Ебәреү квитанцияһы ғына етмәй. Һуңғы команда активҡа эйә булғандарҙың барыһын да исемлеккә сығара:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" ledger asset get \
@@ -147,24 +171,28 @@ iroha --config "$LOCAL_CONFIG" ledger asset get \
 
 iroha --config "$LOCAL_CONFIG" ledger asset definition get \
   --id "$ASSET_DEFINITION_ID"
+
+iroha --config "$LOCAL_CONFIG" ledger asset holders \
+  --definition-alias "$ASSET_ALIAS" --select account_id,quantity
 ```
 
-Ҡушымта раҫлауҙарында һанлы ҡиммәттәрҙе фиксирланған нөктәле декамалдар менән сағыштырырға кәрәк, ә бинар йөҙөп торған нөктәләрҙең ҡиммәттәре түгел, һәм ID билдәләмәһен дә, иҫәпте лә тикшерергә кәрәк.
+Ҡушымтала тикшереүҙәр башҡарғанда һан ҡиммәттәрен күсемле өтөрлө икеле һандар итеп түгел, ә даими өтөрлө унарлы һандар итеп сағыштырығыҙ. Аккаунтты ла, билдәләмәнең ID-һын да тикшерегеҙ.
 
 ## Проблемаларҙы хәл итеү {#troubleshooting}
 
-- Һөҙөмтәлә ID составында `#` букмекер йәки конкрет баланс һүҙмә-һүҙ түгел, каноник актив билдәләмәһе ID. Base58 мәғәнәһен ҡулланығыҙ: `--definition`, йәки бәйләнгән прозвище менән `--definition-alias`.
-- `Scale` хатаһы: ниндәйҙер күләмдә билдәләмә рөхсәт иткәндән күберәк өлөшлө һандар бар.
-- `Mintability` кире ҡағыуы: `Once`, `Not` йәки `Limited(n)` сәйәсәте актив сығарыу мөмкинлеген бөтөргән йәки уны тыйған. Тарихты яңынан яҙырға ярамай; билдәләмә һорауы буйынса ҡайтарылған сәйәсәт ҡулланығыҙ.
-- 2-се аҙым тәғәйенләнеш иҫәбен асыҡтан-асыҡ теркәй, шуға күрә иҫәп ҡабул итеү `ExplicitOnly` булғанда ла күсереү эшләй. Оҡшаш исемле CLI һаҡлағысы иҫәпте лә, балансты ла теркәмәй; ул тағы бер инструкция өҫтәү урынына эште өҙә.
-- Комиссия буйынса кире ҡағыу инструкция ғәҙәттәгесә уңышлы үтәлгәнсе үк була. Түләүсене һайлағыҙ, CLI-ның комиссия иҫәбендәге түләү активын һәм максимум сумманы ҡарағыҙ һәм шул балансты тикшерегеҙ.
-- Шул уҡ локаль селтәрҙә ҡабат эшләтеү алдағы баланстарҙан башлана, ә `kagami keys` инде булған `./cookbook-recipient` менән эшләүҙән баш тарта. Яңы генерацияланған локаль селтәрҙе ебәрегеҙ һәм был каталогты юйығыҙ, йәки абсолют ҡиммәттәр урынына баланс үҙгәрештәрен сағыштырығыҙ. Base58 ID урынына бер ҡасан да дөрөҫ булмаған осраҡлы тамғалар теҙмәһен ҡуймағыҙ.
+- Составында `#` булған ID — актив билдәләмәһенең каноник ID-һы түгел, ә псевдоним йәки аныҡ баланстың литералы. `--definition` менән префиксһыҙ Base58 ҡиммәтен ҡулланығыҙ йәки `--definition-alias` менән бәйләнгән псевдонимды тапшырығыҙ.
+- `Scale` хатаһы һандың кәсер өлөшөндәге цифрҙар һаны билдәләмәлә рөхсәт ителгәндән күберәк булыуын аңлата.
+- Һорау `Mintability` сәбәбе менән кире ҡағылһа, `Once`, `Not` йәки `Limited(n)` сәйәсәте буйынса берәмектәр сығарыу сигенә етелгән йәки уларҙы сығарыу тыйылған. Тарихты яңынан яҙмағыҙ. Билдәләмәне уҡыу һорауына яуапта ҡайтарылған сәйәсәтте ҡулланығыҙ.
+- Айырым күрһәтелмәһә, теркәлмәгән аккаунт ID-һына актив күсергәндә шул аккаунт булдырыла. Селтәрҙә был мөмкинлек һүндерелгән булыуы ихтимал, шуға күрә 2-се аҙымда тәүҙә алыусының аккаунты теркәлә.
+- `Can't register asset definition` хатаһы ҡул ҡуйыусының `--domain` параметрында күрһәтелгән доменға эйә булмауын аңлата. `CanManageAssetDefinitionAlias` хаҡындағы хата псевдоним менән идара итеү рөхсәте бирелмәгәнен күрһәтә.
+- Комиссияға бәйле кире ҡағыу инструкция үтәлә башлағансы була. Түләүсене һайлағыҙ һәм уның XOR балансын тикшерегеҙ.
+- Алдан билдәләнгән локаль билдәләмә алдағы эшләтеп ебәреүҙән һаҡланып ҡалһа, яңы локаль селтәр булдырып эшләтеп ебәрегеҙ йәки булған торош менән эште дауам итегеҙ. Base58 форматындағы ID урынына бер ҡасан да форматҡа тап килмәгән осраҡлы символдар теҙмәһен ҡуймағыҙ.
 
-## Сығанаҡ һәм уның менән бәйле документтар {#source-and-related-docs}
+## Сығанаҡ код һәм бәйле документтар {#source-and-related-docs}
 
-- [Аҡсаның ғүмере циклын интеграциялау һынауҙары ҡуйылған commit-та](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/asset.rs)
-- [Rust активтар төҙөлөшө миҫалдары ҡуйылған commit буйынса](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha/examples/tutorial.rs)
+- [Беркетелгән коммитта активтың йәшәү циклы өсөн интеграция һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/asset.rs)
+- [Беркетелгән коммитта Rust телендә актив булдырыу миҫалдары](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/examples/tutorial.rs)
 - [Активтар](/ba/blockchain/assets.md)
 - [Инструкциялар](/ba/blockchain/instructions.md)
-- [Разрешение токендары](/ba/reference/permissions.md)
+- [Рөхсәт токендары](/ba/reference/permissions.md)
 - [JavaScript һәм TypeScript](/ba/guide/tutorials/javascript.md)

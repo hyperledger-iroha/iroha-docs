@@ -1,105 +1,75 @@
 ---
 translation_locale: ka
 translation_source: /cookbook/multisig.md
-translation_source_hash: 7fca7feca0c27d41a14d1c38497c23aa9f1afe37c5ac19cd8e79c487dc35cc5e
+translation_source_hash: d2a38616a9961299efff6d5901fcf16ab3a36e6592a425eb30e9d388ed173abe
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
-# დაწონილი მულტისიგი {#weighted-multisig}
 
-## შედეგები {#outcome}
+# შეწონილი მრავალხელმოწერა {#weighted-multisig}
 
-დარეგისტრირეთ Taira სამი წევრის წონის მულტისიგის ანგარიში, შემოთავაზეთ მეტამონაცემების ინსტრუქცია, დაამტკიცეთ ის საკმარისი წონით, რომ შეესაბამებინათ კვორუმს და გადაამოწმეთ განხორციელება მრავალსიგის საანგარიშო მდგომარეობიდან.
+## შედეგი {#outcome}
+
+შექმენით ანგარიში, რომელსაც რამდენიმე ადამიანი ერთად აკონტროლებს. ლოკალურ ქსელში დაარეგისტრირებთ სამწევრიან შეწონილ მრავალხელმოწერიან ანგარიშს, შესთავაზებთ მეტამონაცემების ცვლილებას, დაამტკიცებთ მას კვორუმისთვის საკმარისი წონით და შედეგს მრავალხელმოწერიანი ანგარიშის მდგომარეობაში შეამოწმებთ.
 
 ## წინაპირობები {#prerequisites}
 
-- სამი კანონიკური I105 ხელმოწერის ID `SIGNER_A`, `SIGNER_B` და `SIGNER_C`.
-- დაფინანსებული Taira კონფიგურაციები კრიპტოგრაფიული ხელმომწერებისთვის A და C. შემოთავაზებელი და თითოეული დამტკიცებელი იხდის საკუთარ ტრანზაქციას.
-- CLI-ით ჩაწერისას გამოიყენება `--fee-payer authority`; CLI ხელმოწერამდე იღებს ზუსტი საფასურის შეფასებას Taira-ს საფასურის აქტივში.
-- რეგისტრაციის ნაბიჯისთვის: Rust კლიენტის პროექტი, რომელიც დამოკიდებულია `iroha`-სა და `iroha_model_base`-ზე და დამაგრებულია Iroha-ს იმავე წყარო კოდის რევიზიაზე, რომელზეც Taira მუშაობს. შემდგომი წინადადებისა და დამტკიცების ნაბიჯები CLI-ს იყენებს.
-- ამჟამინდელი აღმასრულებლის მრავალნიშნა ფუნქცია ჩართულია. რეგისტრაცია ხელმისაწვდომია რიგითი ანგარიშებისთვის Iroha 3 შესრულების გარემოში, თუმცა Taira პოლიტიკა და საფასურის მიღება კვლავ გამოიყენება; გამოიყენეთ localnet, თუ საზოგადოებრივი განთავსება უარყოფს ამას.
+- გენერირებული ლოკალური ქსელი გვერდიდან [Iroha-ს გაშვება](/ka/get-started/launch-iroha.md) ფაილით `./localnet/client.toml` და ბინარული ფაილები `iroha` და `kagami`.
+- `jq` და `openssl`.
+
+თითოეული წევრისთვის ერთი კლიენტი შექმენით. ყოველი წევრი, რომელიც წინადადებას წარადგენს ან ამტკიცებს, საკუთარი ტრანზაქციის საფასურს თავად იხდის, ამიტომ დააფინანსეთ A და C. გადარიცხვა თითოეულ ანგარიშს არეგისტრირებს კიდეც:
 
 ```bash
-SIGNER_A_CONFIG=./taira.signer-a.toml
-SIGNER_C_CONFIG=./taira.signer-c.toml
-test -n "$SIGNER_A"
-test -n "$SIGNER_B"
-test -n "$SIGNER_C"
+CONFIG=./localnet/client.toml
+SIGNERS=./localnet/signers
+
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir "$SIGNERS" --names signer-a,signer-b,signer-c
+
+member_key() { awk -F'"' '/^public_key/ {print $2}' "$SIGNERS/$1.toml"; }
+KEY_A="$(member_key signer-a)"
+KEY_B="$(member_key signer-b)"
+KEY_C="$(member_key signer-c)"
+
+FUNDER="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")")"
+for KEY in "$KEY_A" "$KEY_C"; do
+  iroha --config "$CONFIG" --fee-payer authority \
+    ledger asset transfer --definition-alias xor#universal \
+    --account "$FUNDER" \
+    --to "$(iroha tools address convert --network-prefix 753 "$KEY")" \
+    --quantity 100
+done
 ```
 
 ## ნაბიჯები {#steps}
 
-### 1. დაარეგისტრირეთ წონიერი პოლიტიკა {#_1-register-a-weighted-policy}
+### 1. შეწონილი პოლიტიკის რეგისტრაცია {#_1-register-a-weighted-policy}
 
-ხელმომწერ C-ს აქვს წონა 2; A-სა და B-ს თითოეულს — წონა 1. ამიტომ 3-ის კვორუმს სჭირდება C და ან A, ან B. აქ `registrar` არის `iroha::blocking::Client`, რომლის `submit` ელოდება Applied საბოლოობას. რეგისტრაციამდე კანონიკური ანგარიში გამოიყვანეთ ზუსტად ამ პოლიტიკიდან, შემდეგ იგივე მნიშვნელობა გადაეცით `MultisigRegister::with_account`-ს:
-
-```rust
-use std::{collections::BTreeMap, num::{NonZeroU16, NonZeroU64}};
-use iroha::{
-    data_model::{
-        account::{MultisigMember, MultisigPolicy},
-        prelude::*,
-        transaction::FeePaymentIntent,
-    },
-    executor_data_model::isi::multisig::{
-        MultisigApprove, MultisigProposalId, MultisigProposalNonce,
-        MultisigPropose, MultisigRegister, MultisigSpec,
-    },
-};
-use iroha_model_base::domain::DomainId;
-
-let spec = MultisigSpec::new(
-    BTreeMap::from([
-        (signer_a.clone(), 1),
-        (signer_b.clone(), 1),
-        (signer_c.clone(), 2),
-    ]),
-    NonZeroU16::new(3).unwrap(),
-    NonZeroU64::new(3_600_000).unwrap(),
-);
-let members = spec
-    .signatories
-    .iter()
-    .map(|(account, weight)| {
-        let key = account
-            .controller()
-            .single_signatory()
-            .expect("multisig members must be single-key accounts");
-        MultisigMember::new(key.clone(), u16::from(*weight))
-            .expect("weights are nonzero")
-    })
-    .collect();
-let policy = MultisigPolicy::new(spec.quorum.get(), members)?;
-let multisig_account = AccountId::new_multisig(policy);
-let register = MultisigRegister::with_account(
-    multisig_account.clone(),
-    None::<DomainId>,
-    spec,
-);
-
-registrar.submit::<InstructionBox>(
-    register.into(),
-    FeePaymentIntent::authority(Vec::new(), None),
-)?;
-println!("{}", multisig_account.canonical_i105()?);
-```
-
-შეინახეთ დაბეჭდილი მნიშვნელობა CLI ნაბიჯებისათვის:
+პოლიტიკა ჩამოთვლის წევრების საჯარო გასაღებებს, თითოეულის წონასა და კვორუმს. ხელმომწერ C-ს წონა 2-ია; A-სა და B-ს წონა თითო ერთეულია. ამიტომ 3-ის ტოლ კვორუმს სჭირდება C და კიდევ A ან B.
 
 ```bash
-MULTISIG_ACCOUNT='<POLICY_DERIVED_I105_ACCOUNT_ID>'
+iroha --config "$CONFIG" --output-format text --fee-payer authority \
+  ledger multisig register \
+  --signatories "$KEY_A" "$KEY_B" "$KEY_C" \
+  --weights 1 1 2 \
+  --quorum 3 \
+  --transaction-ttl 1h |
+  tee multisig-register.txt
+
+MULTISIG_ACCOUNT="$(sed -n 's/^multisig account id: //p' multisig-register.txt)"
 test -n "$MULTISIG_ACCOUNT"
 ```
 
-დამაგრებულ რევიზიაზე CLI-ის რეგისტრაციის ბრძანება ბეჭდავს თავის დროებით seed-ს, სანამ შესრულების გარემო მას გასაღებს შეუცვლის. ეს seed კონტროლერად ხელახლა არ გამოიყენოთ. კონტროლერის პირადი გასაღები არ არსებობს: მრავალხელმოწერიანი ანგარიშის უფლებამოსილება მხოლოდ დამტკიცებული წინადადებებიდან მოდის. CLI-დან რეგისტრაციისთვის კი პოლიტიკიდან გამოყვანილი მნიშვნელობა გადაეცით `ledger multisig register --account`-ს.
+ანგარიშის ID პოლიტიკიდან გამოიყვანება, ამიტომ ერთი და იგივე გასაღებები, წონები და კვორუმი ყოველთვის ერთსა და იმავე ანგარიშს იძლევა. კონტროლერის პირადი გასაღები არ არსებობს: მრავალხელმოწერიანი ანგარიშის უფლებამოსილება მხოლოდ დამტკიცებული წინადადებებიდან მოდის. წევრებს, რომლებსაც ანგარიში არ აქვთ, ის ეხსნებათ. `--transaction-ttl` ზღუდავს, რამდენ ხანს შეუძლია წინადადებას თანხმობების შეგროვება; ნაგულისხმევია ერთი საათი.
 
-### 2. შეადგინეთ ერთი ინსტრუქცია ისე, რომ მას არ წარუდგინოთ {#_2-build-one-instruction-without-submitting-it}
+### 2. ერთი ინსტრუქციის აგება გაგზავნის გარეშე {#_2-build-one-instruction-without-submitting-it}
 
-გლობალური `--emit-instructions` გადამრთველი ინსტრუქციების მასივს წარდგენის ნაცვლად სტანდარტულ გამოსავალში ბეჭდავს, ამიტომ საფასური არ იხარჯება.
+გლობალური პარამეტრი `--emit-instructions` ინსტრუქციების მასივს სტანდარტულ გამოსატან ნაკადში ბეჭდავს. ის ტრანზაქციას არ აგზავნის და ამიტომ საკომისიოს არ ხარჯავს. მნიშვნელობა [კანონიკური JSON](/ka/blockchain/metadata.md#json-input-for-the-cli) უნდა იყოს, ამიტომ ბრძანება მის შემდეგ ახალ ხაზზე გადასვლას არ ამატებს.
 
 ```bash
-printf '"approved"\n' |
-  iroha --config "$SIGNER_A_CONFIG" --emit-instructions \
+printf '"approved"' |
+  iroha --config "$SIGNERS/signer-a.toml" --emit-instructions \
     account meta set \
     --id "$MULTISIG_ACCOUNT" \
     --key cookbook_quorum \
@@ -108,50 +78,42 @@ printf '"approved"\n' |
 jq . multisig-instructions.json
 ```
 
-### 3. კრიპტოგრაფიული ხელმოწერის სახით შეთავაზება A {#_3-propose-as-signer-a}
+### 3. წინადადების წარდგენა ხელმომწერი A-ს სახელით {#_3-propose-as-signer-a}
 
-წინადადების ავტორი ავტომატურად ამატებს საკუთარ წონას. შექმენით წინადადების ახალი nonce და შეინახეთ ის ნებისმიერი განმეორებითი ცდისთვის. დაიმახსოვრეთ CLI-ის მიერ დაბეჭდილი წინადადების ID და ინსტრუქციის ჰეში; დამტკიცებები ორივეს უკავშირდება.
+წინადადების წარმდგენი საკუთარ წონას ავტომატურად ამატებს. ერთჯერადი რიცხვი ამ წინადადებას ადგენს: შეინახეთ ის და, თუ ხელახლა ცდა დაგჭირდებათ, იგივე მნიშვნელობა გამოიყენეთ.
 
 ```bash
-PROPOSAL_NONCE="$(openssl rand -hex 32)"
-PROPOSE_OUTPUT="$({
-  iroha --config "$SIGNER_A_CONFIG" \
-    --output-format text \
-    --fee-payer authority \
-    ledger multisig propose \
-    --proposal-nonce "$PROPOSAL_NONCE" \
-    --account "$MULTISIG_ACCOUNT" \
-    < multisig-instructions.json
-})"
-printf '%s\n' "$PROPOSE_OUTPUT"
+NONCE="$(openssl rand -hex 32)"
 
-PROPOSAL_ID="$({
-  printf '%s\n' "$PROPOSE_OUTPUT" |
-    sed -n 's/^proposal_id: //p' |
-    head -n 1
-})"
-INSTRUCTIONS_HASH="$({
-  printf '%s\n' "$PROPOSE_OUTPUT" |
-    sed -n 's/^instructions_hash: //p' |
-    head -n 1
-})"
-test -n "$PROPOSAL_ID"
-test -n "$INSTRUCTIONS_HASH"
+iroha --config "$SIGNERS/signer-a.toml" \
+  --output-format text \
+  --fee-payer authority \
+  ledger multisig propose \
+  --account "$MULTISIG_ACCOUNT" \
+  --proposal-nonce "$NONCE" \
+  < multisig-instructions.json |
+  tee multisig-propose.txt
+
+PROPOSAL_ID="$(sed -n 's/^proposal_id: //p' multisig-propose.txt)"
+INSTRUCTIONS_HASH="$(sed -n 's/^instructions_hash: //p' multisig-propose.txt)"
+test -n "$PROPOSAL_ID" && test -n "$INSTRUCTIONS_HASH"
 ```
 
-ჩამოთვალეთ ჯერ კიდევ გამოწვეული წინადადება მკაფიო შეზღუდული შერჩევით:
+დამტკიცება ორივე მნიშვნელობას ასახელებს: `proposal_id` ირჩევს წინადადებას, `instructions_hash` კი მის ზუსტ შინაარსს კრიპტოგრაფიულად აფიქსირებს. აქ ტექსტური გამოტანაა საჭირო, რადგან JSON ქვითარი ამ მნიშვნელობებს არ შეიცავს.
+
+გამოიტანეთ მოლოდინში მყოფი წინადადება და დამტკიცებამდე მისი შინაარსი შეამოწმეთ:
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-c.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 ```
 
-### 4. დამტკიცდეს როგორც კრიპტოგრაფიული ხელმოწერა C {#_4-approve-as-signer-c}
+### 4. დამტკიცება ხელმომწერი C-ს სახელით {#_4-approve-as-signer-c}
 
-A-ს წონა 1 და C-ის წონა 2 აღწევს კვორუმს 3 და ახორციელებს შემოთავაზებულ ინსტრუქციას, როგორც მრავალნიშნა ანგარიშს.
+A-ს წონა 1 და C-ს წონა 2 ერთად კვორუმს, 3-ს, აღწევს და შემოთავაზებული ინსტრუქცია მრავალხელმოწერიანი ანგარიშის სახელით სრულდება.
 
 ```bash
-iroha --config "$SIGNER_C_CONFIG" \
+iroha --config "$SIGNERS/signer-c.toml" \
   --fee-payer authority \
   ledger multisig approve \
   --account "$MULTISIG_ACCOUNT" \
@@ -159,72 +121,247 @@ iroha --config "$SIGNER_C_CONFIG" \
   --instructions-hash "$INSTRUCTIONS_HASH"
 ```
 
-Rust კლიენტს შეუძლია გააგრძელოს იმავე, პოლიტიკიდან გამოყვანილი ანგარიშით და ზემოთ გამოყენებული სასიცოცხლო ციკლის ორი ინსტრუქციით. თითოეული ხელმომწერის კლიენტი არის `iroha::blocking::Client`; წინადადების ID გამოიყვანება კლიენტის ქსელიდან, მრავალხელმოწერიანი ანგარიშიდან და ახალი nonce-დან:
+### 5. იგივე Rust-ით {#_5-do-the-same-from-rust}
+
+აქ `registrar`, `signer_a_client` და `signer_c_client` არის `iroha::blocking::Client` ტიპის მნიშვნელობები, `key_a`, `key_b` და `key_c` კი — წევრების `PublicKey` მნიშვნელობები:
 
 ```rust
+use std::num::NonZeroU64;
+use iroha::{
+    data_model::{
+        account::{MultisigMember, MultisigPolicy},
+        prelude::*,
+        transaction::FeePaymentIntent,
+    },
+    executor_data_model::isi::multisig::{
+        MultisigApprove, MultisigProposalId, MultisigProposalNonce, MultisigPropose,
+        MultisigRegister, MultisigSpec,
+    },
+};
+
+let fee = FeePaymentIntent::authority(Vec::new(), None);
+let policy = MultisigPolicy::new(
+    3,
+    vec![
+        MultisigMember::new(key_a, 1)?,
+        MultisigMember::new(key_b, 1)?,
+        MultisigMember::new(key_c, 2)?,
+    ],
+)?;
+let multisig_account = AccountId::new_multisig(policy.clone());
+let spec = MultisigSpec::new(policy, NonZeroU64::new(3_600_000).unwrap());
+registrar.submit::<InstructionBox>(
+    MultisigRegister::with_account(
+        multisig_account.clone(),
+        None,
+        spec,
+    )
+    .into(),
+    fee.clone(),
+)?;
+
 let instructions = vec![SetKeyValue::account(
     multisig_account.clone(),
     "cookbook_quorum".parse()?,
     Json::from("approved"),
-).into()];
+)
+.into()];
 let instructions_hash = HashOf::new(&instructions);
-// A fresh nonzero nonce, for example from `openssl rand -hex 32`.
-let proposal_nonce: MultisigProposalNonce = "<FRESH_64_HEX_NONCE>".parse()?;
+let nonce = MultisigProposalNonce::new(nonce_bytes)?;
 let proposal_id = MultisigProposalId::derive(
     signer_a_client.client().network_id(),
     &multisig_account,
-    &proposal_nonce,
+    &nonce,
 );
 signer_a_client.submit::<InstructionBox>(
-    MultisigPropose::new(
-        multisig_account.clone(),
-        proposal_nonce,
-        instructions,
-        None,
-    )
-    .into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+    MultisigPropose::new(multisig_account.clone(), nonce, instructions, None).into(),
+    fee.clone(),
 )?;
 signer_c_client.submit::<InstructionBox>(
-    MultisigApprove::new(multisig_account, proposal_id, instructions_hash)
-        .into(),
-    FeePaymentIntent::authority(Vec::new(), None),
+    MultisigApprove::new(multisig_account, proposal_id, instructions_hash).into(),
+    fee,
 )?;
 ```
+
+`nonce_bytes` ნულისგან განსხვავებული შემთხვევითი `[u8; 32]`-ია. რეგისტრაცია უარყოფს ანგარიშის ID-ს, რომელიც პოლიტიკას არ შეესაბამება.
+
+### 6. იგივე JavaScript-ით {#_6-do-the-same-from-javascript}
+
+ეს მაგალითი იყენებს კავშირს [JavaScript-ის პრაქტიკული გაკვეთილიდან](/ka/guide/tutorials/javascript.md#connect). `keysA`, `keysB` და `keysC` სამი წევრის გასაღებების წყვილებია, `registrarKeys` კი თანხის მქონე ანგარიშს ეკუთვნის. ნამდვილ აპლიკაციაში თითოეული წევრი ხელს საკუთარ მოწყობილობაზე აწერს:
+
+```js
+import { randomBytes } from "node:crypto";
+import {
+  AccountAddress,
+  MultisigSpecBuilder,
+  buildProposeMultisigInstruction,
+  buildRegisterMultisigInstruction,
+  buildSetAccountKeyValueInstruction,
+  noritoEncodeInstruction,
+  publicKeyMultihash,
+  quoteAndSignTransaction,
+} from "@iroha/iroha-js";
+
+const accountOf = ({ publicKey, algorithm }) =>
+  AccountAddress.fromAccount({ publicKey, algorithm }).toI105(chainDiscriminant);
+const memberKey = (keys) =>
+  publicKeyMultihash(keys.publicKey, { algorithm: keys.algorithm });
+
+async function submit(keys, instruction) {
+  const authority = accountOf(keys);
+  const signed = await quoteAndSignTransaction(
+    torii,
+    {
+      networkId,
+      authority,
+      instructions: [instruction],
+      feePayment: { payer: "authority", chargeLimits: [] },
+      privateKey: keys.privateKey,
+      privateKeyAlgorithm: keys.algorithm,
+    },
+    { canonicalAuth: { accountId: authority, privateKey: keys.privateKey } },
+  );
+  return torii.submitTransactionAndWait(signed.signedTransaction);
+}
+
+// The API returns a hash as plain hex. An instruction needs `hash:<HEX>#<CRC-16>`.
+function hashLiteral(hex) {
+  const body = hex.toUpperCase();
+  let crc = 0xffff;
+  for (const byte of Buffer.from(`hash:${body}`)) {
+    crc ^= byte << 8;
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = (crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1) & 0xffff;
+    }
+  }
+  return `hash:${body}#${crc.toString(16).toUpperCase().padStart(4, "0")}`;
+}
+
+// 1. Register the policy: C and one other member must agree.
+const spec = new MultisigSpecBuilder()
+  .setThreshold(3)
+  .setTransactionTtlMs(3_600_000)
+  .addMember(memberKey(keysA), 1)
+  .addMember(memberKey(keysB), 1)
+  .addMember(memberKey(keysC), 2)
+  .build();
+const multisigAccountId = spec.accountAddress().toI105(chainDiscriminant);
+await submit(
+  registrarKeys,
+  buildRegisterMultisigInstruction({ accountId: multisigAccountId, spec }),
+);
+
+// 2. A proposes. Store the nonce first, so that a retry uses the same one.
+const proposalNonce = randomBytes(32).toString("hex");
+const change = buildSetAccountKeyValueInstruction({
+  accountId: multisigAccountId,
+  key: "cookbook_quorum",
+  value: "approved",
+});
+await submit(
+  keysA,
+  // In TypeScript, add `as any` to these options: the SDK types lack `proposalNonce`
+  // and do not accept encoded instructions.
+  buildProposeMultisigInstruction({
+    accountId: multisigAccountId,
+    spec,
+    proposalNonce,
+    // The node needs this value. It can be at most the limit of the policy.
+    transactionTtlMs: 3_600_000,
+    // The node reads a proposed instruction only in its encoded form.
+    instructions: [
+      noritoEncodeInstruction(change, chainDiscriminant).toString("base64"),
+    ],
+  }),
+);
+
+// 3. C reads the proposal, checks its instructions, and approves it.
+const { proposals } = await torii.queryMultisigProposals(
+  // Without the status, the answer also contains finished proposals.
+  { multisigAccountId, status: ["COLLECTING_SIGNATURES"] },
+  { canonicalAuth: { accountId: accountOf(keysC), privateKey: keysC.privateKey } },
+);
+const [proposal] = proposals;
+console.log(JSON.stringify(proposal, null, 2));
+
+await submit(keysC, {
+  Custom: {
+    payload: {
+      Approve: {
+        account: multisigAccountId,
+        proposal_id: proposal.proposal_id,
+        instructions_hash: hashLiteral(proposal.instructions_hash),
+      },
+    },
+  },
+});
+```
+
+SDK-ს დამტკიცების ასაგები ფუნქცია ჯერ არ აქვს, ამიტომ მაგალითი ამ ინსტრუქციას პირდაპირ წერს.
+
+### 7. მისამართის გამოთვლა Python-ში {#_7-calculate-the-address-in-python}
+
+Python SDK მრავალხელმოწერიანი ანგარიშის მისამართს მისი პოლიტიკიდან ითვლის. გამოიყენეთ ის მისამართის შესამოწმებლად, სანამ მასზე ფულს გაგზავნით. SDK-ს არ შეუძლია პოლიტიკის რეგისტრაცია, წინადადების წარდგენა ან დამტკიცება. ამ ნაბიჯებისთვის ზემოთ მოცემული CLI ბრძანებები თქვენი პროგრამიდან გამოიძახეთ.
+
+```bash
+export KEY_A KEY_B KEY_C
+```
+
+```python
+import os
+
+from iroha_python import AccountAddress, CurveId, MultisigMember
+
+
+def member(variable: str, weight: int) -> MultisigMember:
+    # `client-configs` creates Ed25519 keys. The first 3 bytes are the type and the length.
+    public_key = bytes.fromhex(os.environ[variable])[3:]
+    return MultisigMember(CurveId.ED25519, public_key, weight)
+
+
+address = AccountAddress.from_multisig_policy(
+    threshold=3,
+    members=[member("KEY_A", 1), member("KEY_B", 1), member("KEY_C", 2)],
+)
+print(address.to_i105(753))
+```
+
+შედეგი უნდა ემთხვეოდეს `$MULTISIG_ACCOUNT`-ს. ამიტომ ყველა წევრმა უნდა იცოდეს გასაღებები, წონები და კვორუმი. ერთი განსხვავებული მნიშვნელობა სხვა ანგარიშს იძლევა.
 
 ## შემოწმება {#verify}
 
-წაიკითხეთ განცხადება და დაადასტურეთ, რომ წინადადება აღარ არის მოსალოდნელი:
+წაიკითხეთ მიღებული მდგომარეობა და დარწმუნდით, რომ წინადადება მოლოდინში აღარ არის:
 
 ```bash
-iroha --config "$SIGNER_A_CONFIG" account meta get \
+iroha --config "$CONFIG" account meta get \
   --id "$MULTISIG_ACCOUNT" \
   --key cookbook_quorum
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig list all \
+iroha --config "$SIGNERS/signer-a.toml" ledger multisig list all \
   --multisig-selector "$MULTISIG_ACCOUNT"
 
-iroha --config "$SIGNER_A_CONFIG" ledger multisig inspect \
+iroha --config "$CONFIG" ledger multisig inspect \
   --account "$MULTISIG_ACCOUNT" \
   --json |
-  jq .
+  jq '{threshold, total_weight, weights: [.members[].weight]}'
 ```
 
-მეტამონაცემების მნიშვნელობა უნდა იყოს `"approved"`, დაფიქსირებული წინადადების ID და ინსტრუქციის ჰეში აღარ უნდა ჩანდეს მომლოდინედ, ხოლო შემოწმებულმა კონტროლერმა უნდა აჩვენოს `threshold` `3`, `total_weight` `4` და წევრების წონები 1, 1 და 2; წევრები საჯარო გასაღებების მიხედვით არის დალაგებული.
+მეტამონაცემის მნიშვნელობა უნდა იყოს `"approved"`, წინადადება სიაში აღარ უნდა ჩანდეს, შემოწმებული პოლიტიკა კი უნდა აჩვენებდეს ზღვარს `3` და ჯამურ წონას `4`.
 
 ## პრობლემების აღმოფხვრა {#troubleshooting}
 
-- `not qualified to propose multisig` ან `not qualified to approve multisig` ნიშნავს, რომ წინადადების წარმდგენი ან დამამტკიცებელი კლიენტი პოლიტიკაში რეგისტრირებულ არცერთ I105 ID-ს არ შეესაბამება.
-- საბოლოო დამტკიცება შეიძლება უარი თქვას, როდესაც მულტისიგის ანგარიშს არ აქვს ნებართვა შემოთავაზებული ინსტრუქციების შესრულებისთვის. მიეცით ავტორიზაციის პრინციპალი მულტიზიგის ანგარიშით, და არა მხოლოდ მის ცალკეულ კრიპტოგრაფიულ ხელმოწერებს, შემდეგ კი შეეცადეთ დარჩენილ კრიპტოლოგიურ ხელმოწერას კვლავ.
-- მომლოდინე წინადადების არარსებობა შეიძლება ნიშნავდეს, რომ კვორუმი უკვე მიღწეულია, TTL ამოიწურა, ან გამოყენებულია არასწორი წინადადების ID, ინსტრუქციის ჰეში ან ანგარიშის სელექტორი. ახალი nonce-ით ხელახლა შეთავაზებამდე მოთხოვნით წაიკითხეთ შედეგად მიღებული მდგომარეობა.
-- ორმაგი დამტკიცებები არ დამატებს წონას. თითოეული რეგისტრირებული ხელმომწერი თავის კონფიგურირებულ წონას მაქსიმუმ ერთხელ უწევს.
-- აკრძალულია ჩვეულებრივი ტრანზაქციის პირდაპირი ხელმოწერა. ყოველთვის გამოიყენეთ `MultisigPropose` და `MultisigApprove`.
-- CLI რეგისტრაციის დროს დაბეჭდილი ანგარიში ვერ იპოვის, თქვენ დაიჭირეთ დროებითი თესლი. გამოიყვანეთ კანონიკური ანგარიში ბრძანებული პოლიტიკიდან და რეგისტრირდით აღნიშნული ღირებულებით, როგორც ზემოთ მოცემულია.
+- `not qualified to propose multisig` ან `not qualified to approve multisig` ნიშნავს, რომ კლიენტის გასაღები პოლიტიკის წევრი არ არის.
+- `custom instructions require an executor upgrade` შეიძლება ნიშნავდეს, რომ კვანძმა ვერ წაიკითხა თქვენი პროგრამის მიერ შექმნილი მრავალხელმოწერიანი ინსტრუქცია. მიზეზს კვანძის ჟურნალი აჩვენებს, მაგალითად, აკლია `transaction_ttl_ms`.
+- `multisig occurrence already reserved` ნიშნავს, რომ ამ ერთჯერადი რიცხვის მქონე წინადადება რეესტრში უკვე მოხვდა. სანამ ახალი ერთჯერადი რიცხვით კიდევ ერთს შექმნით, მოძებნეთ ის.
+- ბოლო დამტკიცება შეიძლება უარიყოს, როცა მრავალხელმოწერიან ანგარიშს შემოთავაზებული ინსტრუქციების შესრულების უფლება არ აქვს. უფლებამოსილება თავად მრავალხელმოწერიან ანგარიშს მიანიჭეთ და არა მხოლოდ მის ცალკეულ ხელმომწერებს, შემდეგ კი დარჩენილმა ხელმომწერმა ხელახლა სცადოს.
+- თუ მოლოდინში მყოფი წინადადება არ ჩანს, შესაძლოა კვორუმი უკვე შეგროვდა, TTL ამოიწურა ან არასწორი ანგარიში აირჩიეთ. ახალი წინადადების წარდგენამდე მიღებული მდგომარეობა მოთხოვნით შეამოწმეთ.
+- განმეორებითი დამტკიცებები წონას არ მატებს. ყოველი რეგისტრირებული ხელმომწერის კონფიგურირებული წონა მაქსიმუმ ერთხელ ითვლება.
+- წინადადების გასაუქმებლად გაუშვით `ledger multisig cancel` მისი ID-ით, ჰეშითა და ახალი ერთჯერადი რიცხვით. გაუქმება თავადაც წინადადებაა და იმავე კვორუმს საჭიროებს.
 
-## წყარო და შესაბამისი დოკუმენტები {#source-and-related-docs}
+## წყარო და დაკავშირებული დოკუმენტები {#source-and-related-docs}
 
-- [მრავალხელმოწერა ინტეგრაციის ტესტები დამაგრებული წყარო კოდის გადახედვაზე](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/multisig.rs)
-- [მრავალხელმოწერა მონაცემთა მოდელი დამაგრებული წყარო კოდის გადახედვაზე](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/isi.rs)
-- [CLI მრავალფუნქციური განხორციელება ჩაკეტილი წყარო კოდის რევიზიის დროს](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/main_shared.rs)
-- [ოპერაციები](/ka/blockchain/transactions.md)
-- [ნებართვები და როლები](./permissions-and-roles.md)
+- [მრავალხელმოწერის ინტეგრაციული ტესტები დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/multisig.rs)
+- [მრავალხელმოწერის მონაცემთა მოდელი დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/isi.rs)
+- [მრავალხელმოწერის იმპლემენტაცია CLI-ში დამაგრებულ კომიტზე](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/main_shared.rs)
+- [ტრანზაქციები](/ka/blockchain/transactions.md)
+- [უფლებები და როლები](./permissions-and-roles.md)

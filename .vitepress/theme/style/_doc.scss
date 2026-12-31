@@ -1,0 +1,192 @@
+.vp-doc {
+  font-weight: 380;
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 640;
+    text-wrap: balance;
+  }
+
+  h1 {
+    margin-bottom: 1.5rem;
+    font-size: clamp(2rem, 1.5rem + 1.8vw, 2.75rem);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+  }
+
+  h2 {
+    margin-top: 3.25rem;
+    padding-top: 0;
+    font-size: 1.55rem;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    border-top: 0;
+  }
+
+  h3 {
+    margin-top: 2.25rem;
+    font-size: 1.17rem;
+    letter-spacing: -0.015em;
+  }
+
+  p,
+  li {
+    line-height: 1.75;
+  }
+
+  p,
+  li,
+  h1,
+  h2,
+  h3 {
+    text-wrap: pretty;
+  }
+
+  > div > p,
+  > div > ul,
+  > div > ol {
+    max-width: 46rem;
+  }
+
+  strong {
+    font-weight: 640;
+  }
+
+  a {
+    font-weight: 500;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  code {
+    font-variant-ligatures: none;
+  }
+
+  :not(pre) > code {
+    padding: 0.15em 0.4em;
+    color: var(--vp-c-text-1);
+    background: var(--vp-c-default-soft);
+    border-radius: 5px;
+  }
+
+  a > code {
+    color: inherit;
+  }
+
+  div[class*='language-'] {
+    margin-right: 0;
+    margin-left: 0;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 12px;
+
+    pre {
+      font-size: 14px;
+      font-variant-ligatures: none;
+    }
+  }
+
+  sup {
+    line-height: 0;
+  }
+
+  table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    font-size: 0.92rem;
+  }
+
+  tr,
+  tr:nth-child(2n) {
+    background: transparent;
+    border-top: 1px solid var(--vp-c-divider);
+  }
+
+  thead tr {
+    border-top: 0;
+  }
+
+  th,
+  td {
+    padding: 0.7rem 1rem;
+    line-height: 1.55;
+    text-align: start;
+    vertical-align: top;
+    border: 0;
+
+    &:first-child {
+      padding-inline-start: 0;
+    }
+  }
+
+  th {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--vp-c-text-2);
+    background: transparent;
+  }
+
+  tr.transposed-table:nth-child(2n + 1) {
+    background: var(--vp-c-bg-soft);
+
+    pre {
+      border: 1px solid var(--vp-c-divider);
+      border-radius: 8px;
+    }
+  }
+
+  tr.transposed-table:nth-child(2n) {
+    background: transparent;
+  }
+
+  section.footnotes {
+    font-size: 0.8rem;
+  }
+
+  .custom-block {
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+  }
+}
+
+.dark .vp-doc {
+  font-weight: 350;
+}
+
+.torii-api-console-page {
+  .VPDoc .container {
+    max-width: 1440px;
+  }
+
+  .VPDoc .content {
+    max-width: 1120px;
+  }
+
+  .VPDoc .content-container {
+    max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .vp-doc {
+    div[class*='language-'] {
+      border-inline: 0;
+      border-radius: 0;
+
+      pre {
+        font-size: 12px;
+      }
+    }
+
+    code {
+      overflow-wrap: anywhere;
+    }
+
+    table code {
+      font-size: 0.75em;
+    }
+  }
+}

@@ -1,10 +1,11 @@
 ---
 translation_locale: ru
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
+translation_source_hash: 83878998fdefbaba16d090eb6d1e0549824f3b3c041b9fc9c4afc61bfb45cda0
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # Обзор языка Kotodama {#kotodama-language-tour}
 
 Kotodama компилирует исходный код `.ko` в байт-код `.to` для виртуальной машины Iroha (IVM). `seiyaku` — это развёрнутый контракт с именованными публичными точками входа, долговременным состоянием и явными правилами доступа. `module` содержит многократно используемые объявления исходного кода, которые пакет может экспортировать.
@@ -61,7 +62,7 @@ koto doc --builtins
 
 Профиль сборки по умолчанию — `dev`, а результаты помещаются в `target/kotodama/dev`: `counter.to`, `counter.manifest.json` и сопутствующие файлы с ключами по хешу, включая карту исходного кода. Артефакт `.to` привязывает интерфейс, который допускает узел. Его манифест и карта исходного кода позволяют инструментам кодировать вызовы и объяснять сбои относительно именно этого артефакта.
 
-Развёрнутый экземпляр остаётся в ожидании, пока не завершится его хук `hajimari`; аккаунту, который запускает хук, для этого нужно разрешение [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) для адреса развёрнутого контракта и точного селектора хука. Текущий владелец экземпляра, если это аккаунт, может выдать `Increment` как `CanUseContractPermission` для развёрнутого адреса аккаунтам, которым разрешено вызывать `increment`. Обладатель выданного таким образом разрешения также может передать его другому аккаунту. Любой может вызвать `current`, потому что в его объявлении явно указано `authorize(anyone)`. Выдача для одного развёрнутого адреса не открывает другой адрес, даже если оба выполняют идентичный байт-код.
+Развёрнутый экземпляр остаётся в ожидании, пока не завершится его хук `hajimari`; аккаунту, который запускает хук, для этого нужно разрешение [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs) для адреса развёрнутого контракта и точного селектора хука. Текущий владелец экземпляра, если это аккаунт, может выдать `Increment` как `CanUseContractPermission` для развёрнутого адреса аккаунтам, которым разрешено вызывать `increment`. Обладатель выданного таким образом разрешения также может передать его другому аккаунту. Любой может вызвать `current`, потому что в его объявлении явно указано `authorize(anyone)`. Выдача для одного развёрнутого адреса не открывает другой адрес, даже если оба выполняют идентичный байт-код.
 
 ## Фирменные ключевые слова {#the-branded-keywords}
 
@@ -223,7 +224,7 @@ koto test trace counter.test.ko
 |`grant_seiyaku_permission(account, permission)` |Выдать одно объявленное разрешение целевого экземпляра. |
 |`grant_seiyaku_lifecycle_permission(account, hook)` |Предоставить доступ к одному объявленному хуку жизненного цикла. |
 |`grant_seiyaku_effect_permission(permission)` |Выдать субъекту целевого контракта разрешение реестра. |
-|`grant_seiyaku_transfer_effect_permission(account, asset_definition, dataspace)` |Позвольте целевому субъекту передать этот баланс активов. |
+| `grant_seiyaku_transfer_effect_permission(account, asset_definition[, dataspace])` | Разрешить целевому субъекту переводить этот баланс актива; для глобального баланса не указывайте `dataspace`. |
 |`state_set(path, value)` |Предварительно задать одно закодированное долговременное значение в целевом экземпляре. |
 |`upgrade_from("previous.to")` |Проверить предварительно заданное предыдущее состояние и подготовить текущую цель как заменяющий код. |
 | `vrf_epoch_seed(epoch, seed)` | Задать 32-байтовый сид VRF для одной конкретной эпохи; эпохи без сида остаются отсутствующими. |
@@ -243,4 +244,4 @@ koto build --upgrade-from previous.to counter.ko
 
 Ошибки времени выполнения содержат вид ошибки из закрытого набора, хеш кода, идентичность точки входа и позицию выполнения. Соответствующая карта исходного кода сопоставляет смещение инструкции с исходным кодом. Вложенные сбои сохраняют местоположение исходного контракта. Номинальные отклонения приложения остаются отдельными от ошибок VM.
 
-Нормативным справочником является закреплённая версия [спецификации языка Kotodama V1](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kotodama_grammar.md); `koto --help` и `koto <command> --help` перечисляют все параметры. Далее см. [пакеты Musubi](./musubi.md), [руководство по детерминизму и случайности](./randomness.md) и [жизненный цикл смарт-контрактов](../../blockchain/smart-contracts.md).
+Нормативным справочником является закреплённая версия [спецификации языка Kotodama V1](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/kotodama_grammar.md); `koto --help` и `koto <command> --help` перечисляют все параметры. Далее см. [пакеты Musubi](./musubi.md), [руководство по детерминизму и случайности](./randomness.md) и [жизненный цикл смарт-контрактов](../../blockchain/smart-contracts.md).

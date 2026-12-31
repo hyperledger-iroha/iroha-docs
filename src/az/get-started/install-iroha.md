@@ -1,34 +1,37 @@
 ---
 translation_locale: az
 translation_source: /get-started/install-iroha.md
-translation_source_hash: 18042d3300379652d3cb5b5244187914dd6f982bc1f1c11dbda893151f44bd35
+translation_source_hash: 9c589fef462b564540b59427aaaeffe205d86b8c082ee52c32399cae098f6fc0
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
 
-# Iroha 3 quraşdır {#install-iroha-3}
+# Iroha 3-ün quraşdırılması {#install-iroha-3}
 
 [`iroha` · `iroha3d` · `kagami`](/az/reference/binaries.md)
 
-Bu səhifə yuxarı axın `hyperledger-iroha/iroha` iş sahəsini istifadə edərək Iroha 3 alət dəsti və ikili faylların cari quraşdırma iş axışını əhatə edir.
+Bu səhifə `hyperledger-iroha/iroha` mənbə kodunun iş sahəsindən istifadə edərək Iroha 3 alətlər dəstinin və icra fayllarının cari quraşdırılma qaydasını təsvir edir.
 
-Birbaşa hostda quraşdırmaq üçün aşağıdakı Rust təlimatlarına əməl edin. Docker ilə dörd validatoru işə salmaq üçün [Iroha 3-ün işə salınması](/az/get-started/launch-iroha.md) təlimatından başlayın.
+Birbaşa hostda quraşdırmaq üçün aşağıdakı Rust təlimatlarına əməl edin. Docker ilə dörd validatoru işə salmaq üçün [Iroha 3-ün işə salınması](/az/get-started/launch-iroha.md#docker-kit) təlimatından başlayın.
 
-## 1. Tələblər {#_1-prerequisites}
+## 1. İlkin şərtlər {#_1-prerequisites}
 
-İlk olaraq bunları quraşdırın:
+Əvvəlcə bunları quraşdırın:
 
-- [rustup](https://www.rust-lang.org/tools/install), buna görə də bərkidilmiş `rust-toolchain.toml` alət zənciri (`1.99.1`) avtomatik olaraq quraşdırılır
+- [rustup](https://www.rust-lang.org/tools/install); onunla `rust-toolchain.toml` faylında bərkidilmiş alətlər dəsti (`1.99.1`) avtomatik quraşdırılır
 - `git`
-- istəyə görə, yerli çoxnövlü sürətli başlatma üçün Docker və Docker Compose
+- istəyə görə, konteynerdə işləyən lokal şəbəkə üçün Linux-da Compose v2 ilə Docker
+- istəyə görə, töhfə yoxlamaları üçün Python 3.11 və ya daha yeni versiya və [ripgrep](https://github.com/BurntSushi/ripgrep)
 
-## 2. İş sahəsini klonlayın {#_2-clone-the-workspace}
+## 2. İş sahəsinin klonlanması {#_2-clone-the-workspace}
 
 ```bash
 git clone --no-checkout https://github.com/hyperledger-iroha/iroha.git
 cd iroha
-git checkout --detach c8c872461e92f04325c350cdd952f4276e96f9dc
+git checkout --detach ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76
 ```
+
+Çatışmayan hər şeyin siyahısını və onu quraşdıran əmrləri görmək üçün işçi nüsxədə `make doctor` əmrini işə salın.
 
 ### Nix ilə əlavə tərtibat mühiti {#optional-nix-development-shell}
 
@@ -40,45 +43,65 @@ rustc --version
 cargo --version
 ```
 
-Alət əlavə etmək üçün [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/0010c5a70039eac101a4846499ba9ceaf43eb65c/flake.nix#L249-L269) faylında `devShells.default` bölməsini tapın. `nativeBuildInputs` siyahısında `pkg-config` sətrindən sonra ayrıca sətirdə `jq` əlavə edin. `exit` əmrini icra edin, mühiti yenidən açın və `jq --version` ilə versiyanı yoxlayın.
+Alət əlavə etmək üçün [`flake.nix`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/flake.nix#L261-L281) faylında `devShells.default` bölməsini tapın. `nativeBuildInputs` siyahısında `pkg-config` sətrindən sonra ayrıca sətirdə `jq` əlavə edin. `exit` əmrini icra edin, mühiti yenidən açın və `jq --version` ilə versiyanı yoxlayın.
 
-## 3. İş sahəsini qurun {#_3-build-the-workspace}
+## 3. İş sahəsinin yığılması {#_3-build-the-workspace}
 
-Hər şeyi qurun:
+Qovşaq proqramını, əmr sətri müştərisini və şəbəkə alətini birlikdə yığın, sonra onları `PATH` dəyişəninə əlavə edin:
 
 ```bash
-cargo build --workspace
+cargo build --locked -p irohad -p iroha_cli -p iroha_kagami
 export PATH="$PWD/target/debug:$PATH"
 ```
 
-Daha kiçik operator yönümlü bir quruluş üçün yalnız əsas ikilikləri tərtib edin:
+`kagami` yanındakı `iroha3d` faylını işə salır və yoxlayır, ona görə də hər ikisini eyni işçi nüsxədən yığın.
 
-[Mənbədən qur](/az/reference/binaries.md#build-from-source)
+Müqavilə paketləri üçün Kotodama alətlərini də yığın:
 
-Alınan ikili fayllar `target/debug/` və ya `target/release/` ünvanına yazılır.
+```bash
+cargo build --locked -p musubi -p kotodama_toolchain
+```
 
-## 4. Quraşdırılmış Alətləri Yoxlayın {#_4-verify-the-installed-tools}
+Optimallaşdırılmış icra faylları üçün `--release` əlavə edin və əvəzində `target/release` qovluğundan istifadə edin:
+
+```bash
+cargo build --locked --release \
+  -p irohad --bin iroha3d --bin iroha3d_taira \
+  -p iroha_cli --bin iroha \
+  -p iroha_kagami --bin kagami
+```
+
+Yaranan icra faylları `target/debug/` və ya `target/release/` qovluğuna yazılır.
+
+`cargo build --workspace` bütün crate-ləri kompilyasiya edir və təxminən 20 dəqiqə çəkir. O, yalnız Iroha-nın özü üzərində işləyəndə lazımdır.
+
+## 4. Quraşdırılmış alətlərin yoxlanması {#_4-verify-the-installed-tools}
 
 ```bash
 iroha3d --help
 iroha3d_taira --help
 iroha --help
 kagami --help
+iroha tools version
 ```
 
-Siz adətən istifadə edəcəyiniz dörd ikilik bunlardır:
+Adətən istifadə edəcəyiniz icra faylları bunlardır:
 
-- standart şəbəkə iştirakçısı demonu üçün `iroha3d`
-- `iroha3d_taira` tək protokol-standart Taira təsdiqedicisi başlatıcısı üçün
-- `iroha` üçün CLI Torii və operator API son nöqtələrinə giriş
-- `kagami` açarlar, blokçeyn genesis texniki göstərişləri və lokalnet profilləri üçün
+| İcra faylı | Nə üçündür |
+| --- | --- |
+| `iroha3d` | qovşağı işə salmaq |
+| `iroha3d_taira` | sabit şəbəkə quruluşu ilə Taira validatorunu işə salmaq |
+| `iroha` | reyestri oxumaq, tranzaksiya göndərmək və operator son nöqtələrini sorğulamaq |
+| `kagami` | lokal şəbəkələri işə salmaq, müqavilələri yerləşdirmək, açarlar və genezis yaratmaq |
+| `musubi` | Kotodama müqavilə paketlərini yığmaq, sınaqdan keçirmək, yerləşdirmək və çağırmaq |
+| `koto` | ayrıca Kotodama mənbə fayllarını yoxlamaq, kompilyasiya etmək, sınaqdan keçirmək və formatlaşdırmaq |
 
-## 5. İxtiyari Localnet və Docker Yolu {#_5-optional-localnet-and-docker-path}
+## 5. İstəyə bağlı lokal şəbəkə və Docker variantı {#_5-optional-localnet-and-docker-path}
 
-Cari mənbə dəstəklənən lokalnet axını Kagami tərəfindən yaradılır. Bu, şəbəkə həmkarı konfiqurasiyalarını, blockchain genesis sənədlərini, müştəri konfiqurasiyasını, köməkçi skriptləri və çıxarılan kodla uyğunlaşan istəyə bağlı Compose faylını yazır:
+Kagami işçi nüsxədəki koda uyğun lokal şəbəkələr yaradır:
 
-- Kagami tərəfindən başladılan və nəzarət olunan yerli şəbəkə üçün `kagami localnet up`
-- yerli həmyaşıd qovşaqların birbaşa işləyən skriptləri üçün `kagami localnet generate`
-- `kagami docker` üçün Docker Compose localnet qovluğundan yaradıldı
+- `kagami localnet up` sizin üçün dörd validatorlu şəbəkəni işə salır və idarə edir
+- `kagami localnet generate` qovşaq konfiqurasiyalarını, imzalanmış genezisi, müştəri konfiqurasiyasını, işə salma və dayandırma skriptlərini seçdiyiniz qovluğa yazır
+- `kagami docker` yaradılmış qovluq üçün Docker Compose faylı yazır
 
-[Başlat Iroha 3](/az/get-started/launch-iroha.md) ilə davam et.
+[Iroha 3-ün işə salınması](/az/get-started/launch-iroha.md) səhifəsi ilə davam edin.

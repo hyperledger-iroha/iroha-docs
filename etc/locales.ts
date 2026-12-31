@@ -41,6 +41,7 @@ export interface SidebarGroupLabels {
   ledgerObjects: string
   transactionsAndQueries: string
   runtime: string
+  governanceAndPayments: string
   troubleshooting: string
 }
 
@@ -67,7 +68,6 @@ export interface ThemeLabels {
   permalinkTo: string
   copyCode: string
   copied: string
-  copyFailed: string
 }
 
 export interface FeedbackLabels {
@@ -139,6 +139,7 @@ const englishTheme: ThemeLabels = {
     ledgerObjects: 'Ledger Objects',
     transactionsAndQueries: 'Transactions and Queries',
     runtime: 'Runtime',
+    governanceAndPayments: 'Governance and Payments',
     troubleshooting: 'Troubleshooting',
   },
   editLink: 'Edit this page on GitHub',
@@ -162,7 +163,6 @@ const englishTheme: ThemeLabels = {
   permalinkTo: 'Permalink to',
   copyCode: 'Copy code',
   copied: 'Copied',
-  copyFailed: 'Could not copy the code.',
 }
 
 const englishFeedback: FeedbackLabels = {
@@ -820,7 +820,7 @@ const translatedFeedback = {
     feedbackType: 'Fikr turi',
     feedbackLabel: 'Fikr',
     optional: 'ixtiyoriy',
-    contactInformation: 'Aloqa maʼlumotlari',
+    contactInformation: 'Aloqa ma’lumotlari',
     contactPlaceholder: 'Elektron pochta manzili, Discord yoki Telegram',
     unableToSendFeedback: 'Fikrni yuborib bo‘lmadi',
     cancel: 'Bekor qilish',
@@ -918,6 +918,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
         ledgerObjects: 'Objetos del libro mayor',
         transactionsAndQueries: 'Transacciones y consultas',
         runtime: 'Entorno de ejecución',
+        governanceAndPayments: 'Gobernanza y pagos',
         troubleshooting: 'Solución de problemas',
       },
       editLink: 'Editar esta página en GitHub',
@@ -941,7 +942,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Enlace permanente a',
       copyCode: 'Copiar código',
       copied: 'Copiado',
-      copyFailed: 'No se pudo copiar el código.',
     },
   },
   {
@@ -972,6 +972,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
         ledgerObjects: 'Objetos do livro-razão',
         transactionsAndQueries: 'Transações e consultas',
         runtime: 'Ambiente de execução',
+        governanceAndPayments: 'Governança e pagamentos',
         troubleshooting: 'Solução de problemas',
       },
       editLink: 'Editar esta página no GitHub',
@@ -995,7 +996,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Link permanente para',
       copyCode: 'Copiar código',
       copied: 'Copiado',
-      copyFailed: 'Não foi possível copiar o código.',
     },
   },
   {
@@ -1026,6 +1026,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
         ledgerObjects: 'Objets du registre',
         transactionsAndQueries: 'Transactions et requêtes',
         runtime: 'Environnement d’exécution',
+        governanceAndPayments: 'Gouvernance et paiements',
         troubleshooting: 'Dépannage',
       },
       editLink: 'Modifier cette page sur GitHub',
@@ -1049,7 +1050,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Lien permanent vers',
       copyCode: 'Copier le code',
       copied: 'Copié',
-      copyFailed: 'Impossible de copier le code.',
     },
   },
   {
@@ -1080,6 +1080,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
         ledgerObjects: 'Объекты реестра',
         transactionsAndQueries: 'Транзакции и запросы',
         runtime: 'Среда выполнения',
+        governanceAndPayments: 'Управление и платежи',
         troubleshooting: 'Устранение неполадок',
       },
       editLink: 'Редактировать эту страницу на GitHub',
@@ -1103,7 +1104,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Постоянная ссылка на',
       copyCode: 'Копировать код',
       copied: 'Скопировано',
-      copyFailed: 'Не удалось скопировать код.',
     },
   },
   {
@@ -1134,6 +1134,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
         ledgerObjects: 'كائنات دفتر الأستاذ',
         transactionsAndQueries: 'المعاملات والاستعلامات',
         runtime: 'بيئة التشغيل',
+        governanceAndPayments: 'الحوكمة والمدفوعات',
         troubleshooting: 'استكشاف الأخطاء وإصلاحها',
       },
       editLink: 'تحرير هذه الصفحة على GitHub',
@@ -1157,7 +1158,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'رابط دائم إلى',
       copyCode: 'نسخ الشفرة البرمجية',
       copied: 'تم النسخ',
-      copyFailed: 'تعذّر نسخ الرمز البرمجي.',
     },
   },
   {
@@ -1172,7 +1172,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       cookbookGroups: {
         start: 'آغاز',
         ledger: 'لیجر',
-        accessAndAutomation: 'رسائی اور خودکاری',
+        accessAndAutomation: 'رسائی اور آٹومیشن',
         appPatterns: 'ایپ کے نمونے',
       },
       guides: 'رہنما',
@@ -1186,8 +1186,9 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       sidebarGroups: {
         operatorQuickLinks: 'آپریٹر کے فوری روابط',
         ledgerObjects: 'لیجر آبجیکٹس',
-        transactionsAndQueries: 'لین دین اور استفسارات',
+        transactionsAndQueries: 'ٹرانزیکشنز اور کوئریز',
         runtime: 'رن ٹائم',
+        governanceAndPayments: 'گورننس اور ادائیگیاں',
         troubleshooting: 'مسائل کا حل',
       },
       editLink: 'GitHub پر اس صفحے میں ترمیم کریں',
@@ -1211,7 +1212,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'مستقل ربط برائے',
       copyCode: 'کوڈ نقل کریں',
       copied: 'نقل ہو گیا',
-      copyFailed: 'کوڈ نقل نہیں ہو سکا۔',
     },
   },
   {
@@ -1242,6 +1242,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
         ledgerObjects: '台帳オブジェクト',
         transactionsAndQueries: 'トランザクションとクエリ',
         runtime: 'ランタイム',
+        governanceAndPayments: 'ガバナンスと決済',
         troubleshooting: 'トラブルシューティング',
       },
       editLink: 'GitHub でこのページを編集',
@@ -1265,7 +1266,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: '固定リンク：',
       copyCode: 'コードをコピー',
       copied: 'コピーしました',
-      copyFailed: 'コードをコピーできませんでした。',
     },
   },
   {
@@ -1279,7 +1279,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       cookbook: 'ספר מתכונים',
       cookbookGroups: {
         start: 'התחלה',
-        ledger: 'ספר חשבונות',
+        ledger: 'ספר החשבונות',
         accessAndAutomation: 'גישה ואוטומציה',
         appPatterns: 'תבניות יישום',
       },
@@ -1295,7 +1295,8 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
         operatorQuickLinks: 'קישורים מהירים למפעילים',
         ledgerObjects: 'אובייקטים בספר החשבונות',
         transactionsAndQueries: 'עסקאות ושאילתות',
-        runtime: 'סביבת הרצה',
+        runtime: 'סביבת ריצה',
+        governanceAndPayments: 'ממשל ותשלומים',
         troubleshooting: 'פתרון בעיות',
       },
       editLink: 'עריכת דף זה ב-GitHub',
@@ -1319,7 +1320,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'קישור קבוע אל',
       copyCode: 'העתקת קוד',
       copied: 'הועתק',
-      copyFailed: 'לא ניתן היה להעתיק את הקוד.',
     },
   },
   {
@@ -1348,8 +1348,9 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       sidebarGroups: {
         operatorQuickLinks: 'အော်ပရေတာ အမြန်လင့်ခ်များ',
         ledgerObjects: 'လယ်ဂျာ အရာဝတ္ထုများ',
-        transactionsAndQueries: 'ငွေပေးငွေယူများနှင့် မေးမြန်းချက်များ',
-        runtime: 'လုပ်ဆောင်ချိန် ပတ်ဝန်းကျင်',
+        transactionsAndQueries: 'ထရန်ဇက်ရှင်များနှင့် ဒေတာဖတ်ရန် တောင်းဆိုချက်များ',
+        runtime: 'ရန်းတိုင်မ်',
+        governanceAndPayments: 'အုပ်ချုပ်မှုနှင့် ငွေပေးချေမှုများ',
         troubleshooting: 'ပြဿနာဖြေရှင်းခြင်း',
       },
       editLink: 'ဤစာမျက်နှာကို GitHub တွင် ပြင်ဆင်ပါ',
@@ -1373,7 +1374,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'အမြဲတမ်းလင့်ခ် —',
       copyCode: 'ကုဒ်ကို ကူးယူရန်',
       copied: 'ကူးယူပြီးပါပြီ',
-      copyFailed: 'ကုဒ်ကို ကူးယူ၍ မရပါ။',
     },
   },
   {
@@ -1404,6 +1404,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
         ledgerObjects: 'რეესტრის ობიექტები',
         transactionsAndQueries: 'ტრანზაქციები და მოთხოვნები',
         runtime: 'შესრულების გარემო',
+        governanceAndPayments: 'მმართველობა და გადახდები',
         troubleshooting: 'პრობლემების აღმოფხვრა',
       },
       editLink: 'ამ გვერდის რედაქტირება GitHub-ზე',
@@ -1427,7 +1428,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'მუდმივი ბმული:',
       copyCode: 'კოდის კოპირება',
       copied: 'დაკოპირდა',
-      copyFailed: 'კოდის კოპირება ვერ მოხერხდა.',
     },
   },
   {
@@ -1441,7 +1441,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       cookbook: 'Բաղադրատոմսեր',
       cookbookGroups: {
         start: 'Մեկնարկ',
-        ledger: 'Գրանցամատյան',
+        ledger: 'Մատյան',
         accessAndAutomation: 'Մուտք և ավտոմատացում',
         appPatterns: 'Հավելվածների նախագծման ձևանմուշներ',
       },
@@ -1455,9 +1455,10 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
     theme: {
       sidebarGroups: {
         operatorQuickLinks: 'Օպերատորի արագ հղումներ',
-        ledgerObjects: 'Գրանցամատյանի օբյեկտներ',
+        ledgerObjects: 'Մատյանի օբյեկտներ',
         transactionsAndQueries: 'Գործարքներ և հարցումներ',
         runtime: 'Կատարման միջավայր',
+        governanceAndPayments: 'Կառավարում և վճարումներ',
         troubleshooting: 'Խնդիրների լուծում',
       },
       editLink: 'Խմբագրել այս էջը GitHub-ում',
@@ -1481,7 +1482,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Մշտական հղում՝',
       copyCode: 'Պատճենել կոդը',
       copied: 'Պատճենված է',
-      copyFailed: 'Չհաջողվեց պատճենել կոդը։',
     },
   },
   {
@@ -1512,6 +1512,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
         ledgerObjects: 'Reyestr obyektləri',
         transactionsAndQueries: 'Tranzaksiyalar və sorğular',
         runtime: 'İcra mühiti',
+        governanceAndPayments: 'İdarəetmə və ödənişlər',
         troubleshooting: 'Problemlərin həlli',
       },
       editLink: 'Bu səhifəni GitHub-da redaktə et',
@@ -1535,7 +1536,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Daimi keçid:',
       copyCode: 'Kodu kopyala',
       copied: 'Kopyalandı',
-      copyFailed: 'Kodu kopyalamaq mümkün olmadı.',
     },
   },
   {
@@ -1566,6 +1566,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
         ledgerObjects: 'Тізілім нысандары',
         transactionsAndQueries: 'Транзакциялар мен сұраулар',
         runtime: 'Орындау ортасы',
+        governanceAndPayments: 'Басқару және төлемдер',
         troubleshooting: 'Ақауларды жою',
       },
       editLink: 'Бұл бетті GitHub-та өңдеу',
@@ -1589,7 +1590,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Тұрақты сілтеме:',
       copyCode: 'Кодты көшіру',
       copied: 'Көшірілді',
-      copyFailed: 'Кодты көшіру мүмкін болмады.',
     },
   },
   {
@@ -1610,7 +1610,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       guides: 'Ҡулланмалар',
       architecture: 'Архитектура',
       reference: 'Белешмә',
-      help: 'Ярҙәм',
+      help: 'Ярҙам',
     },
     search: translatedSearch.ba,
     feedback: translatedFeedback.ba,
@@ -1618,14 +1618,15 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       sidebarGroups: {
         operatorQuickLinks: 'Оператор өсөн тиҙ һылтанмалар',
         ledgerObjects: 'Реестр объекттары',
-        transactionsAndQueries: 'Транзакциялар һәм һорауҙар',
+        transactionsAndQueries: 'Транзакциялар һәм уҡыу һорауҙары',
         runtime: 'Башҡарыу мөхите',
+        governanceAndPayments: 'Идара итеү һәм түләүҙәр',
         troubleshooting: 'Проблемаларҙы хәл итеү',
       },
       editLink: 'Был битте GitHub-та үҙгәртеү',
       lastUpdated: 'Һуңғы яңыртыу',
       outline: 'Был биттә',
-      previousPage: 'Алдағы бит',
+      previousPage: 'Алдынғы бит',
       nextPage: 'Киләһе бит',
       appearance: 'Күренеш',
       lightTheme: 'Яҡты темаға күсеү',
@@ -1643,7 +1644,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Даими һылтанма:',
       copyCode: 'Кодты күсереп алыу',
       copied: 'Күсерелде',
-      copyFailed: 'Кодты күсереп булманы.',
     },
   },
   {
@@ -1654,7 +1654,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
     direction: 'ltr',
     navigation: {
       getStarted: 'መጀመሪያ',
-      cookbook: 'የምሳሌዎች መመሪያ',
+      cookbook: 'የኮድ ምሳሌዎች መመሪያ',
       cookbookGroups: {
         start: 'መጀመሪያ',
         ledger: 'መዝገብ',
@@ -1672,8 +1672,9 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       sidebarGroups: {
         operatorQuickLinks: 'የኦፕሬተር ፈጣን አገናኞች',
         ledgerObjects: 'የመዝገብ አካላት',
-        transactionsAndQueries: 'ግብይቶች እና መጠይቆች',
-        runtime: 'የማስኬጃ አካባቢ',
+        transactionsAndQueries: 'ግብይቶች እና የንባብ ጥያቄዎች',
+        runtime: 'ራንታይም',
+        governanceAndPayments: 'አስተዳደር እና ክፍያዎች',
         troubleshooting: 'ችግሮችን መፍታት',
       },
       editLink: 'ይህን ገጽ በ GitHub ላይ አርትዕ',
@@ -1697,7 +1698,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'ቋሚ አገናኝ ወደ',
       copyCode: 'ኮዱን ቅዳ',
       copied: 'ተቀድቷል',
-      copyFailed: 'ኮዱን መቅዳት አልተቻለም።',
     },
   },
   {
@@ -1728,6 +1728,7 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
         ledgerObjects: 'ཐོ་དེབ་ཀྱི་དངོས་པོ།',
         transactionsAndQueries: 'ཚོང་འབྲེལ་དང་དྲི་བཀོད།',
         runtime: 'ལག་ལེན་སྐབས་ཀྱི་མཐའ་འཁོར།',
+        governanceAndPayments: 'གཞུང་སྐྱོང་དང་དངུལ་སྤྲོད།',
         troubleshooting: 'དཀའ་ངལ་སེལ་ཐབས།',
       },
       editLink: 'ཤོག་ངོས་འདི་ GitHub ནང་ཞུན་དག་འབད།',
@@ -1751,27 +1752,26 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'རྟག་བརྟན་འབྲེལ་ཐག',
       copyCode: 'ཨང་རྟགས་འདྲ་བཤུས།',
       copied: 'འདྲ་བཤུས་འབད་ཚར།',
-      copyFailed: 'ཨང་རྟགས་འདྲ་བཤུས་འབད་མ་ཚུགས།',
     },
   },
   {
     key: 'uz',
     path: 'uz',
     lang: 'uz',
-    label: 'Oʻzbekcha',
+    label: 'O‘zbekcha',
     direction: 'ltr',
     navigation: {
       getStarted: 'Boshlash',
       cookbook: 'Amaliy misollar',
       cookbookGroups: {
         start: 'Boshlash',
-        ledger: 'Reestr',
+        ledger: 'Reyestr',
         accessAndAutomation: 'Kirish va avtomatlashtirish',
         appPatterns: 'Ilova dizayni namunalari',
       },
-      guides: 'Qoʻllanmalar',
+      guides: 'Qo‘llanmalar',
       architecture: 'Arxitektura',
-      reference: 'Maʼlumotnoma',
+      reference: 'Ma’lumotnoma',
       help: 'Yordam',
     },
     search: translatedSearch.uz,
@@ -1779,9 +1779,10 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
     theme: {
       sidebarGroups: {
         operatorQuickLinks: 'Operator uchun tezkor havolalar',
-        ledgerObjects: 'Reestr obyektlari',
+        ledgerObjects: 'Reyestr obyektlari',
         transactionsAndQueries: 'Tranzaksiyalar va so‘rovlar',
-        runtime: 'Ishlash muhiti',
+        runtime: 'Bajarish muhiti',
+        governanceAndPayments: 'Boshqaruv va to‘lovlar',
         troubleshooting: 'Muammolarni hal qilish',
       },
       editLink: 'Bu sahifani GitHub-da tahrirlash',
@@ -1805,7 +1806,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Doimiy havola:',
       copyCode: 'Kodni nusxalash',
       copied: 'Nusxalandi',
-      copyFailed: 'Kodni nusxalab bo‘lmadi.',
     },
   },
   {
@@ -1835,7 +1835,8 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
         operatorQuickLinks: 'Операторын шуурхай холбоосууд',
         ledgerObjects: 'Бүртгэлийн объектууд',
         transactionsAndQueries: 'Гүйлгээ ба асуулгууд',
-        runtime: 'Ажиллах орчин',
+        runtime: 'Рантайм',
+        governanceAndPayments: 'Засаглал ба төлбөр',
         troubleshooting: 'Алдааг олж засварлах',
       },
       editLink: 'Энэ хуудсыг GitHub дээр засах',
@@ -1859,7 +1860,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: 'Байнгын холбоос:',
       copyCode: 'Код хуулах',
       copied: 'Хуулсан',
-      copyFailed: 'Кодыг хуулж чадсангүй.',
     },
   },
   {
@@ -1889,7 +1889,8 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
         operatorQuickLinks: '維運人員快速連結',
         ledgerObjects: '帳本物件',
         transactionsAndQueries: '交易與查詢',
-        runtime: '執行環境',
+        runtime: '執行階段',
+        governanceAndPayments: '治理與支付',
         troubleshooting: '疑難排解',
       },
       editLink: '在 GitHub 上編輯此頁',
@@ -1913,7 +1914,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: '永久連結：',
       copyCode: '複製程式碼',
       copied: '已複製',
-      copyFailed: '無法複製程式碼。',
     },
   },
   {
@@ -1943,7 +1943,8 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
         operatorQuickLinks: '运维人员快速链接',
         ledgerObjects: '账本对象',
         transactionsAndQueries: '交易与查询',
-        runtime: '运行环境',
+        runtime: '运行时',
+        governanceAndPayments: '治理与支付',
         troubleshooting: '故障排除',
       },
       editLink: '在 GitHub 上编辑此页',
@@ -1967,7 +1968,6 @@ export const TRANSLATED_LOCALES: readonly DocsLocale[] = [
       permalinkTo: '永久链接：',
       copyCode: '复制代码',
       copied: '已复制',
-      copyFailed: '无法复制代码。',
     },
   },
 ] as const

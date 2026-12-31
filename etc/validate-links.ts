@@ -1,4 +1,4 @@
-import { readFile } from 'fs/promises'
+import { readFile, stat } from 'fs/promises'
 import chalk from 'chalk'
 import { P, match } from 'ts-pattern'
 import { globby } from 'globby'
@@ -129,9 +129,7 @@ function countIssues(issues: LinkIssues): number {
 }
 
 export async function scan(options: Options): Promise<LinkIssues> {
-  const builtFiles = await globby(path.join(options.root, '**/*'), { onlyFiles: true })
-  const files = builtFiles.filter((file) => file.endsWith('.html'))
-  const assets = new Set(builtFiles.filter((file) => !file.endsWith('.html')))
+  const files = await findFiles(options.root)
 
   const entries = await Promise.all(
     files.map(async (file) => {
@@ -143,7 +141,7 @@ export async function scan(options: Options): Promise<LinkIssues> {
       }
 
       const parsedLinks = links
-        .map((x) => parseLink({ root: options.root, source: file, href: x, publicPath: options.publicPath, assets }))
+        .map((x) => parseLink({ root: options.root, source: file, href: x, publicPath: options.publicPath }))
         .filter((x): x is Exclude<ParsedLink, LinkExternal> => x.type !== 'external')
 
       return { file, links: parsedLinks, anchors }
@@ -155,7 +153,24 @@ export async function scan(options: Options): Promise<LinkIssues> {
     return acc
   }, new Map())
 
-  return findIssuesInGraph(graph, assets)
+  // Only parse HTML. A downloadable project must also exist in the build,
+  // but its contents are not a document with headings or outgoing links.
+  const downloads = new Set<string>()
+  for (const { links } of entries) {
+    for (const link of links) {
+      if (link.type === 'other' && path.extname(link.file) !== '.html') downloads.add(link.file)
+    }
+  }
+  for (const file of downloads) {
+    const info = await stat(file).catch(() => undefined)
+    if (info?.isFile() && info.size > 0) graph.set(file, { anchors: new Set(), links: [] })
+  }
+
+  return findIssuesInGraph(graph)
+}
+
+async function findFiles(root: string): Promise<string[]> {
+  return globby(path.join(root, '**/*.html'))
 }
 
 const ANCHORS_QUERY = cssSelect.compile('[id]')
@@ -241,13 +256,7 @@ export function assertUrlWithinPublicPath(url: string, publicPath?: string): voi
 }
 
 // export for tests
-export function parseLink(opts: {
-  root: string
-  source: string
-  href: string
-  publicPath?: string
-  assets?: ReadonlySet<string>
-}): ParsedLink {
+export function parseLink(opts: { root: string; source: string; href: string; publicPath?: string }): ParsedLink {
   const relative = path.relative(opts.root, opts.source)
   const DUMMY_ORIGIN = 'http://dummy.dummy'
   const url = new URL(opts.href, DUMMY_ORIGIN + (opts.publicPath ?? '/') + `${relative}`)
@@ -264,7 +273,7 @@ export function parseLink(opts: {
           pathProcessed = pathProcessed.slice(opts.publicPath.length)
         }
         let file = path.join(opts.root, pathProcessed)
-        if (path.extname(file) !== '.html' && !opts.assets?.has(file)) file = path.join(file, 'index.html')
+        if (!path.extname(file) || pathname.endsWith('/')) file = path.join(file, 'index.html')
 
         if (path.normalize(file) === path.normalize(opts.source)) {
           if (!anchor) return { type: 'other', file }
@@ -290,7 +299,7 @@ export function parseLink(opts: {
 
 type Graph = Map<string, { links: Exclude<ParsedLink, LinkExternal>[]; anchors: Set<string> }>
 
-function findIssuesInGraph(graph: Graph, assets: ReadonlySet<string>): LinkIssues {
+function findIssuesInGraph(graph: Graph): LinkIssues {
   const issues: LinkIssues = new Map()
 
   for (const [file, { links, anchors: selfAnchors }] of graph) {
@@ -307,7 +316,6 @@ function findIssuesInGraph(graph: Graph, assets: ReadonlySet<string>): LinkIssue
             })
         })
         .with({ type: 'other' }, ({ file: otherFile, anchor }) => {
-          if (assets.has(otherFile)) return
           const otherFileInGraph = graph.get(otherFile)
           if (!otherFileInGraph) {
             fileIssues.push({

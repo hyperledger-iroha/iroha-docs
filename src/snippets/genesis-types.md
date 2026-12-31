@@ -25,6 +25,14 @@
   | `GenesisDomainForbidden` | &mdash; | 5 |
   | `FeeUnsatisfied` | [`AccountAdmissionFeeUnsatisfied`](#accountadmissionfeeunsatisfied) | 6 |
   | `MinInitialAmountUnsatisfied` | [`AccountAdmissionMinInitialAmountUnsatisfied`](#accountadmissionmininitialamountunsatisfied) | 7 |
+  | `MultisigRegistrationRequired` | &mdash; | 8 |
+  | `AccountControllerConflict` | &mdash; | 9 |
+  | `AccountControllerMismatch` | &mdash; | 10 |
+  | `AccountControllerRequired` | &mdash; | 11 |
+  | `InvalidAccountController` | `String` | 12 |
+  | `ProtocolAccountRegistration` | &mdash; | 13 |
+  | `ProtocolAccountNotCreated` | &mdash; | 14 |
+  | `UnassignedCurve` | `u8` | 15 |
 
 ## `AccountAdmissionFeeUnsatisfied` {#accountadmissionfeeunsatisfied}
 
@@ -83,17 +91,6 @@
   | `Transaction` | &mdash; | 0 |
   | `Block` | &mdash; | 1 |
 
-## `AccountController` {#accountcontroller}
-
-**Type:** Enum
-
-**Variants:**
-
-  | Variant name | Variant value | Discriminant |
-  | --: | :-- | --- |
-  | `Single` | [`PublicKey`](#publickey) | 0 |
-  | `Multisig` | [`MultisigPolicy`](#multisigpolicy) | 1 |
-
 ## `AccountEventFilter` {#accounteventfilter}
 
 **Type:** Struct
@@ -129,13 +126,9 @@
 
 ## `AccountId` {#accountid}
 
-**Type:** Struct
+**Type:** Vec
 
-**Declarations:**
-
-  | Field name | Field value |
-  | --: | :-- |
-  | `controller` | [`AccountController`](#accountcontroller) |
+**Value:** `u8`
 
 ## `Algorithm` {#algorithm}
 
@@ -156,6 +149,8 @@
   | `Gost3410_2012_512ParamSetA` | &mdash; | 8 |
   | `Gost3410_2012_512ParamSetB` | &mdash; | 9 |
   | `Sm2` | &mdash; | 10 |
+  | `MlDsa87` | &mdash; | 11 |
+  | `AigisSig2Sm3` | &mdash; | 12 |
 
 ## `AnonymousBallotRejectionV1` {#anonymousballotrejectionv1}
 
@@ -1003,6 +998,7 @@
   | `ExecutionProofVerification` | [`Hash`](#hash) | 58 |
   | `SettlementReceipt` | [`SettlementId`](#settlementid) | 59 |
   | `Bond` | [`AssetDefinitionId`](#assetdefinitionid) | 60 |
+  | `AccountController` | [`AccountId`](#accountid) | 61 |
 
 ## `GenesisIvmAction` {#genesisivmaction}
 
@@ -1435,29 +1431,6 @@
   | --: | :-- |
   | `expected` | [`NumericSpec`](#numericspec) |
   | `actual` | [`NumericSpec`](#numericspec) |
-
-## `MultisigMember` {#multisigmember}
-
-**Type:** Struct
-
-**Declarations:**
-
-  | Field name | Field value |
-  | --: | :-- |
-  | `public_key` | [`PublicKey`](#publickey) |
-  | `weight` | `u16` |
-
-## `MultisigPolicy` {#multisigpolicy}
-
-**Type:** Struct
-
-**Declarations:**
-
-  | Field name | Field value |
-  | --: | :-- |
-  | `version` | `u8` |
-  | `threshold` | `u16` |
-  | `members` | [`Vec<MultisigMember>`](#vec-multisigmember) |
 
 ## `MusubiAliasNameV1` {#musubialiasnamev1}
 
@@ -2467,6 +2440,8 @@
   | `ethereum_mainnet` | &mdash; | 65 |
   | `bsc_mainnet` | &mdash; | 66 |
   | `ton_mainnet` | &mdash; | 68 |
+  | `ton_testnet` | &mdash; | 69 |
+  | `ton_testnet_kusd` | &mdash; | 70 |
 
 ## `Schedule` {#schedule}
 
@@ -2963,12 +2938,6 @@
 **Type:** Vec
 
 **Value:** [`InstructionBox`](#instructionbox)
-
-## `Vec<MultisigMember>` {#vec-multisigmember}
-
-**Type:** Vec
-
-**Value:** [`MultisigMember`](#multisigmember)
 
 ## `Vec<RawGenesisTx>` {#vec-rawgenesistx}
 

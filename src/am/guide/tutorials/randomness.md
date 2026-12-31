@@ -1,10 +1,11 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/randomness.md
-translation_source_hash: e520302a5eed5a43d390ace1400841f3a4bb650a6005a8cb340f8c204e3a4d9a
+translation_source_hash: 056f36e3ff888d9d6d5547e560d76421d109e6b1c42ea29f0bb070c073363183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # በKotodama ውስጥ ዲተርሚኒዝም እና የዘፈቀደነት {#determinism-and-randomness-in-kotodama}
 
 እያንዳንዱ አረጋጋጭ ከአንድ ግብይት እና ኮሚት ከተደረገ ሁኔታ ተመሳሳይ ውጤት ማስላት አለበት። ኮንትራት የአካባቢ ሰዓትን፣ የስርዓተ ክወና የዘፈቀደ ቁጥር አመንጪን፣ የአውታረ መረብ ምላሽን ወይም በሃርድዌር ላይ የተመሰረተ ውጤትን እንደ የጋራ መግባባት ግብዓት ሊጠቀም አይችልም።
@@ -290,4 +291,4 @@ module CommitRevealTests {
 
 ተሳታፊዎች ሌሎች ምርጫዎችን ካዩ በኋላ መግለጫዎቻቸውን ሊከለክሉ ይችላሉ። መግለጫዎችን የሚያጣምሩ መተግበሪያዎች ግልጽ የጊዜ ገደብ፣ ለጎደለ መግለጫ ደንብ እና ፕሮቶኮላቸው የሚጠይቀውን ማንኛውንም ኢኮኖሚያዊ ቅጣት ያስፈልጋቸዋል። ኮሚት-መግለጥ ብቻውን ያንን የማበረታቻ ችግር አይፈታም።
 
-ለመሠረታዊ የቋንቋ እና የሙከራ አገባብ [የKotodama ጉብኝት](./kotodama.md)ን ይመልከቱ። ተመሳሳዩ ኮንትራት እና ሙከራ በተሰካው ኮሚት ላይ [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.ko) እና [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.test.ko) ተብለው ይከታተላሉ።
+ለመሠረታዊ የቋንቋ እና የሙከራ አገባብ [የKotodama ጉብኝት](./kotodama.md)ን ይመልከቱ። ተመሳሳዩ ኮንትራት እና ሙከራ በተሰካው ኮሚት ላይ [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.ko) እና [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.test.ko) ተብለው ይከታተላሉ።

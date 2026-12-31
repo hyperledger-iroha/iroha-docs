@@ -1,68 +1,107 @@
 ---
 translation_locale: my
 translation_source: /guide/advanced/running-iroha-on-bare-metal.md
-translation_source_hash: 19dba1e8a286120056f5393a238fabfc112a3811c9d402a4040336124946d57c
+translation_source_hash: 4e768ba6482f003a371a473b93727db392746ba3cafc9df65f19a7d853f4bbac
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+gpt-6.3-astra
 ---
 
-# Iroha Bare Metal ပေါ်တွင် ပြေးဆွဲနေသည် {#running-iroha-on-bare-metal}
+# Iroha ကို စက်ပေါ်တွင် တိုက်ရိုက်လည်ပတ်ခြင်း {#running-iroha-on-bare-metal}
 
 [`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
-Docker Compose မှတစ်ဆင့် မဟုတ်ဘဲ host များပေါ်တွင် peer များကို တိုက်ရိုက်လုပ်ဆောင်လိုသည့်အခါ ဤလုပ်ငန်းစဉ်ကို သုံးပါ။ လက်ရှိကုဒ်အစုတွင် ကိုက်ညီသော genesis၊ peer ပြင်ဆင်သတ်မှတ်ချက်များ၊ client ပြင်ဆင်သတ်မှတ်ချက်နှင့် စတင်/ရပ်တန့် script များကို ရေးထုတ်ပေးသော Kagami ထုတ်လုပ်ကိရိယာများ ပါဝင်သည်။
+Docker Compose မှတစ်ဆင့် မဟုတ်ဘဲ လက်ခံလည်ပတ်ပေးသည့် စက်များပေါ်တွင် peer များကို တိုက်ရိုက်လည်ပတ်လိုလျှင် ဤလုပ်ငန်းစဉ်ကို သုံးပါ။ Kagami က အချင်းချင်းကိုက်ညီသည့် မူလဘလောက်၊ peer ပြင်ဆင်သတ်မှတ်ချက်များ၊ ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက်နှင့် စတင်/ရပ်တန့်ရန် စခရစ်များကို ရေးပေးသည်။
 
-## (၁) ဘိုင်နရီများ တည်ဆောက်ခြင်း {#_1-build-the-binaries}
+## 1. ဘိုင်နရီဖိုင်များ တည်ဆောက်ခြင်း {#_1-build-the-binaries}
 
-[အရင်းအမြစ်မှ တည်ဆောက်ခြင်း](/my/reference/binaries.md#build-from-source)
+မူလ Iroha လုပ်ငန်းခွင်ဖိုင်တွဲမှ:
 
-ဒါကတော့:
+```bash
+cargo build --locked --release \
+  -p irohad --bin iroha3d \
+  -p iroha_cli --bin iroha \
+  -p iroha_kagami --bin kagami
+export PATH="$PWD/target/release:$PATH"
+```
 
-- peer ၏ နောက်ခံဝန်ဆောင်မှုအတွက် `target/release/iroha3d`
-- `target/release/iroha` အတွက် CLI
-- ကီး၊ genesis နှင့် localnet ထုတ်လုပ်ခြင်းအတွက် `target/release/kagami`
+အောက်ပါတို့ကို ရရှိမည်:
 
-## (၂) ဒေသတွင်းကွန်ရက်တစ်ခု ဖန်တီးခြင်း {#_2-generate-a-local-network}
+- peer နောက်ခံပရိုဂရမ်အတွက် `target/release/iroha3d`
+- CLI အတွက် `target/release/iroha`
+- ကီး၊ မူလဘလောက်၊ စက်တွင်းကွန်ရက်နှင့် ကွန်ရက် ဖန်တီးရန် `target/release/kagami`
 
-peer လေးခုပါသော Iroha 3 စက်တွင်းကွန်ရက်ကို ထုတ်လုပ်ပါ။
+## 2. စက်တွင်းကွန်ရက် ဖန်တီးခြင်း {#_2-generate-a-local-network}
+
+peer လေးခုပါသည့် Iroha 3 စက်တွင်းကွန်ရက်ကို ဖန်တီးပါ။
 
 ```bash
 kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-ရလဒ်ဖိုင်တွဲတွင် ထုတ်လုပ်ထားသော `genesis.json`၊ `genesis.signed.nrt`၊ `genesis.expected_hash`၊ validator တစ်ခုစီအတွက် `peerN.toml` တစ်ခု၊ `client.toml`၊ `start.sh` နှင့် `stop.sh` script များနှင့် ထိုအစုအတွက် တိကျသော command များပါသည့် ထုတ်လုပ်ထားသော `README.md` ပါဝင်သည်။
+ရလဒ်ဖိုင်တွဲသည် အသစ် သို့မဟုတ် ဗလာ ဖြစ်ရမည်။ ဖန်တီးပြီးနောက် ၎င်းတွင် `genesis.json`၊ `genesis.signed.nrt`၊ peer တစ်ခုလျှင် `peerN.toml` တစ်ဖိုင်စီ၊ `client.toml`၊ အကူစခရစ်များနှင့် ထိုဖိုင်အစုအတွက် ကွန်မန်းအတိအကျ ပါရှိသည့် `README.md` ဖိုင်တို့ကို ထုတ်ပေးထားသည်။ peer တစ်ခုစီ၏ ကီးများနှင့် အခြေအနေကို `nodes/peerN/` တွင် ထားသည်။
 
-## (၃) ကွန်ရက်တူညီသူများကို စတင်ပါ။ {#_3-start-peers}
+peer `0` က ပို့တ် 8080 တွင် Torii နှင့် ပို့တ် 1337 တွင် P2P ဝန်ဆောင်မှု ပေးသည်။ နောက်လာသည့် peer တစ်ခုစီက သက်ဆိုင်ရာ နောက်ပို့တ်ကို သုံးသည်။ ပို့တ်များပြောင်းရန် `--base-api-port` နှင့် `--base-p2p-port` ကို သုံးပါ။
 
-ထုတ်လုပ်ထားသော စွန့်ပစ်အစားထိုးနိုင်သည့် စက်တွင်းကွန်ရက်အတွက် ထုတ်လုပ်ထားသော script ကို သုံးပါ။
+::: tip
 
-```bash
-./localnet/start.sh
-```
+`kagami localnet up` က Kagami စီမံပေးမည့် အတည်ပြုသူလေးဦးပါ ကွန်ရက်ကို ဖန်တီးပြီး စတင်သည်။ တစ်ကြိမ်နှင့်တစ်ကြိမ် လည်ပတ်သည့်ကြားတွင် လယ်ဂျာကို ဆက်သိမ်းထားသည်။ စီမံလည်ပတ်ရန် `kagami localnet status`၊ `logs` နှင့် `down` ကို သုံးပြီး အသုံးပြုမှု အဆုံးသတ်ရန် `kagami localnet reset <NAME>` ကို သုံးပါ။
 
-peer တစ်ခုချင်းကို systemd ကဲ့သို့ လုပ်ငန်းစဉ်စီမံခန့်ခွဲကိရိယာနှင့် ချိတ်ဆက်ရန် လိုအပ်ပါက `./localnet/start.sh` ရှိ peer တစ်ခုချင်းအလိုက် command ကို လိုက်နာပါ- `<bundle>/state/peerN` မှ `iroha3d --config <bundle>/peerN.toml` ကို လုပ်ဆောင်ပြီး `--sumeragi-assert-fresh-key` ကို ထို peer ၏ ပထမဆုံး စတင်ချိန်တွင်သာ ပေးပါ။ peer တစ်ခုစီ၏ `peerN.toml`၊ ကိုယ်ပိုင်ကီး၊ သိုလှောင်ဖိုင်တွဲနှင့် port များကို သီးခြားထားပါ။
+:::
 
-## (၄) ကွန်ရက်ကို စီမံခန့်ခွဲခြင်း {#_4-operate-the-network}
+## 3. peer များ စတင်ခြင်း {#_3-start-peers}
 
-ထုတ်လုပ်ထားသော client ပြင်ဆင်သတ်မှတ်ချက်ကို သုံးပါ။
+သုံးပြီးဖျက်နိုင်သည့် စက်တွင်းကွန်ရက် ဖန်တီးထားလျှင် အတူထုတ်ပေးထားသည့် စခရစ်ကို သုံးပါ။
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list --all
-iroha --config ./localnet/client.toml --output-format text ops sumeragi status
+bash ./localnet/start.sh
+curl -sf http://127.0.0.1:8080/health
 ```
 
-ထုတ်လုပ်ထားသော စက်တွင်းကွန်ရက်ကို အောက်ပါအတိုင်း ရပ်တန့်ပါ။
+စခရစ်က စတင်မည့် `iroha3d` ဘိုင်နရီဖိုင် ရွေးရန် `IROHAD_BIN` ကို သတ်မှတ်ပါ။ peer တစ်ခုစီက လုပ်ဆောင်မှုမှတ်တမ်းကို `peerN.log` တွင် ရေးသည်။
+
+peer တစ်ခုစီကို systemd ကဲ့သို့ ပရိုဂရမ်လည်ပတ်မှု စီမံပေးသည့်စနစ်နှင့် ချိတ်ရန်လိုလျှင် တစ်ခုစီကို `iroha3d --config <file>` ဖြင့် စတင်ပါ။ peer တစ်ခုစီ၏ ပြင်ဆင်သတ်မှတ်ချက်ဖိုင်၊ လျှို့ဝှက်ကီးများ၊ သိုလှောင်မှုဖိုင်တွဲနှင့် ပို့တ်များကို သီးခြားစီ ထားပါ။
+
+## 4. ကွန်ရက်ကို လည်ပတ်စီမံခြင်း {#_4-operate-the-network}
+
+ထုတ်ပေးထားသည့် ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက်ကို သုံးပါ။
 
 ```bash
-./localnet/stop.sh
+iroha --config ./localnet/client.toml ledger domain list
+iroha --config ./localnet/client.toml \
+  --operator-private-key-file "$PWD/localnet/runtime/operator-signer.key" \
+  --output-format text ops sumeragi status
 ```
 
-## (၅) ထုတ်ကုန် မှတ်စုများ {#_5-production-notes}
+ဖန်တီးထားသည့် စက်တွင်းကွန်ရက်ကို အောက်ပါအတိုင်း ရပ်ပါ။
 
-- Production အသုံးပြုရန် ကိုယ်ပိုင်ကီးအသစ်များကို ထုတ်လုပ်ပြီး repository အပြင်တွင် သိမ်းပါ။
-- peer အားလုံးတွင် တူညီသော လက်မှတ်ထိုးထားသည့် genesis transaction၊ ချိတ်ဆက်ဖွဲ့စည်းပုံ၊ ယုံကြည်ရသော peer များနှင့် validator များ၏ PoPs ရှိစေပါ။
-- peer ကို အခြားစက်များမှ မဆက်သွယ်သင့်သည့်အခါမှသာ နားထောင်လိပ်စာများကို host စက်တွင်း အင်တာဖေ့စ်များနှင့် ချိတ်ပါ။
-- Torii exposure, basic auth, TLS နဲ့ rate limiting အတွက် reverse proxy (သို့) firewall ကိုသုံးပါ။
-- ဘလော့ခ်ချ်ဖြစ်စဉ် (သို့) သဘောတူညီမှု ထိပ်ပိုင်းဆိုင်ရာ အပြောင်းအလဲများကို တစ်ပြိုင်နက် ဖိုင် တည်းဖြတ်ခြင်းမဟုတ်ဘဲ ညှိနှိုင်းထားတဲ့ ရွှေ့ပြောင်းမှုများအဖြစ် ရှုမြင်ပါ။
+```bash
+bash ./localnet/stop.sh
+```
 
-Containerized ဒေသတွင်းဖွံ့ဖြိုးမှုအတွက် [လွှတ်တင်ခြင်း Iroha 3](../../get-started/launch-iroha.md) Docker Compose အလုပ်ဖြစ်စဉ်ကိုအသုံးပြုပါ။
+## 5. သီးခြားစက်များပေါ်တွင် peer များ လည်ပတ်ခြင်း {#_5-run-peers-on-separate-hosts}
+
+စက်တွင်းကွန်ရက်တွင် ကီးအားလုံးကို စက်တစ်လုံးတည်း၌ ထားသဖြင့် ဆော့ဖ်ဝဲရေးသားရာတွင်သာ သုံးပါ။ လက်ခံလည်ပတ်ပေးသည့် စက်များ သီးခြားဖြစ်လျှင် စက်တစ်လုံးစီတွင် `kagami node init` ကို လုပ်ဆောင်ပြီး `kagami network create` ကို တစ်ကြိမ်သာ လုပ်ဆောင်ပါ။ လျှို့ဝှက်ကီးတစ်ခုမျှ ၎င်း၏စက်ပြင်ပသို့ မထွက်ပါ။ [ပထမဆုံး အတည်ပြုသူများ ဖန်တီးခြင်း](/my/guide/configure/peer-management.md#create-the-first-validators) အတိုင်း လိုက်လုပ်ပါ။
+
+ကွန်ရက်အသစ်ကို ပထမဆုံးစတင်ချိန်တွင် ကွန်မန်းလိုင်း ရွေးချယ်စရာတစ်ခု ထပ်လိုသည်။
+
+```bash
+iroha3d --config node/config.toml --sumeragi-assert-fresh-key
+```
+
+ထိုရွေးချယ်စရာကို systemd ယူနစ်တွင် မထည့်ပါနှင့်။ နောက်ပိုင်း စတင်ချိန်တိုင်းတွင် အောက်ပါတို့ကိုသာ သုံးသည်။
+
+```bash
+iroha3d --config /srv/iroha/node/config.toml
+```
+
+## 6. လက်တွေ့သုံးစနစ်အတွက် မှတ်သားရန် {#_6-production-notes}
+
+- လက်တွေ့သုံးရန် လျှို့ဝှက်ကီးအသစ်များ ထုတ်ပြီး ကုဒ်သိုလှောင်ရာပြင်ပတွင် သိမ်းပါ။
+- အတည်ပြုသူများနှင့် ၎င်းတို့၏ ကီးပိုင်ဆိုင်ကြောင်းသက်သေများနှင့် ပတ်သက်၍ အားလုံး သဘောတူညီစေရန် peer တိုင်းကို တူညီသည့် `network.toml` နှင့် လက်မှတ်ပါ မူလဘလောက်ဖိုင် ပေးပါ။
+- ဖိုင်ပြောင်းထားလျှင် မစတင်မီ အကြိမ်တိုင်း `iroha3d --config <file> --check-config` ကို လုပ်ဆောင်ပါ။
+- အများသဘောတူညီမှုဆိုင်ရာ ဘေးကင်းရေးမှတ်တမ်းများ (အခြေအနေဖိုင်တွဲရှိ `kura-sumeragi-records`) ကို အရန်မိတ္တူတွင် မထည့်ပါနှင့်။ မှတ်တမ်းဟောင်းကို ပြန်သွင်းလျှင် အတည်ပြုသူက နှစ်ကြိမ် မဲပေးမိနိုင်သည်။
+- အခြားစက်များမှ peer ထံ ဆက်သွယ်ခွင့် မပေးလိုမှသာ ချိတ်ဆက်မှု လက်ခံမည့် လိပ်စာများကို လက်ခံလည်ပတ်ပေးသည့် စက်တွင်းသုံး ကွန်ရက်ကြားခံများနှင့် ချိတ်ပါ။
+- Torii သို့ ဝင်ရောက်ခွင့်ဖွင့်ပေးရန်၊ အခြေခံအထောက်အထား စစ်ဆေးရန်၊ TLS သုံးရန်နှင့် တောင်းဆိုမှုနှုန်း ကန့်သတ်ရန် ပြောင်းပြန်ပရောက်စီ သို့မဟုတ် ဖိုင်ယားဝေါကို သုံးပါ။
+- peer တစ်ခုတည်းတွင် မူလဘလောက် သို့မဟုတ် အတည်ပြုသူစာရင်းကို မပြင်ပါနှင့်။ ၎င်းတို့ကို ကွန်ရက်သက်တမ်းတစ်လျှောက် ပုံသေသတ်မှတ်ထားသည်။
+
+ကွန်တိန်နာဖြင့် စက်တွင်းကုဒ်ရေးသားရန် [Iroha 3 စတင်လည်ပတ်ခြင်း](../../get-started/launch-iroha.md) မှ Docker Compose လုပ်ငန်းစဉ်ကို သုံးပါ။

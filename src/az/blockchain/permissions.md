@@ -1,26 +1,26 @@
 ---
 translation_locale: az
 translation_source: /blockchain/permissions.md
-translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-supplemental-naming-link
 ---
 
 # İcazələr {#permissions}
 
-Hesablar blokçeyn üzərində müxtəlif əməliyyatlar üçün icazə tokenlərinə ehtiyac duyur, məsələn, aktivləri buraxmaq və ya məhv etmək üçün.
+Hesabların blokçeyndə müxtəlif əməliyyatlar, məsələn, aktivləri emissiya və ya məhv etmək üçün icazə tokenlərinə ehtiyacı var.
 
-İstifadəçilərə verilən icazələr baxımından ictimai və özəl blokçeyn arasında fərq var. İctimai blokçeyndə, əksər hesablar eyni icazə dəstinə malikdir. Özəl blokçeyndə, əksər hesabların onlara verilmiş səlahiyyət prinsipi xaricində heç nə edə bilməyəcəyi güman edilir, ancaq müvafiq icazə açıq şəkildə verildikdə istisna təşkil olunur.
+İctimai və özəl blokçeyndə istifadəçilərə verilən icazələr fərqlidir. İctimai blokçeyndə hesabların çoxunun icazələr dəsti eynidir. Özəl blokçeyndə isə müvafiq icazə açıq şəkildə verilmədikcə hesabların çoxunun onlara verilmiş səlahiyyətdən kənarda heç nə edə bilmədiyi fərz olunur.
 
-Bir şeyi etmək icazəsinə sahib olmaq deməkdir ki, hesabın müvafiq icazəsi var `Permission`. İcazələr birbaşa və ya vasitəsilə verilə bilər [`Role`](#permission-groups-roles), icazələr dəsti qruplaşdırır. İcazələr verilir `Grant` təlimat. İcazələr və rollar bitmir; onları ilə silin `Revoke` təlimat.
+Nəyisə etmək icazəsinin olması hesabda uyğun `Permission` olması deməkdir. İcazələr birbaşa və ya icazələr dəstini qruplaşdıran [`Role`](#permission-groups-roles) vasitəsilə verilə bilər. İcazələr `Grant` təlimatı ilə verilir. İcazələrin və rolların vaxtı bitmir; onları `Revoke` təlimatı ilə geri alın.
 
-## İcazə Jetonları {#permission-tokens}
+## İcazə tokenləri {#permission-tokens}
 
-İcazə tokenləri aktiv icraçı tərəfindən müəyyən edilmiş tiplənmiş obyektlərdir. Bəzi tokenlər qlobaldır, məsələn `CanManagePeers`, digərləri isə müəyyən bir blokçeyn dəftəri obyektinə aid olur, məsələn hesab, aktiv, aktiv tərifi, domen, NFT, rol və ya tetikleyici.
+İcazə tokenləri aktiv icraçının təyin etdiyi tipləşdirilmiş obyektlərdir. `CanManagePeers` kimi bəzi tokenlər qlobaldır, digərləri isə hesab, aktiv, aktiv tərifi, domen, NFT, rol və ya trigger kimi konkret reyestr obyekti ilə məhdudlaşır.
 
-Budur müxtəlif icazə tokenləri üçün istifadə olunan parametrlərin bəzi nümunələri:
+Tokenin `name` və `payload` sahələri var. Məzmun parametrləri daşıyır. Müxtəlif icazə tokenlərində istifadə olunan məzmunlara bir neçə nümunə:
 
-- Müəyyən bir hesab üçün metadata dəyişdirmək icazəsi verən token aşağıdakı `account` sahəsini daşıyır:
+- Konkret hesabın metaməlumatını dəyişməyə icazə verən token `account` sahəsini daşıyır:
 
   ```json
   {
@@ -28,7 +28,7 @@ Budur müxtəlif icazə tokenləri üçün istifadə olunan parametrlərin bəzi
   }
   ```
 
-- Müəyyən bir aktiv tərifi üçün aktivlərin köçürülməsinə icazə verən token `asset_definition` sahəsini daşıyır:
+- Konkret aktiv tərifi üzrə aktivləri köçürməyə icazə verən token `asset_definition` sahəsini daşıyır:
 
   ```json
   {
@@ -36,74 +36,26 @@ Budur müxtəlif icazə tokenləri üçün istifadə olunan parametrlərin bəzi
   }
   ```
 
-- `CanManagePeers` kimi qlobal tokenin heç bir sahəsi yoxdur:
+- `CanManagePeers` kimi qlobal tokenin sahələri yoxdur, ona görə də onun məzmunu `null` olur:
 
   ```json
-  {}
+  null
   ```
 
-### Əvvəlcədən Təyin Olunmuş İcazə Tokenləri {#pre-configured-permission-tokens}
+Hər token yalnız adını çəkdiyi dəqiq obyektə aiddir. Bir aktiv tərifi üçün token başqa tərifi əhatə etmir.
 
-Siz əvvəlcədən konfiqurasiya edilmiş icazə tokenlərinin siyahısını [İstinad](/az/reference/permissions) fəsildə tapa bilərsiniz.
+### Əvvəlcədən konfiqurasiya edilmiş icazə tokenləri {#pre-configured-permission-tokens}
 
-## İcazə Qrupları (Rollar) {#permission-groups-roles}
+Əvvəlcədən konfiqurasiya edilmiş icazə tokenlərinin siyahısını [İstinad](/az/reference/permissions) bölməsində tapa bilərsiniz.
 
-İcazələr dəstinə rol deyilir. İcazə tokenlərinə bənzər şəkildə, rollar `Grant` təlimatından istifadə edərək verilə bilər və `Revoke` təlimatı ilə geri götürülə bilər.
+### İcazəni kim verə bilər {#who-can-grant-a-permission}
 
-Hesaba rol verilməzdən əvvəl, rol əvvəlcə qeydiyyatdan keçirilməlidir.
+İcazəni iki halda verə bilərsiniz:
 
-Rollar bir neçə hesabın eyni icazə dəstini alması lazım olduğunda faydalıdır. Rol bir dəfə qeydiyyatdan keçirin, rola icazələr verin, sonra isə fərdi hesablar üçün rolu verin və ya ləğv edin.
+- Tokendə göstərilən obyekt sizindir. Məsələn, aktiv tərifinin sahibi başqa hesaba həmin aktivi emissiya etməyə, hesabın sahibi isə başqa hesaba öz metaməlumatını dəyişməyə icazə verə bilər.
+- Eyni token artıq sizdə var. Tokenlərin çoxunu bu yolla başqasına vermək olar.
 
-### Yeni rol qeydiyyatdan keçirin {#register-a-new-role}
-
-Gəlin, verildiyi zaman başqa bir hesabın Mouse-in hesabındakı [metaməlumat](/az/blockchain/metadata.md)-a giriş imkanı verəcək yeni bir rol qeydiyyatdan keçirək:
-
-```rust
-let role_id = RoleId::from_str("ACCESS_TO_MOUSE_METADATA")?;
-let role = iroha_data_model::role::Role::new(role_id.clone(), mouse_id.clone())
-    .add_permission(CanModifyAccountMetadata {
-        account: mouse_id.clone(),
-    });
-let register_role = Register::role(role);
-```
-
-### Rolu ver {#grant-a-role}
-
-Rol qeydiyyatdan keçirildikdən sonra, Mouse onu Alice-ə verə bilər:
-
-```rust
-let grant_role = Grant::account_role(role_id, alice_id);
-// `network_id` is the target network's `NetworkId`; the fee intent is bound
-// into the signature (use the intent returned by a fee quote).
-let grant_role_tx = TransactionBuilder::new(
-    network_id,
-    mouse_id,
-    FeePaymentIntent::authority(Vec::new(), None),
-)
-.with_instructions([grant_role])
-.sign(&mouse_private_key);
-```
-
-## İcazə Yoxlayıcıları {#permission-validators}
-
-İcazələr yalnız tələb olunan icazə tokeninə malik olan hesabların qorunan əməliyyatı yerinə yetirməsinə imkan vermək üçün mövcuddur. Defolt icraçı icazələri əməliyyat və təlimat icrası, həmçinin sorğu validasiyası zamanı yoxlayır.
-
-Əsas doğrulayıcı səthi blokçeyn dəftər sahəsinə görə qruplaşdırılır:
-
-- şəbəkə tərəfdaşının idarə edilməsi
-- domenlər və hesablar
-- aktivlər, NFTs və depozitlər
-- tetikləyicilər
-- rol və icazələr
-- icraçi/vaxt mühiti, sübutlar, körpülər və SORA Nexus modulları
-
-Dəqiq token siyahısı [İcazə Tokenləri istinadı](/az/reference/permissions.md)-da mənbə tərəfindən dəstəklənir.
-
-### proqram icra mühiti Təsdiqləyicilər {#runtime-validators}
-
-İcazə yoxlamaları aktiv icraçı tərəfindən həyata keçirilir. Varsayılan icraçı daxili icazə yoxlayıcıları və token təriflərini təmin edir, və şəbəkə istifadə etdiyi icraçını yeniləməklə siyasəti dəyişə bilər.
-
-İcraçı əməliyyata ya icazə verir, ya da onu `ValidationFail` səbəbi ilə rədd edir. Rədd edilmiş təlimat öz əməliyyatının da rədd edilməsinə səbəb olur, rədd edilmiş sorğu isə xətanı çağırana qaytarır.
+Bəzi tokenlər daha ciddi qaydalara tabedir. Məsələn, hesablaşmaya razılığı yalnız balansın sahibi verə bilər. `CanManagePeers`, `CanManageRoles` və `CanUpgradeExecutor` kimi ən güclü tokenlər yalnız genezis blokunda verilə bilər. [İstinad səhifəsi](/az/reference/permissions.md#who-can-grant-a-token) bu istisnaları sadalayır.
 
 Aktivin tərifinin sahibi əməkhaqqı şöbəsinə yalnız bir alıcı üçün aktiv buraxmağa icazə verə bilər. Başqa alıcı üçün sorğunun rədd edildiyini sınaqdan keçirin və rollar vasitəsilə daha geniş səlahiyyətlər verilib-verilmədiyini yoxlayın. Hətta sahibin özü də təsdiq almalıdırsa, icraçının siyasəti aktiv buraxılışının bütün üsullarını əhatə etməlidir.
 
@@ -120,9 +72,80 @@ let grant = Grant::account_permission(
 );
 ```
 
-## Dəstəklənən Sorğular {#supported-queries}
+## İcazə qrupları (rollar) {#permission-groups-roles}
 
-İcazə tokenləri və rollar sorğulanıla bilər.
+İcazələr dəsti **rol** adlanır. İcazə tokenləri kimi, rollar da `Grant` təlimatı ilə verilə və `Revoke` təlimatı ilə geri alına bilər.
+
+Rol hesaba verilməzdən əvvəl qeydiyyatdan keçirilməlidir.
+
+Bir neçə hesab eyni icazələr dəstini almalı olduqda rollar faydalıdır. Rolu bir dəfə qeydiyyatdan keçirin, ona icazələr verin, sonra rolu ayrı-ayrı hesablara verin və ya onlardan geri alın.
+
+Rollara bu qaydalar aiddir:
+
+| Əməliyyat | İmzalayana nə lazımdır |
+| --- | --- |
+| Rolu qeydiyyatdan keçirmək | `CanManageRoles` və roldakı hər icazəni vermək hüququ |
+| Rolu qeydiyyatdan çıxarmaq | `CanManageRoles` |
+| Rolu vermək və ya geri almaq | Rolun özü və ondakı hər icazəni vermək hüququ |
+| Rola icazə əlavə etmək və ya roldan icazə silmək | Rolun özü və həmin icazəni vermək hüququ |
+
+### Yeni rolun qeydiyyatı {#register-a-new-role}
+
+Gəlin verildikdə başqa hesaba Mouse hesabındakı [metaməlumata](/az/blockchain/metadata.md) giriş imkanı yaradan yeni rolu qeydiyyatdan keçirək. Mouse `CanManageRoles` icazəsinə malikdir və təlimatı imzalayır. `Role::new` funksiyasının ikinci arqumenti rolu alacaq ilk hesabdır:
+
+```rust
+let role_id = RoleId::from_str("ACCESS_TO_MOUSE_METADATA")?;
+let role = iroha_data_model::role::Role::new(role_id.clone(), mouse_id.clone())
+    .add_permission(CanModifyAccountMetadata {
+        account: mouse_id.clone(),
+    });
+client.submit(
+    Register::role(role),
+    FeePaymentIntent::authority(Vec::new(), None),
+)?;
+```
+
+### Rolun verilməsi {#grant-a-role}
+
+Rol qeydiyyatdan keçdikdən sonra Mouse onu Alice-ə verə bilər:
+
+```rust
+client.submit(
+    Grant::account_role(role_id, alice_id),
+    FeePaymentIntent::authority(Vec::new(), None),
+)?;
+```
+
+Hər iki nümunədə `client` Mouse hesabı ilə konfiqurasiya edilmiş Rust SDK `Client` obyektidir. Onun necə yaradıldığını [Rust bələdçisi](/az/guide/tutorials/rust.md) göstərir.
+
+## İcazə yoxlayıcıları {#permission-validators}
+
+İcazələr ona görə mövcuddur ki, qorunan əməliyyatı yalnız tələb olunan icazə tokeni olan hesablar yerinə yetirə bilsin. Standart icraçı təlimatı və ya sorğunu icra etməzdən əvvəl icazələri yoxlayır.
+
+Standart tokenlər reyestrin sahələri üzrə qruplaşdırılıb:
+
+- qovşaqların idarə edilməsi
+- domenlər və hesablar
+- aktivlər, NFT və eskroular
+- triggerlər
+- rollar və icazələr
+- icraçi/vaxt mühiti, sübutlar, körpülər və SORA Nexus modulları
+
+Tokenlərin mənbə koduna əsaslanan dəqiq siyahısı [İcazə tokenləri](/az/reference/permissions.md) istinad səhifəsindədir.
+
+### İcra mühitinin yoxlayıcıları {#runtime-validators}
+
+İcazə yoxlamalarını aktiv icraçı tətbiq edir. Standart icraçı daxili icazə yoxlayıcılarını və token təriflərini təqdim edir; şəbəkə istifadə etdiyi icraçını yeniləməklə siyasəti dəyişə bilər.
+
+İcraçı əməliyyata ya icazə verir, ya da səbəbini göstərməklə onu rədd edir. Tranzaksiyadakı bir təlimat rədd edilərsə, bütün tranzaksiya rədd olunur və onun heç bir dəyişikliyi tətbiq edilmir.
+
+Standart icraçı yalnız tanıdığı təlimatları qəbul edir. [Təlimatlar üzrə istinad səhifəsi](/az/reference/instructions.md#availability) hansı təlimatlara başqa icraçı lazım olduğunu göstərir.
+
+[İcraçı və icazə siyasəti](/az/blockchain/executor.md) səhifəsi icazə verməyin nə vaxt kifayət etdiyini, yeni icraçının nə vaxt lazım olduğunu və dəyişikliyi necə nəzərdən keçirməyi izah edir.
+
+## Dəstəklənən sorğular {#supported-queries}
+
+İcazə tokenlərini və rolları sorğulamaq olar.
 
 Rollar üçün sorğular:
 

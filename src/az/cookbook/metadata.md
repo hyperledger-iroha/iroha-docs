@@ -1,27 +1,28 @@
 ---
 translation_locale: az
 translation_source: /cookbook/metadata.md
-translation_source_hash: 88298912f083d79a9fdfe5e8d0a89d49acb97d814d3871db0c874cb40db5342b
+translation_source_hash: d4c7b77be004e905f43e26ecc6f0f0ccf7528a82d1d1f34f53351c53e96c87a4
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5
+translation_engine: bing-translator-llm+claude-opus-5-6+claude-opus-5-5
 ---
+
 # Metaməlumat {#metadata}
 
 ## Nəticə {#outcome}
 
-Taira-da metadatanı oxuyun, ödəniş haqqını açıq şəkildə ödəyən əməliyyatla bir hesab metadatası dəyərini təyin edib yoxlayın və sonra həmin dəyəri yenidən silin. Siz reyestr obyektlərinin metadatasını əməliyyat metadatasından ayrı saxlayacaqsınız.
+Taira-da metaməlumatı oxuyun, komissiyası açıq şəkildə ödənilən tranzaksiya ilə bir hesab metaməlumatı dəyərini təyin edin və yoxlayın, sonra dəyəri yenidən silin. Metaməlumat hesabda, domendə, aktiv tərifində, NFT-də və ya triggerdə saxlanılan kiçik JSON dəyərləri xəritəsidir.
 
-## Tələb olunan əvvəlcədən şərtlər {#prerequisites}
+## İlkin şərtlər {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 və daha sonrakı versiyaları, həmçinin cari `iroha` CLI.
-- [Taira-ya qoşulun](./connect-to-taira.md) səhifəsindən maliyyələşdirilmiş `taira.client.toml`.
-- hədəf hesabın metadata üzərində səlahiyyət verən əsas. Nümunə özü konfiqurasiya edilmiş səlahiyyət verən əsas hədəfləyir; başqa bir hesab dəqiq icazə tələb edir.
+- `curl`, `jq`, Python 3.11 və ya daha yeni versiya və cari `iroha` CLI.
+- [Taira-ya qoşulma](./connect-to-taira.md) nümunəsindən alınan, vəsaiti olan `taira.client.toml`.
+- Hədəf hesabın metaməlumatı üzərində səlahiyyət. Nümunə konfiqurasiya edilmiş səlahiyyətli hesabın özünü hədəf götürür; başqa hesab üçün dəqiq icazə tələb olunur.
 
 ## Addımlar {#steps}
 
-### 1. Kriptoqrafik imzalayan olmadan metadataları oxuyun {#_1-read-metadata-without-a-signer}
+### 1. İmzalayan hesab olmadan metaməlumatı oxuyun {#_1-read-metadata-without-a-signer}
 
-Metaməlumat `Name`-dən JSON-ə yoxlanılmış bir xəritədir. Boş xəritələr və boş filtrelənmiş çıxışlar keçərli nəticələrdir.
+Metaməlumat açarları yoxlanılan `Name` dəyərləri, qiymətləri isə JSON olan xəritədir. Boş xəritələr və boş filtrlənmiş çıxış düzgün nəticədir.
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
@@ -35,20 +36,14 @@ curl -fsS -H 'Accept: application/json' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-Kiçik təsviri və ya indeksləşdirmə sahələri üçün metadatalardan istifadə edin. Böyük yükləri blokçeyn dəftərxanasının xaricində saxlayın və əvəzinə kriptoqrafik həzm dəyəri, URI və ya SoraFS istinadını saxlayın.
+Metaməlumatdan kiçik təsviri və ya indeksləmə sahələri üçün istifadə edin. Böyük məzmunu reyestrdən kənarda yerləşdirin və əvəzində daycest, URI və ya SoraFS istinadı saxlayın.
 
-### 2. Hədəf hesabı çıxarın {#_2-derive-the-target-account}
+### 2. Hədəf hesabın ID-sini törədin {#_2-derive-the-target-account}
 
-Taira konfiqurasiyasından yalnız açıq açarı oxuyun və onu tək protokol-standartı, domen olmayan I105 formasına çevirin.
+Taira konfiqurasiyasından yalnız açıq açarı oxuyun və onu kanonik domensiz I105 formasına çevirin.
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
 )"
@@ -56,10 +51,10 @@ export TAIRA_ACCOUNT_ID="$(
 
 ### 3. Bir JSON dəyəri təyin edin {#_3-set-one-json-value}
 
-Standart girişdən oxunan JSON hesabın `cookbook_profile` dəyərinə çevrilir. `--metadata <file>` ilə əlavə olunan əməliyyat metadatası əməliyyat zərfində ayrıca xəritədir və heç vaxt ödəniş haqqını seçmir: bunu `--fee-payer` və CLI tərəfindən verilən dəqiq ödəniş qiyməti təxmini edir, müştəri isə `gas_asset_id`, `gas_limit` və ya `fee_sponsor` açarlarını ehtiva edən əməliyyat metadatasını rədd edir.
+Standart girişdən oxunan JSON hesabın `cookbook_profile` dəyərinə çevrilir. O, [kanonik JSON](/az/blockchain/metadata.md#json-input-for-the-cli) olmalıdır: açarlar sıralanmış, boşluqsuz və sonunda sətir keçidi olmadan. Qlobal `--metadata <PATH>` seçimi fərqlidir: o, xəritəni hesaba deyil, tranzaksiyanın özünə əlavə edir.
 
 ```bash
-printf '%s\n' \
+printf '%s' \
   '{"display_name":"Cookbook signer","tier":"testnet","version":1}' \
   | iroha --config ./taira.client.toml \
       --machine \
@@ -73,13 +68,13 @@ CLI imzalamadan əvvəl dəqiq haqqı Taira-nın ödəniş aktivində hesablayı
 
 ::: warning İcazə sərhədi
 
-Aktiv icraçı hər bir obyekti kimin dəyişə biləcəyinə qərar verir. Başqa hesabı yeniləmək adətən `CanModifyAccountMetadata` tələb edir; domenlərin, aktiv təriflərinin, NFTs və triggerlərin özlərinin hədəfə xas metadata icazələri var. Taira tələb olunan səlahiyyəti verməyibsə, eyni hesab əmrlərini `./localnet/client.toml` ilə işə salın və yerinə yaradılmış lokal şəbəkənin səlahiyyətli hesabının kanonik I105 ID-sini qoyun. Ödəyicinin açıq lokal seçimini saxlayın.
+Hər obyekti kimin dəyişə biləcəyinə şəbəkənin icraçısı qərar verir. Başqa hesabı yeniləmək üçün adətən `CanModifyAccountMetadata` lazımdır; domenlərin, aktiv təriflərinin, NFT və triggerlərin hədəfə aid öz metaməlumat icazələri var. Lokal məşq üçün eyni əmrləri `./localnet/client.toml` və həmin hesabın kanonik I105 ID-si ilə icra edin.
 
 :::
 
-### 4. Açarı çıxarın {#_4-remove-the-key}
+### 4. Açarı silin {#_4-remove-the-key}
 
-Əvvəlcə son dəyəri oxuyun, sonra ayrıca silmə əməliyyatı göndərin.
+Əvvəlcə təsdiqlənmiş dəyəri oxuyun, sonra silmə üçün ayrıca tranzaksiya göndərin.
 
 ```bash
 iroha --config ./taira.client.toml --machine account meta get \
@@ -97,11 +92,11 @@ iroha --config ./taira.client.toml \
   --key cookbook_profile
 ```
 
-Python tətbiqləri üçün uyğun yazılı qurucular `Instruction.set_account_key_value` və `Instruction.remove_account_key_value`-dir; onları əməliyyat metadı və [Python dərsliyi](/az/guide/tutorials/python.md#shared-setup)-dən gözləyən köməkçi ilə təqdim edin.
+Python tətbiqləri üçün uyğun tipləşdirilmiş qurucular `Instruction.set_account_key_value` və `Instruction.remove_account_key_value` metodlarıdır; onları [Python dərsliyindəki](/az/guide/tutorials/python.md#shared-setup) gözləyən köməkçi ilə göndərin.
 
-## Yoxla {#verify}
+## Yoxlama {#verify}
 
-Müəyyən edilmiş əməliyyatdan sonra, `meta get` obyektini `version: 1` ilə qaytarmalıdır. Silindikdən sonra, birbaşa axtarış artıq dəyər qaytarmamalıdır:
+Təyin etmə tranzaksiyasından sonra `meta get` tərkibində `version: 1` olan obyekti qaytarmalıdır. Silmədən sonra birbaşa axtarış artıq dəyər qaytarmamalıdır:
 
 ```bash
 iroha --config ./taira.client.toml --machine account get \
@@ -117,22 +112,22 @@ else
 fi
 ```
 
-Ayrı hesab oxunuşu, itkin metadatalar açarını şəbəkə və ya hesab nasazlığından ayırd edir. İstehsal kodu, onu təyin etdikdən sonra bütün JSON dəyərini də yoxlamalıdır.
+Hesabın ayrıca oxunması çatışmayan metaməlumat açarını şəbəkə və ya hesab xətasından fərqləndirir. Real istismar kodu dəyəri təyin etdikdən sonra bütün JSON dəyərini də yoxlamalıdır.
 
-## Problemlərin aradan qaldırılması {#troubleshooting}
+## Problemlərin həlli {#troubleshooting}
 
-- Standart girişdə bir dəyərli JSON olmalıdır. Sətirlər JSON sitat işarələrində olmalıdır; obyektlər və massivlər düzgün qurulmalıdır.
-- Metaməlumat açarları `Name` dəyərləridir və təhlildən sonra hərf böyük-kiçikliyinə həssastır. Hər sxema dəyişikliyi üçün versiyalı açarlar yaratmaq əvəzinə sabit açar lüğətini saxlayın.
-- `--metadata` əməliyyat metaverisidir; o, blokçeyn dəftər obyektinin metaverisini təyin etmir. Sonuncusu üçün varlığın `meta set` alt əmrindən istifadə edin.
-- Uğurlu təqdimatdan sonra köhnə oxunuş təkraralaşma gecikməsi ola bilər. Tətbiq edilmiş sonluğu gözləyin və sorğunu yenidən təqdim etməzdən əvvəl yenidən sınayın.
-- İcazənin rədd edilməsi hədəf obyektini və səlahiyyət prinsipi sərhədini müəyyən edir. Yerli olaraq məşq edin və ya dəqiq token tələb edin; giriş nəzarətindən qaçmaq üçün xüsusi tətbiq məlumatlarını ictimai metadata sahəsinə köçürməyin.
-- Meta məlumatlarda şəxsi açarları, xam şəxsiyyəti göstərən məlumatları, giriş tokenlərini və ya böyük sənədləri heç vaxt saxlamayın.
+- Standart girişdə bir düzgün JSON dəyəri olmalıdır. Sətirlər JSON dırnaqlarında yazılmalı, obyektlər və massivlər düzgün qurulmalıdır.
+- Metaməlumat açarları `Name` dəyərləridir və təhlildən sonra böyük-kiçik hərflərə həssasdır. Hər sxem dəyişikliyi üçün versiyalı açarlar yaratmaq əvəzinə sabit açar lüğəti saxlayın.
+- `--metadata` tranzaksiyanın metaməlumatıdır; o, reyestr obyektinin metaməlumatını təyin etmir. Bunun üçün obyektin `meta set` alt əmrindən istifadə edin.
+- Yazmadan dərhal sonra köhnə dəyər görünürsə, oxunuş bir blok geridə olan qovşağa düşmüş ola bilər. Yenidən göndərməzdən əvvəl sorğunu təkrarlayın.
+- İcazə rəddi hədəf obyekti və səlahiyyət sərhədini göstərir. Lokal şəbəkədə sınaqdan keçirin və ya dəqiq tokeni istəyin; giriş nəzarətindən yan keçmək üçün tətbiqin məxfi məlumatlarını hamıya açıq metaməlumat sahəsinə köçürməyin.
+- Metaməlumatda heç vaxt şəxsi açarları, xam şəxsi identifikatorları, giriş tokenlərini və ya böyük sənədləri saxlamayın.
 
-## Mənbə və əlaqəli sənədlər {#source-and-related-docs}
+## Mənbə kodu və əlaqəli sənədlər {#source-and-related-docs}
 
-- [Sabitlənmiş mənbə kodu versiyasında metaveri sorğusu inteqrasiya testləri](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/queries/metadata.rs)
-- [Python SDK pinlənmiş mənbə kodu reviziyasında əməliyyat qurucuları](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/python/iroha_python/README.md)
+- [Bərkidilmiş kommitdə metaməlumat sorğularının inteqrasiya testləri](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/queries/metadata.rs)
+- [Bərkidilmiş kommitdə Python SDK tranzaksiya qurucuları](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/python/iroha_python/README.md)
 - [Metaməlumat](/az/blockchain/metadata.md)
-- [Meta məlumatlar və blokçeyn dəftər saxlanması seçimləri](/az/guide/configure/metadata-and-store-assets.md)
-- [Təlimat istinadı](/az/reference/instructions.md)
+- [Metaməlumat və reyestrdə saxlama seçimləri](/az/guide/configure/metadata-and-store-assets.md)
+- [Təlimatlar üzrə istinad](/az/reference/instructions.md)
 - [İcazə tokenləri](/az/reference/permissions.md)

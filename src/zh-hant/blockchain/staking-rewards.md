@@ -1,10 +1,11 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/staking-rewards.md
-translation_source_hash: a5cfb9a0f9b4911348d2f3b293a47d2f582b375d6c3682b635f94b480893cd04
+translation_source_hash: d4630f9a80485c498524ec05311769980fa62e9892d61d497d703823c2d1eaae
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # 質押獎勵 {#staking-rewards}
 
 SORA Nexus 自動將已獲得資金的驗證者獎勵分配給向該驗證者委託質押的帳戶。驗證者和國庫營運人員無需提交收款人清單。
@@ -21,11 +22,9 @@ SORA Nexus 自動將已獲得資金的驗證者獎勵分配給向該驗證者委
 
 ## 獎勵如何分配 {#how-rewards-are-divided}
 
-佣金為零。驗證者的描述性中繼資料不能設定佣金。
-
-如果合格質押保持不變，驗證者自有 `20`，提名者 A 委託 `30`，提名者 B 委託 `50`，那麼 `100` XOR 獎勵分別分配為 `20`、`30` 和 `50` XOR。
-
 質押組成相同的連續服務區塊構成一組。設驗證者的總獎勵按最小單位計為 `G`，總服務計數為 `T`，則累計服務計數從 `P` 到 `C` 的組獲得 `floor(G*C/T) - floor(G*P/T)`。
+
+每個群組都會先支付驗證節點的佣金，其餘部分才是該群組分配的金額。驗證節點在註冊時設定佣金。範例請參閱[獎勵](/zh-hant/blockchain/staking.md#rewards)。
 
 每組使用精確的質押數量按比例分配金額。剩餘的最小單位分配給小數餘數最大的帳戶；餘數相同時按規範帳戶順序決定。每一個最小單位都會保留。
 
@@ -49,4 +48,4 @@ SORA Nexus 自動將已獲得資金的驗證者獎勵分配給向該驗證者委
 
 只有在資金轉換與獎勵計提全部完成，且持久保存的錢包結算紀錄證明該月不會再收到手續費收入後，才會移除其餘月份參照。如果檔案無法使用，處理會等待，而不會只完成部分餘額或領取請求的變更。已記錄的獎勵權益不會到期。
 
-在固定候選版本中，自動注資兌換以及多個提名者在真實多對等節點網路上的簽名領取，其資格認證仍未完成。請參閱固定版本的[公共通道質押規範](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/nexus_public_lanes.md)和[獎勵計提實作](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/validation_fee_rewards.rs)。
+在固定候選版本中，自動注資兌換以及多個提名者在真實多對等節點網路上的簽名領取，其資格認證仍未完成。請參閱固定版本的[公共通道質押規範](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/nexus_public_lanes.md)和[獎勵計提實作](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/validation_fee_rewards.rs)。

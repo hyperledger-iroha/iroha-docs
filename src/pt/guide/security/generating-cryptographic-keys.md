@@ -1,46 +1,57 @@
 ---
 translation_locale: pt
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: 8bc330c5893aafe96fb6196792ebc1b1a9e79ae77e5b7090f8148a158fcb2a5a
+translation_source_hash: 6166ba7d8bcf921c28d8db28349e9e49dff48e6b1dc0af43c583a40a16a1247a
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Gerando Chaves Criptográficas {#generating-cryptographic-keys}
+# Gerar chaves criptográficas {#generating-cryptographic-keys}
 
 [`iroha` · `iroha3d` · `kagami`](/pt/reference/binaries.md)
 
-Use `kagami keys` para gerar material de chave de cliente, par de rede e validador para Iroha 3.
+Use `kagami keys` para gerar material de chaves de clientes, nós e validadores para o Iroha 3. Para preparar um nó completo, use `kagami node init`. Esse comando cria as chaves de validador, de transporte e de streaming junto com uma configuração inicial. Consulte [Chaves para a implantação da rede](/pt/guide/configure/keys-for-network-deployment.md).
 
-## Uso Básico {#basic-usage}
+## Uso básico {#basic-usage}
 
-Da cópia de trabalho do código-fonte Iroha:
+A partir do checkout do código-fonte do Iroha:
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-O diretório pai já deve existir. O destino não deve existir: Kagami recusa até mesmo um diretório vazio existente. Ele cria o destino com modo `0700`, aplica verificações de sistema de arquivos que restringem o acesso ao proprietário e rejeita links simbólicos. `kagami` grava `public.key` e `private.key` com modo `0600` e não imprime material de chaves. Com `--pop`, também grava `pop.hex`.
+O diretório superior já deve existir, e o diretório de destino não. O Kagami o cria de forma que somente você possa abri-lo. `kagami` grava `public.key` e `private.key` com o modo `0600` e não exibe o material de chaves. Com `--pop`, também grava `pop.hex`.
 
-`--out-dir` falha de forma fechada nas plataformas em que o Kagami não consegue aplicar essas regras de sistema de arquivos exclusivas do proprietário. O arquivo de chave privada é uma exportação não criptografada, não um signatário criptográfico de hardware para produção nem um signatário não exportável. Importe-o para o perímetro de custódia aprovado e remova a exportação conforme o procedimento de implantação.
+`--out-dir` recusa por segurança a operação em plataformas nas quais o Kagami não consegue impor essas regras do sistema de arquivos que restringem o acesso ao proprietário. O arquivo da chave privada é uma exportação não criptografada, não um signatário de produção em hardware ou não exportável. Importe-a para o ambiente de custódia aprovado e remova a exportação de acordo com o procedimento da implantação.
 
 ## Algoritmos {#algorithms}
 
-Algoritmos comuns são:
+Sem `--algorithm`, o Kagami cria uma chave ML-DSA-65. As opções mais comuns são:
 
-- `ed25519` para contas de clientes e identidades de streaming.
-- `secp256k1` quando uma conta de cliente requer uma identidade secp256k1.
-- `bls_normal` para cada nó ou identidade de consenso de par de rede.
+| `--algorithm` | Nome | Quando usar |
+| ------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| `ml-dsa` | ML-DSA-65 | Contas e validadores que precisam resistir a ataques de computadores quânticos. As chaves e as assinaturas são muito maiores |
+| `ed25519` | Ed25519 | Contas de cliente e as identidades de transporte e de streaming de todos os nós |
+| `secp256k1` | secp256k1 | Contas de cliente que precisam desta curva, por exemplo, para reutilizar carteiras existentes |
+| `bls_normal` | BLS-normal | Validadores. Este é o padrão de `kagami node init` |
 
-Verifique os algoritmos exatos suportados pela sua versão com:
+O Kagami também oferece `ml-dsa-87`, `aigis-sig2-sm3`, `bls_small` e conjuntos de parâmetros GOST R 34.10-2012. Ele não gera chaves SM2.
+
+Uma chave só funciona em uma rede que permita o algoritmo dela. A lista de algoritmos permitidos para contas é um parâmetro na cadeia, `crypto_admission_policy_v1`, definido no gênesis. Leia-o em qualquer nó. A resposta lista os algoritmos em `allowed_signing`:
+
+```bash
+curl -fsS "$TORII/v1/accounts/capabilities"
+```
+
+Verifique os algoritmos exatos aceitos pelo seu build com:
 
 ```bash
 kagami keys --help
 ```
 
-## Chaves de Desenvolvimento Determinístico {#deterministic-development-keys}
+## Chaves determinísticas de desenvolvimento {#deterministic-development-keys}
 
-Para artefatos de teste reproduzíveis, passe uma semente de 32 bytes codificada como 64 caracteres hexadecimais. Um prefixo opcional `0x` é aceito:
+Para dados de teste reproduzíveis, passe uma semente de 32 bytes codificada como 64 caracteres hexadecimais. O prefixo `0x` é opcional:
 
 ```bash
 kagami keys --algorithm ed25519 \
@@ -48,29 +59,29 @@ kagami keys --algorithm ed25519 \
   --out-dir ./fixture-client-key
 ```
 
-A semente é material de chave privada. Use sementes determinísticas apenas para desenvolvimento local e testes. Omitir `--seed-hex` para gerar uma chave de produção a partir da aleatoriedade do sistema operacional.
+A semente é material de chave privada. Use sementes determinísticas somente para desenvolvimento local e testes. Omita `--seed-hex` para gerar uma chave de produção com a aleatoriedade do sistema operacional.
 
 ## Chaves de consenso BLS e provas de posse {#bls-consensus-keys-and-proofs-of-possession}
 
-As identidades de consenso dos nós e pares do Iroha 3 usam chaves BLS-normal. Gere uma chave BLS-normal e uma prova de posse (PoP) com:
+Os validadores usam chaves BLS-normal ou ML-DSA-65, e todos os validadores de uma rede usam o mesmo algoritmo. Uma prova de posse (PoP) demonstra que o operador possui a chave privada. Gere uma chave BLS-normal e sua PoP com:
 
 ```bash
 kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
-`--pop` é válido apenas com `bls_normal`; ele adiciona `pop.hex` ao diretório de custódia. A gênese assinada requer um PoP correspondente para cada validador votante. Na configuração de pares de rede, liste o PoP de cada validador em `trusted_peers_pop`: pares de rede confiáveis sem um PoP válido são excluídos da lista de consenso, e um mapa vazio não produz nenhum validador, de modo que um nó cujo mapa omite os validadores da gênese se recusa a iniciar. Execute um nó somente de sincronização com `[sumeragi] role = "observer"`.
+`--pop` só é válido com `bls_normal` e `ml-dsa`; ele adiciona `pop.hex` ao diretório de custódia. O gênesis assinado exige uma PoP correspondente para cada validador votante. Na configuração do nó, `trusted_peers_pop` lista os validadores e suas PoPs. Os nós confiáveis que não estão nessa lista são observadores. Uma lista vazia não define nenhum validador, e um nó rejeita uma PoP inválida, repetida ou referente a um nó que não é confiável.
 
-## Resultado da Custódia {#custody-output}
+## Saída para custódia {#custody-output}
 
-`kagami keys` requer `--out-dir` e nunca grava material da chave privada na saída padrão. Leia `public.key`, `private.key` e opcionalmente `pop.hex` do diretório gerado. Cada arquivo contém um valor canônico seguido de uma nova linha, o que torna a automação baseada em arquivos explícita e direta:
+`kagami keys` exige `--out-dir` e nunca grava material de chave privada na saída padrão. Leia `public.key`, `private.key` e, se existir, `pop.hex` no diretório gerado. Cada arquivo contém um único valor canônico seguido de uma quebra de linha, o que simplifica a automação explícita baseada em arquivos:
 
 ```bash
 PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 ```
 
-Para obter ajuda completa gerada Kagami:
+Para obter a ajuda completa do Kagami em Markdown:
 
 ```bash
-kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help
 ```

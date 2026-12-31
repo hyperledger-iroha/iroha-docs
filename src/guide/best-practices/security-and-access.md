@@ -15,6 +15,8 @@ See [Generating Cryptographic Keys](/guide/security/generating-cryptographic-key
 
 - Grant the smallest permission token or role that supports the workflow.
 - Prefer dedicated technical accounts for services, triggers, agents, and automation. Avoid running long-lived automation through a personal operator account.
+- Decide in genesis who holds `CanManagePeers`, `CanManageRoles`, and
+  `CanUpgradeExecutor`. The default executor does not let anyone grant them later.
 - Review permissions for peer management, metadata mutation, minting, burning, trigger registration, executor changes, and SORA Nexus governance before production launch.
 - Revoke temporary permissions after the maintenance window or migration that required them.
 

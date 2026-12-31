@@ -1,0 +1,68 @@
+/*
+ * "Iroha" also means "colours". The accents are traditional Japanese colour names: hi (scarlet, from the logo), ai
+ * (indigo), yamabuki (gold), wakatake (bamboo green) and fuji (wisteria). Diagrams use them with fixed meanings:
+ * hi for consensus and gateways, ai for clients and messages, yama for waiting work, wakatake for final state, fuji
+ * for events and proofs, and sumi (ink) for everything neutral.
+ */
+:root {
+  --iroha-hi: #b8121f;
+  --iroha-ai: #1f6391;
+  --iroha-yama: #a96700;
+  --iroha-wakatake: #237a50;
+  --iroha-fuji: #6d51b3;
+  --iroha-sumi: #565365;
+
+  --vp-font-family-base:
+    'Sora Variable', 'Sora', ui-sans-serif, system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans', 'Noto Sans CJK JP',
+    'Noto Sans Arabic', 'Noto Sans Hebrew', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+  --vp-font-family-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+
+  --vp-c-brand-1: #b8121f;
+  --vp-c-brand-2: #cc2231;
+  --vp-c-brand-3: #b8121f;
+  --vp-c-brand-soft: rgb(184 18 31 / 9%);
+
+  --vp-c-text-1: #1d1b26;
+  --vp-c-text-2: #565365;
+  --vp-c-text-3: #858294;
+  --vp-c-bg: #fff;
+  --vp-c-bg-alt: #f8f7fa;
+  --vp-c-bg-elv: #fff;
+  --vp-c-bg-soft: #f4f3f7;
+  --vp-c-divider: #e3e1e9;
+  --vp-c-gutter: #ebe9f0;
+  --vp-c-border: #cdcad6;
+
+  --vp-home-hero-name-color: var(--vp-c-brand-1);
+  --vp-nav-logo-height: 26px;
+  --vp-layout-max-width: 1480px;
+  --vp-code-font-size: 0.86em;
+}
+
+.dark {
+  --iroha-hi: #ff7276;
+  --iroha-ai: #7bbdea;
+  --iroha-yama: #f0b545;
+  --iroha-wakatake: #74d0a0;
+  --iroha-fuji: #b9a2f2;
+  --iroha-sumi: #aeabbd;
+
+  --vp-c-brand-1: #ff7f82;
+  --vp-c-brand-2: #ff9a9b;
+  --vp-c-brand-3: #c52432;
+  --vp-c-brand-soft: rgb(255 114 118 / 14%);
+  --vp-home-hero-name-color: #f5484f;
+  --vp-button-alt-bg: #2a2835;
+  --vp-button-alt-hover-bg: #353243;
+
+  --vp-c-text-1: #eceaf3;
+  --vp-c-text-2: #aeabbd;
+  --vp-c-text-3: #7e7b8f;
+  --vp-c-bg: #16151d;
+  --vp-c-bg-alt: #111017;
+  --vp-c-bg-elv: #201e29;
+  --vp-c-bg-soft: #1e1c27;
+  --vp-c-divider: #302d3c;
+  --vp-c-gutter: #0b0a10;
+  --vp-c-border: #474358;
+}

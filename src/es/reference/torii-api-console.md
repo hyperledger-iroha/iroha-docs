@@ -3,30 +3,30 @@ translation_locale: es
 translation_source: /reference/torii-api-console.md
 translation_source_hash: a277d8c03a3909eb80d124f0bfed7b78e7c3ed886e443c72effe007d454718bf
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 
 aside: false
 pageClass: torii-api-console-page
 ---
 
-# Torii API Consola {#torii-api-console}
+# Consola de la API de Torii {#torii-api-console}
 
-Utilice el documento en vivo OpenAPI de un endpoint en funcionamiento Torii API para inspeccionar rutas, enviar solicitudes de prueba, copiar comandos curl y generar código de cliente.
+Usa el documento OpenAPI de un endpoint de Torii en funcionamiento para examinar rutas, enviar solicitudes de prueba, copiar comandos curl y generar código de cliente.
 
 <ToriiApiConsole />
 
 ## Requisitos {#requirements}
 
-- El endpoint Torii API debe exponer `/openapi.json`.
-- Las pruebas en el navegador requieren CORS para permitir este origen de documentos.
-- El navegador debe poder acceder al endpoint API directamente.
-- La generación de código requiere Node.js, pnpm y un entorno de ejecución de software Java para OpenAPI Generator.
+- El endpoint de Torii debe exponer `/openapi.json`.
+- Las pruebas en el navegador requieren que CORS permita el origen de esta documentación.
+- El navegador debe poder acceder directamente al endpoint.
+- La generación de código requiere Node.js, pnpm y un entorno de ejecución de Java para OpenAPI Generator.
 
-La consola por defecto es `https://taira.sora.org`. El desarrollo local generalmente funciona con `http://127.0.0.1:8080` cuando ejecutas Torii en tu máquina.
+La consola usa `https://taira.sora.org` de forma predeterminada. El desarrollo local suele funcionar con `http://127.0.0.1:8080` cuando ejecutas Torii en tu equipo.
 
-## Prueba Taira primero {#try-taira-first}
+## Probar primero con Taira {#try-taira-first}
 
-Antes de generar un cliente, verifica que el documento público OpenAPI sea accesible desde tu máquina:
+Antes de generar un cliente, comprueba que puedes acceder al documento OpenAPI público desde tu equipo:
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json -o /tmp/taira-openapi.json
@@ -34,15 +34,15 @@ jq '{title: .info.title, version: .info.version, paths: (.paths | length)}' \
   /tmp/taira-openapi.json
 ```
 
-Luego pega `https://taira.sora.org/openapi.json` en la consola y prueba una ruta de solo lectura como `GET /status`, `GET /v1/domains` o `GET /v1/assets/definitions`. Guarda las transacciones firmadas y los flujos de clave privada para un cliente SDK o CLI que cargue secretos desde tu entorno de ejecución de software.
+Después pega `https://taira.sora.org/openapi.json` en la consola y prueba una ruta de solo lectura como `GET /status`, `GET /v1/domains` o `GET /v1/assets/definitions`. Deja los flujos con transacciones firmadas y claves privadas para un cliente de SDK o de CLI que cargue los secretos desde tu entorno de ejecución.
 
-## Clientes Generados {#generated-clients}
+## Clientes generados {#generated-clients}
 
-El comando del generador utiliza el mismo documento en vivo OpenAPI que carga la consola. Esto es útil para las rutas de operador, explorador, aplicación y telemetría JSON.
+El comando del generador usa el mismo documento OpenAPI en vivo que carga la consola. Resulta útil para las rutas JSON de operador, explorador, aplicación y telemetría.
 
-Para transacciones del libro mayor blockchain firmadas, consultas firmadas y cargas útiles nativas de Norito, prefiera el Iroha SDKs oficial. Los clientes OpenAPI no ensamblan firmas, ni gestionan claves de cuenta, ni codifican los cuerpos de transacción de Norito por usted.
+Para transacciones firmadas del libro mayor, consultas firmadas y cargas útiles nativas de Norito, da preferencia a los SDK oficiales de Iroha. Los clientes OpenAPI no preparan firmas, no administran claves de cuenta ni codifican por ti los cuerpos de transacción Norito.
 
-Para inspeccionar cada generador compatible con el Generador OpenAPI, ejecute:
+Para examinar todos los generadores que admite OpenAPI Generator, ejecuta:
 
 ```bash
 pnpm dlx @openapitools/openapi-generator-cli list

@@ -1,35 +1,56 @@
 ---
 translation_locale: my
 translation_source: /guide/advanced/hot-reload.md
-translation_source_hash: 6edc0185196ab8e77ef8552723e05bf37cca1a088da86e2a43d441d58e779c11
+translation_source_hash: 91f0e14003500476c8b367cb9fd9f254a0f431c2eec05f3ae49dd6a312a21df2
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra
 ---
-# Docker ကွန်တိန်နာတွင် အပူပြန်တင်ခြင်း Iroha {#hot-reload-iroha-in-a-docker-container}
 
-ချက်ချင်း ပြန်တင်ခြင်းကို စက်တွင်း အမှားရှာဖွေရန်သာ အသုံးပြုပါ။ တူညီသော ရင်းမြစ်ဗားရှင်းမှ ဘိုင်နရီဖိုင်များကို တည်ဆောက်ပြီး Docker တွင် အတည်ပြုသူ လေးခုကို စတင်ရန် [လွှတ်တင်ခြင်း Iroha 3](/my/get-started/launch-iroha.md) လမ်းညွှန်ကို လိုက်နာပါ။
+# Docker ကွန်တိန်နာအတွင်းရှိ Iroha ကို ကွန်တိန်နာ ပြန်မတည်ဆောက်ဘဲ အစားထိုးခြင်း {#hot-reload-iroha-in-a-docker-container}
 
-## peer executable ဖိုင်ကို အစားထိုးခြင်း {#replace-the-peer-binary}
+[`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
-Linux ကိုက်ညီသော Daemon Binary ကို Upstream Workspace မှတည်ဆောက်ပါ။
+ကွန်တိန်နာ ပြန်မတည်ဆောက်ဘဲ အစားထိုးသည့်နည်းကို စက်တွင်း အမှားရှာရာတွင်သာ သုံးပါ။ ပုံမှန် စက်တွင်းကုဒ်ရေးသားရာတွင် အစ်မေ့ဂျ်ကို ပြန်တည်ဆောက်ခြင်း သို့မဟုတ် အသစ်ထုတ်ထားသည့် Kagami ဖိုင်အစုမှ ဖန်တီးထားသော Docker Compose ဝန်ဆောင်မှုအစုကို ပြန်စတင်ခြင်းကို ဦးစားပေးပါ။
+
+တူညီသော ရင်းမြစ်ဗားရှင်းမှ ဘိုင်နရီဖိုင်များကို တည်ဆောက်ပြီး Docker တွင် အတည်ပြုသူ လေးခုကို စတင်ရန် [လွှတ်တင်ခြင်း Iroha 3](/my/get-started/launch-iroha.md#docker-kit) လမ်းညွှန်ကို လိုက်နာပါ။
+
+## peer ဘိုင်နရီဖိုင် အစားထိုးခြင်း {#replace-the-peer-binary}
+
+ပင်မအလုပ်နေရာမှ Linux နောက်ခံပရိုဂရမ် ဘိုင်နရီဖိုင်ကို တည်ဆောက်ပါ။ ရည်မှန်းထားသည့် စနစ်သည် အခြေခံပုံရိပ်ဖိုင်၏ CPU အမျိုးအစားနှင့် C လိုက်ဘရီတို့နှင့် ကိုက်ညီရမည်။ အောက်ပါအတိုင်း ဥပမာပြထားသည်။
 
 ```bash
-cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-musl
+cargo build --locked --release -p irohad --bin iroha3d --target x86_64-unknown-linux-gnu
 ```
 
-၎င်းကို လုပ်ဆောင်နေသော peer ကွန်တိန်နာထဲသို့ ကူးထည့်ပြီး ထိုကွန်တိန်နာကို ပြန်စပါ။
+လည်ပတ်နေသည့် peer ကွန်တိန်နာထဲသို့ ၎င်းကို ကူးပြီး ထိုကွန်တိန်နာကို ပြန်စတင်ပါ။
 
 ```bash
-docker cp target/x86_64-unknown-linux-musl/release/iroha3d <container>:/usr/local/bin/iroha3d
+docker cp target/x86_64-unknown-linux-gnu/release/iroha3d <container>:/usr/local/bin/iroha3d
 docker restart <container>
 ```
 
-ကွန်တိန်နာကို ရှာရန် `docker ps` ကို သုံးပါ။ နောက်ကွယ်ရှိ ပရိုဂရမ်ကို မလဲမီ ပုံရိပ်ထဲရှိ ၎င်း၏ လမ်းကြောင်းကို စစ်ဆေးပါ။
+peer အားလုံး တူညီသည့် Iroha ကုဒ်မူကွဲကို သုံးရမည်။ ပရိုတိုကော သို့မဟုတ် လုပ်ဆောင်မှုမူဝါဒ မတူသည့် peer များက အချင်းချင်း ချိတ်ဆက်ရန် ငြင်းပယ်သည်။
 
-## Disposable Network တွင် blockchain genesis ကိုပြန်လည်သုံးစွဲခြင်း {#recommit-genesis-in-a-disposable-network}
+ကွန်တိန်နာအမည် အတည်ပြုရန် `docker ps` ကို သုံးပါ။ ထုတ်ပေးထားသည့် စနစ်အစုတွင် peer ကွန်တိန်နာများကို `./docker-compose.yml` ဖြင့် သတ်မှတ်သည်။
 
-ကနဦးဘလောက်အသစ်ကို အသုံးပြုရန် နိုဒ်၏ သိုလှောင်နေရာသည် အလွတ်ဖြစ်ရမည်။ တူညီသော ကွန်ရက်ကို ပြန်စရန် `python3 poc.py down` နှင့် `python3 poc.py up` ကို အစဉ်လိုက် လုပ်ဆောင်ပါ။ `state/` ကို ၎င်း၏ Docker သိုလှောင်မှုအတွဲ လေးခုနှင့်အတူ သိမ်းထားပါ။
+## ယာယီသုံးကွန်ရက်တွင် မူလဘလောက်ကို ပြန်လည်အပြီးသတ်အတည်ပြုခြင်း {#recommit-genesis-in-a-disposable-network}
 
-## စိတ်ကြိုက်ပြင်ဆင်သတ်မှတ်ချက်ကို အသုံးပြုခြင်း {#use-custom-configuration}
+peer သည် သိုလှောင်မှုနေရာ ဗလာဖြစ်မှသာ မူလဘလောက်ကို အပြီးသတ်အတည်ပြုသည်။ သုံးပြီးဖျက်နိုင်သည့် Docker ကွန်ရက်အတွက် စနစ်အစုကို ရပ်ပါ။ ဖိုင်အစုဟောင်းကို အခြေအနေဒေတာနှင့်အတူ ဖျက်ပြီး ဖိုင်အစုအသစ် ဖန်တီးကာ ပြန်စတင်ပါ။
 
-လက်ရှိ peer ပြင်ဆင်သတ်မှတ်မှုသည် TOML ဖြစ်သည်။ Kagami သည် validator တစ်ခုစီအတွက် `genesis.signed.nrt`၊ `genesis.public_key` နှင့် `genesis.expected_hash` ပါဝင်သော `peerN.toml` တစ်ခုစီကို ရေးသားပေးပြီး `kagami docker` မှ ထုတ်ပေးသော Compose ဖိုင်က ၎င်းတို့ကို container ထဲသို့ mount လုပ်သည်။ ဖိုင်များကို လက်ဖြင့် ကူးယူမည့်အစား ၎င်းကို ပြန်လည်ထုတ်လုပ်ပြီးနောက် peer ကို ပြန်စတင်ပါ။ ထုတ်လုပ်ထားသော ဖိုင်များကို တစ်စုတည်း ထားပါ။ မတူသော Kagami လုပ်ဆောင်မှုများမှ ဖိုင်များကို ရောနှောလျှင် deserialize လုပ်ခြင်း သို့မဟုတ် consensus မအောင်မြင်မှု ဖြစ်နိုင်သည်။
+```bash
+docker compose -f ./docker-compose.yml down
+rm -rf ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+docker compose -f ./docker-compose.yml up
+```
+
+ဤနည်းဖြင့် ကွန်ရက်ဟောင်း၏ လယ်ဂျာကို ဖျက်ပစ်သည်။ ပြထားသည့်အတိုင်း Compose ဖိုင်ကို ဖိုင်အစု၏ ဖိုင်တွဲပြင်ပတွင် ထားပါ။ `kagami docker` က `localnet generate` ၏ မူလသတ်မှတ်ချက်ဖြစ်သော BLS-normal အတည်ပြုသူများကိုသာ ပံ့ပိုးသည်။
+
+အခြေအနေဒေတာကို ထိန်းသိမ်းထားရမည့် ကွန်ရက်တွင် မူလဘလောက်ကို အစားမထိုးပါနှင့်။
+
+## စိတ်ကြိုက် ပြင်ဆင်သတ်မှတ်ချက် သုံးခြင်း {#use-custom-configuration}
+
+peer ပြင်ဆင်သတ်မှတ်ချက်သည် TOML ပုံစံ ဖြစ်သည်။ ထုတ်ပေးထားသည့် ဖိုင်အစုတွင် peer တစ်ခုလျှင် တစ်ဖိုင်စီ၊ `peer0.toml` မှ `peer3.toml` အထိ ပါသည်။ Compose ဖိုင်က ဖိုင်တစ်ခုစီကို ၎င်း၏ ဟက်ရှ်နှင့်အတူ ထည့်သွင်းထားပြီး peer ၏ ကီးများနှင့် အခြေအနေကို `./localnet/nodes/` မှ ချိတ်ဆက်အသုံးပြုသည်။
+
+သတ်မှတ်ချက်တစ်ခု ပြောင်းရန် `./localnet` ရှိ peer ဖိုင်ကို ပြင်ပြီး `kagami docker` ကို `--force` ဖြင့် ထပ်လုပ်ကာ စနစ်အစုကို ပြန်စတင်ပါ။ ကွန်တိန်နာထဲရှိ မိတ္တူကို မပြင်ပါနှင့်။ ထုတ်ပေးထားသည့် ဖိုင်များကို အတူထားပါ။ နုဒ်က ၎င်း၏ လက်မှတ်ပါ မူလဘလောက်နှင့် မကိုက်ညီသည့် ပြင်ဆင်သတ်မှတ်ချက်ကို ငြင်းပယ်သည်။

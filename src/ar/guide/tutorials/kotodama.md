@@ -1,10 +1,11 @@
 ---
 translation_locale: ar
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
+translation_source_hash: 83878998fdefbaba16d090eb6d1e0549824f3b3c041b9fc9c4afc61bfb45cda0
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # جولة في لغة Kotodama {#kotodama-language-tour}
 
 تُصرِّف Kotodama الشيفرة المصدرية `.ko` إلى شيفرة بايت `.to` للآلة الافتراضية لـ Iroha (IVM). `seiyaku` هو عقد منشور له نقاط دخول عامة مسماة وحالة دائمة وقواعد وصول صريحة. أما `module` فيحتوي على إعلانات مصدر قابلة لإعادة الاستخدام يمكن للحزمة تصديرها.
@@ -61,7 +62,7 @@ koto doc --builtins
 
 ملف البناء التعريفي الافتراضي هو `dev`، وتُكتب المخرجات ضمن `target/kotodama/dev`: `counter.to` و`counter.manifest.json` وملفات مرافقة مفهرسة بالتجزئة تتضمن خريطة المصدر. يربط الأثر `.to` الواجهة التي تقبلها العقدة. ويتيح بيانه الفني وخريطة المصدر للأدوات ترميز الاستدعاءات وشرح الإخفاقات بالنسبة إلى ذلك الأثر نفسه.
 
-تبقى النسخة المنشورة معلّقة حتى يكتمل خطاف `hajimari` الخاص بها؛ ويحتاج الحساب الذي يشغّل الخطاف إلى الإذن [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) المقيّد بعنوان العقد المنشور والمحدِّد الدقيق لذلك الخطاف. يمكن لمالك الحساب الحالي للنسخة منح `Increment` بوصفه `CanUseContractPermission` للعنوان المنشور إلى الحسابات التي يجوز لها استدعاء `increment`. ويجوز لمن يحمل الإذن الممنوح بهذه الصفة أن يمنحه لغيره. يمكن لأي شخص استدعاء `current`، لأن إعلانه ينص صراحةً على `authorize(anyone)`. لا يفتح المنح لعنوان منشور واحد عنوانًا آخر، حتى إذا كان كلاهما يشغّل شيفرة البايت نفسها.
+تبقى النسخة المنشورة معلّقة حتى يكتمل خطاف `hajimari` الخاص بها؛ ويحتاج الحساب الذي يشغّل الخطاف إلى الإذن [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs) المقيّد بعنوان العقد المنشور والمحدِّد الدقيق لذلك الخطاف. يمكن لمالك الحساب الحالي للنسخة منح `Increment` بوصفه `CanUseContractPermission` للعنوان المنشور إلى الحسابات التي يجوز لها استدعاء `increment`. ويجوز لمن يحمل الإذن الممنوح بهذه الصفة أن يمنحه لغيره. يمكن لأي شخص استدعاء `current`، لأن إعلانه ينص صراحةً على `authorize(anyone)`. لا يفتح المنح لعنوان منشور واحد عنوانًا آخر، حتى إذا كان كلاهما يشغّل شيفرة البايت نفسها.
 
 ## الكلمات المفتاحية المميزة {#the-branded-keywords}
 
@@ -223,7 +224,7 @@ koto test trace counter.test.ko
 | `grant_seiyaku_permission(account, permission)` | منح إذن واحد مُعلن للنسخة المستهدفة. |
 | `grant_seiyaku_lifecycle_permission(account, hook)` | منح الوصول إلى خطاف دورة حياة واحد مُعلن. |
 | `grant_seiyaku_effect_permission(permission)` | منح كيان العقد المستهدف إذنًا في دفتر السجل. |
-| `grant_seiyaku_transfer_effect_permission(account, asset_definition, dataspace)` | السماح للكيان المستهدف بتحويل رصيد الأصل ذلك ضمن نطاقه المحدد. |
+| `grant_seiyaku_transfer_effect_permission(account, asset_definition[, dataspace])` | السماح للكيان المستهدف بتحويل رصيد الأصل ذلك؛ احذف `dataspace` لاستخدام الرصيد العالمي. |
 | `state_set(path, value)` | إدراج قيمة دائمة واحدة مرمّزة مسبقًا تحت النسخة المستهدفة. |
 | `upgrade_from("previous.to")` | التحقق من الحالة السابقة المُدرجة مسبقًا وتجهيز الهدف الحالي بوصفه شيفرة بديلة. |
 | `vrf_epoch_seed(epoch, seed)` | إدراج بذرة VRF بطول 32 بايت لحقبة واحدة محددة؛ وتبقى الحقب غير المهيأة غائبة. |
@@ -243,4 +244,4 @@ koto build --upgrade-from previous.to counter.ko
 
 تحمل أخطاء وقت التشغيل نوع خطأ من مجموعة مغلقة، وتجزئة الشيفرة، وهوية نقطة الدخول، وموضع التنفيذ. تحلّ خريطة المصدر المطابقة إزاحة التعليمة إلى موضعها في المصدر. تحتفظ الإخفاقات المتداخلة بموقع العقد الذي نشأت فيه. تبقى حالات الرفض الاسمية للتطبيق منفصلة عن أخطاء VM.
 
-المرجع المعياري هو [مواصفة لغة Kotodama V1](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kotodama_grammar.md) المثبّتة؛ ويسرد `koto --help` و`koto <command> --help` كل الخيارات. تابع مع [حزم Musubi](./musubi.md)، و[درس الحتمية والعشوائية](./randomness.md)، و[دورة حياة العقود الذكية](../../blockchain/smart-contracts.md).
+المرجع المعياري هو [مواصفة لغة Kotodama V1](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/kotodama_grammar.md) المثبّتة؛ ويسرد `koto --help` و`koto <command> --help` كل الخيارات. تابع مع [حزم Musubi](./musubi.md)، و[درس الحتمية والعشوائية](./randomness.md)، و[دورة حياة العقود الذكية](../../blockchain/smart-contracts.md).

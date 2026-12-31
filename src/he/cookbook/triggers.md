@@ -1,33 +1,35 @@
 ---
 translation_locale: he
 translation_source: /cookbook/triggers.md
-translation_source_hash: 946309958fe4e23a7454206b1eb4557f8e853171ce4e04d5373cb36f46b13970
+translation_source_hash: b4574cd0a71332f561282b920749adf6d0ffce75192fca91780a319a9c4ca550
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5
+translation_engine: nllb-200-ct2+claude-opus-5-6+claude-opus-5-5
 ---
+
 # טריגרים {#triggers}
 
 ## תוצאה {#outcome}
 
-רשמו ב־Taira טריגר המופעל בקריאה עם מספר הפעלות מוגבל, הפעילו אותו פעם אחת, המתינו לסופיות במצב Applied ואמתו את השלמתו המוצלחת מתוך היסטוריית הבלוקים שקובעו.
+שמרו תוכנית קטנה בספר החשבונות והריצו אותה מאוחר יותר. תרשמו טריגר שרשאי לרוץ שלוש פעמים, תפעילו אותו פעם אחת, תמתינו לסופיות במצב Applied ותוודאו בהיסטוריית הבלוקים שאושרו סופית שהוא הסתיים בהצלחה.
 
-## תנאים מוקדמים {#prerequisites}
+## דרישות מוקדמות {#prerequisites}
 
-- חותם ממומן, `taira.client.toml` ו־`TAIRA_ACCOUNT_ID` מתוך [חיבור ל־Taira](./connect-to-taira.md). פעולות כתיבה משתמשות ב־`--fee-payer authority`; ה־CLI מקבל הצעת עמלה מדויקת, בנכס העמלה של Taira, לפני החתימה.
-- הרשאה ב־Taira לרשום טריגר עבור `TAIRA_ACCOUNT_ID` ולהפעיל את הטריגר שנוצר. האסימונים הרלוונטיים הם `CanRegisterTrigger` המוגבל לפי `authority`, ו־`CanExecuteTrigger` המוגבל לפי `trigger`.
-- אם הרשאות אלה אינן זמינות, השתמשו ברשת מקומית שנוצרה ובלקוח המנהל שלה. חשבון הסמכות של הטריגר זקוק גם לכל הרשאה הנדרשת להוראות שהטריגר יבצע.
+- רשת מקומית שנוצרה לפי [הפעלת Iroha](/he/get-started/launch-iroha.md), עם `./localnet/client.toml`, וה-CLI הנוכחי `iroha`.
+- מפתח המפעיל של הרשת, להיסטוריית הסיומים. הרשת שנוצרה בכלי שומרת אותו ב-`./localnet/runtime/operator-signer.key`.
+
+חשבון רשאי לרשום טריגרים משלו, להריץ אותם ולהסיר אותם בלי הרשאה מיוחדת. כדי להריץ את המתכון ב-Taira, השתמשו ב-`taira.client.toml` וקראו את הסיום כמתואר בשלב 3.
 
 ```bash
-CONFIG=./taira.client.toml
+CONFIG=./localnet/client.toml
+OPERATOR_KEY="$PWD/localnet/runtime/operator-signer.key"
 TRIGGER_ID=cookbook_by_call_log
-test -n "$TAIRA_ACCOUNT_ID"
 ```
 
 ## שלבים {#steps}
 
-### 1. רשמו טריגר המבוסס על הוראות {#_1-register-an-instruction-backed-trigger}
+### 1. רישום טריגר שמבוסס על הוראות {#_1-register-an-instruction-backed-trigger}
 
-`--instructions-stdin` מקבל את מערך הוראות ה־JSON ש־`--emit-instructions` מדפיס. הפקודה `tx ping` מפיקה הוראת `Log` אחת, שמשאירה את הדוגמה ממוקדת בהרשאת trigger במקום בהרשאות של אובייקט שני בספר החשבונות.
+לטריגר יש פעולה, מסנן שקובע מתי הוא רץ, מספר חזרות וחשבון חותם. `--emit-instructions` מדפיס את ההוראות של פקודה במקום לשלוח אותן, ולכן אפשר להשתמש בכל פקודת כתיבה של ה-CLI כפעולה. הודעת יומן שומרת על הדוגמה הזאת קטנה:
 
 ```bash
 iroha --config "$CONFIG" --emit-instructions \
@@ -38,36 +40,43 @@ iroha --config "$CONFIG" --emit-instructions \
     --id "$TRIGGER_ID" \
     --instructions-stdin \
     --repeats 3 \
-    --authority "$TAIRA_ACCOUNT_ID" \
     --filter execute
 ```
 
-הטריגר יכול לפעול שלוש פעמים לכל היותר. חשבון הסמכות המוצהר שלו, ולא החשבון שקורא להפעלתו, הוא שמעניק את ההרשאה להוראות שבתוך הפעולה.
+`--filter execute` יוצר טריגר שרץ רק כשמישהו קורא לו. המסננים האחרים הם `time`, לשעת התחלה ולמרווח אופציונלי, ו-`data`, לאירועים בספר החשבונות כגון שינוי בחשבון או בנכס.
 
-### 2. בדקו את ההצהרה לפני ההפעלה {#_2-inspect-the-declaration-before-execution}
+החשבון החותם של הטריגר הוא שמאשר את ההוראות שבתוך הפעולה. זהו החותם על העסקה, אלא אם אתם מעבירים `--authority`.
+
+### 2. בחינת ההצהרה לפני ההרצה {#_2-inspect-the-declaration-before-execution}
 
 ```bash
-iroha --config "$CONFIG" trigger get --id "$TRIGGER_ID"
 iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
 ודאו את סמכות ה־I105, את מסנן ההפעלה, את מספר החזרות שנותרו ואת ההוראה המקודדת היחידה שב־`executable` לפני שתוציאו עמלה נוספת.
 
-### 3. הפעילו והמתינו לשתי השכבות {#_3-execute-and-wait-for-both-layers}
+### 3. הרצה והמתנה לשתי השכבות {#_3-execute-and-wait-for-both-layers}
 
-לעסקת ההפעלה ולפעולת הטריגר יש ראיות נפרדות. `--wait` ממתין לסופיות העסקה במצב Applied; `--trace` מדווח גם על אבחון השלמת הביצוע בסביבת הריצה.
+לעסקה ולפעולת הטריגר יש תוצאות נפרדות. `--wait` ממתין עד שהעסקה מגיעה למצב Applied. `--trace` קורא גם את סיום הטריגר מהיסטוריית הבלוקים, ולשם כך נחוץ מפתח המפעיל:
 
 ```bash
 iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
   --fee-payer authority \
-  trigger execute \
+  trigger execute "$TRIGGER_ID" \
   --wait \
   --trace \
-  --timeout-ms 60000 \
-  "$TRIGGER_ID"
+  --timeout-ms 60000
 ```
 
-לקוחות Rust בונים את אותן שתי הוראות בעלות טיפוס. כאן `authority` הוא `AccountId`, ו־`client` הוא `iroha::blocking::Client` שחותם בתור החשבון הזה; `submit` ממתין לסופיות Applied:
+ברשת שבה אינכם מפעילים, השמיטו את המפתח ואת `--trace`. הפעילו את הפקודה הזאת במסוף שני לפני שאתם מפעילים את הטריגר:
+
+```bash
+iroha --config "$CONFIG" trigger completed watch \
+  --id "$TRIGGER_ID" --limit 1 --timeout-ms 60000
+```
+
+לקוחות Rust בונים את אותן שתי הוראות עם טיפוסים. כאן `client` הוא `iroha::blocking::Client` שחותם בתור ה-`AccountId` שב-`authority`:
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -83,16 +92,21 @@ let action = Action::new(
 )?;
 let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-client.submit(Register::trigger(Trigger::new(trigger_id.clone(), action)), fee.clone())?;
+client.submit(
+    Register::trigger(Trigger::new(trigger_id.clone(), action)),
+    fee.clone(),
+)?;
 client.submit(ExecuteTrigger::new(trigger_id), fee)?;
 ```
 
 ## אימות {#verify}
 
-סרקו את היסטוריית הבלוקים שקובעו כדי למצוא את ההשלמה, ובדקו שמספר החזרות שנותרו קטן:
+קראו את הסיום מהיסטוריית הבלוקים שאושרו סופית ובדקו שמספר החזרות ירד:
 
 ```bash
-iroha --config "$CONFIG" trigger completed list \
+iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
+  trigger completed list \
   --id "$TRIGGER_ID" \
   --outcome success \
   --limit 5
@@ -100,21 +114,28 @@ iroha --config "$CONFIG" trigger completed list \
 iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-לפחות תוצאת השלמה אחת חייבת לדווח על הצלחה. הטריגר חייב להישאר פעיל עם שתי הפעלות שנותרו. שליחה מוצלחת ללא השלמה מוצלחת של הטריגר אינה אימות מספק.
+לפחות סיום אחד חייב לדווח על הצלחה. הטריגר חייב להישאר פעיל עם שתי הפעלות נותרות. שליחה מוצלחת בלי סיום מוצלח של הטריגר אינה אימות מספיק.
+
+הסירו את הטריגר בסיום:
+
+```bash
+iroha --config "$CONFIG" --fee-payer authority \
+  trigger unregister --id "$TRIGGER_ID"
+```
 
 ## פתרון בעיות {#troubleshooting}
 
-- דחיית הרישום עקב חוסר הרשאה פירושה שלחותם חסר `CanRegisterTrigger` עבור חשבון הסמכות המוצהר. ההפעלה דורשת את אסימון `CanExecuteTrigger`, שהיקפו מוגדר בנפרד.
-- עסקה יכולה להגיע למצב Applied בזמן שפעולת הטריגר מדווחת על כישלון. קראו את תוצאת ההשלמה ואת השגיאה, ואז בדקו את הרשאות חשבון הסמכות של הטריגר עבור כל הוראה כלולה.
-- `Trigger with id … not found` עשוי להעיד שעסקת הרישום נדחתה, או שבהפעלה נעשה שימוש בתצורת Torii או שרשרת אחרת.
-- כאשר מספר החזרות מגיע לאפס, הנפקת חזרות נוספות היא פעולת כתיבה נוספת הדורשת הרשאה. אל תשנו בשקט את המתכון לטריגר שמספר הפעלותיו אינו מוגבל.
-- לצורך ניקוי, `trigger unregister --id "$TRIGGER_ID"` דורש `CanUnregisterTrigger` עבור אותו טריגר, וכן בחירה מפורשת של משלם העמלה.
+- `Can't register trigger owned by another account` פירושו ש-`--authority` נוקב בחשבון שאינו החותם. לשם כך נדרשת `CanRegisterTrigger` עבור החשבון שצוין. חשבון אחר זקוק ל-`CanExecuteTrigger` כדי להריץ את הטריגר שלכם ול-`CanUnregisterTrigger` כדי להסיר אותו.
+- עסקה יכולה להגיע למצב Applied בעוד שפעולת הטריגר מדווחת על כשל. קראו את תוצאת הסיום ואת השגיאה, ואז בדקו את ההרשאות של החשבון החותם של הטריגר עבור כל הוראה מוטמעת.
+- טריגר שאי אפשר למצוא פירושו שהרישום נדחה או שאתם משתמשים ברשת אחרת.
+- שגיאה על סמכות מפעיל פירושה שקובץ המפתח חסר, שהנתיב שלו אינו מוחלט או שהצומת אינו מקבל את המפתח.
+- כשמספר החזרות מגיע לאפס, הרשת מסירה את הטריגר. הוסיפו חזרות לפני כן באמצעות `trigger mint --id "$TRIGGER_ID" --repetitions 3`, או רשמו את הטריגר מחדש.
 
-## מקור ותיעוד קשור {#source-and-related-docs}
+## קוד המקור ומסמכים קשורים {#source-and-related-docs}
 
-- [בדיקות אינטגרציה של טריגר המופעל בקריאה בקומיט המקובע](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/triggers/by_call_trigger.rs)
-- [בדיקות אינטגרציה של אירועים וטריגרים בקומיט המקובע](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/events_and_triggers.rs)
-- [ביצוע הוראות טריגר בקומיט המקובע](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
+- [בדיקות אינטגרציה של טריגרים שפועלים לפי קריאה בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/triggers/by_call_trigger.rs)
+- [בדיקות אינטגרציה של אירועים וטריגרים בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/events_and_triggers.rs)
+- [ביצוע הוראות הטריגר בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
 - [טריגרים](/he/blockchain/triggers.md)
 - [דוגמאות לטריגרים](/he/blockchain/trigger-examples.md)
 - [אירועים](./stream-events.md)

@@ -1,16 +1,16 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/domains.md
-translation_source_hash: 1ede52109fce7c1ad94cd0a17e37a42e6cc75b139173c30626c7039563380aed
+translation_source_hash: 6c0e5978c44bf2f61651a499dc7294d38eb513e87188c3455d46659bd89af565
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
 
 # ドメイン {#domains}
 
 [`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
-ドメインは `World` に登録される名前付きの名前空間です。現在の Iroha 3 のデータモデルでは、ドメイン名を親データスペース名で修飾するため、正規の識別子は次の形になります。
+ドメインは、`World` に登録される名前付きの名前空間です。ドメインは親データスペースで修飾されるため、正規の識別子は次のようになります。
 
 ```text
 domain.dataspace
@@ -33,40 +33,40 @@ sam@rewards.paynet  → AccountId A
 
 ## 構造 {#structure}
 
-登録された`Domain`には以下が含まれます:
+登録済みの `Domain` には、次のものが含まれます：
 
 - `id`: データスペース名で修飾された `DomainId`
-- `logo`：ドメインロゴ用のオプションの`SoraFS`URI
+- `logo`：ドメインロゴの `SoraFS` URI（任意）
 - `metadata`：任意のキーと値のメタデータ
-- `owned_by`：ドメインを所有しているアカウント、通常はそれを登録したアカウント
+- `owned_by`：ドメインを所有するアカウント。通常は、ドメインを登録したアカウント
 
-ドメインを具現化するために使用されるブートストラップペイロードは`NewDomain`です。これは`id`、オプションの`logo`、および初期の`metadata`を運びます。ソフトウェアランタイムは`owned_by`を認可プリンシパルから埋めます。通常のクライアントはこのペイロードを直接送信しません。
+ドメインを実体化するためのブートストラップペイロードは `NewDomain` です。`id`、任意の `logo`、初期の `metadata` を含みます。`owned_by` は、ランタイムが認可主体から設定します。通常のクライアントが、このペイロードを直接送信することはありません。
 
 ## 登録 {#registration}
 
-通常のドメイン作成は、宣言型のエイリアス設定フローを使用します。これにより、SNS リース、所有者の権限、料金・価格の検証ガード、およびドメイン行を一つの原子的な `EnsureAlias` トランザクションに保持します。 `Register::Domain` は依然としてジェネシス／ブートストラップのサーフェスであり、`ledger domain` コマンドには `register` サブコマンドがありません。
+通常のドメイン作成では、宣言的なエイリアス設定フローを使用します。これにより、SNS のリース、所有者のケイパビリティ、見積もりガード、ドメインの行が、1 つのアトミックな `EnsureAlias` トランザクションにまとまります。`Register::Domain` はジェネシスブロックでのみ機能し、`ledger domain` コマンドに `register` サブコマンドはありません。
 
-シークレットなしの `AliasSetupPlanRequestV1` インテントを SDK またはオンボーディングサービスで作成し、その後 CLI に実際の状態に対してそれを計画させ、正確な計画を提出させます:
+SDK またはオンボーディングサービスで、秘密情報を含まない `AliasSetupPlanRequestV1` インテントを作成します。その後、CLI でライブ状態に対するプランを作成し、そのプランを変更せずに送信します：
 
 ```bash
-iroha --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-iroha --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-iroha --config ./defaults/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-このインテントは、`payments.universal`、そのデータスペースの数値識別子、正規の I105 形式の所有者、リース取得期間、現在のポリシーと支払い見積もりを検証するガードを指定します。プランナーのエンドポイントは `POST /v1/aliases/setup/plan` です。返されるプランは、チェーン、権限主体、状態、有効期限に結び付けられます。ドメインの削除には引き続き[`Unregister`](/ja/blockchain/instructions.md#un-register)を使います。
+インテントは、`payments.universal`、その数値のデータスペース、正規の I105 所有者、リースの取得期間、現在のポリシーと支払いの見積もりガードを指定します。プランナーのエンドポイントは `POST /v1/aliases/setup/plan` です。返されるプランは、ネットワーク、認可主体、状態、期限に紐づけられています。ドメインの削除には、引き続き [`Unregister`](/ja/blockchain/instructions.md#un-register) を使用します。
 
-ドメインを作成または削除するには、適切なドメイン管理が必要です アクティブなソフトウェアランタイムバリデータの下での許可。ドメインメタデータは以下で更新できます [`SetKeyValue` そして `RemoveKeyValue`](/ja/blockchain/instructions.md#setkeyvalue-removekeyvalue) 認可主体がそのドメインを変更する権限を持っているとき。
+ドメインの所有者は、ドメインを削除したり、別のアカウントに移転したり、ドメイン内に資産定義と NFT を登録したりできます。他のアカウントには、`CanUnregisterDomain` などの[権限トークン](/ja/reference/permissions.md)が必要です。ドメインのメタデータは、所有者、または `CanModifyDomainMetadata` を保持するアカウントが、[`SetKeyValue` と `RemoveKeyValue`](/ja/blockchain/instructions.md#setkeyvalue-removekeyvalue) で更新できます。
 
-## Taira でこのワークフローを実行してください {#try-it-on-taira}
+## Taira で試す {#try-it-on-taira}
 
-現在パブリック Taira テストネットで表示されているドメインを一覧にしてください:
+公開 Taira テストネットで現在見えるドメインを一覧表示します：
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
@@ -84,7 +84,7 @@ curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
 
 アプリでドメインの存在を確認する場合は、最初のコマンドを使ってください。レーンカタログでは、データスペースに関連付けられたレーンを調べ、各レーンの可視性が公開か制限付きか、およびコアレーンに対する同期状態を確認できます。
 
-ドメインの設定は、手数料が発生する書き込み操作です。Taira で試す前に、[Taira でテストネット XOR を取得する](/ja/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)に記載された、事前準備を伴うフォーセットの手順で署名者に資金を供給します。その後、手数料の支払者を明示してプランを適用します。CLI は署名前に正確な手数料を見積もります。
+ドメインの設定は、手数料を伴う書き込みです。Taira で試す前に、[Taira でテストネット XOR を入手する](/ja/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)の説明に従って、フォーセットで署名者に資金を入れてください。
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -96,15 +96,15 @@ iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-domain.plan.json
 ```
 
-繰り返しのテストネット実行でユニークなドメイン名の意図を構築し、Taira の現在のポリシーと手数料資産の手数料価格検証ガードを使用してください。ローカルネットや Minamoto で作成された計画を再利用しないでください。
+テストネットで繰り返し実行する場合は、一意のドメイン名でインテントを構築し、Taira の現在のポリシーと手数料資産の見積もりガードを使用してください。ローカルネットワークや Minamoto 用に作成したプランを再利用しないでください。
 
-## 他の実体との関係 {#relationship-to-other-entities}
+## 他のエンティティとの関係 {#relationship-to-other-entities}
 
-ドメインはブロックチェーン台帳のオブジェクトをグループ化し、ドメインスコープのデータに名前空間を提供します。資産定義はドメイン修飾識別子を使用し、クエリはドメインを列挙することができます、またはドメインにスコープされたオブジェクトを見つけます。アカウント自体は現在のデータモデルではドメインを持ちませんが、アカウントはドメインを所有でき、ドメインの下に定義がある資産を保持することができます。
+ドメインは、台帳オブジェクトをグループ化し、ドメインに属するデータの名前空間を提供します。資産定義はドメインに属することができ、NFT と RWA の識別子にはドメインが含まれます。クエリでは、ドメインを一覧表示したり、ドメインに属するオブジェクトを検索したりできます。アカウント識別子にドメインは含まれませんが、アカウントはドメインを所有したり、定義がドメインに属する資産を保有したりできます。
 
-参照：
+関連項目：
 
-- [世界](/ja/blockchain/world.md)
+- [ワールド](/ja/blockchain/world.md)
 - [資産](/ja/blockchain/assets.md)
 - [メタデータ](/ja/blockchain/metadata.md)
 - [命名規則](/ja/reference/naming.md)

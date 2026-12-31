@@ -1,36 +1,38 @@
 ---
 translation_locale: ar
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: 32c7d3bd7e2dd991028562313309ddb2a5b620e2d54d16de571a9f7041a064ea
+translation_source_hash: 35364aa01ed8ab70a5a59da244701d31ff440d3958d2c4e47eac88957f8dbb05
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+claude-opus-5-5
 ---
-# ضمان الأصل الأصلي {#native-asset-escrow}
 
-## نتيجة {#outcome}
+# الضمان المدمج للأصول {#native-asset-escrow}
 
-اختر بين حساب ضمان السوق أو قفل الأصول الموجهة إلى الوجهة، ونفذ دورة الحياة المكتوبة الحالية باستخدام Rust أو Python، واربط كل محاولة قفل بالمبلغ المتبقي الذي لاحظته بالفعل، وجمّع واجهة حساب الضمان الأصلية Kotodama من JavaScript.
+## النتيجة {#outcome}
 
-## المتطلبات الأساسية {#prerequisites}
+اختر بين ضمان السوق وقفل أصل مرتبط بوجهة، ونفّذ دورة الحياة الحالية محددة النوع بلغة Rust أو Python، واربط كل إعادة محاولة على القفل بالمبلغ المتبقي الذي رصدته فعلًا، وصرّف واجهة الضمان المدمج في Kotodama من JavaScript.
 
-- تعريف أصل رقمي ومفتاح/بائع يمتلك كمية كافية.
-- عملاء I105 ممولون وذوو مفتاح واحد لكل طرف يقدم خطوة. استخدم نية `fee_payment` مباشرة مدفوعة بواسطة حساب توقيع المعاملة، يتطابق أصل الرسوم فيها مع الأصل الذي تنشره سياسة خدمة تمويل الشبكة التجريبية الحالية في Taira؛ لا تقم بتضمين معرف أصل من الوثائق.
-- الـ Rust أو Python الحالي SDK من Iroha بروتوكول الانتهاء `c8c872461e92f04325c350cdd952f4276e96f9dc`.
-- بالنسبة لمثال المترجم JavaScript، Node.js 24 بالإضافة إلى حزمة `@iroha/iroha-js` المدمجة في بيئة التطوير المحلية و `iroha_js_host` الأصلية الخاصة بها؛ اتبع [JavaScript SDK إعداد بناء المصدر](/ar/guide/tutorials/javascript.md#build-from-source). يجب أن توفر بناءات المتصفح `compilerUrl` بدلاً من تحميل المضيف الأصلي.
-- Taira يجب قبول تعليمات نقل الأصول والحساب الضمان. يمكن لمالكي الأصول استخدام دورة الحياة العادية عندما تسمح سياسة الأصول الخاصة بهم بذلك؛ حل يتطلب النزاع إذن `CanResolveEscrowDispute` العالمي. استخدم شبكة محلية مُولَّدة عندما يكون المبدأ المصرح به لشبكة البلوك تشين العامة المطلوبة غائبًا.
+## المتطلبات المسبقة {#prerequisites}
 
-نماذج الضمان في السوق تشمل البائع والمشتري والدفع خارج السلسلة والإفراج. الأقفال العامة تسمي وجهة ولديها خيار تفويض إفراج منفصل؛ وهي تدعم السحب الجزئي والإلغاء والانتهاء.
+- تعريف أصل عددي، ومنشئ قفل أو بائع يملك كمية كافية.
+- حساب I105 مموَّل بمفتاح واحد لكل طرف يرسل خطوة. ويدفع كل طرف رسوم الشبكة عن معاملاته.
+- حزمة SDK الحالية للغة Rust أو Python من إيداع Iroha `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76`.
+- لمثال مصرِّف JavaScript، تحتاج إلى Node.js 24 وحزمة `@iroha/iroha-js` مبنية محليًا مع مكوّنها الأصلي `iroha_js_host`؛ اتبع [إعداد بناء JavaScript SDK من المصدر](/ar/guide/tutorials/javascript.md#build-from-source). ويجب أن توفر نسخ المتصفح `compilerUrl` بدلًا من تحميل المكوّن الأصلي.
+- شبكة محلية مولّدة من [تشغيل Iroha](/ar/get-started/launch-iroha.md)، أو شبكة أخرى يحمل فيها الأطراف الأصل. ويستطيع مالكو الأصل استخدام دورة الحياة العادية عندما تسمح سياسة الأصل بذلك. ويتطلب حل النزاع الإذن العام `CanResolveEscrowDispute`.
 
-## خطوات {#steps}
+يمثّل ضمان السوق البائع والمشتري والدفع خارج السلسلة والإفراج. أما الأقفال العامة فتسمّي وجهة، واختياريًا حساب تفويض منفصلًا بالإفراج؛ وهي تدعم السحب الجزئي والإلغاء وانتهاء الصلاحية.
 
-### 1. أكمل الاحتجاز في السوق مع Rust {#_1-complete-a-marketplace-escrow-with-rust}
+## الخطوات {#steps}
 
-تستقبل هذه الوظيفة معرفات حقيقية مكتوبة ونُقّالين. تفتح 40 وحدة، وتسمح للمشتري بالموافقة وتسجيل الدفع خارج السلسلة، ثم تسمح للبائع بإطلاق الحجز. كل عملية تقديم تسمي دافع رسوم السلطة المخوّلة من خلال `FeePaymentIntent`.
+### 1. إكمال ضمان في السوق باستخدام Rust {#_1-complete-a-marketplace-escrow-with-rust}
+
+تتلقى هذه الدالة معرّفات وعملاء حقيقيين محددي الأنواع. وهي تفتح ضمانًا بمقدار 40 وحدة، وتتيح للمشتري القبول وتأكيد الدفع خارج السلسلة، ثم تتيح للبائع الإفراج عن الأموال المودعة. ويسمّي كل إرسال حساب التفويض دافعًا للرسوم عبر `FeePaymentIntent`، وتعود `submit` بعد أن تصبح المعاملة Applied.
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
     blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -40,7 +42,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -71,11 +72,28 @@ fn complete_marketplace_escrow(
 }
 ```
 
-يتم إدارة حساب الحضانة بواسطة دفتر الأستاذ الخاص بالبلوكشين. منح رمز نقل الأصول العادي لا يجعل الحضانة النشطة قابلة للصرف خارج دورة حياة الضمانة.
+تشتق `EscrowId::new(Hash::new("your-offer-name"))` معرّف ضمان من اسم. ويدير دفتر الأستاذ حساب الحفظ الأمين. ومنح رمز إذن عادي لنقل الأصول لا يتيح سحب الأموال المحفوظة النشطة خارج دورة حياة الضمان.
 
-### 2. افتح وارسم جزئياً قفلًا عامًا باستخدام Python {#_2-open-and-partially-draw-a-generic-lock-with-python}
+### 2. إنشاء قفل عام والسحب منه جزئيًا باستخدام Python {#_2-open-and-partially-draw-a-generic-lock-with-python}
 
-يستعلم مسؤول تفويض الإصدار عن السجل الأصلي الموقع قبل السحب. إن تمرير ذلك `remaining_amount` بالضبط يوفر تحكمًا تفاؤليًا في التزامن: يتم رفض الطلب المتوازي القديم بدلاً من خصم الحضانة مرتين. `client` هو `ToriiClient` مُنشأ باستخدام `local_signing_context=LocalSigningContext(network_id)` و`chain_discriminant` الخاص بالشبكة؛ تأخذ أدوات المعاملات المساعدة هوية الشبكة من ذلك السياق، وتأخذها الاستعلامات الموقعة بصفتها `network_id`.
+يستعلم حساب التفويض بالإفراج عن السجل الأصلي بطلب موقّع قبل السحب. ويوفر تمرير قيمة `remaining_amount` نفسها تزامنًا متفائلًا: فيُرفض الطلب المتوازي القديم بدلًا من الخصم من الحفظ الأمين مرتين.
+
+أنشئ العميل لشبكة واحدة محددة بالضبط، كما في [درس Python التعليمي](/ar/guide/tutorials/python.md):
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+تأخذ الدالة ذلك العميل ومعرّفات حسابات الأطراف وبايتات مفاتيحهم الخاصة الخام. وتشتق حزمة SDK معرّف الضمان في دفتر الأستاذ بحساب تجزئة نص `escrow_id`.
 
 ```python
 import secrets
@@ -93,21 +111,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
-    network_id = client.local_signing_context.network_id
 
     client.open_asset_lock_and_wait(
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -119,14 +135,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
-        authority=release_authority,
         network_id=network_id,
+        authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -134,8 +149,8 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
-        authority=release_authority,
         network_id=network_id,
+        authority=release_authority,
         private_key=release_private_key,
     )
 
@@ -146,9 +161,11 @@ def open_and_draw_lock(
     return escrow_id, after
 ```
 
-يمكن لـ Python SDK الاستعلام تلقائيًا عند حذف `expected_remaining_amount`، لكن تمرير القيمة المرصودة يجعل الشرط الاقتصادي الموقع مرئيًا في كود التطبيق.
+يدفع حساب التوقيع الرسوم ما لم تمرّر `fee_payment`.
 
-بالنسبة لتدفقات القفل Rust، تتطلب البنيات الحالية أيضًا المبلغ الملاحظ:
+تستطيع حزمة Python SDK أن تستعلم تلقائيًا عندما لا يُمرَّر `expected_remaining_amount`، لكن تمرير القيمة المرصودة يجعل الشرط الاقتصادي المسبق الموقّع ظاهرًا في شيفرة التطبيق.
+
+في مسارات عمل القفل بلغة Rust، تتطلب المُنشئات الحالية أيضًا المبلغ المرصود:
 
 ```rust
 let before = opener
@@ -172,9 +189,9 @@ opener.submit(
 )?;
 ```
 
-`DrawdownAssetLock::new` يأخذ القفل والمبلغ والمبلغ المتبقي المرصود؛ `CancelAssetLock::new` يأخذ القفل والمبلغ المتبقي المرصود. يرفض دفتر الأستاذ أيًّا من التعليمتين إذا تغيّر المبلغ المتبقي أولًا.
+تأخذ `DrawdownAssetLock::new` ثلاث قيم، وتأخذ `CancelAssetLock::new` قيمتين. وترفض كلتاهما الطلب عندما يحمل القفل مبلغًا مختلفًا.
 
-### 3. تجميع سطح الضمان Kotodama من JavaScript {#_3-compile-the-kotodama-escrow-surface-from-javascript}
+### 3. تصريف واجهة الضمان في Kotodama من JavaScript {#_3-compile-the-kotodama-escrow-surface-from-javascript}
 
 JavaScript لا يحتاج إلى اختراع تعليمات أصلية غير محددة النوع. يتيح المترجم الحالي لـ Kotodama الدوال المدمجة لضمان دفتر الأستاذ؛ ثم يتبع النشر [بناء ونشر عقد ذكي](./smart-contracts.md). نقطة الدخول `open_offer` هي `authorize(Admin)`، لذا يشترط المُنفِّذ أن يحمل مستدعيها الإذن `CanUseContractPermission` للعنوان المنشور و`permission: "Admin"`.
 
@@ -202,7 +219,7 @@ seiyaku NativeEscrowAitai {
 }
 ```
 
-احفظ ما يلي كـ `compile-native-escrow.mjs` واستخدمه لتجميع هذا المصدر بالضبط من Node.js:
+احفظ ما يلي باسم `compile-native-escrow.mjs`، واستخدمه لتصريف ذلك المصدر نفسه من Node.js:
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -222,44 +239,44 @@ console.log({
 })
 ```
 
-قم بتشغيله من بيئة الحزمة المبنية من المصدر الموضحة في المتطلبات المسبقة:
+شغّله من بيئة الحزمة المبنية من المصدر والموصوفة في المتطلبات المسبقة:
 
 ```bash
 node ./compile-native-escrow.mjs
 ```
 
-## تحقق {#verify}
+## التحقق {#verify}
 
-لضمان السوق، استعلم عن `FindAssetEscrowById` وحيازات الأصول للطرفين بعد الإصدار. يجب أن يكون السجل `Released`، واذكر اسم المشتري الموافق، وأظهر عدم وجود وصاية متبقية. بالنسبة للقفل Python أعلاه، احتفظ بالمعرّف المعاد وكرر الاستعلام الموقع:
+لضمان السوق، استعلم بعد الإفراج عن `FindAssetEscrowById` وعن أرصدة الأصل لدى الطرفين. ويجب أن تكون حالة السجل `Released`، وأن يسمّي المشتري الذي قبِل، وألا يُظهر أي مبلغ متبقٍ في الحفظ الأمين. ولقفل Python أعلاه، احتفظ بالمعرّف المُعاد وكرّر الاستعلام الموقّع:
 
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
-    network_id=client.local_signing_context.network_id,
     private_key=release_private_key,
 )
 assert escrow_status(record) == "Locked"
 assert Decimal(str(record["remaining_amount"])) == Decimal("6")
 ```
 
-تحقق أيضًا من حيازة الأصول للوجهة وتأكد من أنها زادت بأربع وحدات. سجل نتيجة بروتوكول المعاملة بدون سجل الضمان وحالة الوجهة بعد المعاملة هو تحقق غير مكتمل.
+استعلم أيضًا عن رصيد الأصل لدى الوجهة وتأكد من أنه زاد بأربع وحدات. فإيصال المعاملة من دون سجل الضمان والحالة اللاحقة للوجهة تحقّق غير مكتمل.
 
 ## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
-- `Not permitted` عند الفتح عادة ما يعني أن المفوض لا يستطيع نقل الأصل المحدد إلى الحفظة. تسوية النزاعات لها بوابة `CanResolveEscrowDispute` عالمية منفصلة.
+- يعني `Not permitted` أثناء الفتح عادةً أن حساب التفويض لا يستطيع نقل الأصل المحدد إلى الحفظ الأمين. ولحل النزاعات شرط عالمي منفصل هو `CanResolveEscrowDispute`.
 - الخطأ `asset lock remaining amount changed since the drawdown was prepared` (أو `...since the cancellation was prepared`) هو تعارض في التزامن التفاؤلي. أعد استعلام السجل، وقرّر ما إذا كانت عملية السحب/الإلغاء الأخرى مقصودة، ووقّع تعليمات جديدة فقط إذا كانت الحالة الجديدة مقبولة.
-- فقط المبدأ المخول بإصدار التفويض يمكنه سحب القفل الموثوق. لا يمكن للوجهة تحريره لمجرد أنها ستستلم الأموال.
-- إصدار السوق صالح فقط بعد حالة القبول وإرسال الدفع؛ الإلغاء يقتصر على حالات دورة الحياة السابقة.
-- تنتهي الصلاحية باستخدام وقت دفتر الأستاذ البلوكشين الموثوق. لا تعتَبِر انتهاء مهلة ساعة النظام المحلية دليلًا على أن `ExpireAssetLock` سوف يمر.
-- فشل الرسوم يخص الطرف الذي يقدم خطوة دورة الحياة تلك. الممول، المشتري، البائع/المفتتح، وصاحب تفويض الإفراج بشكل مستقل على Taira.
+- لا يستطيع السحب من القفل الموثوق إلا حساب التفويض بالإفراج المضبوط. ولا تستطيع الوجهة الإفراج عنه لمجرد أنها ستتلقى الأموال.
+- لا يصح الإفراج في ضمان السوق إلا بعد القبول وحالة إرسال الدفع؛ ويقتصر الإلغاء على حالات دورة الحياة السابقة لذلك.
+- يستخدم انتهاء الصلاحية الوقت المرجعي لدفتر الأستاذ. ولا تعدّ انقضاء مهلة بالساعة المحلية دليلًا على أن `ExpireAssetLock` ستنجح.
+- يخص إخفاق الرسوم الطرف الذي يرسل تلك الخطوة من دورة الحياة. موّل المشتري والبائع/المنشئ وحساب التفويض بالإفراج كلًا على حدة.
 
 ## المصدر والمستندات ذات الصلة {#source-and-related-docs}
 
-- [نموذج تعليمات الضمان الأصلي في نسخة الشيفرة المصدرية المثبتة](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/isi/escrow.rs)
-- [اختبارات تكامل الضمان الأصلية عند مراجعة الشيفرة المصدرية المثبتة](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/native_escrow.rs)
-- [Python طرق عميل الضمان عند نسخة الكود المصدر المثبتة](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/python/iroha_python/src/iroha_python/client.py)
-- [Kotodama نموذج الضمان الأصلي عند نسخة الكود المصدر المثبتة](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_lang/src/samples/native_escrow.ko)
-- [حساب ضمان للأصل الأصلي](/ar/blockchain/escrow.md)
+- [نموذج تعليمات الضمان المدمج عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_data_model/src/isi/escrow.rs)
+- [اختبارات تكامل الضمان المدمج عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/native_escrow.rs)
+- [دوال عميل Python للضمان عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/python/iroha_python/src/iroha_python/client.py)
+- [مثال Kotodama للضمان المدمج عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [الضمان المدمج للأصول](/ar/blockchain/escrow.md)
 - [الأصول القابلة للاستبدال](./fungible-assets.md)
 - [الأذونات والأدوار](./permissions-and-roles.md)

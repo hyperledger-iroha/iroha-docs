@@ -3,8 +3,9 @@
 ## Outcome
 
 Read metadata on Taira, set and verify one account metadata value with an
-explicitly fee-paying transaction, and remove the value again. You will
-keep ledger-object metadata separate from transaction metadata.
+explicitly fee-paying transaction, and remove the value again. Metadata is a
+small map of JSON values that is stored on an account, domain, asset definition,
+NFT, or trigger.
 
 ## Prerequisites
 
@@ -43,13 +44,7 @@ Read only the public key from the Taira config and convert it to the
 canonical domainless I105 form.
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
 )"
@@ -58,14 +53,12 @@ export TAIRA_ACCOUNT_ID="$(
 ### 3. Set one JSON value
 
 The JSON read from standard input becomes the account's `cookbook_profile`
-value. Transaction metadata, attached with `--metadata <file>`, is a
-separate map on the transaction envelope and never selects fees:
-`--fee-payer` and the CLI's exact fee quote do, and the client refuses
-transaction metadata that contains `gas_asset_id`, `gas_limit`, or
-`fee_sponsor` keys.
+value. It must be [canonical JSON](/blockchain/metadata.md#json-input-for-the-cli):
+sorted keys, no spaces, and no line break at the end. The global `--metadata <PATH>` option is different: it attaches a map to
+the transaction itself, not to the account.
 
 ```bash
-printf '%s\n' \
+printf '%s' \
   '{"display_name":"Cookbook signer","tier":"testnet","version":1}' \
   | iroha --config ./taira.client.toml \
       --machine \
@@ -80,13 +73,11 @@ submits and waits for Applied finality before it returns.
 
 ::: warning Permission boundary
 
-The active executor decides who may mutate each object. Updating another
+The network's executor decides who may change each object. Updating another
 account normally requires `CanModifyAccountMetadata`; domains, asset
 definitions, NFTs, and triggers have their own target-specific metadata
-permissions. If Taira has not granted the required authority, run the same
-account commands with `./localnet/client.toml` and substitute the
-generated localnet authority's canonical I105 ID. Keep the explicit local
-fee-payer selection.
+permissions. To rehearse locally, run the same commands with
+`./localnet/client.toml` and the canonical I105 ID of that account.
 
 :::
 
@@ -112,8 +103,8 @@ iroha --config ./taira.client.toml \
 
 For Python applications, the matching typed builders are
 `Instruction.set_account_key_value` and
-`Instruction.remove_account_key_value`; submit them with the transaction
-metadata and waiting helper from the
+`Instruction.remove_account_key_value`; submit them with the
+waiting helper from the
 [Python tutorial](/guide/tutorials/python.md#shared-setup).
 
 ## Verify
@@ -148,8 +139,8 @@ JSON value after setting it.
   schema change.
 - `--metadata` is transaction metadata; it does not set ledger-object
   metadata. Use the entity's `meta set` subcommand for the latter.
-- A successful submission followed by an old read can be propagation delay.
-  Wait for Applied finality and retry the query before resubmitting.
+- An old value right after a write can mean that the read reached a node that is
+  one block behind. Retry the query before resubmitting.
 - A permission rejection identifies the target object and authority
   boundary. Rehearse locally or request the exact token; do not move
   private application data into a public metadata field to avoid access
@@ -159,8 +150,8 @@ JSON value after setting it.
 
 ## Source and related docs
 
-- [Metadata query integration tests at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/queries/metadata.rs)
-- [Python SDK transaction builders at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/python/iroha_python/README.md)
+- [Metadata query integration tests at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/queries/metadata.rs)
+- [Python SDK transaction builders at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/python/iroha_python/README.md)
 - [Metadata](/blockchain/metadata.md)
 - [Metadata and ledger storage choices](/guide/configure/metadata-and-store-assets.md)
 - [Instruction reference](/reference/instructions.md)

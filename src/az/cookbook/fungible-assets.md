@@ -1,25 +1,26 @@
 ---
 translation_locale: az
 translation_source: /cookbook/fungible-assets.md
-translation_source_hash: ae0604c0e82db0a908e7ffc44c97f56b58fe2b5bb87553ded48562e8f9fcd36a
+translation_source_hash: 47472fee2a30c391514e7f0dd2018d5bc332986b809feaf637fd090b1f980eea
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
-# Mübadilə Olunan Aktivlər {#fungible-assets}
+
+# Əvəzolunan aktivlər {#fungible-assets}
 
 ## Nəticə {#outcome}
 
-Canlı Taira şəbəkəsindəki aktiv təriflərini yoxlayın və yaradılmış lokal şəbəkədə buraxılış, köçürmə, məhv etmə və balans yoxlaması axınını sona qədər tamamlayın. Resept kanonik, prefikssiz Base58 aktiv tərifi ID-lərindən, domensiz I105 hesab ID-lərindən və ödəniş haqqının açıq şəkildə ödənilməsindən istifadə edir.
+Öz tokeninizi yaradın. Canlı Taira aktiv təriflərinə baxın, sonra yaradılmış lokal şəbəkədə aktivi qeydiyyatdan keçirin, emissiya edin, köçürün və məhv edin, balansları yoxlayın. Nümunə prefikssiz kanonik Base58 aktiv tərifi ID-lərindən, domenlə tamamlanmış ləqəblərdən, domensiz I105 hesab ID-lərindən və açıq şəkildə göstərilən komissiya ödənişindən istifadə edir.
 
-## Tələb olunan əvvəlcədən biliklər {#prerequisites}
+## İlkin şərtlər {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 və ya daha yeni versiya, Node.js 24 və cari CLIs: `iroha` və `kagami`.
-- Yalnız oxumaq Taira icazəsi.
-- Yazma addımları üçün: `kagami localnet generate --peers 4 --out-dir ./localnet` ilə yaradılmış və `--asset-definition-id 66owaQmAQMuHxPzxUN3bqZ6FJfDa` əlavə edilmiş lokal şəbəkə. O, `./localnet/client.toml` faylını və `http://127.0.0.1:8080` ünvanında Torii-ni təmin edir.
+- `curl`, `jq`, Node.js 24 və cari `iroha`, `kagami` və `musubi` icra faylları.
+- Taira-ya yalnız oxumaq üçün giriş.
+- Yazma addımları üçün [Iroha-nın işə salınması](/az/get-started/launch-iroha.md) səhifəsindəki yaradılmış lokal şəbəkə, `./localnet/client.toml` faylı və `http://127.0.0.1:8080` ünvanındakı Torii.
 
 ## Addımlar {#steps}
 
-### 1. Kriptoqrafik imzalayıcı olmadan Taira təyinatlarını yoxlayın {#_1-inspect-taira-definitions-without-a-signer}
+### 1. İmzalayan hesab olmadan Taira-dakı tərifləri yoxlayın {#_1-inspect-taira-definitions-without-a-signer}
 
 Aktiv tərifləri qeyri-şəffaf Base58 ID, göstərilən ad, buraxılış siyasəti, ədədi miqyas, istəyə bağlı alias, sahib, istəyə bağlı sahib domen və ya məlumat məkanı, balans siyasəti və ümumi miqdar daşıyır. Konkret balans həmçinin onu saxlayan hesabı və istəyə bağlı məlumat məkanı əhatəsini ehtiva edir.
 
@@ -53,52 +54,75 @@ for (const definition of items) {
 
 :::
 
-JavaScript formasını `node taira-assets.mjs` ilə işlədin. İctimai aktiv ID-ləri sadə Base58 dəyərləridir; `cookbook_credit#wonderland.universal` kimi oxunaqlı bir dəyər həmin ID-lərdən birinə həll olunan aliasdır.
+JavaScript variantını `node taira-assets.mjs` ilə işə salın. Açıq aktiv ID-ləri sadə Base58 dəyərləridir; `cookbook_credit#docs.universal` kimi oxunaqlı dəyər isə həmin ID-lərdən birinə yönələn ləqəbdir.
 
-### 2. Yerli səlahiyyət prinsipi və təyinatı hazırlayın {#_2-prepare-the-local-authority-and-destination}
+### 2. Lokal səlahiyyətli hesabı və təyinat hesabını hazırlayın {#_2-prepare-the-local-authority-and-destination}
 
-Yaradılmış konfiqurasiyadakı ictimai açardan lokal səlahiyyətli hesabı çıxarın, sonra yeni alıcı hesabı üçün açar cütü yaradın və onu qeydiyyatdan keçirin. Heç bir şəxsi açar çap olunmur.
+Hər aktiv tərifi onu yaradanın sahib olduğu domenə aiddir. Lokal müştəri hesabı üçün domen əldə edin:
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+Müştərinin hesab ID-sini onun açıq açarından törədin, sonra aktivi qəbul edən ikinci hesabı yaradın. Heç bir şəxsi açar ekrana çıxarılmır.
 
 ```bash
 LOCAL_CONFIG='./localnet/client.toml'
 
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
+SOURCE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+SOURCE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$SOURCE_KEY")"
 
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-SOURCE_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/asset-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/asset-accounts/alice.toml)"
+DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
 
-kagami keys --out-dir ./cookbook-recipient
-DESTINATION_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert \
-    "$(cat ./cookbook-recipient/public.key)"
-)"
 iroha --config "$LOCAL_CONFIG" \
   --machine --fee-payer authority \
   account register --id "$DESTINATION_ACCOUNT"
 ```
 
-### 3. Müştəriyə məxsus ədədi tərifdən istifadə edin {#_3-use-a-client-owned-numeric-definition}
+Bu şəbəkədə artıq başqa nümunəni icra etmisinizsə, `musubi`, `kagami` və `account register` əmrlərini ötürün və yalnız dəyişənləri təyin edin.
 
-Genezisdən kənarda tərif imzalayanın sahib olduğu `--domain` domeni altında qeydiyyatdan keçirilir, yaradılmış lokal şəbəkənin müştərisinin isə heç bir domeni yoxdur. `--asset-definition-id` ilə yaradılmış lokal şəbəkədə bu tərif artıq mövcuddur: genezis onu məhdudiyyətsiz miqyasla qeydiyyatdan keçirib, müştərini onun sahibi edib və müştəriyə 1,000,000,000 vahid buraxıb.
+### 3. Ədədi aktiv tərifini qeydiyyatdan keçirin {#_3-register-a-numeric-definition}
+
+`cookbook_credit#docs.universal` kimi ləqəb insanlara Base58 ID əvəzinə oxunaqlı addan istifadə etmək imkanı verir. Domenin sahibi həmin domendəki aktiv ləqəblərini idarə etmək icazəsini özünə verə bilər:
+
+```bash
+printf '%s' '{
+  "name": "CanManageAssetDefinitionAlias",
+  "payload": {"scope":{"scope":"domain","value":"docs.universal"}}
+}' | iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account permission grant --id "$SOURCE_ACCOUNT"
+```
+
+CLI `payload` dəyərini yalnız boşluqsuz [kanonik JSON](/az/blockchain/metadata.md#json-input-for-the-cli) kimi qəbul edir.
+
+Tərifi qeydiyyatdan keçirin. `2` miqyası iki kəsr rəqəminə icazə verir; `--mint-once` yazılmadıqda standart `Infinitely` siyasəti qalır.
 
 ```bash
 ASSET_DEFINITION_ID='66owaQmAQMuHxPzxUN3bqZ6FJfDa'
+ASSET_ALIAS='cookbook_credit#docs.universal'
 
-iroha --config "$LOCAL_CONFIG" ledger asset definition get \
-  --id "$ASSET_DEFINITION_ID"
+iroha --config "$LOCAL_CONFIG" \
+  --machine \
+  --fee-payer authority \
+  ledger asset definition register \
+  --id "$ASSET_DEFINITION_ID" \
+  --domain docs.universal \
+  --name cookbook_credit \
+  --description 'Local cookbook credit' \
+  --alias "$ASSET_ALIAS" \
+  --scale 2
 ```
 
-Bu ID-ni Taira-da təkrar istifadə etməyin. İctimai şəbəkədə qeydiyyat üçün yeni kanonik ID, hesabınızın sahib olduğu domen (`ledger asset definition register` əmrinə `--domain` kimi ötürülür), hər bir alias üçün `CanManageAssetDefinitionAlias` icazəsinin verilməsi və ödəniş haqqının maliyyələşdirilməsi tələb olunur.
+Bu ID özəl şəbəkə üçün nümunədir. Taira-dakı tərif üçün ayrıca ID və hesabınızın orada icarəyə götürdüyü domen lazımdır. Rust-da `AssetDefinitionId::derive_from_components(domain, name)` domeninizdən və aktivin adından düzgün ID törədir.
 
-### 4. vermək, köçürmək və məhv etmək {#_4-mint-transfer-and-burn}
+### 4. Emissiya edin, köçürün və məhv edin {#_4-mint-transfer-and-burn}
 
-Bütün yazma əmrləri icazə verən şəxsi ödəniş edən şəxs kimi açıq şəkildə seçir. CLI imzalamadan əvvəl dəqiq əməliyyatı göstərir və standart olaraq gözləyir.
+Bütün yazma əmrləri komissiyanı ödəyən kimi səlahiyyətli hesabı açıq şəkildə seçir. CLI imzalamadan əvvəl dəqiq tranzaksiyanın komissiyasını təxmin edir və standart olaraq nəticəni gözləyir.
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -124,7 +148,7 @@ iroha --config "$LOCAL_CONFIG" \
   --quantity 10.00
 ```
 
-Yıxıldıqdan sonra, mənbə balansını `1000000064.50`, təyinat balansını `25.50` və ümumi miqdarı `1000000090.00` gözləyin.
+Məhvetmədən sonra mənbə balansı `64.50`, təyinat balansı `25.50`, ümumi miqdar isə `90.00` olmalıdır.
 
 ::: warning İcazə sərhədi
 
@@ -132,9 +156,9 @@ Taira-da hər yazma əməliyyatı üçün `--fee-payer authority` istifadə edin
 
 :::
 
-## Yoxla {#verify}
+## Yoxlama {#verify}
 
-Həm konkret balansları, həm də tərifi oxuyun. Bu post-dövlət sorğuları uğur meyarıdır; sadəcə bir təqdimat protokolu nəticə qeydiyyatı deyil.
+Əvvəlcə hər iki konkret balansı, sonra tərifi oxuyun. Uğurun meyarı əməliyyatdan sonrakı vəziyyətə dair bu sorğulardır; göndərmə qəbzi təkbaşına meyar deyil. Sonuncu əmr bütün sahibləri sadalayır:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" ledger asset get \
@@ -147,23 +171,27 @@ iroha --config "$LOCAL_CONFIG" ledger asset get \
 
 iroha --config "$LOCAL_CONFIG" ledger asset definition get \
   --id "$ASSET_DEFINITION_ID"
+
+iroha --config "$LOCAL_CONFIG" ledger asset holders \
+  --definition-alias "$ASSET_ALIAS" --select account_id,quantity
 ```
 
-Tətbiq təsdiqləmələri ədədi dəyərləri ikilik üzən nöqtə dəyərləri deyil, sabit nöqtə onluq kimi müqayisə etməli və hesabla yanaşı tərif ID-sini də yoxlamalıdır.
+Tətbiqdəki yoxlamalar ədədi dəyərləri ikili üzən nöqtəli dəyərlər kimi deyil, sabit nöqtəli onluq ədədlər kimi müqayisə etməli, həm də hesabla yanaşı tərifin ID-sini yoxlamalıdır.
 
-## Problemlərin aradan qaldırılması {#troubleshooting}
+## Problemlərin həlli {#troubleshooting}
 
-- İD `#` ehtiva edirsə, bu, tək bir protokol-standart aktiv-təyin İD-si deyil, bir ləqəb və ya konkret balans literalıdır. `--definition` ilə sadə Base58 dəyərindən istifadə edin, və ya `--definition-alias` ilə bağlı bir ləqəb ötürün.
-- `Scale` xətaları, miqdarın tərifin icazə verdiyindən daha çox onluq rəqəm ehtiva etdiyini göstərir.
-- `Mintability` rədd edilməsi o deməkdir ki, `Once`, `Not` və ya `Limited(n)` siyasəti bitib və ya verilməsinə icazə verilməyib. Tarixi yenidən yazmayın; definisiya sorğusu tərəfindən qaytarılan siyasətdən istifadə edin.
-- 2-ci addım təyinat hesabını açıq şəkildə qeydiyyatdan keçirir, buna görə köçürmə hesab qəbulu rejimi `ExplicitOnly` olduqda da işləyir. Oxşar adlı CLI qoruyucusu nə hesabı, nə də balansı qeydiyyatdan keçirir; başqa təlimat əlavə etmək əvəzinə əməliyyatı dayandırır.
-- Ödənişin rədd edilməsi təlimatın adi uğurlu icrasından əvvəl baş verir. Ödəyicini seçin, CLI tərəfindən verilən ödəniş qiyməti təxminində ödəniş aktivini və maksimum məbləği yoxlayın və həmin balansı təsdiqləyin.
-- Eyni lokal şəbəkədə təkrar icra əvvəlki balanslardan başlayır və `kagami keys` mövcud `./cookbook-recipient` qovluğunu rədd edir. Yeni yaradılmış lokal şəbəkəni işə salın və həmin qovluğu silin, ya da mütləq dəyərlər əvəzinə balans dəyişikliklərini müqayisə edin. Base58 ID əvəzinə heç vaxt səhv formalaşdırılmış təsadüfi sətirdən istifadə etməyin.
+- Tərkibində `#` olan ID kanonik aktiv tərifi ID-si deyil, ləqəb və ya konkret balansın mətn formasıdır. `--definition` ilə yalnız Base58 dəyərini istifadə edin və ya bağlanmış ləqəbi `--definition-alias` ilə ötürün.
+- `Scale` xətaları miqdarda tərifin icazə verdiyindən çox kəsr rəqəmi olduğunu bildirir.
+- `Mintability` rəddi `Once`, `Not` və ya `Limited(n)` siyasətinin emissiya imkanını tükətdiyini və ya emissiyaya icazə vermədiyini bildirir. Tarixçəni yenidən yazmayın; tərif sorğusunun qaytardığı siyasətdən istifadə edin.
+- Standart olaraq qeydiyyatdan keçməmiş hesab ID-sinə köçürmə həmin hesabı yaradır. Şəbəkə bunu söndürə bilər, ona görə də 2-ci addım əvvəlcə təyinat hesabını qeydiyyatdan keçirir.
+- `Can't register asset definition` imzalayanın `--domain` seçimindəki domenin sahibi olmadığını bildirir. `CanManageAssetDefinitionAlias` haqqında xəta ləqəb icazəsinin verilmədiyini göstərir.
+- Komissiya ilə bağlı rədd təlimat icra olunmazdan əvvəl baş verir. Ödəyəni seçin və onun XOR balansını yoxlayın.
+- Sabit lokal tərif əvvəlki icradan artıq mövcuddursa, yeni lokal şəbəkə yaradıb işə salın və ya mövcud vəziyyətlə davam edin. Base58 ID-sini heç vaxt düzgün qurulmamış təsadüfi sətirlə əvəz etməyin.
 
-## Mənbə və əlaqəli sənədlər {#source-and-related-docs}
+## Mənbə kodu və əlaqəli sənədlər {#source-and-related-docs}
 
-- [Sabit mənbə kodu reviziyasında aktiv həyat dövrü inteqrasiya testləri](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/asset.rs)
-- [Rust pinlənmiş mənbə kodu reviziyasında aktivin tikinti nümunələri](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha/examples/tutorial.rs)
+- [Bərkidilmiş kommitdə aktivlərin həyat dövrü üzrə inteqrasiya testləri](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/asset.rs)
+- [Bərkidilmiş kommitdə aktivlərin Rust-da qurulması nümunələri](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/examples/tutorial.rs)
 - [Aktivlər](/az/blockchain/assets.md)
 - [Təlimatlar](/az/blockchain/instructions.md)
 - [İcazə tokenləri](/az/reference/permissions.md)

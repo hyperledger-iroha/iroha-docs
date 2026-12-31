@@ -1,18 +1,70 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/fastpq.md
-translation_source_hash: 98c258ab99bcc7d7d51b69ddd26e39b19ef4eb14d53001825f3737144d68f0e5
+translation_source_hash: d82aca264fed008c3e71e69d6a751988bc41604b6bdbb655b14eb3b641c1f07c
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
-# FastPQ {#fastpq}
 
-FastPQ 是 Iroha 針對選定執行效果的 STARK 證明路徑。它不會取代一般的交易執行或共識。交易仍照常經由 ISI、IVM 與 Sumeragi 執行；FastPQ 隨後根據區塊執行所擷取的來源紀錄，證明受支援的效果。
+# FASTPQ {#fastpq}
 
-目前的主機整合有兩條主要路徑：
+FASTPQ 會產生精簡的證明，用以證明資產餘額的變更與公開陳述所說的完全一致。持有該陳述的人無須再次執行交易，即可檢查證明。此證明只使用雜湊函式與有限體算術，因此不需要可信設定。
 
-- 已最終確定區塊中的數值資產效果，由節點的證明器通道證明
-- SORA Nexus AXT 證明封裝，其 `fastpq_binding` 攜帶 FastPQ 綁定
+FASTPQ 是對共識的補充，而不是取代。交易透過 ISI 或 IVM 執行，並透過 Sumeragi 達成最終性。在本機驗證過的構件，並不能確立來源的授權、最終性或花費權限。
+
+::: warning 尚不具備正式環境資格
+
+證明器與驗證器均已實作，但尚未通過獨立的密碼學審查。請勿依賴 FASTPQ 證明來保護真實價值。
+
+:::
+
+構件有兩種：
+
+| 構件 | 證明內容 | 產生者 |
+| -------- | -------------------------------------------------------------------------------- | --------------------------------------------------- |
+| 一般 | 單一帳本項目中依序發生的移轉、鑄造、銷毀與資產淘汰 | 節點，在區塊最終確認後於背景產生 |
+| AXT | 單一原子跨交易（AXT）的移轉，並與其確切情境繫結 | 應用程式 |
+
+## 開發者 API {#developer-api}
+
+呼叫端選擇一般陳述或 AXT 陳述以及資源限制，但不會選擇電路、驗證金鑰、查詢數量或轉錄內部細節。一般途徑為 `offline_compact::prove_quantity_ordinary_artifact`；AXT 途徑為 `offline_compact::prove_quantity_axt_artifact`，而 `prove_axt_bound_batch` 會將其包裝，以用於已綁定的批次。透明的 `Prover`、`Proof` 與重播 `verify` API 僅存在於測試與 `dev-tools` 建置中。
+
+此範例會證明並檢查一個 AXT 構件：
+
+```rust
+use fastpq_prover::offline_compact::{
+    ExpectedAxtContext, ExpectedStatement, ProvingLimits, VerificationLimits,
+    prove_quantity_axt_artifact, verify_quantity_axt_artifact,
+};
+use iroha_allocation::{AllocationBudget, AllocationReservation};
+use iroha_data_model::fastpq::FastpqPublicTransferStatementV1;
+
+fn prove_and_check(
+    authenticated_statement: &FastpqPublicTransferStatementV1,
+    context: ExpectedAxtContext<'_>,
+    budget: &AllocationBudget,
+    reservation: &mut AllocationReservation,
+) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+    let expected = ExpectedStatement::from_statement(authenticated_statement)?;
+    let limits = VerificationLimits::default();
+    let bytes = prove_quantity_axt_artifact(
+        authenticated_statement, expected, context,
+        ProvingLimits::default(), limits, budget, reservation,
+    )?;
+    verify_quantity_axt_artifact(&bytes, expected, context, limits)?;
+    Ok(bytes)
+}
+```
+
+產生者在回傳之前會自行驗證。獨立的驗證器會從自己已驗證真實性的陳述衍生 `ExpectedStatement::from_statement`，絕不會從受檢查的構件衍生。AXT 情境同樣來自呼叫者自己已驗證真實性的資料。`budget` 與 `reservation` 限制證明器可用於餘額樹的記憶體。
+
+對於一般構件，請使用 `prove_quantity_ordinary_artifact` 與 `verify_quantity_ordinary_artifact`。它們採用 `ExpectedExecutionEffects`，而非 `ExpectedStatement`：其內容為帳本項目的來源記錄（呼叫者已透過最終性驗證其真實性），以及其效果的預期摘要。
+
+## 陳述與授權 {#statement-and-authority}
+
+驗證會繫結完整的有序陳述、公開輸入與構件身分。陳述包含資料空間、時槽、所涉及餘額的樹根、權限情境、交易承諾與排序承諾。這些樹根涵蓋所涉及的餘額樹，而非完整的世界狀態。
+
+一般構件涵蓋移轉、鑄造、銷毀，以及供應量為零之資產的淘汰。AXT 構件只涵蓋移轉。兩者都不證明權限變更或中繼資料更新。不透明的中繼資料承載項目並不是移轉證明。僅有 AXT 一致性並不足以授權遠端花費；周邊的應用程式必須強制執行經驗證的來源最終性、確切的意圖、重放防護，以及持久的花費處理。
 
 ## 轉移見證路徑 {#transfer-witness-path}
 
@@ -72,33 +124,23 @@ FastPQ 是 Iroha 針對選定執行效果的 STARK 證明路徑。它不會取�
 
 Iroha 的 `Hash` 是將最後一個位元組的最低位元設為 1 的 Blake2b-256。陳述還帶有一個排序雜湊，以及其完整的標準列與來源事實；證明會綁定上述所有內容。
 
-## 證明協定 {#proof-protocol}
+## 隱私與驗證 {#privacy-and-verification}
 
-標準 FastPQ 產物是以 Goldilocks 有限體及其 4 次擴張體為基礎的遮罩 DEEP 證明。其確切關係、轉錄與查詢幾何結構定義於固定版本的 [FastPQ DEEP 協定契約](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/fastpq_deep_protocol_contract.md)。
-
-呼叫端選擇一般陳述或 AXT 陳述以及資源限制，但不會選擇電路、驗證金鑰、查詢數量或轉錄內部細節。一般途徑為 `offline_compact::prove_quantity_ordinary_artifact`；AXT 途徑為 `offline_compact::prove_quantity_axt_artifact`，而 `prove_axt_bound_batch` 會將其包裝，以用於已綁定的批次。透明的 `Prover`、`Proof` 與重播 `verify` API 僅存在於測試與 `dev-tools` 建置中。
-
-## 證明檢查的內容 {#what-the-proof-checks}
+產生者會使用新的密碼學熵，對私密的軌跡欄、商式分塊與合成多項式加上遮罩。驗證器會檢查已驗證真實性的開啟值、完整的繫結關係與 FRI，而不會重建私密的見證資料。此建構仍需要針對健全性、隱藏性與量子隨機預言機模型進行獨立審查。公開陳述的值仍然是公開的。
 
 在進行任何私有處理之前，生產者會先準備公開陳述。它會檢查帳戶、金額、數值、出現次數、穩定的鍵順序與鍵配置，並拒絕公開事實不一致的陳述。接著，密封關係會針對每個區段中的一次效果或轉移出現，證明兩次完整的 32 層稀疏 Merkle 更新。預設限制允許每個產物最多包含兩個區段。
 
 每條軌跡有 65,536 列。生產者對 301 個私有欄產生承諾，驗證器則獨立重建 41 個公開欄。全新的密碼學熵會遮罩軌跡欄、商多項式，以及一個獨立承諾的組合多項式。商的除法必須能夠整除。生產者在回傳產物之前，會先自行驗證該產物。
 
-公開陳述中的值不會被隱藏。某個操作出現在傳輸格式中，並不代表它會被接受：只有上述列出的效果具備證明關係，而 AXT 陳述僅接受具見證的轉移。
-
-## 證明器通道 {#prover-lane}
-
-除非 Kura 以 `init_mode = "fast"` 啟動，否則 `iroha3d` 會在節點啟動期間、Torii 開始接受提交之前，啟動一個 FastPQ 證明器工作器。工作器會在背景初始化其後端，因此即使初始化失敗，啟動仍會繼續；此時該通道會維持停用。
-
-工作器會輪詢節點的已最終確定狀態與 Kura 儲存空間。對於每個已最終確定的區塊，它會取得經過認證的來源（若來源未儲存，則重播原生執行），並以一般途徑逐一證明該區塊的完整陳述。重新啟動後，它會從固定的已簽署創世區塊重建經過認證的前綴。它會將每個產物存入 Kura 有上限的 FastPQ 儲存區。已儲存的產物僅是一份通告：在繼續之前，生產者會認證來源並再次驗證該產物。
-
-證明產生僅在節點本機進行。它不是交易准入或共識的關卡：執行、提交與最終性都不會等待證明。可重試的失敗會將該工作留待之後的嘗試，且每個行程只會執行一個生產者。
-
-## 驗證 {#verification}
-
 驗證器依據從其自身經過認證之陳述所推導出的預期來檢查產物，絕不依據受檢產物本身。驗證過程會在限制範圍內對每個區段只解碼一次，在域外點只對 AIR 求值一次，並依據已承諾的根認證每個已開啟的列、商葉節點與 FRI 纖維以及完整的 FRI 末層，且最多執行 385 次摺疊檢查。它不會建構任何私有見證、軌跡或完整的低次擴展。
 
-驗證成功即確立與呼叫端預期的一致性。它不會授予任何執行權限、來源最終性、重播准入或 AXT 支出授權。
+## 資源與硬體 {#resources-and-hardware}
+
+產生證明是耗費資源的同步工作。請在工作執行緒上執行，並以有界佇列或重試政策處理 `ProvingError::Busy`。此實作在每個處理程序中只允許一個產生者，並依序建置檔案包的各個區段。
+
+預設限制包括每個子證明 `500,084` 位元組、每個區段 `2 GiB` 的計費工作酬載，以及 `2^42` 個結構工作單位。完整構件、解碼與來源準備另有其他上限。請使用 `quantity_artifact_resources` 進行不涉及見證資料的規劃；實際的產生者會獨立檢查其確切的計畫。酬載計費量並不是處理程序記憶體的測量值。
+
+`ProvingLimits.digest_execution` 預設為 CPU。明確選擇裝置時，會在處理私密工作之前檢查可用性，若不可用則直接失敗，不會悄悄改用備援方式。Metal 路徑會加速大量葉節點與較低層的 Merkle 父節點；它不會將整個證明移到 GPU 上。裝置核心程式必須保持與 CPU 相同的結果。僅有可用的硬體並不代表已通過資格驗證。
 
 來自 `offline_compact::VerificationLimits` 的預設限制（一般途徑也使用這些限制）：
 
@@ -112,6 +154,28 @@ Iroha 的 `Hash` 是將最後一個位元組的最低位元設為 1 的 Blake2b-
 | 所有區段合計的查詢數 | 154 |
 
 節點通道還會以 `zk.fastpq.proof_sidecar_max_bytes` 與 Kura 的 FastPQ 物件上限，進一步限制產物傳輸編碼位元組數。在解碼之前，AXT 證明資料塊最多可容納 2 MiB，其內嵌的 FastPQ 酬載最多 1 MiB。
+
+## 參數集 {#parameter-sets}
+
+首個發布版本恰好只有一個參數集：`fastpq-state-transition-stark-v1`。批次與 AXT 綁定都會指明此參數集，AXT 證明則會拒絕任何其他名稱。DEEP 協定契約固定了已發布產物的幾何結構：
+
+| 項目 | 值 |
+| -------------------------- | ----------------------------------------------------- |
+| 有限體 | Goldilocks `p = 2^64 - 2^32 + 1`，擴張體 `u^4 - 7` |
+| 軌跡列數 | 65,536 |
+| 求值列數 | 8,388,608（擴展因子 128） |
+| FRI 摺疊元數 | `[16, 16, 8, 8, 4]` |
+| 查詢 | 77 個相異位置 |
+| 研磨 | 無 |
+| 承諾與轉錄 | SHA3-256 與 SHAKE256 |
+
+## 證明器通道 {#prover-lane}
+
+除非 Kura 以 `init_mode = "fast"` 啟動，否則 `iroha3d` 會在節點啟動期間、Torii 開始接受提交之前，啟動一個 FastPQ 證明器工作器。工作器會在背景初始化其後端，因此即使初始化失敗，啟動仍會繼續；此時該通道會維持停用。
+
+工作器會輪詢節點的已最終確定狀態與 Kura 儲存空間。對於每個已最終確定的區塊，它會取得經過認證的來源（若來源未儲存，則重播原生執行），並以一般途徑逐一證明該區塊的完整陳述。重新啟動後，它會從固定的已簽署創世區塊重建經過認證的前綴。它會將每個產物存入 Kura 有上限的 FastPQ 儲存區。已儲存的產物僅是一份通告：在繼續之前，生產者會認證來源並再次驗證該產物。
+
+證明產生僅在節點本機進行。它不是交易准入或共識的關卡：執行、提交與最終性都不會等待證明。可重試的失敗會將該工作留待之後的嘗試，且每個行程只會執行一個生產者。
 
 ## SORA Nexus AXT 證明封裝 {#sora-nexus-axt-proof-envelopes}
 
@@ -168,22 +232,6 @@ $$
 \operatorname{SHA256}(E(\operatorname{canonical\_binding}))
 $$
 
-## 參數集 {#parameter-sets}
-
-首個發布版本恰好只有一個參數集：`fastpq-state-transition-stark-v1`。批次與 AXT 綁定都會指明此參數集，AXT 證明則會拒絕任何其他名稱。DEEP 協定契約固定了已發布產物的幾何結構：
-
-| 項目 | 值 |
-| -------------------------- | ----------------------------------------------------- |
-| 有限體 | Goldilocks `p = 2^64 - 2^32 + 1`，擴張體 `u^4 - 7` |
-| 軌跡列數 | 65,536 |
-| 求值列數 | 8,388,608（擴展因子 128） |
-| FRI 摺疊元數 | `[16, 16, 8, 8, 4]` |
-| 查詢 | 77 個相異位置 |
-| 研磨 | 無 |
-| 承諾與轉錄 | SHA3-256 與 SHAKE256 |
-
-目前尚無正式環境的資格認定。針對此構造的健全性、隱藏性與 Fiat-Shamir 獨立審查尚未完成，而固定版本的 [正式環境就緒紀錄](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/fastpq_production_readiness.md) 並未提出任何以工作量正規化的安全性主張。
-
 ## 設定 {#configuration}
 
 FastPQ 設定以巢狀方式置於 `zk.fastpq` 之下。
@@ -214,6 +262,8 @@ step_timeout_ms = 30000
 max_native_steps = 16
 max_source_entries = 65536
 max_source_statements = 16384
+# Optional: background proof threads. By default, as many as the main worker pool.
+# worker_threads = 2
 ```
 
 兩種模式都只接受 `cpu` 或 `gpu`，預設值為 `cpu`。將任一模式設為 `gpu` 後，證明雜湊運算便必須使用裝置：在 macOS 上為 Metal，在其他平台上為 CUDA。如果未將 GPU 支援編譯進來，或裝置未通過預檢，證明器通道會維持停用；它絕不會退回 CPU。裝置負責大量執行 Merkle 葉節點與下層父節點的雜湊運算；轉錄、有序的上層樹與軌跡運算則留在 CPU 上。設定 `poseidon_mode = "gpu"` 時，若另一項預檢通過，節點還會在 GPU 上批次計算轉錄的 Poseidon 摘要；否則會在 CPU 上計算。
@@ -252,6 +302,12 @@ iroha3d --fastpq-gpu-kind integrated
 模式、GPU、Metal 佇列與零填充指標需要 `extended` 或 `full` 遙測設定檔，且在 Kura 以 `init_mode = "fast"` 啟動時不會匯出。Metal 佇列與零填充指標還需要 macOS 上的 `fastpq-gpu` 建置。
 
 進行一般效能問題的初步排查時，請將這些指標與[效能和指標](/zh-hant/guide/advanced/metrics.md)中列出的共識與佇列訊號搭配使用。
+
+## 驗證與資格評估 {#qualification}
+
+原始碼儲存庫記錄了一份完整的子證明，該證明已在 CPU 上以及使用 Metal 逐位元組重現，並通過獨立的驗證器。應用程式的最大規模、多個子證明的資源行為、最終的網路整合與獨立的密碼學審查，仍屬於另外的資格認證工作。
+
+請參閱實作的 [API 與協定規格](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/fastpq_deep_protocol_contract.md)，以及[與原始碼繫結的驗證記錄](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/fastpq_production_readiness.md)。本機測試通過並不代表已達到發布準備狀態。
 
 ## 相關參考 {#related-reference}
 

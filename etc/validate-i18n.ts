@@ -169,7 +169,10 @@ function untranslatedEnglishFallback(source: string, localized: string, heading 
     if (/^(?:[-*+][ \t]+)?\[[^\]]+\]\([^\n]+\)$/u.test(normalizedSource)) return false
   }
 
-  const visible = normalizedSource
+  // A heading or unit that only names a product, such as "Docker Compose", stays the same in every language.
+  const productNames = [...technicalIdentifiers(normalizedSource).keys()].sort((a, b) => b.length - a.length)
+  const visible = productNames
+    .reduce((text, name) => text.replaceAll(name, ' '), normalizedSource)
     .replace(/^ {0,3}#{1,6}[ \t]+/u, ' ')
     .replace(/\s*\{#[A-Za-z_][\w:.-]*\}\s*$/u, ' ')
     .replace(/<[^>]+>/gu, ' ')
@@ -667,7 +670,7 @@ const MANIFEST_FRAGMENT_AS_APPARENT_FRAGMENT: Readonly<Partial<Record<string, Re
   ba: /билдәле өҙөк/iu,
   am: /በግልጽ የሚታየው ቁራጭ/u,
   dz: /ཕྲ་ཆག་གསལ་ཏོག་ཏོ/u,
-  uz: /koʻrinib turgan parchalari/iu,
+  uz: /ko[‘ʻ]rinib turgan parchalari/iu,
   mn: /өргөдлийн хувилбар/iu,
   'zh-hans': /显而易见的部分/u,
   'zh-hant': /顯而易見的部分/u,
@@ -973,7 +976,8 @@ const SEMANTIC_FALSE_FRIEND_RULES: Readonly<Record<string, readonly SemanticFals
     },
     {
       source: /\bstreams?\b/iu,
-      localized: /ندی/u,
+      // Whole words only: "صفحہ بندی" (pagination) ends with the same letters.
+      localized: /(?<!\p{L})ندی(?:اں|وں)?(?!\p{L})/u,
       description: 'event stream rendered as a river',
     },
     {
@@ -1371,9 +1375,9 @@ const SEMANTIC_FALSE_FRIEND_RULES: Readonly<Record<string, readonly SemanticFals
       description: 'ledger asset rendered as a device or apparatus',
     },
     {
-      source: /\bdataspaces?\b/iu,
+      source: /\bdata\s*spaces?\b/iu,
       localized: /მონაცემთა ბაზ\p{L}*/iu,
-      description: 'dataspace rendered as a database',
+      description: 'data space rendered as a database',
     },
     {
       source: /[\s\S]/u,
@@ -1508,7 +1512,7 @@ const SEMANTIC_FALSE_FRIEND_RULES: Readonly<Record<string, readonly SemanticFals
     },
     {
       source: /\bcallers?\b/iu,
-      localized: /шылтырат\p{L}*/iu,
+      localized: /шылтыратыусы\p{L}*/iu,
       description: 'software caller rendered as a telephone caller',
     },
     {
@@ -1934,6 +1938,7 @@ const SEMANTIC_FALSE_FRIEND_RULES: Readonly<Record<string, readonly SemanticFals
     {
       source: /\bvalidators?\b/iu,
       localized: /\bvalidators?\b/iu,
+      unlessSource: /^\s*<<<\s+\S+\s*$/u,
       description: 'consensus validator left in English prose',
     },
     {
@@ -2267,9 +2272,9 @@ const SEMANTIC_FALSE_FRIEND_RULES: Readonly<Record<string, readonly SemanticFals
       description: 'protocol lane rendered as a road or railway lane',
     },
     {
-      source: /\bdataspaces?\b/iu,
+      source: /\bdata\s*spaces?\b/iu,
       localized: /数据库/u,
-      description: 'dataspace rendered as a database',
+      description: 'data space rendered as a database',
     },
     {
       source: /\bprojections?\b/iu,
@@ -2397,9 +2402,9 @@ const SEMANTIC_FALSE_FRIEND_RULES: Readonly<Record<string, readonly SemanticFals
       description: 'protocol lane rendered as a road or railway lane',
     },
     {
-      source: /\bdataspaces?\b/iu,
+      source: /\bdata\s*spaces?\b/iu,
       localized: /資料庫/u,
-      description: 'dataspace rendered as a database',
+      description: 'data space rendered as a database',
     },
     {
       source: /\bprojections?\b/iu,
@@ -2462,7 +2467,11 @@ const SEMANTIC_FALSE_FRIEND_RULES: Readonly<Record<string, readonly SemanticFals
   ],
 }
 
-function semanticFalseFriends(source: string, localized: string, locale: DocsLocale): string[] {
+/**
+ * Compares one unit with its source. `headings` holds the headings above the unit: a sentence such as "The host creates
+ * the call" is about people only because it stands under a Kaigi heading.
+ */
+function semanticFalseFriends(source: string, localized: string, locale: DocsLocale, headings = ''): string[] {
   const visible = (content: string): string =>
     content
       .replace(/`[^`]*`/gu, ' ')
@@ -2474,9 +2483,11 @@ function semanticFalseFriends(source: string, localized: string, locale: DocsLoc
   const technicalCommitAsObligation = TECHNICAL_COMMIT_AS_OBLIGATION[locale.key]
   const technicalCallAsTelephone = TECHNICAL_CALL_AS_TELEPHONE[locale.key]
   const humanCallContext =
-    /\b(?:Kaigi|meeting|WebRTC|audio|video|phone|telephone|call (?:metadata|records?|IDs?))\b/iu.test(source) ||
+    /\b(?:meeting|WebRTC|audio|video|phone|telephone|call (?:metadata|records?|IDs?)|calls, VPN)\b/iu.test(source) ||
     /\bcall (?:roster|view)\b/iu.test(source) ||
-    /(?:CreateKaigi|LeaveKaigi)/u.test(source)
+    // Also matches identifiers such as `SetKaigiTariffV1` and `zk.kaigi_usage_vk`.
+    /kaigi/iu.test(source) ||
+    /\bKaigi\b/u.test(headings)
   const payloadAsUtility = PAYLOAD_AS_UTILITY[locale.key]
   const ledgerQueryAsQuestion = LEDGER_QUERY_AS_QUESTION[locale.key]
   const correctLedgerQueryTerm = CORRECT_LEDGER_QUERY_TERM[locale.key]
@@ -3163,7 +3174,10 @@ function proseCompletenessErrors(
 
   const minimumRatio = translationMinimumRatio(locale.key)
   const errors: string[] = []
+  const headingPath: string[] = []
   for (let index = 0; index < englishUnits.length; index += 1) {
+    const heading = /^ {0,3}(#{1,6})[ \t]+(.*)/u.exec(englishUnits[index].content)
+    if (heading) headingPath.splice(heading[1].length - 1, headingPath.length, heading[2])
     const sourceStructure = proseStructureKind(englishUnits[index].content)
     const localizedStructure = proseStructureKind(localizedUnits[index].content)
     if (
@@ -3195,6 +3209,7 @@ function proseCompletenessErrors(
       englishUnits[index].content,
       localizedUnits[index].content,
       locale,
+      headingPath.join('\n'),
     )) {
       errors.push(`${locale.path}/${route}: prose unit ${index + 1} contains semantic false friend: ${falseFriend}`)
     }

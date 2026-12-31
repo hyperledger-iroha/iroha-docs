@@ -1,32 +1,33 @@
 ---
 translation_locale: am
 translation_source: /blockchain/metadata.md
-translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a3b3d0b08b
+translation_source_hash: d057596f709115dc1d37416dc0bb30e918c452fe749d6c6598ec9e2c73265d22
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+gpt-6.3-astra+claude-opus-5-6
 ---
-# ሜዳዳታ {#metadata}
 
-ሜታዳታ ከብሎክቼይን መዝገብ ነገሮች ጋር የተያያዘ የተፈተሸ የቁልፍ እሴት ካርታ ነው። ቁልፎች `Name` እሴቶች እና እሴቶች JSON (`Json`) ጭነቶች ናቸው።
+# ሜታዳታ {#metadata}
 
-የሚከተሉት እቃዎች ሜታዳታ ሊይዙ ይችላሉ
+ሜታዳታ ከመዝገብ አካላት ጋር የሚያያዝ፣ ትክክለኛነቱ የሚፈተሽ የቁልፍና የእሴት ጥንዶች ስብስብ ነው። ቁልፎቹ የ`Name` እሴቶች፣ እሴቶቹ ደግሞ የJSON (`Json`) ይዘቶች ናቸው።
+
+የሚከተሉት የመዝገብ አካላት ሜታዳታ ሊይዙ ይችላሉ፦
 
 - ጎራዎች
 - መለያዎች
-- ንብረቶች
-- የንብረት ፍቺዎች
-- NFTs
-- RWAs
+- የንብረት ቀሪ ሒሳቦች
+- የንብረት ዓይነት መግለጫዎች
+- NFT
+- RWA
 - ቀስቅሴዎች
 - ግብይቶች
 
-በብሎክቼይን መዝገብ ሁኔታ ውስጥ ላሉ ትናንሽ ገላጭ ወይም መረጃ ጠቋሚ መስኮች ሜታዳታ ይጠቀሙ። ትላልቅ ጭነቶች ከ WSV ውጭ መቀመጥ እና በምስጠራ ዳይጀስት እሴት፣ URI ወይም SoraFS መንገድ መጠቀስ አለባቸው።
+በመዝገቡ ሁኔታ ውስጥ መካተት ለሚገባቸው አነስተኛ ገላጭ ወይም መረጃ ጠቋሚ መስኮች ሜታዳታ ይጠቀሙ። ትልልቅ ይዘቶችን ከWSV ውጭ ያስቀምጡና በሃሽ ውጤት፣ በURI ወይም በSoraFS ዱካ ይጠቅሷቸው።
 
-ሜታዳታ፣ ንብረቶች፣ NFTs፣ RWAs ወይም ከሰንሰለት ውጪ ማከማቻን ስለመምረጥ መመሪያ ለማግኘት [ሜታዳታ እና blockchain መዝገብ ማከማቻ ምርጫዎች](/am/guide/configure/metadata-and-store-assets.md) ይመልከቱ።
+ከሜታዳታ፣ ከንብረቶች፣ ከNFT፣ ከRWA ወይም ከሰንሰለቱ ውጭ ካለ ማከማቻ መካከል ለመምረጥ [ሜታዳታና በመዝገቡ ላይ የማከማቻ አማራጮች](/am/guide/configure/metadata-and-store-assets.md) ይመልከቱ።
 
-## ይህንን የስራ ፍሰት በ Taira ላይ ያሂዱ {#try-it-on-taira}
+## በTaira ላይ ይሞክሩት {#try-it-on-taira}
 
-ሜታዳታ በመደበኛ የሃብት ንባብ በኩል ይታያል። ይህ ትዕዛዝ በአሁኑ ጊዜ ሜታዳታ ያላቸውን Taira የንብረት ፍቺዎችን ይዘረዝራል -
+ሜታዳታ በመደበኛ የሀብት ንባብ ክዋኔዎች ይታያል። ይህ ትእዛዝ በአሁኑ ጊዜ ሜታዳታ ያላቸውን የTaira የንብረት ዓይነት መግለጫዎች ይዘረዝራል፦
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
@@ -35,7 +36,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
     | {id, name, metadata}'
 ```
 
-ለጎራዎች እና መለያዎች ተመሳሳይ ስርዓተ-ጥለት ይጠቀሙ -
+ለጎራዎችና ለመለያዎችም ይህንኑ አሠራር ይጠቀሙ፦
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
@@ -45,21 +46,25 @@ curl -fsS 'https://taira.sora.org/v1/accounts?limit=20' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-ባዶ ውፅዓትን እንደ ትክክለኛ ውጤት ይያዙ። ይህ ማለት የአሁኑ የ Taira ነገሮች ገጽ ሜታዳታ አይይዝም እንጂ የ API የመጨረሻ ነጥብ አልተሳካም ማለት አይደለም።
+ባዶ ውጤትም ትክክለኛ እንደሆነ ይቁጠሩት። ይህ ማለት በአሁኑ ገጽ ያሉት የTaira አካላት ሜታዳታ አልያዙም ማለት እንጂ የግንኙነት ነጥቡ አልሠራም ማለት አይደለም።
 
-## ሜታዳታ በማዘመን ላይ {#updating-metadata}
+## ሜታዳታ ማዘመን {#updating-metadata}
 
-ሜታዳታ በ Iroha ተቀይሯል የመመሪያ ስራዎች -
+ሜታዳታ የሚቀየረው በIroha ልዩ ትእዛዞች ነው፦
 
-- [`SetKeyValue`](/am/blockchain/instructions.md#setkeyvalue-removekeyvalue) ቁልፍ ማስገቢያ ወይንም ይተካል
+- [`SetKeyValue`](/am/blockchain/instructions.md#setkeyvalue-removekeyvalue) ቁልፍ ያስገባል ወይም ይተካል
 - [`RemoveKeyValue`](/am/blockchain/instructions.md#setkeyvalue-removekeyvalue) ቁልፍ ያስወግዳል
 
-ግብይቱን የሚያቀርበው የፈቃድ ባለቤት በነቃ የሶፍትዌር ማስፈጸሚያ አካባቢ አረጋጋጭ የሚፈለገው ፈቃድ ሊኖረው ይገባል። ለነባሪው የፍቃድ ገጽ፣ [የፍቃድ ቶከኖች](/am/reference/permissions.md) ይመልከቱ።
+ሁለቱም በጎራዎች፣ በመለያዎች፣ በንብረት ዓይነት መግለጫዎች፣ በNFT፣ በRWA እና በቀስቅሴዎች ላይ ይሠራሉ። የንብረት ቀሪ ሒሳብ የራሱ ጥንድ ትእዛዞች አሉት። እነሱም `SetAssetKeyValue` እና `RemoveAssetKeyValue` ናቸው። የግብይት ሜታዳታ የተፈረመው ግብይት አካል ስለሆነ በኋላ ሊቀየር አይችልም።
+
+በነባሪ በአንድ ግብይት ውስጥ የሜታዳታ እሴቶችን አንዱን በሌላው ውስጥ እስከ 8 ደረጃ ጥልቀት ድረስ ማስገባት ይቻላል። ገደቡን የሚወስነው በሰንሰለቱ ላይ ያለው `max_metadata_depth` ግቤት ነው። እንደ ንብረት የማስተላለፍ ቁጥጥሮችን የሚያከማቸው ቁልፍ ያሉ አንዳንድ የመለያ ቁልፎች ለመዝገቡ ብቻ ስለተመደቡ በእነሱ ላይ የመጻፍ ጥያቄ ውድቅ ይሆናል።
+
+ግብይቱን የሚያስገባው ኃላፊነት ያለበት መለያ በሥራ ላይ ያለው የራንታይም አረጋጋጭ የሚጠይቀው ፈቃድ ሊኖረው የግድ ነው። ነባሪዎቹን ፈቃዶች ለማወቅ [የፈቃድ ቶከኖች](/am/reference/permissions.md) ይመልከቱ።
 
 በቂ ገንዘብ ያለውን የሙከራ መለያና አዲስ የሜታዳታ ቁልፍ ይጠቀሙ። ሲጽፉ አዲሱ እሴት ነባሩን ይተካል። የማንበብ መብትን ሜታዳታ ከመቀየር ፈቃድ ለይተው ያረጋግጡ። እያንዳንዱን ምሳሌ ለብቻው ያስኪዱ። የፊርማ ቁልፎችን ፕሮግራሙ በሚሠራበት ጊዜ ብቻ ያስተላልፉ።
 
 ```bash
-printf '%s\n' '{"tier":2}' |
+printf '{"tier":2}' |
   iroha --config "$IROHA_CONFIG" --fee-payer authority \
     account meta set --id "$ACCOUNT_ID" --key demoProfile
 iroha --config "$IROHA_CONFIG" account meta get --id "$ACCOUNT_ID" --key demoProfile
@@ -118,7 +123,7 @@ def demo_metadata(client, config, private_key):
 
 የተመዘገቡ ፈራሚዎች በ`FindAccountById` የራሳቸውን ሜታዳታ ማንበብ ይችላሉ። `CanReadAccountData` የአንድ የተወሰነ መለያ ሜታዳታ ቁልፎችንና እሴቶችን በሙሉ ለማንበብ ይፈቅዳል። `CanReadAllLedgerData` ሁሉንም መለያዎች ይሸፍናል። ብጁ አስፈጻሚ የማንበብ ፈቃዱን የበለጠ ሊገድብ ይችላል። ነባሪውን አስፈጻሚ ሲጠቀሙ መስኮችን ከራስዎ መለያ ወደ ሌላ ለማዛወር ለተቀባዩ መለያ `CanModifyAccountMetadata` ፈቃድ ያስፈልጋል።
 
-ይህ የRust ምሳሌ ሁለት መስኮችን በአንድ ግብይት ከአንድ መለያ ወደ ሌላ ያስተላልፋል። ቀደም ብሎ የሚደረገው ንባብ የተለየ ተግባር ነው። በመድረሻው ላይ ያሉ እሴቶች ሊተኩ ይችላሉ። ብዙ ተግባራት ውሂቡን በአንድ ጊዜ ሊቀይሩ ከቻሉ ግብይቱ ሲፈጸም እሴቶቹ ከሚጠበቀው ጋር መዛመዳቸውን ያረጋግጡ። ይህ ምሳሌ [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/b1742e86fd3885b0ffb8ce2b81ca0839e51e88c7/crates/iroha/src/blocking.rs#L436-L453) ይጠቀማል።
+ይህ የRust ምሳሌ ሁለት መስኮችን በአንድ ግብይት ከአንድ መለያ ወደ ሌላ ያስተላልፋል። ቀደም ብሎ የሚደረገው ንባብ የተለየ ተግባር ነው። በመድረሻው ላይ ያሉ እሴቶች ሊተኩ ይችላሉ። ብዙ ተግባራት ውሂቡን በአንድ ጊዜ ሊቀይሩ ከቻሉ ግብይቱ ሲፈጸም እሴቶቹ ከሚጠበቀው ጋር መዛመዳቸውን ያረጋግጡ። ይህ ምሳሌ [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/src/blocking.rs#L406-L415) ይጠቀማል።
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -159,9 +164,68 @@ fn move_demo_metadata(
 }
 ```
 
+## መስኩ የየትኛው አካል ነው {#which-object-owns-a-field}
+
+አንድ የሜታዳታ መስክ የአንድ የመዝገብ አካል ነው። መስኩን ማን መቀየር እንደሚችል፣ ማን ማንበብ እንደሚችልና በኋላ ምን እንደሚሆን የሚወስነው ያ አካል ነው፦
+
+| መስኩን የሚያስቀምጡበት | መስኩ የሚገልጸው | መቀየር የሚችለው |
+| --- | --- | --- |
+| መለያ | አንድ ደንበኛ ወይም አንድ ሥርዓት | መለያው ራሱ፣ ወይም ለዚያ መለያ የ`CanModifyAccountMetadata` ፈቃድ ያለው |
+| የንብረት ዓይነት መግለጫ | ለሁሉም ያዦች፣ አንድ ገንዘብ ወይም ቶከን በጠቅላላው | የመግለጫው ባለቤት፣ ወይም የ`CanModifyAssetDefinitionMetadata` ፈቃድ ያለው |
+| የንብረት ቀሪ ሒሳብ | በአንድ መለያ ውስጥ ያለ የአንድ ንብረት ቀሪ ሒሳብ | ቀሪ ሒሳቡን የያዘው መለያ፣ የመግለጫው ባለቤት፣ ወይም የ`CanModifyAssetMetadata` ወይም የ`CanModifyAssetMetadataWithDefinition` ፈቃድ ያለው |
+| ጎራ | አንድ ድርጅት ወይም የስም ክልል | የጎራው ባለቤት፣ ወይም የ`CanModifyDomainMetadata` ፈቃድ ያለው |
+| NFT | አንድ ልዩ ዕቃ። ዕቃው አዲስ ባለቤት ሲያገኝ መስኮቹም አብረውት ይሄዳሉ | የNFT ጎራ ባለቤት፣ ወይም የ`CanModifyNftMetadata` ፈቃድ ያለው። የNFT ባለቤት መሆን ብቻውን ለመቀየር አያስችልም |
+| ግብይት | አንድ ጥያቄ። በኋላ ማንም ሊቀይረው አይችልም | ፈራሚው፣ ከመፈረሙ በፊት |
+
+ለምሳሌ የደንበኛ የታማኝነት ደረጃ የሚቀመጠው በደንበኛው መለያ ላይ ነው። የእጅ ሰዓት ዋስትና ደግሞ ቀጣዩ ባለቤት ስለሚያስፈልገው የሚቀመጠው በሰዓቱ NFT ላይ ነው።
+
+የቁልፍና የእሴት ጥንዶችን የሚያከማች የንብረት ዓይነት የለም። በርካታ መለያዎች የሚጋሩት «ማከማቻ» ከፈለጉ የጎራን ወይም የNFT ሜታዳታን፣ ወይም የ[ውል](/am/blockchain/smart-contracts.md) ሁኔታን ይጠቀሙ። [ሜታዳታና በመዝገቡ ላይ የማከማቻ አማራጮች](/am/guide/configure/metadata-and-store-assets.md) ይመልከቱ።
+
+## ሜታዳታን ከውል መቀየር {#change-metadata-from-a-contract}
+
+ውል ሜታዳታን የሚቀይረው በ`ledger::account::set_metadata` እና በ`ledger::nft::set_metadata` ነው። ይህ ውል የደንበኞችን የታማኝነት ደረጃ ያከማቻል፦
+
+<<< @/public/examples/contracts/labels.ko{kotodama}
+
+ሁለት ፈቃዶች ያስፈልጋሉ። ከሁለቱ አንዱ ከሌለ ጥሪው አይሳካም፣ ምንም ነገርም አይቀየርም፦
+
+- **ለጠሪው።** የውሉ ባለቤት ደረጃን መቀየር ለሚችል ለእያንዳንዱ መለያ `Editor`ን ይሰጣል። ለባለቤቱ ለራሱ መለያም ይህ ፈቃድ መሰጠት አለበት።
+- **ለውሉ።** ውል የሚሠራው እንደ ጠሪው ሳይሆን እንደ ራሱ መለያ ነው። ስለዚህ እያንዳንዱ ደንበኛ ለራሱ መለያ የሚያገለግለውን `CanModifyAccountMetadata` ለውሉ መለያ ይሰጣል።
+
+በአንድ ለውጥና በብዙ ለውጦች መካከል ይምረጡ፦
+
+| | `set_level` | `set_level_for_all` |
+| --- | --- | --- |
+| በአንድ ጥሪ ውስጥ ያሉ መለያዎች | 1 | እስከ 16 |
+| አንድ መለያ ካልተሳካ | ሌሎቹ ጥሪዎች አይነኩም | ምንም መለያ አይቀየርም |
+| ግብይቶችና ክፍያዎች | ለእያንዳንዱ መለያ አንድ | ለመላው ዝርዝር አንድ፣ ከተጨማሪ ጋዝ ጋር |
+| የሚጠቀሙበት | እርስ በርስ ለማይዛመዱ ለውጦች | አብረው መፈጸም ላለባቸው ለውጦች |
+
+የKotodama ዝርዝር የማይቀየር ከፍተኛ ርዝመት አለው። ትልቁ የሚፈቀደው 64 ነው። ከዚያ በላይ መለያዎች ካሉ በርካታ ጥሪዎችን ይላኩና የትኞቹ እንደተጠናቀቁ ይመዝግቡ።
+
+`json { level: level }` ኢንቲጀርን እንደ `{"level":"2"}` ባለ የአስርዮሽ ሕብረቁምፊ ያከማቻል። `get_int` የሚያነበው ይህን ቅርጽ ብቻ ነው። ደንበኛ ፕሮግራም የJSON ቁጥር `2` ከጻፈ ውሉ በዲኮድ ስህተት (decode error) ይቆማል። በሁሉም ደንበኛ ፕሮግራሞች ውስጥ ኢንቲጀሮችን እንደ ሕብረቁምፊ ይጻፉ።
+
+## የJSON ግብዓት ለCLI {#json-input-for-the-cli}
+
+`meta set` እሴቱን ከመደበኛው ግብዓት ያነባል። የሚቀበለውም በመደበኛው የJSON ቅርጽ ሲቀርብ ብቻ ነው፦
+
+- የኦብጀክቱ ቁልፎች በፊደል ቅደም ተከተል ይቀመጣሉ
+- በክፍሎቹ መካከል ክፍተት ወይም የመስመር መቀየሪያ አይኖርም
+- ከእሴቱ በኋላ የመስመር መቀየሪያ አይኖርም
+
+አለበለዚያ ትእዛዙ `Json payload is valid but not in canonical lexical form` ብሎ ይቆማል። `echo` የመስመር መቀየሪያ ስለሚጨምር በ`echo` ምትክ `printf`ን ይጠቀሙ። `jq -cSj .` አብዛኞቹን ነባር የJSON ፋይሎች ወደዚህ ቅርጽ ይቀይራል፦
+
+```bash
+jq -cSj . profile.json |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ACCOUNT" --key profile
+```
+
+ይኸው ደንብ በፈቃድ `payload` ላይም ይሠራል። በዙሪያው ያለው JSON ክፍተቶችና የመስመር መቀየሪያዎች ሊኖሩት ይችላሉ።
+
 ## ክስተቶች {#events}
 
-ሜታዳታ ሲቀየር የውሂብ ክስተቶች ይለቀቃሉ። አጠቃላይ የክስተት ጭነት `MetadataChanged<Id>` ነው -
+ሜታዳታ ሲለወጥ የውሂብ ክስተቶች ይመነጫሉ። አጠቃላይ የክስተት ይዘቱ `MetadataChanged<Id>` ነው፦
 
 ```mermaid
 classDiagram
@@ -176,17 +240,25 @@ class AccountMetadataChanged
 class AssetMetadataChanged
 class AssetDefinitionMetadataChanged
 class DomainMetadataChanged
+class NftMetadataChanged
+class RwaMetadataChanged
+class TriggerMetadataChanged
 
 MetadataChanged --> AccountMetadataChanged
 MetadataChanged --> AssetMetadataChanged
 MetadataChanged --> AssetDefinitionMetadataChanged
 MetadataChanged --> DomainMetadataChanged
+MetadataChanged --> NftMetadataChanged
+MetadataChanged --> RwaMetadataChanged
+MetadataChanged --> TriggerMetadataChanged
 ```
 
-ለውህደት አስፈላጊ ለሆነው የአካል አካል አይነት ወይም የነገር መታወቂያ ለሜታዳታ ክስተቶች ብቻ ለመመዝገብ [የውሂብ ክስተት ማጣሪያዎች](/am/blockchain/filters.md#data-event-filters)ን ይጠቀሙ።
+ቁልፍ ሲጨመር ወይም ሲተካ ክስተቱ `MetadataInserted`፣ ሲሰረዝ ደግሞ `MetadataRemoved` ይሆናል።
 
-## መጠይቆች {#queries}
+ለውህደቱ አስፈላጊ የሆነውን የአካል ዓይነት ወይም የአካል ID የሚመለከቱ የሜታዳታ ክስተቶች ብቻ እንዲደርሱዎት [የውሂብ ክስተት ማጣሪያዎች](/am/blockchain/filters.md#data-event-filters) ተጠቅመው ይመዝገቡ።
 
-ሜታዳታ ይመለሳል እንደ የተጠየቀው እቃ አካል ለምሳሌ ይጠቀሙ [`FindAccountById`](/am/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/am/reference/queries.md#domains-and-peers), ወይም [`FindAssetDefinitionById`](/am/reference/queries.md#assets-nfts-and-rwas). ጥቅም [`FindNfts`](/am/reference/queries.md#assets-nfts-and-rwas) ወይም [`FindNftsByAccountId`](/am/reference/queries.md#assets-nfts-and-rwas) ለ NFTs, እና [`FindRwas`](/am/reference/queries.md#assets-nfts-and-rwas) ለ RWA ብዙ። ከዚያ የእቃውን ሜታዳታ መስክ ያንብቡ። NFT የጥያቄ ምላሾች ያጋልጣሉ NFT `content` ካርታው እንደ መዝገብ ሜታዳታ።
+## የንባብ ጥያቄዎች {#queries}
 
-የሜታዳታ ቁልፎች የብሎክቼይን መዝገብ ሁኔታ አካል ናቸው፣ ስለዚህ የተረጋጉ ያቆዩዋቸው እና የ JSON እሴት ያንን ስሪት በግልፅ ሊሸከም በሚችልበት ጊዜ መተግበሪያ-ተኮር የስሪት ለውጦችን ወደ ቁልፍ ስም ከመቀየርን ያስወግዱ።
+ሜታዳታ በንባብ ጥያቄው ከተጠየቀው የመዝገብ አካል ጋር ተካትቶ ይመለሳል። ለምሳሌ [`FindAccountById`](/am/reference/queries.md#accounts-and-permissions)፣ [`FindDomainById`](/am/reference/queries.md#domains-and-peers) ወይም [`FindAssetDefinitionById`](/am/reference/queries.md#assets-nfts-and-rwas) ይጠቀሙ። ለNFT [`FindNfts`](/am/reference/queries.md#assets-nfts-and-rwas) ወይም [`FindNftsByAccountId`](/am/reference/queries.md#assets-nfts-and-rwas)፣ ለRWA ጥቅሎች ደግሞ [`FindRwas`](/am/reference/queries.md#assets-nfts-and-rwas) ይጠቀሙ። ከዚያ የዚያን አካል የሜታዳታ መስክ ያንብቡ። የNFT የንባብ ጥያቄ ምላሾች የNFT `content` ካርታን እንደ ግቤቱ ሜታዳታ ያቀርባሉ።
+
+የሜታዳታ ቁልፎች የመዝገቡ ሁኔታ አካል ስለሆኑ ቋሚ አድርገው ያቆዩዋቸው። ስሪቱን በJSON እሴት ውስጥ በግልጽ ማስቀመጥ ከተቻለ የመተግበሪያው ስሪት በተለወጠ ቁጥር የቁልፉን ስም አይቀይሩ።

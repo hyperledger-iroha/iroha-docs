@@ -1,32 +1,33 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/metadata.md
-translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a3b3d0b08b
+translation_source_hash: d057596f709115dc1d37416dc0bb30e918c452fe749d6c6598ec9e2c73265d22
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
+
 # Metadados {#metadata}
 
-Metadados são um mapa de chave-valor verificado anexado a objetos do registro blockchain. As chaves são valores `Name` e os valores são cargas JSON (`Json`).
+Os metadados são um mapa verificado de chaves e valores associado a objetos do livro-razão. As chaves são valores `Name`, e os valores são cargas úteis JSON (`Json`).
 
 Os seguintes objetos podem conter metadados:
 
 - domínios
 - contas
-- ativos
+- saldos de ativos
 - definições de ativos
 - NFTs
 - RWAs
 - gatilhos
 - transações
 
-Use metadados para pequenos campos descritivos ou de indexação que pertencem ao estado do livro-razão da blockchain. Grandes cargas úteis devem ser armazenadas fora do WSV e referenciadas por um valor de resumo criptográfico, URI, ou caminho SoraFS.
+Use metadados para pequenos campos descritivos ou de indexação que devem fazer parte do estado do livro-razão. Cargas úteis grandes devem ser armazenadas fora da WSV e referenciadas por um digest, um URI ou um caminho do SoraFS.
 
-Para saber quando usar metadados, ativos, NFTs, RWAs ou armazenamento externo, consulte [Opções de metadados e armazenamento do livro-razão](/pt/guide/configure/metadata-and-store-assets.md).
+Para orientações sobre a escolha entre metadados, ativos, NFTs, RWAs ou armazenamento fora da cadeia, consulte [Metadados e opções de armazenamento no livro-razão](/pt/guide/configure/metadata-and-store-assets.md).
 
-## Experimente em Taira {#try-it-on-taira}
+## Experimentar na Taira {#try-it-on-taira}
 
-Os metadados são visíveis através de leituras normais de recursos. Este comando lista definições de ativos Taira que atualmente possuem metadados:
+Os metadados são visíveis nas leituras normais de recursos. Este comando lista as definições de ativos da Taira que têm metadados no momento:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
@@ -45,21 +46,25 @@ curl -fsS 'https://taira.sora.org/v1/accounts?limit=20' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-Trate a saída vazia como um resultado válido. Isso significa que a página atual de objetos Taira não possui metadados, e não que o endpoint API falhou.
+Trate uma saída vazia como um resultado válido. Ela significa que a página atual de objetos da Taira não contém metadados, não que o endpoint falhou.
 
-## Atualizando Metadados {#updating-metadata}
+## Atualizar metadados {#updating-metadata}
 
-Os metadados são alterados com operações de instrução Iroha:
+Os metadados são alterados com as Instruções Especiais do Iroha:
 
 - [`SetKeyValue`](/pt/blockchain/instructions.md#setkeyvalue-removekeyvalue) insere ou substitui uma chave
 - [`RemoveKeyValue`](/pt/blockchain/instructions.md#setkeyvalue-removekeyvalue) remove uma chave
 
-O principal de autorização que está submetendo a transação deve ter a permissão exigida pelo validador de tempo de execução de software ativo. Para a superfície de permissão padrão, veja [Tokens de Permissão](/pt/reference/permissions.md).
+Ambas funcionam em domínios, contas, definições de ativos, NFTs, RWAs e gatilhos. Um saldo de ativo tem seu próprio par, `SetAssetKeyValue` e `RemoveAssetKeyValue`. Os metadados da transação fazem parte da transação assinada e não podem ser alterados depois.
+
+Por padrão, os valores de metadados podem ser aninhados em até 8 níveis em uma transação. O parâmetro na cadeia `max_metadata_depth` define o limite. Algumas chaves de conta são reservadas para o próprio livro-razão, como a que armazena os controles de transferência de ativos, e uma escrita nelas é rejeitada.
+
+A autoridade que envia a transação deve ter a permissão exigida pelo validador ativo do ambiente de execução. Para conhecer o conjunto padrão de permissões, consulte [Tokens de permissão](/pt/reference/permissions.md).
 
 Use uma conta de teste com saldo e uma chave nova. A gravação substitui o valor antigo. Confira o acesso de leitura separadamente da permissão para alterar metadados. Execute cada exemplo de forma independente e forneça as chaves de assinatura somente durante a execução.
 
 ```bash
-printf '%s\n' '{"tier":2}' |
+printf '{"tier":2}' |
   iroha --config "$IROHA_CONFIG" --fee-payer authority \
     account meta set --id "$ACCOUNT_ID" --key demoProfile
 iroha --config "$IROHA_CONFIG" account meta get --id "$ACCOUNT_ID" --key demoProfile
@@ -118,7 +123,7 @@ def demo_metadata(client, config, private_key):
 
 Os signatários registrados podem ler os próprios metadados com `FindAccountById`. `CanReadAccountData` permite ler todas as chaves e valores dos metadados de uma conta específica. `CanReadAllLedgerData` abrange todas as contas. Um executor personalizado pode restringir ainda mais essas leituras. Com o executor padrão, para mover campos da sua conta para outra, é preciso ter `CanModifyAccountMetadata` para a conta de destino.
 
-Este exemplo em Rust move dois campos entre contas distintas em uma única transação. A leitura anterior é separada e os valores de destino podem ser substituídos. Se houver possibilidade de gravações simultâneas, confira os valores esperados durante a execução. Este exemplo usa [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/b1742e86fd3885b0ffb8ce2b81ca0839e51e88c7/crates/iroha/src/blocking.rs#L436-L453).
+Este exemplo em Rust move dois campos entre contas distintas em uma única transação. A leitura anterior é separada e os valores de destino podem ser substituídos. Se houver possibilidade de gravações simultâneas, confira os valores esperados durante a execução. Este exemplo usa [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/src/blocking.rs#L406-L415).
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -159,9 +164,68 @@ fn move_demo_metadata(
 }
 ```
 
+## A qual objeto um campo pertence {#which-object-owns-a-field}
+
+Um campo de metadados pertence a um único objeto. O objeto determina quem pode alterar o campo, quem pode lê-lo e o que acontece com ele mais tarde:
+
+| Coloque o campo em | Quando ele descreve | Quem pode alterá-lo |
+| --- | --- | --- |
+| Uma conta | Um cliente ou um sistema | A conta, ou um detentor de `CanModifyAccountMetadata` para ela |
+| Uma definição de ativo | Uma moeda ou um token como um todo, para todos os detentores | O proprietário da definição, ou um detentor de `CanModifyAssetDefinitionMetadata` |
+| Um saldo de ativo | O saldo de um ativo em uma conta | A conta que mantém o saldo, o proprietário da definição, ou um detentor de `CanModifyAssetMetadata` ou `CanModifyAssetMetadataWithDefinition` |
+| Um domínio | Uma organização ou um namespace | O proprietário do domínio, ou um detentor de `CanModifyDomainMetadata` |
+| Um NFT | Um item único. Os campos acompanham o item quando ele passa a um novo proprietário | O proprietário do domínio do NFT, ou um detentor de `CanModifyNftMetadata`. O proprietário do NFT sozinho não pode alterá-lo |
+| Uma transação | Uma solicitação. Ninguém pode alterá-la depois | O signatário, antes da assinatura |
+
+Por exemplo, o nível de fidelidade de um cliente deve ficar na conta do cliente. A garantia de um relógio deve ficar no NFT do relógio, porque o próximo proprietário precisa dela.
+
+Não há nenhum tipo de ativo que armazene dados de chave e valor. Se você procura um "armazenamento" que várias contas compartilhem, use os metadados de um domínio ou de um NFT, ou o estado de um [contrato](/pt/blockchain/smart-contracts.md). Consulte [Metadados e opções de armazenamento no livro-razão](/pt/guide/configure/metadata-and-store-assets.md).
+
+## Alterar os metadados a partir de um contrato {#change-metadata-from-a-contract}
+
+Um contrato altera os metadados com `ledger::account::set_metadata` e `ledger::nft::set_metadata`. Este contrato armazena o nível de fidelidade dos clientes:
+
+<<< @/public/examples/contracts/labels.ko{kotodama}
+
+São necessárias duas permissões. Se faltar qualquer uma delas, a chamada falha, e nada muda:
+
+- **Para o chamador.** O proprietário do contrato concede `Editor` a cada conta que pode alterar um nível. A conta do próprio proprietário também precisa dessa concessão.
+- **Para o contrato.** Um contrato atua como sua própria conta, não como o chamador. Por isso, cada cliente concede à conta do contrato a permissão `CanModifyAccountMetadata` para a conta do próprio cliente.
+
+Escolha entre uma única alteração e várias:
+
+| | `set_level` | `set_level_for_all` |
+| --- | --- | --- |
+| Contas em uma chamada | 1 | Até 16 |
+| Se uma conta falhar | As outras chamadas não são afetadas | Nenhuma conta muda |
+| Transações e taxas | Uma para cada conta | Uma para a lista inteira, com mais gás |
+| Use para | Alterações independentes | Alterações que devem ocorrer juntas |
+
+Uma lista em Kotodama tem um comprimento máximo fixo, e 64 é o maior possível. Para mais contas, envie várias chamadas e registre quais foram concluídas.
+
+`json { level: level }` armazena um inteiro como uma string decimal, por exemplo `{"level":"2"}`. `get_int` lê somente essa forma. Se uma aplicação cliente gravar o número JSON `2`, o contrato é interrompido com um erro de decodificação. Grave os inteiros como strings em todas as aplicações cliente.
+
+## Entrada JSON para a CLI {#json-input-for-the-cli}
+
+`meta set` lê o valor da entrada padrão e o aceita somente como JSON canônico:
+
+- as chaves dos objetos estão em ordem alfabética
+- não há espaços nem quebras de linha entre os elementos
+- não há quebra de linha depois do valor
+
+Caso contrário, o comando para com `Json payload is valid but not in canonical lexical form`. Use `printf` em vez de `echo`, porque `echo` adiciona uma quebra de linha. `jq -cSj .` converte a maioria dos arquivos JSON existentes:
+
+```bash
+jq -cSj . profile.json |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ACCOUNT" --key profile
+```
+
+A mesma regra se aplica ao `payload` de uma permissão. O JSON em volta dele pode ter espaços e quebras de linha.
+
 ## Eventos {#events}
 
-Eventos de dados são emitidos quando os metadados mudam. O payload genérico do evento é `MetadataChanged<Id>`:
+Eventos de dados são emitidos quando os metadados mudam. A carga útil genérica do evento é `MetadataChanged<Id>`:
 
 ```mermaid
 classDiagram
@@ -176,17 +240,25 @@ class AccountMetadataChanged
 class AssetMetadataChanged
 class AssetDefinitionMetadataChanged
 class DomainMetadataChanged
+class NftMetadataChanged
+class RwaMetadataChanged
+class TriggerMetadataChanged
 
 MetadataChanged --> AccountMetadataChanged
 MetadataChanged --> AssetMetadataChanged
 MetadataChanged --> AssetDefinitionMetadataChanged
 MetadataChanged --> DomainMetadataChanged
+MetadataChanged --> NftMetadataChanged
+MetadataChanged --> RwaMetadataChanged
+MetadataChanged --> TriggerMetadataChanged
 ```
 
-Use [filtros de evento de dados](/pt/blockchain/filters.md#data-event-filters) para assinar apenas eventos de metadados para o tipo de entidade ou ID do objeto que importa para uma integração.
+O evento é `MetadataInserted` quando uma chave é adicionada ou substituída e `MetadataRemoved` quando ela é excluída.
+
+Use [filtros de eventos de dados](/pt/blockchain/filters.md#data-event-filters) para se inscrever somente nos eventos de metadados do tipo de entidade ou do ID de objeto que interessa a uma integração.
 
 ## Consultas {#queries}
 
-Metadados são retornados como parte do objeto consultado. Por exemplo, use [`FindAccountById`](/pt/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/pt/reference/queries.md#domains-and-peers), ou [`FindAssetDefinitionById`](/pt/reference/queries.md#assets-nfts-and-rwas). Usar [`FindNfts`](/pt/reference/queries.md#assets-nfts-and-rwas) ou [`FindNftsByAccountId`](/pt/reference/queries.md#assets-nfts-and-rwas) para NFTs, e [`FindRwas`](/pt/reference/queries.md#assets-nfts-and-rwas) para RWA muitos. Em seguida, leia o campo de metadados do objeto. NFT respostas de consulta expõem o NFT `content` mapear como os metadados do registro.
+Os metadados são retornados como parte do objeto consultado. Por exemplo, use [`FindAccountById`](/pt/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/pt/reference/queries.md#domains-and-peers) ou [`FindAssetDefinitionById`](/pt/reference/queries.md#assets-nfts-and-rwas). Use [`FindNfts`](/pt/reference/queries.md#assets-nfts-and-rwas) ou [`FindNftsByAccountId`](/pt/reference/queries.md#assets-nfts-and-rwas) para NFTs e [`FindRwas`](/pt/reference/queries.md#assets-nfts-and-rwas) para lotes de RWA. Em seguida, leia o campo de metadados do objeto. As respostas das consultas de NFT expõem o mapa `content` do NFT como os metadados do registro.
 
-As chaves de metadados fazem parte do estado do livro razão da blockchain, portanto mantenha-as estáveis e evite codificar alterações de versão específicas do aplicativo no nome da chave quando um valor JSON pode conter essa versão explicitamente.
+As chaves de metadados fazem parte do estado do livro-razão; por isso, mantenha-as estáveis e evite codificar no nome da chave as mudanças de versão específicas da aplicação quando um valor JSON puder indicar essa versão explicitamente.

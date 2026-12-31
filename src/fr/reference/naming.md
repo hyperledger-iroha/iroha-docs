@@ -1,27 +1,52 @@
 ---
 translation_locale: fr
 translation_source: /reference/naming.md
-translation_source_hash: 15d095e674edf780c5859abe6f4615d53338e3304e8eedfa494017911204d4b6
+translation_source_hash: 85cec4577e63b6c2cfcf7e4fe72c7cc31905c42b9d5ba033a2353da50e7858d6
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
+
 # Conventions de nommage {#naming-conventions}
 
-Lorsque vous nommez des comptes, des domaines ou des actifs, vous devez garder à l'esprit les conventions suivantes utilisées dans Iroha :
+Les comptes, les domaines, les actifs et les autres objets suivent les mêmes règles de nommage. Cette page énumère les caractères qu’un nom peut contenir et montre comment les noms se combinent en alias et en identifiants.
 
-1. Il existe un certain nombre de séparateurs réservés qui sont utilisés pour des types spécifiques de constructions :
+## Règles applicables à un nom {#rules-for-a-name}
 
-   - `@` est réservé aux alias de compte et aux formulaires de compte/clé publique ciblés
-   - `#` est réservé aux alias de définition d'actifs et aux littéraux de solde d'actifs
-   - `::` est réservé aux alias de contrat
-   - `.` est réservé à la qualification de domaine et d'espace de données
-   - `$` est réservé aux identifiants NFT tels que `name$domain.dataspace`
+Un nom doit :
 
-2. Un nom doit être non vide, en forme Unicode NFC, d'une longueur maximale de 255 octets UTF-8, et exempt de caractères d'espacement, de caractères de contrôle et de caractères de contrôle bidirectionnel.
+- contenir au moins 1 octet et au plus 255 octets d’UTF-8
+- ne contenir ni caractère d’espacement, ni caractère de contrôle, ni caractère qui change la direction d’écriture
+- ne contenir aucun des caractères réservés `@`, `#` et `$`
+- utiliser déjà la forme Unicode composée, NFC. Iroha rejette `e` suivi d’un accent combinant et accepte le caractère unique `é`. Il ne convertit pas le texte à votre place.
 
-## Essayez-le sur Taira {#try-it-on-taira}
+Les noms sont sensibles à la casse.
 
-Résoudre un alias d'actif public en son ID de définition d'actif canonique :
+Les étiquettes de domaine et d’espace de données obéissent à des règles plus strictes. Chaque étiquette compte de 1 à 63 caractères, est en minuscules et ne contient que des lettres ASCII, des chiffres, des traits d’union et des traits de soulignement. Convertissez d’abord un nom international dans sa forme `xn--`.
+
+## Séparateurs {#separators}
+
+Les séparateurs réunissent des noms en un identifiant plus long :
+
+| Séparateur | Utilisé pour | Forme | Exemple |
+| --------- | ---------------------------------- | -------------------------------------------------------------------------- | ----------------------------------- |
+| `.` | Domaine dans un espace de données | `domain.dataspace` | `wonderland.universal` |
+| `@` | Alias de compte | `name@dataspace` ou `name@domain.dataspace` | `alice@wonderland.universal` |
+| `#` | Alias de définition d’actif | `name#dataspace` ou `name#domain.dataspace` | `usd#wonderland.universal` |
+| `#` | Solde d’un actif dans un compte | `definition#account`, suivi de `#dataspace:<id>` pour un solde propre à un espace de données | Voir [Actifs](/fr/blockchain/assets.md) |
+| `$` | NFT | `name$domain.dataspace` | `ticket$wonderland.universal` |
+| `$` | Lot d’actifs du monde réel | `hash$domain.dataspace` | Voir [RWA](/fr/blockchain/rwas.md) |
+| `::` | Alias de contrat | `name::dataspace` ou `name::domain.dataspace` | `router::dex.universal` |
+
+Un alias est un libellé lisible qui désigne un objet. Le libellé peut passer à un autre objet, mais l’ID canonique ne peut pas changer :
+
+- Un ID de compte est une [adresse I105](./i105.md), pas un nom.
+- Un ID de définition d’actif est une chaîne Base58.
+
+Stockez l’ID canonique lorsqu’un paiement ou une permission en dépend, et résolvez de nouveau l’alias chaque fois que vous en acceptez un d’une personne.
+
+## Essayer sur Taira {#try-it-on-taira}
+
+Résolvez un alias d’actif public vers son ID canonique de définition d’actif :
 
 ```bash
 curl -fsS https://taira.sora.org/v1/assets/aliases/resolve \
@@ -30,11 +55,11 @@ curl -fsS https://taira.sora.org/v1/assets/aliases/resolve \
   | jq '{alias, asset_definition_id, asset_name, status: .alias_binding.status}'
 ```
 
-Comparez cela avec la liste de définition des actifs :
+Comparez-le à la liste des définitions d’actif :
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=20' \
   | jq -r '.items[] | select(.alias != null) | [.alias, .id, .name] | @tsv'
 ```
 
-Le caractère `#` sépare un alias d'actif du contexte de domaine. Évitez de l'utiliser dans les noms simples à moins que vous ne rédigiez intentionnellement un alias d'actif ou une valeur littérale de solde d'actif.
+La première commande renvoie une erreur si aucun actif de Taira ne porte cet alias. Choisissez un alias dans la deuxième liste et réessayez.

@@ -1,16 +1,16 @@
 ---
 translation_locale: ur
 translation_source: /blockchain/domains.md
-translation_source_hash: 1ede52109fce7c1ad94cd0a17e37a42e6cc75b139173c30626c7039563380aed
+translation_source_hash: 6c0e5978c44bf2f61651a499dc7294d38eb513e87188c3455d46659bd89af565
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
 
 # ڈومینز {#domains}
 
 [`iroha` · `iroha3d` · `kagami`](/ur/reference/binaries.md)
 
-ڈومینز نام والے نیم اسپیسز ہیں جو `World` میں رجسٹر ہوتے ہیں۔ موجودہ Iroha 3 ڈیٹا ماڈل میں ڈومین کی شناخت اس کی بنیادی ڈیٹا اسپیس کے ساتھ متعین ہوتی ہے، اس لیے کینونیکل شناخت کنندہ یہ ہے:
+ڈومینز `World` میں رجسٹر شدہ نام رکھنے والے نیم اسپیسز ہیں۔ ڈومین اپنے بنیادی ڈیٹا اسپیس کے نام کے ساتھ مکمل ہوتا ہے، اس لیے کینونیکل آئیڈینٹیفائر یہ ہے:
 
 ```text
 domain.dataspace
@@ -31,42 +31,42 @@ sam@south.paynet    → AccountId B
 sam@rewards.paynet  → AccountId A
 ```
 
-## ڈھانچہ {#structure}
+## ساخت {#structure}
 
-ایک رجسٹرڈ `Domain` میں شامل ہیں:
+رجسٹر شدہ `Domain` میں یہ چیزیں ہوتی ہیں:
 
 - `id`: ڈیٹا اسپیس سے مکمل طور پر متعین `DomainId`
-- `logo`: ایک ڈومین لوگو کے لئے اختیاری `SoraFS` URI
-- `metadata`: تعمیری کلیدی قدر میٹا ڈیٹا۔
-- `owned_by`: اکاؤنٹ جو ڈومین کا مالک ہے، عام طور پر اس اکاؤنٹ جس نے اسے رجسٹر کیا
+- `logo`: ڈومین کے لوگو کے لیے ایک اختیاری `SoraFS` URI
+- `metadata`: کلید اور قدر کے جوڑوں کی صورت میں کوئی بھی میٹا ڈیٹا
+- `owned_by`: ڈومین کا مالک اکاؤنٹ، جو عام طور پر وہی اکاؤنٹ ہوتا ہے جس نے اسے رجسٹر کیا
 
-ایک ڈومین کی حقیقت بنانے کے لئے استعمال کیا بوٹسٹریپ payload ہے `NewDomain`. یہ لے جاتا ہے `id`, اختیاری `logo`, اور ابتدائی `metadata`. رن ٹائم بھرتا ہے `owned_by` مجاز اکاؤنٹس کی طرف سے. عام گاہکوں کو براہ راست اس پے لوڈ پیش نہیں کرتے ہیں.
+ڈومین کو وجود میں لانے کے لیے استعمال ہونے والا ابتدائی پے لوڈ `NewDomain` ہے۔ اس میں `id`، اختیاری `logo` اور ابتدائی `metadata` ہوتے ہیں۔ رن ٹائم `owned_by` کو مجاز اکاؤنٹ سے بھرتا ہے۔ عام کلائنٹس یہ پے لوڈ براہِ راست جمع نہیں کراتے۔
 
 ## رجسٹریشن {#registration}
 
-عام ڈومین تخلیق اعلاناتی عرف سیٹ اپ فلو کا استعمال کرتی ہے۔ اس سے SNS لیز ، مالک کی صلاحیتوں ، کوٹ گارڈ ، اور ایک ایٹمی `EnsureAlias` ٹرانزیکشن میں ڈومین قطار برقرار رہتی ہے۔ `Register::Domain` ابتداء / بوٹسٹریپ سطح رہتا ہے ، اور `ledger domain` کمانڈ میں کوئی `register` ذیلی کمانڈ نہیں ہوتا ہے۔
+عام طور پر ڈومین بنانے کے لیے عرفی نام کے سیٹ اپ کا ڈیکلیریٹو طریقۂ کار استعمال ہوتا ہے۔ اس سے SNS لیز، مالک کی صلاحیتیں، تخمینے کا گارڈ اور ڈومین کا ریکارڈ ایک ہی اٹامک `EnsureAlias` ٹرانزیکشن میں رہتے ہیں۔ `Register::Domain` صرف جینیسس بلاک میں کام کرتی ہے، اور `ledger domain` کمانڈ میں کوئی `register` ذیلی کمانڈ نہیں۔
 
-SDK یا آن بورڈنگ سروس کے ساتھ ایک خفیہ مفت `AliasSetupPlanRequestV1` نیت بنائیں، پھر CLI کو زندہ حالت کے مقابلے میں اس کی منصوبہ بندی کرنے دیں اور یہ عین مطابق منصوبہ پیش کریں:
+کسی SDK یا آن بورڈنگ سروس سے خفیہ معلومات سے پاک ایک `AliasSetupPlanRequestV1` انٹینٹ بنائیں، پھر CLI سے لائیو حالت کے مقابل اس کا منصوبہ بنوائیں اور عین وہی منصوبہ جمع کرائیں:
 
 ```bash
-iroha --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-iroha --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-iroha --config ./defaults/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-ارادہ `payments.universal`، اس کی عددی ڈیٹا اسپیس، کینونیکل I105 مالک، لیز حاصل کرنے کی مدت، اور موجودہ پالیسی/ادائیگی کی بتائی گئی رقم کی حفاظتی شرط متعین کرتا ہے۔ منصوبہ ساز اینڈ پوائنٹ `POST /v1/aliases/setup/plan` ہے؛ اس کا واپس کردہ منصوبہ چین، مجاز اکاؤنٹ، حالت اور آخری وقت سے بندھا ہوتا ہے۔ ڈومین ہٹانے کے لیے اب بھی [`Unregister`](/ur/blockchain/instructions.md#un-register) استعمال ہوتا ہے۔
+انٹینٹ میں `payments.universal`، اس کا عددی ڈیٹا اسپیس، کینونیکل I105 مالک، لیز حاصل کرنے کی مدت، اور موجودہ پالیسی/ادائیگی کے تخمینے کا گارڈ درج ہوتے ہیں۔ پلانر کا اینڈ پوائنٹ `POST /v1/aliases/setup/plan` ہے؛ اس کا واپس کردہ منصوبہ نیٹ ورک، مجاز اکاؤنٹ، حالت اور آخری وقت سے منسلک ہوتا ہے۔ ڈومین ہٹانے کے لیے اب بھی [`Unregister`](/ur/blockchain/instructions.md#un-register) استعمال ہوتی ہے۔
 
-ڈومین بنانے یا ہٹانے کے لئے فعال رن ٹائم ویلیڈیٹر کے تحت مناسب ڈومین مینجمنٹ اجازت کی ضرورت ہوتی ہے۔ ڈومین میٹا ڈیٹا کو [`SetKeyValue` اور `RemoveKeyValue`](/ur/blockchain/instructions.md#setkeyvalue-removekeyvalue) کے ساتھ اپ ڈیٹ کیا جاسکتا ہے جب اتھارٹی کو اس ڈومین میں ترمیم کرنے کا اختیار حاصل ہو۔
+ڈومین کا مالک ڈومین کو ہٹا سکتا ہے، اسے کسی دوسرے اکاؤنٹ کو منتقل کر سکتا ہے، اور اس میں اثاثوں کی تعریفیں اور NFT رجسٹر کر سکتا ہے۔ دوسرے اکاؤنٹس کو [اجازت کا ٹوکن](/ur/reference/permissions.md) درکار ہے، جیسے `CanUnregisterDomain`۔ ڈومین کا میٹا ڈیٹا [`SetKeyValue` اور `RemoveKeyValue`](/ur/blockchain/instructions.md#setkeyvalue-removekeyvalue) سے مالک یا ایسا اکاؤنٹ اپ ڈیٹ کر سکتا ہے جس کے پاس `CanModifyDomainMetadata` ہو۔
 
 ## Taira پر آزمائیں {#try-it-on-taira}
 
-عوامی Taira ٹیسٹ نیٹ ورک پر فی الحال نظر آنے والے ڈومینز کی فہرست دیں:
+عوامی Taira ٹیسٹ نیٹ پر اس وقت نظر آنے والے ڈومینز کی فہرست دیکھیں:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
@@ -84,7 +84,7 @@ curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
 
 جب ایپ کو جانچنا ہو کہ ڈومین موجود ہے یا نہیں تو پہلی کمانڈ استعمال کریں۔ کسی ڈیٹا اسپیس سے منسلک لینز، ہر لین کی عوامی یا محدود مرئیت، اور بنیادی لین کے مقابل اس کی ہم وقت سازی کی حیثیت دیکھنے کے لیے لین کیٹلاگ استعمال کریں۔
 
-ڈومین کی ترتیب فیس ادا کرنے والی تحریری کارروائی ہے۔ Taira پر اسے آزمانے سے پہلے [Taira پر ٹیسٹ نیٹ XOR حاصل کریں](/ur/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) میں پیشگی تیاری والے فوسیٹ عمل سے دستخط کنندہ کو فنڈ کریں، پھر واضح فیس ادا کنندہ کے ساتھ منصوبہ لاگو کریں۔ CLI دستخط سے پہلے درست فیس معلوم کرتا ہے:
+ڈومین کا سیٹ اپ ایک فیس والا رائٹ ہے۔ Taira پر اسے آزمانے سے پہلے فاسیٹ کے ذریعے دستخط کنندہ کے اکاؤنٹ میں رقم ڈالیں، جیسا کہ [Taira پر ٹیسٹ نیٹ XOR حاصل کریں](/ur/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) میں بتایا گیا ہے:
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -96,15 +96,15 @@ iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-domain.plan.json
 ```
 
-بار بار ٹیسٹ نیٹ ورک چلانے پر ایک منفرد ڈومین نام کے لئے ارادے کی تعمیر کریں ، اور Taira کی موجودہ پالیسی اور فیس اثاثہ کوٹیشن گارڈ کا استعمال کریں۔ لوکل نیٹ یا Minamoto کے لئے تیار کردہ منصوبہ دوبارہ استعمال نہ کریں۔
+ٹیسٹ نیٹ پر بار بار چلاتے وقت انٹینٹ ہر بار ایک منفرد ڈومین نام کے لیے بنائیں، اور Taira کی موجودہ پالیسی اور فیس کے اثاثے کے تخمینے کا گارڈ استعمال کریں۔ مقامی نیٹ ورک یا Minamoto کے لیے بنایا گیا منصوبہ دوبارہ استعمال نہ کریں۔
 
-## دیگر اداروں کے ساتھ تعلقات {#relationship-to-other-entities}
+## دوسرے آبجیکٹس سے تعلق {#relationship-to-other-entities}
 
-domains، ledger objects کو گروپ کرتے اور domain-scoped data کے لیے namespace فراہم کرتے ہیں۔ asset definitions، domain-qualified identifiers استعمال کرتی ہیں، اور استفسارات domains کی فہرست دے سکتے یا کسی domain تک محدود objects تلاش کر سکتے ہیں۔ موجودہ data model میں accounts خود domainless ہیں، لیکن accounts domains کے مالک اور ایسے assets رکھ سکتے ہیں جن کی definitions domains کے تحت موجود ہوں۔
+ڈومینز لیجر کے آبجیکٹس کو گروپ کرتے ہیں اور ڈومین تک محدود ڈیٹا کے لیے نیم اسپیس فراہم کرتے ہیں۔ اثاثے کی تعریف کسی ڈومین سے تعلق رکھ سکتی ہے، NFT اور RWA کے آئیڈینٹیفائرز میں ڈومین شامل ہوتا ہے، اور کوئریز ڈومینز کی فہرست دے سکتی ہیں یا کسی ڈومین تک محدود آبجیکٹس تلاش کر سکتی ہیں۔ اکاؤنٹ آئیڈینٹیفائرز میں ڈومین شامل نہیں ہوتا، لیکن اکاؤنٹس ڈومینز کے مالک ہو سکتے ہیں اور ایسے اثاثے رکھ سکتے ہیں جن کی تعریفیں ڈومینز کے تحت ہوں۔
 
-یہ بھی ملاحظہ کریں:
+یہ بھی دیکھیں:
 
-- [دنیا](/ur/blockchain/world.md)
-- [اثاثہ جات](/ur/blockchain/assets.md)
+- [ورلڈ](/ur/blockchain/world.md)
+- [اثاثے](/ur/blockchain/assets.md)
 - [میٹا ڈیٹا](/ur/blockchain/metadata.md)
-- [نامزدگی کے قواعد](/ur/reference/naming.md)
+- [نام رکھنے کے اصول](/ur/reference/naming.md)

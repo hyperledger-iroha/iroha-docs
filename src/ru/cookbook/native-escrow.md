@@ -1,36 +1,38 @@
 ---
 translation_locale: ru
 translation_source: /cookbook/native-escrow.md
-translation_source_hash: 32c7d3bd7e2dd991028562313309ddb2a5b620e2d54d16de571a9f7041a064ea
+translation_source_hash: 35364aa01ed8ab70a5a59da244701d31ff440d3958d2c4e47eac88957f8dbb05
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+claude-opus-5-5
 ---
-# Эскроу для родных активов {#native-asset-escrow}
+
+# Встроенный эскроу активов {#native-asset-escrow}
 
 ## Результат {#outcome}
 
-Выберите между условным депозитом на рынке и блокировкой актива для назначения, выполните текущий набор операций жизненного цикла с Rust или Python, привяжите каждую повторную попытку блокировки к оставшейся сумме, которую вы фактически наблюдали, и скомпилируйте нативную поверхность условного депозита Kotodama из JavaScript.
+Выберите эскроу торговой площадки или блокировку активов с заданным получателем, пройдите текущий типизированный жизненный цикл на Rust или Python, привязывайте каждую повторную попытку по блокировке к оставшейся сумме, которую вы действительно прочитали, и скомпилируйте встроенный интерфейс эскроу Kotodama из JavaScript.
 
 ## Предварительные требования {#prerequisites}
 
-- Определение числового актива и инициатор/продавец, который владеет достаточным количеством.
-- Профинансированные клиенты I105 с одним ключом для каждой стороны, которая отправляет шаг. Используйте актуальное намерение `fee_payment` с оплатой полномочным субъектом, актив комиссии которого совпадает с активом, публикуемым текущей политикой службы финансирования тестовой сети Taira; не встраивайте идентификатор актива из документации.
-- Текущая Rust или Python SDK от Iroha завершения протокола `c8c872461e92f04325c350cdd952f4276e96f9dc`.
-- Для примера компилятора JavaScript, Node.js 24 плюс встроенный в локальную среду разработки пакет `@iroha/iroha-js` и его родной `iroha_js_host`; следуйте [JavaScript SDK настройка source-build](/ru/guide/tutorials/javascript.md#build-from-source). Сборки для браузера должны предоставлять `compilerUrl` вместо загрузки родного хоста.
-- Taira должен подтвердить передачу активов и инструкции по эскроу. Владельцы активов могут использовать обычный жизненный цикл, когда их политика активов это позволяет; решение Спор требует глобального разрешения `CanResolveEscrowDispute`. Используйте сгенерированную локальную сеть, когда отсутствует необходимый субъект авторизации публичной блокчейн-сети.
+- Числовое определение актива и аккаунт, открывающий эскроу (продавец), у которого достаточно актива.
+- Аккаунт I105 со средствами и одним ключом для каждой стороны, которая отправляет шаг. Каждая сторона платит сетевую комиссию за собственные транзакции.
+- Текущий SDK для Rust или Python из коммита Iroha `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76`.
+- Для примера с компилятором JavaScript — Node.js 24, а также локально собранный пакет `@iroha/iroha-js` и его нативный модуль `iroha_js_host`; следуйте разделу [Сборка JavaScript SDK из исходного кода](/ru/guide/tutorials/javascript.md#build-from-source). Сборки для браузера должны указывать `compilerUrl`, а не загружать нативный хост.
+- Сгенерированная локальная сеть из раздела [Запуск Iroha](/ru/get-started/launch-iroha.md) или другая сеть, в которой стороны держат актив. Владельцы актива могут использовать обычный жизненный цикл, если это допускает политика актива. Для разрешения спора нужно глобальное разрешение `CanResolveEscrowDispute`.
 
-Модели условного депонирования на рынке включают продавца, покупателя, внецепочную оплату и выпуск. Общие блокировки указывают назначение и, при желании, отдельное лицо, уполномоченное на выпуск; они поддерживают частичное снятие, отмену и истечение срока.
+Эскроу торговой площадки моделирует продавца, покупателя, платёж вне реестра и выдачу средств. В обычной блокировке указывается получатель и, при необходимости, отдельный аккаунт, уполномоченный выдавать средства; такие блокировки поддерживают частичную выплату, отмену и истечение срока.
 
 ## Шаги {#steps}
 
-### 1. Завершите условное депонирование на рынке с Rust {#_1-complete-a-marketplace-escrow-with-rust}
+### 1. Завершите эскроу торговой площадки с помощью Rust {#_1-complete-a-marketplace-escrow-with-rust}
 
-Эта функция принимает настоящие типизированные идентификаторы и клиентов. Она открывает 40 единиц, позволяет покупателю принять и отметить оплату вне цепочки, затем позволяет продавцу освободить опекунство. Каждая подача назначает главного плательщика комиссии через `FeePaymentIntent`.
+Эта функция получает настоящие типизированные ID и клиенты. Она открывает эскроу на 40 единиц, позволяет покупателю принять предложение и отметить платёж вне реестра, а затем продавцу — выдать средства с хранения. В каждой отправке через `FeePaymentIntent` указано, что комиссию платит полномочный аккаунт, а `submit` возвращает управление после того, как транзакция получает статус Applied.
 
 ```rust
 use eyre::{Result, ensure};
 use iroha::{
     blocking::Client,
+    crypto::Hash,
     data_model::{
         isi::escrow::{
             AcceptAssetEscrow, MarkEscrowPaymentSent, OpenAssetEscrow,
@@ -40,7 +42,6 @@ use iroha::{
         transaction::FeePaymentIntent,
     },
 };
-use iroha_crypto::Hash;
 
 fn complete_marketplace_escrow(
     seller: &Client,
@@ -71,11 +72,28 @@ fn complete_marketplace_escrow(
 }
 ```
 
-Счет хранения управляется распределенным реестром блокчейна. Предоставление обычного токена передачи активов не делает активное хранение снимаемым за пределами жизненного цикла эскроу.
+`EscrowId::new(Hash::new("your-offer-name"))` выводит ID эскроу из имени. Аккаунтом хранения управляет реестр. Даже если выдать обычный токен разрешения на перевод актива, средства с действующего хранения нельзя вывести в обход жизненного цикла эскроу.
 
-### 2. Откройте и частично нарисуйте общий замок с Python {#_2-open-and-partially-draw-a-generic-lock-with-python}
+### 2. Создайте обычную блокировку и частично выдайте средства с помощью Python {#_2-open-and-partially-draw-a-generic-lock-with-python}
 
-Лицо, уполномоченное на выпуск, запрашивает подписанную нативную запись перед снятием средств. Передача именно этого `remaining_amount` обеспечивает оптимистичное управление параллелизмом: устаревший параллельный запрос отклоняется вместо того, чтобы дважды списывать средства с хранения. `client` — это `ToriiClient`, созданный с `local_signing_context=LocalSigningContext(network_id)` и `chain_discriminant` сети; вспомогательные функции транзакций берут идентификатор сети из этого контекста, а подписанные запросы получают его как `network_id`.
+Перед выплатой из блокировки аккаунт, уполномоченный выдавать средства, запрашивает подписанным запросом запись реестра. Передача точного значения `remaining_amount` обеспечивает оптимистичный контроль параллельного доступа: устаревший параллельный запрос отклоняется, а средства на хранении не списываются дважды.
+
+Создайте клиент для одной точно указанной сети, как в [практическом руководстве по Python](/ru/guide/tutorials/python.md):
+
+```python
+import os
+
+from iroha_python import LocalSigningContext, NetworkId, create_torii_client
+
+network_id = NetworkId.parse(os.environ["IROHA_NETWORK_ID"])
+client = create_torii_client(
+    os.environ["IROHA_TORII_URL"],
+    local_signing_context=LocalSigningContext(network_id),
+    chain_discriminant=753,
+)
+```
+
+Функция принимает этот клиент, ID аккаунтов сторон и необработанные байты их закрытых ключей. SDK выводит ID эскроу в реестре, хешируя текст `escrow_id`.
 
 ```python
 import secrets
@@ -93,21 +111,19 @@ def escrow_status(record):
 def open_and_draw_lock(
     *,
     client,
+    network_id,
     opener,
     opener_private_key,
     release_authority,
     release_private_key,
     destination,
     asset_definition_id,
-    fee_payment,
 ):
     escrow_id = f"cookbook_lock_{secrets.token_hex(12)}"
-    network_id = client.local_signing_context.network_id
 
     client.open_asset_lock_and_wait(
         authority=opener,
         private_key=opener_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         asset_definition_id=asset_definition_id,
         destination=destination,
@@ -119,14 +135,13 @@ def open_and_draw_lock(
 
     before = client.get_asset_escrow(
         escrow_id=escrow_id,
-        authority=release_authority,
         network_id=network_id,
+        authority=release_authority,
         private_key=release_private_key,
     )
     client.drawdown_asset_lock_and_wait(
         authority=release_authority,
         private_key=release_private_key,
-        fee_payment=fee_payment,
         escrow_id=escrow_id,
         amount="4",
         expected_remaining_amount=before["remaining_amount"],
@@ -134,8 +149,8 @@ def open_and_draw_lock(
     )
     after = client.get_asset_escrow(
         escrow_id=escrow_id,
-        authority=release_authority,
         network_id=network_id,
+        authority=release_authority,
         private_key=release_private_key,
     )
 
@@ -146,9 +161,11 @@ def open_and_draw_lock(
     return escrow_id, after
 ```
 
-Python SDK может выполнять автоматический запрос, когда `expected_remaining_amount` опущен, но передача наблюдаемого значения делает подписанное экономическое предварительное условие видимым в коде приложения.
+Комиссию платит подписывающий аккаунт, если не передать `fee_payment`.
 
-Для потоков блокировки Rust текущие конструкторы также требуют наблюдаемое количество:
+Если параметр `expected_remaining_amount` не указан, Python SDK может запросить значение автоматически, но при передаче прочитанного значения подписанное экономическое предусловие видно в коде приложения.
+
+В сценариях блокировки на Rust текущие конструкторы также требуют прочитанную сумму:
 
 ```rust
 let before = opener
@@ -172,13 +189,13 @@ opener.submit(
 )?;
 ```
 
-`DrawdownAssetLock::new` принимает блокировку, сумму и наблюдаемую оставшуюся сумму; `CancelAssetLock::new` принимает блокировку и наблюдаемую оставшуюся сумму. Реестр отклоняет любую из этих инструкций, если оставшаяся сумма успела измениться.
+`DrawdownAssetLock::new` принимает три значения, а `CancelAssetLock::new` — два. Оба отклоняют запрос, если в блокировке находится другая сумма.
 
-### 3. Скомпилируйте эскроу-поверхность Kotodama из JavaScript {#_3-compile-the-kotodama-escrow-surface-from-javascript}
+### 3. Скомпилируйте интерфейс эскроу Kotodama из JavaScript {#_3-compile-the-kotodama-escrow-surface-from-javascript}
 
 JavaScript не нужно изобретать нетипизированные нативные инструкции. Текущий компилятор предоставляет Kotodama встроенные функции эскроу распределённого реестра; затем развертывание выполняется по руководству [Создать и развернуть смарт-контракт](./smart-contracts.md). Точка входа `open_offer` объявлена как `authorize(Admin)`, поэтому исполнитель требует, чтобы вызывающая сторона имела `CanUseContractPermission` для развернутого адреса и `permission: "Admin"`.
 
-Сохраните это как `native_escrow.ko`:
+Сохраните этот код как `native_escrow.ko`:
 
 ```kotodama
 seiyaku NativeEscrowAitai {
@@ -202,7 +219,7 @@ seiyaku NativeEscrowAitai {
 }
 ```
 
-Сохраните следующее как `compile-native-escrow.mjs` и используйте это для компиляции точно этого исходного кода из Node.js:
+Сохраните следующий код как `compile-native-escrow.mjs` и скомпилируйте с его помощью именно этот исходный файл из Node.js:
 
 ```js
 import { readFile } from 'node:fs/promises'
@@ -222,44 +239,44 @@ console.log({
 })
 ```
 
-Запустите это из среды пакета, собранного из исходников, как описано в разделе «Требования»:
+Запустите его в среде собранного из исходного кода пакета, описанной в предварительных требованиях:
 
 ```bash
 node ./compile-native-escrow.mjs
 ```
 
-## Проверить {#verify}
+## Проверка {#verify}
 
-Для эскроу на рынке запросите `FindAssetEscrowById` и активы обеих сторон после освобождения. Запись должна быть `Released`, укажите принимающего покупателя и показать отсутствие остаточного хранения. Для вышеуказанной блокировки Python сохраните возвращённый идентификатор и повторите подписанный запрос:
+Для эскроу торговой площадки после выдачи средств запросите `FindAssetEscrowById` и балансы актива обеих сторон. В записи должно быть состояние `Released`, указан принявший предложение покупатель и не должно оставаться средств на хранении. Для блокировки из примера на Python сохраните возвращённый ID и повторите подписанный запрос:
 
 ```python
 record = client.get_asset_escrow(
     escrow_id=escrow_id,
+    network_id=network_id,
     authority=release_authority,
-    network_id=client.local_signing_context.network_id,
     private_key=release_private_key,
 )
 assert escrow_status(record) == "Locked"
 assert Decimal(str(record["remaining_amount"])) == Decimal("6")
 ```
 
-Также запросите данные о владении активами у получателя и подтвердите, что оно увеличилось на четыре единицы. Запись о результате протокола транзакции без записи эскроу и постсостояния получателя является неполной проверкой.
+Запросите также баланс актива у получателя и убедитесь, что он вырос на четыре единицы. Квитанция о транзакции без записи эскроу и итогового состояния получателя — неполная проверка.
 
 ## Устранение неполадок {#troubleshooting}
 
-- `Not permitted` при открытии обычно означает, что полномочный представитель не может передать выбранный актив на хранение. Разрешение споров имеет отдельный глобальный `CanResolveEscrowDispute` шлюз.
+- Ошибка `Not permitted` при открытии обычно означает, что полномочный аккаунт не может перевести выбранный актив на хранение. Чтобы урегулировать спор, нужно отдельное глобальное разрешение `CanResolveEscrowDispute`.
 - `asset lock remaining amount changed since the drawdown was prepared` (или `...since the cancellation was prepared`) — это конфликт оптимистичного управления параллелизмом. Повторно запросите запись, определите, было ли другое списание/отмена намеренным действием, и подпишите новую инструкцию только в том случае, если новое состояние приемлемо.
-- Только настроенный основной субъект авторизации выпуска может снять доверенный замок. Пункт назначения не может его освободить только потому, что он получит средства.
-- Выпуск на маркетплейсе действителен только после состояния «принято и оплата отправлена»; отмена ограничена более ранними стадиями жизненного цикла.
-- Истечение срока определяется временем реестра, которое служит источником истины. Истечение тайм-аута по локальным системным часам не доказывает, что `ExpireAssetLock` выполнится успешно.
-- Ошибка оплаты принадлежит стороне, подавшей этот этап жизненного цикла. Покупатель фонда, продавец/инициатор и лицо, уполномоченное на выпуск, независимо друг от друга на Taira.
+- Выплату из доверенной блокировки может сделать только настроенный аккаунт, уполномоченный выдавать средства. Получатель не может выдать средства только потому, что они предназначены ему.
+- Выдача в эскроу торговой площадки действительна только после принятия и отметки об отправке платежа; отмена возможна только в более ранних состояниях жизненного цикла.
+- Истечение срока определяется по достоверному времени реестра. Не считайте локальный тайм-аут по системному времени доказательством того, что инструкция `ExpireAssetLock` пройдёт.
+- Ошибка комиссии относится к стороне, которая отправляет этот шаг жизненного цикла. Отдельно пополните аккаунты покупателя, продавца (аккаунта, открывшего блокировку) и аккаунта, уполномоченного выдавать средства.
 
-## Исходные и связанные документы {#source-and-related-docs}
+## Исходный код и связанные документы {#source-and-related-docs}
 
-- [Модель инструкции условного депонирования на закреплённой версии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_data_model/src/isi/escrow.rs)
-- [Интеграционные тесты нативного эскроу на закрепленной ревизии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/native_escrow.rs)
-- [Python методы клиента эскроу на закрепленной версии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/python/iroha_python/src/iroha_python/client.py)
-- [Kotodama образец нативного эскроу на закрепленной версии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_lang/src/samples/native_escrow.ko)
-- [Эскроу нативного актива](/ru/blockchain/escrow.md)
+- [Модель инструкций встроенного эскроу на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_data_model/src/isi/escrow.rs)
+- [Интеграционные тесты встроенного эскроу на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/native_escrow.rs)
+- [Методы клиента Python для эскроу на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/python/iroha_python/src/iroha_python/client.py)
+- [Пример встроенного эскроу на Kotodama на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/kotodama_lang/src/samples/native_escrow.ko)
+- [Встроенный эскроу активов](/ru/blockchain/escrow.md)
 - [Взаимозаменяемые активы](./fungible-assets.md)
 - [Разрешения и роли](./permissions-and-roles.md)

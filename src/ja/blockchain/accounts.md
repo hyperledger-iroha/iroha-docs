@@ -1,33 +1,41 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/accounts.md
-translation_source_hash: d956bfb8c698fa463ef9fa84a91d50cf0e2100885eba670121ad78753f87d88d
+translation_source_hash: 05ab9cf2fa63de6ce76c3dbfbcb818b80873f8bb83845a47f0a5d7d9ebf2ec88
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
+
 # アカウント {#accounts}
 
-アカウントは、トランザクションに署名し、台帳上の状態を所有できる権限主体です。現在の Iroha 3 のデータモデルでは、`AccountId` はドメインを含まない正規の識別子です。アカウントのコントローラーから導出され、[I105](/ja/reference/i105.md) の正規形式で符号化されます。人が読めるドメインやデータスペースの文脈は、別個のアカウントエイリアスのバインディングに保持されます。
+アカウントは、トランザクションに署名し、台帳の状態を所有できる認可主体です。`AccountId` は正規の識別子で、ドメインを含みません。アカウントコントローラーから導出され、[I105](/ja/reference/i105.md) として正規の形式でエンコードされます。人が読めるドメインとデータスペースのコンテキストは、別のアカウントエイリアスのバインディングに属します。
 
 ## 構造 {#structure}
 
-登録された`Account`には以下が含まれます:
+登録済みの `Account` には、次のものが含まれます：
 
-- `id`：標準的な`AccountId`
+- `id`：正規の `AccountId`
 - `metadata`：任意のアカウントメタデータ
-- `label`：オプションの安定したエイリアス
+- `label`：省略可能な安定したエイリアス
 - `uaid`: SORA Nexus のフローで使う任意の Universal Account ID
-- `opaque_ids`：アカウントの UAID に紐付けられた不透明な識別子
+- `opaque_ids`：アカウントの UAID に紐づけられた不透明な識別子
 
-アカウント作成に使用されるトランザクションペイロードは`NewAccount`です。これは、登録されたアカウントで使用されるのと同じ識別子、メタデータ、ラベル、UAID、および不透明IDフィールドを含んでいます。
+アカウントの作成に使用するトランザクションペイロードは `NewAccount` です。登録済みアカウントが使用するものと同じ識別情報、メタデータ、ラベル、UAID、不透明 ID のフィールドと、任意の `controller` を含みます。
 
 `uaid` は正規の `AccountId` を補完するものであり、置き換えるものではありません。SORA Nexus サービスで、データスペースをまたぐ安定したユーザーや組織の識別子、プライバシーを保護した登録、サービスの権限検索が必要な場合に使います。実行環境は UAID とアカウントを1対1で対応付ける索引を維持し、不透明な識別子の関連付けには UAID を必須とし、重複または衝突する不透明な識別子を拒否します。SORA Nexus のサービス層のフローについては、[FHE と UAID](/ja/blockchain/sora-nexus-services.md#fhe-and-uaid)を参照してください。
 
 ## アカウントコントローラー {#account-controllers}
 
-コントローラーはアカウントがどのようにアクションを認証するかを定義します。デフォルトのクライアントフローはEd25519キー・ペアを使用しますが、データモデルはマルチシグネチャポリシーコントローラーのようなより高度なコントローラーもサポートしています。
+コントローラーは、アカウントが操作を認可する方法を定義します。次の 2 種類があります。
 
-クライアント構成は、ネットワークピア構成とは別に署名認可主体を保存します:
+| コントローラー | 署名の方法 |
+| --- | --- |
+| 単一鍵 | 1 つの鍵ペアがアカウントを代表して署名します。既定のクライアント設定は Ed25519 を使用します。 |
+| マルチシグ | 複数の鍵が署名します。各鍵には重みがあり、トランザクションには、重みの合計がしきい値に達する署名が必要です。 |
+
+アカウント ID は、コントローラーへのコミットメントです。つまり、鍵またはポリシーを識別するものの、それ自体は明らかにしない固定長の値です。単一鍵アカウントの鍵は、アカウントが最初に署名したときにネットワークが記録します。マルチシグアカウントは、登録時にポリシーを明示しなければなりません。[マルチシグアカウント](/ja/cookbook/multisig.md)を参照してください。
+
+クライアント設定では、署名する認可主体をピアの設定とは別に保存します：
 
 ```toml
 [account]
@@ -36,18 +44,26 @@ public_key = "ed0120..."
 private_key_file = "/absolute/path/to/private.key"
 ```
 
-現在のキー形式については、[クライアント設定](/ja/guide/configure/client-configuration.md) および [鍵生成](/ja/guide/security/generating-cryptographic-keys.md) を参照してください。
+鍵の形式については、[クライアント設定](/ja/guide/configure/client-configuration.md)と[鍵の生成](/ja/guide/security/generating-cryptographic-keys.md)を参照してください。
 
-## Taira でこのワークフローを実行してください {#try-it-on-taira}
+アカウントは、制御方法を変更することもできます。
 
-パブリック Taira テストネットからいくつかの標準的なアカウントIDをリストしてください:
+- `AddSignatory`、`RemoveSignatory`、`SetAccountQuorum` は、マルチシグポリシーを変更します。アカウント自身がこれらに署名します。
+- `SetAccountRecoveryPolicy` は、エイリアスを持つアカウントのガーディアンを指定します。所有者が鍵を失った場合、必要な数のガーディアンが新しい鍵を承認できます。変更は待機期間の後に有効になり、その間、アカウントは変更を取り消すことができます。
+- `SetAccountSigningKeyV1` は、API リクエストには署名するものの、トランザクションには決して署名しない 2 つ目の鍵を追加します。先にネットワークでこの機能を有効化する必要があります。
+
+[命令リファレンス](/ja/reference/instructions.md#accounts-and-aliases)を参照してください。
+
+## Taira で試す {#try-it-on-taira}
+
+公開 Taira テストネットから、正規のアカウント ID をいくつか一覧表示します：
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/accounts?limit=5' \
-  | jq -r '.items[] | [.id, (.label // "-")] | @tsv'
+  | jq -r '.items[] | [.id, (.primary_alias // "-")] | @tsv'
 ```
 
-アカウントの資産を確認するには、最初の技術的呼び出しからアカウントIDをコピーし、パスに配置する前に URL でエンコードします。この Python スニペットは、最初にリストされたアカウントに対してそれを行います:
+アカウントの資産を確認するには、最初の呼び出しからアカウント ID をコピーし、URL エンコードしてからパスに入れます。この Python スニペットは、一覧の最初のアカウントに対してこの処理を行います：
 
 ```bash
 python3 - <<'PY'
@@ -69,29 +85,42 @@ PY
 
 これらは公開の読み取り操作です。アカウントの作成や更新は署名済みトランザクションで行い、[Taira と Minamoto で SORA Nexus 向けアプリケーションを開発する](/ja/get-started/sora-nexus-dataspaces.md)に記載された、フォーセットから資金供給を受けた Taira の環境が必要です。
 
-## 登録と許可 {#registration-and-permissions}
+## 登録と権限 {#registration-and-permissions}
 
-アカウントはジェネリックで登録および登録解除されます [`Register` そして `Unregister`](/ja/blockchain/instructions.md#un-register) 指示。アクティブなソフトウェア実行時バリデータが誰ができるかを決定します アカウントを作成し、どの権限トークンまたはロールが必要かを確認します。
+アカウントの登録と登録解除には、汎用の [`Register` 命令と `Unregister` 命令](/ja/blockchain/instructions.md#un-register)を使用します。既定では、登録済みのどのアカウントも、別のアカウントを登録できます。
+
+アカウントの登録を解除できるのは、そのアカウント自身か、そのアカウントに対する `CanUnregisterAccount` を保持するアカウントだけです。登録を解除すると、手数料を支払う残高もなくなるため、アカウントは自身の削除の手数料を支払えません。手数料スポンサーを利用するか、別のアカウントに `CanUnregisterAccount` を付与し、そのアカウントから命令を送信してください。
+
+Iroha は、アカウントが資産または NFT を初めて受け取ったときに、そのアカウントを作成することもできます。この動作は、チェーンパラメーター `iroha:default_account_admission_policy` で制御します。
+
+| 設定 | 意味 | 既定値 |
+| --- | --- | --- |
+| `mode` | `ImplicitReceive` は、最初の受け取り時にアカウントを作成します。`ExplicitOnly` は、登録を必須とします。 | `ImplicitReceive` |
+| `max_implicit_creations_per_tx` | 1 つのトランザクションがこの方法で作成できるアカウントの最大数 | 16 |
+| `max_implicit_creations_per_block` | 1 つのブロックがこの方法で作成できるアカウントの最大数 | 制限なし |
+| `implicit_creation_fee` | この方法で作成された各アカウントの手数料 | なし |
+| `min_initial_amounts` | 各資産定義で最初に受け取る量の最小値 | なし |
+| `default_role_on_create` | 新しいアカウントが受け取るロール | なし |
 
 登録後、アカウントは次のことができます：
 
 - トランザクションに署名する
-- 資産を保有する
-- 自分のドメイン
+- 資産と NFT を保有する
+- ドメイン、資産定義、トリガー、コントラクトを所有する
 - ロールと権限トークンを受け取る
 - メタデータを保存する
 - 対応する機能が有効な場合に、エイリアス、鍵更新、復旧、SORA Nexus の識別情報に関するフローに参加する
 
-## アイデンティティの問題のトラブルシューティング {#troubleshooting-identity-issues}
+## アイデンティティに関する問題のトラブルシューティング {#troubleshooting-identity-issues}
 
-取引が予期せず拒否された場合は、以下を確認してください:
+トランザクションが予期せず拒否された場合は、次の点を確認してください：
 
-- クライアントの公開鍵が署名に使用された秘密鍵と一致する
-- そのアカウントはブロックチェーンのジェネシスで登録されたか、完了したトランザクションによって登録された
-- 認可主体は命令に必要な権限を持っています
-- 厳密なアカウントフィールドは標準の I105 アカウントID を使用し、読みやすい名前はアクティブなアカウントエイリアスのバインディングを通じて解決されます
+- クライアントの公開鍵が、署名に使用した秘密鍵と対応している
+- アカウントが存在する：登録されているか、資産を受け取ったことがある
+- 認可主体が、命令に必要な権限を持っている
+- 厳密なアカウントフィールドで正規の I105 アカウント ID を使用しており、読みやすい名前は有効なアカウントエイリアスのバインディングを通じて解決されている
 
-参照：
+関連項目：
 
 - [権限](/ja/blockchain/permissions.md)
 - [メタデータ](/ja/blockchain/metadata.md)

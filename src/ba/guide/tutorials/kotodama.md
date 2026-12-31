@@ -1,10 +1,11 @@
 ---
 translation_locale: ba
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
+translation_source_hash: 83878998fdefbaba16d090eb6d1e0549824f3b3c041b9fc9c4afc61bfb45cda0
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # Kotodama теле буйынса күҙәтеү {#kotodama-language-tour}
 
 Kotodama `.ko` сығанаҡ кодын Iroha виртуаль машинаһы (IVM) өсөн `.to` байт-кодына компиляциялай. `seiyaku` — исемле асыҡ инеү нөктәләре, даими торошо һәм асыҡ инеү ҡағиҙәләре булған урынлаштырылған контракт. `module` пакет экспортлай ала торған, ҡабаттан ҡулланыла торған сығанаҡ код иғландарын үҙ эсенә ала.
@@ -61,7 +62,7 @@ koto doc --builtins
 
 Ғәҙәттәге төҙөү профиле — `dev`, ә һөҙөмтәләр `target/kotodama/dev` эсенә яҙыла: `counter.to`, `counter.manifest.json` һәм сығанаҡ код картаһын үҙ эсенә алған, хеш буйынса асҡысланған ярҙамсы файлдар. `.to` артефакты төйөн ҡабул иткән интерфейсты бәйләй. Уның манифесы һәм сығанаҡ код картаһы ҡоралдарға тап шул артефактҡа ҡарата саҡырыуҙарҙы кодларға һәм хаталарҙы аңлатырға мөмкинлек бирә.
 
-Урынлаштырылған экземпляр уның `hajimari` функцияһы тамамланғансы көтөүҙә ҡала; был функцияны эшләткән иҫәпкә урынлаштырылған контракттың адресы һәм был функцияның теүәл селекторы менән сикләнгән [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) рөхсәте кәрәк. Экземплярҙың ағымдағы иҫәп хужаһы `increment` саҡыра ала торған иҫәптәргә урынлаштырылған адрес өсөн `Increment` рөхсәтен `CanUseContractPermission` рәүешендә бирә ала. Шул рөхсәтте алған иҫәп тә уны башҡа иҫәпкә бирә ала. `current`-ты теләһә кем саҡыра ала, сөнки уның иғланында `authorize(anyone)` асыҡ күрһәтелгән. Бер урынлаштырылған адрес өсөн бирелгән рөхсәт башҡа адресты асмай, хатта икеһе лә бер үк байт-кодты башҡарһа ла.
+Урынлаштырылған экземпляр уның `hajimari` функцияһы тамамланғансы көтөүҙә ҡала; был функцияны эшләткән иҫәпкә урынлаштырылған контракттың адресы һәм был функцияның теүәл селекторы менән сикләнгән [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs) рөхсәте кәрәк. Экземплярҙың ағымдағы иҫәп хужаһы `increment` саҡыра ала торған иҫәптәргә урынлаштырылған адрес өсөн `Increment` рөхсәтен `CanUseContractPermission` рәүешендә бирә ала. Шул рөхсәтте алған иҫәп тә уны башҡа иҫәпкә бирә ала. `current`-ты теләһә кем саҡыра ала, сөнки уның иғланында `authorize(anyone)` асыҡ күрһәтелгән. Бер урынлаштырылған адрес өсөн бирелгән рөхсәт башҡа адресты асмай, хатта икеһе лә бер үк байт-кодты башҡарһа ла.
 
 ## Брендлы асҡыс һүҙҙәр {#the-branded-keywords}
 
@@ -223,7 +224,7 @@ koto test trace counter.test.ko
 | `grant_seiyaku_permission(account, permission)` | Маҡсатлы экземплярҙың иғлан ителгән бер рөхсәтен биреү. |
 | `grant_seiyaku_lifecycle_permission(account, hook)` | Иғлан ителгән бер йәшәү циклы функцияһына инеү мөмкинлеге биреү. |
 | `grant_seiyaku_effect_permission(permission)` | Маҡсатлы контракт субъектына реестр рөхсәтен биреү. |
-| `grant_seiyaku_transfer_effect_permission(account, asset_definition, dataspace)` | Маҡсатлы субъектҡа шул ҡапсам менән сикләнгән актив балансын күсерергә мөмкинлек биреү. |
+| `grant_seiyaku_transfer_effect_permission(account, asset_definition[, dataspace])` | Маҡсатлы субъектҡа шул актив балансын күсерергә мөмкинлек биреү; глобаль баланс өсөн `dataspace` күрһәтелмәй. |
 | `state_set(path, value)` | Маҡсатлы экземпляр аҫтында бер кодланған даими ҡиммәтте алдан индереү. |
 | `upgrade_from("previous.to")` | Алдан индерелгән элекке торошто тикшереү һәм ағымдағы маҡсатты алмаштырыу коды итеп әҙерләү. |
 | `vrf_epoch_seed(epoch, seed)` | Бер теүәл эпоханың 32 байтлыҡ VRF орлоғон индереү; орлоғо индерелмәгән эпохалар булмай ҡала. |
@@ -243,4 +244,4 @@ koto build --upgrade-from previous.to counter.ko
 
 Башҡарыу хаталарында ябыҡ хата төрө, код хешы, инеү нөктәһе идентификацияһы һәм башҡарыу позицияһы бар. Тап килгән сығанаҡ код картаһы инструкция күсерелешен сығанаҡ кодҡа бәйләй. Эсләнгән уңышһыҙлыҡтар сығанаҡ контракттың урынын һаҡлай. Исемле ҡушымта кире ҡағыуҙары VM хаталарынан айырым ҡала.
 
-Норматив белешмә — беркетелгән [Kotodama V1 теле спецификацияһы](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kotodama_grammar.md); `koto --help` һәм `koto <command> --help` бөтә опцияларҙы һанап сыға. Артабан [Musubi пакеттары](./musubi.md), [детерминизм һәм осраҡлылыҡ буйынса ҡулланма](./randomness.md) һәм [смарт-контракттың йәшәү циклы](../../blockchain/smart-contracts.md) менән танышығыҙ.
+Норматив белешмә — беркетелгән [Kotodama V1 теле спецификацияһы](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/kotodama_grammar.md); `koto --help` һәм `koto <command> --help` бөтә опцияларҙы һанап сыға. Артабан [Musubi пакеттары](./musubi.md), [детерминизм һәм осраҡлылыҡ буйынса ҡулланма](./randomness.md) һәм [смарт-контракттың йәшәү циклы](../../blockchain/smart-contracts.md) менән танышығыҙ.

@@ -1,0 +1,81 @@
+seiyaku Exchange {
+    error enum ExchangeError {
+        #[message("An offer with this name already exists")]
+        NameUsed = 1,
+        #[message("There is no offer with this name")]
+        NotFound = 2,
+        #[message("The offer is closed")]
+        Closed = 3,
+        #[message("Only the seller can cancel the offer")]
+        NotSeller = 4,
+        #[message("Both amounts must be greater than zero")]
+        InvalidAmount = 5,
+    }
+
+    struct Offer {
+        AccountId seller,
+        AssetDefinitionId sells,
+        quantity sells_amount,
+        AssetDefinitionId wants,
+        quantity wants_amount,
+        bool open,
+    }
+
+    state StateMap<Name, Offer> offers;
+
+    // Publish an offer. A name is never reused, so the terms of a name cannot change.
+    kotoage fn offer(
+        Name id,
+        AssetDefinitionId sells,
+        quantity sells_amount,
+        AssetDefinitionId wants,
+        quantity wants_amount,
+    ) authorize(anyone) {
+        require(!offers.contains(id), ExchangeError::NameUsed);
+        require(sells_amount > 0 && wants_amount > 0, ExchangeError::InvalidAmount);
+        offers[id] = Offer {
+            seller: context::authority(),
+            sells: sells,
+            sells_amount: sells_amount,
+            wants: wants,
+            wants_amount: wants_amount,
+            open: true,
+        };
+    }
+
+    // Pay the seller and receive the asset. Both transfers happen, or none.
+    kotoage fn accept(Name id) authorize(anyone) {
+        var found = offers.get(id).expect(ExchangeError::NotFound);
+        require(found.open, ExchangeError::Closed);
+        let buyer = context::authority();
+        ledger::asset::transfer(
+            source: buyer,
+            destination: found.seller,
+            asset_definition: found.wants,
+            amount: found.wants_amount,
+        );
+        ledger::asset::transfer(
+            source: found.seller,
+            destination: buyer,
+            asset_definition: found.sells,
+            amount: found.sells_amount,
+        );
+        found.open = false;
+        offers[id] = found;
+    }
+
+    kotoage fn cancel(Name id) authorize(anyone) {
+        var found = offers.get(id).expect(ExchangeError::NotFound);
+        require(found.open, ExchangeError::Closed);
+        require(found.seller == context::authority(), ExchangeError::NotSeller);
+        found.open = false;
+        offers[id] = found;
+    }
+
+    view fn is_open(Name id) authorize(anyone) -> bool {
+        match offers.get(id) {
+            Option::some(found) => found.open,
+            Option::none => false,
+        }
+    }
+}

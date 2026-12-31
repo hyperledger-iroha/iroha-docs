@@ -1,10 +1,11 @@
 ---
 translation_locale: ja
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
+translation_source_hash: 83878998fdefbaba16d090eb6d1e0549824f3b3c041b9fc9c4afc61bfb45cda0
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # Kotodama 言語ツアー {#kotodama-language-tour}
 
 Kotodama は、`.ko` ソースを Iroha 仮想マシン（IVM）用の `.to` バイトコードにコンパイルします。`seiyaku` は、名前付きの公開エントリポイント、永続的な状態、明示的なアクセス規則を持つ、デプロイされたコントラクトです。`module` には、パッケージがエクスポートできる再利用可能なソース宣言が含まれます。
@@ -61,7 +62,7 @@ koto doc --builtins
 
 デフォルトのビルドプロファイルは `dev` で、出力は `target/kotodama/dev` 配下に置かれます。`counter.to`、`counter.manifest.json`、そしてソースマップを含む、ハッシュをキーとする付随ファイルです。`.to` アーティファクトは、ノードが受け入れるインターフェースを固定します。そのマニフェストとソースマップにより、ツールはそのアーティファクトに対して呼び出しをエンコードし、失敗の原因を説明できます。
 
-デプロイされたインスタンスは、`hajimari` フックが完了するまで保留状態のままです。フックを実行するアカウントには、デプロイ先のアドレスとフックの正確なセレクターに対応する [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) 権限が必要です。インスタンスの現在のアカウント所有者は、`increment` を呼び出してよいアカウントに対し、デプロイ済みアドレスの `CanUseContractPermission` として `Increment` を付与できます。この権限をすでに持つアカウントも、別のアカウントに付与できます。`current` は宣言で明示的に `authorize(anyone)` と記述されているため、誰でも呼び出せます。あるデプロイ済みアドレスへの付与は、同一のバイトコードを実行していても、別のアドレスには適用されません。
+デプロイされたインスタンスは、`hajimari` フックが完了するまで保留状態のままです。フックを実行するアカウントには、デプロイ先のアドレスとフックの正確なセレクターに対応する [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs) 権限が必要です。インスタンスの現在のアカウント所有者は、`increment` を呼び出してよいアカウントに対し、デプロイ済みアドレスの `CanUseContractPermission` として `Increment` を付与できます。この権限をすでに持つアカウントも、別のアカウントに付与できます。`current` は宣言で明示的に `authorize(anyone)` と記述されているため、誰でも呼び出せます。あるデプロイ済みアドレスへの付与は、同一のバイトコードを実行していても、別のアドレスには適用されません。
 
 ## ブランドのキーワード {#the-branded-keywords}
 
@@ -223,7 +224,7 @@ koto test trace counter.test.ko
 | `grant_seiyaku_permission(account, permission)` | ターゲットインスタンスで宣言された権限を一つ付与します。 |
 | `grant_seiyaku_lifecycle_permission(account, hook)` | 宣言されたライフサイクルフックの一つへのアクセスを付与します。 |
 | `grant_seiyaku_effect_permission(permission)` | ターゲットのコントラクトサブジェクトに台帳の権限を付与します。 |
-| `grant_seiyaku_transfer_effect_permission(account, asset_definition, dataspace)` | ターゲットのサブジェクトが、そのスコープの資産残高を送金できるようにします。 |
+| `grant_seiyaku_transfer_effect_permission(account, asset_definition[, dataspace])` | ターゲットのサブジェクトが、その資産残高を送金できるようにします。グローバル残高の場合は `dataspace` を省略します。 |
 | `state_set(path, value)` | ターゲットインスタンスの下に、エンコードされた永続値を一つ投入します。 |
 | `upgrade_from("previous.to")` | 投入した以前の状態を検証し、現在のターゲットを置き換えコードとしてステージングします。 |
 | `vrf_epoch_seed(epoch, seed)` | 一つの正確なエポックに 32 バイトの VRF シードを設定します。シードを設定していないエポックは存在しないままです。 |
@@ -243,4 +244,4 @@ koto build --upgrade-from previous.to counter.ko
 
 ランタイムフォールトには、閉じた集合に属するフォールトの種類、コードハッシュ、エントリポイントの識別情報、実行位置が含まれます。対応するソースマップにより、命令オフセットをソースの位置に解決できます。ネストされた失敗では、発生元のコントラクトの位置が保持されます。公称型のアプリケーションによる拒否は、VM フォールトとは区別されます。
 
-規範となる仕様は、固定された [Kotodama V1 言語仕様](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kotodama_grammar.md)です。`koto --help` と `koto <command> --help` ですべてのオプションを確認できます。続けて、[Musubi パッケージ](./musubi.md)、[決定性とランダム性のチュートリアル](./randomness.md)、[スマートコントラクトのライフサイクル](../../blockchain/smart-contracts.md)を参照してください。
+規範となる仕様は、固定された [Kotodama V1 言語仕様](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/kotodama_grammar.md)です。`koto --help` と `koto <command> --help` ですべてのオプションを確認できます。続けて、[Musubi パッケージ](./musubi.md)、[決定性とランダム性のチュートリアル](./randomness.md)、[スマートコントラクトのライフサイクル](../../blockchain/smart-contracts.md)を参照してください。

@@ -1,19 +1,50 @@
 ---
 translation_locale: pt
 translation_source: /reference/data-model-schema.md
-translation_source_hash: c4f0305c73f9470d1652b70e6787b59de2553a08b6c96603a9369512efbdb1af
+translation_source_hash: 7e6cebdb3dd69b2b5f62ef847fdbd75931da02241cc8a971f816c430086d69f4
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: claude-opus-5-6
 ---
-# Esquema do Modelo de Dados {#data-model-schema}
 
-Consulte o esquema a partir do nó exato que seu sistema de integração almeja. Torii fornece o esquema do modelo de dados ativo em `GET /v1/schema` quando essa interface está habilitada:
+# Esquema do modelo de dados {#data-model-schema}
+
+O esquema do modelo de dados lista todos os tipos que o Iroha usa em transações, consultas, eventos e estado armazenado. Use-o para gerar tipos para um cliente ou para comparar duas compilações.
+
+## Obter o esquema completo {#get-the-full-schema}
+
+O Kagami grava o esquema da própria compilação como JSON:
 
 ```bash
-export TORII_URL=http://127.0.0.1:8180
-
-curl -fsS -H 'Accept: application/json' "$TORII_URL/v1/schema" \
-  > iroha-data-model-schema.json
+kagami advanced schema > iroha-data-model-schema.json
 ```
 
-Gere vínculos a partir dessa resposta, em vez de usar uma cópia publicada para outra compilação. A resposta do nó em execução é a fonte de autoridade para o modelo de dados compilado desse nó; mantenha-a fixada junto à compilação do nó usada pela integração.
+Compile `kagami` a partir da mesma revisão do código-fonte que o nó que a sua integração tem como alvo e mantenha o arquivo ao lado da compilação que ele descreve. O repositório também contém o arquivo desta revisão como [`specs/references/schema.json`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/references/schema.json).
+
+O arquivo é um único objeto JSON. Cada chave é um nome de tipo, e cada valor descreve como o tipo é formado a partir de outros tipos. Por exemplo, encontre os nomes que contêm `Transfer` e, em seguida, exiba uma definição:
+
+```bash
+jq -r 'keys[] | select(contains("Transfer"))' iroha-data-model-schema.json
+
+jq '.CanTransferNft' iroha-data-model-schema.json
+```
+
+Adicione `--genesis-out <FILE>` para gravar também o esquema do manifesto de gênesis.
+
+## Verificar um nó em execução {#check-a-running-node}
+
+O Torii fornece um resumo em `GET /v1/schema`. Ele contém o número de tipos de cada categoria e os primeiros 64 nomes de tipo em ordem alfabética. Ele não contém definições de tipos.
+
+```bash
+export TORII_URL=http://127.0.0.1:8080
+
+curl -fsS -H 'Accept: application/json' "$TORII_URL/v1/schema" \
+  | jq '{types_total, structs, enums}'
+```
+
+Contagens diferentes mostram que dois nós executam modelos de dados diferentes. Contagens iguais não provam que os modelos são os mesmos; para isso, use revisões correspondentes do código-fonte.
+
+A rota faz parte da compilação padrão de `iroha3d`. Uma compilação sem o recurso do Cargo `schema-endpoint` retorna `404`.
+
+## Referências relacionadas {#related-references}
+
+O esquema descreve tipos, não rotas HTTP. Para requisições e respostas, use o [console da API do Torii](./torii-api-console.md). Para a forma binária desses tipos, consulte [Norito](./norito.md).

@@ -1,26 +1,26 @@
 ---
 translation_locale: am
 translation_source: /blockchain/permissions.md
-translation_source_hash: 4060f4595b52a4d95c14f4e0749e6d52d396421a4c56c61a9e6e9b2001aaec75
+translation_source_hash: 6a504fbc456ea4448be0ce746ac7ab9993e54819d42f9d1fb8855856882b41ab
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra+reviewed-supplemental-naming-link+claude-opus-5-6
 ---
 
 # ፈቃዶች {#permissions}
 
-መለያዎች በብሎክቼይን ላይ ለተለያዩ ድርጊቶች የፍቃድ ቶከኖች ያስፈልጋቸዋል፣ ለምሳሌ ንብረቶችን ለማውጣት ወይም ለማጥፋት።
+መለያዎች በብሎክ ሰንሰለት ላይ የተለያዩ ድርጊቶችን ለመፈጸም፣ ለምሳሌ አዲስ የንብረት ዩኒቶችን ለመፍጠር ወይም ዩኒቶችን ከስርጭት ለማስወጣት፣ የፈቃድ ቶከኖች ያስፈልጓቸዋል።
 
-ለተጠቃሚዎች ከተሰጡ ፈቃዶች አንፃር በህዝብ እና በግል blockchain መካከል ልዩነት አለ። በይፋዊ blockchain ውስጥ፣ አብዛኛዎቹ መለያዎች ተመሳሳይ የፍቃድ ስብስብ አላቸው። በግል ብሎክቼይን ውስጥ፣ አብዛኛዎቹ መለያዎች ተገቢውን ፍቃድ በግልፅ ካልተሰጣቸው በስተቀር ከተሰጣቸው ፈቃድ ውጭ ምንም ማድረግ አይችሉም ተብሎ ይታሰባል።
+ለተጠቃሚዎች የሚሰጡ ፈቃዶች በይፋዊና በግል የብሎክ ሰንሰለቶች ላይ ይለያያሉ። በይፋዊ የብሎክ ሰንሰለት ላይ አብዛኞቹ መለያዎች ተመሳሳይ የፈቃድ ስብስብ አላቸው። በግል የብሎክ ሰንሰለት ላይ ግን አብዛኞቹ መለያዎች ተገቢው ፈቃድ በግልጽ ካልተሰጣቸው በስተቀር ከተሰጣቸው ሥልጣን ውጭ ምንም ማድረግ እንደማይችሉ ይቆጠራል።
 
 አንድን ተግባር ለመፈጸም ፈቃድ መኖሩ መለያው ተዛማጅ `Permission` አለው ማለት ነው። ፈቃዶች በቀጥታ ወይም የፈቃዶችን ስብስብ በሚያቀፍ [`Role`](#permission-groups-roles) በኩል ሊሰጡ ይችላሉ። ፈቃዶች በ `Grant` መመሪያ ይሰጣሉ። ፈቃዶችና ሚናዎች የማብቂያ ጊዜ የላቸውም፤ በ `Revoke` መመሪያ ያስወግዷቸው።
 
-## የፍቃድ ቶከኖች {#permission-tokens}
+## የፈቃድ ቶከኖች {#permission-tokens}
 
-የፍቃድ ቶከኖች በነቃ አስፈፃሚው የተገለጹ የተተየቡ ነገሮች ናቸው። አንዳንድ ቶከኖች እንደ `CanManagePeers` ያሉ ዓለም አቀፋዊ ናቸው፣ እና ሌሎች እንደ መለያ፣ ንብረት፣ የንብረት ፍቺ፣ ጎራ፣ NFT፣ ሚና ወይም ቀስቅሴ ላሉ የተወሰነ የብሎክቼይን መዝገብ ነገር የተያዙ ናቸው።
+የፈቃድ ቶከኖች ዓይነታቸውን በሥራ ላይ ያለው አስፈጻሚ የሚወስንላቸው የውሂብ አካላት ናቸው። እንደ `CanManagePeers` ያሉት በመላው አውታረ መረብ ላይ ይሠራሉ። ሌሎቹ ደግሞ እንደ መለያ፣ ንብረት፣ የንብረት ዓይነት መግለጫ፣ ጎራ፣ NFT፣ ሚና ወይም ቀስቅሴ ላለ አንድ የተወሰነ የመዝገብ አካል ብቻ ያገለግላሉ።
 
-ለተለያዩ የፍቃድ ቶከኖች ጥቅም ላይ የዋሉ መለኪያዎች አንዳንድ ምሳሌዎች እነሆ -
+ቶከን `name` እና `payload` አሉት። ይዘቱ ግቤቶቹን ይይዛል። ለተለያዩ የፈቃድ ቶከኖች የሚያገለግሉ አንዳንድ የይዘት ምሳሌዎች እነሆ፦
 
-- ለአንድ የተወሰነ መለያ ሜታዳታን ለመቀየር ፍቃድ የሚሰጥ ቶከን `account` መስክን ይይዛል -
+- የአንድን የተወሰነ መለያ ሜታዳታ ለመቀየር ፈቃድ የሚሰጥ ቶከን የ`account` መስክ ይይዛል፦
 
   ```json
   {
@@ -28,7 +28,7 @@ translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+review
   }
   ```
 
-- ለአንድ የተወሰነ የንብረት ፍቺ ንብረቶችን ለማስተላለፍ ፍቃድ የሚሰጥ ቶከን `asset_definition` መስክን ይይዛል -
+- አንድ የተወሰነ የንብረት ዓይነት መግለጫ የሚያመለክታቸውን ንብረቶች ለማስተላለፍ ፈቃድ የሚሰጥ ቶከን የ`asset_definition` መስክ ይይዛል፦
 
   ```json
   {
@@ -36,74 +36,26 @@ translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+review
   }
   ```
 
-- እንደ `CanManagePeers` ያለ ዓለም አቀፍ ቶከን ምንም መስኮች የሉትም -
+- እንደ `CanManagePeers` ያለ አጠቃላይ ቶከን መስኮች ስለሌሉት ይዘቱ `null` ነው፦
 
   ```json
-  {}
+  null
   ```
 
-### አስቀድመው የተዋቀሩ የፍቃድ ምልክቶች {#pre-configured-permission-tokens}
+እያንዳንዱ ቶከን ተፈጻሚ የሚሆነው በስም በጠቀሰው አካል ላይ ብቻ ነው። ለአንድ የንብረት ዓይነት መግለጫ የተሰጠ ቶከን ሌላ መግለጫ አይሸፍንም።
 
-አስቀድመው የተዋቀሩ የፍቃድ ቶከኖችን ዝርዝር በ[ማጣቀሻ](/am/reference/permissions) ምዕራፍ ውስጥ ማግኘት ይችላሉ።
+### አስቀድመው የተዋቀሩ የፈቃድ ቶከኖች {#pre-configured-permission-tokens}
 
-## የፈቃድ ቡድኖች (ሚናዎች) {#permission-groups-roles}
+አስቀድመው የተዋቀሩ የፈቃድ ቶከኖችን ዝርዝር በ[ማጣቀሻ](/am/reference/permissions) ምዕራፍ ውስጥ ያገኛሉ።
 
-የፈቃዶች ስብስብ **ሚና** ይባላል። እንደ ፈቃድ ቶከኖች ሁሉ ሚናዎች በ `Grant` መመሪያ ሊሰጡ እና በ `Revoke` መመሪያ ሊነሱ ይችላሉ።
+### ፈቃድ መስጠት የሚችለው ማን ነው? {#who-can-grant-a-permission}
 
-ለመለያ ሚና ከመስጠቱ በፊት ሚናው መጀመሪያ መመዝገብ አለበት።
+ፈቃድ መስጠት የሚችሉት በሁለት ሁኔታዎች ነው፦
 
-ብዙ መለያዎች ተመሳሳይ የፍቃድ ስብስብ ሲፈልጉ ሚናዎች ጠቃሚ ናቸው። ሚናውን አንድ ጊዜ ያስመዝግቡ፣ ፈቃዶችን ለሚናው ይመድቡ እና ከዚያ ሚናውን ለግለሰብ መለያዎች ይመድቡ ወይም ያስወግዱት።
+- ቶከኑ የሚጠቅሰው አካል ባለቤት ከሆኑ። ለምሳሌ የንብረት ዓይነት መግለጫ ባለቤት ሌላ መለያ ለዚያ ንብረት አዲስ ዩኒቶችን እንዲፈጥር ሊፈቅድ ይችላል። የመለያ ባለቤትም ሌላ መለያ የመለያውን ሜታዳታ እንዲቀይር ሊፈቅድ ይችላል።
+- ያው ቶከን አስቀድሞ ካለዎት። አብዛኞቹን ቶከኖች በዚህ መንገድ ለሌላ መስጠት ይቻላል።
 
-### አዲስ ሚና ይመዝገቡ {#register-a-new-role}
-
-ሲሰጥ ሌላ መለያ በMouse መለያ ውስጥ ያለውን [ሜታዳታ](/am/blockchain/metadata.md) እንዲያገኝ የሚፈቅድ አዲስ ሚና እናስመዝግብ፦
-
-```rust
-let role_id = RoleId::from_str("ACCESS_TO_MOUSE_METADATA")?;
-let role = iroha_data_model::role::Role::new(role_id.clone(), mouse_id.clone())
-    .add_permission(CanModifyAccountMetadata {
-        account: mouse_id.clone(),
-    });
-let register_role = Register::role(role);
-```
-
-### ሚና ይስጡ {#grant-a-role}
-
-ሚናው ከተመዘገበ በኋላ Mouse ለ Alice ሊሰጥ ይችላል -
-
-```rust
-let grant_role = Grant::account_role(role_id, alice_id);
-// `network_id` is the target network's `NetworkId`; the fee intent is bound
-// into the signature (use the intent returned by a fee quote).
-let grant_role_tx = TransactionBuilder::new(
-    network_id,
-    mouse_id,
-    FeePaymentIntent::authority(Vec::new(), None),
-)
-.with_instructions([grant_role])
-.sign(&mouse_private_key);
-```
-
-## የፈቃድ አረጋጋጮች {#permission-validators}
-
-ፈቃዶች ያሉት አስፈላጊው የፈቃድ ቶከን ያላቸው መለያዎች ብቻ የተጠበቀ ተግባር እንዲፈጽሙ ነው። ነባሪው አስፈጻሚ ግብይቶችና መመሪያዎች ሲፈጸሙ እና መጠይቆች ሲረጋገጡ ፈቃዶችን ይፈትሻል።
-
-ነባሪው አረጋጋጭ ወለል በብሎክቼይን መዝገብ አካባቢ ተከፋፍሏል -
-
-- የአውታረ መረብ አቻ አስተዳደር
-- ጎራዎች እና መለያዎች
-- NFTs እና የ ‹SEO› እና የ ‹SEO› ን
-- ቀስቅሴዎች
-- ሚናዎች እና ፈቃዶች
-- አስፈፃሚ/የአሂድ ጊዜ፣ ማረጋገጫዎች፣ ድልድዮች እና SORA Nexus ሞጁሎች
-
-ትክክለኛው የቶከን ዝርዝር በ [የፍቃድ ቶከኖች ማጣቀሻ](/am/reference/permissions.md) ውስጥ በምንጭ የተደገፈ ነው።
-
-### የሶፍትዌር ማስፈጸሚያ አካባቢ አረጋጋጮች {#runtime-validators}
-
-የፍቃድ ፍተሻዎች የሚተገበሩት በነቃ አስፈፃሚው ነው። ነባሪው አስፈፃሚው አብሮገነብ የፍቃድ አረጋጋጮችን እና የቶከን ፍቺዎችን ያቀርባል፣ እና አውታረ መረብ የሚጠቀመውን አስፈፃሚ በማሻሻል ፖሊሲን ሊለውጥ ይችላል።
-
-አስፈጻሚው ክዋኔን ይፈቅዳል ወይም በ`ValidationFail` ምክንያት ውድቅ ያደርገዋል። ውድቅ የተደረገ መመሪያ ግብይቱን ውድቅ ያደርጋል፣ ውድቅ የተደረገ መጠይቅ ደግሞ ስህተቱን ለጠሪው ይመልሳል።
+አንዳንድ ቶከኖች የበለጠ ጥብቅ ደንቦች አሏቸው። ለምሳሌ ሒሳብ ለማወራረድ ይሁንታ ሊሰጥ የሚችለው የቀሪ ሒሳቡ ባለቤት ብቻ ነው። እንደ `CanManagePeers`፣ `CanManageRoles` እና `CanUpgradeExecutor` ያሉ ከፍተኛውን ሥልጣን የሚሰጡ ቶከኖች ሊሰጡ የሚችሉት በጀነሲስ ብሎክ ብቻ ነው። እነዚህ ልዩ ሁኔታዎች በ[ማጣቀሻው](/am/reference/permissions.md#who-can-grant-a-token) ተዘርዝረዋል።
 
 የንብረት ትርጉሙ ባለቤት የደመወዝ ክፍሉ ለአንድ ተቀባይ ብቻ አዲስ አሃድ እንዲፈጥር ሊፈቅድ ይችላል። ለሁለተኛ ተቀባይ የቀረበ ጥያቄ ውድቅ መሆኑን ይፈትሹ። በሚናዎች አማካይነት የበለጠ ሰፊ ፈቃድ ተሰጥቶ እንደሆነም ያረጋግጡ። ባለቤቱም እንኳን ማጽደቂያ እንዲያገኝ የሚያስገድድ ደንብ ከሆነ የአስፈጻሚው ፖሊሲ አዲስ አሃድ የሚፈጠርባቸውን መንገዶች በሙሉ ማካተት አለበት።
 
@@ -120,16 +72,87 @@ let grant = Grant::account_permission(
 );
 ```
 
-## የሚደገፉ መጠይቆች {#supported-queries}
+## የፈቃድ ቡድኖች (ሚናዎች) {#permission-groups-roles}
 
-የፍቃድ ምልክቶች እና ሚናዎች ሊጠየቁ ይችላሉ።
+የፈቃዶች ስብስብ **ሚና** ይባላል። እንደ ፈቃድ ቶከኖች ሁሉ ሚናዎች በ `Grant` መመሪያ ሊሰጡ እና በ `Revoke` መመሪያ ሊነሱ ይችላሉ።
 
-ለሚናዎች መጠይቆች -
+ሚናን ለመለያ ከመስጠትዎ በፊት መጀመሪያ ሚናውን መመዝገብ ይገባዎታል።
+
+በርካታ መለያዎች ተመሳሳይ የፈቃድ ስብስብ ማግኘት ሲገባቸው ሚናዎች ይጠቅማሉ። ሚናውን አንድ ጊዜ ይመዝግቡ፣ ፈቃዶቹን ለሚናው ይስጡ፣ ከዚያም ለየመለያው ሚናውን ይስጡ ወይም ይሻሩ።
+
+በሚናዎች ላይ የሚከተሉት ደንቦች ተፈጻሚ ይሆናሉ፦
+
+| እርምጃ | ለፈራሚው የሚያስፈልገው |
+| --- | --- |
+| ሚና መመዝገብ | `CanManageRoles` እና በሚናው የተካተተውን እያንዳንዱን ፈቃድ የመስጠት መብት |
+| የሚና ምዝገባን መሰረዝ | `CanManageRoles` |
+| ሚና መስጠት ወይም መሻር | ሚናው ራሱና በውስጡ ያለውን እያንዳንዱን ፈቃድ የመስጠት መብት |
+| በሚና ውስጥ ፈቃድ ማከል ወይም ማስወገድ | ሚናው ራሱና ያን ፈቃድ የመስጠት መብት |
+
+### አዲስ ሚና መመዝገብ {#register-a-new-role}
+
+ለሌላ መለያ ሲሰጥ በMouse መለያ ውስጥ ያለውን [ሜታዳታ](/am/blockchain/metadata.md) ለማግኘት የሚያስችል አዲስ ሚና እንመዝግብ። Mouse የ`CanManageRoles` ፈቃድ ያለው ሲሆን ትእዛዙን ይፈርማል። ለ`Role::new` የሚሰጠው ሁለተኛ ግብዓት ሚናውን በመጀመሪያ የሚቀበለው መለያ ነው፦
+
+```rust
+let role_id = RoleId::from_str("ACCESS_TO_MOUSE_METADATA")?;
+let role = iroha_data_model::role::Role::new(role_id.clone(), mouse_id.clone())
+    .add_permission(CanModifyAccountMetadata {
+        account: mouse_id.clone(),
+    });
+client.submit(
+    Register::role(role),
+    FeePaymentIntent::authority(Vec::new(), None),
+)?;
+```
+
+### ሚና መስጠት {#grant-a-role}
+
+ሚናው ከተመዘገበ በኋላ Mouse ለAlice ሊሰጠው ይችላል፦
+
+```rust
+client.submit(
+    Grant::account_role(role_id, alice_id),
+    FeePaymentIntent::authority(Vec::new(), None),
+)?;
+```
+
+በሁለቱም ምሳሌዎች `client` በMouse መለያ የተዋቀረ የRust SDK `Client` ነው። [የRust መመሪያው](/am/guide/tutorials/rust.md) እንዴት እንደሚፈጥሩት ያሳያል።
+
+## ፈቃድ ፈታሾች {#permission-validators}
+
+ፈቃዶች የሚያገለግሉት የተጠበቀን እርምጃ መፈጸም የሚችሉት ተፈላጊው የፈቃድ ቶከን ያላቸው መለያዎች ብቻ እንዲሆኑ ነው። ነባሪው አስፈጻሚ ትእዛዝ ወይም የንባብ ጥያቄ ከማስኬዱ በፊት ፈቃዶችን ይፈትሻል።
+
+ነባሪዎቹ ቶከኖች በመዝገቡ የሥራ ዘርፍ ይመደባሉ፦
+
+- የአቻዎች አስተዳደር
+- ጎራዎችና መለያዎች
+- ንብረቶች፣ NFT እና ኤስክሮዎች
+- ቀስቅሴዎች
+- ሚናዎችና ፈቃዶች
+- አስፈፃሚ/የአሂድ ጊዜ፣ ማረጋገጫዎች፣ ድልድዮች እና SORA Nexus ሞጁሎች
+
+ከምንጭ ኮዱ የተወሰደውን ትክክለኛ የቶከኖች ዝርዝር በ[የፈቃድ ቶከኖች](/am/reference/permissions.md) ማጣቀሻ ውስጥ ያገኛሉ።
+
+### የራንታይም ፈታሾች {#runtime-validators}
+
+የፈቃድ ፍተሻዎችን የሚያስከብረው በሥራ ላይ ያለው አስፈጻሚ ነው። ነባሪው አስፈጻሚ አብሮገነብ የፈቃድ አረጋጋጮችንና የቶከን መግለጫዎችን ያቀርባል። አውታረ መረቡ የሚጠቀመውን አስፈጻሚ በማሻሻል ፖሊሲውን ሊቀይር ይችላል።
+
+አስፈጻሚው ክዋኔውን ይፈቅዳል ወይም ምክንያቱን ገልጾ ይከለክላል። በግብይት ውስጥ አንድ ትእዛዝ ከተከለከለ ሙሉው ግብይት ውድቅ ይሆናል፣ ከለውጦቹም አንዱም ተፈጻሚ አይሆንም።
+
+ነባሪው አስፈጻሚ የሚቀበለው የሚያውቃቸውን ትእዛዞች ብቻ ነው። [የትእዛዞች ማጣቀሻው](/am/reference/instructions.md#availability) የትኞቹ ትእዛዞች ሌላ አስፈጻሚ እንደሚያስፈልጋቸው ያሳያል።
+
+[አስፈጻሚ እና የፈቃድ ፖሊሲ](/am/blockchain/executor.md) ፈቃድ መስጠት ብቻውን መቼ እንደሚበቃ፣ አዲስ አስፈጻሚ መቼ እንደሚያስፈልግና ለውጡን እንዴት እንደሚገመግሙ ያብራራል።
+
+## የሚደገፉ የንባብ ጥያቄዎች {#supported-queries}
+
+ስለ ፈቃድ ቶከኖችና ስለ ሚናዎች የንባብ ጥያቄዎችን ማቅረብ ይቻላል።
+
+ለሚናዎች የሚቀርቡ የንባብ ጥያቄዎች፦
 
 - [`FindRoles`](/am/reference/queries.md#accounts-and-permissions)
 - [`FindRoleIds`](/am/reference/queries.md#accounts-and-permissions)
 - [`FindRolesByAccountId`](/am/reference/queries.md#accounts-and-permissions)
 
-የፍቃድ ቶከኖች መጠይቆች -
+ለፈቃድ ቶከኖች የሚቀርቡ የንባብ ጥያቄዎች፦
 
 - [`FindPermissionsByAccountId`](/am/reference/queries.md#accounts-and-permissions)

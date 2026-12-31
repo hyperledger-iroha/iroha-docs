@@ -1,22 +1,90 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/transactions.md
-translation_source_hash: 4a8623105d3a3852421bdfeca9a8cdae90aa1b0668afc5601b63eba4dbd8947b
+translation_source_hash: 0d69da8272b9edf46dac7f98045effdf064abdeef65300deb5b85fa99e0fa5f1
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+claude-opus-5-6+codex
 ---
 
 # Transações {#transactions}
 
-Uma transação é uma solicitação assinada para executar trabalho na blockchain. O payload executável pode ser uma sequência ordenada de [instruções](./instructions.md), uma chamada de contrato, bytecode IVM ou uma execução comprovada IVM. Veja [Contratos Inteligentes](./smart-contracts.md) para o modelo atual de execução de contratos.
+Uma **transação** é uma solicitação assinada para executar trabalho na blockchain. A carga útil executável assume uma destas formas:
 
-As transações realizam trabalho executável ou que altera o estado. A inspeção apenas leitura usa consultas assinadas ou endpoints de leitura pública API e não cria uma transação.
+| Variante de `Executable` | Conteúdo |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `Instructions` | Uma sequência ordenada de [instruções](./instructions.md) |
+| `ContractCall` | Uma chamada a um ponto de entrada de um contrato implantado |
+| `Batch` | Uma combinação ordenada de instruções e chamadas de contrato |
+| `Ivm` | Bytecode da IVM que é executado uma vez e não é implantado |
+| `IvmProved` | Bytecode da IVM com uma prova de sua execução. A rede não o aceita: a fila rejeita todas as transações desse tipo |
 
-Uma transação admitida em um bloco confirmado é armazenada com seu resultado de execução, incluindo uma rejeição de execução. Solicitações rejeitadas antes da admissão no bloco, como um contêiner de dados inválido ou uma transação recusada pela fila, não são armazenadas em um bloco.
+Consulte [Contratos inteligentes](./smart-contracts.md) para conhecer o modelo atual de execução de contratos.
 
-Para movimentação de ativos preservando a privacidade, veja [Transações Anônimas](./anonymous-transactions.md). Transações anônimas usam notas de ativos protegidas, compromissos, nulificadores e provas de conhecimento zero em vez de alterações de saldo de conta para conta públicas.
+Uma transação é atômica. Todas as suas instruções e chamadas de contrato têm efeito juntas, em ordem, ou nenhuma tem.
 
-Para evidências de prova sobre os efeitos de execução transparente selecionados, veja [FastPQ](./fastpq.md). FastPQ consome testemunhas de execução após a execução normal da transação e constrói lotes de prova determinísticos para transições de estado suportadas.
+As transações realizam trabalho executável ou que altera o estado. A inspeção somente leitura usa consultas assinadas ou endpoints públicos de leitura e não cria uma transação.
+
+Uma transação admitida em um bloco confirmado é armazenada com o resultado de sua execução, inclusive uma rejeição na execução. As requisições rejeitadas antes da admissão em um bloco, como um envelope inválido ou uma transação recusada pela fila, não são armazenadas em um bloco.
+
+## O que uma transação contém {#what-a-transaction-contains}
+
+O remetente assina todos estes campos, portanto ninguém pode alterá-los no caminho:
+
+| Campo | Significado |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `domain` | O `NetworkId`, derivado do bloco gênesis. Uma transação assinada para uma rede é inválida em todas as outras, mesmo que ambas usem o mesmo ID de cadeia |
+| `authority` | A conta que envia a transação e cujas permissões se aplicam |
+| `creation_time_ms` | Quando o cliente criou a transação |
+| `time_to_live_ms` | Por quanto tempo a transação pode esperar. Depois disso, ela expira. Obrigatório e de no máximo um dia por padrão |
+| `nonce` | Um número opcional que diferencia duas transações que, sem ele, seriam iguais |
+| `instructions` | A carga útil executável |
+| `fee_payment` | Quem paga as taxas e o máximo que concorda em pagar |
+| `metadata` | [Metadados](./metadata.md) opcionais |
+| `attachments` | Provas opcionais que as instruções usam |
+
+`fee_payment` indica a autoridade ou um programa de patrocínio no livro-razão. O campo pode definir uma cobrança máxima para cada tipo de taxa e contém o limite de gás, que é obrigatório quando a transação executa um contrato ou bytecode da IVM. A assinatura cobre esse limite, portanto uma transação nunca pode custar mais do que seu remetente aceitou. As chaves de metadados `fee_sponsor`, `gas_limit` e `gas_asset_id` são rejeitadas.
+
+Uma conta controlada por uma única chave assina uma vez. Uma conta com uma política multisig traz as assinaturas de membros suficientes para satisfazer a política.
+
+A rede limita o tamanho de cada transação. Os padrões são parâmetros na cadeia que a governança pode alterar:
+
+| Parâmetro | Padrão |
+| --------------------- | ------- |
+| `max_signatures` | 16 |
+| `max_instructions` | 100,000 |
+| `ivm_bytecode_size` | 4 MiB |
+| `max_tx_bytes` | 10 MiB |
+| `max_metadata_depth` | 8 |
+| `max_time_to_live_ms` | 1 dia |
+
+## O que acontece com uma transação {#what-happens-to-a-transaction}
+
+<FlowScene name="transactionStatus">
+
+1. Um nó aceita a transação e a coloca na fila.
+2. Um validador a retira da fila e a coloca em um bloco.
+3. Se todas as instruções tiverem sucesso, a transação é aprovada.
+4. Se uma instrução falhar, a transação é rejeitada e não altera nada, exceto por eventuais taxas.
+5. Se ela esperar mais do que seu tempo de vida, expira e nunca é executada.
+
+</FlowScene>
+
+| Status | Significado |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| `Queued` | Um nó aceitou a transação e ela aguarda um bloco |
+| `Expired` | Ela esperou mais do que seu tempo de vida e não será executada |
+| `Approved` | Ela foi executada com sucesso em um bloco |
+| `Rejected` | Ela foi executada em um bloco e falhou. Não alterou nada, exceto por eventuais taxas, e o motivo é armazenado |
+
+Uma transação é definitiva quando seu bloco é confirmado, e as consultas veem seus efeitos quando o bloco é aplicado. Tanto `submit_transaction_and_wait`, do cliente em Rust, quanto `iroha tx status --wait` aguardam esse ponto. Uma requisição HTTP aceita significa apenas que um nó colocou a transação na fila.
+
+Para movimentar ativos preservando a privacidade, consulte [Transações anônimas](./anonymous-transactions.md). As transações anônimas usam notas de ativos blindados, compromissos, anuladores e provas de conhecimento zero em vez de mudanças públicas de saldo de conta para conta.
+
+Para obter evidências de prova sobre efeitos selecionados de execução transparente, consulte [FastPQ](./fastpq.md). O FastPQ consome testemunhas de execução após a execução normal das transações e monta lotes determinísticos de provas para as transições de estado aceitas.
+
+### Árvore de Merkle (árvore de hashes) {#merkle-tree-hash-tree}
+
+Uma árvore de hashes. Ela prova que um item pertence a um conjunto grande sem enviar o conjunto inteiro. O cabeçalho de um bloco contém a raiz de Merkle de suas transações, portanto um cliente pode verificar que uma transação está no bloco. Consulte a [Wikipédia](https://en.wikipedia.org/wiki/Merkle_tree) para obter mais detalhes.
 
 Com três folhas, o último hash sobe sem alterações. O verificador só precisa de um hash irmão e deve autenticar a raiz e o número de folhas. Armazenar os hashes intermediários em cache poupa trabalho nas provas seguintes. Confira o resultado da execução separadamente.
 
@@ -33,46 +101,34 @@ leaf_count = 3
 proof(C) = [None, Left(AB)]
 ```
 
-## Experimente em Taira {#try-it-on-taira}
+## Experimentar na Taira {#try-it-on-taira}
 
-Use as rotas do explorador para inspecionar blocos públicos recentes Taira e os status das transações sem uma conta de assinatura:
+Use as rotas do explorador para inspecionar blocos públicos recentes da Taira e status de transações sem uma conta de assinatura:
 
 ```bash
-curl -fsS 'https://taira.sora.org/v1/explorer/blocks?page=1&per_page=3' \
-  | jq '{pagination, blocks: [.items[] | {height, hash, transactions_total, transactions_rejected}]}'
+curl -fsS 'https://taira.sora.org/v1/explorer/blocks?limit=3' \
+  | jq '{next_cursor, blocks: [.items[] | {height, hash, transactions_total, transactions_rejected}]}'
 
-curl -fsS 'https://taira.sora.org/v1/explorer/transactions?page=1&per_page=5' \
-  | jq '{pagination, txs: [.items[] | {hash, block, status, executable}]}'
+curl -fsS 'https://taira.sora.org/v1/explorer/transactions?limit=5' \
+  | jq '{next_cursor, txs: [.items[] | {hash, block, status, executable}]}'
 ```
 
-Para acompanhar uma transação que seu aplicativo enviou anteriormente, copie o `hash` da lista e inspecione a rota de detalhes no explorador:
+O explorador escreve um hash como `hash:<HEX>#<CHECKSUM>`. A rota de detalhes recebe somente a parte hexadecimal, que também é o que a CLI e os SDKs exibem:
 
 ```bash
-TX_HASH='<transaction-hash>'
+TX_HASH='<HEX>'
 
 curl -fsS "https://taira.sora.org/v1/explorer/transactions/$TX_HASH" \
   | jq '{hash, block, status, authority, executable}'
 ```
 
-Isto ainda é somente leitura. Enviar uma transação requer um envelope Norito assinado, os IDs corretos da cadeia e da rede, um pagador de taxas explícito e uma conta Taira financiada pelo faucet.
+Isso ainda é somente leitura. Enviar uma transação exige um envelope Norito assinado para a rede Taira, um pagamento de taxa e uma conta da Taira com fundos do faucet.
 
-Para exemplos com pagamento de taxas em Taira, financie a conta signatária por meio do fluxo preparado do faucet em [Obter XOR de testnet em Taira](/pt/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) e verifique o saldo do ativo de taxas:
+1. [Criar uma configuração de cliente da Taira](/pt/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config)
+2. [Derivar o ID da conta da Taira sem exibir um segredo](/pt/cookbook/connect-to-taira.md#_3-derive-the-taira-account-id-without-printing-a-secret)
+3. [Resgatar XOR da rede de testes](/pt/cookbook/connect-to-taira.md#_4-claim-testnet-xor)
 
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET="$(
-  curl -fsS https://taira.sora.org/v1/accounts/faucet/policy \
-    | jq -er '.asset_definition_id'
-)"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-Se uma rota do faucet retornar `502`, aguarde e tente novamente antes de depurar a própria transação.
-
-Em seguida, selecione o pagador da taxa ao enviar a transação. Com `--fee-payer authority`, a conta que assina paga, e o CLI informa a taxa exata no ativo de taxa de Taira antes de assinar:
+Em seguida, envie uma transação pequena. `--fee-payer authority` indica que a conta que assina paga a taxa. A CLI pede uma cotação ao nó, assina a transação e aguarda até que ela seja aplicada:
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -80,47 +136,26 @@ iroha --config ./taira.client.toml \
   tx ping --msg "faucet-funded taira transaction"
 ```
 
-## Transações Offline {#offline-transactions}
+Consulte [Enviar e verificar transações](/pt/cookbook/submit-and-verify-transactions.md) para ver a receita completa.
 
-Iroha possui dois fluxos de trabalho de transações offline:
+## Transações offline {#offline-transactions}
 
-- A assinatura offline cria uma transação assinada normal enquanto o dispositivo de assinatura está desconectado. A transação não é processada até que um cliente online envie o contêiner de dados assinado para Torii, portanto, ainda precisa do ID correto da cadeia, do principal de autorização, das permissões e das taxas, e tempo de vida da transação.
-- **Dinheiro offline Kagemusha** carrega valor em uma carteira cadastrada com proteção por hardware enquanto ela está online, permite pagamentos entre carteiras quando ambas estão offline e descarrega o valor restante para uma conta no registro quando a carteira volta a ficar online.
+O Iroha tem dois fluxos de trabalho de transações offline:
 
-Torii expõe uma única rota de mutação Kagemusha, `POST /v1/kagemusha/enrollment`. Ela aceita quadros de cadastro `application/x-norito` autenticados pela conta e retorna respostas privadas que não devem ser armazenadas em cache. As rotas de leitura do SDK assinadas pela conta em `/v1/kagemusha/{scheme}/wallets/{wallet}/` retornam recibos de Load e evidências de finalização das operações Load e das tentativas de Activate e Unload do chamador; elas não estão listadas em `/openapi.json`. Uma resposta por si só não estabelece a finalização: o núcleo nativo da carteira, compartilhado pelos SDKs Swift e Android, verifica o certificado de confirmação do Sumeragi em relação à sua gênese e às suas épocas de validadores autenticadas de forma independente antes de usar uma Load ou confirmar uma tentativa. O lado do livro-razão nesse ciclo de vida usa transações assinadas comuns que contêm uma instrução `KagemushaWalletLedgerV1`:
+- A **assinatura offline** cria uma transação assinada normal enquanto o dispositivo de assinatura está desconectado. A transação não é processada até que um cliente online envie o envelope assinado ao Torii, portanto ela ainda precisa do ID de rede, da autoridade, das permissões, das taxas e do tempo de vida corretos.
+- O **dinheiro offline Kagemusha** carrega dinheiro em uma carteira enquanto ela está online, permite que duas carteiras paguem uma à outra enquanto ambas estão offline e devolve o dinheiro ao livro-razão mais tarde. O livro-razão não pode ver um pagamento offline até que uma carteira volte a ficar online. Esse fluxo de trabalho está implementado, mas ainda não está qualificado para dinheiro real. Consulte [Pagar offline](/pt/blockchain/payments.md#pay-offline).
 
-|Ação|Propósito|
-| --- | --- |
-| `Activate` | Ativar uma carteira cadastrada; a verificação nativa de bootstrap é obrigatória |
-| `IssueLoad` | Debitar o pagador e registrar a próxima Load da carteira de forma atômica |
-| `Unload` | Pagar uma solicitação Unload completa à conta vinculada, no máximo uma vez |
-| `ClaimFee` | Pagar uma solicitação de taxa completa ao beneficiário fixado |
-| `Abandon` | Abandonar uma inscrição não utilizada |
+## Criar uma transação {#create-a-transaction}
 
-O fluxo típico é:
-
-1. Cadastre a carteira por meio de `/v1/kagemusha/enrollment` usando uma carteira Swift ou Android com interface tipada e, em seguida, ative-a.
-2. Envie uma transação `IssueLoad`. A execução verifica o ordinal esperado da próxima Load e o ID de solicitação diferente de zero, de modo que uma nova tentativa desatualizada ou alterada falha. Se a resposta se perder, leia o recibo da Load original em vez de assinar outra Load.
-3. Troque e verifique pagamentos entre carteiras localmente enquanto estiverem offline e persista o estado da carteira antes de confirmar cada transferência.
-4. Quando a carteira voltar a ficar online, envie sua solicitação Unload e aguarde a finalização definitiva.
-
-Uma operação Send confirmada debita o pagador de forma permanente. Não há reembolso, cancelamento nem reversão por tempo limite; após a perda de uma confirmação de entrega, o pagador só pode apresentar novamente os mesmos bytes de Payment ao recebedor vinculado. Uma operação Receive torna o valor propriedade durável do recebedor, sem reconciliação nem liquidação posteriores. O recebedor pode gastá-lo adiante offline assim que sua prova de linhagem local alcançar o estado atual da carteira; essa prova não precisa de rede nem de contraparte. Um Payment canônico tem no máximo 10,034 bytes, independentemente do histórico de pagamentos. Controles regulatórios opcionais, como limites diários ou mensais e expiração de atestação, ficam desativados por padrão, e somente um controle habilitado pode exigir que uma carteira offline se reconecte.
-
-Essas garantias pressupõem o aplicativo de carteira lançado em um sistema operacional (OS) de telefone original e não comprometido. As chaves de pagamento protegidas por hardware protegem a custódia das chaves de assinatura, enquanto o estado de software durável do aplicativo impõe os saldos e a proteção contra repetição. Consulte o [projeto do Kagemusha](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kagemusha_single_design_proposal.md) fixado.
-
-O Kagemusha não está qualificado para lançamento: continuam pendentes a qualificação monetária em operação real, a revisão do argumento composto de privacidade das provas, a durabilidade e o comportamento de restauração do estado no iOS, e o registro, a ativação e o pagamento de telefones em dispositivos físicos. Consulte os [objetivos de qualificação](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kagemusha_first_release_goals.md) fixados.
-
-Aqui está um exemplo de criação de uma nova transação com a instrução `Grant`. Nesta transação, Mouse está concedendo a Alice a função especificada (`role_id`). Verifique [o exemplo completo](./permissions.md#register-a-new-role).
+Este é um exemplo de criação de uma nova transação com a instrução `Grant`. Nesta transação, Mouse concede a Alice o papel especificado (`role_id`). Consulte [o exemplo completo](./permissions.md#register-a-new-role).
 
 ```rust
 let grant_role = Grant::account_role(role_id, alice_id);
-// `network_id` is the target network's `NetworkId`; the fee intent is bound
-// into the signature (use the intent returned by a fee quote).
-let grant_role_tx = TransactionBuilder::new(
-    network_id,
-    mouse_id,
-    FeePaymentIntent::authority(Vec::new(), None),
-)
-.with_instructions([grant_role])
-.sign(&mouse_private_key);
+// Mouse pays the fee. Get charge limits from a fee quote on a fee-paying network.
+let fee_payment = FeePaymentIntent::authority(Vec::new(), None);
+let grant_role_tx = TransactionBuilder::new(network_id, mouse_id, fee_payment)
+    .with_instructions([grant_role])
+    .sign(&mouse_private_key);
 ```
+
+`network_id` vem da configuração do cliente. Em uma aplicação, use o cliente do [tutorial de Rust](/pt/guide/tutorials/rust.md), que também cota a taxa e envia a transação.

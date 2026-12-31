@@ -1,33 +1,35 @@
 ---
 translation_locale: ja
 translation_source: /cookbook/triggers.md
-translation_source_hash: 946309958fe4e23a7454206b1eb4557f8e853171ce4e04d5373cb36f46b13970
+translation_source_hash: b4574cd0a71332f561282b920749adf6d0ffce75192fca91780a319a9c4ca550
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5
+translation_engine: bing-translator-llm+claude-opus-5-6+claude-opus-5-5
 ---
+
 # トリガー {#triggers}
 
-## 結果 {#outcome}
+## 達成できること {#outcome}
 
-Taira 上で有限の技術的呼び出しトリガーを登録し、一度実行し、適用された最終性を待機し、最終化されたブロック履歴からその成功した完了を確認してください。
+小さなプログラムを台帳に保存し、後で実行します。3 回まで実行できるトリガーを登録し、1 回実行して、Applied になりファイナリティに達するまで待ち、正常に完了したことをコミット済みのブロック履歴で確認します。
 
 ## 前提条件 {#prerequisites}
 
-- [Taira に接続する](./connect-to-taira.md) で用意した、資金提供を受けた暗号署名者、`taira.client.toml`、および `TAIRA_ACCOUNT_ID`。書き込みでは `--fee-payer authority` を使用します。CLI は署名前に、Taira の手数料資産で表した正確な手数料の見積もりを提示します。
-- Taira が `TAIRA_ACCOUNT_ID` のトリガーを登録し、結果として発生するトリガーを実行する許可。`CanRegisterTrigger`（`authority` によってスコープされた）および `CanExecuteTrigger`（`trigger` によってスコープされた）が関連するトークンです。
-- これらの助成金が利用できない場合は、生成されたローカルネットワークとその管理者クライアントを使用してください。トリガー認証プリンシパルも、トリガーが実行する指示に必要なすべての権限を持っている必要があります。
+- [Iroha の起動](/ja/get-started/launch-iroha.md)で生成したローカルネットワークとその `./localnet/client.toml`、および最新の `iroha` CLI。
+- 完了履歴の確認に使う、ネットワークの運用者鍵。生成されたネットワークでは `./localnet/runtime/operator-signer.key` に保存されています。
+
+アカウントは、特別な権限なしで自分のトリガーを登録、実行、削除できます。このレシピを Taira で実行するには、`taira.client.toml` を使用し、ステップ 3 の説明に従って完了を読み取ります。
 
 ```bash
-CONFIG=./taira.client.toml
+CONFIG=./localnet/client.toml
+OPERATOR_KEY="$PWD/localnet/runtime/operator-signer.key"
 TRIGGER_ID=cookbook_by_call_log
-test -n "$TAIRA_ACCOUNT_ID"
 ```
 
-## ステップ {#steps}
+## 手順 {#steps}
 
-### 1. 指示に基づいたトリガーを登録する {#_1-register-an-instruction-backed-trigger}
+### 1. 命令に基づくトリガーを登録する {#_1-register-an-instruction-backed-trigger}
 
-`--instructions-stdin` は、`--emit-instructions` が出力する JSON の命令配列を受け入れます。`tx ping` は1つの `Log` 命令を生成し、それによってこの例は2つ目のブロックチェーン台帳オブジェクトの権限ではなく、トリガーの認可に焦点を当てたままになります。
+トリガーは、アクション、実行のタイミングを指定するフィルター、繰り返し回数、認可主体を持ちます。`--emit-instructions` は、コマンドの命令を送信せずに出力するため、CLI の任意の書き込みをアクションとして使用できます。この例では、ログメッセージを使って内容を小さくしています：
 
 ```bash
 iroha --config "$CONFIG" --emit-instructions \
@@ -38,36 +40,43 @@ iroha --config "$CONFIG" --emit-instructions \
     --id "$TRIGGER_ID" \
     --instructions-stdin \
     --repeats 3 \
-    --authority "$TAIRA_ACCOUNT_ID" \
     --filter execute
 ```
 
-トリガーは最大で三回実行できます。その宣言された認可プリンシパルが、偶然それを実行するクライアントではなく、アクション内の命令を認可します。
+`--filter execute` は、誰かが呼び出したときにだけ実行されるトリガーを作成します。その他のフィルターには、開始時刻と任意の周期を指定する `time` と、アカウントや資産の変更などの台帳イベントを対象とする `data` があります。
+
+トリガーの認可主体は、アクションに含まれる命令を認可します。`--authority` を渡さない限り、認可主体は署名者です。
 
 ### 2. 実行前に宣言を確認する {#_2-inspect-the-declaration-before-execution}
 
 ```bash
-iroha --config "$CONFIG" trigger get --id "$TRIGGER_ID"
 iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
 別の料金を支払う前に、I105 承認の主体、実行フィルター、残りの繰り返し回数、および `executable` 内のエンコードされた単一の指示を確認してください。
 
-### 3. 両方のレイヤーを実行して待つ {#_3-execute-and-wait-for-both-layers}
+### 3. 実行して両方のレイヤーを待つ {#_3-execute-and-wait-for-both-layers}
 
-実行トランザクションとトリガーアクションには異なる証拠があります。`--wait`は適用済みトランザクションの確定を待ちます。`--trace`もソフトウェアの実行完了診断を報告します。
+トランザクションの結果とトリガーのアクションの結果は別々のものです。`--wait` は、トランザクションが Applied になるまで待ちます。`--trace` は、さらにトリガーの完了をブロック履歴から読み取ります。これには運用者鍵が必要です：
 
 ```bash
 iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
   --fee-payer authority \
-  trigger execute \
+  trigger execute "$TRIGGER_ID" \
   --wait \
   --trace \
-  --timeout-ms 60000 \
-  "$TRIGGER_ID"
+  --timeout-ms 60000
 ```
 
-Rust クライアントは同じ2つのタイプの指示を作成します。ここで `authority` は `AccountId` であり、`client` はそのアカウントとして署名する `iroha::blocking::Client` です。`submit` は適用済み（Applied）の確定まで待機します:
+自分が運用者ではないネットワークでは、鍵と `--trace` を省略してください。トリガーを実行する前に、2 つ目のターミナルで次のコマンドを起動します：
+
+```bash
+iroha --config "$CONFIG" trigger completed watch \
+  --id "$TRIGGER_ID" --limit 1 --timeout-ms 60000
+```
+
+Rust クライアントは、同じ 2 つの型付き命令を構築します。ここで、`client` は、`authority` の `AccountId` として署名する `iroha::blocking::Client` です：
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -83,16 +92,21 @@ let action = Action::new(
 )?;
 let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-client.submit(Register::trigger(Trigger::new(trigger_id.clone(), action)), fee.clone())?;
+client.submit(
+    Register::trigger(Trigger::new(trigger_id.clone(), action)),
+    fee.clone(),
+)?;
 client.submit(ExecuteTrigger::new(trigger_id), fee)?;
 ```
 
 ## 確認する {#verify}
 
-完了済みブロック履歴をスキャンして完了を確認し、減算された繰り返し回数を検査する:
+コミット済みのブロック履歴から完了を読み取り、減少した残り実行回数を確認します：
 
 ```bash
-iroha --config "$CONFIG" trigger completed list \
+iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
+  trigger completed list \
   --id "$TRIGGER_ID" \
   --outcome success \
   --limit 5
@@ -100,21 +114,28 @@ iroha --config "$CONFIG" trigger completed list \
 iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-少なくとも1つの完了は成功を報告しなければなりません。トリガーは残り2回の実行でアクティブなままでなければなりません。成功した提出でも、成功したトリガーの完了がなければ十分な検証とはなりません。
+少なくとも 1 回の完了が成功を報告している必要があります。トリガーは有効なままで、残り実行回数が 2 回でなければなりません。送信が成功しても、トリガーが正常に完了していなければ、検証としては不十分です。
+
+終了したら、トリガーを削除します：
+
+```bash
+iroha --config "$CONFIG" --fee-payer authority \
+  trigger unregister --id "$TRIGGER_ID"
+```
 
 ## トラブルシューティング {#troubleshooting}
 
-- 許可されていないため登録が拒否されましたとは、暗号署名者が宣言された認可プリンシパルに対して `CanRegisterTrigger` を欠いていることを意味します。実行には、別途スコープされた `CanExecuteTrigger` トークンが必要です。
-- トリガーアクションが失敗を報告しても、トランザクションは適用済みになる場合があります。完了結果とエラーを読み取り、その後、組み込まれた各命令についてトリガー認可プリンシパルの権限を確認してください。
-- `Trigger with id … not found` は、登録トランザクションが拒否されたことを意味する場合や、実行のために異なる Torii/チェーン構成が使用されたことを意味する場合があります。
-- 繰り返し回数がゼロに達したときに、さらに繰り返しを発行することは、別の特権付き書き込みです。このレシピを無限トリガーに silently（黙って）変更しないでください。
-- クリーンアップのために、`trigger unregister --id "$TRIGGER_ID"` にはそのトリガー用の `CanUnregisterTrigger` と明示的な料金の選択が必要です。
+- `Can't register trigger owned by another account` は、`--authority` に署名者以外のアカウントが指定されていることを意味します。これには、指定したアカウントに対する `CanRegisterTrigger` が必要です。別のアカウントが自分のトリガーを実行するには `CanExecuteTrigger` が、削除するには `CanUnregisterTrigger` が必要です。
+- トリガーのアクションが失敗を報告していても、トランザクションが Applied に達することがあります。完了の結果とエラーを読み取り、次に、埋め込まれたすべての命令について、トリガーの認可主体の権限を確認してください。
+- トリガーが見つからない場合、登録が拒否されたか、別のネットワークを使用していることを意味します。
+- 運用者の権限に関するエラーは、鍵ファイルがないか、パスが絶対パスでないか、ノードがその鍵を受け付けないことを意味します。
+- 残り実行回数がゼロになると、ネットワークはトリガーを削除します。その前に `trigger mint --id "$TRIGGER_ID" --repetitions 3` で回数を追加するか、トリガーを再登録してください。
 
 ## ソースと関連ドキュメント {#source-and-related-docs}
 
-- [技術的な呼び出しによって、固定されたソースコードのリビジョンで統合テストをトリガーする](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/triggers/by_call_trigger.rs)
-- [ピン留めされたソースコードのリビジョンでのイベントおよびトリガー統合テスト](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/events_and_triggers.rs)
-- [ピン留めされたソースコードのリビジョンで命令の実行をトリガーする](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
+- [固定されたコミットにおける呼び出しトリガーの統合テスト](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/triggers/by_call_trigger.rs)
+- [固定されたコミットにおけるイベントとトリガーの統合テスト](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/events_and_triggers.rs)
+- [固定されたコミットにおけるトリガーの命令の実行](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
 - [トリガー](/ja/blockchain/triggers.md)
 - [トリガーの例](/ja/blockchain/trigger-examples.md)
 - [イベント](./stream-events.md)

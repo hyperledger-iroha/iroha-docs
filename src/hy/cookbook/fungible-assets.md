@@ -1,25 +1,26 @@
 ---
 translation_locale: hy
 translation_source: /cookbook/fungible-assets.md
-translation_source_hash: ae0604c0e82db0a908e7ffc44c97f56b58fe2b5bb87553ded48562e8f9fcd36a
+translation_source_hash: 47472fee2a30c391514e7f0dd2018d5bc332986b809feaf637fd090b1f980eea
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
-# Գործունական ակտիվներ {#fungible-assets}
 
-## Արդյունքը {#outcome}
+# Փոխարինելի ակտիվներ {#fungible-assets}
 
-Ստուգեք Taira-ի գործող ցանցի ակտիվների սահմանումները և ստեղծված տեղական ցանցում ամբողջությամբ անցեք թողարկման, փոխանցման, այրման և մնացորդի ստուգման հոսքը։ Բաղադրատոմսն օգտագործում է կանոնիկ, առանց նախածանցի Base58 ակտիվի սահմանման ID-ներ, առանց դոմենի I105 հաշվի ID-ներ և վճարի բացահայտ վճարում։
+## Արդյունք {#outcome}
 
-## Նախադրյալներ {#prerequisites}
+Ստեղծեք ձեր սեփական թոքենը։ Ուսումնասիրեք Taira-ի ակտիվների իրական սահմանումները, ապա գեներացված տեղային ցանցում գրանցեք, թողարկեք, փոխանցեք և ոչնչացրեք ակտիվ և ստուգեք մնացորդները։ Օրինակն օգտագործում է ակտիվների սահմանումների՝ առանց նախածանցի կանոնիկ Base58 ID-ներ, դոմենի անունը ներառող այլանուններ, հաշիվների՝ դոմեն չպարունակող I105 ID-ներ և միջնորդավճարի հստակ նշված վճարում։
 
-- `curl`, `jq`, Python 3.11 կամ ավելի նոր տարբերակ, Node.js 24 և ընթացիկ CLIs՝ `iroha` և `kagami`։
-- Կարդալ միայն Taira մուտք:
-- Գրառման քայլերի համար՝ տեղական ցանց `kagami localnet generate --peers 4 --out-dir ./localnet` հրամանով, `--asset-definition-id 66owaQmAQMuHxPzxUN3bqZ6FJfDa` հավելումով։ Այն տալիս է `./localnet/client.toml`-ը և Torii-ն `http://127.0.0.1:8080` հասցեում։
+## Նախապայմաններ {#prerequisites}
+
+- `curl`, `jq`, Node.js 24, ինչպես նաև `iroha`, `kagami` և `musubi` ընթացիկ երկուական ֆայլերը։
+- Միայն ընթերցման մուտք Taira։
+- Գրելու քայլերի համար՝ գեներացված տեղային ցանց [Iroha-ի գործարկում](/hy/get-started/launch-iroha.md) էջից՝ `./localnet/client.toml`-ով և `http://127.0.0.1:8080` հասցեի Torii-ով։
 
 ## Քայլեր {#steps}
 
-### 1. Taira սահմանումները ստուգեք առանց ստորագրողի: {#_1-inspect-taira-definitions-without-a-signer}
+### 1. Taira-ի սահմանումների զննում առանց ստորագրողի {#_1-inspect-taira-definitions-without-a-signer}
 
 Ակտիվների սահմանումները պարունակում են անթափանց Base58 ID, ցուցադրվող անուն, թողարկման քաղաքականություն, թվային մասշտաբ, ընտրովի կեղծանուն, սեփականատեր, ընտրովի սեփականատեր դոմեն կամ տվյալների տարածք, մնացորդի քաղաքականություն և ընդհանուր քանակ։ Կոնկրետ մնացորդը ներառում է նաև այն պահող հաշիվը և տվյալների տարածքի ընտրովի շրջանակը։
 
@@ -53,52 +54,75 @@ for (const definition of items) {
 
 :::
 
-Գործարկեք JavaScript ձեւը `node taira-assets.mjs`: Հանրային ակտիվները IDs միայն Base58 արժեքներ են, ընթերցելի արժեք, ինչպիսիք են `cookbook_credit#wonderland.universal`-ն անանուն է, որը լուծվում է դրանցից մեկի համար IDs.
+JavaScript տարբերակը գործարկեք `node taira-assets.mjs`-ով։ Ակտիվների հանրային ID-ները պարզ Base58 արժեքներ են. `cookbook_credit#docs.universal`-ի նման ընթեռնելի արժեքն այլանուն է, որը լուծվում է այդ ID-ներից մեկին։
 
-### 2. Պատրաստեք տեղական լիազոր հաշիվը եւ նպատակակետը {#_2-prepare-the-local-authority-and-destination}
+### 2. Տեղային լիազորող հաշվի և ստացող հաշվի նախապատրաստում {#_2-prepare-the-local-authority-and-destination}
 
-Ստեղծված կազմաձևման հանրային բանալուց ստացեք տեղական լիազոր հաշիվը, ապա ստեղծեք բանալիների զույգ նոր ստացող հաշվի համար և գրանցեք այն։ Ոչ մի մասնավոր բանալի չի տպվում։
+Ակտիվի յուրաքանչյուր սահմանում պատկանում է դոմենի, որի սեփականատերը սահմանումն ստեղծողն է։ Տեղային կլիենտի հաշվի համար դոմեն ձեռք բերեք՝
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+Կլիենտի հաշվի ID-ն ստացեք դրա հանրային բանալուց, ապա ստեղծեք երկրորդ հաշիվ, որը կստանա ակտիվը։ Գաղտնի բանալի չի տպվում։
 
 ```bash
 LOCAL_CONFIG='./localnet/client.toml'
 
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
+SOURCE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+SOURCE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$SOURCE_KEY")"
 
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-SOURCE_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/asset-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/asset-accounts/alice.toml)"
+DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
 
-kagami keys --out-dir ./cookbook-recipient
-DESTINATION_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert \
-    "$(cat ./cookbook-recipient/public.key)"
-)"
 iroha --config "$LOCAL_CONFIG" \
   --machine --fee-payer authority \
   account register --id "$DESTINATION_ACCOUNT"
 ```
 
-### 3. Օգտագործեք հաճախորդին պատկանող թվային սահմանում {#_3-use-a-client-owned-numeric-definition}
+Եթե այս ցանցում արդեն գործարկել եք մեկ այլ օրինակ, բաց թողեք `musubi`, `kagami` և `account register` հրամանները և սահմանեք միայն փոփոխականները։
 
-Ծագման բլոկից դուրս սահմանումը գրանցվում է սեփականատեր `--domain`-ի ներքո, որը պատկանում է ստորագրողին, իսկ ստեղծված տեղական ցանցի հաճախորդին ոչ մի դոմեն չի պատկանում։ `--asset-definition-id`-ով ստեղծված տեղական ցանցն արդեն պարունակում է այս սահմանումը: ծագման բլոկն այն գրանցել է անսահմանափակ մասշտաբով, հաճախորդին դարձրել է դրա սեփականատերը և հաճախորդի համար թողարկել է 1,000,000,000 միավոր։
+### 3. Թվային ակտիվի սահմանման գրանցում {#_3-register-a-numeric-definition}
+
+`cookbook_credit#docs.universal`-ի նման այլանունը թույլ է տալիս Base58 ID-ի փոխարեն օգտագործել ընթեռնելի անուն։ Դոմենի սեփականատերը կարող է ինքն իրեն տրամադրել այդ դոմենում ակտիվների այլանունները կառավարելու թույլտվություն՝
+
+```bash
+printf '%s' '{
+  "name": "CanManageAssetDefinitionAlias",
+  "payload": {"scope":{"scope":"domain","value":"docs.universal"}}
+}' | iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account permission grant --id "$SOURCE_ACCOUNT"
+```
+
+CLI-ն `payload`-ն ընդունում է միայն որպես [կանոնիկ JSON](/hy/blockchain/metadata.md#json-input-for-the-cli)՝ առանց բացատների։
+
+Գրանցեք սահմանումը։ `2` ճշտությունը թույլ է տալիս ստորակետից հետո երկու նիշ. եթե `--mint-once`-ը բաց եք թողնում, պահպանվում է լռելյայն `Infinitely` քաղաքականությունը։
 
 ```bash
 ASSET_DEFINITION_ID='66owaQmAQMuHxPzxUN3bqZ6FJfDa'
+ASSET_ALIAS='cookbook_credit#docs.universal'
 
-iroha --config "$LOCAL_CONFIG" ledger asset definition get \
-  --id "$ASSET_DEFINITION_ID"
+iroha --config "$LOCAL_CONFIG" \
+  --machine \
+  --fee-payer authority \
+  ledger asset definition register \
+  --id "$ASSET_DEFINITION_ID" \
+  --domain docs.universal \
+  --name cookbook_credit \
+  --description 'Local cookbook credit' \
+  --alias "$ASSET_ALIAS" \
+  --scale 2
 ```
 
-Մի՛ օգտագործեք այդ ID-ն կրկին Taira-ում։ Հանրային ցանցում գրանցման համար անհրաժեշտ են նոր կանոնիկ ID, ձեր հաշվին պատկանող սեփականատեր դոմեն (որը `ledger asset definition register`-ին փոխանցվում է որպես `--domain`), ցանկացած կեղծանվան համար `CanManageAssetDefinitionAlias` թույլտվության շնորհում և վճարի ֆինանսավորում։
+Այս ID-ն մասնավոր ցանցի համար բերված օրինակ է։ Taira-ում սահմանմանն անհրաժեշտ են իր սեփական ID-ն և դոմեն, որը ձեր հաշիվը վարձակալում է այնտեղ։ Rust-ում `AssetDefinitionId::derive_from_components(domain, name)`-ը ձեր դոմենից և ակտիվի անունից ստանում է վավեր ID։
 
-### 4. Մինետ, փոխանցում եւ այրումը {#_4-mint-transfer-and-burn}
+### 4. Թողարկում, փոխանցում և ոչնչացում {#_4-mint-transfer-and-burn}
 
-Բոլոր գրելու հրամանները բացարձակապես ընտրում են լիազոր հաշիվը որպես վճարման վճարող: CLI -ը նշում է ճշգրիտ գործարքը նախքան ստորագրումը եւ սպասվում է անկանխատեսելիորեն:
+Գրելու բոլոր հրամանները որպես միջնորդավճար վճարող բացահայտորեն ընտրում են լիազորող հաշիվը։ CLI-ն ստորագրելուց առաջ հաշվարկում է հենց այդ գործարքի միջնորդավճարը և լռելյայն սպասում է։
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -124,17 +148,17 @@ iroha --config "$LOCAL_CONFIG" \
   --quantity 10.00
 ```
 
-Հրկիզվելուց հետո ակնկալեք աղբյուրի մնացորդը `1000000064.50`, նպատակակետի հավասարումը `25.50` եւ ընդհանուր քանակությունը `1000000090.00`.
+Ոչնչացումից հետո սկզբնական հաշվի մնացորդը պետք է լինի `64.50`, ստացողինը՝ `25.50`, իսկ ընդհանուր քանակը՝ `90.00`։
 
-::: warning Թույլատրելիության սահման
+::: warning Թույլտվությունների սահման
 
 Taira-ում յուրաքանչյուր գրառման համար օգտագործեք `--fee-payer authority`; CLI-ն ստորագրելուց առաջ ստանում է ճշգրիտ վճարային առաջարկ Taira-ի վճարային ակտիվով։ Գրանցման համար պետք է լինել սահմանման `--domain`-ի սեփականատերը, իսկ կեղծանվան համար լրացուցիչ անհրաժեշտ է `CanManageAssetDefinitionAlias`։ Թողարկման համար պետք է լինել սահմանման սեփականատերը կամ ունենալ `CanMintAssetWithDefinition` կամ `CanMintAssetToAccount`; փոխանցման և այրման համար անհրաժեշտ է լիազորություն աղբյուրի մնացորդի նկատմամբ։ Faucet-ով ֆինանսավորված հաշիվն ավտոմատ կերպով թողարկող չէ։
 
 :::
 
-## Փորձարկել {#verify}
+## Ստուգում {#verify}
 
-Կարդացեք երկու կոնկրետ մնացորդները, ապա՝ սահմանումը։ Հաջողության չափանիշը գործողությունից հետո վիճակի այս query-ներն են, ոչ թե միայն ուղարկման ստացականը։
+Կարդացեք երկու կոնկրետ մնացորդները, ապա՝ սահմանումը։ Հաջողության չափանիշը գործողությունից հետո վիճակի այս հարցումներն են. միայն ուղարկման անդորրագիրը բավարար չէ։ Վերջին հրամանը ցուցակագրում է բոլոր պահողներին՝
 
 ```bash
 iroha --config "$LOCAL_CONFIG" ledger asset get \
@@ -147,24 +171,28 @@ iroha --config "$LOCAL_CONFIG" ledger asset get \
 
 iroha --config "$LOCAL_CONFIG" ledger asset definition get \
   --id "$ASSET_DEFINITION_ID"
+
+iroha --config "$LOCAL_CONFIG" ledger asset holders \
+  --definition-alias "$ASSET_ALIAS" --select account_id,quantity
 ```
 
-Գործարկման պնդումները պետք է համեմատեն թվային արժեքները որպես ֆիքսված կետի տասնամյակներ, այլ ոչ թե բինար թողվող կետերի արժեքներ, եւ պետք է ստուգեն ID սահմանումը, ինչպես նաեւ հաշիվը:
+Հավելվածի ստուգումները պետք է թվային արժեքները համեմատեն որպես ֆիքսված ստորակետով տասնորդական թվեր, ոչ թե լողացող ստորակետով երկուական թվեր, և պետք է ստուգեն ոչ միայն հաշիվը, այլև սահմանման ID-ն։
 
 ## Խնդիրների լուծում {#troubleshooting}
 
-- ID պարունակող `#` կեղծանուն է կամ կոնկրետ մնացորդ բառացի, եւ ոչ թե կանոնական ակտիվի սահմանում ID: Օգտագործեք բաց Base58 արժեքը `--definition` կամ անցեք կապված կեղծանվան ՝ `--definition-alias`:
-- `Scale` սխալները նշանակում են, որ մի քանակություն ունի ավելի շատ մասնավոր թվեր, քան սահմանումը թույլ է տալիս:
-- `Mintability` մերժումը նշանակում է, որ `Once`, `Not` կամ `Limited(n)` քաղաքականությունը սպառել է կամ արգելել է մետաղադրույքը: Մի՛ վերանորոգեք պատմությունը: Օգտագործեք սահմանման հարցում վերադարձված քաղաքականությունը:
-- Քայլ 2-ը բացահայտորեն գրանցում է նպատակային հաշիվը, ուստի փոխանցումն աշխատում է նաև այն դեպքում, երբ հաշիվների ընդունման ռեժիմը `ExplicitOnly` է։ Նման անվամբ CLI պաշտպանիչը ոչ հաշիվ է գրանցում, ոչ էլ մնացորդ; լրացուցիչ հրահանգ ավելացնելու փոխարեն այն ընդհատում է գործողությունը։
-- Վճարի մերժումը տեղի է ունենում մինչև հրահանգի սովորական հաջող կատարումը։ Ընտրեք վճարողին, CLI-ի վճարային առաջարկում ստուգեք վճարային ակտիվը և առավելագույն գումարը, ապա ստուգեք այդ մնացորդը։
-- Նույն տեղական ցանցում կրկնակի գործարկումը սկսվում է նախորդ մնացորդներից, իսկ `kagami keys`-ը մերժում է արդեն գոյություն ունեցող `./cookbook-recipient`-ը։ Գործարկեք նոր ստեղծված տեղական ցանց և հեռացրեք այդ գրացուցակը, կամ բացարձակ արժեքների փոխարեն համեմատեք մնացորդների փոփոխությունները։ Երբեք Base58 ID-ն մի՛ փոխարինեք սխալ ձևավորված պատահական տողով։
+- `#` պարունակող ID-ն այլանուն է կամ կոնկրետ մնացորդի գրառում, ոչ թե ակտիվի սահմանման կանոնիկ ID։ `--definition`-ի հետ օգտագործեք պարզ Base58 արժեքը կամ կապված այլանունը փոխանցեք `--definition-alias`-ով։
+- `Scale` սխալները նշանակում են, որ քանակը ստորակետից հետո ունի ավելի շատ նիշ, քան թույլ է տալիս սահմանումը։
+- `Mintability` մերժումը նշանակում է, որ `Once`, `Not` կամ `Limited(n)` քաղաքականությունն սպառել կամ արգելել է թողարկումը։ Պատմությունը մի վերաշարադրեք. օգտագործեք սահմանման հարցման վերադարձրած քաղաքականությունը։
+- Լռելյայն՝ չգրանցված հաշվի ID-ին կատարված փոխանցումն ստեղծում է այդ հաշիվը։ Ցանցը կարող է անջատել այս հնարավորությունը, ուստի 2-րդ քայլը նախ գրանցում է ստացողի հաշիվը։
+- `Can't register asset definition` նշանակում է, որ ստորագրողը `--domain`-ում նշված դոմենի սեփականատերը չէ։ `CanManageAssetDefinitionAlias`-ի մասին սխալը նշանակում է, որ այլանվան թույլտվությունը տրամադրված չէ։
+- Միջնորդավճարի պատճառով մերժումը տեղի է ունենում մինչև հրահանգի կատարումը։ Ընտրեք վճարողին և ստուգեք նրա XOR մնացորդը։
+- Եթե ֆիքսված տեղային սահմանումն արդեն գոյություն ունի նախորդ գործարկումից, գործարկեք նոր գեներացված տեղային ցանց կամ շարունակեք դրա առկա վիճակով։ Base58 ID-ն երբեք մի փոխարինեք սխալ ձևաչափով պատահական տողով։
 
-## Աղբյուրը եւ դրա հետ կապված փաստաթղթերը {#source-and-related-docs}
+## Սկզբնական կոդ և հարակից փաստաթղթեր {#source-and-related-docs}
 
-- [Ակտիվի կյանքի ցիկլի ինտեգրացիոն թեստերը ամրագրված կոմիտում](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/asset.rs)
-- [Rust ակտիվների կառուցման օրինակներ փակված commit դեպքում](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha/examples/tutorial.rs)
+- [Ակտիվի կենսացիկլի ինտեգրացիոն թեստերը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/asset.rs)
+- [Rust-ով ակտիվներ ստեղծելու օրինակները ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/examples/tutorial.rs)
 - [Ակտիվներ](/hy/blockchain/assets.md)
-- [հրահանգներ](/hy/blockchain/instructions.md)
-- [Թույլտվության տոքեր](/hy/reference/permissions.md)
-- [JavaScript եւ TypeScript](/hy/guide/tutorials/javascript.md)
+- [Հրահանգներ](/hy/blockchain/instructions.md)
+- [Թույլտվության թոքեններ](/hy/reference/permissions.md)
+- [JavaScript և TypeScript](/hy/guide/tutorials/javascript.md)

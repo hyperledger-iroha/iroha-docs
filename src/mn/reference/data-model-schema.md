@@ -1,19 +1,50 @@
 ---
 translation_locale: mn
 translation_source: /reference/data-model-schema.md
-translation_source_hash: c4f0305c73f9470d1652b70e6787b59de2553a08b6c96603a9369512efbdb1af
+translation_source_hash: 7e6cebdb3dd69b2b5f62ef847fdbd75931da02241cc8a971f816c430086d69f4
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
+
 # Өгөгдлийн загварын схем {#data-model-schema}
 
-Таны нэгдэл чиглүүлж буй яг тэр зангилаагаас схемийг лавлаарай. Torii энэ гадаргуу идэвхтэй байх үед `GET /v1/schema` дээр идэвхтэй өгөгдлийн загварын схемийг өгдөг:
+Өгөгдлийн загварын схем нь Iroha-ийн гүйлгээ, лавлах хүсэлт, үйл явдал, хадгалсан төлөвт ашигладаг төрөл бүрийг жагсаана. Клиентэд төрөл үүсгэх эсвэл хоёр билдийг харьцуулахад ашиглана уу.
+
+## Бүрэн схемийг авах {#get-the-full-schema}
+
+Kagami өөрийн билдийн схемийг JSON хэлбэрээр бичнэ:
 
 ```bash
-export TORII_URL=http://127.0.0.1:8180
-
-curl -fsS -H 'Accept: application/json' "$TORII_URL/v1/schema" \
-  > iroha-data-model-schema.json
+kagami advanced schema > iroha-data-model-schema.json
 ```
 
-Өөр бүтээлтэд зориулж нийтэлсэн хуулбараас бус, тэр хариунаас холболтын код үүсгэнэ. Ажиллаж буй зангилааны хариу нь түүний компайлдсан өгөгдлийн загварын эрх бүхий эх сурвалж; интеграцдаа ашиглаж буй зангилааны бүтээлттэй хамт тогтоож хадгална.
+`kagami`-г интеграцын зорилтот зангилаатай ижил эх кодын хувилбараас бүтээж, файлыг тайлбарлаж буй билдийнх нь хажууд хадгална уу. Репозиторт энэ хувилбарын файл [`specs/references/schema.json`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/references/schema.json) нэрээр мөн бий.
+
+Файл нь нэг JSON объект юм. Түлхүүр бүр төрлийн нэр бөгөөд утга бүр тухайн төрөл бусад төрлөөс хэрхэн бүтсэнийг тайлбарлана. Жишээ нь `Transfer` агуулсан нэрсийг олоод, нэг тодорхойлолтыг хэвлэнэ үү:
+
+```bash
+jq -r 'keys[] | select(contains("Transfer"))' iroha-data-model-schema.json
+
+jq '.CanTransferNft' iroha-data-model-schema.json
+```
+
+Генезис манифестын схемийг мөн бичихийн тулд `--genesis-out <FILE>`-ийг нэмнэ үү.
+
+## Ажиллаж буй зангилааг шалгах {#check-a-running-node}
+
+Torii хураангуйг `GET /v1/schema` дээр өгдөг. Түүнд ангилал бүрийн төрлийн тоо болон цагаан толгойн дарааллаар эхний 64 төрлийн нэр бий. Төрлийн тодорхойлолт агуулдаггүй.
+
+```bash
+export TORII_URL=http://127.0.0.1:8080
+
+curl -fsS -H 'Accept: application/json' "$TORII_URL/v1/schema" \
+  | jq '{types_total, structs, enums}'
+```
+
+Өөр тоо нь хоёр зангилаа өөр өгөгдлийн загвар ажиллуулж байгааг харуулна. Ижил тоо нь загварууд ижил гэдгийг нотлохгүй тул үүнд таарах эх кодын хувилбаруудыг ашиглана уу.
+
+Энэ маршрут `iroha3d`-ийн анхдагч билдэд багтдаг. `schema-endpoint` Cargo боломжгүй билд `404` буцаана.
+
+## Холбоотой лавлагаа {#related-references}
+
+Схем нь HTTP маршрутыг биш, төрлүүдийг тайлбарладаг. Хүсэлт, хариуг [Torii API консолоос](./torii-api-console.md) үзнэ үү. Эдгээр төрлийн хоёртын хэлбэрийг [Norito](./norito.md)-оос үзнэ үү.

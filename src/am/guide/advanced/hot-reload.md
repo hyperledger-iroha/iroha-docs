@@ -1,35 +1,56 @@
 ---
 translation_locale: am
 translation_source: /guide/advanced/hot-reload.md
-translation_source_hash: 6edc0185196ab8e77ef8552723e05bf37cca1a088da86e2a43d441d58e779c11
+translation_source_hash: 91f0e14003500476c8b367cb9fd9f254a0f431c2eec05f3ae49dd6a312a21df2
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra
 ---
-# ትኩስ ዳግም ጫን Iroha በ Docker መያዣ ውስጥ {#hot-reload-iroha-in-a-docker-container}
 
-ወዲያውኑ መልሶ መጫንን ለአካባቢያዊ ማረም ብቻ ይጠቀሙ። ከአንድ የምንጭ ኮድ ስሪት በተገነቡ ሁለትዮሽ ፋይሎች አራት አረጋጋጭ አንጓዎችን በDocker ለማስኬድ የ[አስጀምር Iroha 3](/am/get-started/launch-iroha.md) መመሪያን ይከተሉ።
+# Iroha በDocker ኮንቴይነር ውስጥ ሳያቋርጡ ማዘመን {#hot-reload-iroha-in-a-docker-container}
 
-## የአውታረ መረብ አቻውን ይተኩ ሁለትዮሽ {#replace-the-peer-binary}
+[`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
 
-ከላይኛው የስራ ቦታ ከሊኑክስ ጋር ተኳሃኝ የሆነ ዴሞን ሁለትዮሽ ይገንቡ -
+ሳያቋርጡ ማዘመንን በአካባቢዎ ስህተት ለመፈለግ ብቻ ይጠቀሙ። ለመደበኛ የአካባቢ ልማት የኮንቴይነሩን ምስል መልሶ መገንባት ወይም ከአዲስ የKagami ጥቅል የተፈጠረውን የDocker Compose አገልግሎቶች ስብስብ እንደገና ማስጀመር ይመረጣል።
+
+ከአንድ የምንጭ ኮድ ስሪት በተገነቡ ሁለትዮሽ ፋይሎች አራት አረጋጋጭ አንጓዎችን በDocker ለማስኬድ የ[አስጀምር Iroha 3](/am/get-started/launch-iroha.md#docker-kit) መመሪያን ይከተሉ።
+
+## የአቻውን ሁለትዮሽ ፋይል መተካት {#replace-the-peer-binary}
+
+ከዋናው የኮድ ማከማቻ የLinux የጀርባ ፕሮግራም ሁለትዮሽ ፋይል ይገንቡ። የግንባታው ዒላማ ከምስሉ የCPU ዓይነትና የC ላይብረሪ ጋር መዛመድ አለበት። ለምሳሌ፦
 
 ```bash
-cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-musl
+cargo build --locked --release -p irohad --bin iroha3d --target x86_64-unknown-linux-gnu
 ```
 
-ወደ ሩጫ የአውታረ መረብ አቻ ኮንቴይነር ይቅዱት እና ከዚያ ያንን መያዣ እንደገና ያስጀምሩት -
+በሥራ ላይ ወዳለ የአቻ ኮንቴይነር ይቅዱት፣ ከዚያም ያንኑ ኮንቴይነር እንደገና ያስጀምሩ፦
 
 ```bash
-docker cp target/x86_64-unknown-linux-musl/release/iroha3d <container>:/usr/local/bin/iroha3d
+docker cp target/x86_64-unknown-linux-gnu/release/iroha3d <container>:/usr/local/bin/iroha3d
 docker restart <container>
 ```
 
-መያዣውን ለማግኘት `docker ps` ይጠቀሙ። የዳራ ፕሮግራሙን ከመተካትዎ በፊት በምስሉ ውስጥ ያለውን ዱካ ያረጋግጡ።
+ሁሉም አቻዎች ተመሳሳይ የIroha ክለሳ ማስኬድ አለባቸው። ፕሮቶኮላቸው ወይም የአፈጻጸም ፖሊሲያቸው የሚለያይ አቻዎች እርስ በርሳቸው አይገናኙም።
 
-## ሊጣል በሚችል አውታረ መረብ ውስጥ የብሎክቼይን ጀነሲስን እንደገና ይፈጽሙ {#recommit-genesis-in-a-disposable-network}
+የኮንቴይነሩን ስም በ`docker ps` ያረጋግጡ። በተፈጠረው ስብስብ ውስጥ የአቻ ኮንቴይነሮችን የሚገልጸው `./docker-compose.yml` ነው።
 
-ለአዲስ የመነሻ ብሎክ የአንጓው ማከማቻ ባዶ መሆን አለበት። ተመሳሳዩን አውታረ መረብ እንደገና ለማስኬድ `python3 poc.py down` እና ከዚያ `python3 poc.py up` ያሂዱ። `state/` ከአራቱ የDocker ማከማቻ ጥራዞች ጋር ያስቀምጡ።
+## በጊዜያዊ አውታረ መረብ ውስጥ የጀነሲስ ብሎክን እንደገና ማጽደቅ {#recommit-genesis-in-a-disposable-network}
 
-## ብጁ ውቅረትን ተጠቀም {#use-custom-configuration}
+አቻ የጀነሲስ ብሎክን የሚያጸድቀው ማከማቻው ባዶ ሲሆን ብቻ ነው። ከሙከራ በኋላ ለሚወገድ የDocker አውታረ መረብ የአገልግሎቶቹን ስብስብ ያቁሙ፣ የቀድሞውን ጥቅል ከነሁኔታ ውሂቡ ይሰርዙ፣ አዲስ ጥቅል ይፍጠሩና እንደገና ያስነሱ፦
 
-የአሁኑ የአውታረ መረብ አቻ ውቅር TOML ነው። Kagami ለእያንዳንዱ አረጋጋጭ ከ`genesis.signed.nrt`፣ `genesis.public_key` እና `genesis.expected_hash` ጋር አንድ `peerN.toml` ያመነጫል፤ ከ`kagami docker` የሚገኘው የCompose ፋይል እነዚህን ወደ ኮንቴይነሩ ይጭናል። ፋይሎችን በእጅ ከመቅዳት ይልቅ እሱን እንደገና ያመንጩ፣ ከዚያ የአውታረ መረብ አቻውን እንደገና ያስጀምሩ። የተፈጠሩትን ፋይሎች አንድ ላይ ያስቀምጡ፤ ከተለያዩ የKagami ሩጫዎች ፋይሎችን መቀላቀል የዲሴሪያላይዜሽን ወይም የጋራ መግባባት ውድቀቶችን ሊያስከትል ይችላል።
+```bash
+docker compose -f ./docker-compose.yml down
+rm -rf ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+docker compose -f ./docker-compose.yml up
+```
+
+ይህ የቀድሞውን አውታረ መረብ መዝገብ ይሰርዛል። እንደሚታየው የCompose ፋይልን ከጥቅሉ ማውጫ ውጭ ያስቀምጡ። `kagami docker` የሚደግፈው የBLS-normal አረጋጋጮችን ብቻ ነው። ይህም የ`localnet generate` ነባሪ ምርጫ ነው።
+
+ሁኔታው ተጠብቆ መቆየት ባለበት አውታረ መረብ ላይ የጀነሲስ ብሎኩን አይተኩ።
+
+## ብጁ ውቅር መጠቀም {#use-custom-configuration}
+
+የአቻ ውቅር በTOML ይጻፋል። የተፈጠረው ጥቅል ከ`peer0.toml` እስከ `peer3.toml` ለእያንዳንዱ አቻ አንድ ፋይል ይይዛል። የCompose ፋይል እያንዳንዱን ፋይል ከነሃሹ በውስጡ ያካትታል፣ የአቻውን ቁልፎችና የሁኔታ ውሂብ ከ`./localnet/nodes/` ያገናኛል።
+
+ቅንብር ለመቀየር በ`./localnet` ውስጥ የአቻውን ፋይል ያስተካክሉ፣ `kagami docker` ከ`--force` ጋር እንደገና ያስኪዱና የአገልግሎቶቹን ስብስብ ዳግም ያስነሱ። በኮንቴይነር ውስጥ ያለውን ቅጂ አያስተካክሉ። የተፈጠሩትን ፋይሎች በአንድ ላይ ያስቀምጡ። ኖድ ከተፈረመው የጀነሲስ ብሎኩ ጋር የማይዛመድ ውቅር አይቀበልም።

@@ -1,10 +1,11 @@
 ---
 translation_locale: ar
 translation_source: /guide/tutorials/randomness.md
-translation_source_hash: e520302a5eed5a43d390ace1400841f3a4bb650a6005a8cb340f8c204e3a4d9a
+translation_source_hash: 056f36e3ff888d9d6d5547e560d76421d109e6b1c42ea29f0bb070c073363183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # الحتمية والعشوائية في Kotodama {#determinism-and-randomness-in-kotodama}
 
 يجب على كل عقدة تحقق حساب النتيجة نفسها من المعاملة والحالة المثبّتة. لا يمكن للعقد استخدام ساعة محلية، أو مولّد أرقام عشوائية من نظام التشغيل، أو استجابة من الشبكة، أو نتيجة خاصة بالعتاد كمدخل للإجماع.
@@ -290,4 +291,4 @@ module CommitRevealTests {
 
 يمكن للمشاركين حجب كشوفاتهم بعد رؤية خيارات الآخرين. تحتاج التطبيقات التي تجمع بين الكشوفات إلى موعد نهائي صريح، وقاعدة للكشف المفقود، وأي عقوبة اقتصادية يتطلبها بروتوكولها. لا يحل مخطط التثبيت ثم الكشف وحده مشكلة الحوافز هذه.
 
-للاطلاع على صياغة اللغة والاختبارات الأساسية، راجع [جولة Kotodama](./kotodama.md). العقد والاختبار نفساهما متتبَّعان في الإيداع المثبّت باسم [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.ko) و[`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.test.ko).
+للاطلاع على صياغة اللغة والاختبارات الأساسية، راجع [جولة Kotodama](./kotodama.md). العقد والاختبار نفساهما متتبَّعان في الإيداع المثبّت باسم [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.ko) و[`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.test.ko).

@@ -1,38 +1,49 @@
 ---
 translation_locale: fr
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: 8bc330c5893aafe96fb6196792ebc1b1a9e79ae77e5b7090f8148a158fcb2a5a
+translation_source_hash: 6166ba7d8bcf921c28d8db28349e9e49dff48e6b1dc0af43c583a40a16a1247a
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
-# Génération de clés cryptographiques {#generating-cryptographic-keys}
+# Générer des clés cryptographiques {#generating-cryptographic-keys}
 
 [`iroha` · `iroha3d` · `kagami`](/fr/reference/binaries.md)
 
-Utilisez `kagami keys` pour générer le matériel de clé client, pair réseau et validateur pour Iroha 3.
+Utilisez `kagami keys` pour générer les clés des clients, des pairs et des validateurs d’Iroha 3. Pour préparer un nœud entier, utilisez plutôt `kagami node init`. Cette commande crée les clés de validateur, de transport et de streaming ainsi qu’une configuration de départ. Voir [Clés pour le déploiement d’un réseau](/fr/guide/configure/keys-for-network-deployment.md).
 
 ## Utilisation de base {#basic-usage}
 
-À partir de la copie de travail du code source Iroha :
+Depuis la copie de travail du dépôt d’Iroha :
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-Le répertoire parent doit déjà exister. Le répertoire cible ne doit pas exister : Kagami refuse même un répertoire existant vide. Il crée la cible avec le mode `0700`, applique les contrôles du système de fichiers réservant l’accès au propriétaire et rejette les liens symboliques. `kagami` écrit `public.key` et `private.key` avec le mode `0600` sans afficher les clés. Avec `--pop`, il écrit aussi `pop.hex`.
+Le répertoire parent doit déjà exister, mais pas le répertoire cible. Kagami crée ce dernier de sorte que vous seul puissiez l’ouvrir. `kagami` écrit `public.key` et `private.key` avec le mode `0600` et n’affiche aucune clé. Avec `--pop`, il écrit aussi `pop.hex`.
 
-`--out-dir` échoue en position fermée sur les plateformes où Kagami ne peut pas appliquer ces règles de système de fichiers réservées au propriétaire. Le fichier de clé privée est une exportation non chiffrée, pas un matériel ou signataire cryptographique de production non exportable. Importez-le dans la limite de garde approuvée et supprimez l'exportation selon la procédure de déploiement.
+`--out-dir` refuse par défaut de s’exécuter sur les plateformes où Kagami ne peut pas imposer ces règles d’accès réservé au propriétaire sur le système de fichiers. Le fichier de clé privée est un export non chiffré, pas un signataire de production matériel ou non exportable. Importez-le dans le périmètre de garde approuvé et supprimez l’export selon la procédure du déploiement.
 
 ## Algorithmes {#algorithms}
 
-Les algorithmes courants sont :
+Sans `--algorithm`, Kagami crée une clé ML-DSA-65. Les choix les plus courants sont :
 
-- `ed25519` pour les comptes clients et les identités de streaming.
-- `secp256k1` lorsqu'un compte client nécessite une identité secp256k1.
-- `bls_normal` pour chaque nœud ou identité de consensus de pair réseau.
+| `--algorithm` | Nom | Utilisation |
+| ------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| `ml-dsa` | ML-DSA-65 | Comptes et validateurs qui doivent résister aux attaques par ordinateur quantique. Les clés et les signatures sont beaucoup plus grandes |
+| `ed25519` | Ed25519 | Comptes de client, et identités de transport et de streaming de chaque nœud |
+| `secp256k1` | secp256k1 | Comptes de client qui ont besoin de cette courbe, par exemple pour réutiliser des portefeuilles existants |
+| `bls_normal` | BLS-normal | Validateurs. C’est la valeur par défaut de `kagami node init` |
 
-Vérifiez les algorithmes exacts pris en charge par votre version avec :
+Kagami propose aussi `ml-dsa-87`, `aigis-sig2-sm3`, `bls_small` et les jeux de paramètres GOST R 34.10-2012. Il ne génère pas de clés SM2.
+
+Une clé ne fonctionne que sur un réseau qui autorise son algorithme. La liste des algorithmes autorisés pour les comptes est un paramètre sur la chaîne, `crypto_admission_policy_v1`, défini dans la genèse. Vous pouvez la lire sur n’importe quel nœud. La réponse énumère les algorithmes dans `allowed_signing` :
+
+```bash
+curl -fsS "$TORII/v1/accounts/capabilities"
+```
+
+Vérifiez les algorithmes exacts pris en charge par votre build avec :
 
 ```bash
 kagami keys --help
@@ -40,7 +51,7 @@ kagami keys --help
 
 ## Clés de développement déterministes {#deterministic-development-keys}
 
-Pour des artefacts de test reproductibles, fournissez une graine de 32 octets codée en 64 caractères hexadécimaux. Un préfixe optionnel `0x` est accepté :
+Pour des données de test reproductibles, passez une graine de 32 octets encodée sur 64 caractères hexadécimaux. Le préfixe `0x` est accepté mais facultatif :
 
 ```bash
 kagami keys --algorithm ed25519 \
@@ -48,29 +59,29 @@ kagami keys --algorithm ed25519 \
   --out-dir ./fixture-client-key
 ```
 
-La graine est un matériel de clé privée. Utilisez des graines déterministes uniquement pour le développement local et les tests. Omettez `--seed-hex` pour générer une clé de production à partir de l'aléa du système d'exploitation.
+La graine a la même valeur qu’une clé privée. N’utilisez des graines déterministes que pour le développement local et les tests. Omettez `--seed-hex` pour générer une clé de production à partir de l’aléa du système d’exploitation.
 
-## BLS Clés de consensus et preuves de possession {#bls-consensus-keys-and-proofs-of-possession}
+## Clés de consensus BLS et preuves de possession {#bls-consensus-keys-and-proofs-of-possession}
 
-Iroha 3 les identités de consensus des nœuds et des pairs du réseau utilisent des clés BLS-normales. Générez une clé BLS-normale et une preuve de possession (PoP) avec :
+Les validateurs utilisent des clés BLS-normal ou ML-DSA-65, et tous les validateurs d’un réseau utilisent le même algorithme. Une preuve de possession (PoP) montre que l’opérateur détient la clé privée. Générez une clé BLS-normal et sa PoP avec :
 
 ```bash
 kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
-`--pop` n'est valide qu'avec `bls_normal` ; il ajoute `pop.hex` au répertoire de garde. La genèse de la blockchain signée nécessite un PoP correspondant pour chaque validateur de vote. Dans la configuration des pairs du réseau, indiquez le PoP de chaque validateur dans `trusted_peers_pop` : les pairs de confiance sans PoP valide sont exclus de la liste de consensus, et une carte vide ne produit aucun validateur, de sorte qu'un nœud dont la carte omet les validateurs de la genèse refuse de démarrer. Exécutez un nœud de synchronisation seule avec `[sumeragi] role = "observer"`.
+`--pop` n’est valide qu’avec `bls_normal` et `ml-dsa` ; cette option ajoute `pop.hex` au répertoire de garde. La genèse signée exige une PoP correspondante pour chaque validateur votant. Dans la configuration du pair, `trusted_peers_pop` énumère les validateurs et leurs PoPs. Les pairs de confiance qui ne figurent pas dans cette liste sont des observateurs. Une liste vide ne définit aucun validateur, et un nœud rejette une PoP invalide, répétée ou associée à un pair qui n’est pas de confiance.
 
-## Sortie de garde {#custody-output}
+## Fichiers produits pour la garde des clés {#custody-output}
 
-`kagami keys` nécessite `--out-dir` et n'écrit jamais de matériel de clé privée sur la sortie standard. Lire `public.key`, `private.key` et éventuellement `pop.hex` depuis le répertoire généré. Chaque fichier contient une valeur canonique suivie d'un saut de ligne, ce qui rend l'automatisation basée sur les fichiers explicite et simple :
+`kagami keys` exige `--out-dir` et n’écrit jamais de clé privée sur la sortie standard. Lisez `public.key`, `private.key` et, le cas échéant, `pop.hex` dans le répertoire généré. Chaque fichier contient une seule valeur canonique suivie d’un saut de ligne, ce qui simplifie l’automatisation explicite à partir de fichiers :
 
 ```bash
 PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 ```
 
-Pour obtenir une aide complète générée Kagami :
+Pour obtenir l’aide complète de Kagami au format Markdown :
 
 ```bash
-kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help
 ```

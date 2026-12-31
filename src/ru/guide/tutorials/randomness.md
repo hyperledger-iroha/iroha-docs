@@ -1,10 +1,11 @@
 ---
 translation_locale: ru
 translation_source: /guide/tutorials/randomness.md
-translation_source_hash: e520302a5eed5a43d390ace1400841f3a4bb650a6005a8cb340f8c204e3a4d9a
+translation_source_hash: 056f36e3ff888d9d6d5547e560d76421d109e6b1c42ea29f0bb070c073363183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Детерминизм и случайность в Kotodama {#determinism-and-randomness-in-kotodama}
 
 Каждый валидатор должен получить один и тот же результат из транзакции и зафиксированного состояния. Контракт не может использовать в качестве входных данных консенсуса локальные часы, генератор случайных чисел операционной системы, ответ сети или результат, зависящий от оборудования.
@@ -290,4 +291,4 @@ module CommitRevealTests {
 
 Участники могут не раскрывать свои значения, увидев выбор других. Приложениям, которые объединяют раскрытия, нужны явный срок, правило для отсутствующих раскрытий и любые экономические санкции, которых требует их протокол. Одна лишь схема «фиксация — раскрытие» не решает эту проблему стимулов.
 
-Базовый синтаксис языка и тестов описан в [обзоре Kotodama](./kotodama.md). Тот же контракт и тест хранятся в закреплённом коммите как [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.ko) и [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.test.ko).
+Базовый синтаксис языка и тестов описан в [обзоре Kotodama](./kotodama.md). Тот же контракт и тест хранятся в закреплённом коммите как [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.ko) и [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.test.ko).

@@ -1,10 +1,11 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
+translation_source_hash: 83878998fdefbaba16d090eb6d1e0549824f3b3c041b9fc9c4afc61bfb45cda0
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # Kotodama tili bilan tanishuv {#kotodama-language-tour}
 
 Kotodama `.ko` manba kodini Iroha virtual mashinasi (IVM) uchun `.to` baytkodiga kompilyatsiya qiladi. `seiyaku` — nomlangan ochiq kirish nuqtalari, doimiy holati va aniq kirish qoidalariga ega joylashtirilgan shartnoma. `module` paket eksport qilishi mumkin bo‘lgan qayta ishlatiladigan manba e’lonlarini o‘z ichiga oladi.
@@ -61,7 +62,7 @@ koto doc --builtins
 
 Sukut bo‘yicha yig‘ish profili — `dev`, natijalar esa `target/kotodama/dev` ostiga yoziladi: `counter.to`, `counter.manifest.json` va manba xaritasini o‘z ichiga olgan, xesh bilan kalitlangan yordamchi fayllar. `.to` artefakti tugun qabul qiladigan interfeysni bog‘laydi. Uning manifesti va manba xaritasi vositalarga aynan shu artefakt bo‘yicha chaqiruvlarni kodlash va xatolarni tushuntirish imkonini beradi.
 
-Joylashtirilgan nusxa uning `hajimari` ilgagi tugaguncha kutish holatida qoladi; ilgakni ishga tushiradigan hisobga joylashtirilgan shartnoma manzili va ilgakning aniq selektori uchun [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) ruxsati kerak. Nusxaning joriy egasi bo‘lgan hisob `increment` ni chaqirishi mumkin bo‘lgan hisoblarga joylashtirilgan manzil uchun `Increment` ni `CanUseContractPermission` sifatida berishi mumkin. Aynan shu ruxsatni olgan hisob ham uni boshqa hisobga berishi mumkin. `current` ni istalgan kishi chaqira oladi, chunki uning e’lonida `authorize(anyone)` aniq ko‘rsatilgan. Bitta joylashtirilgan manzil uchun berilgan ruxsat boshqa manzilni ochmaydi, hatto ikkalasi bir xil baytkodni ishlatsa ham.
+Joylashtirilgan nusxa uning `hajimari` ilgagi tugaguncha kutish holatida qoladi; ilgakni ishga tushiradigan hisobga joylashtirilgan shartnoma manzili va ilgakning aniq selektori uchun [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs) ruxsati kerak. Nusxaning joriy egasi bo‘lgan hisob `increment` ni chaqirishi mumkin bo‘lgan hisoblarga joylashtirilgan manzil uchun `Increment` ni `CanUseContractPermission` sifatida berishi mumkin. Aynan shu ruxsatni olgan hisob ham uni boshqa hisobga berishi mumkin. `current` ni istalgan kishi chaqira oladi, chunki uning e’lonida `authorize(anyone)` aniq ko‘rsatilgan. Bitta joylashtirilgan manzil uchun berilgan ruxsat boshqa manzilni ochmaydi, hatto ikkalasi bir xil baytkodni ishlatsa ham.
 
 ## Brendlangan kalit so‘zlar {#the-branded-keywords}
 
@@ -223,7 +224,7 @@ Fikstura boshqaruvlari quyidagilar:
 | `grant_seiyaku_permission(account, permission)` | Maqsadli nusxaning e’lon qilingan bitta ruxsatini berish. |
 | `grant_seiyaku_lifecycle_permission(account, hook)` | E’lon qilingan bitta hayot davri ilgagiga kirish huquqini berish. |
 | `grant_seiyaku_effect_permission(permission)` | Maqsadli shartnoma subyektiga reyestr ruxsatini berish. |
-| `grant_seiyaku_transfer_effect_permission(account, asset_definition, dataspace)` | Maqsadli subyektga shu doiradagi aktiv qoldig‘ini o‘tkazishga ruxsat berish. |
+| `grant_seiyaku_transfer_effect_permission(account, asset_definition[, dataspace])` | Maqsadli subyektga shu aktiv qoldig‘ini o‘tkazishga ruxsat berish; global qoldiq uchun `dataspace` ni ko‘rsatmang. |
 | `state_set(path, value)` | Maqsadli nusxa ostiga bitta kodlangan doimiy qiymatni boshlang‘ich ma’lumot sifatida yozish. |
 | `upgrade_from("previous.to")` | Boshlang‘ich sifatida yozilgan oldingi holatni tekshirish va joriy maqsadni almashtiruvchi kod sifatida tayyorlash. |
 | `vrf_epoch_seed(epoch, seed)` | Aynan bitta davrning 32 baytli VRF urug‘ini belgilash; urug‘ belgilanmagan davrlar mavjud bo‘lmagan holda qoladi. |
@@ -243,4 +244,4 @@ Kompilyator diagnostika kodini uning manbadagi oralig‘i bilan, mavjud bo‘lsa
 
 Bajarilish vaqtidagi nosozliklar yopiq nosozlik turini, kod xeshini, kirish nuqtasi identifikatorini va bajarilish pozitsiyasini o‘z ichiga oladi. Mos manba xaritasi ko‘rsatma siljishini manbadagi joyga moslaydi. Ichki xatolar o‘zi kelib chiqqan shartnomadagi joylashuvni saqlaydi. Nominal ilova rad javoblari VM nosozliklaridan alohida qoladi.
 
-Normativ ma’lumotnoma — mahkamlangan [Kotodama V1 tili spetsifikatsiyasi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kotodama_grammar.md); `koto --help` va `koto <command> --help` barcha parametrlarni sanab o‘tadi. [Musubi paketlari](./musubi.md), [determinizm va tasodifiylik bo‘yicha qo‘llanma](./randomness.md) hamda [aqlli shartnoma hayot davri](../../blockchain/smart-contracts.md) bilan davom eting.
+Normativ ma’lumotnoma — mahkamlangan [Kotodama V1 tili spetsifikatsiyasi](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/kotodama_grammar.md); `koto --help` va `koto <command> --help` barcha parametrlarni sanab o‘tadi. [Musubi paketlari](./musubi.md), [determinizm va tasodifiylik bo‘yicha qo‘llanma](./randomness.md) hamda [aqlli shartnoma hayot davri](../../blockchain/smart-contracts.md) bilan davom eting.

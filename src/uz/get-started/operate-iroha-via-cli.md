@@ -1,61 +1,68 @@
 ---
 translation_locale: uz
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c5cf4a7e6b3300777e293d16ed765ec54876b27bbf8b03d7ba05e55cff186d33
+translation_source_hash: db27ebb5b45b64258ef64bfbd303100b5660f532cc1ff0ca06ce1569cf1168bb
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
-# Iroha 3 orqali CLI orqali harakatlaning {#operate-iroha-3-via-cli}
 
-`iroha` binari - bu Iroha 3 uchun buyruq satri mijozi. Uni katta daftar holatini so'rash, bitimlarni taqdim etish va operator oxirgi nuqtalarini tekshirish uchun ishlating.
+# Iroha 3 bilan CLI orqali ishlash {#operate-iroha-3-via-cli}
 
-## 1. Oldindan ko'rsatilgan shartlar {#_1-prerequisites}
+`iroha` bajariladigan fayli — Iroha 3 uchun buyruqlar satri mijozi. Undan reyestr holatini so‘rash, tranzaksiyalar yuborish va operator so‘nggi nuqtalarini ko‘zdan kechirish uchun foydalaning.
 
-Hujjatda ko‘rsatilgan manba reviziyasidagi [Iroha](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc) manba kodi nusxasidan to‘rt tugunli mahalliy tarmoqni yarating va ishga tushiring:
+## 1. Dastlabki talablar {#_1-prerequisites}
 
-```bash
-cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
-export PATH="$PWD/target/debug:$PATH"
-cargo run --locked --bin kagami -- localnet generate --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
-bash ./localnet/start.sh
-```
+Avval mahalliy tarmoqni ishga tushiring:
 
-Quyidagi misollar uning yaratilgan mijoz konfiguratsiyasidan — `./localnet/client.toml` dan foydalanadi.
+- [Iroha 3 ni ishga tushirish](./launch-iroha.md)
 
-## 2. Asosiy CLI o'rnatish {#_2-basic-cli-setup}
-
-Eng yuqori darajadagi yordamni koʻrsating:
+Quyidagi misollarda `iroha` buyrug‘i `PATH` da mavjud deb hisoblanadi va [Iroha 3 ni ishga tushirish](./launch-iroha.md) sahifasida yaratilgan mahalliy tarmoqning mijoz konfiguratsiyasi ishlatiladi:
 
 ```bash
-iroha --config ./localnet/client.toml --help
+./localnet/client.toml
 ```
 
-CLI ushbu yuqori darajadagi qo'mondonlik guruhlariga joylashtirilgan:
+## 2. CLI vositasini dastlabki sozlash {#_2-basic-cli-setup}
 
-- hisoblarni o‘qish va o‘zgartirish uchun `account`
-- umumiy filtrlar va sahifalashli explorer tasmalar uchun `explorer`
-- tranzaksiya holati va yordamchi amallar uchun `tx`
-- `ledger` uchun hisobda o'qish va yozish uchun
-- triggerlarni o‘qish, yozish va bajarish uchun `trigger`
-- Operator diagnostikasi uchun `ops`
-- `app` uchun qo'llanma API yordamchilari
-- kontrakt chaqiruvlari, viewlar va mahalliy nosozlik tahlili uchun `contract`; joylashtirish uchun `kagami contract deploy` yoki `musubi deploy`
-- `tools` diagnostika va ishlab chiquvchi qo'llab-quvvatlash vositalari uchun
-- ma’lumotlar makoni ta’rifini rejalash, qo‘llash va tekshirish uchun `dataspace`
-- Taira diagnostikasi va hisoblarni boshlang‘ich sozlash uchun `taira`
-- oflayn kodlagichlar, hisobotlar va diagnostika uchun `offline`
-- Soracloud ilova platformasi yordamchilari uchun `soracloud`
-- SORA Cross-Chain Protocol o‘qishlari, o‘tkazmalari va isbotlari uchun `sccp`
+Yuqori darajadagi yordamni ko‘rsating:
 
-Tranzaksiya yuboradigan har bir buyruqqa `--fee-payer authority` kabi aniq komissiya to‘lovchisi kerak; CLI imzolashdan oldin aniq komissiyani hisoblatadi.
+```bash
+iroha --help
+```
 
-Inson tomonidan o'qiladigan operator ishlab chiqarishi uchun `--output-format text` va qat'iy avtomatlashtirish rejimi uchun `--machine` dan foydalaning.
+Har bir guruh va buyruqning o‘z yordami bor, masalan `iroha ledger asset --help`. CLI quyidagi yuqori darajali buyruq guruhlariga bo‘lingan:
 
-## 3. Jamoat testnetini sinab ko'ring Taira {#_3-try-the-public-taira-testnet}
+| Guruh | Nima uchun ishlatiladi |
+| --- | --- |
+| `account` | hisoblar, ularning metama’lumotlari, rollari, ruxsatlari va tarixi |
+| `ledger` | domenlar, aktivlar, NFT, rollar, parametrlar, ko‘p imzoli hisoblar, bloklar va hodisalar |
+| `tx` | tranzaksiya holati, paketlar va tranzaksiya yordamchilari |
+| `explorer` | filtrlar va sahifalash bilan eksplorer oqimlari |
+| `trigger` | triggerlarni ro‘yxatdan o‘tkazish, ko‘rib chiqish va ishga tushirish |
+| `contract` | shartnoma kodi, taxalluslar, chaqiruvlar, ko‘rish funksiyalari va mahalliy nosozliklarni tuzatish |
+| `app` | taxallusni sozlash va boshqaruv kabi ilova API yordamchilari |
+| `dataspace` | ma’lumotlar makoni ta’rifini rejalashtirish, qo‘llash va tekshirish |
+| `ops` | operator diagnostikasi |
+| `taira` | Taira sinov tarmog‘i: diagnostika, kran va ulanish |
+| `tools` | manzillarni aylantirish, kalit yordamchilari va dasturchilar uchun boshqa vositalar |
+| `offline`, `soracloud`, `sccp` | oflayn kodlovchilar va hisobotlar, SoraCloud ilova xizmatlari hamda SORA zanjirlararo o‘tkazmalari va isbotlari |
 
-Mahalliy tugunni ishga tushirishdan yoki imzochi yaratishdan oldin faqat o'qish uchun ishlatiladigan Taira tekshiruvlarini sinab ko'rishingiz mumkin. Ushbu buyruqlar ommaviy Torii JSON yo'nalishlaridan foydalanadi va testnet XOR ni sarflamaydi.
+Global parametrlar guruh nomidan oldin yoziladi:
 
-Taira holatini tekshirish:
+| Parametr | Ta’siri |
+| --- | --- |
+| `--config <PATH>` | mijoz konfiguratsiyasini tanlaydi |
+| `--fee-payer authority` | tranzaksiya komissiyasini imzolovchi hisob to‘laydi; yuboriladigan har bir tranzaksiya uchun komissiya to‘lovchi hisob aniq ko‘rsatilishi kerak |
+| `--output-format text` yoki `json` | chiqish formatini tanlaydi; standart holatda terminalda matn, kanalda (pipe) esa JSON |
+| `--machine` | qat’iy avtomatlashtirish rejimi: JSON chiqishi va zaxira konfiguratsiyasiz ishlash |
+
+Buning o‘rniga homiy to‘lashi uchun `--fee-payer sponsor` ni homiyning `--fee-program` va `--fee-program-revision` qiymatlari bilan ishlating.
+
+## 3. Ommaviy Taira sinov tarmog‘ini sinab ko‘rish {#_3-try-the-public-taira-testnet}
+
+Mahalliy tugunni ishga tushirish yoki imzolovchi yaratishdan oldin Taira tarmog‘ida faqat o‘qiydigan tekshiruvlarni sinab ko‘rishingiz mumkin. Bu buyruqlar ochiq Torii JSON marshrutlaridan foydalanadi va sinov tarmog‘i XOR tokenlarini sarflamaydi.
+
+Taira holatini tekshiring:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -69,54 +76,87 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=10' \
   | jq -r '.items[].id'
 ```
 
-Bir nechta aktivlar tavsiflari va ularning joriy ta'minotini ko'rsating:
+Bir nechta aktiv ta’rifi va ularning joriy taklif hajmini chiqaring:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=10' \
   | jq -r '.items[] | [.id, .name, .mintable, .total_quantity] | @tsv'
 ```
 
-Agar sizda hozirgi `iroha` ikkilamchi bo'lsa, Taira diagnostik yordamchisini ishga tushiring:
+Agar sizda joriy `iroha` bajariladigan fayli bo‘lsa, Taira diagnostika yordamchisini ishga tushiring:
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-`taira.client.toml`ni faqat imzolangan buyruqlarni sinashga tayyor bo‘lganda yarating. Sozlama, faucet va dastlabki tekshiruv jarayoni uchun [SORA Nexus ma’lumotlar makonlariga ulanish](/uz/get-started/sora-nexus-dataspaces.md)ga qarang. Hisob faucet komissiya aktivi bilan moliyalashtirilmaguncha Taira tarmog‘iga yozish buyruqlarini bajarmang.
+`taira.client.toml` faylini faqat imzolanadigan buyruqlarni sinashga tayyor bo‘lganda yarating. Konfiguratsiya uchun [SORA Nexus ma’lumotlar makonlariga ulanish](/uz/get-started/sora-nexus-dataspaces.md), kran uchun [Taira tarmog‘ida sinov XOR olish](/uz/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) sahifasiga qarang. Kran hisobga mablag‘ tushirmaguncha Taira tarmog‘ida yozish buyruqlarini ishga tushirmang.
 
-Har qanday komissiyali Taira CLI misoli uchun [Taira tarmog‘ida testnet XOR oling](/uz/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)dagi oldindan tayyorlashga asoslangan faucet jarayoni bilan imzolovchini moliyalashtiring, so‘ng balansni tekshiring:
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET="$(
-  curl -fsS https://taira.sora.org/v1/accounts/faucet/policy \
-    | jq -er '.asset_definition_id'
-)"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-Faucet marshruti `502` qaytarsa, kuting va qayta urining. Bu hisob kalitlarini qayta yaratish belgisi emas, ochiq testnet mavjudligi muammosidir.
-
-Balans ko‘ringach, yozishlarni `--fee-payer authority` bilan yuboring. CLI imzolashdan oldin aniq komissiyani Taira tarmog‘ining komissiya aktivida hisoblatadi:
+Balans ko‘ringandan keyin kichik tranzaksiya yuboring:
 
 ```bash
-iroha --config ./taira.client.toml \
-  --fee-payer authority \
-  tx ping --msg "hello from faucet-funded taira"
+iroha --config ./taira.client.toml --fee-payer authority \
+  tx ping --msg "hello from taira"
 ```
 
 ## 4. Reyestrning asosiy buyruqlari {#_4-basic-ledger-commands}
 
-Barcha domenlarni roʻyxatdan oʻtkazish:
+Barcha domenlar ro‘yxatini chiqaring:
 
 ```bash
 iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
-Oddiy domen yaratish deklarativ alias rejalashtiruvchidan foydalanadi; `ledger domain` buyruqida `register` kichik buyruq yo'q. `docs.universal` uchun sirsiz `AliasSetupPlanRequestV1` niyatni SDK yoki onboarding xizmati bilan tayyorlang, so'ngra uni rejalashtiring va qo'llash:
+Ro‘yxat buyruqlarining parametrlari bir xil: `--filter`, `--sort`, `--select`, `--limit` va `--cursor`. Masalan, aktiv ta’riflarini faqat ikkita maydon bilan ko‘rsating:
+
+```bash
+iroha --config ./localnet/client.toml \
+  ledger asset definition list --select id,name --limit 10
+```
+
+Mijoz hisobining XOR balansini o‘qing:
+
+```bash
+ACCOUNT="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)")"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal --account "$ACCOUNT"
+```
+
+Oddiy ping tranzaksiyasini yuboring:
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+Tranzaksiya yuboradigan buyruq komissiyani oldindan hisoblaydi, imzolaydi, yuboradi va tranzaksiya qo‘llanguncha kutadi. Kvitansiyada uning `hash` qiymati bo‘ladi. Undan tranzaksiyani qayta topish uchun foydalaning:
+
+```bash
+iroha --config ./localnet/client.toml tx status --hash '<HASH>'
+```
+
+So‘nggi bloklardan birini o‘qing yoki blok hodisalariga obuna bo‘ling:
+
+```bash
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
+```
+
+`ledger events` har bir hodisani Base64 bilan kodlangan Norito ko‘rinishida chiqaradi. Hodisalarni JSON ko‘rinishida o‘qish uchun [hodisalar oqimi marshrutidan](/uz/cookbook/stream-events.md) foydalaning.
+
+### Domen yaratish {#create-a-domain}
+
+Domen ijaraga olinadigan nomdir, shuning uchun `ledger domain` guruhida `register` buyrug‘i yo‘q. Musubi hamyoni bir yillik ijara haqini oldindan hisoblaydi, to‘laydi va domenni hisobingizga ro‘yxatdan o‘tkazadi:
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+`import` imzolovchini Musubi hamyonining yopiq omboriga `local` nomi bilan nusxalaydi. `--wallet` ko‘rsatilmasa, ikkala buyruq ham `default` nomli hamyondan foydalanadi.
+
+`iroha` mijozi ham xuddi shu ishni siz avval ko‘rib chiqadigan JSON niyat fayli asosida bajara oladi. Niyat tuzilishi [SNS registratori API](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sns/registrar_api.md) sahifasida tavsiflangan. Rejani bir daqiqa ichida qo‘llang yoki uni qayta yarating:
 
 ```bash
 iroha --config ./localnet/client.toml \
@@ -128,28 +168,14 @@ iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
-Niyat ma’lumotlar makoni ID si, kanonik ega hisobi, ijara muddati va joriy hisob himoya shartini mahkamlaydi. Rejalashtiruvchi joriy holatni tekshirib, yuboriladigan aniq atomik `EnsureAlias` rejasini qaytaradi. Himoya qiymatlarini boshqa tarmoqdan qo‘lda ko‘chirmang.
+Niyat ma’lumotlar makoni identifikatorini, egasining kanonik hisobini, ijara muddatini va joriy narx smetasining himoya qiymatini mahkamlaydi. Himoya qiymatlarini boshqa tarmoqdan qo‘lda ko‘chirmang.
 
-Sodda ping-transaksiya yuboring:
+## 5. Operator buyruqlari {#_5-operator-commands}
 
-```bash
-iroha --config ./localnet/client.toml --fee-payer authority tx ping --msg "hello from iroha"
-```
-
-Oxirgi blokni oʻqing yoki blok tadbirlariga obuna boʻling:
+Konsensus operator buyruqlari validatorlar qabul qiladigan kalitni talab qiladi. Uni `client.toml` faylida saqlamang va faqat egasi o‘qiy oladigan faylni aniq ko‘rsating. Yo‘l mutlaq bo‘lishi kerak. Yaratilgan mahalliy tarmoqda bunday kalit bor:
 
 ```bash
-iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-iroha --config ./localnet/client.toml ledger events block
-```
-
-## 5. Operatorlar qo'mondonlari {#_5-operator-commands}
-
-Konsensus operator buyruqlariga ruxsat ro‘yxatidagi bajarish vaqti kaliti kerak. Uni `client.toml`dan tashqarida saqlang va faqat egaga ochiq faylni mutlaq yo‘li bilan bering:
-
-```bash
-# The generated localnet writes its allow-listed operator key here.
-: "${OPERATOR_KEY_FILE:=$PWD/localnet/runtime/operator-signer.key}"
+OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
 
 iroha \
   --config ./localnet/client.toml \
@@ -157,7 +183,7 @@ iroha \
   --output-format text ops sumeragi status
 ```
 
-O'rinsiz navbat, konveyer, saylov va yo'nalish diagnostikasi:
+Navbat, konveyer, saylov va yo‘laklarning ishonchli manba hisoblanmaydigan diagnostikasi:
 
 ```bash
 iroha \
@@ -166,7 +192,7 @@ iroha \
   --output-format text ops sumeragi diagnostics
 ```
 
-Commit qilingan konsensus yo‘laklari va shu tugun nusxalari holati:
+Konsensus yo‘laklari va bu tugunning har biridagi holati:
 
 ```bash
 iroha \
@@ -175,24 +201,31 @@ iroha \
   --output-format text ops sumeragi lanes
 ```
 
-Zaryaddagi konsensus parametrlari:
+Validatorlarning qoidabuzarligi haqida qayd etilgan dalillar:
 
 ```bash
 iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format text ops sumeragi params
+  --output-format text ops sumeragi evidence list
 ```
 
-## 6. Keyin qayerga borish kerak? {#_6-where-to-go-next}
-
-- [SDK qo'llanmalar](/uz/guide/tutorials/)
-- [Torii oxirgi nuqtalari](/uz/reference/torii-endpoints.md)
-- [Iroha ikkilamchilar bilan ishlash](/uz/reference/binaries.md)
-- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/README.md)
-
-Manba ish nusxasidan to‘liq Markdown yordam suratini chop etish uchun bajaring:
+`ops sumeragi params` kabi ba’zi operator buyruqlari uchun `developer` yoki `full` [telemetriya profiliga](/uz/reference/torii-endpoints.md#telemetry-profiles) ega tugun ham kerak. Yaratilgan mahalliy tarmoq `extended` profilidan foydalanadi. Zanjirdagi parametrlarni operator kalitisiz o‘qish uchun quyidagidan foydalaning:
 
 ```bash
-iroha tools markdown-help > iroha-cli-help.md
+iroha --config ./localnet/client.toml ledger parameter list all
+```
+
+## 6. Keyingi qadamlar {#_6-where-to-go-next}
+
+- [Amaliy misollar to‘plami](/uz/cookbook/)
+- [SDK o‘quv qo‘llanmalari](/uz/guide/tutorials/)
+- [Torii so‘nggi nuqtalari](/uz/reference/torii-endpoints.md)
+- [Iroha bajariladigan fayllari bilan ishlash](/uz/reference/binaries.md)
+- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/README.md)
+
+To‘liq buyruqlar ma’lumotnomasini Markdown fayliga yozish uchun quyidagini ishga tushiring:
+
+```bash
+iroha tools markdown-help > ./iroha-cli.md
 ```

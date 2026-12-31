@@ -2,7 +2,6 @@ name: Pull Request CI
 
 on:
   pull_request:
-    branches: [main]
   # The scheduled Iroha reference refresh dispatches these checks on its pull request branch.
   workflow_dispatch:
 
@@ -40,6 +39,15 @@ jobs:
       - name: Run tests
         run: pnpm test
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify the example download and runner offline
+        run: |
+          python3 etc/package-first-transfer.py --check
+          python3 -B etc/test-first-transfer.py
+
       - name: Validate content, locales, and provenance
         run: pnpm validate
 
@@ -54,6 +62,14 @@ jobs:
       - name: Validate language selector
         run: pnpm cli validate-locales .vitepress/dist
 
+      - name: Check search results and anchors in every language
+        run: pnpm check:search
+
+      - name: Check desktop, mobile and right-to-left reader journeys
+        run: |
+          pnpm exec playwright-core install --with-deps --only-shell chromium
+          pnpm check:readers
+
       - name: Build GitHub Pages backup
         run: pnpm build
         env:
@@ -64,5 +80,6 @@ jobs:
         run: |
           pnpm cli validate-links .vitepress/dist --public-path /iroha-docs/
           pnpm cli validate-locales .vitepress/dist --public-path /iroha-docs/
+          pnpm check:search --public-path /iroha-docs/
         env:
           FORCE_COLOR: 2

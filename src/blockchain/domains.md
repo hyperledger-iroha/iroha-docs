@@ -2,16 +2,13 @@
 
 [`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
 
-Domains are named namespaces registered in the `World`. In the current Iroha
-3 data model a domain is qualified by its parent data space, so the canonical
-identifier is:
+Domains are named namespaces registered in the `World`. A domain is qualified by its parent data space, so the canonical identifier is:
 
 ```text
 domain.dataspace
 ```
 
-For example, `payments.universal` names the `payments` domain inside the
-`universal` data space.
+For example, `payments.universal` names the `payments` domain inside the `universal` data space.
 
 In one data space, two banks can own separate domains, and branches can do the same. A shared rewards program can put a single account in charge of its domain. Resolve each alias independently. Matching local names alone do not prove that the accounts are identical.
 
@@ -33,47 +30,31 @@ A registered `Domain` contains:
 - `id`: the data space-qualified `DomainId`
 - `logo`: an optional `SoraFS` URI for a domain logo
 - `metadata`: arbitrary key-value metadata
-- `owned_by`: the account that owns the domain, normally the account that
-  registered it
+- `owned_by`: the account that owns the domain, normally the account that registered it
 
-The bootstrap payload used to materialize a domain is `NewDomain`. It carries
-the `id`, optional `logo`, and initial `metadata`. The runtime fills
-`owned_by` from the authority. Ordinary clients do not submit this payload
-directly.
+The bootstrap payload used to materialize a domain is `NewDomain`. It carries the `id`, optional `logo`, and initial `metadata`. The runtime fills `owned_by` from the authority. Ordinary clients do not submit this payload directly.
 
 ## Registration
 
-Ordinary domain creation uses the declarative alias setup flow. This keeps the
-SNS lease, owner capabilities, quote guard, and domain row in one atomic
-`EnsureAlias` transaction. `Register::Domain` remains a genesis/bootstrap
-surface, and the `ledger domain` command has no `register` subcommand.
+Ordinary domain creation uses the declarative alias setup flow. This keeps the SNS lease, owner capabilities, quote guard, and domain row in one atomic `EnsureAlias` transaction. `Register::Domain` works only in the genesis block, and the `ledger domain` command has no `register` subcommand.
 
-Create a secret-free `AliasSetupPlanRequestV1` intent with an SDK or onboarding
-service, then have the CLI plan it against live state and submit that exact
-plan:
+Create a secret-free `AliasSetupPlanRequestV1` intent with an SDK or onboarding service, then have the CLI plan it against live state and submit that exact plan:
 
 ```bash
-iroha --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-iroha --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-iroha --config ./defaults/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-The intent identifies `payments.universal`, its numeric data space, canonical
-I105 owner, lease acquisition term, and current policy/payment quote guard.
-The planner endpoint is `POST /v1/aliases/setup/plan`; its returned plan is
-chain-, authority-, state-, and deadline-bound. Domain removal still uses
-[`Unregister`](/blockchain/instructions.md#un-register).
+The intent identifies `payments.universal`, its numeric data space, canonical I105 owner, lease acquisition term, and current policy/payment quote guard. The planner endpoint is `POST /v1/aliases/setup/plan`; its returned plan is network-, authority-, state-, and deadline-bound. Domain removal still uses [`Unregister`](/blockchain/instructions.md#un-register).
 
-Creating or removing a domain requires the appropriate domain-management
-permission under the active runtime validator. Domain metadata can be updated with
-[`SetKeyValue` and `RemoveKeyValue`](/blockchain/instructions.md#setkeyvalue-removekeyvalue)
-when the authority has permission to modify that domain.
+The domain owner can remove the domain, transfer it to another account, and register asset definitions and NFTs in it. Other accounts need a [permission token](/reference/permissions.md), such as `CanUnregisterDomain`. Domain metadata can be updated with [`SetKeyValue` and `RemoveKeyValue`](/blockchain/instructions.md#setkeyvalue-removekeyvalue) by the owner or an account that holds `CanModifyDomainMetadata`.
 
 ## Try It on Taira
 
@@ -93,16 +74,9 @@ curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
     | @tsv'
 ```
 
-Use the first command when an app needs to check whether a domain exists. Use
-the lane catalog to inspect the lanes associated with a data space, including
-each lane's public or restricted visibility and its synchronization status
-relative to the core lane.
+Use the first command when an app needs to check whether a domain exists. Use the lane catalog to inspect the lanes associated with a data space, including each lane's public or restricted visibility and its synchronization status relative to the core lane.
 
-Domain setup is a fee-paying write. Before trying it on Taira, fund the
-signer with the prepared faucet flow in
-[Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira),
-then apply the plan with an explicit fee payer. The CLI quotes the exact
-fee before signing:
+Domain setup is a fee-paying write. Before trying it on Taira, fund the signer through the faucet as described in [Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira):
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -114,17 +88,11 @@ iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-domain.plan.json
 ```
 
-Build the intent for a unique domain name on repeated testnet runs, and use
-Taira's current policy and fee-asset quote guard. Do not reuse a plan produced
-for localnet or Minamoto.
+Build the intent for a unique domain name on repeated testnet runs, and use Taira's current policy and fee-asset quote guard. Do not reuse a plan produced for localnet or Minamoto.
 
 ## Relationship to other entities
 
-Domains group ledger objects and provide a namespace for domain-scoped data.
-Asset definitions use domain-qualified identifiers, and queries can list
-domains or find objects scoped to a domain. Accounts themselves are
-domainless in the current data model, but accounts can own domains and hold
-assets whose definitions live under domains.
+Domains group ledger objects and provide a namespace for domain-scoped data. An asset definition can belong to a domain, NFT and RWA identifiers contain a domain, and queries can list domains or find objects scoped to a domain. Account identifiers do not contain a domain, but accounts can own domains and hold assets whose definitions live under domains.
 
 See also:
 

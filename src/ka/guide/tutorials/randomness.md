@@ -1,10 +1,11 @@
 ---
 translation_locale: ka
 translation_source: /guide/tutorials/randomness.md
-translation_source_hash: e520302a5eed5a43d390ace1400841f3a4bb650a6005a8cb340f8c204e3a4d9a
+translation_source_hash: 056f36e3ff888d9d6d5547e560d76421d109e6b1c42ea29f0bb070c073363183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # დეტერმინიზმი და შემთხვევითობა Kotodama-ში {#determinism-and-randomness-in-kotodama}
 
 ყოველმა ვალიდატორმა ერთი და იგივე შედეგი უნდა გამოითვალოს ტრანზაქციიდან და დადასტურებული მდგომარეობიდან. ხელშეკრულებას არ შეუძლია კონსენსუსის შეყვანად გამოიყენოს ლოკალური საათი, ოპერაციული სისტემის შემთხვევითი რიცხვების გენერატორი, ქსელის პასუხი ან აპარატურაზე დამოკიდებული შედეგი.
@@ -290,4 +291,4 @@ module CommitRevealTests {
 
 მონაწილეებს შეუძლიათ სხვა არჩევანის ნახვის შემდეგ თავიანთი გამჟღავნებები შეაკავონ. აპლიკაციებს, რომლებიც გამჟღავნებებს აერთიანებს, სჭირდება ცხადი ვადა, გამოუმჟღავნებლობის წესი და ნებისმიერი ეკონომიკური ჯარიმა, რასაც მათი პროტოკოლი მოითხოვს. მხოლოდ Commit–reveal ამ სტიმულის პრობლემას ვერ წყვეტს.
 
-ენისა და ტესტების საბაზისო სინტაქსისთვის იხილეთ [Kotodama-ს ტური](./kotodama.md). იგივე ხელშეკრულება და ტესტი ფიქსირებულ კომიტში აღრიცხულია როგორც [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.ko) და [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.test.ko).
+ენისა და ტესტების საბაზისო სინტაქსისთვის იხილეთ [Kotodama-ს ტური](./kotodama.md). იგივე ხელშეკრულება და ტესტი ფიქსირებულ კომიტში აღრიცხულია როგორც [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.ko) და [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.test.ko).

@@ -1,10 +1,11 @@
 ---
 translation_locale: he
 translation_source: /guide/tutorials/randomness.md
-translation_source_hash: e520302a5eed5a43d390ace1400841f3a4bb650a6005a8cb340f8c204e3a4d9a
+translation_source_hash: 056f36e3ff888d9d6d5547e560d76421d109e6b1c42ea29f0bb070c073363183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # דטרמיניזם ואקראיות ב־Kotodama {#determinism-and-randomness-in-kotodama}
 
 כל מאמת חייב לחשב את אותה תוצאה מתוך עסקה וממצב שנרשם. חוזה אינו יכול להשתמש בשעון מקומי, במחולל אקראיות של מערכת ההפעלה, בתגובת רשת או בתוצאה תלוית חומרה כקלט לקונצנזוס.
@@ -290,4 +291,4 @@ module CommitRevealTests {
 
 משתתפים יכולים לעכב את החשיפות שלהם לאחר שראו בחירות אחרות. יישומים שמשלבים חשיפות זקוקים למועד אחרון מפורש, לכלל עבור חשיפה חסרה ולכל קנס כלכלי שהפרוטוקול שלהם דורש. קיבוע־וחשיפה לבדו אינו פותר את בעיית התמריצים הזו.
 
-לתחביר הבסיסי של השפה ושל הבדיקות, ראו את [הסיור ב־Kotodama](./kotodama.md). אותו חוזה ואותה בדיקה נשמרים ב־commit המקובע בשם [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.ko) ו־[`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.test.ko).
+לתחביר הבסיסי של השפה ושל הבדיקות, ראו את [הסיור ב־Kotodama](./kotodama.md). אותו חוזה ואותה בדיקה נשמרים ב־commit המקובע בשם [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.ko) ו־[`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.test.ko).

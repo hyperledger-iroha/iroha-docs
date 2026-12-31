@@ -1,55 +1,69 @@
 ---
 translation_locale: az
 translation_source: /get-started/index.md
-translation_source_hash: cfd90fff9b7d2c4d217a09ba12b1d140d5b9fa1fdd20718e9c620187c68626dc
+translation_source_hash: 6a3778c30ee276414f4d53da4fce8974a982c09cdded392fca98bf5452df97a4
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-supplemental-naming-link
+translation_engine: bing-translator-llm+claude-opus-5-6+reviewed-supplemental-naming-link
 ---
+
 # Iroha 3 {#iroha-3}
 
-Iroha 3 Hyperledger Iroha platformasının ilk buraxılışıdır. Eyni deterministik kod bazası həm öz infrastrukturlarında yerləşdirilən şəbəkələri, həm də çoxməlumat-məkanlı SORA Nexus yerləşdirmə modelini dəstəkləyir.
+Iroha 3 hesabları və aktivləri qeydiyyatdan keçirmək, onları açıq şəkildə verilmiş icazələrlə köçürmək və smart müqavilələri icra etmək üçün blokçeyn platformasıdır. Eyni proqram təminatı həm özünüzün yerləşdirdiyi şəbəkəni, həm də məlumat məkanlarına bölünmüş SORA Nexus şəbəkəsini işlədir.
 
-Yüksək səviyyədə, Iroha 3 birləşdirir:
+Ümumi şəkildə Iroha 3 bunları birləşdirir:
 
-- deterministik icra və saxlanma
-- Iroha Virtual Maşın (IVM) portativ ağıllı müqavilələr üçün
-- Norito tək protokol-standart serializasiya formatı olaraq
-- Torii müştəri, operator və tətbiqə qarşı APIs
-- Sumeragi məcburi məlumat mövcudluğu və etibarlı yayım ilə razılaşma
-- ayrı-ayrı bağlı insan tərəfindən oxunan təxəllüslərlə domensiz tək protokol-standart hesablar
+- deterministik icra və saxlama
+- daşına bilən smart müqavilələr üçün Iroha virtual maşını (IVM)
+- kanonik ötürmə formatı kimi Norito
+- müştərilərə, operatorlara və tətbiqlərə yönəlmiş API üçün Torii
+- Sumeragi, blokları yekunlaşdıran və Bizans nasazlıqlarına davamlı konsensus protokolu
+- domensiz kanonik hesablar və onlara ayrıca bağlanan, insanın oxuya bildiyi ləqəblər
 
-## Tez Başlanğıc {#quickstart}
+## Sürətli başlanğıc {#quickstart}
 
-Əgər sıfırdan başlayırsınızsa, bu səhifələri ardıcıllıqla izləyin:
+İstədiyiniz nəticəni seçin. Siz brauzerdə başlaya və alətləri daha sonra quraşdıra bilərsiniz.
 
-1. [Iroha 3 quraşdırın](/az/get-started/install-iroha.md)
-2. [Başlat Iroha 3](/az/get-started/launch-iroha.md)
-3. [Iroha 3-i CLI vasitəsilə işlədin](/az/get-started/operate-iroha-via-cli.md)
-4. [SORA Nexus məlumat sahələrinə qoşul](/az/get-started/sora-nexus-dataspaces.md)
-5. [Şəxsi məlumat sahəsi ödənişlərini sponsor etmək](/az/get-started/private-dataspace-fee-sponsor.md)
+<StartPaths />
 
-## SDKs {#sdks}
+### Öz şəbəkəniz üçün alətləri quraşdırın {#install-the-tools-for-your-own-network}
 
-Bu saytda sənədləşdirilmiş mövcud SDK giriş nöqtələri bunlardır:
+1. [Iroha 3-ün quraşdırılması](/az/get-started/install-iroha.md)
+2. [Iroha 3-ün işə salınması](/az/get-started/launch-iroha.md)
+3. [Iroha 3-ün CLI ilə idarə edilməsi](/az/get-started/operate-iroha-via-cli.md)
+
+Sonra aktivlər, NFT, icazələr, triggerlər, çoximzalı hesablar, müqavilələr və pulqabılar üzrə qısa, yoxlanıla bilən nümunələr üçün [nümunələr toplusundan](/az/cookbook/) istifadə edin.
+
+- [Tətbiq yaradın](/az/guide/applications.md)
+- [Problemlərin aradan qaldırılması](/az/help/overview.md)
+
+### Könüllü şəbəkə xüsusiyyətləri {#optional-network-features}
+
+- [SORA Nexus məlumat sahələrinə qoşul](/az/get-started/sora-nexus-dataspaces.md)
+- [Şəxsi məlumat sahəsi ödənişlərini sponsor etmək](/az/get-started/private-dataspace-fee-sponsor.md)
+
+## SDK {#sdks}
+
+Bu saytda sənədləşdirilmiş cari SDK başlanğıc səhifələri bunlardır:
 
 - [Rust](/az/guide/tutorials/rust.md)
 - [Python](/az/guide/tutorials/python.md)
 - [JavaScript / TypeScript](/az/guide/tutorials/javascript.md)
 - [Kotlin, Android və Java](/az/guide/tutorials/kotlin-java.md)
 - [Swift və iOS](/az/guide/tutorials/swift.md)
+- [C# və .NET](/az/guide/tutorials/csharp.md)
 
-## Operator İstinadları {#operator-references}
+## Operator üçün istinadlar {#operator-references}
 
-Şəbəkəni idarə edərkən ən çox istifadə edəcəyiniz səhifələr bunlardır:
+Şəbəkəni işlədərkən ən çox istifadə edəcəyiniz səhifələr bunlardır:
 
-- [Iroha ikilikləri ilə işləmək](/az/reference/binaries.md)
-- [blokçeyn başlanğıc istinadı](/az/reference/genesis.md)
-- [Torii API son nöqtələr](/az/reference/torii-endpoints.md)
+- [Iroha icra faylları ilə iş](/az/reference/binaries.md)
+- [Genezis üzrə istinad](/az/reference/genesis.md)
+- [Torii son nöqtələri](/az/reference/torii-endpoints.md)
 - [SORA Nexus məlumat sahələrinə qoşul](/az/get-started/sora-nexus-dataspaces.md)
 - [Şəxsi məlumat sahəsi ödənişlərini sponsor etmək](/az/get-started/private-dataspace-fee-sponsor.md)
 - [Uyğunluq matrisi](/az/reference/compatibility-matrix.md)
 
-## Daha Ətraflı Öyrənin {#learn-more}
+## Əlavə məlumat {#learn-more}
 
-- [Iroha mənbə anbarı](https://github.com/hyperledger-iroha/iroha)
-- [Sənədləşdirmə mənbə anbarı](https://github.com/hyperledger-iroha/iroha-docs)
+- [Iroha mənbə kodu repozitoriyası](https://github.com/hyperledger-iroha/iroha)
+- [Sənədlərin mənbə repozitoriyası](https://github.com/hyperledger-iroha/iroha-docs)

@@ -1,35 +1,56 @@
 ---
 translation_locale: uz
 translation_source: /guide/advanced/hot-reload.md
-translation_source_hash: 6edc0185196ab8e77ef8552723e05bf37cca1a088da86e2a43d441d58e779c11
+translation_source_hash: 91f0e14003500476c8b367cb9fd9f254a0f431c2eec05f3ae49dd6a312a21df2
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
-# Issiq Qayta Yuklash Iroha bir Docker konteynerda {#hot-reload-iroha-in-a-docker-container}
 
-Tezkor qayta yuklashdan faqat mahalliy nosozliklarni tuzatishda foydalaning. Docker’da bir xil manba versiyasidan yigʻilgan bajariladigan fayllar bilan toʻrtta validatorni ishga tushirish uchun [Ishga tushurish Iroha 3](/uz/get-started/launch-iroha.md) qoʻllanmasiga amal qiling.
+# Docker konteynerida Iroha dasturini to‘xtatmasdan almashtirish {#hot-reload-iroha-in-a-docker-container}
 
-## Tarmoq qo‘shnisi Binary ni almashtiring {#replace-the-peer-binary}
+[`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
 
-Yuqori oqim ish maydonchasidan Linux-ga mos daemon ikkilik faylini tuzing:
+Ishlab turgan konteynerdagi faylni almashtirishdan faqat mahalliy nosozliklarni tuzatish uchun foydalaning. Odatdagi mahalliy ishlab chiqishda obrazni qayta yig‘ishni yoki yangi Kagami to‘plamidan yaratilgan Docker Compose xizmatlarini qayta ishga tushirishni afzal ko‘ring.
+
+Docker’da bir xil manba versiyasidan yigʻilgan bajariladigan fayllar bilan toʻrtta validatorni ishga tushirish uchun [Ishga tushurish Iroha 3](/uz/get-started/launch-iroha.md#docker-kit) qoʻllanmasiga amal qiling.
+
+## Tugunning bajariladigan faylini almashtirish {#replace-the-peer-binary}
+
+Asosiy manba kodining ish maydonidan Linux uchun fon xizmatining bajariladigan faylini yig‘ing. Yig‘ish maqsadi obrazning CPU turi va C kutubxonasiga mos bo‘lishi kerak, masalan:
 
 ```bash
-cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-musl
+cargo build --locked --release -p irohad --bin iroha3d --target x86_64-unknown-linux-gnu
 ```
 
-Uni ishlayotgan tugun konteyneriga ko‘chiring, so‘ng o‘sha konteynerni qayta ishga tushiring:
+Uni ishlab turgan tugun konteyneriga nusxalang, so‘ngra shu konteynerni qayta ishga tushiring:
 
 ```bash
-docker cp target/x86_64-unknown-linux-musl/release/iroha3d <container>:/usr/local/bin/iroha3d
+docker cp target/x86_64-unknown-linux-gnu/release/iroha3d <container>:/usr/local/bin/iroha3d
 docker restart <container>
 ```
 
-Konteynerni topish uchun `docker ps` buyrugʻidan foydalaning. Demonni almashtirishdan oldin uning tasvirdagi yoʻlini tekshiring.
+Barcha tugunlar Iroha manba kodining bir xil reviziyasida ishlashi kerak. Protokoli yoki bajarish siyosati har xil bo‘lgan tugunlar bir-biriga ulanishni rad etadi.
 
-## Bir martalik Tarmoqda blockchain asosini qayta majbur qilish {#recommit-genesis-in-a-disposable-network}
+Konteyner nomini aniqlash uchun `docker ps` dan foydalaning. Yaratilgan xizmatlar to‘plamida tugun konteynerlari `./docker-compose.yml` faylida belgilangan.
 
-Yangi genezis bloki uchun tugun ombori boʻsh boʻlishi kerak. Oʻsha tarmoqni qayta ishga tushirish uchun avval `python3 poc.py down`, keyin `python3 poc.py up` buyrugʻini bajaring. `state/` katalogini tarmoqning toʻrtta Docker jildi bilan birga saqlang.
+## Vaqtinchalik tarmoqda genezisni qayta yakunlash {#recommit-genesis-in-a-disposable-network}
 
-## Maxsus Sozlamalardan Foydalaning {#use-custom-configuration}
+Tugun genezisni faqat ombori bo‘sh bo‘lganda yakuniy yozadi. Vaqtinchalik Docker tarmog‘i uchun xizmatlarni to‘xtating, eski to‘plamni holati bilan birga o‘chiring, yangi to‘plam yarating va qaytadan ishga tushiring:
 
-Joriy tugun konfiguratsiyasi TOML formatida. Kagami har bir validator uchun `genesis.signed.nrt`, `genesis.public_key` va `genesis.expected_hash` bilan birga bitta `peerN.toml` yozadi; `kagami docker` yaratgan Compose fayli ularni konteynerga ulaydi. Fayllarni qo‘lda ko‘chirish o‘rniga uni qayta yarating, keyin tugunni qayta ishga tushiring. Yaratilgan fayllarni birga saqlang; turli Kagami ishlaridagi fayllarni aralashtirish deserializatsiya yoki konsensus xatolariga olib kelishi mumkin.
+```bash
+docker compose -f ./docker-compose.yml down
+rm -rf ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+docker compose -f ./docker-compose.yml up
+```
+
+Bu eski tarmoq reyestrini o‘chirib tashlaydi. Compose faylini ko‘rsatilganidek to‘plam katalogidan tashqarida saqlang. `kagami docker` faqat BLS-normal validatorlarini qo‘llab-quvvatlaydi; `localnet generate` uchun standart qiymat ham shu.
+
+Holatini saqlab qolish shart bo‘lgan tarmoqda genezisni almashtirmang.
+
+## Maxsus konfiguratsiyadan foydalanish {#use-custom-configuration}
+
+Tugun konfiguratsiyasi TOML formatida yoziladi. Yaratilgan to‘plamda har bir tugun uchun bittadan fayl bor: `peer0.toml` dan `peer3.toml` gacha. Compose fayli ularning har birini xeshi bilan birga o‘z ichiga oladi va tugun kalitlari hamda holatini `./localnet/nodes/` katalogidan ulaydi.
+
+Sozlamani o‘zgartirish uchun `./localnet` ichidagi tugun faylini tahrirlang, `kagami docker` buyrug‘ini `--force` bilan qayta bajaring va xizmatlarni yana ishga tushiring. Konteyner ichidagi nusxani tahrirlamang. Yaratilgan fayllarni birga saqlang: tugun o‘zining imzolangan genezisiga mos kelmaydigan konfiguratsiyani rad etadi.

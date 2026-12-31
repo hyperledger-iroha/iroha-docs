@@ -1,33 +1,35 @@
 ---
 translation_locale: am
 translation_source: /cookbook/triggers.md
-translation_source_hash: 946309958fe4e23a7454206b1eb4557f8e853171ce4e04d5373cb36f46b13970
+translation_source_hash: b4574cd0a71332f561282b920749adf6d0ffce75192fca91780a319a9c4ca550
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5
+translation_engine: bing-translator-llm+gpt-6.3-astra+claude-opus-5-5
 ---
+
 # ቀስቅሴዎች {#triggers}
 
 ## ውጤት {#outcome}
 
-በ Taira ላይ የተወሰነ የቴክኒክ ጥሪ ቀስቅሴ ያስመዝግቡ፣ አንድ ጊዜ ያስፈጽሙት፣ የተተገበረውን የመጨረሻነት ይጠብቁ እና ከተጠናቀቀው የብሎክ ታሪክ በተሳካ ሁኔታ መጠናቀቁን ያረጋግጡ።
+አጭር ፕሮግራም በመዝገቡ ላይ ያስቀምጡና በኋላ ያስኪዱት። ሦስት ጊዜ ሊሠራ የሚችል ቀስቅሴ ይመዘግባሉ፣ አንድ ጊዜ ያስፈጽሙታል፣ ግብይቱ Applied የሚል የመጨረሻ ውሳኔ እስኪያገኝ ይጠብቃሉ። ቀስቅሴው በስኬት መጠናቀቁንም ከጸደቁት ብሎኮች ታሪክ ያረጋግጣሉ።
 
 ## ቅድመ ሁኔታዎች {#prerequisites}
 
-- በገንዘብ የተደገፈ ምስጠራ ፈራሚ፣ `taira.client.toml` እና `TAIRA_ACCOUNT_ID` ከ[ከ Taira ጋር ይገናኙ](./connect-to-taira.md)። የመጻፍ ክዋኔዎች `--fee-payer authority` ይጠቀማሉ፤ CLI ከመፈረሙ በፊት ትክክለኛውን ክፍያ በ Taira የክፍያ ንብረት የሚገልጽ የክፍያ ዋጋ ግምት ያቀርባል።
-- Taira ለ`TAIRA_ACCOUNT_ID` ቀስቅሴ ለመመዝገብ እና የተገኘውን ቀስቅሴ ለማስፈጸም ፍቃድ. አግባብነት ያላቸው ምልክቶች `CanRegisterTrigger` በ`authority` እና `CanExecuteTrigger` በ`trigger` የተወሰኑ ናቸው።
-- እነዚያ ድጋፎች የማይገኙ ከሆነ፣ የመነጨ የአካባቢ አውታረ መረብ እና የአስተዳዳሪ ደንበኛውን ይጠቀሙ። ቀስቅሴው ፈቃድ ርእሰ መምህሩ ቀስቅሴው በሚፈጽማቸው መመሪያዎች የሚፈለገውን እያንዳንዱን ፍቃድ ይፈልጋል።
+- በ[Iroha ማስጀመር](/am/get-started/launch-iroha.md) የተፈጠረ የአካባቢ አውታረ መረብ ከ`./localnet/client.toml` ጋር፣ እንዲሁም የአሁኑ የ`iroha` CLI ስሪት።
+- የማጠናቀቂያ ታሪኩን ለማንበብ የመረቡ ኦፕሬተር ቁልፍ። የተፈጠረው መረብ ቁልፉን በ`./localnet/runtime/operator-signer.key` ያስቀምጣል።
+
+መለያው የራሱን ቀስቅሴዎች ያለ ልዩ ፈቃድ መመዝገብ፣ ማስኬድና ማስወገድ ይችላል። የኮድ ምሳሌውን በTaira ላይ ለማስኬድ `taira.client.toml` ይጠቀሙና በደረጃ 3 እንደተገለጸው የማጠናቀቂያ ውጤቱን ያንብቡ።
 
 ```bash
-CONFIG=./taira.client.toml
+CONFIG=./localnet/client.toml
+OPERATOR_KEY="$PWD/localnet/runtime/operator-signer.key"
 TRIGGER_ID=cookbook_by_call_log
-test -n "$TAIRA_ACCOUNT_ID"
 ```
 
-## እርምጃዎች {#steps}
+## ደረጃዎች {#steps}
 
-### 1. በመመሪያ የተደገፈ ቀስቅሴ ይመዝገቡ {#_1-register-an-instruction-backed-trigger}
+### 1. ትእዛዝ የሚፈጽም ቀስቅሴ ይመዝግቡ {#_1-register-an-instruction-backed-trigger}
 
-`--instructions-stdin` `--emit-instructions` የሚያትመውን የ JSON መመሪያ ድርድር ይቀበላል። `tx ping` አንድ `Log` መመሪያ ያወጣል፤ ይህም ይህ ምሳሌ ከሁለተኛ የብሎክቼይን መዝገብ ነገር ፈቃዶች ይልቅ በቀስቅሴ ፍቃድ ላይ እንዲያተኩር ያደርገዋል።
+ቀስቅሴ የሚፈጸም ድርጊት፣ መቼ እንደሚፈጸም የሚወስን ማጣሪያ፣ የድግግሞሽ ብዛትና ኃላፊነት ያለበት መለያ አለው። `--emit-instructions` የአንድን ትእዛዝ የመዝገብ ክዋኔዎች ከማስገባት ይልቅ ስለሚያትም ማንኛውንም የCLI መጻፊያ ክዋኔ እንደ ድርጊት መጠቀም ይችላሉ። ይህ ምሳሌ አጭር እንዲሆን ለክንውን መዝገብ የሚሆን መልእክት ይጠቀማል፦
 
 ```bash
 iroha --config "$CONFIG" --emit-instructions \
@@ -38,36 +40,43 @@ iroha --config "$CONFIG" --emit-instructions \
     --id "$TRIGGER_ID" \
     --instructions-stdin \
     --repeats 3 \
-    --authority "$TAIRA_ACCOUNT_ID" \
     --filter execute
 ```
 
-ቀስቅሴው ቢበዛ ሶስት ጊዜ ሊሠራ ይችላል. የታወጀው የፍቃድ ርእሰ መምህሩ እንጂ እሱን ለማስፈጸም የሚከሰተው ጠያቂ ደንበኛ አይደለም፣ በድርጊቱ ውስጥ ያሉትን መመሪያዎች ይፈቅዳል።
+`--filter execute` የሚፈጥረው አንድ ሰው ሲጠራው ብቻ የሚሠራ ቀስቅሴ ነው። ሌሎቹ ማጣሪያዎች የመጀመሪያ ጊዜና እንደ አማራጭ የድግግሞሽ ጊዜ ለመወሰን የሚያገለግለው `time` እና እንደ መለያ ወይም ንብረት ለውጥ ላሉ የመዝገብ ክስተቶች የሚያገለግለው `data` ናቸው።
 
-### 2. ከመፈጸሙ በፊት ሐሳቡን ይፈትሹ {#_2-inspect-the-declaration-before-execution}
+ለቀስቅሴው ኃላፊነት ያለበት መለያ በድርጊቱ ውስጥ ያሉትን ትእዛዞች እንዲፈጸሙ ይፈቅዳል። `--authority` ካላስተላለፉ በስተቀር ይህ መለያ ፈራሚው ነው።
+
+### 2. ከመፈጸሙ በፊት መግለጫውን ይመርምሩ {#_2-inspect-the-declaration-before-execution}
 
 ```bash
-iroha --config "$CONFIG" trigger get --id "$TRIGGER_ID"
 iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
 ሌላ ክፍያ ከማውጣትዎ በፊት የ I105 የፈቃድ ባለቤትን፣ የማስፈጸሚያ ማጣሪያውን፣ የተቀሩትን ድግግሞሾች እና በ`executable` ውስጥ በኮድ የተቀመጠውን ነጠላ መመሪያ ያረጋግጡ።
 
-### 3. ሁለቱንም ንብርብሮች ያስፈጽሙ እና ይጠብቁ {#_3-execute-and-wait-for-both-layers}
+### 3. ያስፈጽሙና የሁለቱንም ደረጃዎች ውጤት ይጠብቁ {#_3-execute-and-wait-for-both-layers}
 
-የማስፈጸሚያ ግብይቱ እና ቀስቅሴው እርምጃ የተለየ ማስረጃ አላቸው። `--wait` የተተገበረ ግብይት መጨረሻውን ይጠብቃል; `--trace` እንዲሁም የሶፍትዌር ማስፈጸሚያ አካባቢ ማጠናቀቂያ ምርመራዎችን ሪፖርት ያደርጋል።
+ግብይቱና የቀስቅሴው ድርጊት የተለያዩ ውጤቶች አሏቸው። `--wait` ግብይቱ Applied እስኪሆን ይጠብቃል። `--trace` በተጨማሪ የቀስቅሴውን የማጠናቀቂያ ውጤት ከብሎክ ታሪክ ያነባል። ለዚህ የኦፕሬተሩ ቁልፍ ያስፈልጋል፦
 
 ```bash
 iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
   --fee-payer authority \
-  trigger execute \
+  trigger execute "$TRIGGER_ID" \
   --wait \
   --trace \
-  --timeout-ms 60000 \
-  "$TRIGGER_ID"
+  --timeout-ms 60000
 ```
 
-Rust ደንበኞች ተመሳሳይ ሁለት ዓይነታቸው የተገለጸ መመሪያዎችን ይገነባሉ። እዚህ `authority` `AccountId` ነው፣ እና `client` እንደዚያ መለያ የሚፈርም `iroha::blocking::Client` ነው፤ `submit` የተተገበረውን የመጨረሻነት ይጠብቃል፦
+የመረቡ ኦፕሬተር ካልሆኑ ቁልፉንና `--trace`ን ይተዉ። ቀስቅሴውን ከማስፈጸምዎ በፊት ይህን ትእዛዝ በሁለተኛ ተርሚናል ያስጀምሩ፦
+
+```bash
+iroha --config "$CONFIG" trigger completed watch \
+  --id "$TRIGGER_ID" --limit 1 --timeout-ms 60000
+```
+
+የRust ደንበኞች እነዚሁን የውሂብ ዓይነታቸው የተወሰነላቸውን ሁለት ትእዛዞች ይገነባሉ። እዚህ `client` በ`authority` ውስጥ ባለው `AccountId` ስም የሚፈርም `iroha::blocking::Client` ነው፦
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -83,16 +92,21 @@ let action = Action::new(
 )?;
 let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-client.submit(Register::trigger(Trigger::new(trigger_id.clone(), action)), fee.clone())?;
+client.submit(
+    Register::trigger(Trigger::new(trigger_id.clone(), action)),
+    fee.clone(),
+)?;
 client.submit(ExecuteTrigger::new(trigger_id), fee)?;
 ```
 
-## አረጋግጥ {#verify}
+## ማረጋገጥ {#verify}
 
-ለማጠናቀቅ የተጠናቀቀውን የብሎክ ታሪክን ይቃኙ እና የተቀነሰውን የድግግሞሽ ብዛት ይፈትሹ -
+የማጠናቀቂያ ውጤቱን ከጸደቁት ብሎኮች ታሪክ ያንብቡና የቀነሰውን የድግግሞሽ ብዛት ይፈትሹ፦
 
 ```bash
-iroha --config "$CONFIG" trigger completed list \
+iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
+  trigger completed list \
   --id "$TRIGGER_ID" \
   --outcome success \
   --limit 5
@@ -100,21 +114,28 @@ iroha --config "$CONFIG" trigger completed list \
 iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-ቢያንስ አንድ ማጠናቀቂያ ስኬትን ሪፖርት ማድረግ አለበት። ቀስቅሴው ሁለት አፈጻጸሞች ሲቀሩ ንቁ ሆኖ መቆየት አለበት። የተሳካ ቀስቅሴ ሳይጠናቀቅ የተሳካ ማስረከብ በቂ ማረጋገጫ አይደለም።
+ቢያንስ አንድ የማጠናቀቂያ ማሳወቂያ ክዋኔው መሳካቱን ማሳየት አለበት። ቀስቅሴው ንቁ ሆኖ መቆየት አለበት፣ የቀሩት የአፈጻጸም ጊዜያትም ሁለት መሆን አለባቸው። ቀስቅሴው ተሳክቶ መጠናቀቁ ካልተረጋገጠ ግብይቱ በተሳካ ሁኔታ መግባቱ ብቻ ለማረጋገጫ አይበቃም።
 
-## መላ ፍለጋ {#troubleshooting}
+ሲጨርሱ ቀስቅሴውን ያስወግዱ፦
 
-- ያልተፈቀደ ተብሎ ውድቅ የተደረገው ምዝገባ ማለት ክሪፕቶግራፊክ ፈራሚው ለታወጀው የፈቃድ ባለቤት `CanRegisterTrigger` ይጎድለዋል ማለት ነው። አፈፃፀም በተናጥል የተስተካከለ `CanExecuteTrigger` ቶከን ያስፈልገዋል።
-- ቀስቅሴው እርምጃ አለመሳካቱን ሪፖርት ሲያደርግ ግብይቱ ተተግብሯል። የማጠናቀቂያ ውጤቱን እና ስህተቱን ያንብቡ; ከዚያ ለእያንዳንዱ የተከተተ መመሪያ የቀስቅሴ ፈቃድ የርእሰ መምህሩን ፈቃዶች ያረጋግጡ።
-- `Trigger with id … not found` የምዝገባ ግብይቱ ውድቅ ተደርጓል ወይም የተለየ Torii/ሰንሰለት ውቅር ለአፈፃፀም ጥቅም ላይ ውሏል ማለት ሊሆን ይችላል።
-- ድግግሞሾች ዜሮ ሲደርሱ፣ ተጨማሪ ድግግሞሾችን መስጠት ሌላው ልዩ መብት ያለው የመጻፍ ክዋኔ ነው። ይህንን የተግባር መመሪያ በጸጥታ ወደ ላልተወሰነ ቀስቅሴ አይቀይሩት።
-- ለማጽዳት፣ `trigger unregister --id "$TRIGGER_ID"` ለዚያ ቀስቅሴ እና ግልጽ የሆነ የክፍያ ምርጫ `CanUnregisterTrigger` ያስፈልገዋል።
+```bash
+iroha --config "$CONFIG" --fee-payer authority \
+  trigger unregister --id "$TRIGGER_ID"
+```
 
-## ምንጭ እና ተዛማጅ ሰነዶች {#source-and-related-docs}
+## ችግሮችን መፍታት {#troubleshooting}
 
-- [በቴክኒካል ጥሪ ቀስቅሴ የውህደት ሙከራዎች በተሰካው የምንጭ-ኮድ ክለሳ ላይ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/triggers/by_call_trigger.rs)
-- [በተሰካው የምንጭ-ኮድ ክለሳ ላይ የክስተት እና ቀስቅሴ የውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/events_and_triggers.rs)
-- [በተሰካው የምንጭ-ኮድ ክለሳ ላይ የመመሪያ አፈፃፀምን ቀስቅሴ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
+- `Can't register trigger owned by another account` ከታየ `--authority` ከፈራሚው ሌላ መለያ ይጠቅሳል። ለዚህ በተጠቀሰው መለያ ላይ የሚሠራ `CanRegisterTrigger` ያስፈልጋል። ሌላ መለያ የእርስዎን ቀስቅሴ ለማስኬድ `CanExecuteTrigger`፣ ለማስወገድ ደግሞ `CanUnregisterTrigger` ያስፈልገዋል።
+- ግብይቱ Applied ቢሆንም የቀስቅሴው ድርጊት እንዳልተሳካ ሊዘግብ ይችላል። ሲጠናቀቅ የተመዘገበውን ውጤትና ስህተቱን ያንብቡ። ከዚያ ለቀስቅሴው ኃላፊነት ያለበት መለያ በውስጡ ለተካተተ እያንዳንዱ ትእዛዝ ያለውን ፈቃድ ይፈትሹ።
+- ቀስቅሴው ካልተገኘ ምዝገባው ውድቅ ተደርጓል ወይም ሌላ መረብ እየተጠቀሙ ነው።
+- ስለ ኦፕሬተር ሥልጣን ስህተት ከታየ የቁልፍ ፋይሉ የለም፣ ዱካው ሙሉ አይደለም ወይም ኖዱ ቁልፉን አይቀበልም።
+- የድግግሞሽ ብዛቱ ዜሮ ሲደርስ መረቡ ቀስቅሴውን ያስወግዳል። ከዚያ በፊት በ`trigger mint --id "$TRIGGER_ID" --repetitions 3` ተጨማሪ ድግግሞሾችን ያክሉ ወይም ቀስቅሴውን እንደገና ይመዝግቡ።
+
+## የምንጭ ኮድና ተዛማጅ ሰነዶች {#source-and-related-docs}
+
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት በጥሪ የሚነሱ ቀስቅሴዎች የውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/triggers/by_call_trigger.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት የክስተቶችና የቀስቅሴዎች የውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/events_and_triggers.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የቀስቅሴ ትእዛዞች አፈጻጸም ኮድ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
 - [ቀስቅሴዎች](/am/blockchain/triggers.md)
-- [ቀስቅሴ ምሳሌዎች](/am/blockchain/trigger-examples.md)
+- [የክስተት ቀስቅሴ ምሳሌ](/am/blockchain/trigger-examples.md)
 - [ክስተቶች](./stream-events.md)

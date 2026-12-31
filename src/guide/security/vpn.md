@@ -39,8 +39,14 @@ routed through the same private network.
 ## Deployment Pattern
 
 For a private validator mesh, give every validator a stable VPN address or
-private DNS name. Configure peers so their advertised peer-to-peer addresses are
-reachable from the other validators over that network:
+private DNS name. Pass the VPN address when you create each node:
+
+```bash
+kagami node init --dir ./node \
+  --public-address 10.20.0.11:1337 --api-address 10.20.0.11:8080
+```
+
+`kagami network create` then puts every VPN address into the shared `network.toml`:
 
 ```toml
 trusted_peers = [
@@ -49,7 +55,12 @@ trusted_peers = [
   "PUBLIC_KEY_3@10.20.0.13:1337",
   "PUBLIC_KEY_4@10.20.0.14:1337",
 ]
+```
 
+In each node's own `config.toml`, also bind the peer-to-peer listener to the VPN
+address. `kagami node init` binds it to all interfaces, `0.0.0.0`:
+
+```toml
 [network]
 address = "10.20.0.11:1337"
 public_address = "10.20.0.11:1337"
@@ -59,8 +70,8 @@ address = "10.20.0.11:8080"
 ```
 
 Use the address assigned to the current peer in `network.address` and
-`network.public_address`. Each peer should list the same trusted peer identities,
-but with addresses that are reachable from its own VPN route table.
+`network.public_address`. The addresses in `trusted_peers` must be reachable from
+the VPN route table of every peer.
 
 Client and CLI configurations should point at a Torii endpoint reachable through
 the VPN or through a controlled internal gateway:
@@ -87,8 +98,8 @@ Use host and cloud firewall rules even when a VPN is present:
 | Backups and storage replication | Backup systems on a private network |
 
 Default-deny rules are easier to audit than broad allow rules. When a new peer
-joins the network, update the VPN membership, firewall allow list, and Iroha
-trusted peer configuration as one coordinated change.
+joins the network, update the VPN membership and firewall allow list first, then
+start the peer.
 
 ## Operational Checklist
 

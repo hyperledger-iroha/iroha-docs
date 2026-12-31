@@ -1,0 +1,28 @@
+module ClubTests {
+    koto_test { target: "../../src/public/examples/contracts/club.ko" }
+
+    fixture club {
+        actor("alice");
+        grant_seiyaku_lifecycle_permission("alice", "hajimari");
+        grant_seiyaku_permission("seiyaku_subject", "Member");
+    }
+
+    #[test(fixture = "club")]
+    fn a_member_can_enter() {
+        test::invoke_kotoage_as(actor: "alice", kotoage: "hajimari", arguments: {});
+        test::invoke_kotoage_as(actor: "alice", kotoage: "join", arguments: {});
+        let entered = test::invoke_kotoage_as(actor: "alice", kotoage: "enter", arguments: {});
+        test::assert_eq(actual: entered, expected: 1);
+    }
+
+    #[test(fixture = "club")]
+    fn a_stranger_cannot_enter() {
+        test::invoke_kotoage_as(actor: "alice", kotoage: "hajimari", arguments: {});
+        test::expect_reject_as(
+            actor: "alice",
+            kotoage: "enter",
+            arguments: {},
+            expected: test::Rejection::PermissionDenied,
+        );
+    }
+}

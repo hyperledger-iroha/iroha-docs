@@ -1,10 +1,11 @@
 ---
 translation_locale: uz
 translation_source: /guide/tutorials/randomness.md
-translation_source_hash: e520302a5eed5a43d390ace1400841f3a4bb650a6005a8cb340f8c204e3a4d9a
+translation_source_hash: 056f36e3ff888d9d6d5547e560d76421d109e6b1c42ea29f0bb070c073363183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Kotodama da determinizm va tasodifiylik {#determinism-and-randomness-in-kotodama}
 
 Har bir validator tranzaksiya va qayd etilgan holatdan bir xil natijani hisoblashi kerak. Shartnoma mahalliy soat, operatsion tizimning tasodifiy sonlar generatori, tarmoq javobi yoki apparatga xos natijadan konsensus kirishi sifatida foydalana olmaydi.
@@ -290,4 +291,4 @@ module CommitRevealTests {
 
 Ishtirokchilar boshqa tanlovlarni ko‘rgach, o‘z oshkor qilishlarini ushlab qolishlari mumkin. Oshkor qilishlarni birlashtiradigan ilovalarga aniq muddat, oshkor qilinmagan holatlar qoidasi va protokoli talab qiladigan har qanday iqtisodiy jarima kerak. Faqat majburiyat–oshkor qilish sxemasining o‘zi bu rag‘batlantirish muammosini hal qilmaydi.
 
-Asosiy til va test sintaksisi uchun [Kotodama bilan tanishuv](./kotodama.md) ga qarang. Xuddi shu shartnoma va test mahkamlangan commitda [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.ko) va [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.test.ko) sifatida kuzatiladi.
+Asosiy til va test sintaksisi uchun [Kotodama bilan tanishuv](./kotodama.md) ga qarang. Xuddi shu shartnoma va test mahkamlangan commitda [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.ko) va [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.test.ko) sifatida kuzatiladi.

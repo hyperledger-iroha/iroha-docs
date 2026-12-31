@@ -1,209 +1,201 @@
 ---
 translation_locale: mn
 translation_source: /cookbook/smart-contracts.md
-translation_source_hash: fcbaa0ffefcab6f06a7df590eee032dedbcc18e64e587368691fd3921c1e4336
+translation_source_hash: 5b4d56ca11a4ffaa0c552294912bc69e1d6020f7f58a18abdc4bd8c2907e5db4
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
-# Ухаалаг гэрээг бүтээж, байрлуулах {#build-and-deploy-a-smart-contract}
+
+# Ухаалаг гэрээ бүтээж, байршуулах {#build-and-deploy-a-smart-contract}
 
 ## Үр дүн {#outcome}
 
-Kotodama V1 гэрээг шалгаж, компиляц хийгээд, түүний нийтийн view функцийг локалаар ажиллуулж, баталгаажсан IVM артефактыг эрх бүхий данс төлөх, тодорхой сонгосон төлбөртэйгээр байрлуулж, байрлуулсан view функцийг Torii-ээр уншина.
+Жижиг Kotodama гэрээ бичиж, өөрийн компьютер дээр туршаад, дотоод сүлжээнд байршуулж, дуудна уу. Гэрээ мэндчилгээг бүртгэлийн төлөвт тоолно.
 
-## Өмнөх шаардлага {#prerequisites}
+## Урьдчилсан шаардлага {#prerequisites}
 
-- Iroha эх кодын ажиллах хувилбар нь протоколын эцсийн хэлэлцээр дээр `c8c872461e92f04325c350cdd952f4276e96f9dc`, Rust, ба Cargo-д байна.
-- Одоогийн `iroha` CLI болон `musubi` (эх кодын хуулбарт `cargo run -p musubi --` хэлбэрээр ажиллуулна), мөн [Taira-д холбогдох](./connect-to-taira.md) хэсгээс авсан санхүүжүүлсэн Taira клиент.
-- `IROHA_CONFIG` дахь абсолют зам. Musubi-ийн сүлжээний холболт энэ клиент файлын лавлагааг хадгалж, байрлуулалтад түүний дансны түлхүүрээр гарын үсэг зурдаг.
-- Alias-ийн эрх мэдэл. Гүйцэтгэгч нь гэрээний яг alias эсвэл түүний эх хүрээнд `CanManageAccountAlias`-г шаарддаг: `name::domain.dataspace`-ийн хувьд харьяалах домэйн, `name::dataspace`-ийн хувьд өгөгдлийн орон зай. Бүртгэлтэй дансуудад кодын бүртгэлийн тусдаа зөвшөөрөл хэрэггүй бөгөөд хамгаалагдсан нэрийн орон зайнууд мөн сүлжээний засаглалын ажлын урсгалыг шаарддаг. Жишээнүүд `cookbook_tuple::universal`-г ашигладаг; Taira дээр үүнийг өөрийн эзэмшдэг домэйн дахь alias-аар солих, эсвэл genesis нь alias-ийн хүрээг олгодог үүсгэсэн локал сүлжээнд байрлуул.
+- `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76` коммит дээрх Iroha-ийн эх кодын хуулбар, мөн `PATH`-д байгаа, нэг билдээс гарсан `kagami`, `iroha3d`, `iroha`. [Iroha суулгах](/mn/get-started/install-iroha.md) хэсгийг үзнэ үү.
+- Мөн тэр хуудаснаас авсан `koto` компилятор.
+- `jq`.
 
-```bash
-IROHA_SOURCE=/absolute/path/to/iroha
-IROHA_CONFIG=/absolute/path/to/taira.client.toml
-test -f "$IROHA_CONFIG"
-```
+Санхүүжүүлсэн данс шаардлагагүй. Байршуулах үед `kagami` санхүүжүүлсэн хөгжүүлэгчийн данстай дотоод сүлжээ үүсгэнэ.
 
-## Алхамууд {#steps}
+Ажлыг эдгээр хэрэгсэл хуваан гүйцэтгэнэ:
 
-### 1. Мэдэгдсэн сайн Kotodama V1 гэрээг хуулах {#_1-copy-a-known-good-kotodama-v1-contract}
+| Хэрэгсэл | Хэрэглээ |
+| --- | --- |
+| `koto` | дан Kotodama файлыг шалгах, турших, форматлах, эмхэтгэх |
+| `kagami contract` | дотоод сүлжээнд гэрээ байршуулах, дуудах |
+| `musubi` | гэрээг багц болгон удирдах, Taira эсвэл өөр сүлжээнд байршуулах |
+| `iroha contract` | байткодыг дотооддоо дибаг хийх, аль ч сүлжээний гэрээг унших |
 
-Пинтэй Iroha шалгах хэсэгт дотор нь ажиллаад компиляторын tuple-ийг буцаах жишээг хуулж, эх сурвалж ба хэрэгслийн гинж нь ижил протоколын эцсийн байдлыг хадгалах.
+## Алхмууд {#steps}
 
-```bash
-cd "$IROHA_SOURCE"
-mkdir -p ./contracts ./build
-cp ./crates/kotodama_lang/src/samples/tuple_return_demo.ko \
-  ./contracts/tuple_return_demo.ko
-```
+### 1. Гэрээг бичих {#_1-write-the-contract}
 
-Бүрэн эх код жижиг: нэг хувийн туслах `fn` болон бүх дуудагчийг тодорхой зөвшөөрдөг, зөвхөн унших нэг нийтийн `view fn`:
+Git репозиторт хавтас үүсгэж, энэ файлыг `contracts/hello.ko` нэрээр хадгална уу. Энэ нь Iroha репозиторын [`hello` жишээ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/examples/hello/hello.ko) юм:
 
-```kotodama
-seiyaku TupleReturnDemo {
-    fn pair(int a, int b) -> (int, int) {
-        let t = (a, b);
-        return t;
+```kotodama file=contracts/hello.ko
+seiyaku Hello {
+    state int greetings;
+
+    // Runs once after deployment, before any other entrypoint can be called.
+    hajimari() {
+        greetings = 0;
     }
 
-    view fn compute() authorize(anyone) -> (int, int) {
-        let p = pair(a: 3, b: 5);
-        return (p.0, p.1);
+    kotoage fn greet() authorize(anyone) -> int {
+        debug::info("Hello from Kotodama");
+        greetings = greetings + 1;
+        return greetings;
+    }
+
+    view fn count() authorize(anyone) -> int {
+        return greetings;
     }
 }
 ```
 
-Kotodama нь Iroha Виртуал Машин болон түүний одоогийн ABI-г чиглүүлж байна. Энэ нь WASM эсвэл EVM эх сурвалжийн хэл биш юм.
+| Түлхүүр үг | Утга учир |
+| --- | --- |
+| `seiyaku` | гэрээ |
+| `state` | бүртгэл дуудлага хооронд хадгалдаг утга |
+| `hajimari` | эхний төлөвийг тогтоодог функц; нэг удаа ажиллана |
+| `kotoage fn` | гүйлгээ дууддаг нийтийн функц; төлөвийг өөрчилж чадна |
+| `view fn` | зөвхөн төлөв уншдаг нийтийн функц; гүйлгээ хэрэггүй |
+| `authorize(anyone)` | функцийг хэн дуудаж болох; нийтийн функц бүр үүнийг заах ёстой |
 
-### 2. Урлан бүтээлийг шалгах, барих, баталгаажуулах {#_2-check-build-and-verify-the-artifact}
+Kotodama нь Iroha Virtual Machine (IVM)-ийн байткод руу эмхэтгэгдэнэ. WASM эсвэл EVM-ийн эх хэл биш.
 
-```bash
-cargo run -p kotodama_toolchain --bin koto -- \
-  check ./contracts/tuple_return_demo.ko
+### 2. Турших {#_2-test-it}
 
-cargo run -p kotodama_toolchain --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  ./contracts/tuple_return_demo.ko
+Тестүүд гэрээг нэрлэсэн тусдаа модульд байрлана. Энэ файлыг `tests/hello.test.ko` нэрээр хадгална уу:
 
-cargo run -p kotodama_toolchain --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  --verify \
-  ./contracts/tuple_return_demo.ko
+```kotodama file=tests/hello.test.ko test
+module HelloTests {
+    koto_test { target: "../contracts/hello.ko" }
+
+    fixture accounts {
+        actor("alice");
+        grant_seiyaku_lifecycle_permission("alice", "hajimari");
+    }
+
+    #[test(fixture = "accounts")]
+    fn greet_counts_up() {
+        test::invoke_kotoage_as(actor: "alice", kotoage: "hajimari", arguments: {});
+        test::invoke_kotoage_as(actor: "alice", kotoage: "greet", arguments: {});
+        let counted = test::invoke_kotoage(kotoage: "count", arguments: {});
+        test::assert_eq(actual: counted, expected: 1);
+    }
+}
 ```
 
-Эхний бүтээц нь артефактыг болон баталгаажсан сайдкаруудыг нийтэлдэг. Хоёр дахь нь зөвхөн унших горимд `--verify` ажиллаж, өмнөх гаралт одоогийн эх үүсвэртэй яг таарахгүй бол амжилтгүй болно. `.to` файлыг болон түүний техникийн үзлэгийн файлыг нэг харьцсан бүтээцийн гаралт гэж үзнэ үү.
-
-### 3. Байт кодыг локал дээр ажиллуулна {#_3-run-the-bytecode-locally}
-
-`compute` нь зөвхөн унших нийтийн `view fn` юм. Үүнийг `debug-view`-ээр ажиллуул; энэ нь компиляц хийсэн байт кодыг сонголттой туршилтын өгөгдөл ашиглан локалаар гүйцэтгэдэг бөгөөд гүйлгээ илгээдэггүй, төлбөр төлдөггүй.
+Гэрээг шалгаад, тестийг ажиллуулна уу. Тест эмхэтгэсэн гэрээг дотоод IVM-д, сүлжээгүйгээр ажиллуулна:
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract debug-view \
-  --code-file ./build/tuple_return_demo.to \
-  --entrypoint compute \
-  > ./build/local-view.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/local-view.json
+koto check contracts/hello.ko
+koto test tests/hello.test.ko
 ```
 
-Kotodama бүхэл тоонуудыг JSON мөрүүдээр дүрсэлдэг тул кодыг тайлсан tuple нь `["3", "5"]` байна.
+### 3. Эмхэтгэж, байткодыг шалгах {#_3-compile-and-inspect-the-bytecode}
 
-### 4. Баталгаажсан артефактыг Musubi-ээр байрлуулах {#_4-deploy-the-verified-artifact-with-musubi}
-
-`iroha contract` нь гэрээг шалгаж, view-г ажиллуулж, дибаг хийдэг ч байрлуулдаггүй тул Taira дээрх байрлуулалт Musubi-ээр явагдана. Түүний байрлуулалтын үйлчилгээ байт кодын хэсгүүдийг байршуулж, баталгаажсан манифестыг бүртгээд, нэг `CommitContractDeployment` үйлдлийг илгээдэг. Энэ нь гүйлгээ бүрт үнийн санал авч, сонгосон төлөгч, ивээн тэтгэгчийн хувилбар эсвэл gas хязгаарыг өөрчилсөн үнийн саналаас татгалздаг бөгөөд түгжигдсэн багцын бүтээлт урьдчилан бүтээсэн артефактын код болон ABI хэшийг дахин гаргаж чадсаны дараа л түүнийг байрлуулдаг. Kagami-ийн удирддаг локал сүлжээнд оронд нь `kagami contract deploy` нь `./build/tuple_return_demo.to`-г `--alias cookbook_tuple::universal --json`-тэй байрлуулдаг; түүний баримт `.receipt` доор байх бөгөөд `kagami context show` нь `IROHA_CONFIG` болгон ашиглах клиентийн тохиргоог хэвлэдэг.
+`kagami contract deploy` автоматаар эмхэтгэнэ. Яг тэр артефактыг хянах эсвэл нэг орох цэгийг дибаггерт ажиллуулах бол файлыг өөрөө бүтээнэ үү:
 
 ```bash
-cat > ./contracts/Musubi.toml <<'TOML'
-manifest-version = 1
+mkdir -p build
+koto build contracts/hello.ko \
+  --out build/hello.to \
+  --manifest-out build/hello.manifest.json
 
-[package]
-namespace = "local"
-name = "cookbook-tuple"
-version = "0.1.0"
-edition = "1"
-abi-version = 1
-
-[[contract]]
-name = "tuple_return_demo"
-path = "tuple_return_demo.ko"
-TOML
-
-cargo run -p musubi -- --manifest-path ./contracts/Musubi.toml check
-
-cargo run -p musubi -- --manifest-path ./contracts/Musubi.toml \
-  network configure taira \
-  --config "$IROHA_CONFIG" \
-  --fee-payer authority \
-  --contract tuple_return_demo \
-  --alias cookbook_tuple::universal
-
-cargo run -p musubi -- --manifest-path ./contracts/Musubi.toml --format json \
-  deploy --network taira \
-  --contract tuple_return_demo \
-  --artifact ./build/tuple_return_demo.to \
-  --artifact-manifest ./build/tuple_return_demo.manifest.json \
-  > ./build/deployment.json
-
-jq '.data.receipt | {contract_address, code_hash, stored_artifact_matches}' \
-  ./build/deployment.json
+jq . build/hello.manifest.json
 ```
 
-Холболт нь `--fee-payer authority`-г ашигладаг; Musubi нь гарын үсэг зурахаас өмнө яг төлбөрийг Taira-ийн төлбөрийн хөрөнгөөр тооцоолж, үнийн санал гаргадаг. Буцаж ирсэн төлбөрийн хөрөнгийг faucet-ийн одоогийн бодлогын нийтэлсэн хөрөнгөтэй харьцуул. Гэрээний дуудлагууд төлбөрийн сонголтыг зөвхөн төрөлжсөн, бодит цагийн үнийн саналаар хүлээн авдаг; `gas_asset_id` гүйлгээний метадата нь анхны хувилбарын гэрээний нөхцөлд хамаарахгүй.
+`.to` файл нь байткод юм. Манифест орох цэгүүд, тэдгээрийн аргумент, хэн дуудаж болохыг жагсаана. Хоёр файл эх кодтой таарсан хэвээр эсэхийг дараа нь батлахын тулд командыг `--verify`-той давтана уу; энэ нь юу ч бичихгүй.
 
-### 5. Байрлуулсан view функцийг унших {#_5-read-the-deployed-view}
-
-`contract view` нь зөвхөн унших орох цэгийг Torii дээр гүйлгээ, төлбөргүйгээр гүйцэтгэдэг. View функц гүйлгээний хэлбэргүй: Torii өөрийн дуудлагын маршрутууд дээр view сонгогчийг татгалздаг.
+### 4. Дотоод сүлжээнд байршуулах {#_4-deploy-it-to-a-local-network}
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract view \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  > ./build/deployed-view.json
+kagami localnet up
+kagami contract deploy contracts/hello.ko --json > build/deployment.json
 
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/deployed-view.json
+jq '{alias: .receipt.contract_alias, address: .receipt.contract_address}' \
+  build/deployment.json
 ```
 
-Зарласан зөвшөөрлүүд болон `hajimari` идэвхжүүлэх дэгээтэй, төлөв өөрчилдөг гэрээний хувьд [Musubi Kotodama багцууд](/mn/guide/tutorials/musubi.md#bind-a-network-and-deploy)-ыг дагана уу. Энэ ажлын урсгал өөрчлөлт хийдэг оролтын цэгийг дуудахаас өмнө жишээний яг тохирох зөвшөөрлийг олгоно.
+`deploy` эх кодыг эмхэтгэж, байткодыг байршуулж, манифестыг бүртгэж, гэрээний инстанц үүсгэнэ. Гүйлгээ бүрд өөрийн компьютер дээр гарын үсэг зурж, Applied болтол хүлээнэ. Гэрээ `Hello::universal` алиас авна: `universal` өгөгдлийн орон зай дахь нэр.
 
-## Баталгаажуулах {#verify}
+Байршуулалт дундаа зогсвол `kagami contract saved` түүний журналыг жагсаана. Мөн тэр гарын үсэгтэй гүйлгээнүүдийг үргэлжлүүлэхийн тулд `kagami contract deploy --resume <JOURNAL>`-ийг ажиллуулна уу.
 
-Alias-ийг тодруулж, байрлуулсан view функцийн хувьд Torii-ийн мэдээлсэн кодын хэшээр сүлжээн дээрх манифестыг татаж аваад, ижил view функцийг каноник хаягаар ажиллуул:
+### 5. Эхлүүлж, дуудах {#_5-initialize-and-call-it}
+
+Байршуулалт `hajimari`-г ажиллуулдаггүй. Үүнийг хийх хүртэл гэрээ бусад бүх дуудлагаас татгалзана:
 
 ```bash
-CONTRACT_ADDRESS="$({
-  jq -er '.data.receipt.contract_address' ./build/deployment.json
-})"
-CODE_HASH="$({ jq -er '.code_hash_hex' ./build/local-view.json; })"
-DEPLOYED_CODE_HASH="$({
-  jq -er '.code_hash_hex' ./build/deployed-view.json
-})"
-test "$DEPLOYED_CODE_HASH" = "$CODE_HASH"
-
-RESOLVED_ADDRESS="$({
-  iroha --config "$IROHA_CONFIG" --machine \
-    contract alias resolve cookbook_tuple::universal |
-    jq -er '.contract_address'
-})"
-test "$RESOLVED_ADDRESS" = "$CONTRACT_ADDRESS"
-
-iroha --config "$IROHA_CONFIG" contract manifest get \
-  --dataspace-id 0 \
-  --code-hash "$CODE_HASH" \
-  --out ./build/on-chain-manifest.json
-
-iroha --config "$IROHA_CONFIG" --machine contract view \
-  --contract-address "$CONTRACT_ADDRESS" \
-  --entrypoint compute \
-  > ./build/address-view.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/address-view.json
+kagami contract call Hello::universal --entrypoint hajimari
+kagami contract call Hello::universal --entrypoint greet --readback count
 ```
 
-Байрлуулалт зөвхөн дараах тохиолдолд дууссан тооцогдоно: байрлуулалтын баримт хадгалсан артефактыг баталгаажсан гэж мэдээлсэн, alias буцаагдсан хаяг руу тодорхойлогддог, манифест ижил кодын хэшээр уншигддаг, мөн локал болон Torii-ийн view дуудлагууд `["3", "5"]`-г буцаадаг.
+Дуудлага бүр хураамж төлдөг гүйлгээ юм. `--max-fee` төлөхийг зөвшөөрөх дээд дүнг тогтооно; анхдагч нь сүлжээний хураамжийн хөрөнгийн 1000 нэгж. `--readback` нь дуудлага Applied болсны дараа харах функц ажиллуулж, үр дүнг нь хэвлэнэ.
 
-## Алдааг олох болон засах {#troubleshooting}
+Аргументуудыг нэг JSON объектоор дамжуулна уу. `int` утгыг аравтын тооны мөрөөр бичнэ үү, жишээ нь `--args '{"step":"2"}'`.
 
+### 6. Taira-д байршуулах {#_6-deploy-to-taira}
+
+`kagami` өөрийн сүлжээнүүдийг удирддаг. Taira-д бол гэрээг Musubi багцад оруулна уу. Багц түүнийг хэтэвч болон эзэмшдэг домэйн дахь гэрээний алиастай холбоно:
+
+```bash
+musubi new coffee-club
+cd coffee-club
+musubi test
+
+musubi wallet create
+musubi wallet fund
+musubi wallet namespace '<YOUR_DOMAIN>.universal'
+musubi network configure taira --wallet default \
+  --contract coffee-club --alias 'coffee::<YOUR_DOMAIN>.universal'
+musubi deploy --activate
+```
+
+Энгийн санхүүжүүлсэн данс байршуулж чадна; операторын зөвшөөрөл хэрэггүй. Домэйн жилийн түрээсийн төлбөртэй тул урьдчилсан тооцооллыг уншина уу. Дуудлага, харах функц, шинэчлэлийг [Musubi багцууд](/mn/guide/tutorials/musubi.md)-аас үзнэ үү.
+
+## Шалгах {#verify}
+
+Тоолуурыг гүйлгээгүйгээр уншина уу:
+
+```bash
+kagami contract view Hello::universal --entrypoint count
+```
+
+Нэг мэндчилгээний дараа үр дүн `"1"` байна. Дараа нь мөн тэр гэрээг аль ч сүлжээ, аль ч клиентийн тохиргоотой ажилладаг `iroha` CLI-аар уншина уу:
+
+```bash
+CONFIG="$(kagami context show --json | jq -er .client_config)"
+
+iroha --config "$CONFIG" contract alias resolve Hello::universal
+iroha --config "$CONFIG" contract view \
+  --contract-alias Hello::universal \
+  --entrypoint count
+```
+
+Алиас `build/deployment.json` дахь хаягийг заах ёстой. Сүлжээг `kagami localnet down`-оор зогсооно уу; энэ нь бүртгэлийг хадгална.
+
+## Асуудал шийдвэрлэх {#troubleshooting}
+
+- `koto` компиляторын алдаа бүрд код мэдээлнэ. `koto explain <CODE>` түүний утга, засах аргыг харуулна.
+- Эхлүүлэхээс өмнө дуудлагаас татгалзах нь `hajimari` ажиллаагүйг илтгэнэ. Байршуулалтын гаралт яг тохирох командыг хэвлэнэ.
+- `authorize(Increment)` гэх мэт зөвшөөрлийг орох цэг зарласан бол зөвшөөрөлгүй дуудагчаас татгалзана. Гэрээний эзэмшигч түүнийг `CanUseContractPermission`-оор олгоно; [Ухаалаг гэрээ](/mn/blockchain/smart-contracts.md)-г үзнэ үү.
+- Хөрөнгө шилжүүлдэг эсвэл бүртгэлийн бусад объектыг өөрчилдөг гэрээ өөрийн дансаар үйлдэнэ. Хэрэгтэй зөвшөөрөл, үлдэгдлийг дуудагчид биш, тэр дансанд олгоно уу.
+- `kagami` ба `iroha3d` нэг билдээс гарсан байх ёстой. Дахин бүтээсний дараа `localnet up` хадгалсан бүртгэлээс татгалзвал `kagami localnet reset local`-ийг ажиллуулна уу.
 - `deployment authority lacks CanManageAccountAlias`, эсвэл гүйцэтгэгчийн `authority is not permitted to manage contract alias` нь тухайн данс тэр alias-ийг холбох эрхгүй гэсэн үг. Өөрийн эзэмшдэг домэйн дахь alias-ийг ашигла, эсвэл яг тухайн alias-ийн эрхийн олголт, эсвэл түүний домэйн эсвэл өгөгдлийн орон зайн эрхийн олголтыг тэр хүрээний эзэмшигчээс ав; localnet дээр үүнийг genesis-д олго.
-- Хамгаалагдсан нэрийн орон зайн татгалзал нь alias-ийн нэрийн орон зай засаглалын хяналтад байгааг илэрхийлнэ. Батлагчдын дансны ID-г жагсаах нь батламжийн нотолгоо биш; тэр нэрийн орон зайд сүлжээний засаглалын ажлын урсгалыг (`iroha app gov deploy propose`) ашигла, эсвэл түүнээс гадуурх alias сонго.
 - Манифест эсвэл ABI-ийн зөрүү нь байт код, манифест болон зангилааны гүйцэтгэх орчин ижил артефактыг дүрслэхгүй байгааг илтгэнэ. Тогтоосон commit дээр дахин бүтээгээд, дараа нь бүтээлтийг `--verify`-тэй дахин ажиллуул.
-- `fee quote changed ... gas bound` нь хүссэн бичгийн зорилго ба амьд үнийн санал хоорондоо зөрж байгааг илэрхийлнэ. Гарын үсэг зурсан гүйлгээг өөрчлөхийн оронд дахин шалга.
-- Тасалдсан байрлуулалт гарын үсэгтэй төлөвлөгөөгөө журналд хадгалдаг. Шинэ төлөвлөгөөнд гарын үсэг зурахын оронд үүнийг `musubi deploy --resume <JOURNAL>`-ээр сэргээ.
-- `is read-only and cannot be invoked as a transaction` эсвэл `is not a kotoage or lifecycle entrypoint` нь `compute`-ийг дуудлагын команд руу илгээсэн гэсэн үг. Энэ жишээ `view fn`-ийг зарладаг тул локалаар `debug-view`, Torii дээр `view`-г ашигла.
-- Гэрээний дуудлага нь төрөлжсөн, эерэг gas хязгаар шаардана. Эхний гаргалтын дуудлагын гэрээ дээд түвшний gas эсвэл шимтгэлийн хөрөнгийн мета өгөгдлийг татгалзана.
+- Сүлжээ нэрийн орон зайг хамгаалж болно. Тэнд гэрээг зөвшөөрөгдсөн засаглалын саналын төслөөр байршуулдаг бөгөөд шууд байршуулалтаас татгалзана.
 
-## Эх сурвалж ба холбогдох баримт бичгүүд {#source-and-related-docs}
+## Эх код ба холбоотой баримт бичиг {#source-and-related-docs}
 
-- [Тогтоосон commit дахь Kotodama V1 командын хэрэгжүүлэлт](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_toolchain/src/bin/koto.rs)
-- [Тодорхойлсон эх кодын хувилбарт Tuple буцаах эх жишээ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_lang/src/samples/tuple_return_demo.ko)
-- Тогтоосон commit дахь [Musubi-ийн байрлуулах команд](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/musubi/src/command_deploy.rs) болон [гэрээ байрлуулах уугуул үйлчилгээ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_contract_deploy/src/lib.rs)
-- [Гэрээний интеграцийн тестүүдийг тогтоосон эх кодын хувилбар дээр](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/contracts.rs)
-- [Өөрөө гүйцэтгэгдэх гэрээнүүд](/mn/blockchain/smart-contracts.md)
+- [Бэхэлсэн коммит дахь гэрээний жишээнүүд](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/examples/README.md)
+- [Бэхэлсэн коммит дахь Kotodama хэрэгслийн багцын команд](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/kotodama_toolchain/src/bin/koto.rs)
+- [Бэхэлсэн коммит дахь Kagami-ийн гарын авлага](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_kagami/README.md)
+- [Бэхэлсэн коммит дахь гэрээ байршуулалтын тодорхойлолт](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/contract_deployment.md)
+- [Бэхэлсэн коммит дахь гэрээний интеграцийн тестүүд](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/contracts.rs)
+- [Ухаалаг гэрээ](/mn/blockchain/smart-contracts.md)
 - [CLI лавлагаа](/mn/get-started/operate-iroha-via-cli.md)

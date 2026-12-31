@@ -1,61 +1,103 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/triggers.md
-translation_source_hash: 0e315e4ae322b60664c124e887c0b907f05d73331d55d5065657aef1d5347df5
+translation_source_hash: abf49061311333b88644b56ef9280c15911697a854a382315258a35306a89510
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # 触发器 {#triggers}
 
-触发器将事件过滤器绑定到可执行的操作. 当事件与触发器的过滤器匹配时, Iroha 将触发器操作作为区块执行的一部分进行评估.
+触发器将事件过滤器与可执行的操作绑定在一起。当事件与触发器的过滤器匹配时，Iroha 会在区块执行过程中处理触发器操作。
+
+<FlowScene name="trigger">
+
+1. 交易更改账本，该更改产生一个事件。
+2. Iroha 将该事件与每个触发器的过滤器进行比较。
+3. 匹配的触发器以自己的授权账户启动其操作。
+4. 该操作作为同一区块的一部分更改世界状态。
+
+</FlowScene>
 
 ## 结构 {#structure}
 
-已注册的 `Trigger` 包含:
+已注册的 `Trigger` 包含：
 
 - `id`：封装 `Name` 的 `TriggerId`
-- `action`:可执行,授权主体,过滤器,重复政策,重新尝试政策和元数据
+- `action`：可执行内容、授权账户、过滤器、重复策略、重试策略和元数据
 
-该行动包括:
+该操作包含：
 
-- `executable`: `Instructions`,`ContractCall`, `Ivm`或 `IvmProved`
-- `repeats`: `Indefinitely`或`Exactly(n)`
-- `authority`:指引可执行的账户
-- `filter`:一个 `EventFilterBox`
-- `retry_policy`:规定的时间触发器的可选重新试验行为
-- `metadata`:任意的触发器元数据
+- `executable`：`Instructions`、`ContractCall`、`Ivm` 或 `Batch`
+- `repeats`：`Indefinitely` 或 `Exactly(n)`
+- `authority`：调用可执行内容的账户
+- `filter`：一个 `EventFilterBox`
+- `retry_policy`：按计划运行的时间触发器的可选重试行为
+- `metadata`：任意触发器元数据
+
+`Batch` 是指令和合约调用的有序列表，它们一起成功或一起失败。`ContractCall` 不能携带固定参数：被调用的入口点从引发触发器的事件中获取参数。数据模型还定义了 `IvmProved`，但触发器注册会拒绝它。
 
 ## 事件过滤器 {#event-filters}
 
-触发器条件使用与订阅相同的事件过滤模型.最高级事件过滤器可以匹配:
+触发条件使用与订阅相同的事件过滤器模型。事件过滤器决定触发器的类型：
 
-- 管道事件
-- 数据事件
-- 时间事件
-- 触发执行事件
-- 触发完成事件
+| 触发器类型 | 过滤器 | 运行时机 |
+| --- | --- | --- |
+| 数据 | `Data` | 在更改匹配账本对象的交易内部。 |
+| 按调用 | `ExecuteTrigger` | 在提交 [`ExecuteTrigger`](/zh-hans/blockchain/instructions.md#executetrigger) 指令的交易内部。 |
+| 时间 | `Time` | 每个区块一次（`PreCommit`），或按计划运行。 |
+| 流水线 | `Pipeline` | 当交易获得批准或被拒绝，或者区块获得批准时。 |
 
-最适合工作流程的最小过滤器. 宽过滤器对于诊断有用,但它们在区块执行过程中增加工作.
+你可以订阅触发器完成事件，但触发器不能将其用作自己的过滤器。时间触发器和流水线触发器不会对注册它们的那个区块作出反应。
 
-目前的过滤器家庭见 [过滤器](/zh-hans/blockchain/filters.md).
+优先使用与工作流匹配的最窄过滤器。宽泛的过滤器适合用于诊断，但会增加区块执行期间的工作量。
+
+过滤器系列参见[过滤器](/zh-hans/blockchain/filters.md)。
 
 ## 时间触发器 {#time-triggers}
 
-时间触发器使用时间事件过滤器.当世界状态视图达到匹配的时间条件时, Iroha 会在触发器权限下执行触发器操作.时间触发程序是可以使用下面描述的重试政策的触发器类型.
+时间触发器使用时间事件过滤器。当世界状态视图达到匹配的时间条件时，Iroha 以触发器的授权账户执行触发器操作。计划包含开始时间和可选的周期。如果没有周期，触发器只运行一次。按计划运行的时间触发器可以使用下文所述的重试策略。
 
-## 重复 {#repetition}
+### 空闲网络上的计划 {#schedules-on-an-idle-network}
 
-`Repeats::Indefinitely`将触发器保持活跃,直到它没有注册.
+没有工作时，Iroha 不会产生区块。因此，默认情况下，按计划运行的触发器会在到期时间之后的第一个区块中运行，空闲网络可能会使其延迟。
 
-`Repeats::Exactly(n)` 允许 trigger 触发固定次数。次数用尽后，如果仍需要相同行为，请注册新的 trigger。
+要让验证节点为到期的计划产生区块，在注册触发器时设置元数据键 `native_progress_attempts`。其值为 1 到 1,024 之间的整数：
 
-## 授权主体和许可证 {#authority-and-permissions}
+- 无论操作成功还是失败，每次运行都会使用一次尝试。
+- 降至零时，触发器仍保持注册，但会再次等待其他工作。
+- 之后无法更改或补充该值。要获得更多尝试次数，重新注册触发器。
+- 触发器自身的操作不能注册带有此键的触发器。
 
-触发器 authority 是调用 executable 时使用的账户。对于长期运行的触发器，请使用专用技术账户，使所需权限明确，并与运营人员的个人账户隔离。
+一个网络最多保留 4,096 个时间触发器。
 
-授权主体需要具备执行指令或合约调用所要求的权限。在创世之外，直接为另一个授权主体执行 `Register::trigger` 需要 `CanRegisterTrigger { authority }`。合约激活可以在合约自身的已注册主体下注册清单触发器。
+## 重复执行 {#repetition}
 
-### 数据触发器的范围和容量 {#data-trigger-scope-and-capacity}
+`Repeats::Indefinitely` 使触发器保持活动状态，直到将其注销。
+
+`Repeats::Exactly(n)` 允许触发器触发固定的次数。Iroha 会在最后一次运行后移除该触发器。在此之前，触发器的授权账户或具有 `CanModifyTrigger` 的账户可以使用 [`Mint` 和 `Burn`](/zh-hans/blockchain/instructions.md#mint-burn) 增加或减少重复次数。之后，如果仍需要该触发器，则重新注册。
+
+## 暂停触发器 {#pausing-a-trigger}
+
+将元数据键 `__enabled` 设置为 `false`，可以停止触发器而不移除它。将其设置为 `true` 或移除该键，即可恢复。CLI 为这两种操作各提供一个命令：
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger disable my_trigger
+
+iroha --config ./localnet/client.toml --fee-payer authority \
+  trigger enable my_trigger
+```
+
+## 授权账户与权限 {#authority-and-permissions}
+
+触发器的授权账户是用于调用可执行内容的账户。对于长期存在的时间触发器、流水线触发器和按调用触发器，使用专用的技术账户，使所需权限明确，并与运维人员的个人账户隔离。数据触发器的授权账户必须拥有触发器所监视的对象。
+
+授权账户需要具备可执行指令或合约调用所需的权限。账户可以注册以自身为授权账户的触发器。要注册以另一个账户为授权账户的触发器，则需要 `CanRegisterTrigger`。只有触发器的授权账户或具有 `CanExecuteTrigger` 的账户，才能执行按调用触发器。
+
+激活合约时，可以注册其清单中的触发器。这些触发器以合约自己的账户运行。
+
+### 数据触发器的范围与容量 {#data-trigger-scope-and-capacity}
 
 数据触发器的过滤器必须限定在其授权主体所拥有的对象之内：
 
@@ -69,30 +111,30 @@ translation_engine: nllb-200-ct2+reviewed-delta
 
 每当触发器即将触发时，Iroha 都会重新检查其范围。所属范围触发器的授权主体不再拥有该对象期间，该触发器会被跳过；注册账户缺少该权限期间，全局触发器会被跳过。
 
-Iroha 允许每个触发器授权主体最多拥有 64 个数据触发器，总数最多 4,096 个。对于每个数据事件，它会在一个以确切对象和事件族为键的索引中查找候选触发器，并按触发器 ID 顺序对其求值；正在触发的触发器所发出的事件，会以深度优先方式在下一个候选触发器之前处理。一笔交易最多可以触发数据触发器 256 次（包括级联触发），嵌套深度受智能合约 `execution_depth` 参数限制。索引扫描、过滤器检查、触发，以及触发器主体的指令和 IVM 执行，都会消耗共享的区块 gas 预算。
+共识允许每个授权账户最多拥有 64 个数据触发器，全局最多 4,096 个数据触发器。确切主体索引和事件系列索引按规范标识符顺序选出候选触发器。一笔源交易最多可以引发 256 次数据触发器触发，包括级联触发。触发器链的深度最多可以达到 `smart_contract.execution_depth` 参数的值，默认为 3。每次索引过滤器检查、触发、原生指令和 VM 指令都消耗同一份区块 gas 预算。
 
 数据触发器级联与发出该事件的交易、时间触发器触发或管道触发器触发保持原子性。如果某个触发器失败、超出触发次数或深度限制，或耗尽 gas 预算，Iroha 会将该级联连同其起源一起回滚。
 
 ## 重试策略 {#retry-policy}
 
-时间触发器可以选择启用重试策略。重试策略包含：
+时间触发器可以选择启用重试策略。重试策略设置：
 
 - `max_retries`：首次触发失败后允许的重试次数
-- `retry_after_ms`：Iroha 在下一次重试符合执行条件前等待的时间
+- `retry_after_ms`：Iroha 等待多长时间后才可以进行重试
 
-重试次数耗尽后，系统会注销该触发器。
+只有按计划运行的时间触发器才接受重试策略。重试预算耗尽时，触发器会被注销。
 
 ## 查询 {#queries}
 
-使用当前的触发器查询检查触发状态:
+使用触发器查询来检查触发器状态：
 
 - [`FindTriggers`](/zh-hans/reference/queries.md#triggers-contracts-transactions-and-blocks)
 - [`FindActiveTriggerIds`](/zh-hans/reference/queries.md#triggers-contracts-transactions-and-blocks)
 - [`FindTriggerById`](/zh-hans/reference/queries.md#triggers-contracts-transactions-and-blocks)
 
-此外,请参见:
+相关内容：
 
 - [事件触发器示例](/zh-hans/blockchain/trigger-examples.md)
 - [事件](/zh-hans/blockchain/events.md)
-- [指示](/zh-hans/blockchain/instructions.md)
-- [许可证](/zh-hans/blockchain/permissions.md)
+- [指令](/zh-hans/blockchain/instructions.md)
+- [权限](/zh-hans/blockchain/permissions.md)

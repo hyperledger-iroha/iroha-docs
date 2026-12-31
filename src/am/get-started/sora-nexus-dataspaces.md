@@ -1,78 +1,89 @@
 ---
 translation_locale: am
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: cb6275659f3917d54adc7ee692dc88d2ff724650e27144765ad2ead17286737a
+translation_source_hash: 276372b4323579a9e2fa92423b62ef2fca23397bca1689537d0139e49645a248
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra+claude-opus-5-6
 ---
+
 # በTaira እና Minamoto በመጠቀም በSORA Nexus ላይ መገንባት {#build-on-sora-3-taira-and-minamoto}
 
 SORA Nexus በIroha 3 ላይ ይሠራል። መተግበሪያዎን መጀመሪያ በTaira ላይ ይገንቡ እና ይፈትሹ። ለዋናው አውታረ መረብ የተለዩ ቁልፎች፣ ለክፍያ የሚሆን እውነተኛ XOR እና በምርት አካባቢ የመሥራት ፈቃድ ሲኖርዎት ብቻ ተመሳሳዩን የደንበኛ ውቅር ወደ Minamoto ያዛውሩ።
 
 ይህ መመሪያ ለሁለቱ የ SORA Nexus ይፋዊ አውታረ መረቦች የIroha ደንበኛን እንዴት ማዋቀር እንደሚቻል ያሳያል።
 
-- Taira የሙከራ መረብ በ `https://taira.sora.org`
-- Minamoto ዋና መረብ በ `https://minamoto.sora.org`
+- የTaira የሙከራ መረብ በ`https://taira.sora.org`
+- የMinamoto ዋና መረብ በ`https://minamoto.sora.org`
 
-ለውህደት ሙከራዎች፣ በቴስትኔት የገንዘብ ድጋፍ ለሚደረግላቸው ካናሪዎች እና ለማሰማራት ልምምዶች Taira ን ይጠቀሙ። Minamoto ን ለምርት ዝግጁ ለሆኑ ዋና መረብ እንቅስቃሴ ብቻ ይጠቀሙ። ሁለቱም አውታረ መረቦች በ XOR ውስጥ ክፍያዎችን ያስከፍላሉ -
+የሥርዓት ክፍሎች አብረው መሥራታቸውን ለመፈተሽ፣ ከሙከራ ቶከን ማከፋፈያው በተገኘ ገንዘብ የመጻፍ ክዋኔዎችን ለመሞከርና የማሰማራት ልምምድ ለማድረግ Taira ይጠቀሙ። Minamoto የሚጠቀሙት ለተጨባጭ ሥራ ዝግጁ ለሆኑ የዋናው መረብ ክዋኔዎች ብቻ ይሁን። ሁለቱም አውታረ መረቦች የአገልግሎት ክፍያ በXOR ያስከፍላሉ፦
 
-- Taira Testnet XOR ከህዝብ Testnet የገንዘብ ድጋፍ አገልግሎት ይጠቀማል።
-- Minamoto እውነተኛ XOR ይጠቀማል. Minamoto የቴስትኔት የገንዘብ ድጋፍ አገልግሎት የለም።
+- Taira ከይፋዊው የሙከራ ቶከን ማከፋፈያ የሚገኝ የሙከራ መረብ XOR ይጠቀማል።
+- Minamoto እውነተኛ XOR ይጠቀማል። ለMinamoto የቶከን ማከፋፈያ የለም።
 
-## የገንቢ መንገድ {#builder-path}
+## የገንቢው የሥራ ቅደም ተከተል {#builder-path}
 
-|ደረጃ|Taira የሙከራ መረብ|Minamoto ዋና መረብ|
+| ደረጃ | የTaira የሙከራ መረብ | የMinamoto ዋና መረብ |
 | --------------------------- | ------------------------------------------------------------ | -------------------------------------------------- |
-|የአውታረ መረብ ሁኔታን ማንበብ ይጀምሩ|መጠይቅ `/status` ያለ ቁልፎች| በመጀመሪያ የአገልግሎቱን አድራሻና የTLS ምስክር ወረቀት ያረጋግጡ |
+| የአውታረ መረቡን ሁኔታ ማንበብ መጀመር | ያለ ቁልፍ ለ`/status` የንባብ ጥያቄ ያቅርቡ | ያለ ቁልፍ ለ`/status` የንባብ ጥያቄ ያቅርቡ |
 |የውሂብ ቦታ ይምረጡ|መተግበሪያዎ የራሱ የሚተዳደር የውሂብ ቦታ ካልፈለገ በስተቀር ይፋዊ `universal` ይጠቀሙ|ተመሳሳዩን የውሂብ ቦታ ከዋና ኔት ፈቃድ በኋላ ብቻ ይጠቀሙ|
-|የክፍያ ንብረት ያግኙ|የህዝብ Taira የቴስትኔት የገንዘብ ድጋፍ አገልግሎትን ይጠቀሙ|XOR በገንዘብ ከተደገፈ Minamoto ሂሳብ ወይም ከተፈቀደ የግምጃ ቤት ፍሰት ይቀበሉ|
+| ለአገልግሎት ክፍያ ንብረት ማግኘት | ይፋዊውን የTaira የሙከራ ቶከን ማከፋፈያ ይጠቀሙ | ገንዘብ ካለው የMinamoto መለያ ወይም በጸደቀ የግምጃ ቤት ሂደት XOR ይቀበሉ |
 | የሙከራ ክዋኔዎች | በገንዘብ አገልግሎቱ የተሞላ የሙከራ XOR ይጠቀሙ | የሙከራ መሣሪያ አይጠቀሙ፤ ክዋኔዎቹ እውነተኛ XOR ያወጣሉ |
-|ያስተዋውቁ|አመክንዮ፣ ክትትል እና ምስጠራ ፈራሚ አያያዝን እንደገና ይሞክሩ|የተለዩ ቁልፎችን፣ የገንዘብ ድጋፍን እና የመልቀቂያ መቆጣጠሪያዎችን ይጠቀሙ|
+| ወደ ተጨባጭ ሥራ ማሸጋገር | እንደገና የመሞከሪያ አመክንዮውን፣ ክትትሉንና የፈራሚ አያያዙን እንዳሉ ያቆዩ | የተለዩ ቁልፎች፣ ገንዘብና የልቀት መቆጣጠሪያዎች ይጠቀሙ |
 
-ተግባራዊ ፍሰት የሚከተለው ነው-
+በተግባር የሚከተሉት ሂደት ይህ ነው፦
 
 1. ደንበኛውን ለTaira ይገንቡ፣ ክፍቱን `universal` የውሂብ ቦታ ይጠቀሙ።
-2. ምስጠራ ፈራሚ ያክሉ እና በ Taira የቴስትኔት የገንዘብ ድጋፍ አገልግሎት ይደግፉት።
-3. ውድቀቶች አሰልቺ እና ሊታዩ የሚችሉ እስኪሆኑ ድረስ የመተግበሪያዎን አመክንዮ በ Taira ላይ ይለማመዱ።
-4. የተለየ Minamoto ምስጠራ ፈራሚ ይፍጠሩ፣ በእውነተኛው XOR የገንዘብ ድጋፍ ያድርጉት እና ተመሳሳይ የተረጋገጡ ስራዎችን ብቻ ወደ mainnet ያንቀሳቅሱት።
+2. ፈራሚ ያክሉና በTaira የሙከራ ቶከን ማከፋፈያ በኩል ገንዘብ ያስገቡለት።
+3. ብልሽቶች የተለመዱና በቀላሉ የሚታዩ እስኪሆኑ ድረስ የመተግበሪያዎን አመክንዮ በTaira ላይ ይሞክሩ።
+4. ለMinamoto የተለየ ፈራሚ ይፍጠሩ፣ እውነተኛ XOR ያስገቡለት፣ ተሞክረው የተረጋገጡትን እነዚያኑ ክዋኔዎች ብቻ ወደ ዋናው መረብ ያሸጋግሩ።
 
-## በምግብ ማብሰያ መጽሃፉ ይቀጥሉ {#continue-with-the-cookbook}
+## በኮድ ምሳሌዎች መመሪያው ይቀጥሉ {#continue-with-the-cookbook}
 
-አውታረ መረብ ለመምረጥ፣ ምስጠራ ፈራሚ ለማዘጋጀት እና ክፍያዎችን ለመደገፍ ይህንን መመሪያ ይጠቀሙ። ከዚያ መገንባት ከሚፈልጉት የመተግበሪያ ባህሪ ጋር በሚዛመደው የተግባር መመሪያ ይቀጥሉ -
+አውታረ መረብ ለመምረጥ፣ ፈራሚ ለማዋቀርና ለአገልግሎት ክፍያ ገንዘብ ለማስገባት ይህን መመሪያ ይጠቀሙ። ከዚያ መተግበሪያዎ እንዲያከናውን ከሚፈልጉት ተግባር ጋር ወደሚዛመደው የኮድ ምሳሌ ይቀጥሉ፦
 
-|ግብ|አዘገጃጀት|
+| ግብ | የኮድ ምሳሌ |
 | --- | --- |
-|Taira ን ያረጋግጡ እና ደንበኛን ያዋቅሩ|[ከ Taira ጋር ይገናኙ](/am/cookbook/connect-to-taira.md)|
-|የመጀመሪያ የመጻፍ ክዋኔ ይላኩ እና ውጤቱን ያረጋግጡ|[ግብይቶችን ያስገቡ እና ያረጋግጡ](/am/cookbook/submit-and-verify-transactions.md)|
-|ይመዝገቡ፣ ያውጡ እና እሴትን ያንቀሳቅሱ|[ፈንገስ ንብረቶች](/am/cookbook/fungible-assets.md)|
-|የተጣራ የመተግበሪያ ሁኔታን ያንብቡ|[መጠይቅ blockchain መዝገብ ሁኔታ](/am/cookbook/query-ledger-state.md)|
-|ለተጠናቀቁ ለውጦች ምላሽ ይስጡ|[ክስተቶችን በዥረት ይልቁ](/am/cookbook/stream-events.md)|
+| Taira መፈተሽና ደንበኛ ማዋቀር | [ከTaira ጋር መገናኘት](/am/cookbook/connect-to-taira.md) |
+| የመጀመሪያውን የመጻፍ ክዋኔ መላክና ውጤቱን ማረጋገጥ | [ግብይቶችን ማስገባትና ማረጋገጥ](/am/cookbook/submit-and-verify-transactions.md) |
+| ንብረት መመዝገብ፣ አዲስ ዩኒቶችን መፍጠርና ማስተላለፍ | [እርስ በርስ የሚተካኩ ንብረቶች](/am/cookbook/fungible-assets.md) |
+| ተጣርቶ የቀረበ የመተግበሪያ ሁኔታን ማንበብ | [የመዝገቡን ሁኔታ መጠየቅ](/am/cookbook/query-ledger-state.md) |
+| ለጸደቁ ለውጦች ምላሽ መስጠት | [ክስተቶችን በዥረት መቀበል](/am/cookbook/stream-events.md) |
 
-የተግባር መመሪያ ስብስቡ እያንዳንዱን የስራ ሂደት ያተኩራል እና Taira የገንዘብ ድጋፍ ወይም SORA Nexus የአውታረ መረብ አውድ ሲፈልግ ወደዚህ ያገናኛል።
+የኮድ ምሳሌዎች መመሪያው እያንዳንዱን የሥራ ሂደት በተግባሩ ላይ ያተኩራል። በTaira ላይ ገንዘብ ማስገባት ወይም ስለ SORA Nexus አውታረ መረብ መረጃ ማግኘት ሲያስፈልግ ወደዚህ ገጽ የሚመልስ አገናኝ ይሰጣል።
 
-## 1. ምን እያዘጋጁ እንደሆነ ይረዱ {#_1-understand-what-you-are-setting-up}
+## 1. የሚያዘጋጁት ምን እንደሆነ ይረዱ {#_1-understand-what-you-are-setting-up}
 
 በSORA Nexus ውስጥ የውሂብ ቦታ ለአንድ ተቋም ወይም መተግበሪያ ሁኔታ፣ ሥልጣን፣ አስተዳደር፣ የግላዊነት እና የመዳረሻ ፖሊሲ እንዲሁም መተግበሪያዎች የሚያገለግል አካባቢ ነው። መስመር ለአንድ የውሂብ ቦታ የግብይት ስብስቦችን ያስተላልፋል፣ ያሰራጫል እና ያረጋግጣል። የውሂብ ቦታ ካታሎጉ የውሂብ ቦታዎችን ይገልጻል። የመስመር ካታሎጉ መስመሮችን ለብቻው ይገልጻል፦ እያንዳንዱ መስመር የአንድ የውሂብ ቦታ ነው (የእሱ `LaneConfig.dataspace_id`)፣ አንድ የውሂብ ቦታም ብዙ መስመሮች ሊኖሩት ይችላል። `LaneId` እና `DataSpaceId` የተለያዩ መታወቂያዎች ናቸው። ዓለም አቀፉ ሰንሰለት መስመር `0`ን በቀጥታ በቅደም ተከተል ያስቀምጣል፤ ሌሎች ንቁ ይፋዊ መስመሮች ዓለም አቀፉ ሰንሰለት የሚያዋህዳቸውን እና በጋራ ሁኔታ ላይ የሚያስፈጽማቸውን ቅደም ተከተል ያላቸው ስብስቦች ያረጋግጣሉ። የራሱ የተፈረመ ጀነሲስ፣ ሁኔታ (State)፣ የጋራ መግባባት ኢንስታንስ እና የአካባቢ መጨረሻነት ያለው ለብቻው የተፈረመ የውሂብ ቦታ ሥር የተለየ የአፈጻጸም ወሰን ነው፤ የካታሎግ ግቤት ወይም መስመር ብቻውን እንዲህ ያለውን ሥር አይፈጥርም። [መዝገበ ቃላቱን](/am/reference/glossary.md#data-space) ይመልከቱ።
 
 ደንበኛ `client.toml`ን በመለወጥ ብቻ አዲስ ይፋዊ የውሂብ ቦታ አይፈጥርም። የደንበኛ ማዋቀር ሁለት ነገሮችን ያደርጋል፦
 
-1. ደንበኛውን ወደ ትክክለኛው የTorii መገናኛ ነጥብ ይመራል
-2. ለቀኖናዊ መለያው የአውታረ መረብ አውድና የፊርማ ቁልፍ ይመርጣል
+1. ደንበኛው ወደ ትክክለኛው የTorii የግንኙነት ነጥብ እንዲያመራ ያደርጋል
+2. የአውታረ መረቡን ID እና ፈራሚውን መለያ አስቀድሞ ይወስናል
 
-`AccountId` ሁልጊዜ ቀኖናዊና ጎራ የሌለው ነው፣ `client.toml`ም የጎራ ቅንብር የለውም፦ `[account].profile` የአውታረ መረቡን I105 ቅድመ ቅጥያ ብቻ ይመርጣል። የጎራ አውድ የተለዋጭ ስሞችና በጎራ ባለቤትነት ያሉ ነገሮች ነው። ለአብዛኞቹ መተግበሪያዎች በክፍቱ `universal` የውሂብ ቦታ ይጀምሩ። የጎራ አውድ `domain.dataspace` ቅርጽ ይጠቀማል፣ ለምሳሌ:
+የመለያ ID ከጎራም ሆነ ከውሂብ ቦታ ጋር አይታሰርም። በ`client.toml` ውስጥም ለሁለቱም ቅንብር የለም። የውሂብ ቦታውን የሚመርጡት በሚጠቀሙባቸው ስሞች ውስጥ ነው። ለአብዛኛዎቹ መተግበሪያዎች በይፋዊው የ`universal` የውሂብ ቦታ ይጀምሩ። የጎራ ስም ቅርጹ `domain.dataspace` ነው። ከዚህ በታች ምሳሌ ይመልከቱ፦
 
 ```text
 wonderland.universal
 ```
 
-ለግል መተግበሪያ አዲስ የውሂብ ቦታ ካስፈለገዎ የደንበኛ ውቅርን ከመቀየር ይልቅ በውሂብ ቦታ ፍቺ ያስመዝግቡት። ከታች ያለውን [አዲስ የውሂብ ቦታ ያቋቁሙ](#_8-provision-a-new-dataspace) የሚለውን ክፍል ይመልከቱ።
+ለድርጅትዎ አዲስ የውሂብ ቦታ ካስፈለገዎት የውሂብ ቦታ መግለጫ ያቅዱና ይተግብሩ። ከታች [አዲስ የውሂብ ቦታ ማዘጋጀት](#_8-provision-a-new-dataspace) የሚለውን ይመልከቱ።
 
-## 2. ይፋዊ Torii የመጨረሻ ነጥብ ያረጋግጡ {#_2-check-the-public-torii-endpoint}
+## 2. ይፋዊውን የTorii የግንኙነት ነጥብ ይፈትሹ {#_2-check-the-public-torii-endpoint}
 
-የTaira የሙከራ አውታረ መረብ ሁኔታን በ`curl` እና `jq` ይፈትሹ። ለዚህ ምርመራ ቁልፎች ወይም አካባቢያዊ ኖድ አያስፈልጉም።
+ፈራሚ ከማዋቀርዎ በፊት የሚጠቀሙበት የግንኙነት ነጥብ ምላሽ እንደሚሰጥ ያረጋግጡ።
+
+ለTaira፦
 
 ```bash
 curl -fsS https://taira.sora.org/status \
+  -H 'Accept: application/json' \
+  | jq '{peers, blocks, txs_approved, queue_size}'
+```
+
+ለMinamoto፦
+
+```bash
+curl -fsS https://minamoto.sora.org/status \
   -H 'Accept: application/json' \
   | jq '{peers, blocks, txs_approved, queue_size}'
 ```
@@ -85,55 +96,72 @@ curl -fsS https://taira.sora.org/status \
   | jq '.teu_lane_commit[] | {lane_id, alias, dataspace_id, dataspace_alias, visibility}'
 ```
 
-Minamotoን ከመጠቀምዎ በፊት የዋናውን አውታረ መረብ አገልግሎት አድራሻ ከኦፕሬተሩ ጋር ያረጋግጡ፤ የTLS ምስክር ወረቀቱ ከአስተናጋጁ ስም ጋር መዛመዱንም ይፈትሹ።
+ለዋናው መረብ ያንኑ ትእዛዝ ከ`https://minamoto.sora.org/status` ጋር ይጠቀሙ።
 
-## Taira MCP ለወኪሎች {#taira-mcp-for-agents}
+## Taira MCP ለAI ወኪሎች {#taira-mcp-for-agents}
 
-Taira እንዲሁም ለወኪል ሶፍትዌር ማስፈጸሚያ አካባቢዎች Torii ቤተኛ የሞዴል አውድ ፕሮቶኮል (MCP) ድልድይ ያጋልጣል። አንድ ወኪል መጀመሪያ ብጁ Torii ደንበኛ ሳይገነቡ የቀጥታ ቴስትኔት ንባብ፣ ስክሪፕት የተደረጉ ምርመራዎች ወይም በጥብቅ የተገመገሙ የመፃፍ ልምምዶችን ሲፈልግ ይጠቀሙበት።
+Taira ወኪሎችን ለሚያስኬዱ ፕሮግራሞች በTorii ውስጥ አብሮ የተገነባ የModel Context Protocol (MCP) ድልድይም ያቀርባል። ወኪሉ አስቀድሞ የራሱን የTorii ደንበኛ ሳይገነባ ከሚሠራው የሙከራ መረብ ማንበብ፣ በስክሪፕት ምርመራ ማካሄድ ወይም በጥብቅ ግምገማ ሥር የመጻፍ ክዋኔዎችን መለማመድ ሲያስፈልገው ድልድዩን ይጠቀሙ።
 
-|ቅንብር|እሴት|
+| ቅንብር | እሴት |
 | --- | --- |
-|MCP የመጨረሻ ነጥብ|`https://taira.sora.org/v1/mcp`|
-|የአውታረ መረብ ስርወ|`https://taira.sora.org`|
-|የታቀደ አጠቃቀም|Taira Testnet ያነባል እና በቴስትኔት የገንዘብ ድጋፍ የሚደረግላቸው የመፃፍ ልምምዶች|
-| የምርት አካባቢ አቻ |ዋና መረብ MCP የመጨረሻ ነጥብ እና የመልቀቂያ መቆጣጠሪያዎች በግልፅ ካልፀደቁ በስተቀር ይህንን ግቤት በ Minamoto አይጠቁሙ|
+| የMCP የግንኙነት ነጥብ | `https://taira.sora.org/v1/mcp` |
+| የአውታረ መረቡ ሥር | `https://taira.sora.org` |
+| የታሰበለት አገልግሎት | ከTaira የሙከራ መረብ ማንበብና ከቶከን ማከፋፈያው በተገኘ ገንዘብ የመጻፍ ክዋኔዎችን መለማመድ |
+| የፕሮቶኮል ስሪት | `2026-07-28`፣ በጥያቄዎች መካከል ሁኔታን አያስቀምጥም። የግንኙነት ነጥቡ `POST` ብቻ ይቀበላል |
+| ለተጨባጭ ሥራ የሚያገለግለው አቻ | Minamoto `https://minamoto.sora.org/v1/mcp` ይጠቀማል። የልቀት ቁጥጥር ሂደትዎ መጻፍን እስኪፈቅድ ድረስ ለንባብ ብቻ የሚያገለግል የተለየ ግቤት አድርገው ያቆዩት |
 
-ድልድዩ ሁኔታ የማያቆዩ JSON-RPC `POST` ጥያቄዎችን ብቻ ይቀበላል። የፊርማ መረጃ ከማከልዎ በፊት የማግኛ ሜታዳታውን ያረጋግጡ:
+ለፊርማ የሚያስፈልገውን መረጃ ከማከልዎ በፊት ድልድዩን ይፈትሹ፦
 
 ```bash
 curl -fsS https://taira.sora.org/v1/mcp \
-  -H 'Accept: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
   -H 'Content-Type: application/json' \
   -H 'MCP-Protocol-Version: 2026-07-28' \
   -H 'Mcp-Method: server/discover' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}' \
-  | jq '{versions: .result.supportedVersions, server: .result._meta["io.modelcontextprotocol/serverInfo"].name, toolset: .result.capabilities.extensions["org.hyperledger.iroha/tools"].toolsetVersion}'
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "server/discover",
+    "params": {
+      "_meta": {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": {},
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "example-client",
+          "version": "1.0.0"
+        }
+      }
+    }
+  }' \
+  | jq '.result | {supportedVersions, capabilities}'
 ```
 
-በወኪሉ ሶፍትዌር ማስፈጸሚያ አካባቢ ውስጥ URL ን እንደ ተጠቃሚ-አካባቢያዊ MCP አገልጋይ ያዋቅሩ። ወኪሉን MCP ውቅረት፣ API ቶከኖች፣ የተላለፉ የማረጋገጫ ራስጌዎች፣ `authority` ወይም `private_key` እሴቶችን ወደዚህ ሰነድ ሪፖ ወይም የመተግበሪያ ሪፖ ውስጥ አያስቀምጡ።
+`404` ማለት በተሰማራው ሥርዓት ላይ MCP አልነቃም ማለት ነው።
 
-ከ Taira ጋር በደንብ የሚሰሩ የወኪል ፈጣን ህጎች -
+ወኪሉ በሚሠራበት ፕሮግራም ውስጥ URL-ን ለዚያ ተጠቃሚ ብቻ የሚያገለግል የMCP አገልጋይ አድርገው ያዋቅሩ። የወኪሉን የMCP ውቅር፣ የAPI ቶከኖችን፣ የተላለፉ የማንነት ማረጋገጫ ራስጌዎችን፣ የ`authority` ወይም የ`private_key` እሴቶችን በዚህ የሰነዶች ማከማቻ ወይም በመተግበሪያ ማከማቻ የምንጭ ኮድ ክለሳ ውስጥ አያካትቱ።
 
-- ከመደወልዎ በፊት ከ MCP አገልጋይ መሳሪያዎችን ያግኙ; አገልጋዩ `listChanged` ሪፖርት ካደረገ እንደገና ያግኙ።
-- ከጥሬ `torii.*` መሳሪያዎች ይልቅ የተሰበሰቡ `iroha.*` መሳሪያዎችን ይምረጡ።
-- ተነባቢ-ብቻ ጀምር የመጻፍ ክዋኔዎችን ከማቅረቡ በፊት ሁኔታን፣ መለያዎችን፣ ንብረቶችን፣ ተለዋጭ ስሞችን፣ ብሎኮችን፣ የአስተዳደር ሁኔታን እና የግብይት ሁኔታን ይፈትሹ።
-- ከቀጥታ የቴስትኔት ሚውቴሽን በፊት ግልጽ የሆነ የሰው መመሪያ ይጠይቁ። አስቀድመው ለተፈረሙ የግብይት ውሂብ ኮንቴይነሮች፣ ወኪሉ ከማቅረብ ይልቅ ውጤቱን እንዲጠብቅ `iroha.transactions.submit_and_wait` ይጠቀሙ።
-- በወኪሉ ምላሽ ውስጥ የግብይት ምስጠራ ሃሽዎችን፣ የመጨረሻ ሁኔታን እና የአገልጋይ ማረጋገጫ ስህተቶችን ጠቅለል አድርጎ ያቅርቡ።
+ለወኪሉ መመሪያ ሲጽፉ በTaira ላይ ጥሩ ውጤት የሚሰጡ ደንቦች፦
 
-### ከወኪሎች ጋር የልማት የስራ ፍሰት {#development-workflow-with-agents}
+- መሣሪያዎቹን ከመጥራትዎ በፊት ዝርዝራቸውን ከMCP አገልጋይ ያግኙ። እያንዳንዱን አዲስ የሥራ ሂደት ከመጀመርዎ በፊትም ዝርዝሩን እንደገና ይጠይቁ። አገልጋዩ የመሣሪያ ለውጦችን በራሱ አይልክም።
+- ከጥሬዎቹ የ`torii.*` መሣሪያዎች ይልቅ ተመርጠው የተዘጋጁትን የ`iroha.*` መሣሪያዎች ይምረጡ።
+- በንባብ ብቻ ይጀምሩ። የመጻፍ ክዋኔዎችን ከመጠቆምዎ በፊት ሁኔታውን፣ መለያዎችን፣ ንብረቶችን፣ ተለዋጭ ስሞችን፣ ብሎኮችን፣ የአስተዳደሩን ሁኔታና የግብይቱን ሁኔታ ይመርምሩ።
+- በሥራ ላይ ባለው የሙከራ መረብ ላይ ለውጥ ከማድረግዎ በፊት ከሰው የተሰጠ ግልጽ ትእዛዝ ይጠይቁ። የግብይት መልእክት መያዣዎች አስቀድመው ከተፈረሙ ወኪሉ ግብይቱን አስገብቶ ብቻ እንዳያቆምና ውጤቱን እንዲጠብቅ `iroha.transactions.submit_and_wait` ይጠቀሙ።
+- በወኪሉ ምላሽ ውስጥ የግብይቶቹን ሃሾች፣ የመጨረሻውን ሁኔታና አገልጋዩ በማረጋገጥ ሂደት ያገኛቸውን ስህተቶች በአጭሩ ያቅርቡ።
 
-ወኪሎችን ለ Iroha ደንበኞች፣ የግብይት ግንበኞች፣ የምርመራ ስክሪፕቶች እና የቴስትኔት ሩጫ ደብተሮች እንደ ልማት አጋዥ ይጠቀሙ። የወኪሉን ፍቃድ ዋና ጠባብ ያድርጉት - ኮድን መመርመር፣ Taira ሁኔታን ማንበብ፣ ለውጦችን ማቅረብ እና የአካባቢ ሙከራዎችን ማካሄድ ይችላል፣ ነገር ግን አንድ ሰው ትክክለኛውን ክዋኔ እስኪያፀድቅ ድረስ የቀጥታ ኔትወርክን መቀየር የለበትም።
+### ከወኪሎች ጋር የሚከናወን የልማት ሥራ ሂደት {#development-workflow-with-agents}
 
-ተግባራዊ የስራ ሂደት የሚከተለው ነው-
+የIroha ደንበኞችን፣ ግብይት ገንቢዎችን፣ የምርመራ ስክሪፕቶችንና የሙከራ መረብ የሥራ ማስኬጃ መመሪያዎችን ሲያዘጋጁ ወኪል ፕሮግራሞችን እንደ ረዳት ይጠቀሙ። የወኪሉን ሥልጣን ይገድቡ። ኮድ መመርመር፣ የTaira ሁኔታን ማንበብ፣ ለውጦችን መጠቆምና በራስዎ ኮምፒውተር ላይ ሙከራዎችን ማስኬድ ይችላል። አንድ ሰው ሊፈጸም የታሰበውን ያንኑ ክዋኔ እስኪያጸድቅ ድረስ ግን በሥራ ላይ ያለን አውታረ መረብ መቀየር የለበትም።
 
-1. ኮድ ከመጻፉ በፊት ወኪሉ አግባብነት ያላቸውን ሰነዶች፣ SDK ኮድ፣ CLI ትዕዛዝ ወይም MCP የመሳሪያ ንድፍ እንዲመረምር ይጠይቁት።
-2. ወኪሉ መጀመሪያ ትንሹን የደንበኛ መንገድ እንዲጽፍ ያድርጉ የሁኔታ ፍተሻ፣ መለያ ፍለጋ፣ ተለዋጭ ስም መፍታት ወይም ቀሪ ሒሳብ ፍለጋ።
-3. የግብይት-ግንባታ ኮድ ያክሉ ተነባቢ-ብቻ ጥያቄዎች በ Taira ላይ ከሰሩ በኋላ ብቻ ነው።
-4. የቀጥታ-አውታረ መረብ ሙከራዎችን መርጠው እንዲገቡ ያድርጉ፣ ለምሳሌ ከ`TAIRA_LIVE=1` በስተጀርባ፣ ስለዚህ መደበኛ የክፍል ሙከራ ሩጫ በቴስትኔት ፈንድ አያወጣም ወይም በአውታረ መረብ ተገኝነት ላይ የተመሰረተ ነው።
-5. ወኪሉ ማንኛውንም ግብይት ከማቅረቡ በፊት የኔትወርክ ሥር፣ ሰንሰለት፣ የፍቃድ ዋና መለያ፣ የመመሪያ ማጠቃለያ፣ የክፍያ ንብረት እና የሚጠበቀው የሁኔታ ለውጥ ሪፖርት እንዲያደርግ ይጠይቁ።
-6. ወደ CI ወይም ዋና መረብ የስራ ፍሰቶች ከማስተዋወቅዎ በፊት ለሚስጥር አያያዝ፣ ባህሪን እንደገና ለሙከራ፣ ለአይደምፖተንሲ እና ውድቅ አያያዝ የመነጨ ኮድ ይገምግሙ።
+በተግባር ሊከተሉት የሚችሉት የሥራ ሂደት ይህ ነው፦
 
-ለልማት ጠቃሚ ተነባቢ-ብቻ MCP መሳሪያዎች የመለያ ንብረት ፍለጋዎችን፣ ተለዋጭ ስም መፍታትን፣ የብሎክ ፍለጋን፣ የግብይት ፍለጋን፣ የግብይት ዝርዝሮችን እና የሶፍትዌር ማቀናበሪያ የስራ ፍሰት ሁኔታ ፍተሻዎችን ያካትታሉ። ማንኛውንም የተፈረመ ጭነት ከማስገባትዎ በፊት በራስ መተማመንን ለመገንባት እነዚህን ይጠቀሙ።
+1. ወኪሉ ኮድ ከመጻፉ በፊት የሚመለከታቸውን ሰነዶች፣ የSDK ኮድ፣ የCLI ትእዛዝ ወይም የMCP መሣሪያ የውሂብ መዋቅር መግለጫ እንዲመረምር ይጠይቁት።
+2. ወኪሉ መጀመሪያ እንደ ሁኔታ መፈተሽ፣ መለያ መፈለግ፣ ተለዋጭ ስም የሚያመለክተውን መለያ ለይቶ ማግኘት ወይም ቀሪ ሒሳብ ማየት ላለ በጣም አነስተኛ የደንበኛ ክዋኔ ኮድ እንዲጽፍ ያድርጉ።
+3. ግብይት የሚገነባ ኮድ የሚያክሉት የንባብ ብቻ ጥሪዎች በTaira ላይ ከሠሩ በኋላ ብቻ ይሁን።
+4. በሥራ ላይ ያለውን አውታረ መረብ የሚጠቀሙ ሙከራዎች በግልጽ ሲመረጡ ብቻ፣ ለምሳሌ `TAIRA_LIVE=1` ሲቀናበር፣ እንዲሄዱ ያድርጉ። በዚህ መንገድ መደበኛ የነጠላ ክፍል ሙከራ የሙከራ መረብ ገንዘብ ፈጽሞ አያወጣም፣ የአውታረ መረቡ መገኘትም አያስፈልገውም።
+5. ወኪሉ ማንኛውንም ግብይት ከማስገባቱ በፊት የአውታረ መረቡን ሥር፣ ሰንሰለቱን፣ ኃላፊነት ያለበትን መለያ፣ የትእዛዞቹን ማጠቃለያ፣ የአገልግሎት ክፍያ የሚከፈልበትን ንብረትና የሚጠበቀውን የሁኔታ ለውጥ እንዲያቀርብ ያስገድዱ።
+6. የመነጨውን ኮድ ወደ CI ወይም ወደ ዋናው መረብ የሥራ ሂደቶች ከማሸጋገርዎ በፊት ሚስጥሮችን እንዴት እንደሚይዝ፣ እንዴት እንደገና እንደሚሞክር፣ ክዋኔው ቢደገምም ተጨማሪ ለውጥ እንደማያመጣና ጥያቄ ውድቅ ሲሆን እንዴት እንደሚያስተናግድ ይገምግሙ።
+
+ለልማት የሚጠቅሙ የንባብ ብቻ የMCP መሣሪያዎች የመለያ ንብረቶችን መፈለግ፣ ተለዋጭ ስም የሚያመለክተውን መለያ ለይቶ ማግኘት፣ ብሎክና ግብይት መፈለግ፣ ግብይቶችን መዘርዘርና የተከታታይ የሥራ ሂደቱን ሁኔታ መፈተሽ ያስችላሉ። ማንኛውንም የተፈረመ ይዘት ከማስገባትዎ በፊት ሁሉም በትክክል እየሠራ መሆኑን በእነዚህ መሣሪያዎች ያረጋግጡ።
 
 ```text
 Use Taira MCP as a read-only inspector while developing this Iroha feature.
@@ -142,33 +170,33 @@ then update the client code. Do not submit transactions unless I explicitly
 say "submit this transaction".
 ```
 
-### የግብይት የስራ ፍሰት በወኪሎች በኩል {#transaction-workflow-through-agents}
+### በወኪሎች በኩል የሚከናወን የግብይት ሥራ ሂደት {#transaction-workflow-through-agents}
 
-የ MCP ድልድይ የተፈረመ የ Iroha ግብይት ማስገባት ይችላል፣ ነገር ግን መደበኛውን የግብይት መስፈርቶች አያስወግድም። ግብይት አሁንም ትክክለኛ የፈቃድ ባለቤት፣ ፈቃዶች፣ የክፍያ ገንዘብ፣ የሰንሰለት ID፣ ሜታዳታ እና ፊርማ ያስፈልገዋል።
+የMCP ድልድይ የተፈረመ የIroha ግብይት ሊያስገባ ይችላል። የተለመዱትን የግብይት መስፈርቶች ግን አያስቀርም። ለግብይቱ አሁንም ኃላፊነት ያለበት ትክክለኛ መለያ፣ ተገቢ ፈቃዶች፣ የአገልግሎት ክፍያ አፈጻጸም ምርጫ፣ የአውታረ መረብ ID እና ፊርማ ያስፈልጋሉ።
 
-ለጥሬ Iroha ግብይቶች የግብይት ውሂብ መያዣውን በ SDK ወይም CLI ይገንቡ እና ይፈርሙ እና ከዚያ ለወኪሉ ነጠላ ብቻ ይስጡት ፕሮቶኮል-ደረጃውን የጠበቀ የተፈረመ የግብይት ባይት እንደ `body_base64` ተቀምጠዋል። ወኪሉ የውሂብ መያዣውን በ`iroha.transactions.submit_and_wait` ማስገባት ወይም በ`iroha.transactions.submit` እና በ`iroha.transactions.wait` የሕዝብ አስተያየት መስጠት ይችላል።
+ለጥሬ የIroha ግብይቶች መጀመሪያ በSDK ወይም በCLI የግብይቱን መልእክት መያዣ ይገንቡና ይፈርሙ። ከዚያ ለወኪሉ የሚሰጡት በ`body_base64` ቅርጸት የተቀየሩትን የተፈረመው ግብይት መደበኛ ባይቶች ብቻ ይሁን። ወኪሉ መያዣውን በ`iroha.transactions.submit_and_wait` ማስገባት ወይም በ`iroha.transactions.submit` አስገብቶ በ`iroha.transactions.wait` ውጤቱን በየጊዜው መጠየቅ ይችላል።
 
-የግል ቁልፎችን ወደ ወኪል መጠየቂያ አይለጥፉ። አንድ ወኪል ግብይት መገንባት ከፈለገ ከተጠቃሚው የሶፍትዌር ማስፈጸሚያ አካባቢ ሚስጥሮችን በሚጭን የአካባቢ ኮድ ላይ ይጠቁሙት። አካባቢ፣ የቁልፍ ሰንሰለት፣ የሃርድዌር ምስጠራ ፈራሚ ወይም ችላ የተባለ የቴስትኔት ውቅር ፋይል። ወኪሉ ቁልፉን ወደ ማርክዳውን፣ የሙከራ አብነቶችን፣ ምዝግብ ማስታወሻዎችን ወይም ማጠናቀቂያዎችን በፍፁም መፃፍ የለበትም።
+የግል ቁልፎችን ለወኪሉ በሚሰጡት መመሪያ ውስጥ ቀድተው አይለጥፉ። ወኪሉ ግብይት መገንባት ካስፈለገው ሚስጥሮችን ፕሮግራሙ ከሚሠራበት የተጠቃሚው አካባቢ፣ ከቁልፍ ሰንሰለት፣ ከሃርድዌር ፈራሚ ወይም የስሪት ቁጥጥር ከማይከታተለው የሙከራ መረብ ውቅር ፋይል ወደሚያነብ በኮምፒውተርዎ ላይ ያለ ኮድ ይምሩት። ወኪሉ የቁልፍ መረጃን በMarkdown፣ በሙከራ ውሂብ፣ በክንውን መዛግብት ወይም በምንጭ ኮድ ክለሳዎች ውስጥ ፈጽሞ መጻፍ የለበትም።
 
-ግብይት ከማቅረቡ በፊት ወኪሉ አጭር የግብይት እቅድ እንዲያዘጋጅ ያድርጉ -
+ግብይት ከማስገባቱ በፊት ወኪሉ አጭር የግብይት ዕቅድ እንዲያዘጋጅ ያድርጉ፦
 
-- `network` Taira testnet root እና ሰንሰለት መታወቂያ
-- `authority` ክፍያዎችን የሚፈርም እና የሚከፍል መለያ
-- `instructions` መመዝገብ፣ ማውጣት፣ ማጥፋት፣ ማስተላለፍ፣ ሜታዳታ፣ ፈቃድ ወይም የኮንትራት ቴክኒካል ጥሪ ማጠቃለያ
-- `fee asset` በ Taira ላይ የሚከፍል ንብረት
-- `preflight reads` መለያ፣ የንብረት ቀሪ ሂሳብ፣ ፈቃዶች፣ ተለዋጭ ስም ወይም የብሎክ ቼኮች አስቀድመው ተከናውነዋል
-- `expected result` ከተረጋገጠ በኋላ መታየት ያለበት ሁኔታ
-- `idempotency` ተመሳሳይ ጥያቄ እንደገና ከተሞከረ ምን ይከሰታል
+- `network`፣ የTaira የሙከራ መረብ ሥርና የአውታረ መረብ ID
+- `authority`፦ የሚፈርመውና የአገልግሎት ክፍያዎችን የሚከፍለው መለያ
+- `instructions`፦ የምዝገባ፣ አዲስ ዩኒቶችን የመፍጠር፣ ዩኒቶችን ከስርጭት የማስወጣት፣ የማስተላለፍ፣ የሜታዳታ፣ የፈቃድ ወይም የውል ጥሪ ትእዛዞች ማጠቃለያ
+- `fee asset`፦ በTaira ላይ የአገልግሎት ክፍያው የሚቀነስበት ንብረት
+- `preflight reads`፦ አስቀድመው የተከናወኑ የመለያ፣ የንብረት ቀሪ ሒሳብ፣ የፈቃድ፣ የተለዋጭ ስም ወይም የብሎክ ፍተሻዎች
+- `expected result`፦ ግብይቱ ከተረጋገጠ በኋላ መታየት ያለበት ሁኔታ
+- `idempotency`፦ ያው ጥያቄ እንደገና ቢሞከር ምን እንደሚሆን
 
-ካስገቡ በኋላ ወኪሉ የተርሚናል ሁኔታን እንዲጠብቅ ያድርጉት፣ ከዚያ የስቴት ለውጡን በተነበበ መጠይቅ ያረጋግጡ። ጠቃሚ የማጠናቀቂያ ሪፖርት የሚከተሉትን ያጠቃልላል
+ግብይቱን ካስገባ በኋላ ወኪሉ የመጨረሻውን ሁኔታ እንዲጠብቅና ከዚያም የሁኔታ ለውጡን በንባብ ጥያቄ እንዲያረጋግጥ ያድርጉ። ጠቃሚ የማጠናቀቂያ ሪፖርት የሚከተሉትን ያካትታል፦
 
-- ግብይት ምስጠራ ሃሽ
-- እንደ `Committed`፣ `Applied`፣ `Rejected` ወይም `Expired` ያሉ የተርሚናል ሁኔታ
-- ሲገኝ ዝርዝርን ብሎክ ወይም አሳሽ
-- ማረጋገጫ የተነበበ ውጤቶች
-- ውድቅ መልእክት እና ውድቀቱ ፈቃዶች፣ ክፍያዎች፣ ማረጋገጫ፣ የቆየ ሁኔታ ወይም የመጨረሻ ነጥብ ተገኝነት ይመስላል
+- የግብይቱ ሃሽ
+- የመጨረሻ ሁኔታ፣ `Applied`፣ `Rejected` ወይም `Expired`
+- ሲገኝ የብሎኩ ወይም የመዝገብ አሳሹ ዝርዝር መረጃ
+- ለማረጋገጥ የተደረጉ ንባቦች ውጤት
+- ጥያቄው ውድቅ መሆኑን የሚገልጽ መልእክትና የችግሩ መንስኤ ፈቃድ፣ የአገልግሎት ክፍያ፣ የማረጋገጥ ሂደት፣ ያረጀ የሁኔታ መረጃ ወይም የግንኙነት ነጥቡ አለመገኘት የሚመስል መሆኑን የሚያሳይ መረጃ
 
-ምሳሌ የተጠበቀ ጥያቄ -
+ገደቦችን ያካተተ የመመሪያ ምሳሌ፦
 
 ```text
 Prepare a Taira transaction plan, but do not submit yet. Use MCP reads to
@@ -178,7 +206,7 @@ expected post-state. Wait for my explicit "submit" message before calling
 iroha.transactions.submit_and_wait.
 ```
 
-የተፈረመው የውሂብ መያዣ አስቀድሞ ሲዘጋጅ -
+የተፈረመው የመልእክት መያዣ አስቀድሞ ከተዘጋጀ፦
 
 ```text
 Submit this pre-signed Taira transaction envelope with
@@ -188,11 +216,23 @@ state with read-only iroha.* tools and report the hash, status, and
 verification result.
 ```
 
-Taira MCP ን እንደ ይፋዊ የቴስትኔት መቆጣጠሪያ ወለል አድርገው ይያዙት። Taira ቁልፎች፣ ቴስትኔት XOR፣ የቴስትኔት የገንዘብ ድጋፍ አገልግሎት ሂሳቦች እና የካናሪ ምስጠራ ፈራሚዎች የሚጣሉ ናቸው እና ከ Minamoto ቁልፎች እና የምርት ልቀት የስራ ፍሰቶች ተለይተው መቆየት አለባቸው።
+Taira MCP ይፋዊ የሙከራ መረብ መቆጣጠሪያ እንደሆነ ይቁጠሩ። የTaira ቁልፎች፣ የሙከራ መረብ XOR፣ የቶከን ማከፋፈያ መለያዎችና የሙከራ ፈራሚዎች ከሙከራ በኋላ ሊወገዱ የሚችሉ ናቸው። ከMinamoto ቁልፎችና ለተጨባጭ ሥራ ከሚዘጋጁ ልቀቶች የሥራ ሂደት ተለይተው መቆየት አለባቸው።
 
-## አሁን ሊሞክሯቸው የሚችሏቸው የአሻንጉሊት ምሳሌዎች {#toy-examples-you-can-try-now}
+## አሁኑኑ ሊሞክሯቸው የሚችሉ ቀላል ምሳሌዎች {#toy-examples-you-can-try-now}
 
-እነዚህ ምሳሌዎች የመለያ ቁልፎችን ሳይጠቀሙ ከTaira መረጃ ያነባሉ።
+በሌላ መልኩ ካልተገለጸ በስተቀር እነዚህ ምሳሌዎች ለንባብ ብቻ ናቸው። ቁልፎችን ከማመንጨትዎ በፊትም ይሠራሉ፣ በሁለቱም ይፋዊ አውታረ መረቦች ላይ ያለ ስጋት ሊያስኬዷቸው ይችላሉ።
+
+የTaira የሙከራ መረብንና የMinamoto ዋና መረብን የሥራ ሁኔታ ያነጻጽሩ፦
+
+```bash
+for network in taira minamoto; do
+  root="https://$network.sora.org"
+  printf '\n%s\n' "$network"
+  curl -fsS "$root/status" \
+    -H 'Accept: application/json' \
+    | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
+done
+```
 
 እያንዳንዱን የTaira መስመር ከውሂብ ቦታው እና ከታይነቱ ጋር ዘርዝሩ፦
 
@@ -200,250 +240,277 @@ Taira MCP ን እንደ ይፋዊ የቴስትኔት መቆጣጠሪያ ወለ�
 curl -fsS https://taira.sora.org/status \
   -H 'Accept: application/json' \
   | jq -r '.teu_lane_commit[]
-    | select(.visibility == "public")
     | [.lane_id, .alias, .dataspace_alias, .visibility, .storage_profile, .block_height]
     | @tsv'
 ```
 
-ለዳሽቦርድ፣ ቦት ወይም ማሰማራት ቼክ ትንሽ Node.js የሁኔታ ምርመራ ይገንቡ -
+የዋናውን መረብ እይታ ሲፈልጉ ያንኑ ትእዛዝ በMinamoto ላይ ያስኪዱ፦
+
+```bash
+curl -fsS https://minamoto.sora.org/status \
+  -H 'Accept: application/json' \
+  | jq -r '.teu_lane_commit[]
+    | [.lane_id, .alias, .dataspace_alias, .visibility, .storage_profile, .block_height]
+    | @tsv'
+```
+
+ለመቆጣጠሪያ ሰሌዳ፣ ለቦት ወይም ለማሰማራት ፍተሻ የሚያገለግል አነስተኛ የNode.js ሁኔታ መፈተሻ ይገንቡ፦
 
 ```bash
 node --input-type=module <<'EOF'
-const response = await fetch('https://taira.sora.org/status', {
-  headers: { Accept: 'application/json' },
-});
-if (!response.ok) throw new Error(`Taira HTTP ${response.status}`);
-const status = await response.json();
-const publicLanes = status.teu_lane_commit
-  .filter((lane) => lane.visibility === 'public')
-  .map((lane) => `${lane.alias}@${lane.dataspace_alias}:${lane.block_height}`)
-  .join(', ');
-console.log(`Taira: ${status.blocks} blocks, ${status.queue_size} queued, public lanes ${publicLanes}`);
+const roots = {
+  taira: 'https://taira.sora.org',
+  minamoto: 'https://minamoto.sora.org',
+};
+
+for (const [name, root] of Object.entries(roots)) {
+  const status = await fetch(`${root}/status`, {
+    headers: { Accept: 'application/json' },
+  }).then((res) => res.json());
+  const publicLanes = status.teu_lane_commit
+    .filter((lane) => lane.visibility === 'public')
+    .map((lane) => `${lane.alias}@${lane.dataspace_alias}:${lane.block_height}`)
+    .join(', ');
+
+  console.log(
+    `${name}: ${status.blocks} blocks, ${status.queue_size} queued, public lanes ${publicLanes}`,
+  );
+}
 EOF
 ```
 
 የመጀመሪያው ቀላል የመጻፍ ክዋኔ የ Taira የቴስትኔት ገንዘብ ድጋፍ ጥያቄ መሆን አለበት። የቴስትኔት XOR ይጠቀማል እና ፈጽሞ ወደ Minamoto መጠቆም የለበትም።
 
-## 3. የ Taira የደንበኛ ውቅር ይፍጠሩ {#_3-create-a-taira-client-config}
+## 3. የTaira ደንበኛ ውቅር ይፍጠሩ {#_3-create-a-taira-client-config}
 
-አስቀድመው ከሌለዎት የቁልፍ ጥንድ ይፍጠሩ -
+ፈጣኑ መንገድ የMusubi የኪስ ቦርሳ መጠቀም ነው። ቁልፍ ይፈጥራል፣ የአውታረ መረቡን ID ከTaira ያነባል፣ ለአገልግሎት ዝግጁ የሆነ የደንበኛ ውቅርም ከፕሮጀክትዎ ውጭ ያስቀምጣል፦
+
+```bash
+musubi wallet create
+musubi wallet fund
+musubi wallet balance
+```
+
+የተቀመጠውን ውቅር ለ`iroha` ደንበኛ ያስተላልፉ፦
+
+```bash
+TAIRA_CONFIG="$(musubi --format json wallet show | jq -r '.data.config_path')"
+iroha --config "$TAIRA_CONFIG" ledger domain list --limit 5
+```
+
+በራስዎ የሚያስተዳድሩትን የውቅር ፋይል ከፈለጉ የቁልፍ ጥንድ ያመንጩ፦
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./taira-client-key
+cat ./taira-client-key/public.key
 ```
 
-`taira.client.toml` ይፍጠሩ
+የቁልፎቹ ማውጫ ባለበት ደረጃ `taira.client.toml`ን ይፍጠሩ፦
 
 ```toml
 chain = "fc56984b-2be7-431d-840e-21514d1883f0"
-# The exact `network_id` from https://taira.sora.org/v1/accounts/capabilities
-network_id = "hash:4978D0BD15FC32B834672B27BBD8A03653B1DF060A1EEE7E9374D29AF3886D91#6774"
+network_id = "<TAIRA_NETWORK_ID>"
 torii_url = "https://taira.sora.org/"
 
 [account]
 profile = "taira"
-public_key = "<ED25519_PUBLIC_KEY_HEX>"
-private_key = "<ED25519_PRIVATE_KEY_HEX>"
+public_key = "<PUBLIC_KEY>"
+private_key_file = "./taira-client-key/private.key"
 
 [transaction]
-time_to_live_ms = 100000
-status_timeout_ms = 15000
+time_to_live_ms = 120000
+status_timeout_ms = 100000
 nonce = false
 ```
 
-በላይኛው ደረጃ ያለው `chain` ትክክለኛው የTaira ግብይት ሰንሰለት ID ነው፣ `network_id` ደግሞ እያንዳንዱ ፊርማ የሚያስረው ትክክለኛ የአውታረ መረብ ማንነት ነው። `network_id` ወይም `network_id_file` ከሁለቱ በትክክል አንዱን ያዋቅሩ። `[account].profile = "taira"` ቅንብር የTaira I105 የሰንሰለት መለያያ በተናጠል ይመርጣል። የሰንሰለት ID የመለያውን መገለጫ አይመርጥም።
+| ቅንብር | ትርጉም |
+| --- | --- |
+| `chain` | የTaira ሰንሰለት ID |
+| `network_id` | የTaira ጀነሲስ ብሎክ ሃሽ። እያንዳንዱ ፊርማ ከዚህ ሃሽ ጋር ይታሰራል |
+| `[account].profile` | የTaira አድራሻ ቅርጸትን ይመርጣል። የሰንሰለቱ ID ወይም የአስተናጋጁ ስም ቅርጸቱን አይመርጥም |
+| `public_key` | የ`public.key` ይዘት |
 
-ተነባቢ-ብቻ ቼክ ያሂዱ -
+Taira ወደ መነሻ ሁኔታው ሲመለስ የአውታረ መረቡ ID ይቀየራል። ያለዎትን እሴት አውታረ መረቡ ከሚያሳየውና ኦፕሬተሩ ካስታወቀው ጋር ያመሳክሩ፦
+
+```bash
+curl -fsS https://taira.sora.org/v1/accounts/capabilities \
+  -H 'Accept: application/json' \
+  | jq '{network_id, network_prefix}'
+```
+
+ለንባብ ብቻ የሆነ ፍተሻ ያስኪዱ፦
 
 ```bash
 iroha --config ./taira.client.toml ledger domain list --limit 5
 ```
 
-ፈተናዎችን ከመጻፍዎ በፊት ይፋዊውን Taira ምርመራዎችን ያሂዱ -
+ከመጻፍ ሙከራዎች በፊት ይፋዊ የTaira ምርመራዎችን ያስኪዱ፦
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-ክፍያ የሚፈልጉ የሁኔታ ለውጥ ክዋኔዎችን ከማስኬድዎ በፊት የTaira መለያውን በፋውሴት ይሙሉ። ቀድሞ የማዘጋጀት ፋውሴት ሂደቱ በ[በTaira ላይ የሙከራ አውታረ መረብ XOR ማግኘት](#_4-get-testnet-xor-on-taira) ውስጥ አለ።
+ግብይቶችን ከመላክዎ በፊት በቶከን ማከፋፈያው በኩል ወደ Taira መለያዎ ገንዘብ ያስገቡ። [በTaira ላይ የሙከራ መረብ XOR ማግኘት](#_4-get-testnet-xor-on-taira) የሚለውን ይመልከቱ።
 
-መለያው ከተሞላ በኋላ የተፈረመ log መመሪያ አማራጭ መሠረታዊ የሁኔታ ለውጥ ሙከራ ነው። እያንዳንዱ የሚላክ ግብይት ከፋዩን ይሰይማል፣ CLIም ከመፈረም በፊት ትክክለኛውን ክፍያ ያስላል:
+ገንዘቡ ወደ መለያው ከገባ በኋላ አነስተኛ የሙከራ ግብይት ይላኩ፦
 
 ```bash
 iroha --config ./taira.client.toml --fee-payer authority \
-  tx ping --msg "taira smoke test"
+  tx ping --msg "hello from taira"
 ```
 
-ትዕዛዙ ማረጋገጫን ይጠብቃል። Taira ክፍት የሙከራ አውታረ መረብ ነው፣ ስለዚህ ፋውሴቱ ራሱ ቢሠራም ወረፋው መሙላት pingን ሊያከሽፍ ይችላል። `taira doctor` የሞላ ወረፋ ከዘገበ ወይም ping `PRTRY:NEXUS_FEE_ADMISSION_REJECTED` ከመለሰ እንደ የደንበኛ ውቅር ስህተት ከመቆጠርዎ በፊት ይጠብቁና እንደገና ይሞክሩ።
+ትእዛዙ የአገልግሎት ክፍያውን ይገምታል፣ ግብይቱን ፈርሞ ያስገባል፣ እስኪተገበርም ይጠብቃል። Taira በጋራ የሚጠቀሙበት ይፋዊ የሙከራ መረብ ስለሆነ የግብይት ወረፋው ከሞላ ግብይቱ ሊዘገይ ወይም ውድቅ ሊሆን ይችላል። `taira doctor` ወረፋው እንደሞላ ካሳየ ችግሩ የውቅር ስህተት ነው ብለው ከመደምደምዎ በፊት ይጠብቁ። የDNS፣ የTLS እና የ`status = "fail"` የፍተሻ ውጤቶች የወረፋ ችግሮችን አያመለክቱም።
 
-ያለ ቀጥታ ክትትል ለሚሠሩ መሠረታዊ ሙከራዎች pingን የተወሰነ ገደብ ባለው የዳግም ሙከራ ዙር ያስኬዱ:
+## የSORA Nexus መለያ ID ማመንጨት {#generate-a-sora-nexus-account-id}
 
-```bash
-ok=false
-for attempt in 1 2 3 4 5; do
-  iroha --config ./taira.client.toml --fee-payer authority \
-    tx ping --msg "taira smoke test" && ok=true && break
+የSORA Nexus መለያ ID መደበኛ የI105 አድራሻ ነው። የመለያውን ይፋዊ ቁልፍ የሚያስር የምስጠራ እሴት ከታለመው አውታረ መረብ ቅድመ ቅጥያ ጋር በኮድ ስለሚይዝ ቁልፉን አይገልጥም። አንድ ይፋዊ ቁልፍ በTaira እና በMinamoto ላይ የተለያዩ ID ይሰጣል። ለተጨባጭ ሥራ የሚጠቀሙበት ሰዎች ለMinamoto የተለየ የቁልፍ ጥንድ ማመንጨት ይገባቸዋል።
 
-  sleep 60
-done
-
-test "$ok" = true
-```
-
-`iroha taira doctor` ከባድ ውድቀቶችን ካሳየ እንደገና መሞከርዎን ያቁሙ። ወረፋ ሙሌት እና የክፍያ መግቢያ ውድቅ ጊዜያዊ የህዝብ-ቴስትኔት ሁኔታዎች ናቸው። DNS፣ TLS ወይም `status = "fail"` ምርመራዎች አይደሉም።
-
-## የ SORA Nexus መለያ መታወቂያ ይፍጠሩ {#generate-a-sora-nexus-account-id}
-
-የSORA Nexus መለያ ID ከመለያው የሕዝብ ቁልፍና ከዒላማ አውታረ መረቡ ቅድመ ቅጥያ የተመነጨ ቀኖናዊ I105 አድራሻ ነው። ያው የሕዝብ ቁልፍ በTaira እና Minamoto ወደ የተለያዩ IDዎች ይቀየራል፣ የእውነተኛ ሥራ አካባቢ ተጠቃሚዎችም ለMinamoto የተለየ ጥንድ ቁልፍ ማመንጨት አለባቸው።
-
-መለያውን የሚቆጣጠረውን የ Ed25519 ቁልፍ ጥንድ ይፍጠሩ ወይም ይጫኑ -
+መለያውን የሚቆጣጠረውን የEd25519 ቁልፍ ጥንድ ያመንጩ ወይም ከማከማቻ ይጫኑ፦
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./nexus-account-key
 ```
 
-ይፋዊ ቁልፉን ወደ Taira መለያ መታወቂያ ይለውጡ
+ይፋዊ ቁልፉን ወደ Taira መለያ ID ይቀይሩ፦
 
 ```bash
-iroha tools address convert --profile taira <ED25519_PUBLIC_KEY_HEX>
+iroha tools address convert --profile taira <PUBLIC_KEY>
 ```
 
-የ Minamoto የህዝብ ቁልፍን ከዋናው መረብ ቅድመ ቅጥያ ጋር ይቀይሩ
+የዋናውን መረብ ቅድመ ቅጥያ በመጠቀም የMinamoto ይፋዊ ቁልፍን ይቀይሩ፦
 
 ```bash
-iroha tools address convert --profile minamoto <ED25519_PUBLIC_KEY_HEX>
+iroha tools address convert --profile minamoto <PUBLIC_KEY>
 ```
 
 የSORA Nexus API ወይም CLI ትዕዛዝ ቀኖናዊ የመለያ ID በጠየቀበት ሁሉ የተገኘውን መለያ ID ይጠቀሙ፣ ለምሳሌ በቀሪ ሒሳብ ጥያቄዎች፣ በጥብቅ የመለያ መስኮች ወይም በተለዋጭ ስም ትስስሮች። ተዛማጁን የግል ቁልፍ በደንበኛ ውቅርዎ ያቆዩ፣ ያንኑ ክፍት አውታረ መረብም በ`[account].profile = "taira"` ወይም `[account].profile = "minamoto"` ይምረጡ።
 
-መታወቂያውን ማመንጨት በራሱ በገንዘብ የተደገፈ በሰንሰለት ላይ መለያ አይፈጥርም። በ Taira ላይ፣ የቴስትኔት የገንዘብ ድጋፍ አገልግሎት ለቴስትኔት የመጻፍ ክዋኔዎች መለያውን መፍጠር እና መደገፍ ይችላል። በ Minamoto ላይ፣ የተፈቀደ የዋና መረብ መሳፈሪያ ወይም የግምጃ ቤት ፍሰት ይጠቀሙ።
+ID ማመንጨት ብቻውን በሰንሰለቱ ላይ ገንዘብ ያለበት መለያ አይፈጥርም። በTaira ላይ የሙከራ ቶከን ማከፋፈያው መለያውን ፈጥሮ በሙከራ መረቡ ላይ ለመጻፍ ገንዘብ ሊያስገባለት ይችላል። በMinamoto ላይ ለዋናው መረብ የጸደቀ የተጠቃሚዎች ማስጀመሪያ ወይም የግምጃ ቤት ሂደት ይጠቀሙ።
 
-### ቁልፍ ማከማቻ እና ምትኬ {#key-storage-and-backup}
+### የቁልፍ ማከማቻና መጠባበቂያ ቅጂ {#key-storage-and-backup}
 
-የመለያ መታወቂያው እና የህዝብ ቁልፍ ሊጋራ ይችላል። የሚዛመደው የግል ቁልፍ፣ የይለፍ ሐረግ፣ ዘር እና የመልሶ ማግኛ ቁሳቁስ እንደ ሚስጥር መታየት አለባቸው።
+የመለያውን ID እና ይፋዊ ቁልፉን ለሌሎች ማጋራት ይቻላል። ተጓዳኙ የግል ቁልፍ፣ የይለፍ ሐረግ፣ መነሻ እሴትና መልሶ ለማግኘት የሚያስፈልገው መረጃ በሚስጥር መጠበቅ አለባቸው።
 
-እነዚህን ልምዶች ለ SORA Nexus መለያዎች ይጠቀሙ፦
+ለSORA Nexus መለያዎች እነዚህን አሠራሮች ይከተሉ፦
 
-- የግል ቁልፎችን በተመሰጠረ የይለፍ ቃል አስተዳዳሪ፣ በሃርድዌር የተደገፈ የቁልፍ ማከማቻ ወይም ልዩ የፊርማ አገልግሎት ውስጥ ያከማቹ። የማጠናቀቂያ ቁልፎችን ለምንጭ ቁጥጥር አያድርጉ ወይም የምርት ቁልፎችን በሼል ታሪክ፣ ምዝግብ ማስታወሻዎች፣ ውይይቶች፣ ቲኬቶች ወይም ያልተመሰጠሩ መጠባበቂያዎች ውስጥ አይተዉት።
-- ለእያንዳንዱ ቮልት ወይም የምርት ምስጠራ ፈራሚ ልዩ የሆነ ከፍተኛ-ኢንትሮፒ የይለፍ ሐረግ ይጠቀሙ። የይለፍ ሀረጎችን በይለፍ ቃል አስተዳዳሪ ወይም በተከፈለ የጥበቃ ሂደት ውስጥ ያከማቹ እንጂ ከተመሰጠረው የግል ቁልፍ ጋር በተመሳሳይ ፋይል ወይም የመጠባበቂያ ጥቅል ውስጥ አይደለም።
-- Taira እና Minamoto ቁልፎችን ለየብቻ ያቆዩ። የ Taira ቁልፎችን እንደ ሊጣል የሚችል የቴስትኔት ቁሳቁስ እና Minamoto ቁልፎችን እንደ የምርት ፈንድ ፈቃድ ዋና አድርገው ይያዙ።
-- ምስጠራ ፈራሚውን ወደነበረበት ለመመለስ የሚያስፈልጉትን የግል ቁልፍ፣ የህዝብ ቁልፍ፣ የመለያ መታወቂያ፣ የመለያ መገለጫ እና ማንኛውንም የመለያ መልሶ ማግኛ ወይም የጥበቃ ማስታወሻዎች ምትኬ ያስቀምጡ። የአውታረ መረብ አውድ የሌለበት የግል ቁልፍ በማገገም ጊዜ አላግባብ መጠቀም ቀላል ነው።
-- ለምርት ምስጠራ ፈራሚዎች ቢያንስ አንድ የተመሰጠረ ከመስመር ውጭ ምትኬ እና አንድ ጂኦግራፊያዊ የተለየ የተመሰጠረ ምትኬ ያስቀምጡ። በመጠባበቂያው ላይ በመመስረት በፊት በትንሽ ተነባቢ-ብቻ ክዋኔ መልሶ ማግኘትን ይሞክሩ።
-- የግል ቁልፉ፣ የይለፍ ቃሉ፣ የመጠባበቂያ ሚዲያ ወይም የፊርማ አስተናጋጁ ከተጋለጠ ምስጠራ ፈራሚውን ያሽከርክሩ ወይም ይተኩ።
+- የግል ቁልፎችን በተመሰጠረ የይለፍ ቃል አስተዳዳሪ፣ በሃርድዌር በሚጠበቅ የቁልፍ ማከማቻ ወይም ለፊርማ ብቻ በተዘጋጀ አገልግሎት ውስጥ ያስቀምጡ። ቁልፎችን በምንጭ ኮድ ክለሳ ውስጥ አያካትቱ። ለተጨባጭ ሥራ የሚያገለግሉ ቁልፎችን በሼል ትእዛዞች ታሪክ፣ በክንውን መዛግብት፣ በውይይት መልእክቶች፣ በትኬቶች ወይም ባልተመሰጠሩ መጠባበቂያ ቅጂዎች ውስጥ አይተዉ።
+- ለእያንዳንዱ የሚስጥር ማከማቻ ወይም ለተጨባጭ ሥራ የሚያገለግል ፈራሚ ልዩና ከፍተኛ የዘፈቀደነት ደረጃ ያለው የይለፍ ሐረግ ይጠቀሙ። የይለፍ ሐረጎችን በይለፍ ቃል አስተዳዳሪ ውስጥ ያስቀምጡ ወይም ጥበቃቸውን ለተለያዩ ሰዎች ያከፋፍሉ። ከተመሰጠረው የግል ቁልፍ ጋር በአንድ ፋይል ወይም በአንድ የመጠባበቂያ ቅጂ ጥቅል ውስጥ አያስቀምጧቸው።
+- የTaira እና የMinamoto ቁልፎችን ለያይተው ያስቀምጡ። የTaira ቁልፎችን ከሙከራ በኋላ ሊወገዱ እንደሚችሉ የሙከራ መረብ ግብዓቶች፣ የMinamoto ቁልፎችን ደግሞ በእውነተኛ ገንዘብ ላይ ሥልጣን እንደሚሰጡ ቁልፎች ይያዙ።
+- የግል ቁልፉን፣ ይፋዊ ቁልፉን፣ የመለያውን ID፣ የመለያውን መገለጫ በመጠባበቂያ ቅጂ ያስቀምጡ። መለያውን መልሶ ስለማግኘት ወይም ቁልፉን ስለመጠበቅ ከተጻፉ ማስታወሻዎች መካከል ፈራሚውን ወደነበረበት ለመመለስ የሚያስፈልጉትን ሁሉ በቅጂው ያካትቱ። የግል ቁልፉ የየትኛው አውታረ መረብ እንደሆነ ካልታወቀ መልሶ በማግኘት ሂደት ውስጥ በስህተት መጠቀም ቀላል ነው።
+- ለተጨባጭ ሥራ ለሚያገለግሉ ፈራሚዎች ቢያንስ አንድ የተመሰጠረ መጠባበቂያ ቅጂ ከአውታረ መረብ ውጭ፣ ሌላ አንድ የተመሰጠረ መጠባበቂያ ቅጂ ደግሞ በሌላ መልክዓ ምድራዊ አካባቢ ያስቀምጡ። በቅጂው ከመተማመንዎ በፊት ለንባብ ብቻ በሚያገለግል አነስተኛ ክዋኔ መልሶ ማግኘትን ይሞክሩ።
+- የግል ቁልፉ፣ የይለፍ ሐረጉ፣ የመጠባበቂያ ቅጂው ማከማቻ ወይም ፊርማ የሚፈጸምበት አስተናጋጅ ኮምፒውተር ላልተፈቀደለት ወገን ተጋልጦ ሊሆን ይችላል ብለው ከጠረጠሩ የፈራሚውን ቁልፎች በአዲስ ይተኩ ወይም ፈራሚውን ይቀይሩ።
 
-ለበለጠ ዝርዝር [ምስጠራ ቁልፎችን ማከማቸት](/am/guide/security/storing-cryptographic-keys.md) እና [የይለፍ ቃል ደህንነት](/am/guide/security/password-security.md) ይመልከቱ።
+ለተጨማሪ ዝርዝር [የምስጠራ ቁልፎችን ማስቀመጥ](/am/guide/security/storing-cryptographic-keys.md) እና [የይለፍ ቃል ደህንነት](/am/guide/security/password-security.md) ይመልከቱ።
 
-## 4. በ Taira ላይ ቴስትኔት XOR ያግኙ {#_4-get-testnet-xor-on-taira}
+## 4. በTaira ላይ የሙከራ መረብ XOR ያግኙ {#_4-get-testnet-xor-on-taira}
 
-በCLI ቀድሞ የማዘጋጀት ፋውሴት ሂደት የሙከራ አውታረ መረብ XOR ይጠይቁ። ፋውሴቱ በ`taira.client.toml` የተዋቀረውን መለያ ይሞላል፣ ገና ከሌለም በመጀመሪያ ይመዘግበዋል። ሂደቱ እንዲህ ነው:
+የTaira ቶከን ማከፋፈያ የሙከራ መረብ XOR ወደ መለያዎ ይልካል። መለያው ከሌለ ይፈጥረዋል፣ የግብይቱን የአገልግሎት ክፍያዎችም ይከፍላል።
 
-1. ክፍቱን የፋውሴት ፖሊሲ ያንብቡ፦ የፋውሴት ፈቃድ ያለው አካል፣ የክፍያ ንብረት እና መጠን።
-2. ጥያቄውን ያዘጋጁ። CLI የሥራ ማስረጃውን ይፈታል፣ Torii የሚያዘጋጀውንና የሚፈርመውን ትክክለኛ ግብይት ያረጋግጣል፣ ሳይልከውም በግል ጆርናል ማውጫ ያስቀምጠዋል።
-3. የተቀመጠውን ግብይት አንድ ጊዜ ይላኩ።
-4. ክፍያ የሚፈልጉ የሁኔታ ለውጥ ክዋኔዎችን ከመላክዎ በፊት የንብረቱ ቀሪ ሒሳብ እስኪታይ ይጠብቁ።
+የMusubi የኪስ ቦርሳ ሲጠቀሙ አንድ ትእዛዝ ሁሉንም ይፈጽማል፦
 
-ፖሊሲውን ያንብቡ:
+```bash
+musubi wallet fund
+musubi wallet balance
+```
+
+ትእዛዙ ከተቋረጠ የሂደቱን መዝገብ ዱካ ያሳያል። ሁለተኛ ጥያቄ ሳያቀርቡ ያንኑ ጥያቄ ለመከታተል ዱካውን ለ`musubi wallet fund --resume <JOURNAL>` ያስተላልፉ።
+
+በ`taira.client.toml` ውስጥ ላለው መለያ በቀጥታ ገንዘብ ለማስገባት እንዲህ ያድርጉ፦
+
+1. የቶከን ማከፋፈያውን ፖሊሲ ያንብቡ።
+2. የገንዘብ ማግኛ ጥያቄውን ያዘጋጁና ይፈርሙ። CLI የማከፋፈያውን የሥራ ማስረጃ እንቆቅልሽ ይፈታል።
+3. ጥያቄውን ያስገቡና ውጤቱን ይጠብቁ።
 
 ```bash
 curl -fsS https://taira.sora.org/v1/accounts/faucet/policy \
   -H 'Accept: application/json' \
   | tee ./taira-faucet-policy.json \
-  | jq .
-```
-
-ምላሹ ይህ ቅርጽ አለው
-
-```json
-{
-  "schema_version": 1,
-  "network_id": "hash:4978D0BD15FC32B834672B27BBD8A03653B1DF060A1EEE7E9374D29AF3886D91#6774",
-  "network_prefix": 369,
-  "authority": "<TAIRA_FAUCET_AUTHORITY_I105>",
-  "asset_definition_id": "6TEAJqbb8oEPmLncoNiMRbLEK6tw",
-  "amount": "25000"
-}
-```
-
-ፖሊሲው ያልተፈረመ የማግኛ ውሂብ ነው። አውቶሜሽን እያንዳንዱን ምላሽ ከማመን ይልቅ የሚጠብቀውን ፈቃድ ያለው አካል፣ የንብረት ትርጉምና መጠን አስቀድሞ መወሰን አለበት። `prepare` ከሰጧቸው እሴቶች የሚለይ የተዘጋጀ ግብይት አይቀበልም።
-
-ጥያቄውን ያዘጋጁና ይላኩ:
-
-```bash
-export TAIRA_FEE_ASSET="$(
-  jq -er '.asset_definition_id' ./taira-faucet-policy.json
-)"
+  | jq '{authority, authority_public_key, asset_definition_id, amount}'
 
 iroha --config ./taira.client.toml --fee-payer authority \
   taira account faucet prepare \
-  --journal ./taira-faucet \
-  --issuer "$(jq -er '.authority' ./taira-faucet-policy.json)" \
-  --asset-definition "$TAIRA_FEE_ASSET" \
-  --amount "$(jq -er '.amount' ./taira-faucet-policy.json)"
+  --issuer "$(jq -er .authority ./taira-faucet-policy.json)" \
+  --issuer-public-key "$(jq -er .authority_public_key ./taira-faucet-policy.json)" \
+  --asset-definition "$(jq -er .asset_definition_id ./taira-faucet-policy.json)" \
+  --amount "$(jq -er .amount ./taira-faucet-policy.json)" \
+  --journal ./taira-faucet-journal
 
 iroha --config ./taira.client.toml \
-  taira account faucet submit --journal ./taira-faucet
+  taira account faucet submit --journal ./taira-faucet-journal
 ```
 
-`prepare` የጆርናል ማውጫውን በግል መዳረሻ ይፈጥራል፣ ያለውንም መተካት አይቀበልም፤ ስለዚህ ለእያንዳንዱ ጥያቄ አዲስ ማውጫ ይጠቀሙ። ፋውሴቱ ክፍት የሙከራ አውታረ መረብ አገልግሎት ነው። `submit` `Pending` ካለ፣ ጊዜው ካለቀ ወይም `502` ካገኘ ሌላ ጥያቄ ከማዘጋጀት ይልቅ በዚያው ውቅርና ጆርናል `taira account faucet resume` ያስኪዱ። ያረጀ የሥራ ማስረጃ መልሕቅ `prepare`ን ያከሽፋል፤ በአዲስ የጆርናል ማውጫ እንደገና ያዘጋጁ።
+ፖሊሲው ገንዘቡን ማን እንደሚሰጥና መጠኑ ስንት እንደሆነ ይገልጻል። ጥያቄ ከማዘጋጀትዎ በፊት የሰጪውን ማንነት የአውታረ መረቡ ኦፕሬተር ይፋ ካደረገው ጋር ያመሳክሩ። `503` ከ`account_faucet_disabled` ኮድ ጋር ከተመለሰ የተሰማራው ሥርዓት የቶከን ማከፋፈያ እንደሌለው ያሳያል።
 
-ከዚያ የራስዎን ክፍያ የሚከፍሉ ግብይቶችን ከማስገባትዎ በፊት ለተደገፈው ንብረት ድምጽ ይስጡ -
+ፖሊሲው ያልተፈረመ የማግኛ ውሂብ ነው። አውቶሜሽን እያንዳንዱን ምላሽ ከማመን ይልቅ የሚጠብቀውን ፈቃድ ያለው አካል፣ የንብረት ትርጉምና መጠን አስቀድሞ መወሰን አለበት። `prepare` ከሰጧቸው እሴቶች የሚለይ የተዘጋጀ ግብይት አይቀበልም።
+
+የሂደቱ መዝገብ ማውጫ አዲስ መሆን አለበት። የተፈረመውን የገንዘብ ማግኛ ጥያቄ ስለሚይዝ ሂደቱ ቢቋረጥ ሁለተኛ ጥያቄ ሳያስፈልግ ከቆመበት ሊቀጥል ይችላል፦
+
+```bash
+iroha --config ./taira.client.toml \
+  taira account faucet resume --journal ./taira-faucet-journal
+```
+
+ግብይቶችን ከመላክዎ በፊት ቀሪ ሒሳቡን ያረጋግጡ፦
 
 ```bash
 iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
+  --definition-alias xor#universal \
   --account <TAIRA_I105_ACCOUNT_ID>
 ```
 
 ጥያቄው ከተተገበረ ግን ንብረቱ ገና ካልታየ ሁኔታን የሚቀይሩ ክዋኔዎችን ከመላክዎ በፊት ይጠብቁና ንባቡን እንደገና ይሞክሩ።
 
-የገንዘብ አገልግሎቱ ለ Taira ሙከራ መረብ ገንዘብ ብቻ ነው። በ Minamoto ፍሰቶች ውስጥ የሙከራ XOR፣ የገንዘብ አገልግሎት መለያዎች ወይም የ Taira የቅድመ-ማስጠንቀቂያ ፈራሚዎችን አይጠቀሙ።
+የቶከን ማከፋፈያው ይፋዊ አገልግሎት ነው። ለጥያቄዎ `502` ከተመለሰ ወይም የመጠበቂያ ጊዜው ካበቃ ቁልፎችዎን ወይም ውቅርዎን ከመቀየርዎ በፊት ይጠብቁ።
 
-## 5. የ Minamoto የደንበኛ ውቅር ይፍጠሩ {#_5-create-a-minamoto-client-config}
+ማከፋፈያው ለTaira የሙከራ መረብ ገንዘብ ብቻ ያገለግላል። የሙከራ መረብ XOR፣ የማከፋፈያ መለያዎችን ወይም የTaira የሙከራ ፈራሚዎችን በMinamoto የሥራ ሂደቶች ውስጥ አይጠቀሙ።
+
+## 5. የMinamoto ደንበኛ ውቅር ይፍጠሩ {#_5-create-a-minamoto-client-config}
 
 Minamotoን ከመጠቀምዎ በፊት የዋናውን አውታረ መረብ አገልግሎት አድራሻ ከኦፕሬተሩ ጋር ያረጋግጡ፤ የTLS ምስክር ወረቀቱ ከአስተናጋጁ ስም ጋር መዛመዱንም ይፈትሹ።
 
-ለ Minamoto የተለየ የቁልፍ ጥንድ ይጠቀሙ። ለዋና መረብ Taira ቁልፎችን እንደገና አይጠቀሙ።
+ለMinamoto የተለየ የቁልፍ ጥንድ ይጠቀሙ። የTaira ቁልፎችን ለዋናው መረብ መልሰው አይጠቀሙ።
 
-`minamoto.client.toml` ይፍጠሩ
+`minamoto.client.toml`ን ይፍጠሩ፦
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000753"
-# The exact `network_id` from https://minamoto.sora.org/v1/accounts/capabilities
 network_id = "<MINAMOTO_NETWORK_ID>"
 torii_url = "https://minamoto.sora.org/"
 
 [account]
 profile = "minamoto"
-public_key = "<ED25519_PUBLIC_KEY_HEX>"
-private_key = "<ED25519_PRIVATE_KEY_HEX>"
+public_key = "<PUBLIC_KEY>"
+private_key_file = "./minamoto-client-key/private.key"
 
 [transaction]
-time_to_live_ms = 100000
-status_timeout_ms = 15000
+time_to_live_ms = 120000
+status_timeout_ms = 100000
 nonce = false
 ```
 
-በላይኛው ደረጃ ያለው `chain` የአሁኑ የSORA Nexus ዋና አውታረ መረብ ሰንሰለት ID ነው፣ `network_id` ደግሞ ትክክለኛው የMinamoto አውታረ መረብ ማንነት ነው፤ ከመጀመሪያው የተፈረመ ክዋኔ በፊት ከcapabilities መንገድ ያንብቡት። `[account].profile = "minamoto"` የMinamoto I105 የሰንሰለት መለያያን ይመርጣል፤ የመገናኛ ነጥቡ አስተናጋጅ ስምና የሰንሰለት ID በስውር አይመርጡትም።
+በላይኛው ደረጃ ያለው `chain` የSORA Nexus ዋና መረብ ሰንሰለት ID ነው። `[account].profile = "minamoto"` የMinamoto I105 ሰንሰለት መለያ ቁጥርን ይመርጣል። የግንኙነት ነጥቡ አስተናጋጅ ስምም ሆነ የሰንሰለቱ ID በተዘዋዋሪ አይመርጡትም።
 
-የ Minamoto የህዝብ ቁልፍን ከዋና መረብ ቅድመ ቅጥያ ጋር ወደ ነጠላ ፕሮቶኮል-ስታንዳርድ I105 መለያ መታወቂያ ይለውጡ
+የአውታረ መረቡን ID ከዋናው መረብ ኦፕሬተሮች በሚያምኑት የመገናኛ ዘዴ ያግኙ። የግንኙነት ነጥቡም በ`/v1/accounts/capabilities` ያሳየዋል። የግንኙነት ነጥብ የራሱን ማንነት በራሱ ማስረዳት ስለማይችል ያንን ምላሽ ለማመሳከር ብቻ ይጠቀሙበት።
+
+የዋናውን መረብ ቅድመ ቅጥያ በመጠቀም የMinamoto ይፋዊ ቁልፍን ወደ መደበኛው የI105 መለያ ID ይቀይሩ፦
 
 ```bash
-iroha tools address convert --profile minamoto <ED25519_PUBLIC_KEY_HEX>
+iroha tools address convert --profile minamoto <PUBLIC_KEY>
 ```
 
-መለያው በዋና መረብ የመሳፈሪያ ወይም የአስተዳደር ፍሰት በኩል እስኪቀርብ እና እስኪደገፍ ድረስ የተነበበ ጎን ቼኮችን ብቻ ያሂዱ -
+በዋናው መረብ የተጠቃሚዎች ማስጀመሪያ ወይም የአስተዳደር ሂደት መለያው ተዘጋጅቶ ገንዘብ እስኪገባለት ድረስ የንባብ ፍተሻዎችን ብቻ ያስኪዱ፦
 
 ```bash
 iroha --config ./minamoto.client.toml ledger domain list --limit 5
 ```
 
-የTaira ፋውሴት ወይም መሠረታዊ ሙከራ ትዕዛዞችን በMinamoto ላይ አያስኪዱ።
+የTaira ቶከን ማከፋፈያ ትእዛዞችን በMinamoto ላይ አያስኪዱ።
 
-## 6. የ Minamoto መለያን በ XOR ይደግፉ {#_6-fund-a-minamoto-account-with-xor}
+## 6. ወደ Minamoto መለያ XOR ያስገቡ {#_6-fund-a-minamoto-account-with-xor}
 
-Minamoto ክፍያዎች የሚከፈሉት በምርት XOR ነው፣ እና Minamoto ምንም የህዝብ የቴስትኔት የገንዘብ ድጋፍ አገልግሎት የለውም። የተዋቀረውን መለያ በተፈቀደው የዋና መረብ መሳፈሪያ ወይም የግምጃ ቤት ዝውውር የገንዘብ ድጋፍ ያድርጉ ወይም XOR ከነባር የገንዘብ ድጋፍ Minamoto መለያ ይቀበሉ።
+የMinamoto የአገልግሎት ክፍያዎች በእውነተኛ XOR ይከፈላሉ፣ Minamoto ደግሞ ይፋዊ የቶከን ማከፋፈያ የለውም። ባዋቀሩት መለያ ውስጥ ለዋናው መረብ በጸደቀ የተጠቃሚዎች ማስጀመሪያ ሂደት ወይም ከግምጃ ቤት በሚደረግ ዝውውር ገንዘብ ያስገቡ፣ ወይም ገንዘብ ካለው ነባር የMinamoto መለያ XOR ይቀበሉ።
 
-የመጻፍ ክዋኔ ከማስገባትዎ በፊት ነጠላ ፕሮቶኮል-ደረጃውን የጠበቀ የመለያ መታወቂያ እና የገንዘብ ድጋፍ በተነባቢ-ብቻ ቼኮች ያረጋግጡ። Minamoto XOR ን እንደ የምርት ፈንድ ይያዙ በመጀመሪያ በ Taira ላይ ተመሳሳይ ክዋኔን ይለማመዱ፣ የተለዩ የምርት ቁልፎችን ያስቀምጡ እና የዋና ኔት ግብይት ዳግም ሊጀመር ይችላል ብለው አያስቡ።
+የመጻፍ ጥያቄ ከማስገባትዎ በፊት መደበኛውን የመለያ ID እና ገንዘብ መግባቱን በንባብ ብቻ ያረጋግጡ። የMinamoto XOR እንደ እውነተኛ ገንዘብ ይያዙ። መጀመሪያ ያንኑ ክዋኔ በTaira ላይ ይለማመዱ፣ ለተጨባጭ ሥራ የተለዩ ቁልፎች ይያዙ፣ በዋናው መረብ ላይ የተፈጸመን ግብይት ወደ ቀድሞ ሁኔታው መመለስ ይቻላል ብለውም አይገምቱ።
 
 Taira XOR የ Minamoto ክፍያዎችን አይከፍልም። የሙከራ መረብ ቀሪ ሂሳቦችና የገንዘብ ጥያቄዎች ወደ Minamoto አይተላለፉም።
 
@@ -455,7 +522,15 @@ Taira XOR የ Minamoto ክፍያዎችን አይከፍልም። የሙከራ መ
 apps.universal
 ```
 
-መለያዎ የሚፈለጉትን ፈቃዶች ካገኘ በኋላ ለጎራው ከሚስጥር ነፃ የሆነ `AliasSetupPlanRequestV1` ዓላማ ይፍጠሩ እና ገላጭ እቅድ አውጪውን ይጠቀሙ -
+ጎራ በኪራይ ይገኛል። ገንዘብ ያለበት መለያ የአንድ ዓመት ኪራይና የግብይት አገልግሎት ክፍያዎችን በመክፈል ያልተያዘ ስም ማግኘት ይችላል። የMusubi የኪስ ቦርሳ ኪራዩን ገምቶ ጎራውን በአንድ ደረጃ ይመዘግባል፦
+
+```bash
+musubi wallet namespace <YOUR_NAME>.universal
+```
+
+ሳያስገቡ ለመፈረም `--prepare` ያክሉ፣ ከዚያም የታየውን የሂደት መዝገብ ዱካ ለ`--submit` ያስተላልፉ።
+
+መጀመሪያ ዕቅዱን በፋይል መልክ ለመገምገም ጎራውን በJSON የድርጊት ዕቅድ ውስጥ ይግለጹና የ`iroha` ዕቅድ ማዘጋጃውን ይጠቀሙ። [የSNS መዝጋቢ API](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sns/registrar_api.md) የድርጊት ዕቅዱን መስኮች ይገልጻል፦
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -467,17 +542,7 @@ iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-apps-domain.plan.json
 ```
 
-ለ Minamoto፣ የተለየ የዋና መረብ ዓላማ እና እቅድ ያፍጠሩ እና ያጽድቁ። ዕቅዶች ከሰንሰለታቸው፣ ከፍቃድ ርእሰ መምህራን፣ ከቀጥታ-ሁኔታ መልህቅ እና ከጊዜ ገደብ ጋር የተሳሰሩ ናቸው፣ ስለዚህ የ Taira እቅድ ሊተዋወቅ ወይም ሊደግም አይችልም -
-
-```bash
-iroha --config ./minamoto.client.toml \
-  app alias setup plan \
-  --intent-file ./minamoto-apps-domain.intent.json \
-  --plan-file ./minamoto-apps-domain.plan.json
-
-iroha --config ./minamoto.client.toml --fee-payer authority \
-  app alias setup apply --plan-file ./minamoto-apps-domain.plan.json
-```
+ዕቅዱን በአንድ ደቂቃ ውስጥ ይተግብሩ ወይም እንደገና ይፍጠሩት። ዕቅዱ ከአውታረ መረቡ፣ ኃላፊነት ካለበት መለያና ሲዘጋጅ መሠረት ካደረገው የመዝገብ ሁኔታ ጋር የታሰረ ስለሆነ የTaira ዕቅድ በMinamoto ላይ አይሠራም። `minamoto.client.toml` ተጠቅመው ለዋናው መረብ የተለየ ዕቅድ ያመንጩና ያጽድቁ።
 
 የመለያ ተለዋጭ ስሞች ያንኑ የውሂብ ቦታ ድህረ ቅጥያ ይጠቀማሉ:
 
@@ -486,52 +551,83 @@ alice@apps.universal
 alice@universal
 ```
 
-ጥብቅ የመለያ መስኮች አሁንም ነጠላ ፕሮቶኮል-መደበኛ I105 መለያ መታወቂያዎችን ይጠቀማሉ። ተለዋጭ ስሞችን ወደ ነጠላ ፕሮቶኮል-መደበኛ መለያ መታወቂያዎች የሚፈቱ በሰው ሊነበቡ የሚችሉ ማሰሪያዎች አድርገው ይያዙ።
+ቅርጸታቸው በጥብቅ የተወሰነ የመለያ መስኮች አሁንም መደበኛ የI105 መለያ ID ይጠቀማሉ። ተለዋጭ ስሞችን ሰው በቀላሉ ሊያነባቸው የሚችልና ወደ መደበኛ የመለያ ID የሚያመለክቱ ማሰሪያዎች አድርገው ይዩ።
 
 ## 8. አዲስ የውሂብ ቦታ ያቋቁሙ {#_8-provision-a-new-dataspace}
 
+አዲስ የውሂብ ቦታ በሚያስተናግደው አውታረ መረብ ላይ ለውጥ ስለሚያመጣ የዚያ አውታረ መረብ ኦፕሬተርና የውሂብ ቦታው ባለቤት ሁለቱም ይሳተፋሉ። የውሂብ ቦታውን በአነስተኛ የTOML ፋይል ውስጥ ይገልጻሉ። የ`iroha dataspace` ትእዛዞች ደግሞ ዕቅዱን ያዘጋጃሉ፣ ይተገብራሉ፣ ይፈትሻሉ። አዲሱን የውሂብ ቦታ የሚያስኬዱት የአስተናጋጁ አውታረ መረብ አረጋጋጮች ናቸው።
+
 አዲስ የውሂብ ቦታ በወላጅ አውታረ መረቡ ላይ ኮሚት የሚደረግ የካታሎግ ለውጥ ነው እንጂ የደንበኛ ቅንብር አይደለም። የሚደገፈው ትዕዛዝ `iroha dataspace plan|apply|status` ነው። ለግል መተግበሪያ አንድ የውሂብ ቦታን በወላጅ አውታረ መረቡ ነባር አረጋጋጮች ላይ ያስመዘግባል። ይህ አፈጻጸም ከተፈረመው የጀነሲስ ዝርዝር ጋር የሚዛመዱ አራት የአሁን NPoS አረጋጋጮች ያሉት HTTPS ወላጅ ይፈልጋል፤ በባለቤቱ የሚቀርቡ ኮሚቴዎችን፣ የSSH ወይም የጠርዝ ዝግጅትን እና የ`[monitor]` ቅንብሮችን ውድቅ ያደርጋል። የወላጁ አረጋጋጮች በአዲሱ የውሂብ ቦታ መስመር ላይ ያሉ ብሎኮችን ያረጋግጣሉ፤ ዓለም አቀፉ ሰንሰለት እነዚያን ብሎኮች በማጣቀሻ ያዋህዳል፣ ግብይቶቻቸውንም በጋራ ሁኔታ ላይ ያስፈጽማል፤ ስለዚህ የውሂብ ቦታው ለብቻው የተፈረመ የውሂብ ቦታ ሥር አይደለም። የተገደበ ታይነት የTorii ንባቦችን እና የአቻ ለአቻ ስርጭትን ያጣራል፤ ነገር ግን እያንዳንዱ የወላጅ አረጋጋጭ እና ታዛቢ የዚያን መስመር ውሂብ አሁንም ያስፈጽማል እና ያከማቻል፦ የተገደበ ማለት ሚስጥራዊ ማለት አይደለም።
 
-እንደ `dpn.toml` ያለ ፍቺ ይፍጠሩ፤ [በማከማቻው ውስጥ ያለውን የDPN ፍቺ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/dataspaces/dpn.toml) ይከተሉ፦
+ይህ የሥራ ሂደት ለተጨባጭ ሥራ በሚውሉ አውታረ መረቦች ላይ ለመጠቀም ብቁ መሆኑ አልተረጋገጠም። በሙከራ መረብ ላይ ይለማመዱት።
 
-```toml
-[dataspace]
-name = "dpn"
-network = "https://taira.sora.org"
-owner_key = "~/.iroha/keys/dpn-owner.key"
-account_alias = "admin"
-max_fee = "25000" # Total cap, in the parent's fee asset
-```
+### ቅድመ ሁኔታዎች {#prerequisites}
 
-ፍቺው የባለቤቱን ውሳኔዎች ብቻ ይይዛል፦ ስሙን፣ ወላጅ አውታረ መረቡን፣ የባለቤቱን ቁልፍ፣ እንደ `admin` ያለ አማራጭ `account_alias` መለያ ስም (በዚህ ምሳሌ `admin@dpn` ተብሎ የሚመዘገብ) እና አጠቃላይ የክፍያ ጣሪያውን። የተገደበ ታይነት፣ የወላጁ ኮሚቴ እና የአንድ ዓመት የስም ቦታ ኪራይ ነባሪዎች ናቸው። የባለቤቱ መለያ ከ`owner_key` ካለው Ed25519 ቁልፍ ይመነጫል፤ ፍቺው የቁልፉን ዱካ ይይዛል እንጂ ቁልፉን ፈጽሞ አይይዝም። በUnix ላይ የባለቤቱ እና የኦፕሬተሩ የቁልፍ ፋይሎች እያንዳንዳቸው በአሁኑ ተጠቃሚ የተያዘ፣ ሁነታው በትክክል `0600` የሆነ እና አንድ ማገናኛ ብቻ ያለው መደበኛ ፋይል መሆን አለባቸው፤ በWindows ላይ እያንዳንዳቸው ለአሁኑ ተጠቃሚ ብቻ የተፈቀደ የተጠበቀ ACL ያስፈልጋቸዋል። `max_fee` ለትክክለኛዎቹ የስም ቦታ ኪራዮች እና መልሶ ማግኛን ጨምሮ ለሦስቱም የማሰማራት ግብይቶች፣ የወላጁ የስም ቦታ ፖሊሲ በሚመርጠው የክፍያ ንብረት የሚሰላ አንድ ጣሪያ ነው። ዜሮ ጣሪያ ውድቅ ይደረጋል።
+| ተሳታፊ | የሚያስፈልገው |
+| --- | --- |
+| የአስተናጋጁ አውታረ መረብ ኦፕሬተር | በዋስትና የተያዘ ንብረት ማስረጃ የሚጠቀሙና Torii በHTTPS የሚያቀርቡ አራት አረጋጋጮች። ለእያንዳንዳቸው የ`Committee` ማንነት ማረጋገጫ መመዝገብ አለበት |
+| የአስተናጋጁ አውታረ መረብ ኦፕሬተር | አውታረ መረቡንና አረጋጋጮቹን የሚለይ፣ በሚያምኑት የመገናኛ ዘዴ የተላከልዎት የእምነት መገለጫ ፋይል |
+| የውሂብ ቦታው ባለቤት | ገንዘብ ያለበትና ለውሂብ ቦታ ምዝገባ የሚያስፈልገውን `CanSetParameters` ፈቃድ የያዘ መለያ |
+| የውሂብ ቦታው ባለቤት | ማንነትን ማረጋገጥ ለሚጠይቁ የንባብ ጥያቄዎች አረጋጋጮቹ የሚቀበሉት የኦፕሬተር ቁልፍ። ይህ የባለቤቱ ቁልፍ አይደለም |
 
 ትዕዛዞቹ ይፋዊ የእምነት መገለጫም ይፈልጋሉ። የአውታረ መረቡ ኦፕሬተር ለእያንዳንዱ ወላጅ አውታረ መረብ መገለጫውን በ`iroha dataspace export-profile` ከተፈረመው ጀነሲስ፣ ከጀነሲስ የሕዝብ ቁልፍ፣ ከአራቱ የአረጋጋጭ አቻ መዝገቦች እና ለብቻቸው ከተመረጡት የአውታረ መረብ መታወቂያ፣ የሰንሰለት መታወቂያ እና የመለያ አድራሻ መለያያ እሴት ያወጣል። መገለጫውን ከኦፕሬተሩ በታመነ መንገድ ያግኙ፦ የአንድ መገናኛ ነጥብ የራሱ ምላሾች የእምነት ሥሩን ሊመርጡ አይችሉም። የአረጋጋጮቹ ማንነቶች እና የግንባታ እና የውቅር አሻራዎቻቸው እስከተዛመዱ ድረስ መገለጫውን በዚያ ወላጅ ላይ ለሚደረጉ አዳዲስ ማሰማራቶች እንደገና ይጠቀሙ። የተረጋገጡ የአውታረ መረብ ንባቦች የተመረጡት አረጋጋጮች በፈቃድ ዝርዝራቸው ውስጥ ማካተት ያለባቸውን የተለየ የኦፕሬተር ምስክርነት ይፈልጋሉ፤ ከባለቤቱ ቁልፍ ለይተው ያስቀምጡት።
 
-ዕቅድ ከማውጣቱ በፊት የወላጁ ኦፕሬተር ለተመረጡት አረጋጋጮች በተመሳሳይ ቁልፎች እና በታመኑ የይዞታ ማረጋገጫዎች `Committee` ምስክርነቶችን መመዝገብ እና ማንቃት አለበት። ዓለም አቀፍ `Validator` ምስክርነቶች ብቻቸውን የመስመር ፊርማን አይፈቅዱም። የባለቤቱ መለያ ለካታሎጉ መጻፍ ትክክለኛውን `CanSetParameters` ፈቃድም ይፈልጋል። ዕቅድ ማውጣት ሁለቱንም ቅድመ ሁኔታዎች ይፈትሻል።
+### የውሂብ ቦታውን መግለጽ {#describe-the-dataspace}
 
-```bash
-iroha --operator-private-key-file ~/.iroha/keys/operator.key \
-  dataspace plan dpn.toml --trust ./parent-trust.json
+`dataspaces/payments.toml`ን ይፍጠሩ፦
 
-iroha --operator-private-key-file ~/.iroha/keys/operator.key \
-  dataspace apply dpn.toml --trust ./parent-trust.json
-
-iroha --operator-private-key-file ~/.iroha/keys/operator.key \
-  dataspace status dpn.toml --trust ./parent-trust.json
+```toml
+[dataspace]
+name = "payments"
+network = "https://taira.sora.org"
+owner_key = "~/.iroha/keys/payments-owner.key"
+account_alias = "admin"
+max_fee = "25000"
 ```
 
-`plan` አራቱንም አረጋጋጮች ያረጋግጣል፣ የባለቤቱን ፈቃዶች እና የገንዘብ አቅርቦት ይፈትሻል፣ ጥቅም ላይ ያልዋለ መስመር ይመድባል፣ ኮሚቴውን እና ትክክለኛዎቹን የተለዋጭ ስም ዋጋዎች ያወጣል፣ ግብይት ሳያስገባም ሊገመገም የሚችል ዕቅድ ያስቀምጣል። `apply` አስፈላጊ ከሆነ ያቅዳል፤ ከዚያም የካታሎግ ምዝገባን፣ የባለቤትነት ፈቃድ ስጦታን እና የሚከፈልበትን የስም ቦታ ምዝገባ ያራምዳል። `status` ፈጽሞ አያስገባም፤ የተያዙትን ግብይቶች ከአዲስ የተረጋገጠ ሁኔታ አንጻር ይፈትሻል። ምንም የደንበኛ ውቅር፣ በእጅ የሚዘጋጅ ማኒፌስት ወይም የመስመር መታወቂያ አያስፈልግም።
+`max_fee` ለስም ኪራዮችና ለሁሉም ግብይቶች የሚከፍሉትን ጠቅላላ መጠን ይገድባል። የባለቤቱን ቁልፍ ፋይል ማንበብ የሚችሉት እርስዎ ብቻ መሆን አለብዎት። በነባሪነት የውሂብ ቦታ የግል ነው፣ ስሙም ለአንድ ዓመት ይከራያል።
 
-የግል መዝገቡ በ`~/.iroha-dataspaces` ስር ይገኛል፤ ከቀየሩት ያንኑ የ`--state` ማውጫ ለእያንዳንዱ ትዕዛዝ ያስተላልፉ፤ ለጠቅላላው ክዋኔም ይጠብቁት። እያንዳንዱ የተፈረመ ግብይት ከመላኩ በፊት ይያዛል። የጊዜ ገደብ ካለፈ ወይም ምላሽ ከጠፋ በኋላ ያንኑ ትዕዛዝ በተመሳሳይ ፍቺ፣ የእምነት መገለጫ እና ሁኔታ እንደገና ያሂዱ፦ ያንን ግብይት መከታተሉን ይቀጥላል፤ ምትክም ፈጽሞ አያስገባም። እያንዳንዱ ጥሪ አንድ የ`--timeout-ms` በጀት ይጋራል (በነባሪ 180000 ms)። የተረጋገጡ የመጨረሻነት ማረጋገጫዎች ዕቅድ ከመኖሩ በፊትም ይያዛሉ፤ በሚቀጥለው ሩጫም በአካባቢው እንደገና ይረጋገጣሉ። የተቀመጠ ዕቅድ ተመሳሳይ የተፈቱ የክዋኔ ግብዓቶችን እና የእምነት ፒኖችን ይፈልጋል፤ ፍቺውን ማንቀሳቀስ ወይም `owner_key`ን ያንኑ ቁልፍ ወደያዘ ሌላ ፋይል መጠቆም ትስስሩን ይጠብቃል። ዕቅድ ከመቀመጡ በፊት ዕቅድ ማውጣቱ ካልተሳካ `max_fee`ን ብቻ ያስተካክሉ እና `plan`ን እንደገና ያሂዱ፤ የተረጋገጡት ማረጋገጫዎች ይቆያሉ። የስም ቦታ የዋጋ ግምቶቹ የትኛውም ደረጃ ከመፈረሙ በፊት ጊዜያቸው ካለፈ ከ`apply` በፊት `plan`ን እንደገና ያሂዱ። ቀደም ያለ ደረጃ ከተፈረመ በኋላ `apply` የተለዋጭ ስሙን ስሞች፣ ባለቤት፣ ውሎች፣ ፖሊሲ እና ትክክለኛ ኪራይ እየጠበቀ ያልተፈረመውን የተለዋጭ ስም ግብይት የጊዜ ገደብ ሊያራዝም ይችላል።
+### ማቀድ፣ መተግበርና መፈተሽ {#plan-apply-and-check}
 
-መስመሩ የካታሎግ ግብይቱ የብሎክ ከፍታ ሲደመር ሁለት ላይ ይነቃል። የካታሎግ፣ የባለቤትነት እና የስም ቦታ ግብይቶች ዓለም አቀፉን ሰንሰለት ይጠቀማሉ፤ የመተግበሪያ ግብይቶች መስመሩ ንቁ ከሆነ በኋላ አዲሱን የውሂብ ቦታ ያነጣጥራሉ። ማሰማራቱ የሚጠናቀቀው ኮሚት የተደረገው የካታሎግ እና የስም ቦታ ሁኔታ ከዕቅዱ ጋር ሲዛመድ እና እያንዳንዱ የተመረጠ አረጋጋጭ የሚጠበቀውን ንቁ የመስመር ኢንስታንስ ሲያሂድ ብቻ ነው። የካታሎግ ግቤት ብቻውን የሚሠራ የውሂብ ቦታ አያቋቁምም። የባለአራት-አረጋጋጭ ልምምድ፣ ሙሉ የሪግሬሽን ሩጫ ወይም የተወሰነ ቆይታ ያለው የጽናት ሙከራ አማራጭ ምርመራ ነው እንጂ የማሰማራት ቅድመ ሁኔታ አይደለም።
+```bash
+iroha --operator-private-key-file /PRIVATE/operator.key \
+  dataspace plan dataspaces/payments.toml --trust /PRIVATE/network-profile.json
 
-የክዋኔው ማንነት ከአውታረ መረቡ፣ ከባለቤቱ እና ከውሂብ ቦታው ስም ይመነጫል፤ ስለዚህ እንደ Minamoto ባለ ሌላ ወላጅ ላይ ያለ የውሂብ ቦታ የራሱን ፍቺ፣ የእምነት መገለጫ እና ክዋኔ ይፈልጋል፤ የTaira ክዋኔ ወደዚያ ሊሸጋገር አይችልም። ለሙሉ የዕቅድ እና የመልሶ ማግኛ ደንቦች [የማሰማራት ውሉን](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_dataspace_deploy.md) ይመልከቱ።
+iroha --operator-private-key-file /PRIVATE/operator.key \
+  dataspace apply dataspaces/payments.toml --trust /PRIVATE/network-profile.json
+
+iroha --operator-private-key-file /PRIVATE/operator.key \
+  dataspace status dataspaces/payments.toml --trust /PRIVATE/network-profile.json
+```
+
+- `plan` አረጋጋጮቹን፣ ፈቃዶችዎንና ያለዎትን ገንዘብ ይፈትሻል። ከዚያም ለግምገማ የሚቀርብ ዕቅድ ያስቀምጣል። ግብይት አይልክም።
+- `apply` የውሂብ ቦታውን ይመዘግባል፣ የባለቤትነት መብቱን ይሰጣል፣ ስሙንም ይከራያል።
+- `status` ውጤቱን ከአውታረ መረቡ ያነባል። ግብይት በፍጹም አያስገባም።
+
+ትእዛዞቹ የደንበኛ ውቅር አይቀበሉም። ሁኔታቸውን በ`~/.iroha-dataspaces` ውስጥ ያስቀምጣሉ። ማውጫውን ያቆዩት። የመጠበቂያ ጊዜው ካበቃ በኋላ ያንኑ ትእዛዝ እንደገና ሲያስኪዱ ያንኑ ክዋኔ ከቆመበት ይቀጥላል።
+
+የክዋኔው ማንነት ከአውታረ መረቡ፣ ከባለቤቱ እና ከውሂብ ቦታው ስም ይመነጫል፤ ስለዚህ እንደ Minamoto ባለ ሌላ ወላጅ ላይ ያለ የውሂብ ቦታ የራሱን ፍቺ፣ የእምነት መገለጫ እና ክዋኔ ይፈልጋል፤ የTaira ክዋኔ ወደዚያ ሊሸጋገር አይችልም። ለሙሉ የዕቅድ እና የመልሶ ማግኛ ደንቦች [የማሰማራት ውሉን](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/docs/source/taira_dataspace_deploy.md) ይመልከቱ።
+
+`status` የ`deployment_complete` እሴት `true` መሆኑን ሲያሳይ ክዋኔው ተጠናቋል። ከዚያም አዲሱ የውሂብ ቦታ በይፋዊው ካታሎግ ውስጥም ይታያል፦
+
+```bash
+curl -fsS https://taira.sora.org/status \
+  -H 'Accept: application/json' \
+  | jq '.dataspace_catalog[] | select(.alias == "payments")'
+```
+
+[የውሂብ ቦታ ማሰማሪያ ዝርዝር መግለጫው](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/docs/source/taira_dataspace_deploy.md) የእምነት መገለጫውን፣ መልሶ የማግኘትና የማረጋገጥ ሂደቶችን በዝርዝር ያብራራል። ኦፕሬተሮች እያንዳንዱ መስመር ገላጭ ፋይሉ እንዳለውም መፈተሽ ይችላሉ፦
+
+```bash
+iroha --config ./operator.client.toml \
+  --operator-private-key-file /PRIVATE/operator.key \
+  app nexus lane-report --summary
+```
 
 ## ተዛማጅ ገጾች {#related-pages}
 
-- [Iroha 3 ን ጫን](/am/get-started/install-iroha.md)
-- [Iroha 3 በ CLI በኩል ያሂዱ](/am/get-started/operate-iroha-via-cli.md)
+- [Iroha 3 መጫን](/am/get-started/install-iroha.md)
+- [Iroha 3 በCLI ማስኬድ](/am/get-started/operate-iroha-via-cli.md)
 - [ለግል የውሂብ ቦታ ክፍያዎችን በስፖንሰር ይሸፍኑ](/am/get-started/private-dataspace-fee-sponsor.md)
-- [Torii የመጨረሻ ነጥቦች](/am/reference/torii-endpoints.md)
-- [የብሎክቼይን ጀነሲስ ማጣቀሻ](/am/reference/genesis.md)
+- [የTorii የግንኙነት ነጥቦች](/am/reference/torii-endpoints.md)
+- [የጀነሲስ ማጣቀሻ](/am/reference/genesis.md)

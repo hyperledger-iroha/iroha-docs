@@ -1,32 +1,33 @@
 ---
 translation_locale: ur
 translation_source: /blockchain/metadata.md
-translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a3b3d0b08b
+translation_source_hash: d057596f709115dc1d37416dc0bb30e918c452fe749d6c6598ec9e2c73265d22
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
+
 # میٹا ڈیٹا {#metadata}
 
-میٹا ڈیٹا ایک چیک شدہ کلیدی قدر کا نقشہ ہے جو لیجر اشیاء سے منسلک ہے۔ کلیدیں `Name` اقدار ہیں اور اقدار JSON (`Json`) پے لوڈ ہیں۔
+میٹا ڈیٹا کلید اور قدر کے جوڑوں کا ایک جانچا ہوا میپ ہے جو لیجر کے آبجیکٹس سے منسلک ہوتا ہے۔ کلیدیں `Name` قدریں ہوتی ہیں، اور قدریں JSON (`Json`) پے لوڈز ہوتی ہیں۔
 
-مندرجہ ذیل اشیاء میٹا ڈیٹا لے سکتے ہیں:
+ان آبجیکٹس میں میٹا ڈیٹا ہو سکتا ہے:
 
-- علاقہ جات
+- ڈومینز
 - اکاؤنٹس
-- اثاثے
-- اثاثہ جات کی تعریفیں
-- NFTs
-- RWAs
+- اثاثوں کے بیلنس
+- اثاثوں کی تعریفیں
+- NFT
+- RWA
 - ٹرگرز
-- لین دین
+- ٹرانزیکشنز
 
-چھوٹے وضاحتی یا انڈیکسنگ فیلڈز کے لئے میٹا ڈیٹا کا استعمال کریں جو لیجر کی حالت میں شامل ہیں۔ بڑے پے لوڈ کو WSV سے باہر ذخیرہ کیا جانا چاہئے اور ایک ڈائجسٹ ، URI ، یا SoraFS راستے کے ذریعہ حوالہ دیا جانا چاہئے.
+میٹا ڈیٹا کو ایسے چھوٹے وضاحتی یا انڈیکسنگ فیلڈز کے لیے استعمال کریں جنہیں لیجر کی حالت میں ہونا چاہیے۔ بڑے پے لوڈز کو WSV سے باہر محفوظ کریں اور ڈائجسٹ، URI یا SoraFS پاتھ سے ان کا حوالہ دیں۔
 
-میٹا ڈیٹا ، اثاثوں ، NFTs ، RWAs ، یا آف چین اسٹوریج کا انتخاب کرنے کے بارے میں رہنمائی کے ل see ، [میٹا ڈیٹا اور لیجر اسٹوریج کے اختیارات ](/ur/guide/configure/metadata-and-store-assets.md) دیکھیں.
+میٹا ڈیٹا، اثاثوں، NFT، RWA یا آف چین اسٹوریج میں سے انتخاب کی رہنمائی کے لیے [میٹا ڈیٹا اور لیجر اسٹوریج کے اختیارات](/ur/guide/configure/metadata-and-store-assets.md) دیکھیں۔
 
 ## Taira پر آزمائیں {#try-it-on-taira}
 
-میٹا ڈیٹا معمول کے وسائل کی تلاوتوں کے ذریعے نظر آتا ہے۔ اس کمانڈ میں Taira اثاثہ تعریفیں درج ہیں جن میں فی الحال میٹا ڈیٹا ہے:
+میٹا ڈیٹا وسائل کے عام ریڈز میں نظر آتا ہے۔ یہ کمانڈ Taira پر اثاثوں کی ان تعریفوں کی فہرست دیتی ہے جن میں اس وقت میٹا ڈیٹا موجود ہے:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
@@ -35,7 +36,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
     | {id, name, metadata}'
 ```
 
-ڈومینز اور اکاؤنٹس کے لئے ایک ہی پیٹرن کا استعمال کریں:
+ڈومینز اور اکاؤنٹس کے لیے بھی یہی طریقہ استعمال کریں:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
@@ -45,21 +46,25 @@ curl -fsS 'https://taira.sora.org/v1/accounts?limit=20' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-خالی آؤٹ پٹ کو درست نتیجہ سمجھیں۔ اس کا مطلب یہ ہے کہ Taira اشیاء کے موجودہ صفحے میں میٹا ڈیٹا نہیں ہے ، لیکن یہ نہیں ہے کہ اختتامی نقطہ ناکام ہوا۔
+خالی آؤٹ پٹ کو درست نتیجہ سمجھیں۔ اس کا مطلب ہے کہ Taira آبجیکٹس کے موجودہ صفحے میں میٹا ڈیٹا نہیں، یہ نہیں کہ اینڈ پوائنٹ ناکام ہوا۔
 
-## میٹا ڈیٹا کو اپ ڈیٹ کرنا {#updating-metadata}
+## میٹا ڈیٹا اپ ڈیٹ کریں {#updating-metadata}
 
-میٹا ڈیٹا Iroha کے ساتھ تبدیل کیا جاتا ہے خصوصی ہدایات:
+میٹا ڈیٹا Iroha کی خصوصی انسٹرکشنز سے بدلا جاتا ہے:
 
-- [`SetKeyValue`](/ur/blockchain/instructions.md#setkeyvalue-removekeyvalue) ایک کلید داخل کرتا ہے یا اسے تبدیل کرتا ہے۔
-- [`RemoveKeyValue`](/ur/blockchain/instructions.md#setkeyvalue-removekeyvalue) ایک کلید کو ہٹا دیتا ہے
+- [`SetKeyValue`](/ur/blockchain/instructions.md#setkeyvalue-removekeyvalue) کلید شامل کرتی ہے یا اس کی قدر بدلتی ہے
+- [`RemoveKeyValue`](/ur/blockchain/instructions.md#setkeyvalue-removekeyvalue) کلید ہٹاتی ہے
 
-ٹرانزیکشن جمع کرانے والی اتھارٹی کے پاس فعال رن ٹائم ویلیڈیٹر کی ضرورت کی اجازت ہونی چاہئے۔ ڈیفالٹ اجازت سطح کے لئے ، [اجازت ٹوکن](/ur/reference/permissions.md) دیکھیں۔
+دونوں ڈومینز، اکاؤنٹس، اثاثوں کی تعریفوں، NFT، RWA اور ٹرگرز پر کام کرتی ہیں۔ اثاثے کے بیلنس کا اپنا جوڑا ہے: `SetAssetKeyValue` اور `RemoveAssetKeyValue`۔ ٹرانزیکشن کا میٹا ڈیٹا دستخط شدہ ٹرانزیکشن کا حصہ ہے اور بعد میں بدلا نہیں جا سکتا۔
+
+ٹرانزیکشن میں میٹا ڈیٹا کی قدریں ڈیفالٹ کے طور پر 8 سطحوں تک نیسٹ کی جا سکتی ہیں۔ یہ حد آن چین پیرامیٹر `max_metadata_depth` مقرر کرتا ہے۔ اکاؤنٹ کی بعض کلیدیں خود لیجر کے لیے مخصوص ہیں، جیسے وہ کلید جو اثاثوں کی منتقلی کے کنٹرولز محفوظ رکھتی ہے، اور ان میں لکھنے کی کوشش رد کر دی جاتی ہے۔
+
+ٹرانزیکشن جمع کرانے والے مجاز اکاؤنٹ کے پاس وہ اجازت ہونی چاہیے جو رن ٹائم کی فعال توثیق کے لیے درکار ہے۔ ڈیفالٹ اجازتوں کے لیے [اجازت کے ٹوکن](/ur/reference/permissions.md) دیکھیں۔
 
 ٹیسٹ کے لیے ایسا اکاؤنٹ استعمال کریں جس میں کافی رقم ہو اور میٹاڈیٹا کے لیے نئی کلید منتخب کریں۔ نئی قدر لکھنے سے پرانی قدر بدل جاتی ہے۔ پڑھنے کے حقوق اور میٹاڈیٹا میں تبدیلی کی اجازت الگ الگ جانچیں۔ ہر مثال الگ چلائیں اور دستخط کی کلیدیں صرف پروگرام چلتے وقت فراہم کریں۔
 
 ```bash
-printf '%s\n' '{"tier":2}' |
+printf '{"tier":2}' |
   iroha --config "$IROHA_CONFIG" --fee-payer authority \
     account meta set --id "$ACCOUNT_ID" --key demoProfile
 iroha --config "$IROHA_CONFIG" account meta get --id "$ACCOUNT_ID" --key demoProfile
@@ -118,7 +123,7 @@ def demo_metadata(client, config, private_key):
 
 رجسٹرڈ دستخط کنندگان `FindAccountById` کے ذریعے اپنا میٹا ڈیٹا پڑھ سکتے ہیں۔ `CanReadAccountData` ایک مخصوص اکاؤنٹ کے میٹا ڈیٹا کی تمام کلیدیں اور قدریں پڑھنے کی اجازت دیتا ہے۔ `CanReadAllLedgerData` تمام اکاؤنٹس پر لاگو ہوتا ہے۔ حسب ضرورت ایگزیکیوٹر پڑھنے پر مزید پابندیاں لگا سکتا ہے۔ طے شدہ ایگزیکیوٹر میں اپنے اکاؤنٹ سے دوسرے اکاؤنٹ میں فیلڈز منتقل کرنے کے لیے مطلوبہ اکاؤنٹ پر `CanModifyAccountMetadata` کی اجازت درکار ہے۔
 
-Rust کی اس مثال میں ایک ہی ٹرانزیکشن کے ذریعے دو فیلڈز ایک اکاؤنٹ سے دوسرے اکاؤنٹ میں منتقل کیے جاتے ہیں۔ اس سے پہلے ڈیٹا پڑھنے کا عمل الگ ہے اور منزل کے اکاؤنٹ میں موجود قدریں تبدیل ہو سکتی ہیں۔ اگر بیک وقت کئی عمل ڈیٹا لکھ سکتے ہوں تو ٹرانزیکشن پر عمل درآمد کے دوران جانچیں کہ قدریں توقع کے مطابق ہیں۔ اس مثال میں [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/b1742e86fd3885b0ffb8ce2b81ca0839e51e88c7/crates/iroha/src/blocking.rs#L436-L453) استعمال کیا گیا ہے۔
+Rust کی اس مثال میں ایک ہی ٹرانزیکشن کے ذریعے دو فیلڈز ایک اکاؤنٹ سے دوسرے اکاؤنٹ میں منتقل کیے جاتے ہیں۔ اس سے پہلے ڈیٹا پڑھنے کا عمل الگ ہے اور منزل کے اکاؤنٹ میں موجود قدریں تبدیل ہو سکتی ہیں۔ اگر بیک وقت کئی عمل ڈیٹا لکھ سکتے ہوں تو ٹرانزیکشن پر عمل درآمد کے دوران جانچیں کہ قدریں توقع کے مطابق ہیں۔ اس مثال میں [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/src/blocking.rs#L406-L415) استعمال کیا گیا ہے۔
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -159,9 +164,68 @@ fn move_demo_metadata(
 }
 ```
 
-## واقعات {#events}
+## فیلڈ کس آبجیکٹ کا ہے {#which-object-owns-a-field}
 
-اعداد و شمار کے واقعات جب میٹا ڈیٹا تبدیل ہوتے ہیں تو جاری کیے جاتے ہیں۔ عام واقعہ کا پے لوڈ `MetadataChanged<Id>` ہے:
+میٹا ڈیٹا کا ہر فیلڈ ایک ہی آبجیکٹ کا ہوتا ہے۔ اسی آبجیکٹ سے طے ہوتا ہے کہ فیلڈ کو کون بدل سکتا ہے، کون پڑھ سکتا ہے، اور بعد میں اس کا کیا ہوتا ہے:
+
+| فیلڈ کہاں رکھیں | جب وہ اس کی وضاحت کرے | کون بدل سکتا ہے |
+| --- | --- | --- |
+| اکاؤنٹ | ایک گاہک یا ایک سسٹم | خود وہ اکاؤنٹ، یا اس اکاؤنٹ کے لیے `CanModifyAccountMetadata` رکھنے والا |
+| اثاثے کی تعریف | پوری کرنسی یا پورا ٹوکن، ہر رکھنے والے کے لیے | تعریف کا مالک، یا `CanModifyAssetDefinitionMetadata` رکھنے والا |
+| اثاثے کا بیلنس | ایک اکاؤنٹ میں ایک اثاثے کا بیلنس | بیلنس رکھنے والا اکاؤنٹ، تعریف کا مالک، یا `CanModifyAssetMetadata` یا `CanModifyAssetMetadataWithDefinition` رکھنے والا |
+| ڈومین | کوئی ادارہ یا نیم اسپیس | ڈومین کا مالک، یا `CanModifyDomainMetadata` رکھنے والا |
+| NFT | ایک منفرد چیز۔ جب اس چیز کو نیا مالک ملے تو فیلڈز بھی اس کے ساتھ منتقل ہو جاتے ہیں | اس ڈومین کا مالک جس میں NFT ہے، یا `CanModifyNftMetadata` رکھنے والا۔ صرف NFT کا مالک ہونے سے کوئی اسے نہیں بدل سکتا |
+| ٹرانزیکشن | ایک درخواست۔ بعد میں اسے کوئی نہیں بدل سکتا | دستخط کنندہ، دستخط کرنے سے پہلے |
+
+مثلاً گاہک کی وفاداری کی سطح گاہک کے اکاؤنٹ پر ہونی چاہیے۔ گھڑی کی وارنٹی گھڑی کے NFT پر ہونی چاہیے، کیونکہ اگلے مالک کو اس کی ضرورت ہوگی۔
+
+اثاثے کی ایسی کوئی قسم نہیں جو کلید اور قدر والا ڈیٹا محفوظ کرتی ہو۔ اگر آپ کو ایسا “اسٹور” چاہیے جسے کئی اکاؤنٹس مل کر استعمال کریں تو کسی ڈومین یا NFT کا میٹا ڈیٹا، یا کسی [کنٹریکٹ](/ur/blockchain/smart-contracts.md) کی حالت استعمال کریں۔ [میٹا ڈیٹا اور لیجر اسٹوریج کے اختیارات](/ur/guide/configure/metadata-and-store-assets.md) دیکھیں۔
+
+## کنٹریکٹ سے میٹا ڈیٹا بدلیں {#change-metadata-from-a-contract}
+
+کنٹریکٹ `ledger::account::set_metadata` اور `ledger::nft::set_metadata` سے میٹا ڈیٹا بدلتا ہے۔ یہ کنٹریکٹ گاہکوں کی وفاداری کی سطح محفوظ کرتا ہے:
+
+<<< @/public/examples/contracts/labels.ko{kotodama}
+
+دو اجازتیں ضروری ہیں۔ اگر ان میں سے کوئی ایک موجود نہ ہو تو کال ناکام ہو جاتی ہے اور کچھ نہیں بدلتا:
+
+- **کال کرنے والے کے لیے۔** کنٹریکٹ کا مالک ہر اس اکاؤنٹ کو `Editor` دیتا ہے جسے سطح بدلنے کی اجازت ہونی چاہیے۔ خود مالک کے اپنے اکاؤنٹ کو بھی یہ اجازت دینا ضروری ہے۔
+- **کنٹریکٹ کے لیے۔** کنٹریکٹ کال کرنے والے کے طور پر نہیں بلکہ اپنے ہی اکاؤنٹ کے طور پر کام کرتا ہے۔ اس لیے ہر گاہک کنٹریکٹ کے اکاؤنٹ کو خود اپنے اکاؤنٹ کے لیے `CanModifyAccountMetadata` دیتا ہے۔
+
+ایک تبدیلی اور کئی تبدیلیوں میں سے انتخاب کریں:
+
+| | `set_level` | `set_level_for_all` |
+| --- | --- | --- |
+| ایک کال میں اکاؤنٹس | 1 | زیادہ سے زیادہ 16 |
+| اگر ایک اکاؤنٹ ناکام ہو | دوسری کالز پر کوئی اثر نہیں پڑتا | کوئی اکاؤنٹ نہیں بدلتا |
+| ٹرانزیکشنز اور فیس | ہر اکاؤنٹ کے لیے ایک | پوری فہرست کے لیے ایک، مگر زیادہ گیس کے ساتھ |
+| کب استعمال کریں | الگ الگ تبدیلیوں کے لیے | ان تبدیلیوں کے لیے جو ایک ساتھ ہونی چاہییں |
+
+Kotodama کی فہرست کی زیادہ سے زیادہ لمبائی مقرر ہوتی ہے، اور یہ 64 سے زیادہ نہیں ہو سکتی۔ زیادہ اکاؤنٹس کے لیے کئی کالز بھیجیں اور ریکارڈ رکھیں کہ کون سی مکمل ہو چکی ہیں۔
+
+`json { level: level }` صحیح عدد کو اعشاری اسٹرنگ کے طور پر محفوظ کرتا ہے، جیسے `{"level":"2"}`۔ `get_int` صرف یہی شکل پڑھتا ہے۔ اگر کوئی کلائنٹ JSON نمبر `2` لکھ دے تو کنٹریکٹ ڈیکوڈ کی خرابی کے ساتھ رک جاتا ہے۔ ہر کلائنٹ میں صحیح اعداد اسٹرنگ کے طور پر لکھیں۔
+
+## CLI کے لیے JSON ان پٹ {#json-input-for-the-cli}
+
+`meta set` قدر کو اسٹینڈرڈ ان پٹ سے پڑھتی ہے اور اسے صرف کینونیکل JSON کی صورت میں قبول کرتی ہے:
+
+- آبجیکٹ کی کلیدیں حروفِ تہجی کی ترتیب میں ہوں
+- حصوں کے درمیان کوئی اسپیس یا نئی سطر نہ ہو
+- قدر کے بعد کوئی نئی سطر نہ ہو
+
+ورنہ کمانڈ `Json payload is valid but not in canonical lexical form` کے پیغام کے ساتھ رک جاتی ہے۔ `echo` کے بجائے `printf` استعمال کریں، کیونکہ `echo` آخر میں نئی سطر شامل کرتا ہے۔ `jq -cSj .` زیادہ تر موجودہ JSON فائلوں کو تبدیل کر دیتا ہے:
+
+```bash
+jq -cSj . profile.json |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ACCOUNT" --key profile
+```
+
+یہی اصول اجازت کے `payload` پر بھی لاگو ہوتا ہے۔ اس کے گرد موجود JSON میں اسپیس اور نئی سطریں ہو سکتی ہیں۔
+
+## ایونٹس {#events}
+
+میٹا ڈیٹا بدلنے پر ڈیٹا ایونٹس جاری ہوتے ہیں۔ ایونٹ کا عمومی پے لوڈ `MetadataChanged<Id>` ہے:
 
 ```mermaid
 classDiagram
@@ -176,17 +240,25 @@ class AccountMetadataChanged
 class AssetMetadataChanged
 class AssetDefinitionMetadataChanged
 class DomainMetadataChanged
+class NftMetadataChanged
+class RwaMetadataChanged
+class TriggerMetadataChanged
 
 MetadataChanged --> AccountMetadataChanged
 MetadataChanged --> AssetMetadataChanged
 MetadataChanged --> AssetDefinitionMetadataChanged
 MetadataChanged --> DomainMetadataChanged
+MetadataChanged --> NftMetadataChanged
+MetadataChanged --> RwaMetadataChanged
+MetadataChanged --> TriggerMetadataChanged
 ```
 
-استعمال [ڈیٹا ایونٹ فلٹرز](/ur/blockchain/filters.md#data-event-filters) صرف ایکٹیٹ ٹائپ یا آبجیکٹ کے لئے میٹا ڈیٹا واقعات کی رکنیت ID انضمام کے لئے اہم ہے.
+جب کوئی کلید شامل یا تبدیل کی جائے تو ایونٹ `MetadataInserted` ہوتا ہے، اور جب حذف کی جائے تو `MetadataRemoved`۔
 
-## استفسارات {#queries}
+[ڈیٹا ایونٹ فلٹرز](/ur/blockchain/filters.md#data-event-filters) استعمال کر کے میٹا ڈیٹا کے صرف ان ایونٹس کو سبسکرائب کریں جو آپ کی انٹیگریشن کے لیے اہم انٹیٹی کی قسم یا آبجیکٹ آئی ڈی سے متعلق ہوں۔
 
-میٹا ڈیٹا مطلوبہ اعتراض کے حصے کے طور پر واپس کیا جاتا ہے۔ مثال کے طور پر ، استعمال کریں [`FindAccountById`](/ur/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/ur/reference/queries.md#domains-and-peers), یا [`FindAssetDefinitionById`](/ur/reference/queries.md#assets-nfts-and-rwas). استعمال [`FindNfts`](/ur/reference/queries.md#assets-nfts-and-rwas) یا [`FindNftsByAccountId`](/ur/reference/queries.md#assets-nfts-and-rwas) کے لئے NFTs, اور [`FindRwas`](/ur/reference/queries.md#assets-nfts-and-rwas) کے لئے RWA بہت کچھ. پھر اعتراض کے میٹا ڈیٹا فیلڈ کو پڑھیں. NFT استفسار کے جوابات سے ظاہر ہوتا ہے NFT `content` نقشہ ریکارڈ میٹا ڈیٹا کے طور پر.
+## کوئریز {#queries}
 
-میٹا ڈیٹا چابیاں لیجر کی حالت کا حصہ ہیں ، لہذا انہیں مستحکم رکھیں اور ایپلیکیشن کے مخصوص ورژن کو انکوڈنگ سے بچیں جب JSON قدر اس ورژن کو صریح طور پر لے سکتی ہو۔
+میٹا ڈیٹا اسی آبجیکٹ کے ساتھ واپس آتا ہے جس کی کوئری کی جائے۔ مثال کے طور پر [`FindAccountById`](/ur/reference/queries.md#accounts-and-permissions)، [`FindDomainById`](/ur/reference/queries.md#domains-and-peers) یا [`FindAssetDefinitionById`](/ur/reference/queries.md#assets-nfts-and-rwas) استعمال کریں۔ NFT کے لیے [`FindNfts`](/ur/reference/queries.md#assets-nfts-and-rwas) یا [`FindNftsByAccountId`](/ur/reference/queries.md#assets-nfts-and-rwas)، اور RWA لاٹس کے لیے [`FindRwas`](/ur/reference/queries.md#assets-nfts-and-rwas) استعمال کریں۔ پھر آبجیکٹ کا میٹا ڈیٹا فیلڈ پڑھیں۔ NFT کوئریز کے جواب میں NFT کا `content` میپ ریکارڈ کے میٹا ڈیٹا کے طور پر ملتا ہے۔
+
+میٹا ڈیٹا کی کلیدیں لیجر کی حالت کا حصہ ہیں، اس لیے انہیں مستحکم رکھیں۔ اگر JSON قدر میں ورژن صراحتاً رکھا جا سکتا ہو تو ایپلیکیشن کے بدلتے ورژن کلید کے نام میں شامل نہ کریں۔

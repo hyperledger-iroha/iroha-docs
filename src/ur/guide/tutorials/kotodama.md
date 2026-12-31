@@ -1,10 +1,11 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
+translation_source_hash: 83878998fdefbaba16d090eb6d1e0549824f3b3c041b9fc9c4afc61bfb45cda0
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # Kotodama زبان کا تعارفی دورہ {#kotodama-language-tour}
 
 Kotodama `.ko` سورس کو Iroha ورچوئل مشین (IVM) کے لیے `.to` بائٹ کوڈ میں مرتب کرتا ہے۔ `seiyaku` ایک تعینات شدہ معاہدہ ہے جس کے نامزد عوامی انٹری پوائنٹس، پائیدار حالت اور واضح رسائی کے قواعد ہوتے ہیں۔ `module` میں دوبارہ قابل استعمال سورس اعلانات ہوتے ہیں جنہیں کوئی پیکیج برآمد کر سکتا ہے۔
@@ -61,7 +62,7 @@ koto doc --builtins
 
 طے شدہ بلڈ پروفائل `dev` ہے، اور آؤٹ پٹس `target/kotodama/dev` کے تحت جاتے ہیں: `counter.to`، `counter.manifest.json`، اور ہیش کلید والی معاون فائلیں جن میں سورس میپ شامل ہے۔ `.to` آرٹیفیکٹ اس انٹرفیس کو باندھتا ہے جسے نوڈ قبول کرتا ہے۔ اس کا مینی فیسٹ اور سورس میپ ٹولز کو اسی عین آرٹیفیکٹ کے مطابق کالز انکوڈ کرنے اور ناکامیوں کی وضاحت کرنے دیتے ہیں۔
 
-تعینات شدہ انسٹینس اس وقت تک زیر التواء رہتی ہے جب تک اس کا `hajimari` ہک مکمل نہ ہو؛ ہک چلانے والے اکاؤنٹ کو تعینات شدہ ایڈریس اور ہک کے عین سلیکٹر کے لیے [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) اجازت درکار ہے۔ انسٹینس کا موجودہ اکاؤنٹ مالک ان اکاؤنٹس کو جو `increment` کال کر سکتے ہیں، تعینات شدہ ایڈریس کے لیے `CanUseContractPermission` کے طور پر `Increment` دے سکتا ہے۔ جس کے پاس یہی اجازت پہلے سے ہو وہ بھی اسے کسی اور اکاؤنٹ کو دے سکتا ہے۔ کوئی بھی `current` کو کال کر سکتا ہے، کیونکہ اس کے اعلان میں واضح طور پر `authorize(anyone)` لکھا ہے۔ ایک تعینات شدہ ایڈریس کے لیے دی گئی اجازت کسی دوسرے ایڈریس کو نہیں کھولتی، چاہے دونوں یکساں بائٹ کوڈ چلاتے ہوں۔
+تعینات شدہ انسٹینس اس وقت تک زیر التواء رہتی ہے جب تک اس کا `hajimari` ہک مکمل نہ ہو؛ ہک چلانے والے اکاؤنٹ کو تعینات شدہ ایڈریس اور ہک کے عین سلیکٹر کے لیے [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs) اجازت درکار ہے۔ انسٹینس کا موجودہ اکاؤنٹ مالک ان اکاؤنٹس کو جو `increment` کال کر سکتے ہیں، تعینات شدہ ایڈریس کے لیے `CanUseContractPermission` کے طور پر `Increment` دے سکتا ہے۔ جس کے پاس یہی اجازت پہلے سے ہو وہ بھی اسے کسی اور اکاؤنٹ کو دے سکتا ہے۔ کوئی بھی `current` کو کال کر سکتا ہے، کیونکہ اس کے اعلان میں واضح طور پر `authorize(anyone)` لکھا ہے۔ ایک تعینات شدہ ایڈریس کے لیے دی گئی اجازت کسی دوسرے ایڈریس کو نہیں کھولتی، چاہے دونوں یکساں بائٹ کوڈ چلاتے ہوں۔
 
 ## برانڈ شدہ کلیدی الفاظ {#the-branded-keywords}
 
@@ -223,7 +224,7 @@ koto test trace counter.test.ko
 | `grant_seiyaku_permission(account, permission)` | ہدف انسٹینس کی ایک اعلان کردہ اجازت دیں۔ |
 | `grant_seiyaku_lifecycle_permission(account, hook)` | ایک اعلان شدہ لائف سائیکل ہک تک رسائی دیں۔ |
 |`grant_seiyaku_effect_permission(permission)` |ہدف معاہدے کے موضوع کو لیجر کی اجازت دیں۔ |
-| `grant_seiyaku_transfer_effect_permission(account, asset_definition, dataspace)` | ہدف کے موضوع کو اس دائرے والا اثاثہ بیلنس منتقل کرنے دیں۔ |
+| `grant_seiyaku_transfer_effect_permission(account, asset_definition[, dataspace])` | ہدف کے موضوع کو وہ اثاثہ بیلنس منتقل کرنے دیں؛ گلوبل بیلنس کے لیے `dataspace` چھوڑ دیں۔ |
 | `state_set(path, value)` | ہدف انسٹینس کے تحت ایک انکوڈ شدہ پائیدار قدر شامل کریں۔ |
 | `upgrade_from("previous.to")` | شامل کی گئی سابقہ حالت کی توثیق کریں اور موجودہ ہدف کو متبادل کوڈ کے طور پر اسٹیج کریں۔ |
 | `vrf_epoch_seed(epoch, seed)` | کسی ایک عین ایپوک کا 32 بائٹ VRF بیج شامل کریں؛ جن ایپوکس کا بیج شامل نہ کیا جائے وہ غیر موجود رہتے ہیں۔ |
@@ -243,4 +244,4 @@ koto build --upgrade-from previous.to counter.ko
 
 رن ٹائم خرابیوں میں ایک بند خرابی کی قسم، کوڈ ہیش، انٹری پوائنٹ کی شناخت اور نفاذ کی پوزیشن ہوتی ہے۔ مطابقت رکھنے والا سورس میپ ہدایت کے آفسیٹ کو سورس تک حل کرتا ہے۔ اندرونی ناکامیاں اصل معاہدے کا مقام برقرار رکھتی ہیں۔ نام سے متعین ایپلیکیشن تردیدیں VM خرابیوں سے الگ رہتی ہیں۔
 
-معیاری حوالہ مقررہ [Kotodama V1 زبان کی تفصیلات](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kotodama_grammar.md) ہے؛ `koto --help` اور `koto <command> --help` ہر اختیار کی فہرست دیتے ہیں۔ آگے [Musubi پیکیجز](./musubi.md)، [تعینیت اور بے ترتیبی کا سبق](./randomness.md) اور [اسمارٹ کنٹریکٹ کی لائف سائیکل](../../blockchain/smart-contracts.md) دیکھیں۔
+معیاری حوالہ مقررہ [Kotodama V1 زبان کی تفصیلات](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/kotodama_grammar.md) ہے؛ `koto --help` اور `koto <command> --help` ہر اختیار کی فہرست دیتے ہیں۔ آگے [Musubi پیکیجز](./musubi.md)، [تعینیت اور بے ترتیبی کا سبق](./randomness.md) اور [اسمارٹ کنٹریکٹ کی لائف سائیکل](../../blockchain/smart-contracts.md) دیکھیں۔

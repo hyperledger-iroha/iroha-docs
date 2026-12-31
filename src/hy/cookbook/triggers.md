@@ -1,33 +1,35 @@
 ---
 translation_locale: hy
 translation_source: /cookbook/triggers.md
-translation_source_hash: 946309958fe4e23a7454206b1eb4557f8e853171ce4e04d5373cb36f46b13970
+translation_source_hash: b4574cd0a71332f561282b920749adf6d0ffce75192fca91780a319a9c4ca550
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5
+translation_engine: nllb-200-ct2+claude-opus-5-6+claude-opus-5-5
 ---
-# Գործադրիչներ {#triggers}
 
-## Արդյունքը {#outcome}
+# Տրիգերներ {#triggers}
 
-Taira -ում գրանցեք վերջնական զանգի գործարկիչը, մեկ անգամ կատարեք այն, սպասեք կիրառված ավարտին եւ հաստատեք դրա հաջող ավարտը հաստատված բլոկի պատմությունից:
+## Արդյունք {#outcome}
 
-## Նախադրյալներ {#prerequisites}
+Փոքր ծրագիր պահեք մատյանում և գործարկեք այն ավելի ուշ։ Կգրանցեք տրիգեր, որը կարող է կատարվել երեք անգամ, կկատարեք այն մեկ անգամ, կսպասեք Applied վերջնականությանը և դրա հաջող ավարտը կհաստատեք ամրագրված բլոկների պատմությունից։
 
-- Ֆինանսավորված ստորագրող, `taira.client.toml` և `TAIRA_ACCOUNT_ID`՝ [Միացում Taira-ին](./connect-to-taira.md) էջից։ Գրառումներն օգտագործում են `--fee-payer authority`; CLI-ն ստորագրելուց առաջ ստանում է ճշգրիտ վճարային առաջարկ Taira-ի վճարային ակտիվով։
-- Taira թույլտվությունը գրանցել `TAIRA_ACCOUNT_ID` գործարկիչը եւ իրականացնել արդյունքում առաջացած գործարկիչ: համապատասխան տոքերները `CanRegisterTrigger` են, որոնք ընդգրկված են `authority` եւ `CanExecuteTrigger`՝ `trigger`:
-- Եթե այդ թույլտվությունները հասանելի չեն, օգտագործեք ստեղծված տեղական ցանցը և դրա ադմինիստրատոր հաճախորդը։ Trigger-ի իրավասությունը պետք է ներառի նաև իր կատարած հրահանգների պահանջած բոլոր թույլտվությունները։
+## Նախապայմաններ {#prerequisites}
+
+- Գեներացված տեղային ցանց [Iroha-ի գործարկում](/hy/get-started/launch-iroha.md) էջից՝ `./localnet/client.toml`-ով, և ընթացիկ `iroha` CLI-ն։
+- Ցանցի օպերատորի բանալին՝ ավարտների պատմության համար։ Գեներացված ցանցն այն պահում է `./localnet/runtime/operator-signer.key`-ում։
+
+Հաշիվը կարող է գրանցել, գործարկել և հեռացնել իր սեփական տրիգերներն առանց հատուկ թույլտվության։ Օրինակը Taira-ում գործարկելու համար օգտագործեք `taira.client.toml` և ավարտը կարդացեք 3-րդ քայլում նկարագրված եղանակով։
 
 ```bash
-CONFIG=./taira.client.toml
+CONFIG=./localnet/client.toml
+OPERATOR_KEY="$PWD/localnet/runtime/operator-signer.key"
 TRIGGER_ID=cookbook_by_call_log
-test -n "$TAIRA_ACCOUNT_ID"
 ```
 
 ## Քայլեր {#steps}
 
-### 1. Գրանցեք հրահանգներով ապահովված սթրիկատոր {#_1-register-an-instruction-backed-trigger}
+### 1. Հրահանգներով աշխատող տրիգերի գրանցում {#_1-register-an-instruction-backed-trigger}
 
-`--instructions-stdin`-ն ընդունում է JSON հրահանգների զանգվածը, որը տպում է `--emit-instructions`-ը։ `tx ping`-ը ստեղծում է մեկ `Log` հրահանգ, ինչը այս օրինակը կենտրոնացնում է գործարկիչի լիազորման վրա, այլ ոչ թե ռեեստրի երկրորդ օբյեկտի թույլտվությունների։
+Տրիգերն ունի գործողություն, ֆիլտր, որը նշում է կատարման պահը, կրկնությունների քանակ և լիազորող հաշիվ։ `--emit-instructions`-ը տպում է հրամանի հրահանգները՝ ուղարկելու փոխարեն, ուստի որպես գործողություն կարող եք օգտագործել CLI-ի գրելու ցանկացած հրաման։ Լոգի հաղորդագրությունն օրինակը պարզ է պահում՝
 
 ```bash
 iroha --config "$CONFIG" --emit-instructions \
@@ -38,36 +40,43 @@ iroha --config "$CONFIG" --emit-instructions \
     --id "$TRIGGER_ID" \
     --instructions-stdin \
     --repeats 3 \
-    --authority "$TAIRA_ACCOUNT_ID" \
     --filter execute
 ```
 
-Գործարկիչը կարող է գործել առավելագույնս երեք անգամ: Նրա հայտարարված լիազորությունը, եւ ոչ թե զանգահարողը, որը պատահաբար կատարում է այն, թույլատրում է գործողության մեջ գտնվող հրահանգները:
+`--filter execute`-ը ստեղծում է տրիգեր, որը կատարվում է միայն այն ժամանակ, երբ որևէ մեկը կանչում է այն։ Մյուս ֆիլտրերն են `time`-ը՝ մեկնարկի ժամանակի և ոչ պարտադիր պարբերության համար, և `data`-ն՝ մատյանի իրադարձությունների համար, օրինակ՝ հաշվի կամ ակտիվի փոփոխության։
 
-### 2. Գործադրելուց առաջ ստուգեք հայտարարությունը {#_2-inspect-the-declaration-before-execution}
+Տրիգերի լիազորող հաշիվը լիազորում է գործողության ներսի հրահանգները։ Դա ստորագրողն է, եթե `--authority` չեք փոխանցում։
+
+### 2. Հայտարարման զննում կատարումից առաջ {#_2-inspect-the-declaration-before-execution}
 
 ```bash
-iroha --config "$CONFIG" trigger get --id "$TRIGGER_ID"
 iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
 Մեկ այլ վճար ծախսելուց առաջ հաստատեք I105 լիազոր հաշիվը, կատարման ֆիլտրը, մնացած կրկնությունները և `executable`-ում կոդավորված միակ հրահանգը։
 
-### 3. Կատարեք եւ սպասեք երկու շերտերի: {#_3-execute-and-wait-for-both-layers}
+### 3. Կատարում և սպասում երկու շերտերի արդյունքին {#_3-execute-and-wait-for-both-layers}
 
-Գործադրման գործարքը եւ գործարկման գործողությունը ունեն տարբեր ապացույցներ: `--wait` սպասում է կիրառվող գործարքի վերջնականությանը; `--trace`-ը նաեւ հայտնում է վազման ավարտի ախտորոշման մասին:
+Գործարքը և տրիգերի գործողությունն ունեն առանձին արդյունքներ։ `--wait`-ը սպասում է, մինչև գործարքը դառնա Applied։ `--trace`-ը նաև կարդում է տրիգերի ավարտը բլոկների պատմությունից, ինչի համար անհրաժեշտ է օպերատորի բանալին՝
 
 ```bash
 iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
   --fee-payer authority \
-  trigger execute \
+  trigger execute "$TRIGGER_ID" \
   --wait \
   --trace \
-  --timeout-ms 60000 \
-  "$TRIGGER_ID"
+  --timeout-ms 60000
 ```
 
-Rust հաճախորդները կառուցում են նույն երկու տիպավորված հրահանգները։ Այստեղ `authority`-ն `AccountId` է, իսկ `client`-ը `iroha::blocking::Client` է, որը ստորագրում է որպես այդ հաշիվը; `submit`-ը սպասում է Applied վերջնականությանը:
+Այն ցանցում, որի օպերատորը չեք, բաց թողեք բանալին և `--trace`-ը։ Նախքան տրիգերը կատարելը երկրորդ տերմինալում գործարկեք այս հրամանը՝
+
+```bash
+iroha --config "$CONFIG" trigger completed watch \
+  --id "$TRIGGER_ID" --limit 1 --timeout-ms 60000
+```
+
+Rust կլիենտները կառուցում են նույն երկու տիպավորված հրահանգները։ Այստեղ `client`-ը `iroha::blocking::Client` է, որը ստորագրում է որպես `authority`-ում նշված `AccountId`՝
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -83,16 +92,21 @@ let action = Action::new(
 )?;
 let fee = FeePaymentIntent::authority(Vec::new(), None);
 
-client.submit(Register::trigger(Trigger::new(trigger_id.clone(), action)), fee.clone())?;
+client.submit(
+    Register::trigger(Trigger::new(trigger_id.clone(), action)),
+    fee.clone(),
+)?;
 client.submit(ExecuteTrigger::new(trigger_id), fee)?;
 ```
 
-## Փորձարկել {#verify}
+## Ստուգում {#verify}
 
-Ստուգեք կատարված բլոկի պատմությունը ավարտելու համար եւ ստուգեք կրկնօրինակների նվազեցված թիվը.
+Ավարտը կարդացեք ամրագրված բլոկների պատմությունից և ստուգեք կրկնությունների նվազած քանակը՝
 
 ```bash
-iroha --config "$CONFIG" trigger completed list \
+iroha --config "$CONFIG" \
+  --operator-private-key-file "$OPERATOR_KEY" \
+  trigger completed list \
   --id "$TRIGGER_ID" \
   --outcome success \
   --limit 5
@@ -100,21 +114,28 @@ iroha --config "$CONFIG" trigger completed list \
 iroha --config "$CONFIG" trigger inspect "$TRIGGER_ID"
 ```
 
-Առնվազն մեկ ավարտը պետք է հաղորդի հաջողության մասին: Գործադրիչը պետք է ակտիվ մնա երկու կատարման հետ: Հաջողակ ներկայացումը առանց հաջողված գործադրիչի ավարտի բավարար չէ ստուգում.
+Առնվազն մեկ ավարտի իրադարձություն պետք է հաջողություն հաղորդի։ Տրիգերը պետք է մնա ակտիվ՝ ևս երկու կատարման հնարավորությամբ։ Հաջող ուղարկումն առանց տրիգերի հաջող ավարտի բավարար ստուգում չէ։
+
+Աշխատանքն ավարտելուց հետո հեռացրեք տրիգերը՝
+
+```bash
+iroha --config "$CONFIG" --fee-payer authority \
+  trigger unregister --id "$TRIGGER_ID"
+```
 
 ## Խնդիրների լուծում {#troubleshooting}
 
-- Անթույլատրված գրանցումը նշանակում է, որ ստորագրողին բացակայում է `CanRegisterTrigger` հայտարարված լիազոր հաշվի համար: Գործարկման համար անհրաժեշտ է առանձին շրջանակով սահմանված `CanExecuteTrigger` տոքերը.
-- Գործարքը կարող է հասնել Applied- ին, մինչ գործարկող գործողությունը հաղորդում է ձախողման մասին: Կարդացեք ավարտի արդյունքը եւ սխալը. ապա ստուգեք գործարկողի լիազոր հաշվի թույլտվությունները յուրաքանչյուր ներկառուցված հրահանգի համար:
-- `Trigger with id … not found`-ը կարող է նշանակել, որ գրանցման գործարքը մերժվել է կամ իրականացման համար օգտագործվել է այլ Torii/շղթանային կարգավորում:
-- Երբ կրկնությունը հասնում է զրոյին, ավելի շատ կրկնություններ պատրաստելը եւս մեկ առանձնահատկություն է գրելու համար: Մի արմատապես փոխեք այս բաղադրատոմսը անսահմանափակ դահլիճով:
-- Մաքրման համար `trigger unregister --id "$TRIGGER_ID"` պահանջում է `CanUnregisterTrigger` այդ գործարկիչի եւ բացարձակ վճարային ընտրության համար:
+- `Can't register trigger owned by another account` նշանակում է, որ `--authority`-ում նշված հաշիվը ստորագրողինը չէ։ Դրա համար անհրաժեշտ է նշված հաշվի `CanRegisterTrigger`-ը։ Այլ հաշվին ձեր տրիգերը գործարկելու համար անհրաժեշտ է `CanExecuteTrigger`, իսկ հեռացնելու համար՝ `CanUnregisterTrigger`։
+- Գործարքը կարող է հասնել Applied վիճակին, մինչդեռ տրիգերի գործողությունը ձախողում է հաղորդում։ Կարդացեք ավարտի արդյունքն ու սխալը, ապա ստուգեք տրիգերի լիազորող հաշվի թույլտվությունները ներդրված յուրաքանչյուր հրահանգի համար։
+- Եթե տրիգերը չի գտնվում, ուրեմն գրանցումը մերժվել է կամ դուք օգտագործում եք այլ ցանց։
+- Օպերատորի լիազորության մասին սխալը նշանակում է, որ բանալու ֆայլը բացակայում է, դրա ուղին բացարձակ չէ կամ հանգույցը չի ընդունում բանալին։
+- Երբ կրկնությունների քանակը հասնում է զրոյի, ցանցը հեռացնում է տրիգերը։ Մինչ այդ ավելացրեք կրկնություններ `trigger mint --id "$TRIGGER_ID" --repetitions 3`-ով կամ տրիգերը նորից գրանցեք։
 
-## Աղբյուրը եւ դրա հետ կապված փաստաթղթերը {#source-and-related-docs}
+## Սկզբնական կոդ և հարակից փաստաթղթեր {#source-and-related-docs}
 
-- [Բաժանորդագրված զանգի հետ կապված ներգրավման փորձարկումները փակված commit-ում ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/triggers/by_call_trigger.rs)
-- [Հանդիպման եւ գործարկման ինտեգրման փորձարկումները փակված commit-ում](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/events_and_triggers.rs)
-- [Trigger- ի հրահանգների կատարումը փակված commit- ում ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
-- [Գործարկիչներ](/hy/blockchain/triggers.md)
-- [Աջնորդների օրինակներ](/hy/blockchain/trigger-examples.md)
-- [Տեղեկատվություն](./stream-events.md)
+- [Կանչով գործարկվող տրիգերների ինտեգրացիոն թեստերը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/triggers/by_call_trigger.rs)
+- [Իրադարձությունների և տրիգերների ինտեգրացիոն թեստերը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/events_and_triggers.rs)
+- [Տրիգերների հրահանգների կատարումը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/smartcontracts/isi/triggers/mod.rs)
+- [Տրիգերներ](/hy/blockchain/triggers.md)
+- [Տրիգերների օրինակներ](/hy/blockchain/trigger-examples.md)
+- [Իրադարձություններ](./stream-events.md)

@@ -1,25 +1,26 @@
 ---
 translation_locale: ru
 translation_source: /cookbook/fungible-assets.md
-translation_source_hash: ae0604c0e82db0a908e7ffc44c97f56b58fe2b5bb87553ded48562e8f9fcd36a
+translation_source_hash: 47472fee2a30c391514e7f0dd2018d5bc332986b809feaf637fd090b1f980eea
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
+
 # Взаимозаменяемые активы {#fungible-assets}
 
 ## Результат {#outcome}
 
-Проверяйте определения активов Taira в реальном времени и выполняйте процесс выпуска, передачи, уничтожения и проверки баланса в сгенерированной локальной сети. Рецепт использует канонические идентификаторы определений активов Base58 без префикса, идентификаторы аккаунтов I105 без домена и явную оплату комиссии.
+Создайте собственный токен. Просмотрите действующие определения активов в Taira, затем зарегистрируйте, выпустите, переведите и уничтожьте актив в сгенерированной локальной сети и проверьте балансы. В рецепте используются канонические ID определений активов в Base58 без префикса, псевдонимы с указанием домена, ID аккаунтов I105 без домена и явная оплата комиссии.
 
 ## Предварительные требования {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 или более поздняя версия, Node.js 24 и текущие CLIs `iroha` и `kagami`.
-- Доступ только для чтения Taira.
-- Для пошагового примера записи — локальная сеть, созданная командой `kagami localnet generate --peers 4 --out-dir ./localnet`, с добавленным `--asset-definition-id 66owaQmAQMuHxPzxUN3bqZ6FJfDa`. Она предоставляет `./localnet/client.toml` и Torii на `http://127.0.0.1:8080`.
+- `curl`, `jq`, Node.js 24 и текущие бинарные файлы `iroha`, `kagami` и `musubi`.
+- Доступ к Taira только для чтения.
+- Для пошагового примера записи — сгенерированная локальная сеть из раздела [Запуск Iroha](/ru/get-started/launch-iroha.md) с файлом `./localnet/client.toml` и Torii по адресу `http://127.0.0.1:8080`.
 
 ## Шаги {#steps}
 
-### 1. Проверить определения Taira без криптографической подписи {#_1-inspect-taira-definitions-without-a-signer}
+### 1. Изучите определения активов в Taira без подписанта {#_1-inspect-taira-definitions-without-a-signer}
 
 Определения активов имеют непрозрачный идентификатор Base58, отображаемое имя, политику выпуска активов, числовую шкалу, необязательный псевдоним, владельца, необязательный домен или пространство данных, которому принадлежит определение, политику баланса и общую сумму. Конкретный баланс также включает учетную запись держателя и необязательную область пространства данных.
 
@@ -53,52 +54,75 @@ for (const definition of items) {
 
 :::
 
-Запустите форму JavaScript с `node taira-assets.mjs`. Публичные идентификаторы активов — это простые значения Base58; читаемое значение, такое как `cookbook_credit#wonderland.universal`, является псевдонимом, который разрешается в один из этих идентификаторов.
+Вариант на JavaScript запускается командой `node taira-assets.mjs`. Публичные ID активов — это просто значения Base58; удобочитаемое значение вида `cookbook_credit#docs.universal` — это псевдоним, который разрешается в один из таких ID.
 
-### 2. Подготовьте основной принцип местной авторизации и пункт назначения {#_2-prepare-the-local-authority-and-destination}
+### 2. Подготовьте локальный полномочный аккаунт и получателя {#_2-prepare-the-local-authority-and-destination}
 
-Выведите локальный полномочный субъект из открытого ключа в сгенерированной конфигурации, затем создайте пару ключей для нового аккаунта получателя и зарегистрируйте его. Приватный ключ не отображается.
+Каждое определение актива относится к домену, которым владеет его создатель. Получите домен для аккаунта локального клиента:
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+Выведите ID аккаунта клиента из его открытого ключа, затем создайте второй аккаунт, который получит актив. Закрытый ключ при этом не выводится на экран.
 
 ```bash
 LOCAL_CONFIG='./localnet/client.toml'
 
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
+SOURCE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+SOURCE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$SOURCE_KEY")"
 
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-SOURCE_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/asset-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/asset-accounts/alice.toml)"
+DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
 
-kagami keys --out-dir ./cookbook-recipient
-DESTINATION_ACCOUNT="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert \
-    "$(cat ./cookbook-recipient/public.key)"
-)"
 iroha --config "$LOCAL_CONFIG" \
   --machine --fee-payer authority \
   account register --id "$DESTINATION_ACCOUNT"
 ```
 
-### 3. Используйте числовое определение, принадлежащее клиенту {#_3-use-a-client-owned-numeric-definition}
+Если вы уже выполняли другой рецепт в этой сети, пропустите команды `musubi`, `kagami` и `account register` и только задайте переменные.
 
-Вне генезиса определение регистрируется в принадлежащем подписанту домене `--domain`, а клиент сгенерированной локальной сети не владеет ни одним доменом. Локальная сеть, сгенерированная с `--asset-definition-id`, уже содержит это определение: генезис зарегистрировал его с неограниченным масштабом, сделал клиента его владельцем и выпустил клиенту 1 000 000 000 единиц.
+### 3. Зарегистрируйте определение числового актива {#_3-register-a-numeric-definition}
+
+Псевдоним вида `cookbook_credit#docs.universal` позволяет использовать удобочитаемое имя вместо ID в Base58. Владелец домена может выдать себе разрешение управлять псевдонимами активов в этом домене:
+
+```bash
+printf '%s' '{
+  "name": "CanManageAssetDefinitionAlias",
+  "payload": {"scope":{"scope":"domain","value":"docs.universal"}}
+}' | iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account permission grant --id "$SOURCE_ACCOUNT"
+```
+
+CLI принимает `payload` только как [канонический JSON](/ru/blockchain/metadata.md#json-input-for-the-cli), без пробелов.
+
+Зарегистрируйте определение. Точность `2` допускает два знака после запятой; если не указывать `--mint-once`, остаётся политика по умолчанию `Infinitely`.
 
 ```bash
 ASSET_DEFINITION_ID='66owaQmAQMuHxPzxUN3bqZ6FJfDa'
+ASSET_ALIAS='cookbook_credit#docs.universal'
 
-iroha --config "$LOCAL_CONFIG" ledger asset definition get \
-  --id "$ASSET_DEFINITION_ID"
+iroha --config "$LOCAL_CONFIG" \
+  --machine \
+  --fee-payer authority \
+  ledger asset definition register \
+  --id "$ASSET_DEFINITION_ID" \
+  --domain docs.universal \
+  --name cookbook_credit \
+  --description 'Local cookbook credit' \
+  --alias "$ASSET_ALIAS" \
+  --scale 2
 ```
 
-Не используйте этот идентификатор повторно на Taira. Регистрация в публичной блокчейн-сети требует нового канонического идентификатора, домена-владельца, которым владеет ваш аккаунт (передаётся в `ledger asset definition register` как `--domain`), предоставленного разрешения `CanManageAssetDefinitionAlias` для любого псевдонима и финансирования комиссии.
+Этот ID — пример для приватной сети. Определению в Taira нужны собственный ID и домен, который арендует там ваш аккаунт. В Rust `AssetDefinitionId::derive_from_components(domain, name)` выводит допустимый ID из вашего домена и имени актива.
 
-### 4. выпускать, передавать и уничтожать {#_4-mint-transfer-and-burn}
+### 4. Выпустите, переведите и уничтожьте токены {#_4-mint-transfer-and-burn}
 
-Все команды записи явно выбирают авторизованное лицо в качестве плательщика комиссии. CLI цитирует точную транзакцию перед подписью и по умолчанию ожидает.
+Во всех командах записи полномочный аккаунт явно указан как плательщик комиссии. CLI получает оценку комиссии для точной транзакции до подписания и по умолчанию ждёт результата.
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -124,7 +148,7 @@ iroha --config "$LOCAL_CONFIG" \
   --quantity 10.00
 ```
 
-После уничтожения ожидайте баланс источника `1000000064.50`, баланс назначения `25.50` и общее количество `1000000090.00`.
+После уничтожения ожидайте баланс источника `64.50`, баланс получателя `25.50` и общее количество `90.00`.
 
 ::: warning Граница разрешений
 
@@ -132,9 +156,9 @@ iroha --config "$LOCAL_CONFIG" \
 
 :::
 
-## Проверить {#verify}
+## Проверка {#verify}
 
-Прочитайте оба конкретных баланса, а затем определение. Эти запросы после состояния являются критерием успешности; запись результата протокола отправки сама по себе таковой не является.
+Прочитайте оба конкретных баланса, а затем определение. Критерий успеха — именно эти запросы итогового состояния; одной квитанции об отправке недостаточно. Последняя команда выводит список всех держателей:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" ledger asset get \
@@ -147,23 +171,27 @@ iroha --config "$LOCAL_CONFIG" ledger asset get \
 
 iroha --config "$LOCAL_CONFIG" ledger asset definition get \
   --id "$ASSET_DEFINITION_ID"
+
+iroha --config "$LOCAL_CONFIG" ledger asset holders \
+  --definition-alias "$ASSET_ALIAS" --select account_id,quantity
 ```
 
-Утверждения приложения должны сравнивать числовые значения как десятичные значения с фиксированной точкой, а не бинарные значения с плавающей точкой, и должны проверять как идентификатор определения, так и учетную запись.
+Проверки в приложении должны сравнивать числовые значения как десятичные числа с фиксированной точкой, а не как двоичные числа с плавающей точкой, и проверять не только аккаунт, но и ID определения.
 
 ## Устранение неполадок {#troubleshooting}
 
-- Идентификатор, содержащий `#`, является псевдонимом или конкретной литеральной балансовой величиной, а не каноническим идентификатором определения актива. Используйте чистое значение Base58 с `--definition` или передайте связанный псевдоним с `--definition-alias`.
-- Ошибки `Scale` означают, что количество имеет больше знаков после запятой, чем разрешено определением.
-- `Mintability` отказ означает, что политика `Once`, `Not` или `Limited(n)` исчерпана или запрещена к выпуску. Не переписывайте историю; используйте политику, возвращённую запросом определения.
-- Шаг 2 явно регистрирует аккаунт назначения, поэтому перевод работает и тогда, когда допуск аккаунтов равен `ExplicitOnly`. Аналогично названная защита CLI не регистрирует аккаунт или баланс; она прерывает выполнение вместо добавления другой инструкции.
-- Отклонение комиссии происходит до успешного выполнения обычной инструкции. Выберите плательщика, сверьте актив комиссии и максимум в котировке комиссии CLI и проверьте этот баланс.
-- Повторный запуск в той же локальной сети начинается с прежних балансов, а `kagami keys` отказывается использовать существующий `./cookbook-recipient`. Запустите новую сгенерированную локальную сеть и удалите этот каталог либо сравнивайте изменения балансов вместо абсолютных значений. Никогда не подставляйте неправильно сформированную случайную строку вместо идентификатора Base58.
+- ID, содержащий `#`, — это псевдоним или литерал конкретного баланса, а не канонический ID определения актива. Передайте само значение Base58 в `--definition` или привязанный псевдоним в `--definition-alias`.
+- Ошибки `Scale` означают, что в количестве больше дробных разрядов, чем допускает определение.
+- Отклонение `Mintability` означает, что политика `Once`, `Not` или `Limited(n)` исчерпана или запрещает выпуск. Не переписывайте историю; используйте политику, которую возвращает запрос определения.
+- По умолчанию перевод на незарегистрированный ID аккаунта создаёт этот аккаунт. Сеть может отключить такое поведение, поэтому на шаге 2 получатель сначала регистрируется.
+- `Can't register asset definition` означает, что подписант не владеет доменом, указанным в `--domain`. Ошибка с упоминанием `CanManageAssetDefinitionAlias` означает, что разрешение на псевдоним не выдано.
+- Отказ из-за комиссии происходит до выполнения инструкции. Выберите плательщика и проверьте его баланс XOR.
+- Если фиксированное локальное определение уже осталось от прошлого запуска, запустите новую сгенерированную локальную сеть или продолжайте с существующим состоянием. Никогда не подставляйте вместо ID в формате Base58 неправильную случайную строку.
 
-## Исходные и связанные документы {#source-and-related-docs}
+## Исходный код и связанные документы {#source-and-related-docs}
 
-- [Интеграционные тесты жизненного цикла активов на закрепленной версии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/asset.rs)
-- [Rust примеры построения ресурсов на закреплённой версии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha/examples/tutorial.rs)
+- [Интеграционные тесты жизненного цикла активов на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/asset.rs)
+- [Примеры создания активов на Rust на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/examples/tutorial.rs)
 - [Активы](/ru/blockchain/assets.md)
 - [Инструкции](/ru/blockchain/instructions.md)
 - [Токены разрешений](/ru/reference/permissions.md)

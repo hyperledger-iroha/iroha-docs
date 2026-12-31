@@ -1,16 +1,16 @@
 ---
 translation_locale: ja
 translation_source: /guide/configure/genesis.md
-translation_source_hash: 38857a8b1b1e130f014892d4198546efe95e0f206469927c67bf2efc54b129de
+translation_source_hash: 1734b399bf8a913716168f6b88b3e2976190488ed2cdce247b7ce89a6f9a1ec0
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
 
-# ブロックチェーンのジェネシス {#genesis}
+# ジェネシス {#genesis}
 
 [`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
-ブロックチェーンのジェネシスは初期のチェーン状態を定義します。編集可能なソースは JSON 技術マニフェストであり、Iroha 3 ノードは署名済みの Norito トランザクションファイルを消費します。
+ジェネシスは、チェーンの初期状態を定義します。編集可能なソースは JSON マニフェストで、Iroha 3 のノードが使うのは署名済みの Norito ファイルです。その署名済みファイルに含まれるブロックのハッシュがネットワーク ID になります。そのため、ジェネシスファイルが異なる 2 つのネットワークは、同じチェーン ID を使っていても別のネットワークです。
 
 ::: details デフォルトのジェネシスソーステンプレート (defaults/genesis.template.json)
 
@@ -20,43 +20,75 @@ translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-so
 
 ## ファイル {#files}
 
-上流リポジトリには、デフォルトのソーステンプレート `defaults/genesis.template.json` が含まれます。テンプレートは不完全であり、`kagami genesis materialize` でマニフェストに変換するまで、検証、署名、ノードでの使用はできません。Kagami が生成するネットワークでは、固有のマニフェストと署名済みトランザクションを出力ディレクトリに書き込みます。
+上流のリポジトリには、不完全なソーステンプレートが `defaults/genesis.template.json` として含まれています。`.template.json` ファイルは、検証も署名もできず、ノードで使うこともできません。Kagami で生成したネットワークでは、完全なマニフェストと署名済みファイルが出力ディレクトリに書き込まれます：
 
 ```bash
 kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-そのディレクトリに生成された`README.md`は、選択されたプロファイルの正確なファイルと起動コマンドを記録します。
+`kagami localnet generate` と `kagami network create` は、どちらも次のファイルを書き込みます：
 
-## ネットワークピアの設定 {#peer-configuration}
+| ファイル | 内容 | 必要とする人やノード |
+| -------------------------- | ------------------------------------------------------- | --------------------------------------- |
+| `genesis.json` | 編集可能なマニフェスト | ネットワークを作成する人 |
+| `genesis.signed.nrt` | 署名済みのジェネシスブロック | すべてのノード |
+| `genesis.expected_hash` | 1 行に書かれたネットワーク ID | すべてのノードとすべてのクライアント |
+| `genesis.public_key` | ジェネシスの署名を検証する鍵 | すべてのノード（`[genesis]` で指定） |
+| `nexus-amx-context.v1.bin` | 署名の対象に含まれる SORA Nexus の設定 | すべてのノード（エラーメッセージを読みやすくするため） |
+| `genesis.private_key` | 署名鍵。`network create` の場合は `secrets/` に置かれる | 作成者のみ。オフラインで保管してください。 |
 
-ピアは `config.toml` の `[genesis]` セクションで署名済みジェネシストランザクションを指定し、その期待ハッシュを別のファイルで固定します。
+そのディレクトリに生成された `README.md` には、選択したプロファイルの正確なファイルと起動コマンドが記録されています。
+
+## ピアの設定 {#peer-configuration}
+
+ピアは、`[genesis]` セクションで署名済みジェネシスファイルを指定します。`kagami network create` で作成したネットワークの場合、このセクションは共有の `network.toml` にあります：
 
 ```toml
 [genesis]
-file = "./genesis.signed.nrt"
-public_key = "ed0120..."
-expected_hash_file = "./genesis.expected_hash"
+file = "genesis.signed.nrt"
+public_key = "GENESIS_PUBLIC_KEY"
+expected_hash_file = "genesis.expected_hash"
 ```
 
-ネットワーク内のすべてのピアで、署名済みジェネシストランザクションとジェネシス公開鍵が一致する必要があります。新規起動でも再起動でも、すべての起動で期待ハッシュが必要です。`expected_hash_file` またはインラインの `expected_hash` のどちらか一方だけを設定してください。`kagami genesis sign --expected-hash-out` がこのファイルを書き出します。
+ファイル自体に値を書き込むには、`expected_hash = "hash:..."` を使います。誤ったジェネシスファイルを持つノードは、起動を拒否します。
 
-## ブロックチェーンのジェネシスに署名する {#signing-genesis}
+ネットワーク内のすべてのピアで、署名済みジェネシスファイル、その想定ハッシュ、ジェネシスの公開鍵が一致している必要があります。
 
-技術的なマニフェストを手動で編集する場合は、ネットワークピアを起動する前に、検証して署名してください:
+## ジェネシスで固定されるもの {#what-genesis-fixes}
+
+ジェネシスは、ブロック 1 として 1 回だけ実行されます。次のものが含まれます：
+
+- チェーン ID と、コンセンサスモード（`permissioned` または `npos`）
+- 最初のバリデーターと、各鍵の所有証明
+- ブロック間隔（後から変更できない）
+- 最初のアカウント、資産、権限、オンチェーンパラメーター
+- 各ノードの `nexus`、`gov`、`oracle` 設定にあるコンセンサス設定へのコミットメント
+
+バリデーターのリストには、4 から 31 までの、ちょうど `3f + 1` 個のピアが含まれていなければなりません。ノードが自身のファイルを署名済みジェネシスと照合する方法は、[設定と管理](/ja/guide/configure/overview.md)を参照してください。
+
+## ジェネシスに署名する {#signing-genesis}
+
+マニフェストを手動で編集した場合は、ピアを起動する前に検証して署名してください：
 
 ```bash
+mkdir ./signed
 kagami genesis validate ./genesis.json
 kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
-  --out-file ./genesis.signed.nrt \
-  --expected-hash-out ./genesis.expected_hash
+  --config ./peer0.toml \
+  --out-file ./signed/genesis.signed.nrt \
+  --expected-hash-out ./signed/genesis.expected_hash \
+  --nexus-context-output ./signed/nexus-amx-context.v1.bin
 ```
 
-`GENESIS_PRIVATE_KEY_FILE` は、所有者保持モード-`0600` の単一リンク通常ファイルであり、1 つの正規のプライベートキー多重ハッシュと最終改行を含む必要があります。Kagami はシンボリックリンクを拒否し、コマンドライン上で生のブロックチェーンのジェネシスプライベートキーを決して受け入れません。
+`--config` には、1 つのバリデーターの、所有者だけが読み取れるノードファイルを指定します。ノードが使う設定が署名の対象に含まれるように、これを渡してください。このファイルでは `extends` を使えません。Kagami は、異なる ID を持つ `genesis.expected_hash` の置き換えを拒否するため、新しいディレクトリに書き込んでください。3 つの出力ファイルをすべてのノードにコピーし、`genesis.expected_hash` をクライアントに渡します。各署名には作成時刻が含まれるため、同じマニフェストにもう一度署名すると、新しいネットワーク ID が作成されます。
 
-署名済みのジェネシスは、パーミッション型か NPoS かを問わず、各バリデーターの BLS 所有証明を伴う、正確に `3f + 1` のバリデータートポロジーを含める必要があります。Kagami の `localnet generate`、`wizard`、`sora-network generate` コマンドがこれらを自動的に処理します。
+`GENESIS_PRIVATE_KEY_FILE` は、所有者が保持する、モード `0600` で単一リンクの通常ファイルでなければなりません。内容は、正規の秘密鍵の multihash 1 つと、末尾の改行です。Kagami はシンボリックリンクを拒否し、ジェネシスの生の秘密鍵をコマンドラインで受け付けることは決してありません。
 
-## ブロックチェーンのジェネシスを再コミットする {#recommitting-genesis}
+どちらのコンセンサスモードでも、マニフェストには、バリデーターと各鍵の所有証明を記載する必要があります。`kagami localnet generate` と `kagami network create` は、これらの詳細を自動的に処理します。
 
-新しいネットワークは、署名済みジェネシスから起動します。使い捨てのローカルネットで別のジェネシスを試すには、ピアを停止し、生成された状態ディレクトリを削除して、新しい署名済みジェネシスから起動します。稼働中のネットワークで、アップグレードの手段としてジェネシスを置き換えてはいけません。プロトコル定義の変更には、ガバナンスに基づく選択の遷移と、選択する定義および履行義務に対する適格性の検証が必要です。
+## ジェネシスを再コミットする {#recommitting-genesis}
+
+ピアがジェネシスをコミットするのは、ストレージが空の場合だけです。新しいジェネシスをテストするには、ピアを停止し、新しいディレクトリに新しいローカルネットワークを生成してください。状態ディレクトリだけを削除しないでください。生成されたバリデーターが、自身の鍵が新しいと宣言できるのは 1 回だけであり、その後は、履歴が空の状態での起動を拒否します。
+
+稼働中のネットワークのジェネシスを置き換えることはできません。署名済みジェネシスが異なれば別のネットワークであり、そのノードは、古いネットワークのブロックと接続を拒否します。

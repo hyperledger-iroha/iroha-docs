@@ -1,85 +1,88 @@
 ---
 translation_locale: pt
 translation_source: /cookbook/permissions-and-roles.md
-translation_source_hash: 40fe8b19344d8eff66b178dc8576e2e049fef50bd3212fbddc5c0d5f7f37fa03
+translation_source_hash: 9008fda63969030764f8c3b4cb217396613ecb9d444f1bed78ea037c77b85a08
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5
+translation_engine: bing-translator-llm+claude-opus-5-6+claude-opus-5-5
 ---
-# Permissões e Funções {#permissions-and-roles}
+
+# Permissões e papéis {#permissions-and-roles}
 
 ## Resultado {#outcome}
 
-Crie um papel que conceda a uma conta permissão para atualizar metadados em uma conta específica, atribua-o a um delegado, comprove a escrita delegada e mostre as instruções tipadas correspondentes Rust.
+Permita que uma segunda conta atualize os metadados da sua conta, e nada mais. Você concederá diretamente uma permissão com escopo definido, comprovará a gravação delegada e revogará a permissão. Depois, colocará a mesma permissão em um papel reutilizável.
 
 ## Pré-requisitos {#prerequisites}
 
-- Um cliente Taira financiado de [Conectar-se a Taira](./connect-to-taira.md).
-- `TARGET_ACCOUNT` e `DELEGATE_ACCOUNT` definidos para os IDs de conta canônicos I105.
-- A conta que assina deve possuir `CanManageRoles` e deve poder delegar a permissão com escopo: ela é a própria `TARGET_ACCOUNT` ou já possui `CanModifyAccountMetadata` para essa conta. Em Taira, esta é uma operação administrativa com permissão restrita. O cliente de uma rede local gerada não possui `CanManageRoles`, então a receita precisa de uma rede cuja gênese o conceda.
+- Uma rede local gerada em [Iniciar o Iroha](/pt/get-started/launch-iroha.md), com `./localnet/client.toml`, e os binários `iroha` e `kagami`.
+- `jq`.
+- Para as etapas de papéis, um signatário que tenha `CanManageRoles`. O gênesis concede essa permissão; uma rede local gerada não inclui a concessão. Consulte [Configuração do gênesis](/pt/guide/configure/genesis.md).
+
+A conta que você compartilha é a conta de cliente da rede. Crie a conta delegada e envie a ela algum XOR para as taxas. A transferência também registra a conta:
 
 ```bash
-CONFIG=./taira.client.toml
-ROLE_ID=cookbook_metadata_editors
-test -n "$TARGET_ACCOUNT"
-test -n "$DELEGATE_ACCOUNT"
-```
+CONFIG=./localnet/client.toml
+TARGET_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")"
+TARGET_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$TARGET_KEY")"
 
-Use uma segunda configuração de cliente para o delegado ao fornecer a gravação:
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir ./localnet/permission-accounts --names delegate
+DELEGATE_CONFIG=./localnet/permission-accounts/delegate.toml
+DELEGATE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$DELEGATE_CONFIG")"
+DELEGATE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$DELEGATE_KEY")"
 
-```bash
-DELEGATE_CONFIG=./taira.delegate.toml
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger asset transfer --definition-alias xor#universal \
+  --account "$TARGET_ACCOUNT" --to "$DELEGATE_ACCOUNT" --quantity 100
 ```
 
 ## Passos {#steps}
 
-### 1. Registre um papel vazio {#_1-register-an-empty-role}
+### 1. Conceder uma permissão com escopo em uma única conta {#_1-grant-a-permission-scoped-to-one-account}
 
-Cada comando CLI que altera o estado nomeia explicitamente o pagador da taxa. O CLI cota a taxa exata, no ativo de taxa da Taira, antes de assinar.
-
-```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  ledger role register --id "$ROLE_ID"
-```
-
-### 2. Adicione uma permissão com escopo para a conta de destino {#_2-add-a-permission-scoped-to-the-target-account}
-
-Os tokens de permissão são objetos do tipo JSON. Mantenha a conta dentro de `payload` como um ID I105; um alias não é válido neste campo restrito.
+Os tokens de permissão são objetos JSON tipados. Mantenha a conta dentro de `payload` como um ID I105; um alias não é válido nesse campo estrito.
 
 ```bash
 jq -cn --arg account "$TARGET_ACCOUNT" \
-  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' |
-  iroha --config "$CONFIG" \
-    --fee-payer authority \
-    ledger role permission grant --id "$ROLE_ID"
+  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' \
+  > can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission grant --id "$DELEGATE_ACCOUNT" < can-edit-target.json
 ```
 
-### 3. Atribua o papel ao delegado {#_3-assign-the-role-to-the-delegate}
+Uma conta controla os próprios metadados; portanto, ela pode conceder essa permissão a outra conta sem nenhum administrador.
+
+### 2. Exercer a permissão delegada {#_2-exercise-the-delegated-permission}
+
+Use o signatário e o saldo para taxas da conta delegada na gravação. Os valores JSON são lidos da entrada padrão.
 
 ```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  account role grant \
-  --id "$DELEGATE_ACCOUNT" \
-  --role "$ROLE_ID"
-```
-
-Funções e suas permissões não expiram. Revogue-as explicitamente quando o acesso não for mais necessário.
-
-### 4. Exercite a permissão delegada {#_4-exercise-the-delegated-permission}
-
-Use o signatário criptográfico do delegado e o saldo de taxas para a gravação. Os valores JSON são lidos da entrada padrão.
-
-```bash
-printf '"delegated"\n' |
-  iroha --config "$DELEGATE_CONFIG" \
-    --fee-payer authority \
+printf '"delegated"' |
+  iroha --config "$DELEGATE_CONFIG" --fee-payer authority \
     account meta set \
     --id "$TARGET_ACCOUNT" \
     --key cookbook_access
 ```
 
-O mesmo modelo está disponível para clientes Rust. Aqui `client` é um `iroha::blocking::Client` que assina como `registrar_account`, que se torna o proprietário inicial do papel assim como acontece no fluxo CLI. As três variáveis de conta já são valores `AccountId` analisados:
+### 3. Colocar a permissão em um papel {#_3-put-the-permission-in-a-role}
+
+Um papel é um conjunto nomeado de permissões. Use um quando várias contas precisarem do mesmo acesso. O signatário precisa de `CanManageRoles`. `ledger role register` cria um papel vazio e o atribui ao signatário; os comandos seguintes adicionam a permissão e atribuem o papel à conta delegada:
+
+```bash
+ROLE_ID=cookbook_metadata_editors
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role register --id "$ROLE_ID"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role permission grant --id "$ROLE_ID" < can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account role grant --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+O mesmo modelo está disponível para clientes Rust. Aqui, `client` é um `iroha::blocking::Client` que assina como `registrar_account`, que se torna o proprietário inicial do papel, assim como no fluxo da CLI. As três variáveis de conta já são valores `AccountId` analisados:
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -101,37 +104,62 @@ client.submit_all::<InstructionBox>(
 )?;
 ```
 
-## Verificar {#verify}
+### 4. Revogar o acesso {#_4-revoke-the-access}
 
-Leia as permissões efetivas do delegado, que incluem as concessões de papéis, depois leia o valor exato escrito pelo delegado:
+Permissões e papéis não expiram. Revogue-os quando o acesso não for mais necessário:
 
 ```bash
-iroha --config "$CONFIG" --machine account permission list \
-  --id "$DELEGATE_ACCOUNT" --all \
-  | jq -e --arg account "$TARGET_ACCOUNT" \
-    '.items | any(.name == "CanModifyAccountMetadata"
-      and .payload.account == $account)'
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission revoke --id "$DELEGATE_ACCOUNT" < can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account role revoke --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+Pule o segundo comando se você não criou o papel.
+
+## Verificar {#verify}
+
+Após a etapa 2, leia a permissão e o valor exato gravado pela conta delegada:
+
+```bash
+iroha --config "$CONFIG" account permission list --id "$DELEGATE_ACCOUNT"
 
 iroha --config "$CONFIG" account meta get \
   --id "$TARGET_ACCOUNT" \
   --key cookbook_access
 ```
 
-As permissões efetivas do delegado devem conter `CanModifyAccountMetadata` com escopo em `TARGET_ACCOUNT`, e a leitura de metadados deve retornar `"delegated"`. O Torii recusa listagens de papéis por meio de consultas assinadas, então a listagem de permissões efetivas é a verificação da atribuição.
+A lista de permissões deve conter `CanModifyAccountMetadata` com escopo em `TARGET_ACCOUNT`, e a leitura dos metadados deve retornar `"delegated"`.
+
+Após a etapa 3, leia os dois lados da atribuição:
+
+```bash
+iroha --config "$CONFIG" account role list --id "$DELEGATE_ACCOUNT"
+
+iroha --config "$CONFIG" --machine account permission list \
+  --id "$DELEGATE_ACCOUNT" --all \
+  | jq -e --arg account "$TARGET_ACCOUNT" \
+    '.items | any(.name == "CanModifyAccountMetadata"
+      and .payload.account == $account)'
+```
+
+Após a etapa 4, repita a gravação da etapa 2. A rede deve rejeitá-la.
 
 ## Solução de problemas {#troubleshooting}
 
-- `Not permitted` ao registrar, editar ou atribuir a função significa que o signatário criptográfico não possui a autoridade necessária na Taira. Não substitua o token com escopo por um global; solicite a concessão exata.
-- Um erro de análise de carga útil geralmente significa que `account` foi colocado ao lado de `payload`, um alias foi fornecido em vez de um ID I105, ou o valor JSON foi citado duas vezes.
-- Uma rejeição de taxa pertence ao signatário criptográfico que está submetendo essa etapa. Financie o gerente e o delegado de forma independente no ativo de taxa indicado por cada cotação de taxa.
-- Uma concessão de função bem-sucedida não substitui o escopo codificado em seus tokens. Esta função pode modificar apenas a conta nomeada no payload de permissão.
+- `Can't register role` significa que o signatário não tem `CanManageRoles`. Não substitua a permissão com escopo definido por outra mais ampla; peça a concessão ao operador da rede.
+- Um erro que indica uma permissão enquanto você a concede significa que o signatário não controla o objeto na carga útil dela. Somente a conta-alvo, ou uma conta que já tenha a permissão, pode repassá-la.
+- Um erro de análise da carga útil geralmente significa que `account` foi colocado ao lado de `payload`, que um alias foi fornecido em vez de um ID I105 ou que o valor JSON recebeu aspas duas vezes.
+- Uma rejeição de taxa diz respeito ao signatário que envia essa etapa. Adicione fundos separadamente ao gerente e à conta delegada.
+- Ler os papéis ou as permissões de outra conta exige `CanReadAccountData` para essa conta ou `CanReadAllLedgerData`.
 - Para limpar, execute `account role revoke`, depois `ledger role permission revoke` e, finalmente, `ledger role unregister`; cada um é uma gravação separada e deve incluir `--fee-payer authority`.
 
-## Fonte e documentos relacionados {#source-and-related-docs}
+## Código-fonte e documentação relacionada {#source-and-related-docs}
 
-- [Executar testes de integração de função no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/roles.rs)
-- [Testes de integração de permissão no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/permissions.rs)
-- [Modelo de dados de permissão incorporado no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs)
-- [Permissões e funções](/pt/blockchain/permissions.md)
-- [Referência do token de permissão](/pt/reference/permissions.md)
+- [Testes de integração de papéis no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/roles.rs)
+- [Testes de integração de permissões no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/permissions.rs)
+- [Modelo de dados das permissões incorporadas no commit fixado](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs)
+- [Permissões e papéis](/pt/blockchain/permissions.md)
+- [Referência de tokens de permissão](/pt/reference/permissions.md)
 - [Metadados](./metadata.md)

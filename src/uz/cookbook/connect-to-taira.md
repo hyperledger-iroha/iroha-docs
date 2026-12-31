@@ -1,30 +1,30 @@
 ---
 translation_locale: uz
 translation_source: /cookbook/connect-to-taira.md
-translation_source_hash: 31555f0c56bddb8892d09af250cef732a2dfdd39564c83de8b344200157751b9
+translation_source_hash: 4dc9144ca0046407c8e073092b21e5333246491d360aba19497993affb507d66
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5
+translation_engine: nllb-200-ct2+claude-opus-5-6+codex+claude-opus-5-5
 ---
-# Taira-ga ulanish {#connect-to-taira}
+
+# Taira tarmog‘iga ulanish {#connect-to-taira}
 
 ## Natija {#outcome}
 
-Taira-ga ulanish mumkinligini tasdiqlang, mahalliy mijoz sozlamasidan kanonik I105 hisob ID-sini hosil qiling, imzolovchini sinov tarmog‘i XOR bilan moliyalashtiring va to‘lovi aniq hisoblangan bitta nazorat tranzaksiyasini yuboring. Bu retsept Minamoto-ga hech qachon yozuv yubormaydi.
+Taira tarmog‘iga ulanish mumkinligini tasdiqlang, mahalliy mijoz konfiguratsiyasidan kanonik I105 hisob identifikatorini hosil qiling, imzolovchiga sinov tarmog‘i XOR mablag‘ini kiriting va komissiya smetasi olingan bitta sinov tranzaksiyasini yuboring. Bu amaliy misol Minamoto tarmog‘iga hech qachon yozish so‘rovini yubormaydi.
 
-## Oldindan shartlar {#prerequisites}
+## Dastlabki talablar {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 yoki undan keyingi versiya hamda joriy `iroha` va `kagami` bajariluvchi fayllari.
-- Taira zanjiri, aniq `network_id`, so‘nggi nuqtasi, hisob profili va alohida sinov tarmog‘i kaliti bilan yaratilgan `taira.client.toml`. [Taira mijoz sozlamasini yaratish](/uz/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) ko‘rsatmalariga amal qiling va faylni manba nazoratiga kiritmang.
-- Kran jurnali uchun yozish mumkin bo‘lgan ishchi katalog: `iroha taira account faucet prepare` `./taira-faucet` katalogini faqat egasi foydalana oladigan qilib yaratadi va mavjud katalogni almashtirishni rad etadi.
+- `curl`, `jq` hamda [Iroha 3 ni o‘rnatish](/uz/get-started/install-iroha.md) sahifasidagi `iroha` va `kagami` bajariladigan fayllari.
+- Taira zanjiri, tarmoq identifikatori, so‘nggi nuqtasi, hisob profili va alohida sinov tarmog‘i kaliti bilan yaratilgan `taira.client.toml`. [Taira mijoz konfiguratsiyasini yaratish](/uz/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) bo‘limiga amal qiling hamda fayl va uning kalitini versiyalarni boshqarish tizimidan tashqarida saqlang.
 
 ## Qadamlar {#steps}
 
-### 1. Jarayon ishlashi va tayyorlikni ajratish {#_1-separate-liveness-from-readiness}
+### 1. Jarayon ishlashini tayyorlikdan ajratish {#_1-separate-liveness-from-readiness}
 
-`/livez`, `/health` va `/readyz` — oddiy matn qaytaradigan sinovlar; `/status` JSON qaytaradi. Konsensusga qabul qilish yoki boshqa zarur quyi tizim ishlamayotganda, ishlayotgan tugun `/readyz` dan qonuniy ravishda `503` qaytarishi mumkin.
+`/livez` va `/readyz` — oddiy matnli tekshiruvlar, `/status` esa JSON qaytaradi. Ishlayotgan tugun hali konsensusda qatnasha olmasa, `/readyz` uchun qonuniy ravishda `503` qaytarishi mumkin.
 
 ```bash
-curl -fsS -H 'Accept: text/plain' https://taira.sora.org/livez
+curl -fsS https://taira.sora.org/livez
 
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
@@ -35,28 +35,22 @@ curl -sS -H 'Accept: text/plain, application/json' \
 
 `/livez` dan faqat jarayon javob berayotganini aniqlash uchun foydalaning. Trafikni qabul qilish uchun `/readyz` dan foydalaning. Uning `503` javobi to‘siq tafsilotlarisiz `service_unavailable` xato konvertidir, shuning uchun uni uzilish deb baholashdan oldin quyidagi diagnostikani ishga tushiring.
 
-### 2. Ochiq diagnostikani ishga tushirish {#_2-run-the-public-diagnostics}
+### 2. Ommaviy diagnostikani ishga tushirish {#_2-run-the-public-diagnostics}
 
-Bu tekshiruv faqat o‘qiydi va imzolovchi sozlamasini yuklamaydi:
+Bu tekshiruv faqat o‘qiydi va imzolovchi konfiguratsiyasini yuklamaydi:
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-Diagnostika DNS, TLS, zanjir yoki so‘nggi nuqtaning qat’iy xatosini bildirsa, yozuvga o‘tmang. Ochiq navbatning to‘lishi vaqtinchalik; kuting va cheklangan qayta urinish siyosati bilan takrorlang.
+Diagnostika jiddiy DNS, TLS, zanjir yoki so‘nggi nuqta xatosini ko‘rsatsa, yozish amaliga o‘tmang. Ommaviy navbatning to‘lib qolishi vaqtinchalik holat; kuting va cheklangan siyosat bilan qayta urining.
 
-### 3. Sirni chiqarmasdan Taira hisob ID-sini hosil qilish {#_3-derive-the-taira-account-id-without-printing-a-secret}
+### 3. Maxfiy kalitni ekranga chiqarmasdan Taira hisob identifikatorini hosil qilish {#_3-derive-the-taira-account-id-without-printing-a-secret}
 
-Sozlamadan faqat ochiq kalitni o‘qing, so‘ng uni Taira I105 profili bilan kodlang. Hisob ID-sida domen bo‘lmaydi; `[account].profile` faqat uning tarmoq prefiksini tanlaydi.
+Konfiguratsiyadan faqat ochiq kalitni o‘qing, so‘ngra uni Taira I105 profili bilan kodlang. Hisob identifikatorida domen bo‘lmaydi.
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -64,53 +58,45 @@ export TAIRA_ACCOUNT_ID="$(
 printf '%s\n' "$TAIRA_ACCOUNT_ID"
 ```
 
-Natija domensiz kanonik I105 manzilidir. `wallet@payments.universal` kabi nomlar taxallus bo‘lib, qat’iy hisob maydonlarida ishlatilishidan oldin yechilishi kerak.
+Natija — domensiz kanonik I105 manzili. `wallet@payments.universal` kabi nomlar taxallus bo‘lib, qat’iy hisob maydonlarida ishlatishdan oldin ularning kanonik identifikatorini aniqlash shart.
 
-### 4. Joriy Taira to‘lov aktivini olish {#_4-claim-the-current-taira-fee-asset}
+### 4. Sinov tarmog‘i XOR mablag‘ini olish {#_4-claim-testnet-xor}
+
+Taira komissiyalarni XOR (`xor#universal`) bilan oladi. Kran siyosatini o‘qing, imzolangan so‘rovni tayyorlang va uni yuboring. Hisobingiz mavjud bo‘lmasa, kran uni yaratadi va so‘rov komissiyalarini to‘laydi.
 
 Kran siyosati joriy to‘lov aktivi ta’rifini ko‘rsatadi. Boshqa tarmoq yoki eski ishga tushirishdan ID ko‘chirish o‘rniga, uning Base58 ID-sini saqlang. Siyosat imzolanmagan, faqat parametrlarni aniqlash uchun beriladigan ma’lumotdir, shuning uchun avtomatlashtirish har bir javobga ishonish o‘rniga o‘zi kutgan emitent, aktiv ta’rifi va miqdorni qat’iy belgilab qo‘yishi kerak.
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
-  https://taira.sora.org/v1/accounts/faucet/policy \
-  | tee taira-faucet-policy.json
-
-export TAIRA_FEE_ASSET="$(
-  jq -er '.asset_definition_id' taira-faucet-policy.json
-)"
+  https://taira.sora.org/v1/accounts/faucet/policy > taira-faucet-policy.json
+jq '{authority, authority_public_key, asset_definition_id, amount}' \
+  taira-faucet-policy.json
 
 iroha --config ./taira.client.toml --fee-payer authority \
   taira account faucet prepare \
-  --journal ./taira-faucet \
-  --issuer "$(jq -er '.authority' taira-faucet-policy.json)" \
-  --asset-definition "$TAIRA_FEE_ASSET" \
-  --amount "$(jq -er '.amount' taira-faucet-policy.json)"
+  --issuer "$(jq -er .authority taira-faucet-policy.json)" \
+  --issuer-public-key "$(jq -er .authority_public_key taira-faucet-policy.json)" \
+  --asset-definition "$(jq -er .asset_definition_id taira-faucet-policy.json)" \
+  --amount "$(jq -er .amount taira-faucet-policy.json)" \
+  --journal ./taira-faucet-journal
 
 iroha --config ./taira.client.toml \
-  taira account faucet submit --journal ./taira-faucet
+  taira account faucet submit --journal ./taira-faucet-journal
 ```
 
-`prepare` ish isbotini yechadi va aniq imzolangan tranzaksiyani saqlaydi; `submit` uni bir marta yuboradi va tranzaksiya qo‘llangandan keyin ishini tugatadi. `submit` `Pending` haqida xabar bersa yoki vaqti tugasa, yangi da’vo tayyorlash o‘rniga ayni sozlama va jurnal bilan `taira account faucet resume` ni ishga tushiring. So‘ng qoldiqni ko‘pi bilan bir daqiqa davomida takroran so‘rang.
+`prepare` kranning ish isboti (proof-of-work) masalasini yechadi va imzolangan so‘rovni yangi katalogga saqlaydi. `submit` uni yuboradi va natijani kutadi. Keyin balansni o‘qing:
 
 ```bash
-funded=false
-for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  if iroha --config ./taira.client.toml ledger asset get \
-    --definition "$TAIRA_FEE_ASSET" \
-    --account "$TAIRA_ACCOUNT_ID"; then
-    funded=true
-    break
-  fi
-  sleep 5
-done
-test "$funded" = true
+iroha --config ./taira.client.toml ledger asset get \
+  --definition-alias xor#universal \
+  --account "$TAIRA_ACCOUNT_ID"
 ```
 
-Har bir Taira yozish amali uchun `--fee-payer authority` dan foydalaning. Bu tanlov imzoga bog‘lanadi, CLI esa imzolashdan oldin Taira to‘lov aktividagi aniq to‘lov narxini oladi.
+`musubi wallet create`, undan keyin esa `musubi wallet fund` xuddi shu ishni ikki buyruqda, Musubi boshqaradigan kalit bilan bajaradi.
 
 ## Tekshirish {#verify}
 
-Jurnal ko‘rsatmasini yuboring, JSON kvitansiyasini saqlang va `Applied` yakuniy holatini kuting. `--no-wait` ni bermaslik dastlabki yuborishni ham tasdiqni kutishga majbur qiladi; holatni alohida o‘qish konveyerning yakuniy holatini isbotlaydi.
+Jurnalga yozish ko‘rsatmasini yuboring, JSON kvitansiyasini saqlang va Applied yakuniyligini kuting. Aniq ko‘rsatilgan `--fee-payer authority` tanlovi siz imzolaydigan ma’lumotning bir qismidir, CLI esa imzolashdan oldin aniq komissiya smetasini oladi. `--no-wait` ko‘rsatilmasa, yuborish tasdiqni kutadi; holatni alohida o‘qish konveyerning yakuniy holatini isbotlaydi.
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -130,21 +116,22 @@ iroha --config ./taira.client.toml \
   --timeout-ms 60000
 ```
 
-Oxirgi buyruq faqat aniq global holat ma’lumoti reyestr holati bo‘yicha aniqlangan `Applied` yakuniy holatini ko‘rsatgandan keyingina muvaffaqiyatli bo‘ladi. Xeshni sinov dalillarida saqlang; u bilan birga maxfiy kalitni yoki to‘liq mijoz sozlamasini hech qachon saqlamang.
+Oxirgi buyruq faqat tranzaksiya yakuniy `Applied` holatiga yetgandan keyin muvaffaqiyatli tugaydi. Xeshni sinov dalillari bilan birga saqlang; maxfiy kalitni yoki to‘liq mijoz konfiguratsiyasini hech qachon u bilan birga saqlamang.
 
-## Muammolarni hal qilish {#troubleshooting}
+## Muammolarni bartaraf etish {#troubleshooting}
 
 - Faqat JSON so‘ralganda `/livez`, `/health` va `/readyz` `406` qaytaradi, chunki ular `text/plain` formatida javob beradi. Yuqorida ko‘rsatilgan `Accept` sarlavhalarini yuboring.
-- `/livez` va `/status` ishlayotganida ham `/readyz` `service_unavailable` xato konverti bilan `503` qaytarishi mumkin. Tayyorlikni kuting yoki `iroha taira doctor` ni ishga tushiring; kalitlarni qayta yaratish tugun tayyorligini o‘zgartirmaydi.
+- `/livez` va `/status` ishlayotgan bo‘lsa ham, `/readyz` `503` qaytarishi mumkin. Tugunni kuting; kalitlarni qayta yaratish uning tayyorligini o‘zgartirmaydi.
 - `submit` paytidagi kranning `502` javobi yoki vaqt tugashi da’vo natijasini noma’lum qoldiradi: yangi da’vo tayyorlash o‘rniga ayni sozlama va jurnal bilan `taira account faucet resume` ni ishga tushiring. Eskirgan ish isboti tayanchi `prepare` ni muvaffaqiyatsiz qiladi; yangi jurnal katalogida qaytadan tayyorlang.
+- Tarmoq identifikatori xatosi Taira qayta boshlanganini yoki konfiguratsiya boshqa tarmoqqa tegishli ekanini bildiradi. `network_id` ni operator e’lon qilgan qiymat bilan solishtiring.
 - I105 prefiksi xatosi ochiq kalit noto‘g‘ri profil bilan kodlanganini anglatadi. `iroha tools address convert --profile taira` buyrug‘ini qayta ishga tushiring.
 - To‘lov narxining rad etilishi odatda vakolat hisobi moliyalashtirilmaganini yoki sozlangan `network_id` Taira-niki emasligini anglatadi. `--fee-payer` ning yo‘qligi yoki `--metadata` dagi `gas_asset_id` kabi to‘lov kaliti narx olinishidan oldin mahalliy darajada xato beradi.
-- Bu nazorat tranzaksiyasi muvaffaqiyatli bo‘lsa ham, ro‘yxatdan o‘tkazish, chiqarish yoki nomlar makonini boshqarish rad etilishi mumkin. Bu amallar alohida bajarish muhiti ruxsatlarini talab qiladi; Taira vakolati berilmagan bo‘lsa, ularni yaratilgan mahalliy tarmoqda mashq qiling.
+- Bu sinov muvaffaqiyatli o‘tgandan keyin ham ro‘yxatdan o‘tkazish, zarb qilish yoki nomlar fazosini boshqarish rad etilishi mumkin. Bu amallar alohida ruxsatlarni talab qiladi; Taira tarmog‘ida ruxsat berilmagan bo‘lsa, ularni yaratilgan mahalliy tarmoqda mashq qiling.
 
-## Manba va u bilan bog'liq hujjatlar {#source-and-related-docs}
+## Manba va tegishli hujjatlar {#source-and-related-docs}
 
-- Mahkamlangan commitdagi [Taira CLI diagnostikasi va nazorat tranzaksiyasi manbasi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/taira.rs) hamda [kran buyruqlari](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/taira_onboarding.rs)
-- [Mahkamlangan commitdagi aniq to‘lov tanlovi va CLI yuborish manbasi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/main_shared.rs)
-- [Taira hisobi va krani qo‘llanmasi](/uz/get-started/sora-nexus-dataspaces.md)
-- [Mijoz sozlamasi](/uz/guide/configure/client-configuration.md)
+- Mahkamlangan commitdagi [Taira CLI diagnostikasi va nazorat tranzaksiyasi manbasi](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/taira.rs) hamda [kran buyruqlari](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/taira_onboarding.rs)
+- [Qat’iy belgilangan kommitdagi komissiyani aniq tanlash va CLI orqali yuborish manba kodi](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/main_shared.rs)
+- [Taira hisobi va kran qo‘llanmasi](/uz/get-started/sora-nexus-dataspaces.md)
+- [Mijoz konfiguratsiyasi](/uz/guide/configure/client-configuration.md)
 - [Tranzaksiyalar](/uz/blockchain/transactions.md)

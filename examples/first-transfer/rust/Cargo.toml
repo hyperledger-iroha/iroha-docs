@@ -1,0 +1,21 @@
+[package]
+name = "first-transfer"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[profile.dev]
+debug = 0
+
+# Match the pinned workspace's model settings in this standalone workspace.
+[profile.dev.package.iroha_data_model]
+codegen-units = 8
+
+[profile.dev.package.iroha_model_base]
+codegen-units = 8
+
+[dependencies]
+iroha = { path = "../../crates/iroha" }
+eyre = "0.6"

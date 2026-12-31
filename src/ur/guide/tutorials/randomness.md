@@ -1,10 +1,11 @@
 ---
 translation_locale: ur
 translation_source: /guide/tutorials/randomness.md
-translation_source_hash: e520302a5eed5a43d390ace1400841f3a4bb650a6005a8cb340f8c204e3a4d9a
+translation_source_hash: 056f36e3ff888d9d6d5547e560d76421d109e6b1c42ea29f0bb070c073363183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Kotodama میں تعینیت اور بے ترتیبی {#determinism-and-randomness-in-kotodama}
 
 ہر تصدیق کنندہ کو ٹرانزیکشن اور کمٹ شدہ حالت سے ایک ہی نتیجہ نکالنا ضروری ہے۔ کوئی معاہدہ مقامی گھڑی، آپریٹنگ سسٹم کے رینڈم جنریٹر، نیٹ ورک کے جواب، یا ہارڈویئر کے مخصوص نتیجے کو اتفاق رائے کے ان پٹ کے طور پر استعمال نہیں کر سکتا۔
@@ -290,4 +291,4 @@ module CommitRevealTests {
 
 شرکاء دوسروں کے انتخاب دیکھنے کے بعد اپنے انکشافات روک سکتے ہیں۔ انکشافات کو یکجا کرنے والی ایپلیکیشنز کو ایک واضح آخری تاریخ، انکشاف نہ ہونے کی صورت کا قاعدہ، اور ان کے پروٹوکول کا مطلوبہ کوئی بھی معاشی جرمانہ درکار ہے۔ صرف کمٹ اور انکشاف کا طریقہ ترغیب کا یہ مسئلہ حل نہیں کرتا۔
 
-زبان اور ٹیسٹ کے بنیادی نحو کے لیے [Kotodama کا تعارفی دورہ](./kotodama.md) دیکھیں۔ یہی معاہدہ اور ٹیسٹ مقررہ کمٹ پر [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.ko) اور [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.test.ko) کے طور پر محفوظ ہیں۔
+زبان اور ٹیسٹ کے بنیادی نحو کے لیے [Kotodama کا تعارفی دورہ](./kotodama.md) دیکھیں۔ یہی معاہدہ اور ٹیسٹ مقررہ کمٹ پر [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.ko) اور [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.test.ko) کے طور پر محفوظ ہیں۔

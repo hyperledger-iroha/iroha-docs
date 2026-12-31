@@ -1,62 +1,68 @@
 ---
 translation_locale: mn
 translation_source: /get-started/operate-iroha-via-cli.md
-translation_source_hash: c5cf4a7e6b3300777e293d16ed765ec54876b27bbf8b03d7ba05e55cff186d33
+translation_source_hash: db27ebb5b45b64258ef64bfbd303100b5660f532cc1ff0ca06ce1569cf1168bb
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
 
-# Iroha 3-г CLI-аар ажиллуулна {#operate-iroha-3-via-cli}
+# Iroha 3-ыг CLI-аар ажиллуулах {#operate-iroha-3-via-cli}
 
-`iroha` гүйцэтгэх файл нь Iroha 3-ын командын мөрийн үйлчлүүлэгч юм. Бүртгэлийн төлөвийг асуух, гүйлгээ илгээх болон операторын төгсгөлийн цэгийг шалгахад ашиглана.
+`iroha` бинар файл нь Iroha 3-ын командын мөрийн клиент юм. Түүгээр бүртгэлийн төлөвийг лавлаж, гүйлгээ илгээж, операторын төгсгөлийн цэгүүдийг шалгана уу.
 
-## 1. Урьдач нөхцөл {#_1-prerequisites}
+## 1. Урьдчилсан шаардлага {#_1-prerequisites}
 
-Баримтжуулсан эх кодын хувилбарт байгаа [Iroha](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc)-ийн татаж авсан эх кодоос дөрвөн зангилаатай локал сүлжээг үүсгэж эхлүүлнэ үү:
+Эхлээд дотоод сүлжээг эхлүүлнэ үү:
+
+- [Iroha 3-ыг эхлүүлэх](./launch-iroha.md)
+
+Доорх жишээнүүд `iroha`-г `PATH`-д байгаа гэж үзэх бөгөөд [Iroha 3-ыг эхлүүлэх](./launch-iroha.md) хуудсанд үүсгэсэн дотоод сүлжээний клиентийн тохиргоог ашиглана:
 
 ```bash
-cargo build --locked -p irohad --bin iroha3d -p iroha_cli --bin iroha
-export PATH="$PWD/target/debug:$PATH"
-cargo run --locked --bin kagami -- localnet generate --peers 4 --bind-host 127.0.0.1 --out-dir ./localnet
-bash ./localnet/start.sh
+./localnet/client.toml
 ```
 
-Доорх жишээнүүд түүний үүсгэсэн клиентийн тохиргоо болох `./localnet/client.toml`-ийг ашиглана.
-
-## 2. Суурь CLI тохиргоо {#_2-basic-cli-setup}
+## 2. CLI-ын үндсэн тохиргоо {#_2-basic-cli-setup}
 
 Дээд түвшний тусламжийг харуулах:
 
 ```bash
-iroha --config ./localnet/client.toml --help
+iroha --help
 ```
 
-CLI нь эдгээр дээд түвшний командуудын бүлгүүдэд зохион байгуулагдсан:
+Бүлэг, команд бүр өөрийн тусламжтай, жишээ нь `iroha ledger asset --help`. CLI дараах дээд түвшний командын бүлгүүдэд хуваагдана:
 
-- данс унших болон өөрчлөхөд `account`
-- нийтлэг шүүлтүүр, хуудаслалттай блок хөтчийн урсгалд `explorer`
-- гүйлгээний төлөв болон гүйлгээний туслахуудад `tx`
-- `ledger` блокчэйн дэвтэр дээр унших болон бичихэд зориулсан
-- өдөөгч унших, бичих болон гүйцэтгэхэд `trigger`
-- `ops` операторын оношлогоонд
-- `app` апп API туслахуудын хувьд
-- гэрээ дуудах, харах болон дотоодод алдаа шинжлэхэд `contract`; байрлуулахдаа `kagami contract deploy` эсвэл `musubi deploy` ашиглана
-- `tools` оношлогоо болон хөгжүүлэгчийн хэрэгслүүдэд
-- өгөгдлийн орон зайн тодорхойлолтыг төлөвлөх, хэрэгжүүлэх, шалгахад `dataspace`
-- Taira оношилгоо болон дансыг анх бэлтгэхэд `taira`
-- офлайн кодлогч, тайлан болон оношилгоонд `offline`
-- Soracloud хэрэглээний платформын туслахуудад `soracloud`
-- SORA Cross-Chain Protocol уншилт, шилжүүлэг болон нотолгоонд `sccp`
+| Бүлэг | Юунд ашиглах |
+| --- | --- |
+| `account` | данс, тэдгээрийн метадата, үүрэг, зөвшөөрөл, түүх |
+| `ledger` | домэйн, хөрөнгө, NFT, үүрэг, параметр, олон гарын үсэгтэй данс, блок, үйл явдал |
+| `tx` | гүйлгээний статус, багц, гүйлгээний туслах хэрэгсэл |
+| `explorer` | шүүлтүүр, хуудаслалттай эксплорерын жагсаалтууд |
+| `trigger` | триггер бүртгэх, шалгах, ажиллуулах |
+| `contract` | гэрээний код, алиас, дуудлага, зөвхөн унших дуудлага, дотоод дебаг |
+| `app` | алиас тохируулах, засаглал зэрэг аппликейшний API-ийн туслах хэрэгсэл |
+| `dataspace` | өгөгдлийн орон зайн тодорхойлолтыг төлөвлөх, хэрэгжүүлэх, шалгах |
+| `ops` | операторын оношилгоо |
+| `taira` | Taira туршилтын сүлжээ: оношилгоо, токен түгээгч (faucet), анхны бүртгэл |
+| `tools` | хаяг хөрвүүлэх, түлхүүрийн туслах хэрэгсэл, хөгжүүлэгчийн бусад хэрэгсэл |
+| `offline`, `soracloud`, `sccp` | офлайн кодлогч ба тайлан, SoraCloud аппликейшний үйлчилгээ, SORA-ийн гинж хоорондын шилжүүлэг ба нотолгоо |
 
-Гүйлгээ илгээдэг команд бүр `--fee-payer authority` зэрэг илэрхий шимтгэл төлөгч шаарддаг; CLI гарын үсэг зурахаас өмнө яг шимтгэлийг тооцож харуулна.
+Глобал сонголтуудыг бүлгийн нэрийн өмнө бичнэ:
 
-Хүний уншиж болох операторын гарцыг ашиглахад `--output-format text`, хатуу автоматжуулалтын горимд `--machine` ашиглана уу.
+| Сонголт | Үйлчлэл |
+| --- | --- |
+| `--config <PATH>` | клиентийн тохиргоог сонгоно |
+| `--fee-payer authority` | гарын үсэг зурж буй данс гүйлгээний хураамжийг төлнө; илгээх гүйлгээ бүрд хураамж төлөгчийг тодорхой заах шаардлагатай |
+| `--output-format text` эсвэл `json` | гаралтын форматыг сонгоно; анхдагч нь терминалд текст, дамжуулах сувагт (pipe) JSON |
+| `--machine` | автоматжуулалтын хатуу горим: JSON гаралттай, тохиргооны нөөц хувилбар ашиглахгүй |
 
-## 3. Олон нийтийн Taira туршилтын сүлжээг туршиж үзнэ үү {#_3-try-the-public-taira-testnet}
+Хураамжийг спонсороор төлүүлэхийн тулд `--fee-payer sponsor`-г спонсорын `--fee-program` ба `--fee-program-revision`-той хамт ашиглана уу.
 
-Дотоод зангилаа ажиллуулах эсвэл гарын үсэг зурагч үүсгэхээсээ өмнө Taira дээр зөвхөн унших шалгалт хийж болно. Эдгээр команд нийтийн Torii JSON маршрут ашиглах бөгөөд testnet XOR зарцуулахгүй.
+## 3. Нийтийн Taira туршилтын сүлжээг туршиж үзэх {#_3-try-the-public-taira-testnet}
 
-Төлөвлөгөө Taira-ийн статусыг шалгах:
+Дотоод пир ажиллуулах эсвэл гарын үсэг зурагч үүсгэхээс өмнө Taira дээр зөвхөн унших шалгалтыг туршиж болно. Эдгээр команд Torii-ийн нийтийн JSON маршрутуудыг ашигладаг бөгөөд туршилтын сүлжээний XOR зарцуулахгүй.
+
+Taira-ийн статусыг шалгах:
 
 ```bash
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
@@ -70,54 +76,87 @@ curl -fsS 'https://taira.sora.org/v1/domains?limit=10' \
   | jq -r '.items[].id'
 ```
 
-Өмчийн хэдэн тодорхойлолт ба тэдгээрийн одоогийн нийлүүлэлтийг жагсаа:
+Хэдэн хөрөнгийн тодорхойлолт, тэдгээрийн одоогийн нийлүүлэлтийг жагсаах:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=10' \
   | jq -r '.items[] | [.id, .name, .mintable, .total_quantity] | @tsv'
 ```
 
-Хэрэв танд одоогийн `iroha` бинар байгаа бол Taira оношлогооны туслахыг ажиллуулна уу:
+Одоогийн `iroha` бинар файл байгаа бол Taira-ийн оношилгооны туслах командыг ажиллуулна уу:
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-Гарын үсэгтэй команд туршихад бэлэн болсон үед л `taira.client.toml` үүсгэнэ. Тохиргоо, туршилтын хөрөнгө авах болон анхан шатны ажиллагааны сорилыг [SORA Nexus өгөгдлийн орон зайд холбогдох](/mn/get-started/sora-nexus-dataspaces.md) хэсгээс үзнэ үү. Данс туршилтын хөрөнгө олгох үйлчилгээний шимтгэлийн хөрөнгөөр санхүүжихээс өмнө Taira дээр бичих команд бүү ажиллуул.
+`taira.client.toml`-г зөвхөн гарын үсэгтэй командуудыг туршихад бэлэн болсон үедээ үүсгэнэ үү. Тохиргооны талаар [SORA Nexus-ийн өгөгдлийн орон зайд холбогдох](/mn/get-started/sora-nexus-dataspaces.md), токен түгээгчийн талаар [Taira дээр туршилтын XOR авах](/mn/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) хэсгийг үзнэ үү. Токен түгээгч дансыг санхүүжүүлэх хүртэл Taira дээр бичих командуудыг бүү ажиллуул.
 
-Шимтгэлтэй Taira CLI жишээ бүрийн өмнө [Taira дээр туршилтын XOR авах](/mn/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) хэсгийн урьдчилан бэлтгэдэг хөрөнгө авах урсгалаар гарын үсэг зурах дансыг санхүүжүүлээд, үлдэгдлийг шалгана:
-
-```bash
-export TAIRA_ACCOUNT_ID='<TAIRA_I105_ACCOUNT_ID>'
-export TAIRA_FEE_ASSET="$(
-  curl -fsS https://taira.sora.org/v1/accounts/faucet/policy \
-    | jq -er '.asset_definition_id'
-)"
-
-iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
-  --account "$TAIRA_ACCOUNT_ID"
-```
-
-Туршилтын хөрөнгө олгох маршрут `502` буцаавал хүлээж, дахин оролдоно. Энэ нь нийтэд нээлттэй туршилтын сүлжээний хүртээмжийн асуудал болохоос дансны түлхүүрийг дахин үүсгэх дохио биш.
-
-Үлдэгдэл харагдсаны дараа бичих үйлдлийг `--fee-payer authority`-тай илгээнэ. CLI гарын үсэг зурахаас өмнө яг шимтгэлийг Taira-гийн шимтгэлийн хөрөнгөөр тооцож харуулна:
+Үлдэгдэл харагдсаны дараа жижиг гүйлгээ илгээнэ үү:
 
 ```bash
-iroha --config ./taira.client.toml \
-  --fee-payer authority \
-  tx ping --msg "hello from faucet-funded taira"
+iroha --config ./taira.client.toml --fee-payer authority \
+  tx ping --msg "hello from taira"
 ```
 
-## 4. Үндсэн блокчэйнийн бүртгэлийн тушаалууд {#_4-basic-ledger-commands}
+## 4. Бүртгэлийн үндсэн командууд {#_4-basic-ledger-commands}
 
-Бүх домейнуудыг жагсаа:
+Бүх домэйныг жагсаах:
 
 ```bash
 iroha --config ./localnet/client.toml ledger domain list --all
 ```
 
-Энгийн домайны үүсгэх нь тунхагласан алиасыг төлөвлөгчийг ашигладаг; `ledger domain` командыг `register` дэд командгүй байдаг. `docs.universal`-д зориулсан нууцгүй `AliasSetupPlanRequestV1` зорилгыг өөрийн SDK эсвэл нэвтрүүлэх үйлчилгээтэйгээр бэлдээд, дараа нь төлөвлөн хэрэгжүүлнэ үү:
+Жагсаах командууд нийтлэг сонголттой: `--filter`, `--sort`, `--select`, `--limit`, `--cursor`. Жишээ нь, хөрөнгийн тодорхойлолтуудыг зөвхөн хоёр талбартай харуулах:
+
+```bash
+iroha --config ./localnet/client.toml \
+  ledger asset definition list --select id,name --limit 10
+```
+
+Клиент дансны XOR үлдэгдлийг унших:
+
+```bash
+ACCOUNT="$(iroha tools address convert --network-prefix 753 \
+  "$(awk -F'"' '/^public_key/ {print $2}' ./localnet/client.toml)")"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal --account "$ACCOUNT"
+```
+
+Энгийн ping гүйлгээ илгээх:
+
+```bash
+iroha --config ./localnet/client.toml --fee-payer authority \
+  tx ping --msg "hello from iroha"
+```
+
+Гүйлгээ илгээдэг команд хураамжийг урьдчилан тооцоолж, гарын үсэг зурж, илгээгээд, гүйлгээ хэрэгжих хүртэл хүлээнэ. Баримтад түүний `hash` байна. Үүгээр гүйлгээг дахин хайж олно уу:
+
+```bash
+iroha --config ./localnet/client.toml tx status --hash '<HASH>'
+```
+
+Саяхны блокийг унших эсвэл блокийн үйл явдалд бүртгүүлэх:
+
+```bash
+iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
+iroha --config ./localnet/client.toml ledger events block
+```
+
+`ledger events` үйл явдал бүрийг Base64-өөр кодолсон Norito хэлбэрээр хэвлэнэ. Үйл явдлыг JSON хэлбэрээр уншихын тулд [үйл явдлын урсгалын маршрут](/mn/cookbook/stream-events.md)-ыг ашиглана уу.
+
+### Домэйн үүсгэх {#create-a-domain}
+
+Домэйн бол түрээсэлдэг нэр тул `ledger domain`-д `register` команд байхгүй. Musubi хэтэвч нэг жилийн түрээсийг урьдчилан тооцоолж, төлөөд, домэйныг таны дансанд бүртгэнэ:
+
+```bash
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+`import` гарын үсэг зурагчийг Musubi-ийн нууц хэтэвчний санд `local` нэрээр хуулна. `--wallet` байхгүй бол хоёр команд `default` нэртэй хэтэвчийг ашиглана.
+
+`iroha` клиент эхлээд нягталж үзэх JSON зорилгын тодорхойлолтоос мөн адил зүйлийг хийж чадна. Энэ тодорхойлолтыг [SNS бүртгэгчийн API](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sns/registrar_api.md) хуудсанд тайлбарласан. Төлөвлөгөөг нэг минутын дотор хэрэгжүүлэх эсвэл дахин үүсгэнэ үү:
 
 ```bash
 iroha --config ./localnet/client.toml \
@@ -129,28 +168,14 @@ iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./docs-domain.plan.json
 ```
 
-Зорилго нь өгөгдлийн орон зайн ID, каноник эзэмшигч данс, түрээсийн хугацаа болон одоогийн үнийн саналын шалгах нөхцөлийг тогтооно. Төлөвлөгч ажиллаж буй төлөвийг шалгаж, илгээх яг атомик `EnsureAlias` төлөвлөгөөг буцаана. Шалгах нөхцөлийн утгуудыг өөр сүлжээнээс гараар бүү хуул.
-
-Энгийн пинг шилжүүлэг илгээнэ үү:
-
-```bash
-iroha --config ./localnet/client.toml --fee-payer authority tx ping --msg "hello from iroha"
-```
-
-Сүүлд нэмэгдсэн блокыг уншина уу эсвэл блокын үйл явдлуудыг захиална уу:
-
-```bash
-iroha --config ./localnet/client.toml ledger blocks 1 --timeout 30s
-iroha --config ./localnet/client.toml ledger events block
-```
+Зорилгын тодорхойлолт нь өгөгдлийн орон зайн ID, эзэмшигчийн каноник данс, түрээсийн хугацаа, одоогийн урьдчилсан тооцооллын хамгаалалтыг тогтоодог. Хамгаалалтын утгыг өөр сүлжээнээс гараар бүү хуул.
 
 ## 5. Операторын командууд {#_5-operator-commands}
 
-Зөвшилцлийн операторын командууд зөвшөөрлийн жагсаалтад орсон гүйцэтгэлийн түлхүүр шаарддаг. Үүнийг `client.toml`-д бүү хадгал; зөвхөн эзэмшигч нэвтрэх файлыг абсолют замаар дамжуулна:
+Зөвшилцлийн операторын командуудад баталгаажуулагчид хүлээн зөвшөөрдөг түлхүүр шаардлагатай. Түлхүүрийг `client.toml`-д оруулалгүй, зөвхөн эзэмшигч нь уншиж чадах файлыг тодорхой зааж дамжуулна уу. Зам нь үнэмлэхүй байх ёстой. Үүсгэсэн дотоод сүлжээнд ийм түлхүүр байдаг:
 
 ```bash
-# The generated localnet writes its allow-listed operator key here.
-: "${OPERATOR_KEY_FILE:=$PWD/localnet/runtime/operator-signer.key}"
+OPERATOR_KEY_FILE="$PWD/localnet/runtime/operator-signer.key"
 
 iroha \
   --config ./localnet/client.toml \
@@ -158,7 +183,7 @@ iroha \
   --output-format text ops sumeragi status
 ```
 
-Эрх мэдэлгүй ээлж, програм хангамжийн боловсруулалтын урсгал, сонгууль, ба гүйцэтгэлийн эгнээний оношлогоо:
+Дараалал, боловсруулалтын дамжлага, сонгууль, эгнээний оношилгоо (эдгээр нь албан ёсны эх сурвалж биш):
 
 ```bash
 iroha \
@@ -167,7 +192,7 @@ iroha \
   --output-format text ops sumeragi diagnostics
 ```
 
-Батлагдсан зөвшилцлийн эгнээнүүд болон энэ зангилааны ажиллагааны нэгжийн төлөв:
+Зөвшилцлийн эгнээнүүд болон тус бүр дэх энэ зангилааны төлөв:
 
 ```bash
 iroha \
@@ -176,24 +201,31 @@ iroha \
   --output-format text ops sumeragi lanes
 ```
 
-Сүлжээ дэх зөвшилцлийн параметрууд:
+Баталгаажуулагчийн буруу үйлдлийн бүртгэгдсэн нотлох баримт:
 
 ```bash
 iroha \
   --config ./localnet/client.toml \
   --operator-private-key-file "$OPERATOR_KEY_FILE" \
-  --output-format text ops sumeragi params
+  --output-format text ops sumeragi evidence list
 ```
 
-## 6. Дараагийн хаашаа явах вэ {#_6-where-to-go-next}
-
-- [SDK сургалт хичээлүүд](/mn/guide/tutorials/)
-- [Torii төгсгөлийн цэгүүд](/mn/reference/torii-endpoints.md)
-- [Iroha хоёртын файлуудтай ажиллаж байна](/mn/reference/binaries.md)
-- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/README.md)
-
-Эх кодын хуулбараас бүтэн Markdown тусламжийн агшин дүрс хэвлэхийн тулд:
+`ops sumeragi params` зэрэг операторын зарим командад `developer` эсвэл `full` [телеметрийн профайл](/mn/reference/torii-endpoints.md#telemetry-profiles)-тай зангилаа мөн шаардлагатай. Үүсгэсэн дотоод сүлжээ `extended`-г ашигладаг. Гинжин дэх параметрүүдийг операторын түлхүүргүйгээр уншихын тулд:
 
 ```bash
-iroha tools markdown-help > iroha-cli-help.md
+iroha --config ./localnet/client.toml ledger parameter list all
+```
+
+## 6. Дараагийн алхам {#_6-where-to-go-next}
+
+- [Жорын эмхэтгэл](/mn/cookbook/)
+- [SDK хичээлүүд](/mn/guide/tutorials/)
+- [Torii-ийн төгсгөлийн цэгүүд](/mn/reference/torii-endpoints.md)
+- [Iroha-ийн бинар файлуудтай ажиллах](/mn/reference/binaries.md)
+- [CLI README](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/README.md)
+
+Командын бүрэн лавлагааг Markdown файлд бичихийн тулд дараахыг ажиллуулна уу:
+
+```bash
+iroha tools markdown-help > ./iroha-cli.md
 ```

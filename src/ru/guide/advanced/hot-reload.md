@@ -1,35 +1,56 @@
 ---
 translation_locale: ru
 translation_source: /guide/advanced/hot-reload.md
-translation_source_hash: 6edc0185196ab8e77ef8552723e05bf37cca1a088da86e2a43d441d58e779c11
+translation_source_hash: 91f0e14003500476c8b367cb9fd9f254a0f431c2eec05f3ae49dd6a312a21df2
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
+
 # Горячая перезагрузка Iroha в контейнере Docker {#hot-reload-iroha-in-a-docker-container}
 
-Используйте горячую перезагрузку только для локальной отладки. В руководстве [Запуск Iroha 3](/ru/get-started/launch-iroha.md) описано, как собрать и запустить четыре валидатора в Docker, используя двоичные файлы одной ревизии.
+[`iroha` · `iroha3d` · `kagami`](/ru/reference/binaries.md)
 
-## Заменить сетевого узла Binary {#replace-the-peer-binary}
+Используйте горячую перезагрузку только для локальной отладки. При обычной локальной разработке лучше пересобрать образ или перезапустить сгенерированный стек Docker Compose из нового комплекта Kagami.
 
-Создайте бинарный файл демона, совместимый с Linux, из рабочего пространства исходного проекта:
+В руководстве [Запуск Iroha 3](/ru/get-started/launch-iroha.md#docker-kit) описано, как собрать и запустить четыре валидатора в Docker, используя двоичные файлы одной ревизии.
+
+## Замена бинарного файла узла {#replace-the-peer-binary}
+
+Соберите из основного рабочего пространства бинарный файл демона для Linux. Целевая платформа должна соответствовать типу CPU и библиотеке C в образе, например:
 
 ```bash
-cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-musl
+cargo build --locked --release -p irohad --bin iroha3d --target x86_64-unknown-linux-gnu
 ```
 
-Скопируйте это в работающий контейнер сетевого узла, затем перезапустите этот контейнер:
+Скопируйте его в работающий контейнер узла, а затем перезапустите этот контейнер:
 
 ```bash
-docker cp target/x86_64-unknown-linux-musl/release/iroha3d <container>:/usr/local/bin/iroha3d
+docker cp target/x86_64-unknown-linux-gnu/release/iroha3d <container>:/usr/local/bin/iroha3d
 docker restart <container>
 ```
 
-Найдите контейнер с помощью `docker ps`. Перед заменой демона проверьте путь к нему в вашем образе.
+Все узлы должны работать на одной и той же ревизии Iroha. Узлы с разным протоколом или разной политикой исполнения отказываются соединяться друг с другом.
 
-## Повторно зафиксировать генезис блокчейна в одноразовой сети {#recommit-genesis-in-a-disposable-network}
+Уточните имя контейнера с помощью `docker ps`. В сгенерированном стеке контейнеры узлов описаны в `./docker-compose.yml`.
 
-Для нового генезис-блока требуется пустое хранилище узла. Чтобы перезапустить ту же сеть, выполните `python3 poc.py down` и `python3 poc.py up`. Храните `state/` вместе с четырьмя томами Docker этой сети.
+## Повторная фиксация генезиса в одноразовой сети {#recommit-genesis-in-a-disposable-network}
 
-## Использовать пользовательскую конфигурацию {#use-custom-configuration}
+Узел фиксирует генезис, только если его хранилище пусто. Для одноразовой сети Docker остановите стек, удалите старый комплект файлов вместе с его состоянием, сгенерируйте новый комплект и запустите стек снова:
 
-Текущая конфигурация сетевого узла: TOML. Kagami записывает по одному `peerN.toml` на каждый валидатор вместе с `genesis.signed.nrt`, `genesis.public_key` и `genesis.expected_hash`; файл Compose, созданный `kagami docker`, монтирует их в контейнер. Сгенерируйте его заново вместо ручного копирования файлов, затем перезапустите сетевой узел. Держите сгенерированные файлы вместе; смешивание файлов из разных запусков Kagami может привести к сбоям десериализации или консенсуса.
+```bash
+docker compose -f ./docker-compose.yml down
+rm -rf ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+docker compose -f ./docker-compose.yml up
+```
+
+Эта операция удаляет реестр старой сети. Храните файл Compose вне каталога комплекта, как показано. `kagami docker` поддерживает только валидаторы BLS-normal; этот алгоритм `localnet generate` использует по умолчанию.
+
+Не заменяйте генезис в сети, состояние которой нужно сохранить.
+
+## Использование собственной конфигурации {#use-custom-configuration}
+
+Конфигурация узла хранится в формате TOML. В сгенерированном комплекте на каждый узел приходится один файл, от `peer0.toml` до `peer3.toml`. Файл Compose встраивает каждый из них вместе с его хешем и монтирует ключи и состояние узла из `./localnet/nodes/`.
+
+Чтобы изменить настройку, отредактируйте файл узла в `./localnet`, снова выполните `kagami docker` с флагом `--force` и ещё раз запустите стек. Не редактируйте копию внутри контейнера. Храните сгенерированные файлы вместе: узел отклоняет конфигурацию, которая не соответствует его подписанному генезису.

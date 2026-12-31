@@ -1,32 +1,33 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/metadata.md
-translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a3b3d0b08b
+translation_source_hash: d057596f709115dc1d37416dc0bb30e918c452fe749d6c6598ec9e2c73265d22
 translation_status: machine-validated
-translation_engine: bing-translator-llm
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
+
 # البيانات الوصفية {#metadata}
 
-البيانات الوصفية هي خريطة مفتاح-قيمة تم التحقق منها مرتبطة بكائنات دفتر الأستاذ البلوكشين. المفاتيح هي قيم `Name` والقيم هي حمولات JSON (`Json`).
+البيانات الوصفية خريطة من المفاتيح والقيم تخضع للتحقق وتُلحق بكائنات دفتر الأستاذ. والمفاتيح قيم من النوع `Name`، والقيم حمولات JSON (`Json`).
 
-يمكن للكائنات التالية حمل بيانات وصفية:
+يمكن للكائنات التالية أن تحمل بيانات وصفية:
 
 - النطاقات
-- حسابات
-- الأصول
+- الحسابات
+- أرصدة الأصول
 - تعريفات الأصول
-- NFTs
-- RWAs
+- NFT
+- RWA
 - المحفزات
 - المعاملات
 
-استخدم البيانات الوصفية للحقول الصغيرة الوصفية أو الفهارس التي تنتمي إلى حالة دفتر الأستاذ في البلوكشين. يجب تخزين الحمولات الكبيرة خارج WSV والإشارة إليها بواسطة قيمة ملخص تشفيرية، URI، أو مسار SoraFS.
+استخدم البيانات الوصفية للحقول الصغيرة الخاصة بالوصف أو الفهرسة التي ينبغي أن تكون في حالة دفتر الأستاذ. أما الحمولات الكبيرة فينبغي تخزينها خارج WSV والإشارة إليها بملخص تشفيري أو URI أو مسار SoraFS.
 
-للحصول على إرشادات حول اختيار الميتاداتا، الأصول، NFTs، RWAs، أو التخزين خارج السلسلة، انظر [البيانات الوصفية وخيارات تخزين سجل البلوكشين](/ar/guide/configure/metadata-and-store-assets.md).
+للإرشاد في الاختيار بين البيانات الوصفية والأصول ورموز NFT وأصول RWA والتخزين خارج السلسلة، راجع [خيارات البيانات الوصفية والتخزين في دفتر الأستاذ](/ar/guide/configure/metadata-and-store-assets.md).
 
-## جرّبه على Taira {#try-it-on-taira}
+## التجربة على Taira {#try-it-on-taira}
 
-البيانات الوصفية مرئية من خلال قراءة الموارد العادية. هذا الأمر يسرد تعريفات الأصول Taira التي تحتوي حالياً على بيانات وصفية:
+تظهر البيانات الوصفية عبر قراءات الموارد العادية. يعرض هذا الأمر تعريفات الأصول على Taira التي لها بيانات وصفية حاليًا:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
@@ -35,7 +36,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
     | {id, name, metadata}'
 ```
 
-استخدم نفس النمط للنطاقات والحسابات:
+استخدم النمط نفسه للنطاقات والحسابات:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
@@ -45,21 +46,25 @@ curl -fsS 'https://taira.sora.org/v1/accounts?limit=20' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-اعتبر المخرجات الفارغة نتيجة صالحة. هذا يعني أن الصفحة الحالية من كائنات Taira لا تحتوي على بيانات وصفية، وليس أن نقطة النهاية API قد فشلت.
+عدّ الناتج الفارغ نتيجة صالحة. فهو يعني أن الصفحة الحالية من كائنات Taira لا تحمل بيانات وصفية، لا أن نقطة النهاية فشلت.
 
 ## تحديث البيانات الوصفية {#updating-metadata}
 
-يتم تغيير البيانات الوصفية باستخدام عمليات التعليمات Iroha:
+تتغير البيانات الوصفية باستخدام تعليمات Iroha الخاصة:
 
-- [`SetKeyValue`](/ar/blockchain/instructions.md#setkeyvalue-removekeyvalue) يُدرج أو يستبدل مفتاحًا
-- [`RemoveKeyValue`](/ar/blockchain/instructions.md#setkeyvalue-removekeyvalue) يزيل مفتاحًا
+- [`SetKeyValue`](/ar/blockchain/instructions.md#setkeyvalue-removekeyvalue) تُدرج مفتاحًا أو تستبدله
+- [`RemoveKeyValue`](/ar/blockchain/instructions.md#setkeyvalue-removekeyvalue) تزيل مفتاحًا
 
-يجب أن يكون للجهة المخوَّلة التي تقدم المعاملة الإذن المطلوب من قِبل مدقق وقت تشغيل البرنامج النشط. بالنسبة لسطح الإذن الافتراضي، انظر [رموز الإذن](/ar/reference/permissions.md).
+تعمل كلتاهما على النطاقات والحسابات وتعريفات الأصول ورموز NFT وأصول RWA والمحفزات. ولرصيد الأصل تعليمتان خاصتان به، هما `SetAssetKeyValue` و`RemoveAssetKeyValue`. أما البيانات الوصفية للمعاملة فهي جزء من المعاملة الموقّعة ولا يمكن تغييرها لاحقًا.
+
+يمكن أن تتداخل قيم البيانات الوصفية حتى عمق 8 مستويات في المعاملة افتراضيًا. وتعيّن المعلمة `max_metadata_depth` المسجّلة على السلسلة هذا الحد. وبعض مفاتيح الحسابات محجوز لدفتر الأستاذ نفسه، مثل المفتاح الذي يخزّن ضوابط نقل الأصول، وتُرفض الكتابة إليها.
+
+يجب أن يملك حساب التفويض الذي يرسل المعاملة الإذن الذي تتطلبه وحدة التحقق النشطة في بيئة التشغيل. لمعرفة مجموعة الأذونات الافتراضية، راجع [رموز الأذونات](/ar/reference/permissions.md).
 
 استخدم حساب اختبار فيه رصيد كافٍ ومفتاحًا جديدًا للبيانات الوصفية. تحلّ القيمة المكتوبة محلّ القيمة السابقة. تحقّق من حقوق القراءة بمعزل عن إذن تعديل البيانات الوصفية. شغّل كل مثال على حدة ولا تمرّر مفاتيح التوقيع إلا وقت التشغيل.
 
 ```bash
-printf '%s\n' '{"tier":2}' |
+printf '{"tier":2}' |
   iroha --config "$IROHA_CONFIG" --fee-payer authority \
     account meta set --id "$ACCOUNT_ID" --key demoProfile
 iroha --config "$IROHA_CONFIG" account meta get --id "$ACCOUNT_ID" --key demoProfile
@@ -118,7 +123,7 @@ def demo_metadata(client, config, private_key):
 
 يمكن للموقّعين المسجّلين قراءة بياناتهم الوصفية باستخدام `FindAccountById`. يتيح الإذن `CanReadAccountData` قراءة جميع مفاتيح البيانات الوصفية وقيمها لحساب محدّد. ويشمل `CanReadAllLedgerData` جميع الحسابات. يمكن لمنفّذ مخصّص فرض قيود إضافية على القراءة. عند استخدام المنفّذ الافتراضي، يتطلّب نقل الحقول من حسابك إلى حساب آخر الإذن `CanModifyAccountMetadata` للحساب الوجهة.
 
-ينقل مثال Rust هذا حقلين بين حسابين مختلفين في معاملة واحدة. تتم القراءة السابقة في عملية منفصلة وقد تحلّ القيم المنقولة محلّ قيم موجودة في الحساب الوجهة. إذا كان من الممكن أن تجري عمليات كتابة متزامنة، فتحقّق من القيم المتوقعة أثناء التنفيذ. يستخدم هذا المثال [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/b1742e86fd3885b0ffb8ce2b81ca0839e51e88c7/crates/iroha/src/blocking.rs#L436-L453).
+ينقل مثال Rust هذا حقلين بين حسابين مختلفين في معاملة واحدة. تتم القراءة السابقة في عملية منفصلة وقد تحلّ القيم المنقولة محلّ قيم موجودة في الحساب الوجهة. إذا كان من الممكن أن تجري عمليات كتابة متزامنة، فتحقّق من القيم المتوقعة أثناء التنفيذ. يستخدم هذا المثال [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/src/blocking.rs#L406-L415).
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -159,9 +164,68 @@ fn move_demo_metadata(
 }
 ```
 
+## أي كائن يملك الحقل {#which-object-owns-a-field}
+
+ينتمي حقل البيانات الوصفية إلى كائن واحد. ويحدد هذا الكائن من يستطيع تغيير الحقل، ومن يستطيع قراءته، وما يحدث له لاحقًا:
+
+| ضع الحقل على | عندما يصف | من يستطيع تغييره |
+| --- | --- | --- |
+| حساب | عميلًا واحدًا أو نظامًا واحدًا | الحساب نفسه، أو حامل `CanModifyAccountMetadata` لهذا الحساب |
+| تعريف أصل | عملة أو رمزًا ككل، لكل الحاملين | مالك التعريف، أو حامل `CanModifyAssetDefinitionMetadata` |
+| رصيد أصل | رصيد أصل واحد في حساب واحد | الحساب الذي يحمل الرصيد، أو مالك التعريف، أو حامل `CanModifyAssetMetadata` أو `CanModifyAssetMetadataWithDefinition` |
+| نطاق | مؤسسة أو مساحة أسماء | مالك النطاق، أو حامل `CanModifyDomainMetadata` |
+| رمز NFT | عنصرًا فريدًا واحدًا. وتنتقل الحقول مع العنصر عندما يصبح له مالك جديد | مالك النطاق الذي ينتمي إليه رمز NFT، أو حامل `CanModifyNftMetadata`. ولا يستطيع مالك رمز NFT تغييره بصفته مالكًا فقط |
+| معاملة | طلبًا واحدًا. ولا يستطيع أحد تغييره لاحقًا | الموقّع، قبل التوقيع |
+
+فمثلًا، يوضع مستوى ولاء العميل على حساب العميل. أما ضمان الساعة فيوضع على رمز NFT الخاص بالساعة، لأن المالك التالي يحتاج إليه.
+
+لا يوجد نوع أصل يخزّن بيانات على شكل مفاتيح وقيم. وإذا كنت تبحث عن «مخزن» تشترك فيه عدة حسابات، فاستخدم البيانات الوصفية لنطاق أو لرمز NFT، أو حالة [عقد](/ar/blockchain/smart-contracts.md). راجع [خيارات البيانات الوصفية والتخزين في دفتر الأستاذ](/ar/guide/configure/metadata-and-store-assets.md).
+
+## تغيير البيانات الوصفية من عقد {#change-metadata-from-a-contract}
+
+يغيّر العقد البيانات الوصفية باستخدام `ledger::account::set_metadata` و`ledger::nft::set_metadata`. ويخزّن هذا العقد مستوى ولاء العملاء:
+
+<<< @/public/examples/contracts/labels.ko{kotodama}
+
+يلزم إذنان. وإذا غاب أي منهما، فشل الاستدعاء ولم يتغير شيء:
+
+- **للمستدعي.** يمنح مالك العقد `Editor` لكل حساب يُسمح له بتغيير المستوى. ويحتاج حساب المالك نفسه إلى هذا المنح أيضًا.
+- **للعقد.** يتصرف العقد بصفة حسابه الخاص، لا بصفة المستدعي. ولذلك يمنح كل عميل حسابَ العقد الإذن `CanModifyAccountMetadata` على حساب العميل نفسه.
+
+اختر بين تغيير واحد وعدة تغييرات:
+
+| | `set_level` | `set_level_for_all` |
+| --- | --- | --- |
+| عدد الحسابات في الاستدعاء الواحد | 1 | حتى 16 |
+| إذا فشل أحد الحسابات | لا تتأثر الاستدعاءات الأخرى | لا يتغير أي حساب |
+| المعاملات والرسوم | واحدة لكل حساب | واحدة للقائمة كلها، مع غاز أكثر |
+| متى تستخدمها | للتغييرات المستقلة | للتغييرات التي يجب أن تحدث معًا |
+
+لقائمة Kotodama طول أقصى ثابت، وأكبر قيمة له هي 64. وإذا كان لديك عدد أكبر من الحسابات، فأرسل عدة استدعاءات وسجّل ما اكتمل منها.
+
+يخزّن `json { level: level }` العدد الصحيح على شكل سلسلة نصية عشرية، مثل `{"level":"2"}`. ولا تقرأ `get_int` إلا هذه الصيغة. وإذا كتب عميل برمجي العدد `2` بصيغة JSON الرقمية، توقف العقد بخطأ في فك الترميز. اكتب الأعداد الصحيحة على شكل سلاسل نصية في كل عميل برمجي.
+
+## إدخال JSON في CLI {#json-input-for-the-cli}
+
+يقرأ `meta set` القيمة من الإدخال القياسي ولا يقبلها إلا بصيغة JSON المعيارية:
+
+- مفاتيح الكائن مرتبة أبجديًا
+- لا توجد مسافات ولا فواصل أسطر بين الأجزاء
+- لا يوجد فاصل أسطر بعد القيمة
+
+وإلا توقف الأمر مع الرسالة `Json payload is valid but not in canonical lexical form`. استخدم `printf` بدلًا من `echo`، لأن `echo` يضيف فاصل أسطر. ويحوّل `jq -cSj .` معظم ملفات JSON الموجودة:
+
+```bash
+jq -cSj . profile.json |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ACCOUNT" --key profile
+```
+
+تنطبق القاعدة نفسها على `payload` في الإذن. أما JSON المحيط به فيمكن أن يحتوي على مسافات وفواصل أسطر.
+
 ## الأحداث {#events}
 
-يتم إصدار أحداث البيانات عندما تتغير البيانات الوصفية. الحمولة العامة للحدث هي `MetadataChanged<Id>`:
+تصدر أحداث بيانات عند تغيّر البيانات الوصفية. وحمولة الحدث العامة هي `MetadataChanged<Id>`:
 
 ```mermaid
 classDiagram
@@ -176,17 +240,25 @@ class AccountMetadataChanged
 class AssetMetadataChanged
 class AssetDefinitionMetadataChanged
 class DomainMetadataChanged
+class NftMetadataChanged
+class RwaMetadataChanged
+class TriggerMetadataChanged
 
 MetadataChanged --> AccountMetadataChanged
 MetadataChanged --> AssetMetadataChanged
 MetadataChanged --> AssetDefinitionMetadataChanged
 MetadataChanged --> DomainMetadataChanged
+MetadataChanged --> NftMetadataChanged
+MetadataChanged --> RwaMetadataChanged
+MetadataChanged --> TriggerMetadataChanged
 ```
 
-استخدم [مرشحات أحداث البيانات](/ar/blockchain/filters.md#data-event-filters) للاشتراك فقط في أحداث الميتاداتا لنوع الكيان أو معرف الكائن الذي يهم التكامل.
+الحدث هو `MetadataInserted` عند إضافة مفتاح أو استبداله، و`MetadataRemoved` عند حذفه.
 
-## استفسارات {#queries}
+استخدم [عوامل تصفية أحداث البيانات](/ar/blockchain/filters.md#data-event-filters) للاشتراك فقط في أحداث البيانات الوصفية لنوع الكيان أو معرّف الكائن الذي يهم التكامل.
 
-يتم إرجاع البيانات الوصفية كجزء من الكائن المستعلم عنه. على سبيل المثال، استخدم [`FindAccountById`](/ar/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/ar/reference/queries.md#domains-and-peers), أو [`FindAssetDefinitionById`](/ar/reference/queries.md#assets-nfts-and-rwas). استخدم [`FindNfts`](/ar/reference/queries.md#assets-nfts-and-rwas) أو [`FindNftsByAccountId`](/ar/reference/queries.md#assets-nfts-and-rwas) لـ NFTs, و [`FindRwas`](/ar/reference/queries.md#assets-nfts-and-rwas) لـ RWA الكثير. ثم اقرأ حقل بيانات التعريف للكائن. NFT استجابات الاستعلام تكشف NFT `content` الخريطة كبيانات وصفية للسجل.
+## الاستعلامات {#queries}
 
-مفاتيح البيانات الوصفية هي جزء من حالة سجل البلوكتشين، لذا احتفظ بها مستقرة وتجنب تشفير تغييرات إصدار محددة للتطبيق في اسم المفتاح عندما يمكن لقيمة JSON أن تحمل هذا الإصدار بشكل صريح.
+تُرجَع البيانات الوصفية ضمن الكائن المستعلَم عنه. استخدم مثلًا [`FindAccountById`](/ar/reference/queries.md#accounts-and-permissions) أو [`FindDomainById`](/ar/reference/queries.md#domains-and-peers) أو [`FindAssetDefinitionById`](/ar/reference/queries.md#assets-nfts-and-rwas). واستخدم [`FindNfts`](/ar/reference/queries.md#assets-nfts-and-rwas) أو [`FindNftsByAccountId`](/ar/reference/queries.md#assets-nfts-and-rwas) لرموز NFT، و[`FindRwas`](/ar/reference/queries.md#assets-nfts-and-rwas) لوحدات RWA. ثم اقرأ حقل البيانات الوصفية للكائن. وتعرض استجابات استعلامات NFT خريطة `content` الخاصة بـ NFT بوصفها البيانات الوصفية للسجل.
+
+مفاتيح البيانات الوصفية جزء من حالة دفتر الأستاذ، لذا أبقِها ثابتة، وتجنّب إدخال تغيّرات الإصدار الخاصة بالتطبيق في اسم المفتاح عندما تستطيع قيمة JSON حمل ذلك الإصدار صراحةً.

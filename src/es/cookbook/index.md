@@ -1,77 +1,78 @@
 ---
 translation_locale: es
 translation_source: /cookbook/index.md
-translation_source_hash: 9e13bcd28ad8ae356314041828f73af0ed25636af82ff4ea2948268b47dd73e6
+translation_source_hash: d255858708c76bb6f38cddb1b784fad2e43af6af65b97d4c4537783f9b5c31ee
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
-# Iroha 3 Manual de Aplicaciones {#iroha-3-application-cookbook}
 
-Construir contra Iroha 3 con recetas pequeñas y verificables que comienzan en el Taira red de prueba y mantener Minamoto solo lectura en la red principal. Cada receta indica si es una lectura pública, una escritura de cuenta financiada normal, o una operación con acceso restringido por permisos. Los comandos usan el actual I105 IDs de cuenta, selección explícita de tarifas y el comportamiento registrado en Iroha comprometer [`c8c872461e92f04325c350cdd952f4276e96f9dc`](https://github.com/hyperledger-iroha/iroha/tree/c8c872461e92f04325c350cdd952f4276e96f9dc).
+# Recetas de aplicaciones de Iroha 3 {#iroha-3-application-cookbook}
 
-Comienza con [Conectar a Taira](./connect-to-taira.md). Esta receta financia al firmante criptográfico y registra el activo de tarifa que reutilizan las recetas de línea de comandos. Nunca copies un ID de activo de tarifa de esta documentación: léelo de la política actual del servicio de financiación de testnet de Taira.
+Desarrolla con Iroha 3 mediante recetas pequeñas y verificables. Las lecturas usan la red de pruebas pública Taira. La mayoría de las escrituras se ejecutan en una red local que generas en tu propia máquina, donde la cuenta del cliente tiene fondos y la mayoría de los permisos necesarios. Los comandos usan ID de cuenta I105, selección explícita de la comisión y el comportamiento incluido en el commit [`ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76`](https://github.com/hyperledger-iroha/iroha/tree/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76) de Iroha.
+
+Empieza por [Iniciar Iroha](/es/get-started/launch-iroha.md) para obtener una red local y su `./localnet/client.toml`. Para enviar transacciones a la red de pruebas, sigue [Conectarse a Taira](./connect-to-taira.md), que crea `taira.client.toml`.
 
 ## Niveles de acceso {#access-levels}
 
-- Público: no se requiere un firmante criptográfico ni permiso de red.
-- Listo para escribir: utiliza una cuenta de prueba financiada Taira, un pagador de tarifas explícito y el activo de tarifas actual publicado por la política del servicio de financiamiento de testnet.
-- Se requiere permiso — Taira debe otorgar al software nombrado permiso de ejecución o al espacio de nombres gobernado. Utilice una red local generada cuando ese permiso no esté disponible; el éxito local no confiere el principal de autorización Taira.
+- **Lectura pública** — se ejecuta en Taira sin un firmante.
+- **Escritura en Taira** — necesita una cuenta de Taira con fondos del faucet.
+- **Red local** — se ejecuta en una red local generada. Los mismos comandos funcionan en Taira cuando tu cuenta tiene el dominio, el permiso o el saldo que indica la receta; el éxito local no confiere autoridad en Taira.
 
-Ninguna receta de libro de cocina envía una escritura a Minamoto.
+Ninguna receta envía una escritura a Minamoto.
 
-## Iniciar y enviar {#start-and-submit}
+## Primeros pasos y envío {#start-and-submit}
 
-|Receta|Taira acceso|Con qué terminas|
-| --------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------- |
-| [Conectar a Taira](./connect-to-taira.md)                             |Listo para escribir|Un firmante criptográfico financiado I105, activo de tarifa en vivo y transacción canaria aplicada|
-| [Enviar y verificar transacciones](./submit-and-verify-transactions.md) |Listo para escribir|Una transacción con cotización, el resultado terminal de la canalización y un recibo almacenado|
+| Receta | Nivel de acceso | Qué obtienes al terminar |
+| --------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------ |
+| [Conectarse a Taira](./connect-to-taira.md) | Escritura en Taira | Una cuenta I105 con fondos y una transacción de prueba aplicada |
+| [Enviar y verificar transacciones](./submit-and-verify-transactions.md) | Escritura en Taira | Una transacción cotizada, el resultado final del procesamiento y el recibo guardado |
 
-## estado del libro mayor blockchain {#ledger-state}
+## Estado del libro mayor {#ledger-state}
 
-|Receta| Taira acceso|Con qué terminas|
-| ------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------- |
-| [Cuentas y alias](./accounts-and-aliases.md) |Permiso requerido|Una cuenta I105 más un alias legible por humanos resolvible|
-| [Activos fungibles](./fungible-assets.md)           |Permiso requerido|Una definición registrada, saldo emitido y transferencia verificada|
-| [NFTs](./nfts.md)                                 |Permiso requerido|Un NFT registrado, transferencia de propiedad y consulta posterior al estado|
-| [Metadatos](./metadata.md)                         |Listo para escribir para objetos propios; se requiere permiso de lo contrario|Una escritura de metadatos seguida de una lectura exacta|
-| [Consultar el estado del libro mayor de blockchain](./query-ledger-state.md)     |Público para estado público|Resultados paginados y filtrados sin escritura|
+| Receta | Nivel de acceso | Qué obtienes al terminar |
+| ------------------------------------------------- | ------------------------------- | -------------------------------------------------------------- |
+| [Cuentas y alias](./accounts-and-aliases.md) | Lectura pública y después red local | Una cuenta I105 y un alias legible que se puede resolver |
+| [Activos fungibles](./fungible-assets.md) | Lectura pública y después red local | Una definición registrada, un saldo acuñado y una transferencia verificada |
+| [NFT](./nfts.md) | Lectura pública y después red local | Un NFT registrado, la propiedad transferida y una consulta del estado posterior |
+| [Metadatos](./metadata.md) | Lectura pública y después escritura en Taira | Una escritura de metadatos seguida de una lectura exacta |
+| [Consultar el estado del libro mayor](./query-ledger-state.md) | Lectura pública | Resultados paginados y filtrados sin ninguna escritura |
 
 ## Acceso y automatización {#access-and-automation}
 
-|Receta| Taira acceso        |Con qué terminas|
-| --------------------------------------------------- | ------------------- | -------------------------------------------------------------- |
-| [Permisos y roles](./permissions-and-roles.md) |Permiso requerido|Un permiso con alcance recogido en un rol reutilizable|
-| [Transmitir eventos](./stream-events.md)                 |pública|Un consumidor SSE que se reconecta y se reconcilia después de una desconexión|
-| [Desencadenantes](./triggers.md)                           |Permiso requerido|Un desencadenador por llamada, registro de resultado del protocolo de ejecución y evento de finalización|
-| [Multisig](./multisig.md)                           |Listo para escribir|Una cuenta multisig ponderada y una propuesta aprobada por quórum|
+| Receta | Nivel de acceso | Qué obtienes al terminar |
+| --------------------------------------------------- | ------------- | --------------------------------------------------------------------- |
+| [Permisos y roles](./permissions-and-roles.md) | Red local | Un permiso de alcance limitado que usa otra cuenta y que después se reúne en un rol |
+| [Recibir eventos en tiempo real](./stream-events.md) | Lectura pública | Un consumidor SSE que se reconecta y concilia los datos tras una desconexión |
+| [Disparadores](./triggers.md) | Red local | Un disparador por llamada, el recibo de ejecución y el evento de finalización |
+| [Multifirma](./multisig.md) | Red local | Una cuenta multifirma ponderada y una propuesta aprobada por quórum |
 
-## Patrones de aplicación {#application-patterns}
+## Patrones de aplicaciones {#application-patterns}
 
-|Receta| Taira acceso|Con qué terminas|
-| --------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| [Contratos inteligentes](./smart-contracts.md) |Permiso requerido|Verificado el bytecode Kotodama, los artefactos de despliegue y una llamada al contrato|
-| [Wallet Connect](./wallet-connect.md)   | Listo para escribir cuando Connect esté habilitado|Una transferencia de activos aprobada por la billetera y un hash criptográfico de transacción conciliada|
-| [Depósito en garantía nativo](./native-escrow.md)     |Listo para escribir para los propietarios de activos; la resolución de disputas requiere permiso|Un bloqueo nativo o depósito en garantía del mercado con estado final consultado|
+| Receta | Nivel de acceso | Qué obtienes al terminar |
+| --------------------------------------- | ------------------------------- | --------------------------------------------------------------- |
+| [Contratos inteligentes](./smart-contracts.md) | Red local y después escritura en Taira | Un contrato de Kotodama probado, su despliegue y una llamada a contrato |
+| [Wallet Connect](./wallet-connect.md) | Red local | Una transferencia de activo aprobada en la billetera y el hash de su transacción |
+| [Depósito en garantía nativo](./native-escrow.md) | Red local | Un bloqueo nativo o un depósito en garantía de mercado con el estado final consultado |
 
-## Superficies de ejemplo verificadas {#verified-example-surfaces}
+## Interfaces con ejemplos verificados {#verified-example-surfaces}
 
-Las marcas a continuación describen ejemplos ejecutables en cada receta, no cada SDK que pueda acceder a la función.
+Las marcas siguientes describen los ejemplos de cada receta, no todos los SDK que pueden acceder a la función.
 
-|Receta| HTTP / curl | CLI | Rust | JavaScript | Python | Kotodama |
+| Receta | HTTP / curl | CLI | Rust | JavaScript | Python | Kotodama |
 | --------------------- | :---------: | :-: | :--: | :--------: | :----: | :------: |
-|Conectar a Taira|      ✓      |  ✓  |  —   |     —      |   —    |    —     |
-|Enviar y verificar|      ✓      |  ✓  |  —   |     —      |   —    |    —     |
-|Cuentas y alias|      ✓      |  ✓  |  —   |     —      |   —    |    —     |
-|Activos fungibles|      ✓      |  ✓  |  —   |     ✓      |   —    |    —     |
-| NFTs                  |      ✓      |  ✓  |  —   |     —      |   —    |    ✓     |
-|Metadatos|      ✓      |  ✓  |  —   |     —      |   —    |    —     |
-|Consultar el estado del libro mayor de la blockchain|      ✓      |  ✓  |  ✓   |     ✓      |   —    |    —     |
-|Permisos y roles|      —      |  ✓  |  ✓   |     —      |   —    |    —     |
-|Eventos de transmisión|      ✓      |  —  |  —   |     ✓      |   —    |    —     |
-|Desencadenantes|      —      |  ✓  |  ✓   |     —      |   —    |    —     |
-|Multisig|      —      |  ✓  |  ✓   |     —      |   —    |    —     |
-|Contratos inteligentes|      —      |  ✓  |  —   |     —      |   —    |    ✓     |
-|Conectar Billetera|      ✓      |  —  |  ✓   |     ✓      |   —    |    —     |
-|Fideicomiso nativo|      —      |  —  |  ✓   |     ✓      |   ✓    |    ✓     |
+| Conectarse a Taira | ✓ | ✓ | — | — | — | — |
+| Enviar y verificar | ✓ | ✓ | — | — | — | — |
+| Cuentas y alias | ✓ | ✓ | — | — | — | — |
+| Activos fungibles | ✓ | ✓ | — | ✓ | — | — |
+| NFT | ✓ | ✓ | — | — | — | ✓ |
+| Metadatos | ✓ | ✓ | — | — | — | — |
+| Consultar el estado del libro mayor | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| Permisos y roles | — | ✓ | ✓ | — | — | — |
+| Recibir eventos en tiempo real | ✓ | ✓ | — | ✓ | — | — |
+| Disparadores | — | ✓ | ✓ | — | — | — |
+| Multifirma | — | ✓ | ✓ | — | — | — |
+| Contratos inteligentes | — | ✓ | — | — | — | ✓ |
+| Wallet Connect | — | ✓ | ✓ | ✓ | — | — |
+| Depósito en garantía nativo | — | — | ✓ | ✓ | ✓ | ✓ |
 
-Cada receta se vincula con la arquitectura de producción, operaciones, SDK y la guía de API. La receta en sí muestra un camino exitoso. También incluye las verificaciones necesarias para demostrar el resultado.
+Cada receta enlaza con las guías de arquitectura, operaciones, SDK y API para producción. La receta en sí muestra un único camino que funciona. También incluye las comprobaciones necesarias para demostrar el resultado.

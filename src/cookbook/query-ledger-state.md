@@ -2,19 +2,16 @@
 
 ## Outcome
 
-Read and project Taira JSON resources, then use Torii collection queries
-over HTTP, from the CLI, and from the SDKs with filters, sorting,
-server-side projection, aggregates, page limits, and opaque `next_cursor`
-continuation. You will also page through transaction history and Explorer
-feeds, and keep listings off signed typed queries, which do not filter,
-sort, or project them.
+Read domains, accounts, assets, NFTs, and transactions with filters, sorting,
+field selection, and paging. You will use the same query language over HTTP, in
+the CLI, and in Rust, and read single records with a signed query.
 
 ## Prerequisites
 
 - `curl`, `jq`, Node.js 24, and the current `iroha` CLI.
 - Read-only Taira access.
-- For the CLI examples, a client config for Taira or a generated local
-  network.
+- For the CLI and Rust examples, a client config for Taira or a generated
+  [local network](/get-started/launch-iroha.md).
 - For the Rust example, a project pinned to the same Iroha source revision
   as the target network.
 - For the SDK examples, `@iroha/iroha-js` or `iroha_python` from that
@@ -24,9 +21,19 @@ sort, or project them.
 
 ### 1. Page through a public Taira resource
 
-Resource routes are useful for dashboards and smoke checks. Ask for JSON,
-bound every page, and project only the fields the application needs after
-checking the response.
+Every collection accepts the same controls:
+
+| Control | Example | Meaning |
+| --- | --- | --- |
+| `filter` | `owned_by = "<ACCOUNT_ID>"` | rows to keep, written like a SQL `WHERE` clause |
+| `sort` | `-quantity,id` | sort keys; `-` means descending |
+| `select` | `id,name` | fields to return |
+| `limit` | `50` | rows per page; the default is 100 and nodes allow up to 500 by default |
+| `cursor` | the previous `next_cursor` | continue after a page |
+| `include_total` | `true` | also return the exact number of matching rows |
+
+A page contains `items` and `next_cursor`. Read pages until `next_cursor` is
+`null`. A page can be short, or even empty, and still have a cursor.
 
 ::: code-group
 
@@ -34,6 +41,7 @@ checking the response.
 curl -fsS -H 'Accept: application/json' --get \
   https://taira.sora.org/v1/domains \
   --data-urlencode 'sort=id' \
+  --data-urlencode 'select=id,owned_by' \
   --data-urlencode 'limit=5' \
   --data-urlencode 'include_total=true' \
   | jq '{total, next_cursor, ids: [.items[].id]}'
@@ -41,65 +49,78 @@ curl -fsS -H 'Accept: application/json' --get \
 
 ```js [Node.js]
 const root = 'https://taira.sora.org'
-const seen = new Set()
-let cursor = null
 
-do {
-  const url = new URL('/v1/domains', root)
-  url.search = new URLSearchParams({
-    sort: 'id',
-    limit: '5',
-    ...(cursor ? { cursor } : {}),
-  })
+async function* domains() {
+  let cursor = null
+  do {
+    const url = new URL('/v1/domains', root)
+    url.search = new URLSearchParams({
+      sort: 'id',
+      select: 'id',
+      limit: '50',
+      ...(cursor ? { cursor } : {}),
+    })
 
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-  })
-  if (!response.ok)
-    throw new Error(`Taira returned HTTP ${response.status}`)
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok)
+      throw new Error(`Taira returned HTTP ${response.status}`)
 
-  const page = await response.json()
-  for (const domain of page.items) {
-    if (seen.has(domain.id)) throw new Error(`duplicate ${domain.id}`)
-    seen.add(domain.id)
-    console.log(domain.id)
-  }
-  cursor = page.next_cursor
-} while (cursor)
+    const page = await response.json()
+    yield* page.items
+    cursor = page.next_cursor
+  } while (cursor)
+}
+
+for await (const domain of domains()) console.log(domain.id)
 ```
 
 :::
 
-This HTTP surface pages with `limit` and an opaque `next_cursor`; send it
-back unchanged as `cursor` until it is `null`. `total` appears only when you
-request `include_total=true`, which costs a full scan.
+A total costs a full scan, so ask for it only when you show it.
 
-### 2. Filter a collection with the CLI
-
-The CLI sends the filter, projection, and page size to the collection
-endpoint and prints one page, `{items, next_cursor}`. Add `--all` to follow
-`next_cursor` until it is `null`.
+Long filters fit better in a `POST` body. `POST` can also group rows and compute
+totals per group. This counts the domains of each owner:
 
 ```bash
-DOMAIN_FILTER='id = "universal.universal"'
-
-iroha --config ./localnet/client.toml \
-  ledger domain list \
-  --filter "$DOMAIN_FILTER" \
-  --select id \
-  --limit 1
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "aggregate": {
+      "group_by": ["owned_by"],
+      "metrics": [{"alias": "domains", "fn": "count"}]
+    },
+    "sort": ["-domains"],
+    "limit": 5
+  }' \
+  https://taira.sora.org/v1/domains/query | jq '.items'
 ```
 
-Filtering happens before paging. Each collection accepts only its own
-fields; an unknown field returns `invalid_filter` instead of matching
-nothing.
+The functions are `count`, `sum`, `min`, `max`, `avg`, and
+`distinct_count`. An aggregate takes at most 8 `group_by` fields and 16
+metrics. Aggregates and `include_total` scan the complete match set, so
+request them only when you need them. `total` and `count` are exact; `avg`
+rounds toward zero at six decimal places or the sum's scale, whichever is
+greater.
 
-Filters read like a SQL `WHERE` clause:
+`POST …/query` takes the same controls as a JSON object. Its `filter` can
+also use the JSON form that programs build: nodes with `op` (`and`, `or`,
+`not`, `eq`, `ne`, `lt`, `lte`, `gt`, `gte`, `in`, `nin`, `exists`, or
+`is_null`) and `args`. Decimals in the JSON form are exact strings such as
+`"10.5"`.
 
-```text
-quantity >= 10.5 and status in ["active", "paused"]
-owned_by = "<I105_ACCOUNT>" or not exists(metadata.archived)
-metadata.`display-name` is not null
+### 2. Filter and batch with the CLI
+
+The CLI `list` commands take the same controls as options:
+
+```bash
+iroha --config ./localnet/client.toml \
+  ledger domain list --filter 'id = "universal.universal"'
+
+iroha --config ./localnet/client.toml \
+  ledger asset holders --definition-alias xor#universal \
+  --filter 'quantity >= 10.5' --sort -quantity --limit 10
 ```
 
 Comparisons are `=`, `!=`, `<`, `<=`, `>`, `>=`, `in [...]`, and
@@ -110,65 +131,67 @@ not an identifier, such as `display-name`, with backticks. Decimals are
 exact, so `10.5` and `"10.5"` are the same literal. `!=` and `not in` also
 match rows that lack the field.
 
-Every collection `list` command, including `ledger asset list`, `tx list`,
-and the `explorer` commands, takes the same flags: `--filter` (alias
-`--where`), `--sort`, `--select`, `--limit`, `--cursor`, `--all`, and
-`--include-total`. With `-o jsonl`, `--all` prints one row per line as
+`--all` follows every cursor. With `-o jsonl`, it prints one row per line as the
 pages arrive:
 
 ```bash
-iroha --config ./localnet/client.toml -o jsonl ledger asset list --all
+iroha --config ./localnet/client.toml -o jsonl account list --all
 ```
 
-### 3. Sort by a stable metadata key
+### 3. Filter by metadata and select fields
+
+`metadata.<key>` addresses one metadata entry. Filter on it, sort by it, or
+return it. Put a key that is not a plain identifier in backticks:
+
+```bash
+iroha --config ./localnet/client.toml account list \
+  --filter 'exists(metadata.cookbook_profile)' \
+  --select id,metadata.cookbook_profile
+
+iroha --config ./localnet/client.toml account list \
+  --filter 'metadata.`ui-order` > 1' --sort 'metadata.`ui-order`'
+```
 
 Collection sort keys accept declared fields and `metadata.<key>`; prefix a
 key with `-` for descending order. Rows without the key sort first in
 ascending order and ties follow row identity, so use a key populated
 consistently across the collection.
 
-```bash
-iroha --config ./localnet/client.toml \
-  --machine \
-  account list \
-  --sort metadata.key \
-  --limit 10 \
-  | jq '[.items[] | {id, metadata}]'
-```
+### 4. Page from Rust
 
-`--select` is a server-side projection: `--select id,metadata` returns only
-those fields, and an unknown field returns `invalid_select`. Each selected
-field keeps its JSON path from the full row, so
-`select=id,alias_binding.status` on asset definitions yields
-`{"id": …, "alias_binding": {"status": …}}`, with `null` for a field the
-row lacks. Signed typed queries always return whole items, so project their
-results client-side with `jq` or JavaScript as above.
-
-### 4. Let the Rust iterator follow opaque cursors
-
-`limit` sets the page size. The iterator returned by `list` requests the
-next page with the server's `next_cursor` only after the current page is
-consumed, and `take` bounds the logical result. Here `client` is an
-`iroha::blocking::Client`.
+The Rust client builds the same query from typed parts. `list_page` reads one
+page, and `list` returns an iterator that fetches further pages when it needs
+them:
 
 ```rust
-use iroha::collections::{Collection, ListQuery, SortKey};
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
+};
 
-let query = ListQuery::new().sort_by(SortKey::asc("id")).limit(5);
+let client = Client::new(config)?;
 
-for definition in client.list(Collection::AssetDefinitions, query).take(25) {
-    let definition = definition?;
-    println!("{:?} {:?}", definition.get("id"), definition.get("name"));
+// Asset definitions owned by this account, by id, 25 per page
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+let first_page = client.list_page(&Collection::AssetDefinitions, &query)?;
+println!(
+    "{} definitions on the first page; more pages: {}",
+    first_page.items.len(),
+    first_page.has_more()
+);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
 }
 ```
-
-`client.list_page(&collection, &query)` returns one page with its
-`next_cursor`. `iroha::collections` re-exports Torii's shared query
-language, so a filter built as
-`field("owned_by").eq("<I105_ACCOUNT>") & field("metadata.tier").is_not_null()`
-renders and validates exactly as Torii parses it. The async
-`iroha::client::Client` has the same methods; its `list` returns a stream
-that you read with `TryStreamExt::try_next`.
 
 A `next_cursor` is an opaque keyset position bound to its collection, path,
 filter, sort, and aggregate. Never parse or synthesize it, and do not reuse
@@ -177,56 +200,19 @@ it with a different filter or sort; Torii rejects that with
 pages. Rows inserted or removed between pages never make a later page
 repeat or skip unrelated rows.
 
-### 5. Send a JSON query and aggregate rows
+### 5. Read one record with a signed query
 
-`POST …/query` takes the same controls as a JSON object. Its `filter` can
-also use the JSON form that programs build: nodes with `op` (`and`, `or`,
-`not`, `eq`, `ne`, `lt`, `lte`, `gt`, `gte`, `in`, `nin`, `exists`, or
-`is_null`) and `args`. Decimals in the JSON form are exact strings such as
-`"10.5"`.
+Commands such as `account get` and `ledger asset get` send a signed query for one
+record. `ledger query stdin` sends any supported query as JSON, for example the
+network parameters:
 
 ```bash
-curl -fsS https://taira.sora.org/v1/assets/definitions/query \
-  -H 'Content-Type: application/json' \
-  -H 'Accept: application/json' \
-  -d '{
-        "filter": {"op": "eq", "args": ["owned_by", "<I105_ACCOUNT>"]},
-        "sort": ["-id"],
-        "select": ["id", "alias_binding.alias"],
-        "limit": 20
-      }' \
-  | jq '{items, next_cursor}'
+printf '%s\n' '{"singular":{"type":"FindParameters"}}' \
+  | iroha --config ./localnet/client.toml ledger query stdin
 ```
 
-Only `POST` accepts `aggregate`, which groups the filtered rows and cannot
-be combined with `select`. `having` filters the groups, and `sort` may use
-group fields and metric aliases:
-
-```bash
-curl -fsS "https://taira.sora.org/v1/assets/${DEFINITION_ID:?Set DEFINITION_ID to a Base58 asset definition ID}/holders/query" \
-  -H 'Content-Type: application/json' \
-  -H 'Accept: application/json' \
-  -d '{
-        "filter": "quantity > 0",
-        "aggregate": {
-          "group_by": ["scope"],
-          "metrics": [
-            {"alias": "holders", "fn": "count"},
-            {"alias": "supply", "fn": "sum", "field": "quantity"}
-          ],
-          "having": "holders >= 10"
-        },
-        "sort": ["-supply"]
-      }' \
-  | jq '.items'
-```
-
-The functions are `count`, `sum`, `min`, `max`, `avg`, and
-`distinct_count`. An aggregate takes at most 8 `group_by` fields and 16
-metrics. Aggregates and `include_total` scan the complete match set, so
-request them only when you need them. `total` and `count` are exact; `avg`
-rounds toward zero at six decimal places or the sum's scale, whichever is
-greater.
+The signature lets the network return data that only your account may read. The
+[query reference](/reference/queries.md) lists the query types.
 
 ### 6. Page through transaction history
 
@@ -274,9 +260,9 @@ and `cursor`. The feeds are `accounts`, `domains`, `asset-definitions`,
 `assets`, `nfts`, `rwas`, `blocks`, `transactions`, `transactions/latest`,
 `instructions`, and `instructions/latest`. They keep a fixed server order,
 reject custom sorting, `include_total=true`, and aggregation, and default
-to 25 rows per page with a maximum of 100. A filtered page can be empty with a
-continuation, and the cursor binds the complete filter and the caller's
-visibility.
+to 25 rows per page with a maximum of 100, or 1,000 for `blocks`. A filtered
+page can be empty with a continuation, and the cursor binds the complete
+filter and the caller's visibility.
 
 Membership selectors such as `domain` on accounts are filter-only and take
 one string equality in the outer conjunction:
@@ -288,7 +274,7 @@ iroha --config ./localnet/client.toml \
   --limit 25
 ```
 
-The [endpoint reference](/reference/torii-endpoints.md#collection-queries)
+The [endpoint reference](/reference/torii-endpoints.md#ledger-visibility-and-explorer-cursors)
 lists the membership selectors of each feed.
 
 ### 8. Read permissions, subscriptions, and manifests from an SDK
@@ -343,62 +329,46 @@ the result rather than counting a successful CLI exit alone:
 ```bash
 iroha --config ./localnet/client.toml \
   --machine \
-  ledger domain list --filter "$DOMAIN_FILTER" --select id --limit 1 \
-  | jq -e '[.items[].id] == ["universal.universal"]'
+  ledger domain list --filter 'id = "universal.universal"' \
+  | jq -e '(.items | length) == 1 and .items[0].id == "universal.universal"'
 ```
 
 For paginated application queries, also test that IDs do not repeat across
-pages, the requested logical limit is never exceeded, and a rejected cursor
-restarts from a documented checkpoint.
+pages and that your code stops when `next_cursor` is `null`.
 
 ## Troubleshooting
 
-- A singular query does not accept iterable filter, sort, pagination, or
-  fetch parameters. Use the corresponding list query when those controls
-  are needed.
-- `limit` is the page size, not the total result: at least 1 and at most
-  the node's `torii.app_api_max_list_limit` (default 500); Torii's default
-  is 100. Follow `next_cursor`, `--all`, or the SDK iterator to read more.
-- `invalid_cursor` means the cursor is malformed or belongs to a different
-  collection, path, filter, sort, or aggregate. Restart the query; do not
-  attempt to repair the opaque value.
-- A selective filter can return a short or empty page with a non-null
-  `next_cursor`. Keep following it until it is `null`.
+- `400 invalid_query` lists the accepted parameter names. Each control may
+  appear only once.
+- `400 invalid_filter` gives the column of a syntax error, or the closest field
+  name when a field is unknown. In a shell, put the whole filter in single
+  quotes.
+- `400 invalid_cursor` means that the filter, sort, or path changed between
+  pages. Start again from the first page. `limit` and `select` may change.
 - `--filter` and the HTTP `filter` parameter take Torii's text grammar, such
   as `id = "universal.universal"` or `exists(metadata.tier)`. A JSON
   predicate object is not filter text and fails as an invalid `filter`;
   only a `POST …/query` body accepts the JSON form.
-- `invalid_filter` with a position such as `(column 17)` points at a syntax
-  error. Use `and`, `or`, and `not` instead of `&&`, `||`, and `!`, quote
-  text values, and wrap path segments such as `display-name` in backticks.
-- For an unknown collection field, `details.expected` lists the accepted
-  fields, and `details.hint`, when present, suggests a similar name or a
-  `metadata.<key>` path. For an unknown parameter or body member,
-  `invalid_query` lists the accepted names. The CLI prints these hints and
-  exits with status `4` for invalid flags and Torii's `invalid_*`
-  rejections.
+- `signed_query_shape_not_admitted` means that a signed query asked for a
+  listing. Use a collection command instead. Signed queries accept single-record
+  types and a few complete ID lists.
 - `query_scan_limit_exceeded` covers row, group, and distinct-value limits,
   and history scans that cannot produce a safe continuation. Narrow the
   filter, for example with `block_height` bounds on history collections.
   `query_capacity_exceeded` can mean that the read exceeded its admitted
   byte budget; use a smaller page or a more selective query.
 - Rows may gain fields; ignore fields your client does not know.
-- Broad unbounded queries increase peer work and client memory. Set a
-  logical limit and a page size appropriate to the consumer.
-- Signed `/v1/query` is not the listing API. It admits singular queries and
-  a few unfiltered iterable starts, and refuses others, such as
-  `FindDomains` or `FindAssetDefinitions`, with
-  `signed_query_shape_not_admitted`. Collection endpoints, CLI `list`
-  commands, and SDK collection readers share one filter, sort, and cursor
-  grammar.
+- A public node returns only public data to an unsigned request. A missing row
+  can be a visibility rule, not an absent object.
 
 ## Source and related docs
 
-- [Torii collection query contract at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md)
-- [Shared query language at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii_shared/src/list_query/mod.rs)
-- [CLI collection flags at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/collection_list.rs)
-- [Rust collection reads and cursor iterator at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha/src/collections.rs)
-- [Signed query admission at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/query_json.md)
+- [Collection query specification at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/torii/collection_queries.md)
+- [Signed query JSON at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/query_json.md)
+- [Shared query language at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii_shared/src/list_query/mod.rs)
+- [CLI collection flags at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/collection_list.rs)
+- [Rust collection reads and cursor iterator at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/src/collections.rs)
+- [Rust collection query example at the pinned commit](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/examples/tutorial.rs)
 - [Queries](/blockchain/queries.md)
 - [Query reference](/reference/queries.md)
 - [Torii collection endpoints](/reference/torii-endpoints.md#collection-queries)

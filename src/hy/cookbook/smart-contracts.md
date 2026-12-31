@@ -1,209 +1,201 @@
 ---
 translation_locale: hy
 translation_source: /cookbook/smart-contracts.md
-translation_source_hash: fcbaa0ffefcab6f06a7df590eee032dedbcc18e64e587368691fd3921c1e4336
+translation_source_hash: 5b4d56ca11a4ffaa0c552294912bc69e1d6020f7f58a18abdc4bd8c2907e5db4
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
-# Կառուցեք եւ գործադրեք խելացի պայմանագիր {#build-and-deploy-a-smart-contract}
 
-## Արդյունքը {#outcome}
+# Խելացի պայմանագրի կառուցում և տեղակայում {#build-and-deploy-a-smart-contract}
 
-Ստուգեք և կոմպիլյացրեք Kotodama V1 պայմանագիր, տեղականորեն գործարկեք դրա հանրային view ֆունկցիան, տեղակայեք ստուգված IVM արտեֆակտը՝ բացահայտորեն ընտրված, լիազոր հաշվի կողմից վճարվող վճարներով, և կարդացեք տեղակայված view-ը Torii-ի միջոցով։
+## Արդյունք {#outcome}
 
-## Նախադրյալներ {#prerequisites}
+Գրեք Kotodama-ի փոքր պայմանագիր, փորձարկեք այն ձեր համակարգչում, տեղակայեք տեղային ցանցում և կանչեք։ Պայմանագիրը մատյանի վիճակում հաշվում է ողջույնները։
 
-- Iroha աղբյուրի ստուգումը commit-ում `c8c872461e92f04325c350cdd952f4276e96f9dc`, Rust եւ Cargo հասցեներում:
-- Ընթացիկ `iroha` CLI-ն և `musubi`-ն (աշխատանքային պատճենում գործարկեք որպես `cargo run -p musubi --`), ինչպես նաև ֆինանսավորված Taira հաճախորդ՝ [Միացում Taira-ին](./connect-to-taira.md) էջից։
-- Բացարձակ ուղի `IROHA_CONFIG`-ում։ Musubi-ի ցանցային կապակցումը պահում է հղում այս հաճախորդի ֆայլին և տեղակայումը ստորագրում է դրա հաշվի բանալիով։
-- Կեղծանվան լիազորություն։ Կատարողը պահանջում է `CanManageAccountAlias` պայմանագրի ճշգրիտ կեղծանվան կամ դրա ծնող շրջանակի համար: սեփականատեր դոմենը՝ `name::domain.dataspace`-ի դեպքում, կամ տվյալների տարածքը՝ `name::dataspace`-ի դեպքում։ Գրանցված հաշիվներին կոդի գրանցման առանձին թույլտվություն պետք չէ, իսկ պաշտպանված անվանատարածքները պահանջում են նաև ցանցի կառավարման աշխատանքային հոսքը։ Օրինակներն օգտագործում են `cookbook_tuple::universal`; Taira-ում այն փոխարինեք ձեզ պատկանող դոմենի կեղծանունով, կամ տեղակայեք ստեղծված տեղական ցանցում, որի ծագման բլոկը շնորհում է կեղծանվան շրջանակը։
+## Նախապայմաններ {#prerequisites}
 
-```bash
-IROHA_SOURCE=/absolute/path/to/iroha
-IROHA_CONFIG=/absolute/path/to/taira.client.toml
-test -f "$IROHA_CONFIG"
-```
+- Iroha-ի սկզբնական կոդի տեղային պատճեն `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76` քոմիթով, ինչպես նաև նույն կառուցումից ստացված `kagami`, `iroha3d` և `iroha`՝ ձեր `PATH`-ում։ Տե՛ս [Iroha-ի տեղադրում](/hy/get-started/install-iroha.md)։
+- `koto` կոմպիլյատորը՝ նույն էջից։
+- `jq`.
+
+Միջոցներ ունեցող հաշիվ պետք չէ։ Տեղակայման ժամանակ `kagami`-ն ստեղծում է տեղային ցանց՝ մշակողի համալրված հաշվով։
+
+Աշխատանքը բաշխված է այս գործիքների միջև՝
+
+| Գործիք | Ինչի համար է |
+| --- | --- |
+| `koto` | Kotodama-ի առանձին ֆայլերի ստուգում, փորձարկում, ձևաչափում և կոմպիլացում |
+| `kagami contract` | պայմանագրերի տեղակայում և կանչում տեղային ցանցում |
+| `musubi` | պայմանագրի կառավարում որպես փաթեթ և դրա տեղակայում Taira-ում կամ այլ ցանցում |
+| `iroha contract` | բայթկոդի տեղային վրիպազերծում և պայմանագրերի ընթերցում ցանկացած ցանցում |
 
 ## Քայլեր {#steps}
 
-### 1. Հայտնի լավ Kotodama V1 պայմանագրի պատճենը {#_1-copy-a-known-good-kotodama-v1-contract}
+### 1. Պայմանագրի գրում {#_1-write-the-contract}
 
-Աշխատեք փաթեթավորված Iroha ստուգման մեջ եւ կրկնօրինակեք կոմպիլերի տուփլ-վերադարձ նմուշը, որպեսզի աղբյուրն ու գործիքների շղթան մնան նույն commit-ի վրա:
+Ձեր Git պահոցում ստեղծեք գրացուցակ և այս ֆայլը պահպանեք որպես `contracts/hello.ko`։ Սա Iroha-ի պահոցի [`hello` օրինակն](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/examples/hello/hello.ko) է՝
 
-```bash
-cd "$IROHA_SOURCE"
-mkdir -p ./contracts ./build
-cp ./crates/kotodama_lang/src/samples/tuple_return_demo.ko \
-  ./contracts/tuple_return_demo.ko
-```
+```kotodama file=contracts/hello.ko
+seiyaku Hello {
+    state int greetings;
 
-Ամբողջական աղբյուրը փոքր է: մեկ մասնավոր օգնական `fn` և մեկ հանրային, միայն ընթերցման `view fn`, որը բացահայտորեն թույլատրում է ցանկացած կանչողի:
-
-```kotodama
-seiyaku TupleReturnDemo {
-    fn pair(int a, int b) -> (int, int) {
-        let t = (a, b);
-        return t;
+    // Runs once after deployment, before any other entrypoint can be called.
+    hajimari() {
+        greetings = 0;
     }
 
-    view fn compute() authorize(anyone) -> (int, int) {
-        let p = pair(a: 3, b: 5);
-        return (p.0, p.1);
+    kotoage fn greet() authorize(anyone) -> int {
+        debug::info("Hello from Kotodama");
+        greetings = greetings + 1;
+        return greetings;
+    }
+
+    view fn count() authorize(anyone) -> int {
+        return greetings;
     }
 }
 ```
 
-Kotodama ուղղված է Iroha Վիրտուալ մեքենային եւ դրա ընթացիկ ABI լեզվին: Այն ոչ թե WASM կամ EVM աղբյուրի լեզու է:
+| Հիմնաբառ | Նշանակություն |
+| --- | --- |
+| `seiyaku` | պայմանագիր |
+| `state` | արժեք, որը մատյանը պահում է կանչերի միջև |
+| `hajimari` | սկզբնական վիճակը սահմանող ֆունկցիա. կատարվում է մեկ անգամ |
+| `kotoage fn` | հանրային ֆունկցիա, որը կանչում է գործարքը. կարող է փոխել վիճակը |
+| `view fn` | հանրային ֆունկցիա, որը միայն կարդում է վիճակը. գործարք չի պահանջում |
+| `authorize(anyone)` | ով կարող է կանչել ֆունկցիան. յուրաքանչյուր հանրային ֆունկցիա պետք է սա նշի |
 
-### 2. Փորձարկել, կառուցել եւ ստուգել արվեստի գործարանը {#_2-check-build-and-verify-the-artifact}
+Kotodama-ն կոմպիլացվում է Iroha վիրտուալ մեքենայի (IVM) բայթկոդի։ Այն WASM-ի կամ EVM-ի սկզբնական կոդի լեզու չէ։
 
-```bash
-cargo run -p kotodama_toolchain --bin koto -- \
-  check ./contracts/tuple_return_demo.ko
+### 2. Փորձարկում {#_2-test-it}
 
-cargo run -p kotodama_toolchain --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  ./contracts/tuple_return_demo.ko
+Թեստերը գտնվում են առանձին մոդուլում, որը նշում է պայմանագիրը։ Այս ֆայլը պահպանեք որպես `tests/hello.test.ko`՝
 
-cargo run -p kotodama_toolchain --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  --verify \
-  ./contracts/tuple_return_demo.ko
+```kotodama file=tests/hello.test.ko test
+module HelloTests {
+    koto_test { target: "../contracts/hello.ko" }
+
+    fixture accounts {
+        actor("alice");
+        grant_seiyaku_lifecycle_permission("alice", "hajimari");
+    }
+
+    #[test(fixture = "accounts")]
+    fn greet_counts_up() {
+        test::invoke_kotoage_as(actor: "alice", kotoage: "hajimari", arguments: {});
+        test::invoke_kotoage_as(actor: "alice", kotoage: "greet", arguments: {});
+        let counted = test::invoke_kotoage(kotoage: "count", arguments: {});
+        test::assert_eq(actual: counted, expected: 1);
+    }
+}
 ```
 
-Առաջին շինարարությունը հրապարակում է արվեստի գործիքն ու վավերացված օժանդակ գրառումները: Երկրորդը գործում է միայն ընթերցման `--verify` ռեժիմով եւ ձախողվում է, եթե գոյություն ունեցող արտադրանքը ճիշտ չի համապատասխանում ընթացիկ աղբյուրին: Բարեւեք `.to` ֆայլը եւ դրա մանիֆեսը որպես վերանայված շինարարության արտադրանք:
-
-### 3. Բայթ կոդը տեղականորեն գործարկեք {#_3-run-the-bytecode-locally}
-
-`compute`-ը հանրային, միայն ընթերցման `view fn` է։ Գործարկեք այն `debug-view`-ով, որը կոմպիլյացված բայթկոդը տեղականորեն կատարում է ընտրովի թեստային տվյալների վրա՝ առանց գործարք ներկայացնելու կամ դրա համար վճարելու։
+Ստուգեք պայմանագիրը, ապա գործարկեք թեստը։ Թեստը կոմպիլացված պայմանագիրը գործարկում է տեղային IVM-ում՝ առանց ցանցի՝
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract debug-view \
-  --code-file ./build/tuple_return_demo.to \
-  --entrypoint compute \
-  > ./build/local-view.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/local-view.json
+koto check contracts/hello.ko
+koto test tests/hello.test.ko
 ```
 
-Kotodama ամբողջականները ներկայացվում են որպես JSON շղթաներ, այնպես որ կոդավորված տուպլը կազմում է `["3", "5"]`.
+### 3. Բայթկոդի կոմպիլացում և զննում {#_3-compile-and-inspect-the-bytecode}
 
-### 4. Տեղակայեք ստուգված արտեֆակտը Musubi-ով {#_4-deploy-the-verified-artifact-with-musubi}
-
-`iroha contract`-ը ստուգում է պայմանագրերը, գործարկում դրանց view ֆունկցիաները և վրիպազերծում դրանք, բայց չի տեղակայում, ուստի Taira-ում տեղակայումներն իրականացվում են Musubi-ի միջոցով։ Դրա տեղակայման ծառայությունը վերբեռնում է բայթկոդի հատվածները, գրանցում ստուգված մանիֆեստը և ներկայացնում մեկ `CommitContractDeployment` գործողություն։ Այն յուրաքանչյուր գործարքի համար ստանում է վճարային առաջարկ, մերժում է այն առաջարկը, որը փոխում է ընտրված վճարողին, հովանավորի տարբերակը կամ գազի սահմանը, և նախապես կառուցված արտեֆակտը տեղակայում է միայն այն բանից հետո, երբ ամրագրված կախվածություններով փաթեթի կառուցումը վերարտադրում է դրա կոդի և ABI-ի հեշերը։ Kagami-ով կառավարվող տեղական ցանցում դրա փոխարեն `kagami contract deploy`-ը տեղակայում է `./build/tuple_return_demo.to`-ն `--alias cookbook_tuple::universal --json`-ով; դրա անդորրագիրը գտնվում է `.receipt`-ում, իսկ `kagami context show`-ը տպում է հաճախորդի կազմաձևումը, որը պետք է օգտագործել որպես `IROHA_CONFIG`։
+`kagami contract deploy`-ը կոմպիլացումը կատարում է ձեր փոխարեն։ Ֆայլն ինքներդ կառուցեք, երբ ցանկանում եք զննել ճշգրիտ արդյունքը կամ մեկ մուտքի կետ գործարկել վրիպազերծիչում՝
 
 ```bash
-cat > ./contracts/Musubi.toml <<'TOML'
-manifest-version = 1
+mkdir -p build
+koto build contracts/hello.ko \
+  --out build/hello.to \
+  --manifest-out build/hello.manifest.json
 
-[package]
-namespace = "local"
-name = "cookbook-tuple"
-version = "0.1.0"
-edition = "1"
-abi-version = 1
-
-[[contract]]
-name = "tuple_return_demo"
-path = "tuple_return_demo.ko"
-TOML
-
-cargo run -p musubi -- --manifest-path ./contracts/Musubi.toml check
-
-cargo run -p musubi -- --manifest-path ./contracts/Musubi.toml \
-  network configure taira \
-  --config "$IROHA_CONFIG" \
-  --fee-payer authority \
-  --contract tuple_return_demo \
-  --alias cookbook_tuple::universal
-
-cargo run -p musubi -- --manifest-path ./contracts/Musubi.toml --format json \
-  deploy --network taira \
-  --contract tuple_return_demo \
-  --artifact ./build/tuple_return_demo.to \
-  --artifact-manifest ./build/tuple_return_demo.manifest.json \
-  > ./build/deployment.json
-
-jq '.data.receipt | {contract_address, code_hash, stored_artifact_matches}' \
-  ./build/deployment.json
+jq . build/hello.manifest.json
 ```
 
-Կապակցումն օգտագործում է `--fee-payer authority`; Musubi-ն ստորագրելուց առաջ ստանում է ճշգրիտ վճարային առաջարկ Taira-ի վճարային ակտիվով։ Վերադարձված գանձման ակտիվը համեմատեք այն ակտիվի հետ, որը հրապարակում է faucet-ի ընթացիկ քաղաքականությունը։ Պայմանագրի կանչերը վճարի ընտրությունն ընդունում են միայն տիպավորված ընթացիկ առաջարկի միջոցով; `gas_asset_id` գործարքի մետատվյալները առաջին թողարկման պայմանագրի մաս չեն։
+`.to` ֆայլը բայթկոդն է։ Մանիֆեստում թվարկված են մուտքի կետերը, դրանց արգումենտները և նրանք, ովքեր կարող են կանչել դրանք։ Հետագայում համոզվելու համար, որ երկու ֆայլերը դեռ համապատասխանում են սկզբնական կոդին, հրամանը կրկնեք `--verify`-ով. այն ոչինչ չի գրում։
 
-### 5. Կարդացեք տեղակայված view-ը {#_5-read-the-deployed-view}
-
-`contract view`-ը Torii-ում կատարում է միայն ընթերցման մուտքի կետը՝ առանց գործարքի կամ վճարի։ View-ն գործարքային ձև չունի: Torii-ն իր կանչի երթուղիներում մերժում է view-ի ընտրիչը։
+### 4. Տեղակայում տեղային ցանցում {#_4-deploy-it-to-a-local-network}
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract view \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  > ./build/deployed-view.json
+kagami localnet up
+kagami contract deploy contracts/hello.ko --json > build/deployment.json
 
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/deployed-view.json
+jq '{alias: .receipt.contract_alias, address: .receipt.contract_address}' \
+  build/deployment.json
 ```
 
-Հայտարարված թույլտվություններով և `hajimari` ակտիվացման կեռիկով վիճակը փոփոխող պայմանագրի համար հետևեք [Musubi Kotodama փաթեթներ](/hy/guide/tutorials/musubi.md#bind-a-network-and-deploy) ուղեցույցին։ Այդ աշխատանքային հոսքը շնորհում է օրինակի ճշգրիտ թույլտվությունը՝ նախքան վիճակը փոփոխող մուտքի կետը կանչելը։
+`deploy`-ը կոմպիլացնում է սկզբնական կոդը, վերբեռնում բայթկոդը, գրանցում մանիֆեստը և ստեղծում պայմանագրի օրինակը։ Այն յուրաքանչյուր գործարք ստորագրում է ձեր համակարգչում և սպասում, մինչև այն դառնա Applied։ Պայմանագիրը ստանում է `Hello::universal` այլանունը՝ իր անունը `universal` տվյալների տարածքում։
 
-## Փորձարկել {#verify}
+Եթե տեղակայումը կանգ է առնում կես ճանապարհին, `kagami contract saved`-ը ցուցակագրում է դրա գրանցամատյանը։ Նույն ստորագրված գործարքներով շարունակելու համար գործարկեք `kagami contract deploy --resume <JOURNAL>`։
 
-Լուծեք կեղծանունը, ստացեք շղթայի վրա գտնվող մանիֆեստը այն կոդի հեշով, որը Torii-ն հաղորդում է տեղակայված view-ի համար, և գործարկեք նույն view-ը կանոնիկ հասցեով:
+### 5. Սկզբնարժեքավորում և կանչ {#_5-initialize-and-call-it}
+
+Տեղակայումը չի գործարկում `hajimari`-ն։ Քանի դեռ դա չեք արել, պայմանագիրը մերժում է մյուս բոլոր կանչերը՝
 
 ```bash
-CONTRACT_ADDRESS="$({
-  jq -er '.data.receipt.contract_address' ./build/deployment.json
-})"
-CODE_HASH="$({ jq -er '.code_hash_hex' ./build/local-view.json; })"
-DEPLOYED_CODE_HASH="$({
-  jq -er '.code_hash_hex' ./build/deployed-view.json
-})"
-test "$DEPLOYED_CODE_HASH" = "$CODE_HASH"
-
-RESOLVED_ADDRESS="$({
-  iroha --config "$IROHA_CONFIG" --machine \
-    contract alias resolve cookbook_tuple::universal |
-    jq -er '.contract_address'
-})"
-test "$RESOLVED_ADDRESS" = "$CONTRACT_ADDRESS"
-
-iroha --config "$IROHA_CONFIG" contract manifest get \
-  --dataspace-id 0 \
-  --code-hash "$CODE_HASH" \
-  --out ./build/on-chain-manifest.json
-
-iroha --config "$IROHA_CONFIG" --machine contract view \
-  --contract-address "$CONTRACT_ADDRESS" \
-  --entrypoint compute \
-  > ./build/address-view.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/address-view.json
+kagami contract call Hello::universal --entrypoint hajimari
+kagami contract call Hello::universal --entrypoint greet --readback count
 ```
 
-Տեղակայումն ավարտված է միայն այն ժամանակ, երբ տեղակայման անդորրագիրը պահված արտեֆակտը նշում է որպես ստուգված, կեղծանունը լուծվում է վերադարձված հասցեով, մանիֆեստը կարդացվում է նույն կոդի հեշով, և տեղական ու Torii-ի view-երը վերադարձնում են `["3", "5"]`։
+Յուրաքանչյուր կանչ գործարք է, որի համար վճարվում է միջնորդավճար։ `--max-fee`-ն սահմանում է առավելագույնը, որը համաձայն եք վճարել. լռելյայն արժեքը ցանցի միջնորդավճարի ակտիվի 1000 միավորն է։ `--readback`-ը գործարկում է view ֆունկցիա, երբ կանչն արդեն Applied է, և տպում դրա արդյունքը։
+
+Արգումենտները փոխանցեք որպես մեկ JSON օբյեկտ։ `int` արժեքները գրեք որպես տասնորդական տողեր, օրինակ՝ `--args '{"step":"2"}'`։
+
+### 6. Տեղակայում Taira-ում {#_6-deploy-to-taira}
+
+`kagami`-ն կառավարում է ձեր սեփական ցանցերը։ Taira-ի համար պայմանագիրը տեղադրեք Musubi փաթեթում, որն այն կապում է դրամապանակի և ձեզ պատկանող դոմենում պայմանագրի այլանվան հետ՝
+
+```bash
+musubi new coffee-club
+cd coffee-club
+musubi test
+
+musubi wallet create
+musubi wallet fund
+musubi wallet namespace '<YOUR_DOMAIN>.universal'
+musubi network configure taira --wallet default \
+  --contract coffee-club --alias 'coffee::<YOUR_DOMAIN>.universal'
+musubi deploy --activate
+```
+
+Տեղակայել կարող է միջոցներ ունեցող սովորական հաշիվը. օպերատորի տրամադրած թույլտվություն պետք չէ։ Դոմենի համար գանձվում է տարեկան վարձավճար, ուստի ծանոթացեք գնահատմանը։ Կանչերի, view ֆունկցիաների և թարմացումների մասին տե՛ս [Musubi փաթեթներ](/hy/guide/tutorials/musubi.md)։
+
+## Ստուգում {#verify}
+
+Կարդացեք հաշվիչն առանց գործարքի՝
+
+```bash
+kagami contract view Hello::universal --entrypoint count
+```
+
+Մեկ ողջույնից հետո արդյունքը `"1"` է։ Այնուհետև նույն պայմանագիրը կարդացեք `iroha` CLI-ով, որն աշխատում է ցանկացած ցանցի և կլիենտի ցանկացած կազմաձևման հետ՝
+
+```bash
+CONFIG="$(kagami context show --json | jq -er .client_config)"
+
+iroha --config "$CONFIG" contract alias resolve Hello::universal
+iroha --config "$CONFIG" contract view \
+  --contract-alias Hello::universal \
+  --entrypoint count
+```
+
+Այլանունը պետք է լուծվի `build/deployment.json`-ում նշված հասցեին։ Ցանցը կանգնեցրեք `kagami localnet down`-ով. այն պահպանում է մատյանը։
 
 ## Խնդիրների լուծում {#troubleshooting}
 
+- `koto`-ն կոմպիլյատորի յուրաքանչյուր սխալի հետ նշում է կոդ։ `koto explain <CODE>`-ը ցույց է տալիս, թե ինչ է այն նշանակում և ինչպես ուղղել այն։
+- Մինչև սկզբնարժեքավորումը կանչի մերժումը նշանակում է, որ `hajimari`-ն չի գործարկվել։ Տեղակայման ելքում տպվում է ճշգրիտ հրամանը։
+- Թույլտվություն չունեցող կանչողը մերժվում է, երբ մուտքի կետը թույլտվություն է պահանջում, օրինակ՝ `authorize(Increment)`։ Պայմանագրի սեփականատերն այն տրամադրում է `CanUseContractPermission`-ով. տե՛ս [Խելացի պայմանագրեր](/hy/blockchain/smart-contracts.md)։
+- Ակտիվներ տեղափոխող կամ մատյանի այլ օբյեկտներ փոփոխող պայմանագիրը գործում է իր սեփական հաշվի անունից։ Անհրաժեշտ թույլտվություններն ու մնացորդները տրամադրեք այդ հաշվին, ոչ թե կանչողին։
+- `kagami`-ն և `iroha3d`-ն պետք է լինեն նույն կառուցումից։ Եթե վերակառուցումից հետո `localnet up`-ը մերժում է պահված մատյանը, գործարկեք `kagami localnet reset local`։
 - `deployment authority lacks CanManageAccountAlias` սխալը կամ կատարողի `authority is not permitted to manage contract alias` սխալը նշանակում է, որ հաշիվը չի կարող կապել այդ կեղծանունը։ Օգտագործեք ձեզ պատկանող դոմենի կեղծանուն, կամ այդ շրջանակի սեփականատիրոջից ստացեք կեղծանվան ճշգրիտ թույլտվությունը կամ դրա դոմենի կամ տվյալների տարածքի թույլտվությունը; տեղական ցանցում այն շնորհեք ծագման բլոկում։
-- Պաշտպանված անվանատարածքի մերժումը նշանակում է, որ կեղծանվան անվանատարածքը գտնվում է կառավարման ներքո։ Հաստատողների հաշիվների ID-ների թվարկումը հաստատման ապացույց չէ; այդ անվանատարածքի համար օգտագործեք ցանցի կառավարման աշխատանքային հոսքը (`iroha app gov deploy propose`) կամ ընտրեք դրանից դուրս գտնվող կեղծանուն։
 - Մանիֆեստի կամ ABI-ի անհամապատասխանությունը նշանակում է, որ բայթկոդը, մանիֆեստը և հանգույցի կատարման միջավայրը չեն նկարագրում նույն արտեֆակտը։ Վերակառուցեք ամրագրված commit-ից, ապա կառուցումը կրկին գործարկեք `--verify`-ով։
-- `fee quote changed ... gas bound` նշանակում է պահանջված տիպված մտադրության եւ կենդանի առաջարկի անհամաձայնություն: Վերադարձ նախընտրում, այլ ոչ թե ստորագրված գործարքի փոփոխությունը:
-- Ընդհատված տեղակայումն իր ստորագրված պլանը պահում է մատյանում։ Նոր պլան ստորագրելու փոխարեն վերականգնեք այն `musubi deploy --resume <JOURNAL>`-ով։
-- `is read-only and cannot be invoked as a transaction` կամ `is not a kotoage or lifecycle entrypoint` սխալը նշանակում է, որ `compute`-ն ուղարկվել է կանչի հրամանի։ Այս նմուշը հայտարարում է `view fn`, ուստի տեղականորեն օգտագործեք `debug-view`, իսկ Torii-ում՝ `view`։
-- Պայմանագրային զանգերը պահանջում են դրական տիպված գազի սահմանափակություն: Առաջին թողարկման զանգերի պայմանագիրը մերժում է բարձր մակարդակի գազի կամ վճարային ակտիվների մետադատա:
+- Ցանցը կարող է պաշտպանել անվանատարածքը։ Այնտեղ պայմանագրերը տեղակայվում են կառավարման հաստատված առաջարկով, իսկ ուղղակի տեղակայումը մերժվում է։
 
-## Աղբյուրը եւ դրա հետ կապված փաստաթղթերը {#source-and-related-docs}
+## Սկզբնական կոդ և հարակից փաստաթղթեր {#source-and-related-docs}
 
-- [Kotodama V1 հրամանի իրականացումը ամրագրված commit-ում](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_toolchain/src/bin/koto.rs)
-- [Տուփլե-վերադարձ աղբյուրի նմուշը փակված կոմիտում](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_lang/src/samples/tuple_return_demo.ko)
-- [Musubi-ի տեղակայման հրամանը](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/musubi/src/command_deploy.rs) և [պայմանագրերի տեղակայման բնիկ ծառայությունը](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_contract_deploy/src/lib.rs) ամրագրված commit-ում
-- [Պայմանագրային ինտեգրման փորձարկումները փակված commit վրա ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/contracts.rs)
+- [Պայմանագրերի օրինակները ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/examples/README.md)
+- [Kotodama գործիքաշարի հրամանը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/kotodama_toolchain/src/bin/koto.rs)
+- [Kagami-ի ուղեցույցը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_kagami/README.md)
+- [Պայմանագրի տեղակայման մասնագիրը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/contract_deployment.md)
+- [Պայմանագրերի ինտեգրացիոն թեստերը ֆիքսված քոմիթում](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/contracts.rs)
 - [Խելացի պայմանագրեր](/hy/blockchain/smart-contracts.md)
-- [CLI հղում](/hy/get-started/operate-iroha-via-cli.md)
+- [CLI-ի տեղեկատու](/hy/get-started/operate-iroha-via-cli.md)

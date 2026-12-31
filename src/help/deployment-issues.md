@@ -2,9 +2,7 @@
 
 [`iroha` · `iroha3d` · `kagami`](/reference/binaries.md)
 
-This section offers troubleshooting tips for Iroha 3 deployments. If the
-issue you are experiencing is not described here, contact us via
-[Telegram](https://t.me/hyperledgeriroha).
+[My node produces no blocks](./overview.md#no-blocks) · [Runbooks](/guide/best-practices/operations.md#runbooks)
 
 ## Start with generated artifacts
 
@@ -16,19 +14,38 @@ kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
 The generated directory contains peer configs, genesis material, start
-scripts, and a README for the Iroha 3 build line.
+scripts, and a README for the Iroha 3 build line. For validators on separate
+machines, use `kagami node init` and `kagami network create`. See
+[Keys for Network Deployment](/guide/configure/keys-for-network-deployment.md).
 
 ## Peer does not start
 
-Check these items first:
+Let the daemon check the configuration first. It reports the first problem and
+does not start the node:
+
+```bash
+iroha3d --config ./config.toml --check-config
+```
+
+Validate the resolved configuration and available genesis material, then exit
+without binding network sockets. The daemon prints `Ready` when the
+configuration and genesis are valid, or `Pending` when the configuration is
+valid but the genesis block is not available locally. As on a real start, a
+missing SoraNet transport or streaming identity is created first.
+
+Then check these items:
 
 - `iroha3d --config <path>` points at the peer's own TOML file.
-- `public_key` and `private_key` in the peer config belong to the same key
-  pair.
+- `public_key` in the peer config belongs to the private key in
+  `<data_dir>/secrets/validator.key`.
+- only the user that runs `iroha3d` can read the files in `<data_dir>/secrets/`.
 - `genesis.public_key` matches the key used to sign the genesis
-  transaction.
-- validator peer identities use BLS-Normal keys, and `trusted_peers_pop`
-  contains proof-of-possession entries for the local key and trusted peers.
+  transaction, and `genesis.expected_hash_file` names the hash file that was
+  created with it.
+- validator peer identities use BLS-Normal or ML-DSA-65 keys, and
+  `trusted_peers_pop` contains a proof-of-possession entry for every validator. An
+  observer has no entry.
+- the configuration contains no unknown keys.
 - ports for Torii and P2P are not already bound by another process.
 - the Kura store directory belongs to the same chain and was not copied
   from a different network profile.
@@ -36,12 +53,68 @@ Check these items first:
 Use config tracing when the daemon reads more than one TOML layer:
 
 ```bash
-iroha3d --config ./config.toml --trace-config
+iroha3d --config ./config.toml --trace-config --check-config
 ```
+
+## New network creates no blocks
+
+`blocks` is the ledger height, `peers` counts the connected peers, and
+`queue_size` counts the transactions that are waiting. Validators do not create
+empty blocks, so a height that stays the same on an idle network is normal.
+
+```bash
+TORII=http://127.0.0.1:8080
+for sample in 1 2 3; do
+  curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+    | jq '{blocks, peers, queue_size, txs_approved, txs_rejected}'
+  sleep 5
+done
+```
+
+If the peers connect but the block height stays at 1, look for
+`this validator key has no safety record for this chain` in the logs. On the first
+boot of a new network, every validator must be started once with
+`--sumeragi-assert-fresh-key`:
+
+```bash
+iroha3d --config node/config.toml --sumeragi-assert-fresh-key
+```
+
+The start script and Compose file that Kagami generates pass this flag for you.
+
+Never use this flag for a validator that has lost its data. Such a validator signs
+nothing until the running peers have recorded its key again. In a bundle from
+`kagami localnet generate`, create the empty file
+`nodes/peerN/state/sumeragi-reanchor` to start the validator once this way.
+
+**Verify**
+
+```bash
+TORII=http://127.0.0.1:8080
+curl -fsS --max-time 10 "$TORII/livez"
+curl -sS --max-time 10 -w '\nHTTP %{http_code}\n' "$TORII/readyz"
+curl -fsS --max-time 10 -H 'Accept: application/json' "$TORII/status" \
+  | jq '{blocks, peers, queue_size}'
+```
+
+Use `/livez` only to decide whether the process answers. Use `/readyz` for
+traffic admission. It answers `Ready`, or `503` with a `service_unavailable`
+error that gives no reason. If you get `503`, read `/status` and the peer log.
+
+[Recover a validator](/guide/best-practices/operations.md#validator-recovery)
 
 ## Docker and Compose
 
-Follow [Launch Iroha 3](/get-started/launch-iroha.md) to build and run four validators with matching binaries in Docker.
+Generate Compose from the current Kagami localnet output so the
+command-line arguments and config files match the checked-out code:
+
+```bash
+kagami localnet generate --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+docker compose -f ./docker-compose.yml up
+```
+
+Follow [Launch Iroha 3](/get-started/launch-iroha.md#docker-kit) to build and run four validators with matching binaries in Docker.
 
 From the kit directory, run `python3 poc.py logs` to inspect the validator logs.
 
@@ -51,17 +124,23 @@ for:
 - mismatched `chain`
 - one peer using a different genesis transaction or manifest
 - advertised P2P addresses that only work inside the container network
-- local volume reuse after regenerating genesis
+- old peer state reuse after regenerating genesis
 
-A new genesis requires empty peer storage. Use `python3 poc.py down` and `python3 poc.py up` to restart the same network. Keep `state/` together with its four Docker volumes.
+The generated Compose file mounts each peer's `nodes/peerN` directory from the
+localnet bundle. When you test a fresh genesis, stop the stack, delete the whole
+bundle, and generate both the bundle and the Compose file again. A peer cannot use
+old block storage with a new genesis.
 
 ## Kubernetes
 
-For Kubernetes, treat each validator as stateful infrastructure:
+[Run Iroha on Kubernetes](/guide/advanced/kubernetes.md) has complete manifests and
+instructions. Treat each validator as stateful infrastructure:
 
-- give each peer a stable identity key and stable persistent volume
+- give each peer a stable identity key and stable persistent volume. Never run two
+  pods with the same validator key
 - expose P2P addresses that other peers can resolve from inside the cluster
-- mount config and genesis files as immutable config for a rollout
+- copy config, genesis, and key files to the volume. `iroha3d` refuses a node file or
+  a private key that is a symbolic link, and Kubernetes mounts are symbolic links
 - roll out all genesis or topology changes deliberately, not as an
   automatic config-map refresh
 
@@ -72,14 +151,17 @@ whether the peer is replaying old Kura data.
 
 ## SORA Nexus profile {#sora-profile}
 
-For a private or local Iroha 3 deployment that uses SORA Nexus, SoraFS, or
-multiple lanes, start the standard daemon with this profile enabled.
+Private or local Iroha 3 deployments that enable SoraFS, custom lanes, or
+multi-lane routing must start the standard daemon with the Sora profile enabled.
+Without `--sora`, the daemon refuses to start with such a configuration:
 
 ```bash
 iroha3d --config ./config.toml --sora
 ```
 
-Use the same profile consistently across validators in the same network.
+Use the same profile consistently across validators in the same network. Do not
+combine `--sora` with a node file that contains a `profile` key. That key already
+selects a complete built-in profile.
 
 Public Taira validators use the dedicated launcher, which enforces Taira's
 exact chain, roster, disabled embedded-SoraFS storage, and runtime-signer

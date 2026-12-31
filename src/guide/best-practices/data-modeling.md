@@ -7,7 +7,8 @@ representation that can support auditability and deterministic execution.
 ## Domains and Accounts
 
 - Use domains to represent administrative and policy boundaries. Keep
-  domain names stable because they appear in account and asset identifiers.
+  domain names stable because they appear in account and asset aliases. Account IDs
+  do not contain a domain.
 - Avoid overloading a single account with unrelated responsibilities. Use
   separate accounts for users, services, triggers, operators, and fee
   sponsors.
@@ -59,6 +60,9 @@ and [Metadata](/blockchain/metadata.md).
 - Treat permissions for minting, burning, peer management, executor
   changes, trigger management, and metadata mutation as high-impact
   permissions.
+- Decide before launch who holds the network-wide permissions. Under the default
+  executor, only genesis can grant some of them, including `CanManagePeers`,
+  `CanManageRoles`, and `CanUpgradeExecutor`.
 - Add explicit revocation and rotation procedures for temporary
   permissions.
 

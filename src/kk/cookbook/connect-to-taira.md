@@ -1,30 +1,30 @@
 ---
 translation_locale: kk
 translation_source: /cookbook/connect-to-taira.md
-translation_source_hash: 31555f0c56bddb8892d09af250cef732a2dfdd39564c83de8b344200157751b9
+translation_source_hash: 4dc9144ca0046407c8e073092b21e5333246491d360aba19497993affb507d66
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5
+translation_engine: bing-translator-llm+claude-opus-5-6+codex+claude-opus-5-5
 ---
-# Taira құрылғысына қосылу {#connect-to-taira}
+
+# Taira желісіне қосылу {#connect-to-taira}
 
 ## Нәтиже {#outcome}
 
-Taira мекенжайының қолжетімді екенін растаңыз, жергілікті клиент конфигурациясынан бір протоколға сай I105 есепшот идентификаторын шығарыңыз, криптографиялық қолтаңбаны тесттік желідегі XOR қаражатымен қамтамасыз етіңіз және бір төлем көрсетілген Canary транзакциясын жіберіңіз. Бұл рецепт ешқашан Minamoto-ге жазба жібермейді.
+Taira желісінің қолжетімді екенін растаңыз, жергілікті клиент конфигурациясынан канондық I105 аккаунт ID-ін алыңыз, қол қоюшыны сынақ желісінің XOR токенімен қаржыландырыңыз және комиссиясы алдын ала есептелген бір сынақ транзакциясын жіберіңіз. Бұл мысал Minamoto желісіне ешқашан жазу операциясын жібермейді.
 
-## Алдын ала шарттар {#prerequisites}
+## Алғышарттар {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 немесе одан кейінгі нұсқалары, сонымен қатар ағымдағы `iroha` және `kagami` бинарлық файлдар.
-- Taira тізбегімен, нақты `network_id` мәнімен, соңғы нүктемен, есептік жазба профилімен және арнайы сынақ желісі кілтімен жасалған `taira.client.toml`. [Taira клиент конфигурациясын жасау](/kk/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) бөлімін орындаңыз және файлды нұсқаларды басқару жүйесінен тыс сақтаңыз.
-- Faucet журналы үшін жазуға болатын жұмыс каталогы: `iroha taira account faucet prepare` `./taira-faucet` каталогын тек иесіне қолжетімді етіп жасайды және бар каталогты ауыстырудан бас тартады.
+- `curl`, `jq`, сондай-ақ [Iroha 3 орнату](/kk/get-started/install-iroha.md) бетіндегі `iroha` және `kagami` екілік файлдары.
+- Taira тізбегі, желі ID-і, соңғы нүктесі, аккаунт профилі және сынақ желісіне арналған бөлек кілтпен жасалған `taira.client.toml` файлы. [Taira клиент конфигурациясын жасау](/kk/get-started/sora-nexus-dataspaces.md#_3-create-a-taira-client-config) қадамдарын орындаңыз және файл мен оның кілтін нұсқаларды басқару жүйесіне қоспаңыз.
 
 ## Қадамдар {#steps}
 
-### 1. Дайындықтан тіршілікті бөліп көрсетіңіз {#_1-separate-liveness-from-readiness}
+### 1. Түйіннің іске қосылғанын оның дайындығынан ажырату {#_1-separate-liveness-from-readiness}
 
-`/livez`, `/health` және `/readyz` — қарапайым мәтіндік тексерулер; `/status` JSON қайтарады. Жұмыс істеп тұрған түйін консенсусқа қабылдау немесе басқа қажетті ішкі жүйе қолжетімсіз болғанда `/readyz` арқылы әбден орынды түрде `503` қайтаруы мүмкін.
+`/livez` және `/readyz` қарапайым мәтінмен жауап беретін тексерулер, ал `/status` JSON қайтарады. Жұмыс істеп тұрған түйін консенсусқа әлі қатыса алмаса, `/readyz` үшін `503` қайтаруы қалыпты жағдай.
 
 ```bash
-curl -fsS -H 'Accept: text/plain' https://taira.sora.org/livez
+curl -fsS https://taira.sora.org/livez
 
 curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
   | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
@@ -35,28 +35,22 @@ curl -sS -H 'Accept: text/plain, application/json' \
 
 `/livez` тек процестің жауап беретін-бермейтінін анықтау үшін пайдаланыңыз. Трафикті қабылдау үшін `/readyz` пайдаланыңыз. Оның `503` жауабы — бұғаттау себептері көрсетілмеген `service_unavailable` қате конверті, сондықтан оны іркіліс деп санамас бұрын төмендегі диагностиканы орындаңыз.
 
-### 2. Қоғамдық диагностика жүргізу {#_2-run-the-public-diagnostics}
+### 2. Жалпыға ашық диагностиканы іске қосу {#_2-run-the-public-diagnostics}
 
-Бұл тек оқу үшін арналған тексеру және криптографиялық қолтаңба баптауларын жүктемейді:
+Бұл тексеру тек оқиды және қол қоюшының конфигурациясын жүктемейді:
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-Доктор қатты DNS, TLS, тізбек немесе API соңғы нүкте сәтсіздігін хабарлаған кезде жазуды жалғастырмаңыз. Қаныққан қоғамдық кезек уақытша; күтіп, шектеулі саясатпен қайта әрекет жасаңыз.
+Диагностика пәрмені DNS, TLS, тізбек немесе соңғы нүкте бойынша түбегейлі ақау хабарласа, жазуға көшпеңіз. Жалпыға ашық кезектің толып кетуі уақытша; күтіп, шектеулі қайталау саясатымен қайта көріңіз.
 
-### 3. Құпияны басып шығармай Taira есепшот идентификаторын шығарыңыз {#_3-derive-the-taira-account-id-without-printing-a-secret}
+### 3. Құпияны экранға шығармай Taira аккаунт ID-ін алу {#_3-derive-the-taira-account-id-without-printing-a-secret}
 
-Конфигурациядан тек ашық кілтті оқыңыз, содан кейін оны Taira I105 профилімен кодтаңыз. Есептік жазба ID-інде домен болмайды; `[account].profile` тек оның желі префиксін таңдайды.
+Конфигурациядан тек ашық кілтті оқып, содан кейін оны Taira I105 профилімен кодтаңыз. Аккаунт ID-інде домен болмайды.
 
 ```bash
-TAIRA_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("taira.client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
+TAIRA_PUBLIC_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./taira.client.toml)"
 
 export TAIRA_ACCOUNT_ID="$(
   iroha tools address convert --profile taira "$TAIRA_PUBLIC_KEY"
@@ -64,53 +58,45 @@ export TAIRA_ACCOUNT_ID="$(
 printf '%s\n' "$TAIRA_ACCOUNT_ID"
 ```
 
-Шығыс нәтижесі доменсіз бір протокол-стандартты I105 мекенжай болып табылады. `wallet@payments.universal` сияқты атаулар ауыспалы атаулар болып табылады және оларды қатаң есептік жазба өрістерінде қолданбас бұрын шешу қажет.
+Шығыста доменсіз канондық I105 мекенжайы болады. `wallet@payments.universal` сияқты атаулар — бүркеншік аттар, оларды қатаң аккаунт өрістерінде пайдаланбас бұрын анықтау керек.
 
-### 4. Ағымдағы Taira ақы активін талап етіңіз {#_4-claim-the-current-taira-fee-asset}
+### 4. Сынақ желісінің XOR токенін алу {#_4-claim-testnet-xor}
+
+Taira комиссияны XOR (`xor#universal`) активімен алады. Faucet саясатын оқып, қол қойылған өтінім дайындаңыз және оны жіберіңіз. Аккаунтыңыз болмаса, faucet қызметі оны жасайды және өтінімнің комиссияларын төлейді.
 
 Faucet саясаты ағымдағы ақы активінің анықтамасын атайды. Басқа желіден немесе ескі іске қосудан ID көшірудің орнына оның Base58 ID-ін сақтаңыз. Саясат — қол қойылмаған анықтау деректері, сондықтан автоматтандыру әр жауапқа сенудің орнына өзі күтетін эмитентті, актив анықтамасын және соманы бекітіп қоюы керек.
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
-  https://taira.sora.org/v1/accounts/faucet/policy \
-  | tee taira-faucet-policy.json
-
-export TAIRA_FEE_ASSET="$(
-  jq -er '.asset_definition_id' taira-faucet-policy.json
-)"
+  https://taira.sora.org/v1/accounts/faucet/policy > taira-faucet-policy.json
+jq '{authority, authority_public_key, asset_definition_id, amount}' \
+  taira-faucet-policy.json
 
 iroha --config ./taira.client.toml --fee-payer authority \
   taira account faucet prepare \
-  --journal ./taira-faucet \
-  --issuer "$(jq -er '.authority' taira-faucet-policy.json)" \
-  --asset-definition "$TAIRA_FEE_ASSET" \
-  --amount "$(jq -er '.amount' taira-faucet-policy.json)"
+  --issuer "$(jq -er .authority taira-faucet-policy.json)" \
+  --issuer-public-key "$(jq -er .authority_public_key taira-faucet-policy.json)" \
+  --asset-definition "$(jq -er .asset_definition_id taira-faucet-policy.json)" \
+  --amount "$(jq -er .amount taira-faucet-policy.json)" \
+  --journal ./taira-faucet-journal
 
 iroha --config ./taira.client.toml \
-  taira account faucet submit --journal ./taira-faucet
+  taira account faucet submit --journal ./taira-faucet-journal
 ```
 
-`prepare` жұмыс дәлелін шешеді және нақты қол қойылған транзакцияны сақтайды; `submit` оны бір рет жібереді және транзакция қолданылғаннан кейін қайтады. Егер `submit` `Pending` деп хабарласа немесе уақыты өтіп кетсе, басқа талап дайындаудың орнына сол конфигурация мен журналмен `taira account faucet resume` іске қосыңыз. Содан кейін балансты ең көбі бір минут бойы мезгіл-мезгіл тексеріңіз.
+`prepare` faucet қызметінің жұмыс дәлелдемесі есебін шешіп, қол қойылған өтінімді жаңа каталогқа сақтайды. `submit` оны жіберіп, нәтижесін күтеді. Содан кейін балансты оқыңыз:
 
 ```bash
-funded=false
-for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  if iroha --config ./taira.client.toml ledger asset get \
-    --definition "$TAIRA_FEE_ASSET" \
-    --account "$TAIRA_ACCOUNT_ID"; then
-    funded=true
-    break
-  fi
-  sleep 5
-done
-test "$funded" = true
+iroha --config ./taira.client.toml ledger asset get \
+  --definition-alias xor#universal \
+  --account "$TAIRA_ACCOUNT_ID"
 ```
 
-Әр Taira жазуы үшін `--fee-payer authority` пайдаланыңыз. Таңдау қолтаңбаға байланған, ал CLI қол қоюдан бұрын Taira ақы активіндегі нақты ақы бағасын алады.
+`musubi wallet create`, одан кейін `musubi wallet fund` дәл осы жұмысты екі пәрменмен, Musubi басқаратын кілтпен орындайды.
 
-## Растау {#verify}
+## Тексеру {#verify}
 
-Журнал нұсқауын жіберіңіз, JSON протоколының нәтижесі жазбасын сақтаңыз және Қолданылған аяқтылықты күтіңіз. `--no-wait` өткізіп жіберу бастапқы жіберуді растауды күтетіндей етеді; нақты статус оқу соңғы бағдарламалық өңдеу жұмыс ағымы күйін дәлелдейді.
+Лог нұсқауын жіберіп, JSON түбіртегін сақтаңыз және Applied түпкіліктілігін күтіңіз. Айқын көрсетілген `--fee-payer authority` таңдауы сіз қол қоятын мазмұнға кіреді, ал CLI қол қоймас бұрын комиссияның нақты алдын ала есебін алады. `--no-wait` опциясы берілмесе, жіберу растауды күтеді; мәртебені бөлек оқу өңдеу тізбегінің соңғы күйін дәлелдейді.
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -130,21 +116,22 @@ iroha --config ./taira.client.toml \
   --timeout-ms 60000
 ```
 
-Соңғы команда нақты жаһандық мәртебе тізілім күйімен расталған `Applied` түпкілікті күйін хабарлағаннан кейін ғана сәтті аяқталады. Хэшті сынақ дәлелдерінде сақтаңыз; онымен бірге жеке кілтті немесе клиенттің толық конфигурациясын ешқашан сақтамаңыз.
+Соңғы пәрмен транзакция `Applied` соңғы мәртебесіне жеткеннен кейін ғана сәтті аяқталады. Хэшті сынақ айғақтарымен бірге сақтаңыз; онымен бірге жеке кілтті немесе толық клиент конфигурациясын ешқашан сақтамаңыз.
 
 ## Ақауларды жою {#troubleshooting}
 
 - `/livez`, `/health` және `/readyz` тек JSON сұралғанда `406` қайтарады, себебі олар `text/plain` пішімінде жауап береді. Жоғарыда көрсетілген `Accept` тақырыптарын жіберіңіз.
-- `/livez` және `/status` жұмыс істеп тұрса да, `/readyz` `service_unavailable` қате конвертімен `503` қайтаруы мүмкін. Дайындықты күтіңіз немесе `iroha taira doctor` іске қосыңыз; кілттерді қайта жасау түйіннің дайындығын өзгертпейді.
+- `/livez` және `/status` жұмыс істеп тұрғанда да `/readyz` маршруты `503` қайтаруы мүмкін. Түйінді күтіңіз; кілттерді қайта жасау оның дайындығын өзгертпейді.
 - `submit` кезіндегі faucet `502` жауабы немесе күту уақытының бітуі талаптың нәтижесін белгісіз қалдырады: басқа талап дайындаудың орнына сол конфигурация мен журналмен `taira account faucet resume` іске қосыңыз. Ескірген жұмыс дәлелі тірегі `prepare` кезеңін сәтсіз етеді; жаңа журнал каталогында қайта дайындаңыз.
-- I105 префикс қатесі дегеніміз, ашық кілт қате профильмен кодталғанын білдіреді. `iroha tools address convert --profile taira` қайта іске қосыңыз.
+- Желі ID-інің қатесі Taira желісі қайта басталғанын немесе конфигурация басқа желіге арналғанын білдіреді. `network_id` мәнін оператор жариялаған мәнмен салыстырыңыз.
+- I105 префиксінің қатесі ашық кілттің қате профильмен кодталғанын білдіреді. `iroha tools address convert --profile taira` пәрменін қайта орындаңыз.
 - Ақы бағасының қабылданбауы әдетте уәкілетті субъект қаржыландырылмағанын немесе бапталған `network_id` Taira-ға тиесілі емес екенін білдіреді. Жоқ `--fee-payer` немесе `--metadata` ішіндегі `gas_asset_id` сияқты ақы кілті бағаға дейін жергілікті түрде қатеге әкеледі.
-- Тіркеу, шығару немесе кеңістік атауларын басқару осы кэнари сәтті болғаннан кейін де қабылданбауы мүмкін. Сол операциялар үшін жеке бағдарламалық қамтамасыз ету орындау ортасының рұқсаттары қажет; оларды Taira рұқсаты берілмеген кезде жасалған жергілікті желіде жаттығыңыз.
+- Бұл сынақ сәтті өткеннен кейін де тіркеу, эмиссиялау немесе атаулар кеңістігін басқару қабылданбауы мүмкін. Ол операцияларға орындау ортасының бөлек рұқсаттары қажет; Taira желісінде қол жеткізу рұқсаты берілмеген болса, оларды жасалған жергілікті желіде сынап көріңіз.
 
-## Дереккөз және қатысты құжаттар {#source-and-related-docs}
+## Бастапқы код және қатысты құжаттар {#source-and-related-docs}
 
-- Бекітілген нұсқадағы [Taira CLI диагностикасы мен canary коды](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/taira.rs) және [faucet командалары](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/taira_onboarding.rs)
-- [Ашық төлем таңдау және CLI жіберу көзі бекітілген көз код ревизиясында](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/main_shared.rs)
-- [Taira есептік жазба және testnet қаржыландыру қызметінің нұсқаулығы](/kk/get-started/sora-nexus-dataspaces.md)
+- Бекітілген нұсқадағы [Taira CLI диагностикасы мен canary коды](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/taira.rs) және [faucet командалары](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/taira_onboarding.rs)
+- [Бекітілген коммиттегі комиссияны айқын таңдау және CLI арқылы жіберу бастапқы коды](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/main_shared.rs)
+- [Taira аккаунты және faucet нұсқаулығы](/kk/get-started/sora-nexus-dataspaces.md)
 - [Клиент конфигурациясы](/kk/guide/configure/client-configuration.md)
-- [Келісім-шарттар](/kk/blockchain/transactions.md)
+- [Транзакциялар](/kk/blockchain/transactions.md)

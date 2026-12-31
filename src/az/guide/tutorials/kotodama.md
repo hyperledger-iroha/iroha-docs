@@ -1,10 +1,11 @@
 ---
 translation_locale: az
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
+translation_source_hash: 83878998fdefbaba16d090eb6d1e0549824f3b3c041b9fc9c4afc61bfb45cda0
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # Kotodama dil turu {#kotodama-language-tour}
 
 Kotodama `.ko` mənbə kodunu Iroha Virtual Maşını (IVM) üçün `.to` bayt koduna kompilyasiya edir. `seiyaku` adlandırılmış ictimai giriş nöqtələri, davamlı vəziyyəti və açıq giriş qaydaları olan yerləşdirilmiş müqavilədir. `module` paketin ixrac edə biləcəyi təkrar istifadə edilə bilən mənbə elanlarını ehtiva edir.
@@ -61,7 +62,7 @@ koto doc --builtins
 
 Standart quruluş profili `dev`-dir və çıxışlar `target/kotodama/dev` altına yazılır: `counter.to`, `counter.manifest.json` və mənbə xəritəsini ehtiva edən heşlə açarlanmış müşayiətedici fayllar. `.to` artefaktı qovşağın qəbul etdiyi interfeysi bağlayır. Onun manifesti və mənbə xəritəsi alətlərə məhz həmin artefakta qarşı çağırışları kodlaşdırmağa və xətaları izah etməyə imkan verir.
 
-Yerləşdirilmiş nüsxə onun `hajimari` qarmağı tamamlanana qədər gözləmədə qalır; qarmağı işə salan hesaba bunun üçün yerləşdirilmiş müqavilənin ünvanı və qarmağın dəqiq selektoru ilə məhdudlaşan [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) icazəsi lazımdır. Nüsxənin cari hesab sahibi `increment` çağıra bilən hesablara yerləşdirilmiş ünvan üçün `Increment` icazəsini `CanUseContractPermission` kimi verə bilər. Məhz bu icazəyə malik olan hesab da onu başqa hesaba verə bilər. `current` funksiyasını hər kəs çağıra bilər, çünki onun elanında açıq şəkildə `authorize(anyone)` göstərilib. Bir yerləşdirilmiş ünvan üçün verilən icazə başqa ünvanı açmır, hətta hər ikisi eyni bayt kodu işlətsə belə.
+Yerləşdirilmiş nüsxə onun `hajimari` qarmağı tamamlanana qədər gözləmədə qalır; qarmağı işə salan hesaba bunun üçün yerləşdirilmiş müqavilənin ünvanı və qarmağın dəqiq selektoru ilə məhdudlaşan [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs) icazəsi lazımdır. Nüsxənin cari hesab sahibi `increment` çağıra bilən hesablara yerləşdirilmiş ünvan üçün `Increment` icazəsini `CanUseContractPermission` kimi verə bilər. Məhz bu icazəyə malik olan hesab da onu başqa hesaba verə bilər. `current` funksiyasını hər kəs çağıra bilər, çünki onun elanında açıq şəkildə `authorize(anyone)` göstərilib. Bir yerləşdirilmiş ünvan üçün verilən icazə başqa ünvanı açmır, hətta hər ikisi eyni bayt kodu işlətsə belə.
 
 ## Brend açar sözləri {#the-branded-keywords}
 
@@ -223,7 +224,7 @@ Sınaq resursunun idarəetmə əməliyyatları bunlardır:
 | `grant_seiyaku_permission(account, permission)` | Hədəf nüsxənin elan edilmiş bir icazəsini verin. |
 | `grant_seiyaku_lifecycle_permission(account, hook)` | Elan edilmiş bir həyat dövrü qarmağına giriş verin. |
 | `grant_seiyaku_effect_permission(permission)` | Hədəf müqavilə subyektinə reyestr icazəsi verin. |
-|`grant_seiyaku_transfer_effect_permission(account, asset_definition, dataspace)` |Hədəf subyekti bu həddli aktiv balansını köçürsün. |
+| `grant_seiyaku_transfer_effect_permission(account, asset_definition[, dataspace])` | Hədəf subyektə həmin aktiv balansını köçürməyə icazə verin; qlobal balans üçün `dataspace` arqumentini yazmayın. |
 | `state_set(path, value)` | Hədəf nüsxənin altında bir kodlaşdırılmış davamlı dəyəri əvvəlcədən əlavə edin. |
 | `upgrade_from("previous.to")` | Əvvəlcədən əlavə edilmiş əvvəlki vəziyyəti yoxlayın və cari hədəfi əvəzedici kod kimi hazırlayın. |
 | `vrf_epoch_seed(epoch, seed)` | Bir dəqiq epoxanın 32 baytlıq VRF toxumunu təyin edin; toxum təyin edilməmiş epoxalar mövcud olmur. |
@@ -243,4 +244,4 @@ Kompilyator diaqnostika kodunu onun mənbə diapazonu ilə və mövcud olduqda d
 
 İcra zamanı nasazlıqları qapalı nasazlıq növünü, kod heşini, giriş nöqtəsi identikliyini və icra mövqeyini daşıyır. Uyğun mənbə xəritəsi təlimat sürüşməsini mənbə koduna uyğunlaşdırır. İç-içə uğursuzluqlar mənşə müqaviləsinin yerini saxlayır. Nominal tətbiq rəddləri VM nasazlıqlarından ayrı qalır.
 
-Normativ istinad sabitlənmiş [Kotodama V1 dil spesifikasiyasıdır](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kotodama_grammar.md); `koto --help` və `koto <command> --help` bütün seçimləri sadalayır. [Musubi paketləri](./musubi.md), [determinizm və təsadüfilik dərsliyi](./randomness.md) və [ağıllı müqavilənin həyat dövrü](../../blockchain/smart-contracts.md) ilə davam edin.
+Normativ istinad sabitlənmiş [Kotodama V1 dil spesifikasiyasıdır](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/kotodama_grammar.md); `koto --help` və `koto <command> --help` bütün seçimləri sadalayır. [Musubi paketləri](./musubi.md), [determinizm və təsadüfilik dərsliyi](./randomness.md) və [ağıllı müqavilənin həyat dövrü](../../blockchain/smart-contracts.md) ilə davam edin.

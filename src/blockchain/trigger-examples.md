@@ -1,7 +1,7 @@
 # Event Trigger Example
 
-This example uses canonical domainless account IDs and projected asset
-definitions in the Iroha 3 data model.
+This example plans a data trigger step by step. A data trigger runs an action when
+a ledger object changes. Account IDs in the example do not contain a domain.
 
 Suppose a network has:
 
@@ -11,14 +11,14 @@ Suppose a network has:
 - a balance of that asset held by each account
 
 The goal is to register a trigger that observes Alice's tea balance and
-submits a transfer from the Mad Hatter account when the matching data event is
+transfers tea from the Mad Hatter account when the matching data event is
 emitted.
 
 ## 1. Prepare accounts and assets
 
-Register the participating accounts and the asset definition first. In
-current Iroha, account IDs come from account controllers, while projected
-domains use `domain.dataspace` form:
+Register the participating accounts and the asset definition first. An account ID
+comes from the account's controller, such as its key. Domains use the
+`domain.dataspace` form:
 
 ```text
 domain: wonderland.universal
@@ -31,13 +31,23 @@ address after registration and use it in the trigger action.
 
 ## 2. Choose the trigger authority
 
-Set the trigger's technical account to a dedicated account when possible. A
-dedicated account makes it clear which permissions are required for trigger
-execution and avoids coupling the trigger to an operator's personal signing
-key.
+The trigger authority is the account that the trigger runs as. For a data trigger,
+the authority also decides what the trigger can watch. It must own the exact
+object that the filter names.
 
-The technical account must already exist and must have permission to submit the
-instructions in the trigger executable.
+To watch Alice's tea balance, the authority can be:
+
+- Alice's account, because it holds the balance
+- the account that owns the `tea` definition
+
+Any other account, such as a dedicated technical account, cannot watch this
+balance. The exception is an authority for which Parliament has granted
+`CanRegisterGlobalDataTrigger`. See
+[Data-trigger scope](/blockchain/triggers.md#data-trigger-scope-and-capacity).
+
+This example uses the owner of the `tea` definition. That account does not hold
+the Mad Hatter's tea, so it needs a permission to move it. The Mad Hatter grants
+the authority `CanTransferAsset` for that exact balance.
 
 ## 3. Define the executable
 
@@ -47,14 +57,13 @@ filter matches. For this example, it contains one transfer:
 ```text
 Transfer(
   source = AssetId(tea_definition, mad_hatter_account),
-  value = Numeric(1),
-  destination = AssetId(tea_definition, alice_account)
+  value = Quantity(1),
+  destination = alice_account
 )
 ```
 
-Use the SDK's current typed builders for the final transaction payload. Avoid
-hard-coding old textual IDs in trigger code; parse or query canonical IDs
-before building the executable.
+Use the SDK's typed builders for the final transaction payload. Parse or query
+canonical IDs before you build the executable.
 
 ## 4. Define the event filter
 
@@ -67,9 +76,13 @@ EventFilterBox::Data(
 )
 ```
 
-Keep filters as specific as practical. An `AcceptAll` filter is useful for
-debugging, but it makes every matching event pay the cost of trigger
-evaluation.
+Match only the event that you need, such as assets added or removed. This transfer
+itself changes Alice's balance. If the filter also matches that change, the
+trigger fires again and again until it reaches the depth limit, and the whole
+transaction fails. Here, match only removed assets, so the transfer that adds tea
+does not match.
+
+A filter that matches every data event needs `CanRegisterGlobalDataTrigger`.
 
 ## 5. Register the trigger
 
@@ -78,23 +91,24 @@ Register the trigger with:
 - a stable `TriggerId`
 - the executable instruction sequence
 - `Repeats::Indefinitely` or `Repeats::Exactly(n)`
-- the technical account
+- the trigger authority
 - the event filter
 - optional metadata
 
-Trigger registration itself is a normal transaction, so the registering
-account needs permission to register triggers. The technical account needs the
-permissions required by the trigger executable.
+Trigger registration itself is a normal transaction. The trigger authority can
+sign it. Another account needs `CanRegisterTrigger` for that authority.
 
 ## Execution order
 
-When a block executes:
+A data trigger runs inside the transaction that caused the event:
 
-1. Normal transaction instructions run first.
-2. Data events produced by those instructions are collected.
-3. Triggers whose filters match those events are scheduled.
-4. Trigger-produced effects are handled in the block execution pipeline without
-   allowing unbounded recursive trigger execution.
+1. The instructions of the transaction run and emit data events.
+2. Each event is matched against the registered data triggers.
+3. A matching trigger runs at once. Its instructions can emit more events, which
+   can fire more triggers. By default, this chain can be three triggers deep.
+4. The transaction and all triggers succeed together or fail together. If the
+   Mad Hatter has no tea left, the trigger fails, and the transaction that changed
+   Alice's balance fails too.
 
-If a trigger uses `Repeats::Exactly(n)`, register a new trigger when the count
-is exhausted and the same behavior is needed again.
+If a trigger uses `Repeats::Exactly(n)`, Iroha removes it after the last run.
+Mint more repetitions before that, or register the trigger again.

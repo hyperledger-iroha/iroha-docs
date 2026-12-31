@@ -1,8 +1,6 @@
 # Assets
 
-An Iroha asset is a numeric balance held by an account. Every concrete
-balance points to an `AssetDefinition`, and the definition describes how
-that asset can be named, minted, displayed, and partitioned.
+An Iroha asset is a numeric balance held by an account. Every concrete balance points to an `AssetDefinition`, and the definition describes how that asset can be named, minted, displayed, and partitioned.
 
 ## Asset Definition
 
@@ -11,36 +9,27 @@ An `AssetDefinition` contains:
 - `id`: the canonical asset definition address
 - `name`: a human-readable display name
 - `description`: optional human-readable description
-- `alias`: optional alias in `<name>#<domain>.<dataspace>` or
-  `<name>#<dataspace>` form
+- `alias`: optional alias in `<name>#<domain>.<dataspace>` or `<name>#<dataspace>` form
 - `spec`: numeric precision and constraints for balances
 - `mintable`: the mintability policy
 - `logo`: optional `SoraFS` URI
 - `metadata`: arbitrary key-value metadata
-- `balance_scope_policy`: whether balances are global or
-  data space-restricted
-- `owning_domain`: the owning domain of a domain-owned definition; absent for
-  definitions registered directly in a data space
+- `balance_scope_policy`: whether balances are global or data space-restricted
+- `owning_domain`: the domain that the definition belongs to, if any
 - `owned_by`: the account that registered or owns the definition
 - `total_quantity`: total issued quantity
 - `confidential_policy`: policy for shielded asset operations
 
-Asset definition IDs are canonical opaque addresses. When a definition is
-constructed from a domain and a name, Iroha can keep that domain/name
-projection for UX and queries, but the canonical text form is the generated
-address.
+Asset definition IDs are canonical opaque addresses. When a definition is constructed from a domain and a name, Iroha can keep that domain/name projection for UX and queries, but the canonical text form is the generated address.
 
 ## Asset Balance
 
 An `Asset` contains:
 
-- `id`: an `AssetId`, which combines the asset definition, holder account,
-  and optional balance scope
-- `value`: a `Quantity` balance
+- `id`: an `AssetId`, which combines the asset definition, holder account, and optional balance scope
+- `value`: a `Quantity` balance, which cannot be negative
 
-The holder account is canonical and domainless. The asset definition may be
-projected under a data space-qualified domain, for example
-`payments.universal`.
+The holder account is canonical and domainless. The asset definition may be projected under a data space-qualified domain, for example `payments.universal`.
 
 The registering account initially owns the asset definition. In genesis, assign that definition to the treasury and the domain to a custodian. After genesis the treasury retains issuance authority. Transferring the domain neither grants minting rights nor moves customer balances.
 
@@ -62,9 +51,7 @@ Asset definitions support these mintability modes:
 | `Not`        | Fixed-supply token that can be burned but not minted again.       |
 | `Limited(n)` | The policy allows new asset units to be issued in a limited number of additional operations. |
 
-Use `Infinitely` for normal elastic assets and `Once` or `Limited(n)` for
-fixed-supply or bounded-supply assets. Do not use `Not` as an initial
-policy unless the asset supply is already established.
+Use `Infinitely` for normal elastic assets and `Once` or `Limited(n)` for fixed-supply or bounded-supply assets. Do not use `Not` as an initial policy unless the asset supply is already established.
 
 ## Balance Scope
 
@@ -73,8 +60,7 @@ The `balance_scope_policy` controls how balances are bucketed:
 - `Global`: one balance bucket per account and asset definition
 - `DataspaceRestricted`: balances are partitioned by data space context
 
-Data space-restricted balances are useful when the same asset definition is
-used across multiple SORA Nexus data spaces but balances must remain isolated.
+Data space-restricted balances are useful when the same asset definition is used across multiple SORA Nexus data spaces but balances must remain isolated.
 
 ## Try It on Taira
 
@@ -105,16 +91,9 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
     | {id, name, metadata}'
 ```
 
-All three examples are reads. To mint, burn, or transfer assets on Taira, use a
-faucet-funded account and the guarded flow in
-[Build on SORA Nexus with Taira and Minamoto](/get-started/sora-nexus-dataspaces.md).
+All three examples are reads. To mint, burn, or transfer assets on Taira, use a faucet-funded account and the guarded flow in [Build on SORA Nexus with Taira and Minamoto](/get-started/sora-nexus-dataspaces.md).
 
-For a fee-paying Taira asset example, first fund the signer with the
-prepared faucet flow in
-[Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira).
-Then pass `--fee-payer authority` on `ledger asset mint`,
-`ledger asset burn`, and `ledger asset transfer` commands; the CLI quotes
-the exact fee, in Taira's fee asset, before signing:
+For a fee-paying Taira asset example, first fund the signer with the prepared faucet flow in [Get Testnet XOR on Taira](/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira). Then pass `--fee-payer authority` on `ledger asset mint`, `ledger asset burn`, and `ledger asset transfer` commands; the CLI quotes the exact fee, in Taira's fee asset, before signing:
 
 ```bash
 iroha --config ./taira.client.toml --fee-payer authority \
@@ -127,13 +106,23 @@ iroha --config ./taira.client.toml --fee-payer authority \
 
 ## Instructions
 
-Assets can be registered, minted, burned, and transferred with Iroha
-Special Instructions:
+Assets can be registered, minted, burned, and transferred with Iroha Special Instructions:
 
 - [`Register` and `Unregister`](/blockchain/instructions.md#un-register)
 - [`Mint` and `Burn`](/blockchain/instructions.md#mint-burn)
 - [`Transfer`](/blockchain/instructions.md#transfer)
 - [`SetKeyValue` and `RemoveKeyValue`](/blockchain/instructions.md#setkeyvalue-removekeyvalue)
+
+These rules apply by default:
+
+| Action | Who can do it | Tokens for other accounts |
+| --- | --- | --- |
+| Register a definition in a domain | Domain owner | None |
+| Mint | Definition owner | `CanMintAssetWithDefinition`, `CanMintAssetToAccount` |
+| Burn | Holder of the balance or definition owner | `CanBurnAsset`, `CanBurnAssetWithDefinition` |
+| Transfer a balance | Holder of the balance | `CanTransferAsset`, `CanTransferAssetWithDefinition` |
+
+The definition owner can also restrict accounts: block transfers, cap the outgoing amount for a period, or cap a balance. See [Asset Transfer Controls](/blockchain/financial-instruments.md#asset-transfer-controls).
 
 See also:
 
@@ -143,3 +132,5 @@ See also:
 - [JavaScript/TypeScript tutorial](/guide/tutorials/javascript.md)
 - [Data model](/blockchain/data-model.md)
 - [NFTs](/blockchain/nfts.md)
+- [Native Asset Escrow](/blockchain/escrow.md)
+- [Financial Instruments](/blockchain/financial-instruments.md)

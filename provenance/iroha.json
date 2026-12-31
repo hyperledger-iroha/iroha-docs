@@ -4,7 +4,7 @@
     "repository": "https://github.com/hyperledger-iroha/iroha.git",
     "track": { "branch": "optimizations", "release_tags": "v3*" },
     "ref": "refs/heads/optimizations",
-    "commit": "c8c872461e92f04325c350cdd952f4276e96f9dc"
+    "commit": "ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76"
   },
   "artifacts": [
     {
@@ -19,17 +19,17 @@
       "id": "peer-config",
       "kind": "copy",
       "source": "specs/references/peer.template.toml",
-      "source_sha256": "aeef7df1682824d7d0ba98df823f6e3fea59eb801560a0779bc56a04a87a2706",
+      "source_sha256": "0e2fdf737e330faf027e0604fffdd2f243e2c12efff3f7d4344711cd4fda8ceb",
       "target": "src/snippets/peer.template.toml",
-      "sha256": "aeef7df1682824d7d0ba98df823f6e3fea59eb801560a0779bc56a04a87a2706"
+      "sha256": "0e2fdf737e330faf027e0604fffdd2f243e2c12efff3f7d4344711cd4fda8ceb"
     },
     {
       "id": "genesis",
       "kind": "copy",
       "source": "defaults/genesis.template.json",
-      "source_sha256": "1e89238676bcb7e8925200f250b4811f550d1a47ecdda463e9f6600639fe8ca5",
+      "source_sha256": "09570d5559534ff4ed8da6886628ffcd8cfda8c222894753503c73cb8ab607f4",
       "target": "src/snippets/genesis.json",
-      "sha256": "1e89238676bcb7e8925200f250b4811f550d1a47ecdda463e9f6600639fe8ca5"
+      "sha256": "09570d5559534ff4ed8da6886628ffcd8cfda8c222894753503c73cb8ab607f4"
     },
     {
       "id": "genesis-types",
@@ -51,15 +51,15 @@
       ],
       "inputs": ["crates/iroha_data_model", "crates/iroha_genesis", "crates/iroha_kagami", "crates/norito"],
       "target": "src/snippets/genesis-types.md",
-      "sha256": "468ffb987e6e493a47d60ed457618de3615e2c1a950d981e4cedbb5437615f5e"
+      "sha256": "e4730347985a11e78d7da6880457aba1f82de2506113148655fa4ec22ef55222"
     },
     {
       "id": "torii-openapi",
       "kind": "copy",
       "source": "artifacts/openapi/torii.json",
-      "source_sha256": "761acf2b45f112bd0e159ba32df4cf665eda4fcf61d89d72128ec260416db261",
+      "source_sha256": "5f77807f9bb09597b6a4ab540c1e58d4a6b8f059b199a0dc9eb663a5b053434b",
       "target": "src/public/openapi/torii.json",
-      "sha256": "761acf2b45f112bd0e159ba32df4cf665eda4fcf61d89d72128ec260416db261"
+      "sha256": "5f77807f9bb09597b6a4ab540c1e58d4a6b8f059b199a0dc9eb663a5b053434b"
     },
     {
       "id": "data-model-schema",
@@ -79,7 +79,7 @@
       ],
       "inputs": ["crates/iroha_data_model", "crates/iroha_kagami", "crates/norito"],
       "target": "src/snippets/data-model-schema.md",
-      "sha256": "1ee79d1fc0f33c9490c989efa91452a52390b116959840543d5b4c624a86ef3f"
+      "sha256": "7e55c951b9dbda9d7fa2e304bd126401b7ed067124475bdce581131ac89883d3"
     },
     {
       "id": "iroha-cli",
@@ -99,15 +99,15 @@
       ],
       "inputs": ["crates/iroha_cli"],
       "target": "src/snippets/iroha-cli.md",
-      "sha256": "8bb1cec59c6d695116899c1dece9090313091c42d9b7c996b748938ecf1394ce"
+      "sha256": "6158777e8d69792101639361d63d7d1242edf14d005b84a8e839b62449be727e"
     },
     {
       "id": "kagami-cli",
       "kind": "copy",
       "source": "crates/iroha_kagami/CommandLineHelp.md",
-      "source_sha256": "1a77e1b43dc117976be76c3d3252b8bc017079be2810a4084e8e8a40ef55d8ca",
+      "source_sha256": "a1f551b44fa62b40a5dee4cebea14b041b0c832e95d2e93d3775fe6cf7c71c0c",
       "target": "src/snippets/kagami-cli.md",
-      "sha256": "1a77e1b43dc117976be76c3d3252b8bc017079be2810a4084e8e8a40ef55d8ca"
+      "sha256": "a1f551b44fa62b40a5dee4cebea14b041b0c832e95d2e93d3775fe6cf7c71c0c"
     },
     {
       "id": "iroha3d-help",
@@ -115,23 +115,23 @@
       "command": ["cargo", "run", "--locked", "--quiet", "-p", "irohad", "--bin", "iroha3d", "--", "--help"],
       "inputs": ["crates/irohad"],
       "target": "src/snippets/iroha3d-help.md",
-      "sha256": "27be9574eb24bd31cad368e5df2bb01dca39d2fb6dcc6492c77fa6d23d2b34f3"
+      "sha256": "d3a767df1e2fe9304629444f9c38b50d464c2972d5d185cd46bb7b168825025d"
     },
     {
       "id": "kotodama-grammar",
       "kind": "copy",
       "source": "tools/kotodama_linguist/grammar-repo/syntaxes/kotodama.tmLanguage.json",
-      "source_sha256": "46131e723c1cbd97c1d1962bdcff21d084efcabad7db3d41f2300cdce1d81543",
+      "source_sha256": "077694d3d03253ed7f2a7a9aef65934047a4a01ec9d7d64ab3d1f21003b58a6e",
       "target": "src/snippets/kotodama.tmLanguage.json",
-      "sha256": "46131e723c1cbd97c1d1962bdcff21d084efcabad7db3d41f2300cdce1d81543"
+      "sha256": "077694d3d03253ed7f2a7a9aef65934047a4a01ec9d7d64ab3d1f21003b58a6e"
     },
     {
       "id": "kotodama-diagnostics",
       "kind": "render",
       "source": "crates/kotodama_lang/src/assets/diagnostics_v1/diagnostic_explanations_v1.tsv",
-      "source_sha256": "c18de12b0bff254eb8852637233030de312892111b56469b5b7056b6011fd095",
+      "source_sha256": "fb472dc86b78a04098916722ca5d8122f9e4f630bf129a72c3fee71c2c02269b",
       "target": "src/snippets/kotodama-diagnostics.md",
-      "sha256": "2e8bae0f92642bfb87a9543ac0c73491e9ffc482dc09e384de065f2ce22cb3e0"
+      "sha256": "f8e329ba235272930a39e706be3edca02bb5d7c58fbf90021316cccf712b4643"
     },
     {
       "id": "ivm-syscalls",
@@ -140,6 +140,39 @@
       "source_sha256": "0df9a5e298a8855c82a9af48d29505140dcad777e25513074abd5515544fc019",
       "target": "src/snippets/ivm-syscalls.md",
       "sha256": "9a23508d7de0d3fcd9d35988b76b6197199006761c35e753d0573376b80e665e"
+    },
+    {
+      "id": "config-parameters",
+      "kind": "extract",
+      "sources": [
+        "crates/iroha_config/src/parameters/user.rs",
+        "crates/iroha_config/src/parameters/user/amx_relay.rs",
+        "crates/iroha_config/src/parameters/user/app_routed_read_config.rs",
+        "crates/iroha_config/src/parameters/user/kagemusha_enrollment.rs",
+        "crates/iroha_config/src/parameters/user/kura.rs",
+        "crates/iroha_config/src/parameters/user/legacy_genesis.rs",
+        "crates/iroha_config/src/parameters/user/musubi_publication_installation.rs",
+        "crates/iroha_config/src/parameters/user/runtime_checkpoint.rs",
+        "crates/iroha_config/src/parameters/user/sccp.rs",
+        "crates/iroha_config/src/parameters/user/socket_addr.rs",
+        "crates/iroha_config/src/parameters/user/sorafs_recovery.rs",
+        "crates/iroha_config/src/parameters/user/stream_token_admission.rs",
+        "crates/iroha_config/src/parameters/user/stream_token_signer.rs",
+        "crates/iroha_config/src/parameters/user/torii_https_transport.rs",
+        "crates/iroha_config/src/parameters/user/torii_peer_geo.rs",
+        "crates/iroha_config/src/parameters/user/torii_soranet_privacy_ingest.rs",
+        "crates/iroha_config/src/parameters/user/torii_tx_history.rs",
+        "crates/iroha_service_model/src/sorafs.rs",
+        "crates/iroha_data_model/src/sorafs/moderation_ledger.rs",
+        "crates/sorafs_manifest/src/gateway_compliance.rs",
+        "crates/iroha_config/src/kura.rs",
+        "crates/iroha_config/src/snapshot.rs",
+        "crates/iroha_config/src/logger.rs",
+        "crates/iroha_config/src/parameters/actual.rs",
+        "crates/iroha_config/src/parameters/defaults.rs"
+      ],
+      "target": "src/public/config-parameters.json",
+      "sha256": "74db937ff7f10be2dd4a441f47503435773a39aacef853e035c6602f79d68bb7"
     }
   ]
 }

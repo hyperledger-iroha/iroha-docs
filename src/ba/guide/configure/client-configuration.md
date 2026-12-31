@@ -1,55 +1,58 @@
 ---
 translation_locale: ba
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 2b95dab852401e7e466fe3e0a9785b035a42d35a3f61ccb937a61b4a47db1e39
+translation_source_hash: 2dd233665d54608ccaa8030c0671df8af9f716f2bf8f00a841a6569abe698cd9
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra
 ---
 
-# Клиенттарҙың конфигурацияһы {#client-configuration}
+# Клиент конфигурацияһы {#client-configuration}
 
 [`iroha` · `iroha3d` · `kagami`](/ba/reference/binaries.md)
 
-Iroha CLI һәм SDK клиенттары TOML конфигурацияһын ҡуллана. Репозиторий ағымдағы дефолтты `defaults/client.toml` адресына ебәрә; генерацияланған урындағы селтәрҙәр шулай уҡ сығыу каталогына тап килә торған `client.toml` яҙып ҡуя.
+Iroha CLI һәм SDK клиенттары TOML конфигурацияһын ҡуллана. Репозиторийҙа ғәҙәттәге конфигурацияның хәҙерге версияһы `defaults/client.toml` файлында бирелә. Локаль селтәрҙәрҙе булдырғанда ла һөҙөмтәләр каталогына уға тап килгән `client.toml` файлы яҙыла.
 
-::: details Клиенттарҙың конфигурацияһы өлгөһө
+::: details Клиент конфигурацияһы ҡалыбы
 
 <<< @/snippets/client.template.toml
 
 :::
 
-## Төп өлкәләр {#core-fields}
+## Клиент конфигурацияһын төҙөү {#build-a-client-configuration}
 
-Клиент конфигурацияһы кәм тигәндә сылбырҙы, уның селтәр идентификаторын, Torii нөктәһен, иҫәптең селтәр контекстын һәм ҡул ҡуйыу асҡысын билдәләй:
+Селтәрҙе һайлағыҙ һәм башланғыс ҡалыпты скачать итегеҙ. Үҙ машинағыҙҙа урын билдәләүселәрҙе алмаштырығыҙ. Оператор менән сылбыр һәм селтәр идентификаторҙарын тикшерергә. Шәхси асҡысты айырым файлда һаҡлағыҙ.
+
+<ClientTemplate />
+
+## Төп ҡырҙар {#core-fields}
+
+Клиент конфигурацияһында кәмендә сылбыр, селтәр, Torii мөрәжәғәт нөктәһе һәм ҡул ҡуйыусы аккаунт күрһәтелергә тейеш:
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
-network_id = "hash:32C903E5B3497E34C2B844EBFE8A39C19E6CF8F95D44C1FFB8BA9DCB42F91149#A2F0"
-torii_url = "http://127.0.0.1:8080/"
+network_id_file = "genesis.expected_hash"
+torii_url = "http://127.0.0.1:8080"
 
 [account]
 chain_discriminant = 753
 public_key = "ed0120..."
-private_key = "802620..."
+private_key_file = "secrets/operator.key"
 ```
 
-- `chain` тапшырылған операцияларҙың үҙ эсенә алған селтәрҙе һайлай.
+- `chain` ебәрелгән транзакциялар ҡараған сылбырҙы һайлай.
+- `network_id_file` параметрында Kagami ҡултамғалы генезис блогы эргәһенә яҙған `genesis.expected_hash` файлы күрһәтелә. Ҡиммәтте конфигурация файлының үҙенә яҙыу өсөн `network_id = "hash:..."` ҡулланығыҙ. Ике параметрҙың береһен генә мотлаҡ билдәләгеҙ. Селтәр ID-һы генезис блогынан алына, шуға күрә уның ярҙамында сылбыр ID-һы бер үк булған ике селтәрҙе айырып була.
 - `network_id` — genesis-тан алынған һәм һәр ҡул ҡуйылған һорау бәйләнгән селтәр идентификаторы. `network_id` йәки `network_id_file`-дың теүәл береһен генә көйләгеҙ; төйөн был ҡиммәтте `GET /v1/accounts/capabilities` нөктәһендә иғлан итә.
-- `torii_url` тигеҙлектәге мәрәйҙәр Torii HTTP API.
-- `[account].chain_discriminant` селтәрҙең I105 иҫәп префиксын һайлай. Асыҡ селтәрҙәр уның урынына `[account].profile = "taira"` йәки `"minamoto"` ҡуллана ала. Икеһенең береһе талап ителә, ә икеһе лә бирелһә, улар бер-береһенә тап килергә тейеш. Каноник `AccountId` үҙе доменһыҙ.
-- `[account].public_key` һәм `[account].private_key` транзакцияларға ҡул ҡуйыу өсөн ҡулланыла; `private_key_file` `private_key`-ты алмаштыра ала.
+- `torii_url` селтәр төйөнөнөң Torii HTTP API адресын күрһәтә.
+- `[account].chain_discriminant` [аккаунттарҙың I105 адрестары](/ba/reference/i105.md) өсөн селтәр префиксын һайлай. Асыҡ SORA селтәре өсөн уның урынына `profile = "taira"` йәки `profile = "minamoto"` тип яҙа алаһығыҙ.
+- Транзакцияларға ҡул ҡуйыу өсөн `[account].public_key` һәм уға пар булған йәшерен асҡыс ҡулланыла. `private_key_file` һәм `private_key` параметрҙарының береһен генә мотлаҡ билдәләгеҙ. Асҡыс файлы хужаһы ғына уҡый алған ғәҙәти файл булырға тейеш.
 
-Хисап индерештең селтәрендә булыуы мотлаҡ. Тулай булмаған урындағы селтәр өсөн был тупланған генез манифесты менән эшләнә.
+Билдәһеҙ асҡыстар кире ҡағыла. Аккаунт ID-һында домен юҡ, шуға күрә `[account]` бүлегендә `domain` ҡыры юҡ.
 
-::: info Киҫәктең һиҙгерлеге
+Аккаунт блокчейнда алдан уҡ булырға тейеш. Ғәҙәттәге локаль селтәрҙә уны тупланмаға ингән генезис блогы манифесы теркәй.
 
-Iroha исемдәре каноник анализдан һуң осраҡҡа ҡарата һиҙгер. Мәҫәлән, `wonderland.universal`, `Wonderland.universal` һәм `looking_glass.universal` айырым домен һүҙбәйләнештәре булып тора.
+## Төп аутентификация {#basic-authentication}
 
-:::
-
-## Төп идентификация {#basic-authentication}
-
-Һайлаулы `[basic_auth]` бүлеге клиенттарҙың һорауҙарына HTTP `Authorization` башлыҡ өҫтәй. Iroha пирҙары был таныҡлыҡ документтарын туранан-тура аңлатмай; уларҙы Torii Нгинкс кеүек кире прокси артында булғанда ҡулланалар.
+Мотлаҡ булмаған `[basic_auth]` бүлеге клиент һорауҙарына HTTP протоколының `Authorization` башлығын өҫтәй. Iroha төйөндәре был таныу мәғлүмәттәрен туранан-тура эшкәртмәй. Уларҙы Torii-ға Nginx кеүек кире прокси аша мөрәжәғәт иткәндә ҡулланығыҙ.
 
 ```toml
 [basic_auth]
@@ -57,9 +60,9 @@ web_login = "mad_hatter"
 password = "ilovetea"
 ```
 
-## Транзакция параметрҙары {#transaction-settings}
+## Транзакция көйләүҙәре {#transaction-settings}
 
-Транзакция тәртибе `[transaction]` бүлеге менән конфигурациялана:
+Транзакцияларҙы эшкәртеү тәртибе `[transaction]` бүлегендә көйләнә:
 
 ```toml
 [transaction]
@@ -68,31 +71,52 @@ status_timeout_ms = 15000
 nonce = false
 ```
 
-- `time_to_live_ms` - миллисекундтарҙа транзакция ваҡыты.
-- `status_timeout_ms` клиенттың транзакция торошон күпме көткәнен контролдә тота.
-- `nonce = true` клиенттан ҡабатланмаған транзакцияларҙың төрлө хештар тыуҙырыуын һораған.
+- `time_to_live_ms` — транзакцияның ғәмәлдә булыу ваҡыты, миллисекундтарҙа.
+- `status_timeout_ms` клиенттың транзакция статусын күпме көтөүен билдәләй.
+- `nonce = true` клиентҡа, ҡабатланған транзакцияларҙың хештары төрлө булһын өсөн, бер тапҡыр ҡулланыла торған һан өҫтәргә ҡуша.
 
-## Кәрәкле сират көйләмәләрен тоташтырыу {#connect-queue-settings}
+Бында ғәҙәттәге ҡиммәттәр күрһәтелгән. `time_to_live_ms` кәмендә 1000 булырға тейеш, ә `status_timeout_ms` оҙайлығы `time_to_live_ms` ҡиммәтенән арта алмай.
 
-`iroha` CLI шулай уҡ урындағы сират торошо өсөн өҫтәмә `[connect]` бүлеген уҡый. Ҡабат ҡулланыла торған SDK конфигурацияһы уны ҡабул итмәй:
+Конфигурацияла транзакция комиссияларын кем түләүе күрһәтелмәй. CLI ҡулланғанда транзакция ебәргән һәр командала түләүсене һайлағыҙ, мәҫәлән, `--fee-payer authority` тип күрһәтегеҙ.
+
+## Мөхит үҙгәреүсәндәре аша ҡиммәттәрҙе алмаштырыу {#environment-overrides}
+
+SDK һәм CLI түбәндәге үҙгәреүсәндәрҙе уҡый. Үҙгәреүсәнгә ҡиммәт бирелһә, ул файлдағы ҡиммәттән өҫтөнөрәк була:
+
+| Үҙгәреүсән | Ҡыр |
+| ------------------------------------------------- | ------------------------------------------------- |
+| `CHAIN` | `chain` |
+| `NETWORK_ID` | `network_id` |
+| `TORII_URL` | `torii_url` |
+| `ACCOUNT_PROFILE` | `account.profile` |
+| `ACCOUNT_CHAIN_DISCRIMINANT` | `account.chain_discriminant` |
+| `ACCOUNT_PUBLIC_KEY` | `account.public_key` |
+| `ACCOUNT_PRIVATE_KEY`, `ACCOUNT_PRIVATE_KEY_FILE` | `account.private_key`, `account.private_key_file` |
+
+## Connect сираты көйләүҙәре {#connect-queue-settings}
+
+`iroha` CLI-ы шулай уҡ локаль сират торошо өсөн мотлаҡ булмаған `[connect]` бүлеген уҡый:
 
 ```toml
 [connect]
+# A relative path starts at the directory that contains this file.
 queue_root = "./queue"
 ```
 
-Эш ағымына клиент яғында сиратты ышаныслы һаҡлау кәрәк булғанда быны ҡулланығыҙ. `connect.queue_root`-тың ғәҙәттәге ҡиммәте — `~/.iroha/connect`, ә сағыштырма юл клиент TOML файлы булған каталогтан иҫәпләнә.
+CLI был каталогты [Iroha Connect](/ba/cookbook/wallet-connect.md) сиратының диагностика мәғлүмәттәрен ҡарау һәм экспортлау өсөн ҡуллана. Ғәҙәттәге ҡиммәт — `~/.iroha/connect`. Был бүлек CLI өсөн тәғәйенләнгән. Шул уҡ файлды Rust SDK ярҙамында тейәгән программа тәүҙә бүлекте алып ташларға тейеш.
 
 ## Конфигурациялар булдырыу {#generating-configurations}
 
-Бер тапҡыр ҡулланылған урындағы селтәрҙәр өсөн Kagami өҫтөнлөк бирә, сөнки ул Iroha 3 конфигурацияһын, генезисын, сценарийҙарҙы һәм README менән тура килә:
+Бер тапҡыр ҡулланырлыҡ локаль селтәрҙәр өсөн Kagami-ҙы һайлағыҙ. Ул Iroha 3 өсөн бер-береһенә тап килгән конфигурацияларҙы, генезис блогын, скрипттарҙы һәм README файлын яҙа:
 
 ```bash
 kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-Яратҡан `./localnet/client.toml` менән CLI ҡулланыу:
+Төйөндәрҙе `bash ./localnet/start.sh` ярҙамында эшләтеп ебәрегеҙ, шунан булдырылған `./localnet/client.toml` файлын CLI менән ҡулланығыҙ:
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list
 ```
+
+Айырым компьютерҙарҙан торған селтәр өсөн `kagami network create` командаһы оператор аккаунтына тәғәйенләнгән `client.toml` файлын яҙа. [Селтәрҙе йәйелдереү өсөн асҡыстар](/ba/guide/configure/keys-for-network-deployment.md) бүлеген ҡарағыҙ.

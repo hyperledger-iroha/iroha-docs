@@ -1,18 +1,70 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/fastpq.md
-translation_source_hash: 98c258ab99bcc7d7d51b69ddd26e39b19ef4eb14d53001825f3737144d68f0e5
+translation_source_hash: d82aca264fed008c3e71e69d6a751988bc41604b6bdbb655b14eb3b641c1f07c
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
-# FastPQ {#fastpq}
 
-FastPQ — tanlangan bajarish ta’sirlari uchun Iroha-ning STARK isbot yo‘li. U odatiy tranzaksiya bajarilishi yoki konsensusning o‘rnini bosmaydi. Tranzaksiyalar avvalgidek ISI, IVM va Sumeragi orqali bajariladi; FastPQ qo‘llab-quvvatlanadigan ta’sirlarni keyinroq, blok bajarilishi qayd etgan manba yozuvi asosida isbotlaydi.
+# FASTPQ {#fastpq}
 
-Joriy mezbon integratsiyasida ikkita asosiy yo‘l bor:
+FASTPQ aktiv balanslari ochiq bayonotda aytilganidek aniq o‘zgarganining ixcham isbotini yaratadi. Bayonotga ega bo‘lgan kishi tranzaksiyalarni qayta bajarmasdan isbotni tekshirishi mumkin. Isbot faqat xesh funksiyalari va maydon arifmetikasidan foydalanadi, shuning uchun unga ishonchli dastlabki sozlash kerak emas.
 
-- tugunning isbotlovchi yo‘lagi isbotlaydigan, yakunlangan bloklarning raqamli aktiv ta’sirlari;
-- `fastpq_binding` qiymati FastPQ bog‘lanishini olib yuradigan SORA Nexus AXT isbot konvertlari
+FASTPQ konsensusning o‘rnini bosmaydi, balki uni to‘ldiradi. Tranzaksiyalar ISI yoki IVM orqali bajariladi va Sumeragi orqali yakuniylikka erishadi. Mahalliy tekshirilgan artefakt manbaning vakolatini ham, yakuniylikni ham, sarflash ruxsatini ham tasdiqlamaydi.
+
+::: warning Ishlab chiqarish muhiti uchun tasdiqlanmagan
+
+Isbotlovchi va tekshiruvchi implementatsiya qilingan, lekin ular mustaqil kriptografik tekshiruvdan o‘tmagan. Haqiqiy qiymatni himoya qilish uchun FASTPQ isbotiga tayanmang.
+
+:::
+
+Artefaktlarning ikki turi bor:
+
+| Artefakt | Nimani isbotlaydi | Kim yaratadi |
+| -------- | -------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Oddiy | Bitta reyestr yozuvidagi o‘tkazmalar, zarb qilish, yo‘q qilish va aktivlarni muomaladan chiqarish amallarini tartibi bilan | Tugun, blok yakuniy bo‘lgandan keyin fon rejimida |
+| AXT | Bitta atomik o‘zaro bog‘liq tranzaksiyaning (AXT) aniq kontekstiga bog‘langan o‘tkazmalarini | Ilova |
+
+## Dasturchilar uchun API {#developer-api}
+
+Chaqiruvchilar oddiy yoki AXT bayonotini va resurs chegaralarini tanlaydi. Ular sxemalarni, tekshirish kalitlarini, so‘rovlar sonini yoki transkriptning ichki tafsilotlarini tanlamaydi. Oddiy marshrut — `offline_compact::prove_quantity_ordinary_artifact`; AXT marshruti — `offline_compact::prove_quantity_axt_artifact`, uni `prove_axt_bound_batch` bog‘langan paketlar uchun o‘rab oladi. Shaffof `Prover`, `Proof` va takroriy ijro uchun `verify` API faqat testlarda va `dev-tools` yig‘malarida mavjud.
+
+Bu misol AXT artefaktini isbotlaydi va tekshiradi:
+
+```rust
+use fastpq_prover::offline_compact::{
+    ExpectedAxtContext, ExpectedStatement, ProvingLimits, VerificationLimits,
+    prove_quantity_axt_artifact, verify_quantity_axt_artifact,
+};
+use iroha_allocation::{AllocationBudget, AllocationReservation};
+use iroha_data_model::fastpq::FastpqPublicTransferStatementV1;
+
+fn prove_and_check(
+    authenticated_statement: &FastpqPublicTransferStatementV1,
+    context: ExpectedAxtContext<'_>,
+    budget: &AllocationBudget,
+    reservation: &mut AllocationReservation,
+) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+    let expected = ExpectedStatement::from_statement(authenticated_statement)?;
+    let limits = VerificationLimits::default();
+    let bytes = prove_quantity_axt_artifact(
+        authenticated_statement, expected, context,
+        ProvingLimits::default(), limits, budget, reservation,
+    )?;
+    verify_quantity_axt_artifact(&bytes, expected, context, limits)?;
+    Ok(bytes)
+}
+```
+
+Yaratuvchi natijani qaytarishdan oldin o‘zini o‘zi tekshiradi. Alohida tekshiruvchi `ExpectedStatement::from_statement` ni tekshirilayotgan artefaktdan emas, balki faqat o‘zining autentifikatsiyalangan bayonotidan hosil qiladi. AXT konteksti ham chaqiruvchining o‘z autentifikatsiyalangan ma’lumotlaridan olinadi. `budget` va `reservation` isbotlovchi balanslar daraxti uchun ishlatishi mumkin bo‘lgan xotirani cheklaydi.
+
+Oddiy artefakt uchun `prove_quantity_ordinary_artifact` va `verify_quantity_ordinary_artifact` dan foydalaning. Ular `ExpectedStatement` o‘rniga `ExpectedExecutionEffects` ni qabul qiladi: chaqiruvchi yakuniylik orqali autentifikatsiya qilgan reyestr yozuvining manba qaydi va uning ta’sirlarining kutilgan dayjestlari.
+
+## Bayonot va vakolat {#statement-and-authority}
+
+Tekshirish to‘liq tartiblangan bayonot, ochiq kirish ma’lumotlari va artefakt identifikatorini o‘zaro bog‘laydi. Bayonotga ma’lumotlar makoni, slot, ta’sirlangan balanslar ildizlari, ruxsat konteksti, tranzaksiya kommitmenti va tartib kommitmenti kiradi. Ildizlar to‘liq global holatni emas, ta’sirlangan balanslar daraxtini qamraydi.
+
+Oddiy artefaktlar o‘tkazmalar, zarb qilish, yo‘q qilish va taklif hajmi nol bo‘lgan aktivni muomaladan chiqarishni qamraydi. AXT artefaktlari faqat o‘tkazmalarni qamraydi. Ularning hech biri ruxsatlar o‘zgarishini yoki metama’lumotlar yangilanishini isbotlamaydi. Mazmuni yashirin metama’lumotlarni olib yuruvchi tranzaksiya o‘tkazma isboti emas. AXT izchilligining o‘zi masofaviy sarfga ruxsat bermaydi; uni ishlatadigan ilova manbaning autentifikatsiyalangan yakuniyligini, aniq niyatni, takrorlashdan himoyani va sarflarning doimiy qayd etilishini ta’minlashi shart.
 
 ## O‘tkazma guvohi yo‘li {#transfer-witness-path}
 
@@ -72,33 +124,23 @@ Har bir FastPQ bayonoti isbotni blok va bajarish kontekstiga bog‘laydigan ochi
 
 Iroha-ning `Hash` funksiyasi — oxirgi baytining eng past biti birga o‘rnatilgan Blake2b-256. Bayonot shuningdek tartiblash xeshini hamda o‘zining to‘liq kanonik satrlari va manba faktlarini olib yuradi; isbot ularning barchasini bog‘laydi.
 
-## Isbot protokoli {#proof-protocol}
+## Maxfiylik va tekshirish {#privacy-and-verification}
 
-Kanonik FastPQ artefaktlari 4-darajali kengaytmaga ega Goldilocks maydoni ustidagi niqoblangan DEEP isbotlaridir. Ularning aniq munosabati, transkripti va so‘rov geometriyasi qayd etilgan versiyadagi [FastPQ DEEP protokol shartnomasi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/fastpq_deep_protocol_contract.md) hujjatida belgilangan.
-
-Chaqiruvchilar oddiy yoki AXT bayonotini va resurs chegaralarini tanlaydi. Ular sxemalarni, tekshirish kalitlarini, so‘rovlar sonini yoki transkriptning ichki tafsilotlarini tanlamaydi. Oddiy marshrut — `offline_compact::prove_quantity_ordinary_artifact`; AXT marshruti — `offline_compact::prove_quantity_axt_artifact`, uni `prove_axt_bound_batch` bog‘langan paketlar uchun o‘rab oladi. Shaffof `Prover`, `Proof` va takroriy ijro uchun `verify` API faqat testlarda va `dev-tools` yig‘malarida mavjud.
-
-## Isbot nimalarni tekshiradi {#what-the-proof-checks}
+Isbot tuzuvchi maxfiy iz ustunlarini, bo‘linma bo‘laklarini va kompozitsiyani yangi kriptografik entropiya bilan niqoblaydi. Tekshiruvchi maxfiy kirish ma’lumotlarini qayta tiklamasdan autentifikatsiyalangan ochilishlarni, to‘liq bog‘langan munosabatni va FRI-ni tekshiradi. Bu konstruksiyaga hali ham ishonchlilik (soundness), yashirish va kvant tasodifiy orakuli bo‘yicha mustaqil ekspertiza kerak. Ochiq da’vo qiymatlari ochiq qoladi.
 
 Har qanday maxfiy ishdan oldin ishlab chiqaruvchi ochiq bayonotni tayyorlaydi. U hisoblarni, miqdorlarni, qiymatlarni, holatlar sonini, barqaror kalit tartibini va kalitlarning ajratilishini tekshiradi hamda ochiq faktlari bir-biriga mos kelmaydigan bayonotni rad etadi. So‘ngra muhrlangan munosabat har bir segmentda bitta ta’sir yoki bitta o‘tkazma holatining ikkita to‘liq 32 darajali siyrak Merkle yangilanishini isbotlaydi. Standart chegaralar bitta artefaktda ko‘pi bilan ikkita segmentga ruxsat beradi.
 
 Har bir izda 65,536 satr bor. Ishlab chiqaruvchi 301 ta maxfiy ustunga majburiyat beradi, tekshiruvchi esa 41 ta ochiq ustunni mustaqil ravishda qayta quradi. Yangi kriptografik entropiya iz ustunlarini, bo‘linmani va alohida majburiyat berilgan kompozitsiya ko‘phadini niqoblaydi. Bo‘linmani olish uchun bo‘lish qoldiqsiz bo‘lishi shart. Ishlab chiqaruvchi o‘z artefaktini qaytarishdan oldin uni o‘zi tekshiradi.
 
-Ochiq bayonot qiymatlari yashirilmaydi. Amalning uzatish formatida mavjudligi uni qabul qilish uchun asos emas: munosabatlar faqat yuqorida sanab o‘tilgan ta’sirlar uchun mavjud, AXT bayonotlari esa faqat guvohlangan o‘tkazmalarni qabul qiladi.
-
-## Isbotlovchi yo‘lagi {#prover-lane}
-
-Kura `init_mode = "fast"` bilan ishga tushmasa, `iroha3d` tugun ishga tushayotganda, Torii yuborishlarni qabul qila boshlashidan oldin bitta FastPQ isbotlovchi ishchi jarayonini ishga tushiradi. Ishchi jarayon o‘z ichki tizimini fonda initsializatsiya qiladi, shuning uchun initsializatsiya muvaffaqiyatsiz bo‘lsa ham ishga tushish davom etadi; bunda yo‘lak o‘chiq qoladi.
-
-Ishchi jarayon tugunning yakunlangan holatini va Kura omborini davriy ravishda so‘rab turadi. Har bir yakunlangan blok uchun u autentifikatsiyalangan manbani oladi (manba saqlanmagan bo‘lsa, mahalliy bajarishni qayta ijro etadi) va blokning to‘liq bayonotlarini oddiy marshrut orqali birma-bir isbotlaydi. Qayta ishga tushirilgandan so‘ng u autentifikatsiyalangan prefiksni qayd etilgan imzolangan genezisdan qayta quradi. Har bir artefaktni Kura-ning cheklangan FastPQ omborida saqlaydi. Saqlangan artefakt faqat e’londir: keyingi blokka o‘tishdan oldin ishlab chiqaruvchi manbani autentifikatsiya qiladi va artefaktni yana tekshiradi.
-
-Isbot ishlab chiqarish tugun ichida mahalliy bajariladi. U tranzaksiyani qabul qilish yoki konsensus darvozasi emas: bajarish, blokni qayd etish va yakuniylik isbotni kutmaydi. Qayta urinish mumkin bo‘lgan xato ishni keyingi urinishga qoldiradi va har bir jarayonda bitta ishlab chiqaruvchi ishlaydi.
-
-## Tekshirish {#verification}
-
 Tekshiruvchi artefaktni o‘zining autentifikatsiyalangan bayonotidan chiqargan kutilgan qiymatlar bilan solishtiradi; bu qiymatlar hech qachon tekshirilayotgan artefaktning o‘zidan olinmaydi. Tekshiruv har bir segmentni chegaralar doirasida bir marta dekodlaydi, AIR ni domendan tashqari nuqtada bir marta baholaydi, har bir ochilgan satrni, bo‘linma bargini va FRI tolasini, shuningdek to‘liq FRI terminalini majburiyat berilgan ildizlarga nisbatan autentifikatsiya qiladi va ko‘pi bilan 385 ta buklash tekshiruvini bajaradi. U hech qanday maxfiy guvoh, iz yoki to‘liq past darajali kengaytmani qurmaydi.
 
-Muvaffaqiyatli tekshiruv chaqiruvchining kutilgan qiymatlari bilan muvofiqlikni tasdiqlaydi. U hech qanday bajarish vakolati, manba yakuniyligi, takroriy ijroga ruxsat yoki AXT sarflash avtorizatsiyasini bermaydi.
+## Resurslar va apparat ta’minoti {#resources-and-hardware}
+
+Isbotlash — ko‘p resurs talab qiladigan sinxron ish. Uni ishchi jarayonda bajaring va `ProvingError::Busy` ni hajmi cheklangan navbat yoki qayta urinish siyosati bilan qayta ishlang. Implementatsiya har bir jarayonda bitta isbot tuzuvchiga ruxsat beradi va to‘plam segmentlarini ketma-ket tuzadi.
+
+Standart cheklovlar har bir quyi isbot uchun `500,084` bayt, har bir segment uchun hisobga olinadigan `2 GiB` ish foydali yuki va `2^42` strukturaviy ish birligini o‘z ichiga oladi. To‘liq artefaktlar, dekodlash va manbani tayyorlash uchun qo‘shimcha cheklovlar bor. Maxfiy kirish ma’lumotlarisiz rejalashtirish uchun `quantity_artifact_resources` dan foydalaning; haqiqiy isbot tuzuvchi o‘zining aniq rejasini mustaqil tekshiradi. Foydali yuk hisobi jarayon xotirasining o‘lchovi emas.
+
+`ProvingLimits.digest_execution` standart holatda CPU-ni tanlaydi. Qurilma aniq tanlansa, maxfiy ishdan oldin uning mavjudligi tekshiriladi; qurilma bo‘lmasa, amal indamay zaxira variantga o‘tmasdan xato bilan tugaydi. Metal yo‘li ko‘p sonli barglar va quyi Merkle ota tugunlarini tezlashtiradi; u butun isbotni GPU-ga ko‘chirmaydi. Qurilma yadrolari CPU natijasini aynan saqlashi shart. Apparatning mavjudligi o‘z-o‘zidan yaroqlilik tasdig‘i emas.
 
 Oddiy marshrut ham foydalanadigan `offline_compact::VerificationLimits` dagi standart chegaralar:
 
@@ -112,6 +154,28 @@ Oddiy marshrut ham foydalanadigan `offline_compact::VerificationLimits` dagi sta
 | Barcha segmentlar bo‘yicha so‘rovlar | 154 |
 
 Tugun yo‘lagi artefaktning uzatish baytlarini qo‘shimcha ravishda `zk.fastpq.proof_sidecar_max_bytes` qiymati va Kura-ning FastPQ obyekt chegarasi bilan cheklaydi. Dekodlashdan oldin AXT isbot blobi ko‘pi bilan 2 MiB, uning ichidagi FastPQ foydali yuki esa ko‘pi bilan 1 MiB bo‘lishi mumkin.
+
+## Parametrlar majmualari {#parameter-sets}
+
+Birinchi relizda aynan bitta parametrlar majmuasi mavjud: `fastpq-state-transition-stark-v1`. Paketlar va AXT bog‘lanishlari uni ko‘rsatadi, AXT isbotlash esa boshqa har qanday nomni rad etadi. DEEP protokol shartnomasi chiqarilgan artefakt geometriyasini belgilaydi:
+
+| Element | Qiymat |
+| -------------------------- | ----------------------------------------------------- |
+| Maydon | Goldilocks `p = 2^64 - 2^32 + 1`, kengaytma `u^4 - 7` |
+| Iz satrlari | 65,536 |
+| Baholash satrlari | 8,388,608 (kengaytirish koeffitsiyenti 128) |
+| FRI buklash tarmoqlanish darajalari | `[16, 16, 8, 8, 4]` |
+| So‘rovlar | 77 ta turli pozitsiya |
+| Maydalash (grinding) | yo‘q |
+| Majburiyatlar va transkript | SHA3-256 va SHAKE256 |
+
+## Isbotlovchi yo‘lagi {#prover-lane}
+
+Kura `init_mode = "fast"` bilan ishga tushmasa, `iroha3d` tugun ishga tushayotganda, Torii yuborishlarni qabul qila boshlashidan oldin bitta FastPQ isbotlovchi ishchi jarayonini ishga tushiradi. Ishchi jarayon o‘z ichki tizimini fonda initsializatsiya qiladi, shuning uchun initsializatsiya muvaffaqiyatsiz bo‘lsa ham ishga tushish davom etadi; bunda yo‘lak o‘chiq qoladi.
+
+Ishchi jarayon tugunning yakunlangan holatini va Kura omborini davriy ravishda so‘rab turadi. Har bir yakunlangan blok uchun u autentifikatsiyalangan manbani oladi (manba saqlanmagan bo‘lsa, mahalliy bajarishni qayta ijro etadi) va blokning to‘liq bayonotlarini oddiy marshrut orqali birma-bir isbotlaydi. Qayta ishga tushirilgandan so‘ng u autentifikatsiyalangan prefiksni qayd etilgan imzolangan genezisdan qayta quradi. Har bir artefaktni Kura-ning cheklangan FastPQ omborida saqlaydi. Saqlangan artefakt faqat e’londir: keyingi blokka o‘tishdan oldin ishlab chiqaruvchi manbani autentifikatsiya qiladi va artefaktni yana tekshiradi.
+
+Isbot ishlab chiqarish tugun ichida mahalliy bajariladi. U tranzaksiyani qabul qilish yoki konsensus darvozasi emas: bajarish, blokni qayd etish va yakuniylik isbotni kutmaydi. Qayta urinish mumkin bo‘lgan xato ishni keyingi urinishga qoldiradi va har bir jarayonda bitta ishlab chiqaruvchi ishlaydi.
 
 ## SORA Nexus AXT isbot konvertlari {#sora-nexus-axt-proof-envelopes}
 
@@ -168,22 +232,6 @@ $$
 \operatorname{SHA256}(E(\operatorname{canonical\_binding}))
 $$
 
-## Parametrlar majmualari {#parameter-sets}
-
-Birinchi relizda aynan bitta parametrlar majmuasi mavjud: `fastpq-state-transition-stark-v1`. Paketlar va AXT bog‘lanishlari uni ko‘rsatadi, AXT isbotlash esa boshqa har qanday nomni rad etadi. DEEP protokol shartnomasi chiqarilgan artefakt geometriyasini belgilaydi:
-
-| Element | Qiymat |
-| -------------------------- | ----------------------------------------------------- |
-| Maydon | Goldilocks `p = 2^64 - 2^32 + 1`, kengaytma `u^4 - 7` |
-| Iz satrlari | 65,536 |
-| Baholash satrlari | 8,388,608 (kengaytirish koeffitsiyenti 128) |
-| FRI buklash tarmoqlanish darajalari | `[16, 16, 8, 8, 4]` |
-| So‘rovlar | 77 ta turli pozitsiya |
-| Maydalash (grinding) | yo‘q |
-| Majburiyatlar va transkript | SHA3-256 va SHAKE256 |
-
-Ishlab chiqarish uchun malaka tasdig‘i hozircha mavjud emas. Ushbu konstruksiyaning to‘g‘riligi, yashirish xususiyati va Fiat-Shamir o‘zgartirishi bo‘yicha mustaqil tekshiruvlar hali yakunlanmagan, qayd etilgan [ishlab chiqarishga tayyorlik yozuvi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/fastpq_production_readiness.md) esa ish hajmiga ko‘ra normallashtirilgan hech qanday xavfsizlik da’vosini ilgari surmaydi.
-
 ## Sozlash {#configuration}
 
 FastPQ sozlamasi `zk.fastpq` ostida joylashadi.
@@ -214,6 +262,8 @@ step_timeout_ms = 30000
 max_native_steps = 16
 max_source_entries = 65536
 max_source_statements = 16384
+# Optional: background proof threads. By default, as many as the main worker pool.
+# worker_threads = 2
 ```
 
 Ikkala rejim ham faqat `cpu` yoki `gpu` qiymatini qabul qiladi va standart qiymati `cpu`. Ulardan birortasini `gpu` ga o‘rnatish isbot xeshlash uchun qurilmani talab qiladi: macOS-da Metal, boshqa tizimlarda CUDA. GPU qo‘llab-quvvatlashi kompilyatsiya qilinmagan yoki qurilma dastlabki tekshiruvdan o‘tmasa, isbotlovchi yo‘lagi o‘chiq qoladi; u hech qachon CPU-ga qaytmaydi. Qurilma Merkle barglari va quyi darajadagi ota tugunlarni ommaviy xeshlashni bajaradi; transkript, tartiblangan yuqori daraxt va iz arifmetikasi CPU-da qoladi. `poseidon_mode = "gpu"` bo‘lganda, alohida dastlabki tekshiruv muvaffaqiyatli o‘tsa, tugun transkriptning Poseidon dayjestlarini ham GPU-da paketlab hisoblaydi; aks holda ularni CPU-da hisoblaydi.
@@ -252,6 +302,12 @@ Telemetriya yoqilganda FastPQ ichki tizim tanlovi, isbotlarni saqlash va Metal b
 Rejim, GPU, Metal navbati va nol bilan to‘ldirish ko‘rsatkichlari `extended` yoki `full` telemetriya profilini talab qiladi va Kura `init_mode = "fast"` bilan ishga tushganda eksport qilinmaydi. Metal navbati va nol bilan to‘ldirish ko‘rsatkichlari shuningdek macOS-da `fastpq-gpu` yig‘masini talab qiladi.
 
 Umumiy unumdorlik muammolarini aniqlashda bu ko‘rsatkichlarni [Unumdorlik va ko‘rsatkichlar](/uz/guide/advanced/metrics.md) bo‘limidagi konsensus hamda navbat signallari bilan birga ishlating.
+
+## Ishlab chiqarish muhiti uchun tasdiqlash {#qualification}
+
+Manba repozitoriysida CPU va Metal yordamida baytma-bayt qayta hosil qilingan hamda alohida tekshiruvchidan o‘tgan to‘liq quyi isbot qayd etilgan. Ilovalar uchun eng katta o‘lchamlar, bir nechta quyi isbotdagi resurs sarfi, tarmoqqa yakuniy integratsiya va mustaqil kriptografik tekshiruv tasdiqlash bo‘yicha alohida ishlar bo‘lib qoladi.
+
+Implementatsiyaning [API va protokol spetsifikatsiyasiga](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/fastpq_deep_protocol_contract.md) hamda [manba kodiga bog‘langan tekshiruv yozuviga](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/fastpq_production_readiness.md) qarang. Mahalliy testlarning muvaffaqiyatli o‘tishi relizga tayyorlikni isbotlamaydi.
 
 ## Tegishli ma’lumotnomalar {#related-reference}
 

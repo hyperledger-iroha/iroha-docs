@@ -1,32 +1,33 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/metadata.md
-translation_source_hash: 2aa56ddf3de37ec5c2fdf410cc49b8747bda5c7b67bde6550450d2a3b3d0b08b
+translation_source_hash: d057596f709115dc1d37416dc0bb30e918c452fe749d6c6598ec9e2c73265d22
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: nllb-200-ct2+claude-opus-5-6
 ---
+
 # Metama’lumotlar {#metadata}
 
-Metama’lumot — reyestr obyektiga biriktiriladigan tekshirilgan kalit-qiymat xaritasi. Kalitlar `Name` qiymatlari, qiymatlar esa JSON (`Json`) foydali yuklaridir.
+Metama’lumotlar — reyestr obyektlariga biriktirilgan, tekshiriladigan kalit-qiymat xaritasi. Kalitlar `Name` qiymatlari, qiymatlar esa JSON (`Json`) foydali yuklaridir.
 
-Quyidagi obyektlar metama’lumot olib yurishi mumkin:
+Quyidagi obyektlarda metama’lumotlar bo‘lishi mumkin:
 
 - domenlar
 - hisoblar
-- aktivlar
+- aktiv balanslari
 - aktiv ta’riflari
-- NFTs
-- RWAs
+- NFT
+- RWA
 - triggerlar
 - tranzaksiyalar
 
-Reyestr holatida saqlanishi lozim bo‘lgan kichik tavsifiy yoki indekslash maydonlari uchun metama’lumotdan foydalaning. Katta foydali yuklarni WSV tashqarisida saqlang va ularga dayjest, URI yoki SoraFS yo‘li orqali murojaat qiling.
+Metama’lumotlardan reyestr holatida turishi kerak bo‘lgan kichik tavsif yoki indekslash maydonlari uchun foydalaning. Katta foydali yuklarni WSV tashqarisida saqlash va ularga dayjest, URI yoki SoraFS yo‘li orqali havola qilish kerak.
 
 Metama’lumotlar, aktivlar, NFTs, RWAs yoki zanjirdan tashqari saqlash usulini tanlash bo‘yicha [Metama’lumotlar va reyestrda saqlash variantlari](/uz/guide/configure/metadata-and-store-assets.md) bo‘limiga qarang.
 
-## Taira da sinab ko‘rish {#try-it-on-taira}
+## Taira tarmog‘ida sinab ko‘rish {#try-it-on-taira}
 
-Metama’lumotlar odatiy resurs o‘qishlarida ko‘rinadi. Bu buyruq hozir metama’lumotga ega Taira aktiv ta’riflarini sanaydi:
+Metama’lumotlar resurslarni odatdagi o‘qishda ko‘rinadi. Quyidagi buyruq hozir metama’lumotlari bor Taira aktiv ta’riflarini chiqaradi:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
@@ -35,7 +36,7 @@ curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=100' \
     | {id, name, metadata}'
 ```
 
-Domenlar va hisoblar uchun ayni usuldan foydalaning:
+Domenlar va hisoblar uchun ham shu usuldan foydalaning:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
@@ -45,21 +46,25 @@ curl -fsS 'https://taira.sora.org/v1/accounts?limit=20' \
   | jq '.items[] | select((.metadata // {} | length) > 0)'
 ```
 
-Bo‘sh natijani yaroqli deb hisoblang. Bu Taira obyektlarining joriy sahifasida metama’lumot yo‘qligini bildiradi, so‘nggi nuqta ishlamaganini emas.
+Bo‘sh natijani to‘g‘ri natija deb qabul qiling. U Taira obyektlarining joriy sahifasida metama’lumotlar yo‘qligini bildiradi, so‘nggi nuqta ishlamaganini emas.
 
 ## Metama’lumotlarni yangilash {#updating-metadata}
 
 Metama’lumotlar Iroha maxsus ko‘rsatmalari bilan o‘zgartiriladi:
 
-- [`SetKeyValue`](/uz/blockchain/instructions.md#setkeyvalue-removekeyvalue) kalitni kiritadi yoki almashtiradi
+- [`SetKeyValue`](/uz/blockchain/instructions.md#setkeyvalue-removekeyvalue) kalitni qo‘shadi yoki almashtiradi
 - [`RemoveKeyValue`](/uz/blockchain/instructions.md#setkeyvalue-removekeyvalue) kalitni olib tashlaydi
 
-Tranzaksiyani yuborayotgan vakolat faol bajarish muhiti tekshiruvchisi talab qiladigan ruxsatga ega bo‘lishi shart. Standart ruxsatlar interfeysi uchun [Ruxsat tokenlari](/uz/reference/permissions.md) bo‘limiga qarang.
+Ikkalasi ham domenlar, hisoblar, aktiv ta’riflari, NFT, RWA va triggerlar bilan ishlaydi. Aktiv balansining o‘z juftligi bor: `SetAssetKeyValue` va `RemoveAssetKeyValue`. Tranzaksiya metama’lumotlari imzolangan tranzaksiyaning bir qismidir va ularni keyin o‘zgartirib bo‘lmaydi.
+
+Standart holatda tranzaksiyadagi metama’lumot qiymatlari 8 darajagacha ichma-ich joylashishi mumkin. Cheklovni zanjirdagi `max_metadata_depth` parametri belgilaydi. Ba’zi hisob kalitlari, masalan, aktiv o‘tkazmalarini nazorat qilish sozlamalari saqlanadigan kalit, reyestrning o‘zi uchun zaxiralangan va ularga yozish rad etiladi.
+
+Tranzaksiyani yuboradigan vakolatli hisobda bajarish muhitining faol tekshiruvchisi talab qiladigan ruxsat bo‘lishi shart. Standart ruxsatlar to‘plami uchun [Ruxsat tokenlari](/uz/reference/permissions.md) sahifasiga qarang.
 
 Yetarli mablag‘i bor sinov hisobi va yangi metama’lumot kalitidan foydalaning. Yozish amali eski qiymatni almashtiradi. O‘qish huquqini metama’lumotlarni o‘zgartirish ruxsatidan alohida tekshiring. Har bir misolni mustaqil ishga tushiring va imzolash kalitlarini faqat dastur ishlayotgan paytda uzating.
 
 ```bash
-printf '%s\n' '{"tier":2}' |
+printf '{"tier":2}' |
   iroha --config "$IROHA_CONFIG" --fee-payer authority \
     account meta set --id "$ACCOUNT_ID" --key demoProfile
 iroha --config "$IROHA_CONFIG" account meta get --id "$ACCOUNT_ID" --key demoProfile
@@ -118,7 +123,7 @@ def demo_metadata(client, config, private_key):
 
 Ro‘yxatdan o‘tgan imzolovchilar `FindAccountById` orqali o‘z metama’lumotlarini o‘qiy oladi. `CanReadAccountData` muayyan hisob metama’lumotlarining barcha kalitlari va qiymatlarini o‘qishga ruxsat beradi. `CanReadAllLedgerData` barcha hisoblarni qamrab oladi. Maxsus ijrochi o‘qishni qo‘shimcha ravishda cheklashi mumkin. Standart ijrochida maydonlarni o‘z hisobingizdan boshqa hisobga ko‘chirish uchun qabul qiluvchi hisobga tegishli `CanModifyAccountMetadata` ruxsati kerak.
 
-Rust tilidagi bu misolda ikkita maydon bir tranzaksiyada bir hisobdan boshqasiga ko‘chiriladi. Dastlabki o‘qish alohida bajariladi va qabul qiluvchi hisobdagi qiymatlar ustiga yozilishi mumkin. Agar bir vaqtning o‘zida boshqa yozish amallari ham bajarilishi mumkin bo‘lsa, tranzaksiya bajarilayotganda qiymatlarni kutilgan qiymatlar bilan solishtiring. Bu misolda [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/b1742e86fd3885b0ffb8ce2b81ca0839e51e88c7/crates/iroha/src/blocking.rs#L436-L453) ishlatiladi.
+Rust tilidagi bu misolda ikkita maydon bir tranzaksiyada bir hisobdan boshqasiga ko‘chiriladi. Dastlabki o‘qish alohida bajariladi va qabul qiluvchi hisobdagi qiymatlar ustiga yozilishi mumkin. Agar bir vaqtning o‘zida boshqa yozish amallari ham bajarilishi mumkin bo‘lsa, tranzaksiya bajarilayotganda qiymatlarni kutilgan qiymatlar bilan solishtiring. Bu misolda [`iroha::blocking::Client`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/src/blocking.rs#L406-L415) ishlatiladi.
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -159,9 +164,68 @@ fn move_demo_metadata(
 }
 ```
 
+## Maydon qaysi obyektga tegishli {#which-object-owns-a-field}
+
+Metama’lumot maydoni bitta obyektga tegishli. Maydonni kim o‘zgartirishi va kim o‘qishi mumkinligini hamda keyin u bilan nima bo‘lishini shu obyekt belgilaydi:
+
+| Maydonni qayerga joylash kerak | U nimani tavsiflaydi | Uni kim o‘zgartira oladi |
+| --- | --- | --- |
+| Hisob | Bitta mijoz yoki bitta tizim | Hisobning o‘zi yoki shu hisob uchun `CanModifyAccountMetadata` ruxsatiga ega hisob |
+| Aktiv ta’rifi | Butun valyuta yoki token, unga ega barcha hisoblar uchun | Ta’rif egasi yoki `CanModifyAssetDefinitionMetadata` ruxsatiga ega hisob |
+| Aktiv balansi | Bitta hisobdagi bitta aktivning balansi | Balans turgan hisob, ta’rif egasi yoxud `CanModifyAssetMetadata` yoki `CanModifyAssetMetadataWithDefinition` ruxsatiga ega hisob |
+| Domen | Tashkilot yoki nomlar fazosi | Domen egasi yoki `CanModifyDomainMetadata` ruxsatiga ega hisob |
+| NFT | Bitta noyob buyum. Buyum yangi egaga o‘tganda maydonlar ham u bilan birga o‘tadi | NFT domenining egasi yoki `CanModifyNftMetadata` ruxsatiga ega hisob. Faqat NFT egasi bo‘lish uni o‘zgartirish uchun yetarli emas |
+| Tranzaksiya | Bitta so‘rov. Keyin uni hech kim o‘zgartira olmaydi | Imzolovchi, imzolashdan oldin |
+
+Masalan, mijozning sodiqlik darajasi mijoz hisobida turishi kerak. Soat kafolati esa soatning NFT obyektida turishi kerak, chunki u keyingi egaga kerak bo‘ladi.
+
+Kalit-qiymat ma’lumotlarini saqlaydigan aktiv turi yo‘q. Bir nechta hisob birga foydalanadigan “ombor” kerak bo‘lsa, domen yoki NFT metama’lumotlaridan yoxud [shartnoma](/uz/blockchain/smart-contracts.md) holatidan foydalaning. [Metama’lumotlar va reyestr omborini tanlash](/uz/guide/configure/metadata-and-store-assets.md) sahifasiga qarang.
+
+## Metama’lumotlarni shartnomadan o‘zgartirish {#change-metadata-from-a-contract}
+
+Shartnoma metama’lumotlarni `ledger::account::set_metadata` va `ledger::nft::set_metadata` bilan o‘zgartiradi. Bu shartnoma mijozlarning sodiqlik darajasini saqlaydi:
+
+<<< @/public/examples/contracts/labels.ko{kotodama}
+
+Ikkita ruxsat kerak. Ulardan birortasi bo‘lmasa, chaqiruv muvaffaqiyatsiz tugaydi va hech narsa o‘zgarmaydi:
+
+- **Chaqiruvchi uchun.** Shartnoma egasi darajani o‘zgartira olishi kerak bo‘lgan har bir hisobga `Editor` ruxsatini beradi. Bu ruxsat egasining o‘z hisobiga ham kerak.
+- **Shartnoma uchun.** Shartnoma chaqiruvchi nomidan emas, balki o‘z hisobi bilan harakat qiladi. Shuning uchun har bir mijoz o‘z hisobi uchun `CanModifyAccountMetadata` ruxsatini shartnoma hisobiga beradi.
+
+Bitta o‘zgarish va ko‘p o‘zgarishlar orasidan tanlang:
+
+| | `set_level` | `set_level_for_all` |
+| --- | --- | --- |
+| Bitta chaqiruvdagi hisoblar | 1 | Ko‘pi bilan 16 |
+| Bitta hisobda xato yuz bersa | Boshqa chaqiruvlarga ta’sir qilmaydi | Hech bir hisob o‘zgarmaydi |
+| Tranzaksiyalar va komissiyalar | Har bir hisob uchun bittadan | Butun ro‘yxat uchun bitta, ko‘proq gaz bilan |
+| Nima uchun ishlatish kerak | Bir-biriga bog‘liq bo‘lmagan o‘zgarishlar | Birga bajarilishi kerak bo‘lgan o‘zgarishlar |
+
+Kotodama ro‘yxatining belgilangan maksimal uzunligi bor va u ko‘pi bilan 64 bo‘lishi mumkin. Hisoblar ko‘proq bo‘lsa, bir nechta chaqiruv yuboring va qaysilari bajarilganini qayd eting.
+
+`json { level: level }` butun sonni o‘nlik satr sifatida saqlaydi, masalan, `{"level":"2"}`. `get_int` faqat shu shaklni o‘qiydi. Agar mijoz dasturi JSON soni sifatida `2` yozsa, shartnoma dekodlash xatosi bilan to‘xtaydi. Barcha mijoz dasturlarida butun sonlarni satr sifatida yozing.
+
+## CLI uchun JSON kiritish {#json-input-for-the-cli}
+
+`meta set` qiymatni standart kirishdan o‘qiydi va uni faqat kanonik JSON ko‘rinishida qabul qiladi:
+
+- obyekt kalitlari alifbo tartibida turadi
+- qismlar orasida bo‘shliq yoki yangi qator belgilari bo‘lmaydi
+- qiymatdan keyin yangi qator belgisi bo‘lmaydi
+
+Aks holda buyruq `Json payload is valid but not in canonical lexical form` xabari bilan to‘xtaydi. `echo` o‘rniga `printf` dan foydalaning, chunki `echo` yangi qator belgisini qo‘shadi. `jq -cSj .` mavjud JSON fayllarining ko‘pini kerakli ko‘rinishga o‘tkazadi:
+
+```bash
+jq -cSj . profile.json |
+  iroha --config ./localnet/client.toml --fee-payer authority \
+  account meta set --id "$ACCOUNT" --key profile
+```
+
+Xuddi shu qoida ruxsatning `payload` qiymatiga ham taalluqli. Uni o‘rab turgan JSON ichida bo‘shliqlar va yangi qator belgilari bo‘lishi mumkin.
+
 ## Hodisalar {#events}
 
-Metama’lumot o‘zgarganda ma’lumotlar hodisasi chiqariladi. Umumiy hodisa foydali yuki — `MetadataChanged<Id>`:
+Metama’lumotlar o‘zgarganda ma’lumot hodisalari chiqariladi. Hodisaning umumiy foydali yuki `MetadataChanged<Id>`:
 
 ```mermaid
 classDiagram
@@ -176,17 +240,25 @@ class AccountMetadataChanged
 class AssetMetadataChanged
 class AssetDefinitionMetadataChanged
 class DomainMetadataChanged
+class NftMetadataChanged
+class RwaMetadataChanged
+class TriggerMetadataChanged
 
 MetadataChanged --> AccountMetadataChanged
 MetadataChanged --> AssetMetadataChanged
 MetadataChanged --> AssetDefinitionMetadataChanged
 MetadataChanged --> DomainMetadataChanged
+MetadataChanged --> NftMetadataChanged
+MetadataChanged --> RwaMetadataChanged
+MetadataChanged --> TriggerMetadataChanged
 ```
 
-Integratsiya uchun muhim obyekt turi yoki identifikatoriga oid metama’lumot hodisalarigagina obuna bo‘lish uchun [ma’lumotlar hodisasi filtrlaridan](/uz/blockchain/filters.md#data-event-filters) foydalaning.
+Kalit qo‘shilganda yoki almashtirilganda `MetadataInserted` hodisasi, o‘chirilganda esa `MetadataRemoved` hodisasi yuz beradi.
 
-## So'rovlar {#queries}
+Faqat integratsiyangiz uchun ahamiyatli obyekt turi yoki obyekt identifikatoriga oid metama’lumot hodisalariga obuna bo‘lish uchun [ma’lumot hodisalari filtrlaridan](/uz/blockchain/filters.md#data-event-filters) foydalaning.
 
-Metama’lumotlar so‘ralgan obyektning bir qismi sifatida qaytariladi. Masalan, [`FindAccountById`](/uz/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/uz/reference/queries.md#domains-and-peers) yoki [`FindAssetDefinitionById`](/uz/reference/queries.md#assets-nfts-and-rwas) dan foydalaning. NFTs uchun [`FindNfts`](/uz/reference/queries.md#assets-nfts-and-rwas) yoki [`FindNftsByAccountId`](/uz/reference/queries.md#assets-nfts-and-rwas), RWA partiyalari uchun esa [`FindRwas`](/uz/reference/queries.md#assets-nfts-and-rwas) dan foydalaning. Keyin obyektning metama’lumot maydonini o‘qing. NFT so‘rovi javoblari NFT `content` xaritasini yozuv metama’lumoti sifatida ko‘rsatadi.
+## So‘rovlar {#queries}
 
-Metama’lumot kalitlari reyestr holatining bir qismidir. Ularni barqaror saqlang; versiyani JSON qiymatining o‘zida aniq ko‘rsatish mumkin bo‘lsa, ilovaga xos versiya almashishini kalit nomiga kodlamang.
+Metama’lumotlar so‘ralgan obyektning bir qismi sifatida qaytariladi. Masalan, [`FindAccountById`](/uz/reference/queries.md#accounts-and-permissions), [`FindDomainById`](/uz/reference/queries.md#domains-and-peers) yoki [`FindAssetDefinitionById`](/uz/reference/queries.md#assets-nfts-and-rwas) dan foydalaning. NFT uchun [`FindNfts`](/uz/reference/queries.md#assets-nfts-and-rwas) yoki [`FindNftsByAccountId`](/uz/reference/queries.md#assets-nfts-and-rwas), RWA lotlari uchun [`FindRwas`](/uz/reference/queries.md#assets-nfts-and-rwas) ni ishlating. So‘ngra obyektning metama’lumotlar maydonini o‘qing. NFT so‘rovlarining javoblari NFT tarkibidagi `content` xaritasini yozuv metama’lumotlari sifatida ko‘rsatadi.
+
+Metama’lumot kalitlari reyestr holatining bir qismidir, shuning uchun ularni barqaror saqlang. Versiyani JSON qiymatining o‘zida aniq ko‘rsatish mumkin bo‘lsa, ilovaning tez-tez o‘zgaradigan versiyasini kalit nomiga kiritmang.

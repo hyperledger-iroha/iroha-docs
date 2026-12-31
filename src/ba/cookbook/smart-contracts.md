@@ -1,209 +1,201 @@
 ---
 translation_locale: ba
 translation_source: /cookbook/smart-contracts.md
-translation_source_hash: fcbaa0ffefcab6f06a7df590eee032dedbcc18e64e587368691fd3921c1e4336
+translation_source_hash: 5b4d56ca11a4ffaa0c552294912bc69e1d6020f7f58a18abdc4bd8c2907e5db4
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
-# Аҡыллы килешеү төҙөү һәм уны ҡулланыу {#build-and-deploy-a-smart-contract}
+
+# Смарт-контракт төҙөү һәм йәйелдереү {#build-and-deploy-a-smart-contract}
 
 ## Һөҙөмтә {#outcome}
 
-Kotodama V1 килешеүен тикшерегеҙ һәм компиляциялағыҙ, уның асыҡ ҡарау функцияһын локаль эшләтегеҙ, тикшерелгән IVM артефактын асыҡтан-асыҡ һайланған, вәкәләтле иҫәп түләгән комиссиялар менән урынлаштырығыҙ һәм урынлаштырылған ҡарау функцияһын Torii аша уҡығыҙ.
+Kotodama телендә бәләкәй контракт яҙығыҙ, уны компьютерығыҙҙа һынағыҙ, локаль селтәрҙә йәйелдерегеҙ һәм саҡырығыҙ. Контракт сәләмләүҙәр һанын реестр торошонда иҫәпләп бара.
 
-## Шарттар {#prerequisites}
+## Алдан үтәлергә тейешле шарттар {#prerequisites}
 
-- Iroha сығанағынан `c8c872461e92f04325c350cdd952f4276e96f9dc`, Rust һәм Cargo адресы буйынса иҫәп-хисап.
-- Хәҙерге `iroha` CLI һәм `musubi` (сығанаҡ код күсермәһендә `cargo run -p musubi --` итеп эшләтелә), шулай уҡ [Taira-ға тоташыу](./connect-to-taira.md) битенән финансланған Taira клиенты.
-- `IROHA_CONFIG`-та абсолют юл. Musubi-ҙың селтәр бәйләүе был клиент файлына һылтанманы һаҡлай һәм урынлаштырыуға шул файлдағы иҫәп асҡысы менән ҡул ҡуя.
-- Ҡушамат вәкәләте. Башҡарыусы (executor) теүәл килешеү ҡушаматы йәки уның өҫтәге даирәһе өсөн `CanManageAccountAlias` талап итә: `name::domain.dataspace` өсөн — хужа домен, `name::dataspace` өсөн — мәғлүмәттәр киңлеге. Теркәлгән иҫәптәргә код теркәү өсөн айырым рөхсәт кәрәкмәй, ә һаҡланған исемдәр арауыҡтары өсөн шулай уҡ селтәрҙең идара итеү процесы кәрәк. Миҫалдар `cookbook_tuple::universal` ҡуллана; Taira-ла уны үҙегеҙгә ҡараған домендағы ҡушамат менән алмаштырығыҙ йәки генезисы ҡушамат даирәһен биргән генерацияланған локаль селтәрҙә урынлаштырығыҙ.
+- Iroha репозиторийындағы сығанаҡ кодтың `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76` коммитына ярашлы эш күсермәһе. `PATH` аша бер үк йыйылманан алынған `kagami`, `iroha3d` һәм `iroha` ҡоралдарына мөрәжәғәт итеп булырға тейеш. [Iroha-ны урынлаштырыу](/ba/get-started/install-iroha.md) бүлеген ҡарағыҙ.
+- Шул уҡ биттә күрһәтелгән `koto` компиляторы.
+- `jq`.
 
-```bash
-IROHA_SOURCE=/absolute/path/to/iroha
-IROHA_CONFIG=/absolute/path/to/taira.client.toml
-test -f "$IROHA_CONFIG"
-```
+Һеҙгә балансы тулыландырылған аккаунтты алдан әҙерләргә кәрәкмәй. Контрактты йәйелдергәндә `kagami` локаль селтәр булдыра һәм унда программа яҙыусы өсөн балансында аҡсаһы булған аккаунт аса.
+
+Эш түбәндәге ҡоралдар араһында бүленә:
+
+| Ҡорал | Тәғәйенләнеше |
+| --- | --- |
+| `koto` | айырым Kotodama файлдарын тикшереү, һынау, форматлау һәм компиляциялау |
+| `kagami contract` | локаль селтәрҙә контракттарҙы йәйелдереү һәм саҡырыу |
+| `musubi` | контракт менән пакет рәүешендә идара итеү, уны Taira-ла йәки башҡа селтәрҙә йәйелдереү |
+| `iroha contract` | байт-кодты локаль рәүештә көйләү һәм теләһә ниндәй селтәрҙә контракттарҙы уҡыу |
 
 ## Аҙымдар {#steps}
 
-### 1. Билдәле яҡшы Kotodama V1 килешеүенең күсермәһе. {#_1-copy-a-known-good-kotodama-v1-contract}
+### 1. Контрактты яҙыу {#_1-write-the-contract}
 
-Iroha ҡалыпта эш һәм компиляторҙың тупль кире ҡайтарыу өлгөһөн күсер, шуға күрә сығанаҡ һәм ҡорамалдар сылбырһы бер үк commit.
+Git репозиторийығыҙҙа каталог булдырығыҙ һәм был файлды `contracts/hello.ko` исеме менән һаҡлағыҙ. Был — Iroha репозиторийындағы [`hello` миҫалы](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/examples/hello/hello.ko):
 
-```bash
-cd "$IROHA_SOURCE"
-mkdir -p ./contracts ./build
-cp ./crates/kotodama_lang/src/samples/tuple_return_demo.ko \
-  ./contracts/tuple_return_demo.ko
-```
+```kotodama file=contracts/hello.ko
+seiyaku Hello {
+    state int greetings;
 
-Тулы сығанаҡ код бәләкәй: бер шәхси ярҙамсы `fn` һәм һәр саҡырыусыға асыҡтан-асыҡ рөхсәт иткән бер асыҡ, уҡыу өсөн генә булған `view fn`:
-
-```kotodama
-seiyaku TupleReturnDemo {
-    fn pair(int a, int b) -> (int, int) {
-        let t = (a, b);
-        return t;
+    // Runs once after deployment, before any other entrypoint can be called.
+    hajimari() {
+        greetings = 0;
     }
 
-    view fn compute() authorize(anyone) -> (int, int) {
-        let p = pair(a: 3, b: 5);
-        return (p.0, p.1);
+    kotoage fn greet() authorize(anyone) -> int {
+        debug::info("Hello from Kotodama");
+        greetings = greetings + 1;
+        return greetings;
+    }
+
+    view fn count() authorize(anyone) -> int {
+        return greetings;
     }
 }
 ```
 
-Kotodama маҡсатлы Iroha Виртуаль машина һәм уның хәҙергеһе ABI. Был түгел WASM йәки EVM сығанаҡ теле.
+| Асҡыс һүҙ | Мәғәнәһе |
+| --- | --- |
+| `seiyaku` | контракт |
+| `state` | саҡырыуҙар араһында реестрҙа һаҡланған ҡиммәт |
+| `hajimari` | башланғыс торошто билдәләгән функция, бер тапҡыр үтәлә |
+| `kotoage fn` | транзакция саҡырған асыҡ функция, торошто үҙгәртә ала |
+| `view fn` | торошто уҡыу өсөн генә тәғәйенләнгән асыҡ функция, уға транзакция кәрәкмәй |
+| `authorize(anyone)` | функцияны кем саҡыра алыуы. Быны һәр асыҡ функцияла күрһәтергә кәрәк |
 
-### 2. Артефактты тикшерегеҙ, төҙөгөҙ һәм тикшерегеҙ {#_2-check-build-and-verify-the-artifact}
+Kotodama коды Iroha виртуаль машинаһы (IVM) өсөн байт-кодҡа компиляциялана. Ул WASM йәки EVM өсөн сығанаҡ код яҙыу теле түгел.
 
-```bash
-cargo run -p kotodama_toolchain --bin koto -- \
-  check ./contracts/tuple_return_demo.ko
+### 2. Контрактты һынау {#_2-test-it}
 
-cargo run -p kotodama_toolchain --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  ./contracts/tuple_return_demo.ko
+Һынауҙар контракттың исеме күрһәтелгән айырым модулдә урынлаша. Был файлды `tests/hello.test.ko` исеме менән һаҡлағыҙ:
 
-cargo run -p kotodama_toolchain --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  --verify \
-  ./contracts/tuple_return_demo.ko
+```kotodama file=tests/hello.test.ko test
+module HelloTests {
+    koto_test { target: "../contracts/hello.ko" }
+
+    fixture accounts {
+        actor("alice");
+        grant_seiyaku_lifecycle_permission("alice", "hajimari");
+    }
+
+    #[test(fixture = "accounts")]
+    fn greet_counts_up() {
+        test::invoke_kotoage_as(actor: "alice", kotoage: "hajimari", arguments: {});
+        test::invoke_kotoage_as(actor: "alice", kotoage: "greet", arguments: {});
+        let counted = test::invoke_kotoage(kotoage: "count", arguments: {});
+        test::assert_eq(actual: counted, expected: 1);
+    }
+}
 ```
 
-Беренсе төҙөлөш артефактты һәм аутентификацияланған ярҙәмсе яҙмаларҙы баҫтыра. Икенсеһе уҡырға ғына `--verify` режимында эшләй һәм әгәр ниндәй ҙә булһа ғәмәлдәге сығанаҡ ағымдағы сығанаҡҡа тап килмәһә, уңышһыҙлыҡҡа осрай. `.to` файлын һәм уның манифестын бер ҡаралған төҙөлөш сығанағы тип ҡарағыҙ.
-
-### 3. Байткодты локаль рәүештә эшләтегеҙ. {#_3-run-the-bytecode-locally}
-
-`compute` — асыҡ, уҡыу өсөн генә булған `view fn`. Уны `debug-view` менән эшләтегеҙ: ул компиляцияланған байт-кодты ирекле һынау мәғлүмәттәре менән локаль башҡара, транзакцияны тапшырмай һәм уның өсөн түләмәй.
+Контрактты тикшерегеҙ, шунан һынауҙы эшләтеп ебәрегеҙ. Һынау барышында компиляцияланған контракт локаль IVM-да селтәргә тоташмайынса башҡарыла:
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract debug-view \
-  --code-file ./build/tuple_return_demo.to \
-  --entrypoint compute \
-  > ./build/local-view.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/local-view.json
+koto check contracts/hello.ko
+koto test tests/hello.test.ko
 ```
 
-Kotodama тулы һандар JSON ҡылдары итеп күрһәтелә, шуға күрә декодланған тупл `["3", "5"]` була.
+### 3. Компиляциялау һәм байт-кодты тикшереү {#_3-compile-and-inspect-the-bytecode}
 
-### 4. Тикшерелгән артефактты Musubi менән урынлаштырығыҙ {#_4-deploy-the-verified-artifact-with-musubi}
-
-`iroha contract` килешеүҙәрҙе тикшерә, уларҙың ҡарау функцияларын эшләтә һәм отладка яһай, ләкин уларҙы урынлаштырмай, шуға күрә Taira-ла урынлаштырыу Musubi аша бара. Уның урынлаштырыу хеҙмәте байт-код өлөштәрен тейәй, тикшерелгән манифестты теркәй һәм бер `CommitContractDeployment` операцияһын тапшыра. Ул һәр транзакция өсөн комиссия иҫәбен ала, һайланған түләүсене, спонсор ревизияһын йәки газ сиген үҙгәрткән комиссия иҫәбен кире ҡаға һәм алдан йыйылған артефактты бикләнгән бәйлелектәр менән пакет йыйылышы уның код һәм ABI хештарын ҡабатлағандан һуң ғына урынлаштыра. Kagami идара иткән локаль селтәрҙә уның урынына `kagami contract deploy` `./build/tuple_return_demo.to`-ны `--alias cookbook_tuple::universal --json` менән урынлаштыра; уның квитанцияһы `.receipt` аҫтында, ә `kagami context show` `IROHA_CONFIG` итеп ҡулланыла торған клиент конфигурацияһын баҫтыра.
+`kagami contract deploy` компиляцияны һеҙҙең урынға башҡара. Ниндәй артефакт килеп сыҡҡанын ентекләп ҡарарға йәки бер инеү нөктәһен көйләү ҡоралында эшләтеп ебәрергә теләһәгеҙ, файлды үҙегеҙ йыйығыҙ:
 
 ```bash
-cat > ./contracts/Musubi.toml <<'TOML'
-manifest-version = 1
+mkdir -p build
+koto build contracts/hello.ko \
+  --out build/hello.to \
+  --manifest-out build/hello.manifest.json
 
-[package]
-namespace = "local"
-name = "cookbook-tuple"
-version = "0.1.0"
-edition = "1"
-abi-version = 1
-
-[[contract]]
-name = "tuple_return_demo"
-path = "tuple_return_demo.ko"
-TOML
-
-cargo run -p musubi -- --manifest-path ./contracts/Musubi.toml check
-
-cargo run -p musubi -- --manifest-path ./contracts/Musubi.toml \
-  network configure taira \
-  --config "$IROHA_CONFIG" \
-  --fee-payer authority \
-  --contract tuple_return_demo \
-  --alias cookbook_tuple::universal
-
-cargo run -p musubi -- --manifest-path ./contracts/Musubi.toml --format json \
-  deploy --network taira \
-  --contract tuple_return_demo \
-  --artifact ./build/tuple_return_demo.to \
-  --artifact-manifest ./build/tuple_return_demo.manifest.json \
-  > ./build/deployment.json
-
-jq '.data.receipt | {contract_address, code_hash, stored_artifact_matches}' \
-  ./build/deployment.json
+jq . build/hello.manifest.json
 ```
 
-Селтәр бәйләүе `--fee-payer authority` ҡуллана; Musubi ҡул ҡуйыр алдынан теүәл комиссияны Taira-ның түләү активында иҫәпләп күрһәтә. Ҡайтарылған комиссия активын хәҙерге faucet сәйәсәте баҫтырған актив менән сағыштырығыҙ. Килешеү саҡырыуҙары комиссияны һайлауҙы тик типлы ағымдағы комиссия иҫәбе аша ҡабул итә; `gas_asset_id` транзакция метамәғлүмәттәре беренсе релиз килешеүенә инмәй.
+`.to` файлында байт-код һаҡлана. Манифеста инеү нөктәләре, уларҙың аргументтары һәм уларҙы кем саҡыра алыуы күрһәтелә. Һуңыраҡ ике файлдың да һаман сығанаҡ кодҡа тап килеүен тикшереү өсөн команданы `--verify` параметры менән ҡабатлағыҙ. Был осраҡта ул бер нәмә лә яҙмай.
 
-### 5. Урынлаштырылған ҡарау функцияһын уҡығыҙ {#_5-read-the-deployed-view}
-
-`contract view` уҡыу өсөн генә булған инеү нөктәһен Torii-ҙа транзакцияһыҙ һәм комиссияһыҙ башҡара. Ҡарау функцияһының транзакция формаһы юҡ: Torii үҙенең саҡырыу маршруттарында ҡарау селекторын кире ҡаға.
+### 4. Контрактты локаль селтәрҙә йәйелдереү {#_4-deploy-it-to-a-local-network}
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract view \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  > ./build/deployed-view.json
+kagami localnet up
+kagami contract deploy contracts/hello.ko --json > build/deployment.json
 
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/deployed-view.json
+jq '{alias: .receipt.contract_alias, address: .receipt.contract_address}' \
+  build/deployment.json
 ```
 
-Рөхсәттәре иғлан ителгән һәм `hajimari` әүҙемләштереү функцияһы булған, торошто үҙгәртеүсе контракт өсөн [Musubi Kotodama пакеттары](/ba/guide/tutorials/musubi.md#bind-a-network-and-deploy) күрһәтмәһенә эйәрегеҙ. Был эш барышы торошто үҙгәртеүсе инеү нөктәһен саҡырыр алдынан теүәл экземпляр рөхсәтен бирә.
+`deploy` сығанаҡ кодты компиляциялай, байт-кодты селтәргә тейәй, манифесты теркәй һәм контракт экземплярын булдыра. Ул һәр транзакцияға һеҙҙең компьютерҙа ҡул ҡуя һәм уның статусы Applied булғансы көтә. Контрактҡа `Hello::universal` псевдонимы бирелә. Был — уның `universal` мәғлүмәт киңлегендәге исеме.
+
+Йәйелдереү ярты юлда туҡтаһа, `kagami contract saved` уның журналын исемлектә күрһәтә. Шул уҡ ҡул ҡуйылған транзакциялар менән дауам итеү өсөн `kagami contract deploy --resume <JOURNAL>` командаһын үтәгеҙ.
+
+### 5. Башланғыс торошто билдәләү һәм контрактты саҡырыу {#_5-initialize-and-call-it}
+
+Йәйелдереү ваҡытында `hajimari` үтәлмәй. Һеҙ уны эшләтеп ебәргәнсе, контракт башҡа бөтә саҡырыуҙарҙы кире ҡаға:
+
+```bash
+kagami contract call Hello::universal --entrypoint hajimari
+kagami contract call Hello::universal --entrypoint greet --readback count
+```
+
+Һәр саҡырыу — комиссия түләнә торған транзакция. `--max-fee` һеҙ түләргә риза булған иң юғары сумманы билдәләй. Айырым күрһәтелмәһә, ул селтәрҙә комиссия түләү өсөн ҡулланылған активтың 1000 берәмегенә тиң. Саҡырыу Applied статусын алғас, `--readback` торошто уҡыу функцияһын эшләтеп ебәрә һәм һөҙөмтәһен сығара.
+
+Аргументтарҙы бер JSON объекты итеп тапшырығыҙ. `int` ҡиммәттәрен унарлы системала текст юлдары итеп яҙығыҙ, мәҫәлән, `--args '{"step":"2"}'`.
+
+### 6. Taira-ла йәйелдереү {#_6-deploy-to-taira}
+
+`kagami` үҙ селтәрҙәрегеҙ менән идара итә. Taira өсөн контрактты Musubi пакетына индерегеҙ. Пакет уны янсыҡҡа һәм һеҙгә ҡараған домендағы контракт псевдонимына бәйләй:
+
+```bash
+musubi new coffee-club
+cd coffee-club
+musubi test
+
+musubi wallet create
+musubi wallet fund
+musubi wallet namespace '<YOUR_DOMAIN>.universal'
+musubi network configure taira --wallet default \
+  --contract coffee-club --alias 'coffee::<YOUR_DOMAIN>.universal'
+musubi deploy --activate
+```
+
+Контрактты балансы тулыландырылған ғәҙәти аккаунт йәйелдерә ала, операторҙың рөхсәте талап ителмәй. Домен өсөн йыл һайын ҡуртым хаҡы түләнә, шуға күрә алдан иҫәпләнгән хаҡты ҡарағыҙ. Саҡырыуҙар, торошто уҡыу функциялары һәм яңыртыуҙар тураһында [Musubi пакеттары](/ba/guide/tutorials/musubi.md) бүлеген ҡарағыҙ.
 
 ## Тикшереү {#verify}
 
-Ҡушаматтың адресын билдәләгеҙ, Torii урынлаштырылған ҡарау функцияһы өсөн хәбәр иткән код хеше буйынса сылбырҙағы манифестты алығыҙ һәм шул уҡ ҡарау функцияһын каноник адрес буйынса эшләтегеҙ:
+Һанағыс ҡиммәтен транзакцияһыҙ уҡығыҙ:
 
 ```bash
-CONTRACT_ADDRESS="$({
-  jq -er '.data.receipt.contract_address' ./build/deployment.json
-})"
-CODE_HASH="$({ jq -er '.code_hash_hex' ./build/local-view.json; })"
-DEPLOYED_CODE_HASH="$({
-  jq -er '.code_hash_hex' ./build/deployed-view.json
-})"
-test "$DEPLOYED_CODE_HASH" = "$CODE_HASH"
-
-RESOLVED_ADDRESS="$({
-  iroha --config "$IROHA_CONFIG" --machine \
-    contract alias resolve cookbook_tuple::universal |
-    jq -er '.contract_address'
-})"
-test "$RESOLVED_ADDRESS" = "$CONTRACT_ADDRESS"
-
-iroha --config "$IROHA_CONFIG" contract manifest get \
-  --dataspace-id 0 \
-  --code-hash "$CODE_HASH" \
-  --out ./build/on-chain-manifest.json
-
-iroha --config "$IROHA_CONFIG" --machine contract view \
-  --contract-address "$CONTRACT_ADDRESS" \
-  --entrypoint compute \
-  > ./build/address-view.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/address-view.json
+kagami contract view Hello::universal --entrypoint count
 ```
 
-Урынлаштырыу түбәндәге шарттарҙа ғына тамамланған һанала: урынлаштырыу квитанцияһы һаҡланған артефактты тикшерелгән тип күрһәтә, ҡушамат ҡайтарылған адресҡа килтерә, манифест шул уҡ код хеше буйынса уҡыла, ә локаль һәм Torii ҡарау функциялары `["3", "5"]` ҡайтара.
+Бер сәләмләүҙән һуң һөҙөмтә `"1"` була. Шунан шул уҡ контрактты теләһә ниндәй селтәр һәм клиент конфигурацияһы менән эшләгән `iroha` CLI аша уҡығыҙ:
+
+```bash
+CONFIG="$(kagami context show --json | jq -er .client_config)"
+
+iroha --config "$CONFIG" contract alias resolve Hello::universal
+iroha --config "$CONFIG" contract view \
+  --contract-alias Hello::universal \
+  --entrypoint count
+```
+
+Псевдоним буйынса табылған адрес `build/deployment.json` файлындағы адресҡа тап килергә тейеш. Селтәрҙе `kagami localnet down` командаһы менән туҡтатығыҙ. Реестр һаҡланып ҡала.
 
 ## Проблемаларҙы хәл итеү {#troubleshooting}
 
+- `koto` компиляторҙың һәр хатаһы менән бергә уның кодын күрһәтә. `koto explain <CODE>` кодтың нимә аңлатҡанын һәм хатаны нисек төҙәтергә икәнен күрһәтә.
+- Башланғыс торош билдәләнгәнсе саҡырыу кире ҡағылһа, тимәк, `hajimari` үтәлмәгән. Теүәл команда йәйелдереү һөҙөмтәһендә күрһәтелә.
+- Инеү нөктәһендә рөхсәт талап ителеүе күрһәтелһә, мәҫәлән, `authorize(Increment)` тип яҙылһа, рөхсәте булмаған яҡтың саҡырыуы кире ҡағыла. Был рөхсәтте контракт хужаһы `CanUseContractPermission` ярҙамында бирә. [Смарт-контракттар](/ba/blockchain/smart-contracts.md) бүлеген ҡарағыҙ.
+- Активтарҙы күсергән йәки реестрҙың башҡа объекттарын үҙгәрткән контракт үҙ аккаунты исеменән эш итә. Кәрәкле рөхсәттәрҙе контрактты саҡырыусыға түгел, ошо аккаунтҡа бирегеҙ һәм уның баланстарын кәрәкле күләмдә тулыландырығыҙ.
+- `kagami` һәм `iroha3d` бер үк йыйылманан булырға тейеш. Яңынан йыйғандан һуң `localnet up` һаҡланған реестрҙы ҡабул итмәһә, `kagami localnet reset local` командаһын үтәгеҙ.
 - `deployment authority lacks CanManageAccountAlias` йәки башҡарыусының `authority is not permitted to manage contract alias` хатаһы иҫәптең был ҡушаматты бәйләй алмауын аңлата. Үҙегеҙгә ҡараған домендағы ҡушаматты ҡулланығыҙ йәки теүәл ҡушамат рөхсәтен, йә уның домены йәки мәғлүмәттәр киңлеге рөхсәтен шул даирәнең хужаһынан алығыҙ; локаль селтәрҙә уны генезиста бирегеҙ.
-- Һаҡланған исемдәр арауығы буйынса кире ҡағыу ҡушаматтың исемдәр арауығы идара итеү аҫтында булыуын аңлата. Раҫлаусы иҫәптәрҙең ID-ларын һанап сығыу раҫлау дәлиле булып тормай; был исемдәр арауығы өсөн селтәрҙең идара итеү процесын (`iroha app gov deploy propose`) ҡулланығыҙ йәки унан ситтәге ҡушаматты һайлағыҙ.
 - Манифест йәки ABI тап килмәүе байт-кодтың, манифесттың һәм узелдың башҡарыу мөхитенең бер үк артефактты һүрәтләмәүен аңлата. Ҡуйылған commit-та ҡабат йыйығыҙ, һуңынан йыйылышты `--verify` менән ҡабат эшләтегеҙ.
-- `fee quote changed ... gas bound` талап ителгән тип яҙған ниәт һәм туранан-тура комиссия иҫәбе килешмәй. Ҡул ҡуйылған транзакцияны үҙгәртмәйенсә, ҡабаттан юлға сығыу.
-- Өҙөлгән урынлаштырыу үҙенең ҡул ҡуйылған планын журналда һаҡлай. Яңы планға ҡул ҡуйыу урынына уны `musubi deploy --resume <JOURNAL>` менән тергеҙегеҙ.
-- `is read-only and cannot be invoked as a transaction` йәки `is not a kotoage or lifecycle entrypoint` хатаһы `compute` саҡырыу командаһына ебәрелгәнен аңлата. Был миҫал `view fn` иғлан итә, шуға күрә локаль `debug-view`, ә Torii-ҙа `view` ҡулланығыҙ.
-- Контрактҡа саҡырыуҙар ыңғай типланған газ лимитын талап итә. Тәүге сығарылышҡа саҡырыу контракты юғары кимәлдәге газ йәки түләү активтары метамәғлүмәтенә ҡаршы килә.
+- Селтәр исемдәр киңлеген һаҡлай ала. Унда контракттар хупланған идара итеү тәҡдиме буйынса йәйелдерелә, ә туранан-тура йәйелдереү кире ҡағыла.
 
-## Сығанаҡ һәм уның менән бәйле документтар {#source-and-related-docs}
+## Сығанаҡ код һәм бәйле документтар {#source-and-related-docs}
 
-- [Kotodama V1 командаһының ҡуйылған commit-тағы тормошҡа ашырылышы](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_toolchain/src/bin/koto.rs)
-- [Тупль кире ҡайтарыу сығанағы өлгөһө ҡуйылған commit](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_lang/src/samples/tuple_return_demo.ko)
-- Беркетелгән коммиттағы [Musubi урынлаштырыу командаһы](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/musubi/src/command_deploy.rs) һәм [платформаға индерелгән контракт урынлаштырыу хеҙмәте](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_contract_deploy/src/lib.rs)
-- [Контрактлы интеграция һынауҙары ҡуйылған commit буйынса](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/contracts.rs)
-- [Аҡыллы килешеүҙәр](/ba/blockchain/smart-contracts.md)
-- [CLI ссылка](/ba/get-started/operate-iroha-via-cli.md)
+- [Беркетелгән коммиттағы контракт миҫалдары](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/examples/README.md)
+- [Беркетелгән коммиттағы Kotodama ҡоралдары йыйылмаһының командаһы](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/kotodama_toolchain/src/bin/koto.rs)
+- [Беркетелгән коммиттағы Kagami ҡулланмаһы](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_kagami/README.md)
+- [Беркетелгән коммиттағы контрактты йәйелдереү спецификацияһы](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/contract_deployment.md)
+- [Беркетелгән коммитта контракттар өсөн интеграция һынауҙары](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/contracts.rs)
+- [Смарт-контракттар](/ba/blockchain/smart-contracts.md)
+- [CLI буйынса белешмә](/ba/get-started/operate-iroha-via-cli.md)

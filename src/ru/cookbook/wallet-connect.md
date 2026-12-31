@@ -1,55 +1,156 @@
 ---
 translation_locale: ru
 translation_source: /cookbook/wallet-connect.md
-translation_source_hash: 6bcb87693d4a4cdf45662029dd455c15d3a7a1d4a1e1586e92317ca91b587390
+translation_source_hash: ea74d9d033c8653711570016dfea030084ea872fe6db24f210128e3b32101ce7
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
-# Wallet Connect: Подтвердите перевод актива {#wallet-connect-approve-an-asset-transfer}
+
+# Wallet Connect: одобрение перевода актива {#wallet-connect-approve-an-asset-transfer}
 
 ## Результат {#outcome}
 
-Создайте сессию Iroha Connect в браузере, получите криптографическое одобрение для одной идентичности кошелька I105, попросите этот кошелек подписать точную неподписанную полезную нагрузку передачи активов Torii, отправьте отдельную подпись и дождитесь окончательного применения.
+Iroha Connect позволяет приложению запросить у кошелька подпись, никогда не получая его ключ. Откройте сеанс Connect из Node.js, свяжите его с кошельком, попросите кошелёк подписать один перевод XOR, отправьте подписанную транзакцию и дождитесь окончательности Applied. Затем разделите тот же процесс между страницей браузера и её сервером.
+
+Приложение и кошелёк обмениваются через Torii кадрами со сквозным шифрованием. Torii ретранслирует кадры и не может прочитать ни транзакцию, ни подпись.
+
+<FlowScene name="walletConnect">
+
+1. Приложение открывает сеанс в Torii и показывает ссылку или QR-код.
+2. Кошелёк открывает ссылку и присоединяется к сеансу.
+3. Приложение отправляет транзакцию в зашифрованном сообщении.
+4. Кошелёк показывает транзакцию, и пользователь одобряет её. Ключ никогда не покидает кошелёк.
+5. Подпись возвращается в приложение.
+6. Приложение проверяет подпись и отправляет транзакцию.
+
+</FlowScene>
 
 ## Предварительные требования {#prerequisites}
 
-- Браузерное приложение с использованием `@iroha/iroha-js` и HTTPS.
-- Кошелек, который реализует Iroha Connect v1, управляет аккаунтом Ed25519 I105 с одним ключом и предоставляет методы `sign_transaction` и `sign_raw`.
-- Текущий идентификатор сети Taira, зарегистрированный в кошельке публичный ключ Ed25519 в нижнем регистре в шестнадцатеричном формате, принадлежащий вам передаваемый актив и каноническое назначение I105.
-- Идентификатор актива комиссии, опубликованный текущей политикой службы финансирования тестовой сети Taira. Пример сверяет с этим идентификатором текущую оценку комиссии и никогда не встраивает скопированный идентификатор актива.
-- На выбранном Torii должен быть включён Connect. Прочитайте идентификатор сети из публичных возможностей аккаунта перед отображением QR или глубокой ссылки:
-
-```bash
-curl -fsS \
-  -H 'Accept: application/json' \
-  https://taira.sora.org/v1/accounts/capabilities |
-  jq -er '.network_id'
-```
-
-Torii не публикует анонимный статус Connect: `GET /v1/connect/status` сообщает о сессии только владельцу её токена управления, а сводный статус требует подписи оператора. Когда узел отключает Connect, `registerConnectSession` завершается ошибкой HTTP `503` с кодом `connect_disabled` (`404`, если сборка не включает Connect), и пример не показывает ни QR-кода, ни глубокой ссылки; используйте сгенерированную локальную сеть с включенным Connect. Обычная передача активов также требует, чтобы в кошельке было достаточно передаваемого количества и баланса для оплаты комиссии.
+- Сгенерированная локальная сеть из раздела [Запуск Iroha](/ru/get-started/launch-iroha.md) с файлом `./localnet/client.toml` и Torii по адресу `http://127.0.0.1:8080`. Connect включён по умолчанию (`connect.enabled`).
+- Node.js 24 и локально собранный пакет `@iroha/iroha-js` вместе с его нативным модулем. Следуйте разделу [Сборка JavaScript SDK из исходного кода](/ru/guide/tutorials/javascript.md#build-from-source).
+- Рабочая копия репозитория Iroha и набор инструментов Rust, чтобы запустить пример кошелька.
+- Бинарные файлы `iroha` и `kagami`.
 
 ## Шаги {#steps}
 
-### 1. Обеспечьте один контроль запуска кошелька {#_1-provide-one-wallet-launch-control}
+### 1. Напишите приложение {#_1-write-the-application}
 
-Ниже приведённый JavaScript ожидает этот элемент на странице приложения:
-
-```html
-<a id="wallet-connect" hidden>Open this request in my Iroha wallet</a>
-```
-
-Отобразите тот же URI как QR код для кошелька на другом устройстве. URI содержит токен реле, ограниченный кошельком, поэтому не помещайте его в аналитику, логи, источники ссылок или отчёты о сбоях.
-
-### 2. Создавать, утверждать, подписывать и отправлять {#_2-create-approve-sign-and-submit}
-
-Этот браузерный модуль принимает конкретные значения из состояния вашего приложения. Первый `POST /v1/assets/transfer` пропускает поля подписи и возвращает намерение оплаты комиссии с котировкой и неподписанную полезную нагрузку транзакции. Второй добавляет только открытый ключ кошелька и отдельную подпись к тому же запросу на перевод. Torii требует каноническую подпись аккаунта для обоих запросов, поэтому модуль поручает кошельку подписать их через `createConnectCanonicalRequestAuth`.
+`NexusAppClient` управляет сеансом, транзакцией и отправкой. Сохраните этот код как `wallet-transfer.mjs`:
 
 ```js
-import { buildCanonicalJsonRequest } from '@iroha/iroha-js/canonical-request'
+import { NetworkId } from '@iroha/iroha-js'
+import { deleteConnectSession } from '@iroha/iroha-js/connect-browser'
+import { NexusAppClient } from '@iroha/iroha-js/nexus-app'
+
+const baseUrl = 'http://127.0.0.1:8080'
+const xor = '6TEAJqbb8oEPmLncoNiMRbLEK6tw'
+
+const client = new NexusAppClient({
+  networkId: NetworkId.parse(process.env.NETWORK_ID),
+  chainDiscriminant: 753,
+  baseUrl,
+  node: baseUrl,
+  appMeta: { name: 'Iroha cookbook transfer' },
+  permissions: { methods: ['sign_transaction'] },
+  allowInsecure: true, // plain HTTP and WebSocket, for a local network only
+})
+
+const session = await client.startConnect()
+let approval
+try {
+  console.log('Open in the wallet:\n' + session.walletLaunchUri)
+
+  approval = await client.awaitApproval(session)
+  console.log('Paired account:', approval.accountId)
+
+  const receipt = await client.transferWithWallet(approval.session, {
+    sourceAssetId: `${xor}#${approval.accountId}`,
+    destinationAccountId: process.env.DESTINATION_ACCOUNT,
+    quantity: '5',
+    feePayment: {
+      payer: 'authority',
+      chargeLimits: [
+        { kind: 'nexus', assetDefinitionId: xor, maxAmount: '0.05' },
+      ],
+    },
+  })
+  console.log('Transaction:', receipt.signedTransactionHashHex)
+  console.log('Status:', receipt.status.status.kind)
+} finally {
+  await approval?.session.appSession?.close('request finished')
+  await deleteConnectSession(baseUrl, session.sid, {
+    tokenManagement: session.tokenManagement,
+  })
+}
+```
+
+`awaitApproval` проверяет, что ключ, которым подписано одобрение, управляет одобренным аккаунтом. `transferWithWallet` собирает транзакцию, отправляет её кошельку, проверяет полученную подпись, отправляет транзакцию в сеть и ждёт статуса `Applied`.
+
+`chargeLimits` — это наибольшая сумма, которую кошелёк соглашается заплатить. Лимит входит в подписанную транзакцию. Iroha списывает только фактическую комиссию и отклоняет транзакцию, если комиссия превышает лимит.
+
+### 2. Начните сеанс {#_2-start-the-session}
+
+Создайте аккаунт, который получит перевод:
+
+```bash
+kagami advanced client-configs --base-config ./localnet/client.toml \
+  --out-dir ./localnet/wallet-accounts --names alice
+```
+
+Задайте переменные и запустите приложение:
+
+```bash
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/wallet-accounts/alice.toml)"
+export DESTINATION_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+export NETWORK_ID="$(cat ./localnet/genesis.expected_hash)"
+
+node wallet-transfer.mjs
+```
+
+Скрипт выводит URI `iroha://connect` и ждёт. Настоящее приложение показывает этот URI как QR-код или как ссылку, если кошелёк находится на том же устройстве. URI содержит токен ретрансляции кошелька, поэтому не допускайте его попадания в аналитику, журналы, заголовки referrer и отчёты о сбоях. Неактивный сеанс истекает через пять минут.
+
+### 3. Одобрите запрос в примере кошелька {#_3-approve-with-the-example-wallet}
+
+В исходном коде Iroha есть небольшой кошелёк для командной строки. Он одобряет каждый запрос, ничего не спрашивая, поэтому используйте его только в локальной сети.
+
+Во втором терминале перейдите в рабочую копию репозитория Iroha. Задайте в `LOCALNET` абсолютный путь к своей сгенерированной сети, а в `WALLET_URI` — выведенный URI:
+
+```bash
+LOCALNET='/absolute/path/to/localnet'
+WALLET_URI='iroha://connect?...'
+
+uri_param() {
+  node -p 'new URL(process.argv[1]).searchParams.get(process.argv[2])' \
+    "$WALLET_URI" "$1"
+}
+kagami keys --algorithm ed25519 --out-dir ./connect-signing-key
+
+IROHA_CONNECT_ACCOUNT_PRIVATE_KEY="$(awk -F'"' '/^private_key/ {print $2}' "$LOCALNET/client.toml")" \
+IROHA_CONNECT_SIGNING_PRIVATE_KEY="$(cat ./connect-signing-key/private.key)" \
+IROHA_CONNECT_SIGNING_KEY_GENERATION=1 \
+cargo run -p iroha_torii_shared --features connect --example connect_wallet -- \
+  --node "$(uri_param node)" \
+  --sid "$(uri_param sid)" \
+  --network-id "$(uri_param network_id)" \
+  --app-pk "$(uri_param app_pk)" \
+  --nonce "$(uri_param nonce)" \
+  --token "$(uri_param token)" \
+  --relay "$(uri_param relay)" \
+  --action ok
+```
+
+Кошелёк декодирует полезную нагрузку транзакции и подписывает её хеш от имени клиентского аккаунта сети. Затем приложение выводит хеш транзакции и `Applied`. Чтобы увидеть, что происходит при отказе, начните новый сеанс и передайте `--action reject`. При последующих запусках пропускайте `kagami keys`, потому что этой команде нужен новый каталог.
+
+Второй ключ — это ключ аккаунта для подписи вне реестра. Кошелёк использует его для запросов `sign_raw` и никогда — для транзакций, поэтому приложение не может получить подпись транзакции через запрос на подпись произвольных данных. Этот рецепт таких запросов не отправляет, но пример кошелька требует, чтобы переменная была задана.
+
+### 4. Свяжите кошелёк со страницей браузера {#_4-pair-from-a-browser-page}
+
+Браузер может поддерживать сеанс Connect, но не может собрать перевод актива: для декодирования ID аккаунтов нужен нативный модуль. Храните транзакцию на своём сервере, а страница пусть связывается с кошельком:
+
+```js
 import {
-  NetworkId,
   createConnectAppSession,
-  createConnectCanonicalRequestAuth,
   createConnectSessionPreview,
   deleteConnectSession,
   registerConnectSession,
@@ -57,185 +158,42 @@ import {
 } from '@iroha/iroha-js/connect-browser'
 import { ToriiBrowserClient } from '@iroha/iroha-js/torii-browser'
 
-const baseUrl = 'https://taira.sora.org'
-const wait = (milliseconds) =>
-  new Promise((resolve) => setTimeout(resolve, milliseconds))
-
-const decodeBase64 = (value) =>
-  Uint8Array.from(atob(value), (character) => character.charCodeAt(0))
-const encodeBase64 = (bytes) =>
-  btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
-
-async function postSignedJson(path, body, auth, networkId) {
-  const request = await buildCanonicalJsonRequest({
-    nativeIdentity: auth.nativeIdentity,
-    accountId: auth.authAccountId,
-    networkId,
-    method: 'POST',
-    path,
-    baseUrl,
-    body,
-    sign: auth.sign,
-  })
-  const response = await fetch(`${baseUrl}${path}`, {
-    method: request.method,
-    headers: request.headers,
-    body: request.body,
-  })
-  if (!response.ok) {
-    throw new Error(
-      `${path}: HTTP ${response.status}: ${await response.text()}`,
-    )
-  }
-  return response.json()
-}
-
-async function waitForApplied(transactionHash) {
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    const url = new URL('/v1/pipeline/transactions/status', baseUrl)
-    url.searchParams.set('hash', transactionHash)
-    const response = await fetch(url, {
-      headers: { Accept: 'application/json' },
-    })
-    if (response.status === 404) {
-      await wait(1_000)
-      continue
-    }
-    if (!response.ok) {
-      throw new Error(`pipeline status: HTTP ${response.status}`)
-    }
-    const status = await response.json()
-    const kind = status.status?.kind
-    if (kind === 'Applied') return status
-    if (kind === 'Rejected' || kind === 'Expired') {
-      throw new Error(`${kind}: ${JSON.stringify(status.status)}`)
-    }
-    await wait(1_000)
-  }
-  throw new Error('transaction did not reach Applied within 60 seconds')
-}
-
-export async function transferWithWallet({
-  networkIdLiteral,
-  authority,
-  publicKeyHex,
-  assetDefinitionId,
-  destination,
-  amount,
-  faucetFeeAssetDefinitionId,
+export async function signWithWallet({
+  baseUrl,
+  networkId,
+  launchLink,
+  prepare,
+  submit,
 }) {
-  if (!/^[0-9a-f]{64}$/.test(publicKeyHex)) {
-    throw new Error('publicKeyHex must be 32-byte lower-case Ed25519 hex')
-  }
-  const networkId = NetworkId.parse(networkIdLiteral)
   const torii = new ToriiBrowserClient(baseUrl, { networkId })
-
-  const preview = createConnectSessionPreview({
-    networkId,
+  const preview = createConnectSessionPreview({ networkId, node: baseUrl })
+  const relay = await registerConnectSession(baseUrl, preview, {
     node: baseUrl,
   })
-  const relay = await registerConnectSession(
+  const session = createConnectAppSession({
     baseUrl,
     preview,
-    {
-      node: baseUrl,
-    },
-  )
-  let connect
+    session: relay,
+    appMeta: { name: 'Iroha cookbook transfer', url: location.origin },
+    permissions: { methods: ['sign_transaction'] },
+    inspectAccountIdentity: (accountId, options) =>
+      torii.inspectAccountIdentity(accountId, options),
+  })
 
   try {
-    connect = createConnectAppSession({
-      baseUrl,
-      preview,
-      session: relay,
-      inspectAccountIdentity: (accountId, options) =>
-        torii.inspectAccountIdentity(accountId, options),
-      permissions: {
-        methods: ['sign_transaction', 'sign_raw'],
-        resources: [assetDefinitionId],
-      },
-      appMeta: { name: 'Iroha cookbook transfer' },
+    launchLink.href = relay.wallet_uri
+    launchLink.hidden = false
+
+    const approval = await session.waitForApproval()
+    const payload = await prepare(approval.accountId)
+    const signature = await session.signTransaction(payload)
+    return await submit({
+      accountId: approval.accountId,
+      signingPublicKey: toHex(approval.signingPublicKey),
+      signature: toHex(signature),
     })
-
-    const launch = document.querySelector('#wallet-connect')
-    if (!(launch instanceof HTMLAnchorElement)) {
-      throw new Error('missing #wallet-connect anchor')
-    }
-    launch.href = relay.wallet_uri
-    launch.hidden = false
-
-    const approval = await connect.waitForApproval()
-    if (approval.accountId !== authority) {
-      throw new Error('wallet approved a different I105 account')
-    }
-    if (toHex(approval.signingPublicKey) !== publicKeyHex) {
-      throw new Error('enrolled public key does not control authority')
-    }
-    const auth = await createConnectCanonicalRequestAuth(connect)
-
-    const transfer = {
-      authority,
-      asset_definition_id: assetDefinitionId,
-      asset_balance_scope: 'global',
-      amount,
-      destination,
-      fee_payment: {
-        payer: 'authority',
-        value: { charge_limits: [], gas_limit: null },
-      },
-      creation_time_ms: Date.now(),
-      transaction_ttl_ms: 120_000,
-      memo: 'iroha-cookbook-wallet-connect',
-    }
-
-    const prepared = await postSignedJson(
-      '/v1/assets/transfer',
-      transfer,
-      auth,
-      networkId,
-    )
-    if (!prepared.ok || prepared.submitted) {
-      throw new Error('Torii did not return an unsigned transaction payload')
-    }
-    const limits = prepared.intent.fee_payment.value.charge_limits
-    if (
-      limits.some(
-        (limit) =>
-          limit.asset_definition_id !== faucetFeeAssetDefinitionId,
-      )
-    ) {
-      throw new Error(
-        'live fee quote uses an asset other than the faucet policy asset',
-      )
-    }
-
-    const signature = await connect.signTransaction(
-      decodeBase64(prepared.transaction_payload_b64),
-    )
-    if (signature.length !== 64) {
-      throw new Error('wallet returned a non-Ed25519 signature length')
-    }
-
-    const submitted = await postSignedJson(
-      '/v1/assets/transfer',
-      {
-        ...transfer,
-        public_key_hex: publicKeyHex,
-        signature_base64: encodeBase64(signature),
-      },
-      auth,
-      networkId,
-    )
-    if (!submitted.ok || !submitted.submitted) {
-      throw new Error('signed transfer was not accepted')
-    }
-
-    return {
-      transactionHash: submitted.transaction_hash_hex,
-      pipelineStatus: await waitForApplied(submitted.transaction_hash_hex),
-    }
   } finally {
-    connect?.close('application finished request')
+    await session.close('request finished')
     await deleteConnectSession(baseUrl, relay.sid, {
       tokenManagement: relay.token_management,
     })
@@ -243,11 +201,35 @@ export async function transferWithWallet({
 }
 ```
 
-Держите `token_app`, `token_management` и `token_relay` в памяти приложения. Только при запуске кошелька URI/токен передаются в кошелек. Подтверждение Connect подписывается идентификацией аккаунта; X25519 `walletPublicKey` в подтверждении является временным транспортным ключом, а не ключом подписи Ed25519 аккаунта.
+`networkId` — это `NetworkId`, `launchLink` — элемент ссылки на вашей странице, а `prepare` и `submit` вызывают две конечные точки вашего собственного сервера. `prepare` возвращает полезную нагрузку в виде `Uint8Array`. На сервере используйте `client` из шага 1:
 
-### 3. Используйте типы рамок Rust в реализации кошелька {#_3-use-the-rust-frame-types-in-a-wallet-implementation}
+```js
+export function prepareTransfer({ accountId, destination, quantity, feePayment }) {
+  return client.buildTransferDraft({
+    authority: accountId,
+    sourceAssetId: `${xor}#${accountId}`,
+    destinationAccountId: destination,
+    quantity,
+    feePayment,
+  })
+}
 
-Поверхность протокола Rust может зафиксировать подпись только после того, как кошелек расшифровал запрошенную транзакцию, показал её точное намерение, применил политику и подписал с использованием одобренного ключа учетной записи. Этот помощник принимает эту проверенную подпись; он не создает её самостоятельно:
+export function submitTransfer(draft, { signingPublicKey, signature }) {
+  return client.finalizeAndSubmit(
+    draft.signable,
+    Buffer.from(signature, 'hex'),
+    { signingPublicKey: Buffer.from(signingPublicKey, 'hex') },
+  )
+}
+```
+
+Отправьте `draft.signable.payloadBytes` на страницу, а черновик оставьте на сервере. `finalizeAndSubmit` отклоняет ключ, который не управляет аккаунтом, и подпись, которая не соответствует полезной нагрузке.
+
+И страница, и Torii должны использовать HTTPS, а в конфигурации Torii источник страницы должен быть указан в `torii.cors.allowed_origins` при `torii.cors.enabled = true`. В дереве исходного кода также есть готовая кнопка с диалогом для связывания, [`@iroha/connect-widget`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/javascript/iroha_connect_widget/README.md).
+
+### 5. Используйте типы кадров Rust в реализации кошелька {#_5-use-the-rust-frame-types-in-a-wallet-implementation}
+
+Интерфейс протокола на Rust может запечатать подпись только после того, как кошелёк декодировал запрошенную транзакцию, показал её точное содержание, применил политику и подписал её одобренным ключом аккаунта. Эта вспомогательная функция принимает такую проверенную подпись, а не создаёт поддельную:
 
 ```rust
 use iroha_crypto::{Algorithm, Signature};
@@ -275,39 +257,41 @@ fn seal_wallet_signature(
 }
 ```
 
-Примеры репозитория `connect_app` и `connect_wallet` являются демонстрациями протокола: приложение выводит URI кошелька вместе с его токеном в стандартный вывод, а кошелёк получает свои токены в виде аргументов командной строки и подписывает запрошенные байты, не декодируя и не отображая их. Используйте их только для изучения фреймов, никогда не как реализацию кошелька Taira.
+Примеры `connect_app` и `connect_wallet` показывают полную последовательность кадров для каждой стороны. Они выводят подробности протокола и ничего не спрашивают у пользователя, поэтому используйте их для изучения кадров и локального тестирования, но никогда — как кошелёк для публичной сети.
 
-## Проверить {#verify}
+## Проверка {#verify}
 
-Сохраните возвращённый криптографический хеш и подтвердите пост-состояние назначения через публичный эндпоинт держателей API:
+Найдите транзакцию по выведенному хешу, затем прочитайте баланс получателя:
 
 ```bash
-HOLDER_FILTER="account_id = \"$DESTINATION_ACCOUNT\" and scope = \"global\""
-curl -fsS -G \
-  -H 'Accept: application/json' \
-  "https://taira.sora.org/v1/assets/$ASSET_DEFINITION_ID/holders" \
-  --data-urlencode "filter=$HOLDER_FILTER" |
-  jq .
+TRANSACTION_HASH='the printed transaction hash'
+
+iroha --config ./localnet/client.toml tx get --hash "$TRANSACTION_HASH"
+
+iroha --config ./localnet/client.toml \
+  ledger asset get --definition-alias xor#universal \
+  --account "$DESTINATION_ACCOUNT"
 ```
 
-Проверка проходит успешно только тогда, когда JavaScript официант наблюдает за `Applied` для предоставленного криптографического хэша транзакции, и приемник отображает перевод. Одобрение HTTP или одобрение кошелька само по себе не является окончательностью распределённого реестра блокчейна.
+Проверка успешна, только если приложение сообщает `Applied` для отправленного хеша, а баланс получателя включает перевод. Одно лишь одобрение кошелька или принятие HTTP-запроса не означает окончательности в реестре.
 
 ## Устранение неполадок {#troubleshooting}
 
-- `503` с кодом `connect_disabled` или `404` от `registerConnectSession` означает, что на этом узле невозможно создать сеанс ретрансляции. Переключитесь на включенную локальную сеть; не возвращайтесь к транспортировке токенов приложения или управления самостоятельно.
-- `USER_DENIED` — это решение кошелька. Сохраняйте его как результат для конечного пользователя, вместо того чтобы открывать повторяющиеся запросы на одобрение.
-- Несоответствие одобрения и аккаунта или недействительная подпись одобрения должны приводить к закрытию сессии. Никогда не просите кошелёк подписывать после неудачного связывания идентичности.
-- `public_key_hex does not control authority` означает данные регистрации, и утвержденная идентичность I105 не совпадает. Временный ключ транспортировки кошелька не может использоваться в этом поле.
-- Отклонённая отдельная подпись обычно означает, что поле запроса или текущая оценка комиссии изменились между подготовкой и отправкой. Создайте новый запрос; никогда не переносите старую подпись.
-- Точная повторная отправка уже принятого подписанного запроса является идемпотентной. Сначала запросите хэш криптографической транзакции, который был возвращен, прежде чем рассматривать тайм-аут как причину для начала заново.
+- Ответ `404` или `503` при создании сеанса означает, что этот узел не ретранслирует сеансы Connect. Используйте узел с `connect.enabled = true`; не передавайте кошельку токены приложения или управления самостоятельно.
+- `Connect WebSocket requires wss://` означает, что Torii использует обычный HTTP. Задавайте `allowInsecure` только для локальной сети.
+- Отклонённое одобрение — это решение пользователя. Считайте его окончательным и не открывайте запросы на одобрение снова и снова.
+- `approval_account_mismatch` означает, что ключ подписи кошелька не управляет аккаунтом, который кошелёк указал. Закройте сеанс и не запрашивайте подпись.
+- Если ошибка комиссии сообщает, что в подписанном намерении нет лимита списания или что рассчитанная комиссия превышает подписанный максимум, значит, `chargeLimits` слишком мал или в нём указан другой актив. Соберите новую транзакцию; старая подпись не распространяется на новые лимиты.
+- Ошибка `NexusAppError`, у которой `submissionState` равен `unknown` или `submitted`, может относиться к транзакции, которую Torii уже принял. Прежде чем начинать заново, проверьте `signedTransactionHashHex`.
 
-## Исходные и связанные документы {#source-and-related-docs}
+## Исходный код и связанные документы {#source-and-related-docs}
 
-- [Реализация Browser Connect на закрепленной редакции исходного кода](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/javascript/iroha_js/src/connect.browser.js)
-- [Browser Connect тестирует на закрепленной ревизии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/javascript/iroha_js/test/connect.browser.test.js)
-- [Rust пример фрейма приложения на закреплённой версии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii_shared/examples/connect_app.rs)
-- [Rust пример рамки кошелька на закрепленной версии исходного кода](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii_shared/examples/connect_wallet.rs)
-- [Закрепленная схема Torii OpenAPI](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/artifacts/openapi/torii.json)
-- [SORA Nexus услуги](/ru/blockchain/sora-nexus-services.md)
+- [Клиент приложений SORA Nexus на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/javascript/iroha_js/src/nexusApp.js)
+- [Реализация Connect для браузера на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/javascript/iroha_js/src/connect.browser.js)
+- [Тесты Connect для браузера на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/javascript/iroha_js/test/connect.browser.test.js)
+- [Пример кадра приложения на Rust на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii_shared/examples/connect_app.rs)
+- [Пример кадра кошелька на Rust на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii_shared/examples/connect_wallet.rs)
+- [Ключи подписи аккаунта на закреплённом коммите](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/account_signing_keys.md)
+- [Сервисы SORA Nexus](/ru/blockchain/sora-nexus-services.md)
 - [Взаимозаменяемые активы](./fungible-assets.md)
-- [Отправлять и проверять транзакции](./submit-and-verify-transactions.md)
+- [Отправка и проверка транзакций](./submit-and-verify-transactions.md)

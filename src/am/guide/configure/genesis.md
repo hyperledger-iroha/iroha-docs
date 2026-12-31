@@ -1,16 +1,16 @@
 ---
 translation_locale: am
 translation_source: /guide/configure/genesis.md
-translation_source_hash: 38857a8b1b1e130f014892d4198546efe95e0f206469927c67bf2efc54b129de
+translation_source_hash: 1734b399bf8a913716168f6b88b3e2976190488ed2cdce247b7ce89a6f9a1ec0
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta+reviewed-first-release-source-amendment
+translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra+reviewed-first-release-source-amendment
 ---
 
-# blockchain ጀነሲስ {#genesis}
+# የጀነሲስ ብሎክ {#genesis}
 
 [`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
 
-Blockchain ጀነሲስ የመጀመሪያውን ሰንሰለት ሁኔታ ይገልጻል። ሊስተካከል የሚችል ምንጭ JSON ቴክኒካል ማኒፌስት ነው፣ እና Iroha 3 ኖድ የተፈረመ Norito የግብይት ፋይል ይጠቀማል።
+የጀነሲስ ብሎክ የሰንሰለቱን መነሻ ሁኔታ ይወስናል። ሊስተካከል የሚችለው ምንጭ የJSON ገላጭ ፋይል ሲሆን የIroha 3 ኖድ የሚጠቀመው ፊርማ ያለውን የNorito ፋይል ነው። የአውታረ መረቡ ID በተፈረመው ፋይል ውስጥ ያለው ብሎክ ሃሽ ነው። ስለዚህ የተለያዩ የጀነሲስ ፋይሎች ያሏቸው ሁለት አውታረ መረቦች ተመሳሳይ የሰንሰለት ID ቢጠቀሙም የተለያዩ አውታረ መረቦች ናቸው።
 
 ::: details ነባሪ የጀነሲስ ምንጭ አብነት (defaults/genesis.template.json)
 
@@ -20,43 +20,75 @@ Blockchain ጀነሲስ የመጀመሪያውን ሰንሰለት ሁኔታ ይ�
 
 ## ፋይሎች {#files}
 
-ዋናው ማከማቻ በ`defaults/genesis.template.json` መደበኛ የምንጭ አብነት ያቀርባል። አብነት ያልተሟላ ነው፤ `kagami genesis materialize` ወደ ማኒፌስት እስኪቀይረው ድረስ ሊረጋገጥ፣ ሊፈረም ወይም በኖድ ሊጠቀም አይችልም። Kagami የፈጠራቸው አውታረ መረቦች የራሳቸውን ማኒፌስትና የተፈረመ ግብይት በውጤት ማውጫው ይጽፋሉ:
+ዋናው የኮድ ማከማቻ በ`defaults/genesis.template.json` ያልተሟላ የምንጭ አብነት ያቀርባል። የ`.template.json` ፋይልን ትክክለኛነት ማረጋገጥ፣ መፈረም ወይም በኖድ ላይ መጠቀም አይቻልም። Kagami አውታረ መረቦችን ሲፈጥር የተሟላ ገላጭ ፋይልና የተፈረመውን ፋይል በውጤት ማውጫው ውስጥ ይጽፋል፦
 
 ```bash
 kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-በዚያ ማውጫ ውስጥ ያለው የመነጨው `README.md` ትክክለኛውን ፋይሎች ይመዘግባል እና ለተመረጠው መገለጫ ትዕዛዞችን ያስጀምራል።
+`kagami localnet generate` እና `kagami network create` ሁለቱም የሚከተሉትን ፋይሎች ይጽፋሉ፦
 
-## የአውታረ መረብ አቻ ውቅር {#peer-configuration}
+| ፋይል | ይዘት | የሚያስፈልገው አካል |
+| -------------------------- | ------------------------------------------------------- | --------------------------------------- |
+| `genesis.json` | ሊስተካከል የሚችል ገላጭ ፋይል | አውታረ መረቡን የሚፈጥረው ሰው |
+| `genesis.signed.nrt` | ፊርማ ያለው የጀነሲስ ብሎክ | ሁሉም ኖዶች |
+| `genesis.expected_hash` | የአውታረ መረብ ID በአንድ መስመር | ሁሉም ኖዶችና ደንበኞች |
+| `genesis.public_key` | የጀነሲስ ፊርማን የሚያረጋግጥ ቁልፍ | ሁሉም ኖዶች በ`[genesis]` በኩል |
+| `nexus-amx-context.v1.bin` | ፊርማው የሚያካትታቸው የSORA Nexus ቅንብሮች | ሁሉም ኖዶች፣ ለመረዳት ቀላል ለሆኑ የስህተት መልእክቶች |
+| `genesis.private_key` | የመፈረሚያ ቁልፍ፣ ለ`network create` በ`secrets/` ውስጥ ይገኛል | አውታረ መረቡን የፈጠረው ሰው ብቻ፣ ከመረብ ውጭ ያስቀምጡት |
 
-አቻዎች በ`config.toml` ውስጥ ባለው `[genesis]` ክፍል የተፈረመውን የgenesis ግብይት ይጠቅሳሉ፣ የሚጠበቀውን ሃሽም በተለየ ፋይል ያስቀምጣሉ:
+በዚያ ማውጫ ውስጥ የሚፈጠረው `README.md` ለተመረጠው መገለጫ የሚያስፈልጉትን ፋይሎችና የማስጀመሪያ ትእዛዞች በትክክል ይዘረዝራል።
+
+## የአቻ ውቅር {#peer-configuration}
+
+አቻዎች በ`[genesis]` ክፍል ውስጥ የተፈረመውን የጀነሲስ ፋይል ይጠቁማሉ። በ`kagami network create` ለተፈጠረ አውታረ መረብ ይህ ክፍል በጋራው `network.toml` ውስጥ ይገኛል፦
 
 ```toml
 [genesis]
-file = "./genesis.signed.nrt"
-public_key = "ed0120..."
-expected_hash_file = "./genesis.expected_hash"
+file = "genesis.signed.nrt"
+public_key = "GENESIS_PUBLIC_KEY"
+expected_hash_file = "genesis.expected_hash"
 ```
 
-በአውታረ መረቡ ያሉ ሁሉም አቻዎች በተፈረመው የgenesis ግብይትና በgenesis ይፋዊ ቁልፍ መስማማት አለባቸው። እያንዳንዱ ጅምር፣ አዲስም ሆነ ዳግም ጅምር፣ የሚጠበቀውን ሃሽ ይፈልጋል፦ ከ`expected_hash_file` ወይም ከውስጠ-መስመር `expected_hash` በትክክል አንዱን ያዋቅሩ። `kagami genesis sign --expected-hash-out` ፋይሉን ይጽፋል።
+እሴቱን በፋይሉ ውስጥ በቀጥታ ለመጻፍ `expected_hash = "hash:..."` ይጠቀሙ። የተሳሳተ የጀነሲስ ፋይል ያለው ኖድ አይነሳም።
 
-## የብሎክቼይን ጀነሲስ መፈረም {#signing-genesis}
+በአውታረ መረቡ ያሉ አቻዎች በሙሉ በተፈረመው የጀነሲስ ፋይል፣ ከፋይሉ በሚጠበቀው ሃሽና በጀነሲስ ይፋዊ ቁልፍ ላይ መስማማት አለባቸው።
 
-የቴክኒክ ማኒፌስት እራስዎ ካስተካከሉ የአውታረ መረብ እኩዮችን ከመጀመርዎ በፊት ያረጋግጡ እና ይፈርሙ -
+## የጀነሲስ ብሎክ በቋሚነት የሚወስናቸው ነገሮች {#what-genesis-fixes}
+
+ጀነሲስ እንደ ብሎክ 1 አንድ ጊዜ ብቻ ይፈጸማል። የሚከተሉትን ይይዛል፦
+
+- የሰንሰለቱን ID እና የስምምነት ሁነታውን፣ `permissioned` ወይም `npos`
+- የመጀመሪያዎቹን አረጋጋጮች፣ እያንዳንዱ ቁልፍ በባለቤቱ እጅ እንዳለ ከሚያሳይ ማስረጃ ጋር
+- በኋላ ሊቀየር የማይችለውን የብሎክ ማመንጫ የጊዜ ክፍተት
+- የመጀመሪያዎቹን መለያዎች፣ ንብረቶች፣ ፈቃዶችና በሰንሰለቱ ላይ የተቀመጡ ግቤቶች
+- በእያንዳንዱ ኖድ `nexus`፣ `gov` እና `oracle` ውቅር ውስጥ ላሉ የስምምነት ቅንብሮች የሚያገለግል የምስጠራ ማሰሪያ እሴት
+
+በአረጋጋጮች ዝርዝር ውስጥ የአቻዎች ብዛት በትክክል `3f + 1` መሆንና ከ4 እስከ 31 ባለው ክልል ውስጥ መገኘት አለበት። ኖድ የራሱን ፋይል ከተፈረመው የጀነሲስ ብሎክ ጋር እንዴት እንደሚያነጻጽር ለማወቅ [ውቅርና አስተዳደር](/am/guide/configure/overview.md) ይመልከቱ።
+
+## የጀነሲስ ብሎክን መፈረም {#signing-genesis}
+
+ገላጭ ፋይልን በእጅ ካስተካከሉ አቻዎችን ከማስጀመርዎ በፊት ትክክለኛነቱን ያረጋግጡና ይፈርሙበት፦
 
 ```bash
+mkdir ./signed
 kagami genesis validate ./genesis.json
 kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
-  --out-file ./genesis.signed.nrt \
-  --expected-hash-out ./genesis.expected_hash
+  --config ./peer0.toml \
+  --out-file ./signed/genesis.signed.nrt \
+  --expected-hash-out ./signed/genesis.expected_hash \
+  --nexus-context-output ./signed/nexus-amx-context.v1.bin
 ```
 
-`GENESIS_PRIVATE_KEY_FILE` በባለቤት የተያዘ ሁነታ-`0600`፣ ነጠላ-አገናኝ መደበኛ ፋይል አንድ ነጠላ ፕሮቶኮል-ደረጃውን የጠበቀ የግል-ቁልፍ መልቲሃሽ እና የመጨረሻውን አዲስ መስመር የያዘ መሆን አለበት።. Kagami ምሳሌያዊ አገናኞችን አይቀበልም እና በትእዛዝ መስመሩ ላይ ጥሬ የብሎክቼይን ጀነሲስ የግል ቁልፍን በጭራሽ አይቀበልም።.
+`--config` ለባለቤቱ ብቻ ተደራሽ የሆነውን የአንድ አረጋጋጭ ኖድ ፋይል ይጠቅሳል። ፊርማው ኖዶችዎ የሚጠቀሙባቸውን ቅንብሮች እንዲያካትት ይህን አማራጭ ያስተላልፉ። ፋይሉ `extends` መጠቀም የለበትም። Kagami የተለየ ID የያዘን `genesis.expected_hash` ለመተካት ስለማይፈቅድ ወደ አዲስ ማውጫ ይጻፉ። ሦስቱንም የውጤት ፋይሎች ወደ እያንዳንዱ ኖድ ይቅዱ፣ ለደንበኞችም `genesis.expected_hash` ይስጡ። እያንዳንዱ ፊርማ የተፈጠረበትን ጊዜ ስለሚይዝ ያንኑ ገላጭ ፋይል እንደገና መፈረም አዲስ የአውታረ መረብ ID ይፈጥራል።
 
-እያንዳንዱ የተፈረመ genesis፣ በፈቃድ ላይ የተመሠረተም ሆነ NPoS፣ ለእያንዳንዱ አረጋጋጭ የBLS ባለቤትነት ማረጋገጫ ያለው ትክክለኛ የ`3f + 1` አረጋጋጭ አወቃቀር ማካተት አለበት። የKagami `localnet generate`፣ `wizard` እና `sora-network generate` ትዕዛዞች እነዚህን ዝርዝሮች በራሳቸው ያስተናግዳሉ።
+`GENESIS_PRIVATE_KEY_FILE` በባለቤቱ እጅ ያለ፣ የመዳረሻ ሁነቱ `0600` የሆነና አንድ አገናኝ ብቻ ያለው መደበኛ ፋይል መሆን አለበት። አንድ መደበኛ የግል ቁልፍ መልቲሃሽና በመጨረሻው ላይ የአዲስ መስመር ምልክት መያዝ አለበት። Kagami ምሳሌያዊ አገናኞችን ውድቅ ያደርጋል፣ ጥሬ የጀነሲስ የግል ቁልፍንም በትእዛዝ መስመሩ ፈጽሞ አይቀበልም።
 
-## የብሎክቼይን ጀነሲስ እንደገና መፈጸም {#recommitting-genesis}
+በሁለቱም የስምምነት ሁነታዎች ገላጩ ፋይል አረጋጋጮችን ሲዘረዝር እያንዳንዱ ቁልፍ በባለቤቱ እጅ እንዳለ የሚያሳይ ማስረጃ ማካተት አለበት። `kagami localnet generate` እና `kagami network create` እነዚህን ዝርዝሮች በራሳቸው ያሟላሉ።
 
-አዲስ አውታረ መረብ ከራሱ የተፈረመ ጄኔሲስ ይጀምራል። በጊዜያዊ የአካባቢ አውታረ መረብ ውስጥ ሌላ ጄኔሲስ ለመፈተሽ፣ አቻዎቹን ያቁሙ፣ የፈጠሩትን የሁኔታ ማውጫ ይሰርዙ እና ከአዲሱ የተፈረመ ጄኔሲስ ያስጀምሩ። እየሠራ ያለ አውታረ መረብ እንደ ማሻሻያ ዘዴ ጄኔሲሱን ፈጽሞ መተካት የለበትም። የፕሮቶኮል ትርጓሜዎችን ለመለወጥ በአስተዳደር ደንቦች የሚመሩ የምርጫ ሽግግሮች እና ለተመረጡት ትርጓሜዎችና ግዴታዎች የብቃት ማረጋገጫ ያስፈልጋሉ።
+## የጀነሲስ ብሎክን እንደገና ማጽደቅ {#recommitting-genesis}
+
+አቻ የጀነሲስ ብሎክን የሚያጸድቀው ማከማቻው ባዶ ሲሆን ብቻ ነው። አዲስ የጀነሲስ ብሎክ ለመሞከር አቻዎቹን ያቁሙና በአዲስ ማውጫ ውስጥ አዲስ የአካባቢ አውታረ መረብ ይፍጠሩ። የሁኔታ ውሂብ ማውጫውን ብቻ አይሰርዙ። የተፈጠረ አረጋጋጭ ቁልፉ አዲስ መሆኑን ማወጅ የሚችለው አንድ ጊዜ ብቻ ነው። ከዚያ በኋላ የታሪክ መዝገቡ ባዶ ከሆነ አይነሳም።
+
+እየሠራ ባለ አውታረ መረብ ላይ የጀነሲስ ብሎኩን መተካት አይችሉም። የተፈረመው የጀነሲስ ብሎክ ከተለየ አውታረ መረቡም የተለየ ነው። ኖዶቹ የቀድሞውን አውታረ መረብ ብሎኮችና ግንኙነቶች ውድቅ ያደርጋሉ።

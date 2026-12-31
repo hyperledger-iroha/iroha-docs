@@ -67,7 +67,7 @@ the interface that the node admits. Its manifest and source map let tools
 encode calls and explain failures against that exact artifact.
 
 The deployed instance remains pending until its `hajimari` hook completes.
-The account that runs the hook needs [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs)
+The account that runs the hook needs [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs)
 for the deployed address and the hook's exact selector. The instance's current
 account owner can grant `Increment` as `CanUseContractPermission` for the
 deployed address to accounts that may call `increment`. A holder of that
@@ -311,7 +311,7 @@ The fixture controls are:
 | `grant_seiyaku_permission(account, permission)`                                  | Grant one declared permission of the target instance.                         |
 | `grant_seiyaku_lifecycle_permission(account, hook)`                              | Grant access to one declared lifecycle hook.                                  |
 | `grant_seiyaku_effect_permission(permission)`                                    | Give the target contract subject a ledger permission.                         |
-| `grant_seiyaku_transfer_effect_permission(account, asset_definition, dataspace)` | Let the target subject transfer that scoped asset balance.                    |
+| `grant_seiyaku_transfer_effect_permission(account, asset_definition[, dataspace])` | Let the target subject transfer that asset balance; omit `dataspace` for the global balance. |
 | `state_set(path, value)`                                                         | Seed one encoded durable value under the target instance.                     |
 | `upgrade_from("previous.to")`                                                    | Validate seeded prior state and stage the current target as replacement code. |
 | `vrf_epoch_seed(epoch, seed)`                                                    | Seed the 32-byte VRF seed of one exact epoch; unseeded epochs stay absent.    |
@@ -346,7 +346,7 @@ offset to source. Nested failures retain the originating contract's
 location. Nominal application rejections remain separate from VM faults.
 
 The normative reference is the pinned
-[Kotodama V1 language specification](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kotodama_grammar.md);
+[Kotodama V1 language specification](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/kotodama_grammar.md);
 `koto --help` and `koto <command> --help` list every option. Continue with
 [Musubi packages](./musubi.md), the
 [determinism and randomness tutorial](./randomness.md), and the

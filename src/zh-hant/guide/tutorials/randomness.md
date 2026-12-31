@@ -1,10 +1,11 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/tutorials/randomness.md
-translation_source_hash: e520302a5eed5a43d390ace1400841f3a4bb650a6005a8cb340f8c204e3a4d9a
+translation_source_hash: 056f36e3ff888d9d6d5547e560d76421d109e6b1c42ea29f0bb070c073363183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Kotodama 中的確定性與隨機性 {#determinism-and-randomness-in-kotodama}
 
 每個驗證者都必須根據交易和已提交的狀態計算出相同的結果。合約不能將本地時鐘、作業系統亂數產生器、網路回應或特定於硬體的結果用作共識輸入。
@@ -290,4 +291,4 @@ module CommitRevealTests {
 
 參與者可以在看到其他人的選擇後扣留自己的揭示。組合多個揭示的應用需要明確的截止時間、缺失揭示規則，以及其協議所需的任何經濟懲罰。僅靠先提交後揭示的機制無法解決這一激勵問題。
 
-有關基本語言和測試語法，請參閱 [Kotodama 語言之旅](./kotodama.md)。同一合約和測試在固定提交中以 [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.ko) 和 [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.test.ko) 的形式進行追蹤。
+有關基本語言和測試語法，請參閱 [Kotodama 語言之旅](./kotodama.md)。同一合約和測試在固定提交中以 [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.ko) 和 [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.test.ko) 的形式進行追蹤。

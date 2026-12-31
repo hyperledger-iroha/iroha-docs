@@ -1,85 +1,88 @@
 ---
 translation_locale: am
 translation_source: /cookbook/permissions-and-roles.md
-translation_source_hash: 40fe8b19344d8eff66b178dc8576e2e049fef50bd3212fbddc5c0d5f7f37fa03
+translation_source_hash: 9008fda63969030764f8c3b4cb217396613ecb9d444f1bed78ea037c77b85a08
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5
+translation_engine: bing-translator-llm+gpt-6.3-astra+claude-opus-5-5
 ---
-# ፈቃዶች እና ሚናዎች {#permissions-and-roles}
+
+# ፈቃዶችና ሚናዎች {#permissions-and-roles}
 
 ## ውጤት {#outcome}
 
-በአንድ የተወሰነ መለያ ላይ ሜታዳታን ለማዘመን፣ ለተወካይ ለመመደብ፣ ውክልና የተሰጠውን የመጻፍ ክዋኔ ለማረጋገጥ እና ተዛማጅ የተተየበውን Rust መመሪያዎችን ለማሳየት አንድ መለያ ፍቃድ የሚሰጥ ሚና ይፍጠሩ።
+ሁለተኛ መለያ የእርስዎን መለያ ሜታዳታ ብቻ እንዲያዘምን ይፍቀዱ። ወሰኑ የተገለጸ አንድ ፈቃድ በቀጥታ ይሰጣሉ፣ በውክልና መጻፍ መቻሉን ያረጋግጣሉ፣ ከዚያም ፈቃዱን ይሽራሉ። ቀጥሎ ያንኑ ፈቃድ ደጋግመው መጠቀም በሚችሉበት ሚና ውስጥ ያካትታሉ።
 
 ## ቅድመ ሁኔታዎች {#prerequisites}
 
-- በገንዘብ የተደገፈ Taira ደንበኛ ከ[ከ Taira ጋር ይገናኙ](./connect-to-taira.md)።
-- `TARGET_ACCOUNT` እና `DELEGATE_ACCOUNT` ወደ ነጠላ ፕሮቶኮል-መደበኛ I105 መለያ መታወቂያዎች ተቀናብሯል።
-- የፊርማ መለያው `CanManageRoles` መያዝ አለበት እና ወሰን ያለውን ፈቃድ በውክልና መስጠት መቻል አለበት፦ ይህ መለያ ራሱ `TARGET_ACCOUNT` ነው ወይም ለዚያ መለያ `CanModifyAccountMetadata` አስቀድሞ ይዟል። በ Taira ላይ ይህ በፍቃድ የተዘጋ አስተዳደራዊ ተግባር ነው። የመነጨ localnet ደንበኛ `CanManageRoles` አይይዝም፣ ስለዚህ የተግባር መመሪያው ጀነሲሱ ይህን ፈቃድ የሚሰጥ አውታረ መረብ ያስፈልገዋል።
+- በ[Iroha ማስጀመር](/am/get-started/launch-iroha.md) የተፈጠረ የአካባቢ አውታረ መረብ ከ`./localnet/client.toml` ጋር፣ እንዲሁም የ`iroha` እና `kagami` ሁለትዮሽ ፋይሎች።
+- `jq`.
+- ከሚና ጋር ለተያያዙት ደረጃዎች `CanManageRoles` ያለው ፈራሚ። ይህ ፈቃድ በጀነሲስ ጊዜ ይሰጣል። የተፈጠረ የአካባቢ አውታረ መረብ ይህን ፈቃድ አያካትትም። [የጀነሲስ ውቅር](/am/guide/configure/genesis.md) ይመልከቱ።
+
+እንዲደረስበት የሚፈቅዱት የመረቡ የደንበኛ መለያ ነው። ወኪሉን ይፍጠሩና ለአገልግሎት ክፍያ የሚሆን ጥቂት XOR ይላኩለት። ማስተላለፉ መለያውንም ይመዘግባል፦
 
 ```bash
-CONFIG=./taira.client.toml
-ROLE_ID=cookbook_metadata_editors
-test -n "$TARGET_ACCOUNT"
-test -n "$DELEGATE_ACCOUNT"
+CONFIG=./localnet/client.toml
+TARGET_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")"
+TARGET_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$TARGET_KEY")"
+
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir ./localnet/permission-accounts --names delegate
+DELEGATE_CONFIG=./localnet/permission-accounts/delegate.toml
+DELEGATE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$DELEGATE_CONFIG")"
+DELEGATE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$DELEGATE_KEY")"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger asset transfer --definition-alias xor#universal \
+  --account "$TARGET_ACCOUNT" --to "$DELEGATE_ACCOUNT" --quantity 100
 ```
 
-የመጻፍ ክዋኔውን ሲያረጋግጡ ለውክልና ተቀባዩ ሁለተኛ የደንበኛ ውቅር ይጠቀሙ፦
+## ደረጃዎች {#steps}
 
-```bash
-DELEGATE_CONFIG=./taira.delegate.toml
-```
+### 1. ለአንድ መለያ ብቻ የሚሠራ ፈቃድ ይስጡ {#_1-grant-a-permission-scoped-to-one-account}
 
-## እርምጃዎች {#steps}
-
-### 1. ባዶ ሚና ይመዝገቡ {#_1-register-an-empty-role}
-
-እያንዳንዱ ሁኔታ የሚቀይር CLI ትዕዛዝ ክፍያ ከፋዩን በግልፅ ይሰይማል። CLI ከመፈረሙ በፊት ትክክለኛውን ክፍያ በ Taira የክፍያ ንብረት የሚገልጽ የክፍያ ዋጋ ግምት ያቀርባል።
-
-```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  ledger role register --id "$ROLE_ID"
-```
-
-### 2. ወደ ዒላማው መለያ ወሰን ያለው ፈቃድ ያክሉ {#_2-add-a-permission-scoped-to-the-target-account}
-
-የፍቃድ ምልክቶች JSON ነገሮች የተተየቡ ናቸው። መለያውን በ `payload` ውስጥ እንደ I105 መታወቂያ ያስቀምጡት; በዚህ ጥብቅ መስክ ውስጥ ተለዋጭ ስም የሚሰራ አይደለም።
+የፈቃድ ቶከኖች የውሂብ ዓይነታቸው የተወሰነላቸው የJSON ኦብጀክቶች ናቸው። መለያውን በ`payload` ውስጥ በI105 ID መልክ ያስቀምጡ። ይህ ጥብቅ የቅርጽ መስፈርት ያለው መስክ ተለዋጭ ስም አይቀበልም።
 
 ```bash
 jq -cn --arg account "$TARGET_ACCOUNT" \
-  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' |
-  iroha --config "$CONFIG" \
-    --fee-payer authority \
-    ledger role permission grant --id "$ROLE_ID"
+  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' \
+  > can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission grant --id "$DELEGATE_ACCOUNT" < can-edit-target.json
 ```
 
-### 3. ሚናውን ለተወካዩ ይመድቡ {#_3-assign-the-role-to-the-delegate}
+መለያው የራሱን ሜታዳታ ስለሚቆጣጠር ያለ አስተዳዳሪ ጣልቃ ገብነት ይህን ፈቃድ ለሌላ መለያ መስጠት ይችላል።
+
+### 2. በውክልና የተሰጠውን ፈቃድ ይጠቀሙ {#_2-exercise-the-delegated-permission}
+
+ለመጻፍ የተወካዩን ፈራሚና ለአገልግሎት ክፍያ የተመደበውን ቀሪ ሒሳቡን ይጠቀሙ። የJSON እሴቶቹ የሚነበቡት ከመደበኛው ግቤት ነው።
 
 ```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  account role grant \
-  --id "$DELEGATE_ACCOUNT" \
-  --role "$ROLE_ID"
-```
-
-ሚናዎች እና በእነሱ የተሰጡ ፈቃዶች ጊዜያቸው አያልፍም። መዳረሻው ሳያስፈልግ ሲቀር በግልጽ ይሰርዟቸው።
-
-### 4. የተወከለውን ፈቃድ ይጠቀሙ {#_4-exercise-the-delegated-permission}
-
-ለመጻፍ የውክልና ምስጠራ ፈራሚ እና የክፍያ ቀሪ ሂሳብ ይጠቀሙ። JSON እሴቶች ከመደበኛ ግቤት ይነበባሉ።.
-
-```bash
-printf '"delegated"\n' |
-  iroha --config "$DELEGATE_CONFIG" \
-    --fee-payer authority \
+printf '"delegated"' |
+  iroha --config "$DELEGATE_CONFIG" --fee-payer authority \
     account meta set \
     --id "$TARGET_ACCOUNT" \
     --key cookbook_access
 ```
 
-ተመሳሳይ ሞዴል ለ Rust ደንበኞች ይገኛል። እዚህ `client` እንደ `registrar_account` የሚፈርም `iroha::blocking::Client` ነው፤ `registrar_account` ልክ በ CLI ፍሰት ውስጥ እንደሚደረገው የሚናው የመጀመሪያ ባለቤት ይሆናል። ሦስቱም የመለያ ተለዋዋጮች አስቀድመው የተተነተኑ `AccountId` እሴቶች ናቸው፦
+### 3. ፈቃዱን በሚና ውስጥ ያካትቱ {#_3-put-the-permission-in-a-role}
+
+ሚና ስም የተሰጠው የፈቃዶች ስብስብ ነው። በርካታ መለያዎች ተመሳሳይ መዳረሻ ሲፈልጉ ሚና ይጠቀሙ። ፈራሚው `CanManageRoles` ያስፈልገዋል። `ledger role register` ባዶ ሚና ፈጥሮ ለፈራሚው ይመድባል። ቀጣዮቹ ትእዛዞች ፈቃዱን ይጨምሩና ሚናውን ለወኪሉ ይመድባሉ፦
+
+```bash
+ROLE_ID=cookbook_metadata_editors
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role register --id "$ROLE_ID"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role permission grant --id "$ROLE_ID" < can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account role grant --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+የRust ደንበኞችም ይህንኑ አሠራር መጠቀም ይችላሉ። እዚህ `client` በ`registrar_account` ስም የሚፈርም `iroha::blocking::Client` ነው። ልክ እንደ CLI ሂደቱ ይህ መለያ የሚናው የመጀመሪያ ባለቤት ይሆናል። ሦስቱም የመለያ ተለዋዋጮች ቀድሞ ተተንትነው የተዘጋጁ የ`AccountId` እሴቶች ናቸው፦
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -101,37 +104,62 @@ client.submit_all::<InstructionBox>(
 )?;
 ```
 
-## አረጋግጥ {#verify}
+### 4. የመዳረሻ ፈቃዱን ይሻሩ {#_4-revoke-the-access}
 
-የሚና የፈቃድ ስጦታዎችን የሚያካትቱትን የተወካዩን በሥራ ላይ ያሉ ፈቃዶች ያንብቡ፣ ከዚያም በተወካዩ የተጻፈውን ትክክለኛ እሴት ያንብቡ፦
+ፈቃዶችና ሚናዎች የማብቂያ ጊዜ የላቸውም። መዳረሻው ከእንግዲህ ሳያስፈልግ ሲቀር ይሻሯቸው፦
 
 ```bash
-iroha --config "$CONFIG" --machine account permission list \
-  --id "$DELEGATE_ACCOUNT" --all \
-  | jq -e --arg account "$TARGET_ACCOUNT" \
-    '.items | any(.name == "CanModifyAccountMetadata"
-      and .payload.account == $account)'
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission revoke --id "$DELEGATE_ACCOUNT" < can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account role revoke --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+ሚናውን ካልፈጠሩ ሁለተኛውን ትእዛዝ ይዝለሉ።
+
+## ማረጋገጥ {#verify}
+
+ከደረጃ 2 በኋላ ፈቃዱንና ወኪሉ የጻፈውን ትክክለኛ እሴት ያንብቡ፦
+
+```bash
+iroha --config "$CONFIG" account permission list --id "$DELEGATE_ACCOUNT"
 
 iroha --config "$CONFIG" account meta get \
   --id "$TARGET_ACCOUNT" \
   --key cookbook_access
 ```
 
-የተወካዩ በሥራ ላይ ያሉ ፈቃዶች በ`TARGET_ACCOUNT` ወሰን የተገደበ `CanModifyAccountMetadata` መያዝ አለባቸው፣ እና የተነበበው ሜታዳታ `"delegated"` መመለስ አለበት። Torii በተፈረሙ መጠይቆች የሚቀርቡ የሚና ዝርዝር ጥያቄዎችን ውድቅ ያደርጋል፣ ስለዚህ የምደባው ማረጋገጫ በሥራ ላይ ያሉ ፈቃዶች ዝርዝር ነው።
+የፈቃዶች ዝርዝሩ ለ`TARGET_ACCOUNT` ብቻ የሚሠራ `CanModifyAccountMetadata` መያዝ አለበት። ሜታዳታውን ሲያነቡ `"delegated"` መመለስ አለበት።
 
-## መላ ፍለጋ {#troubleshooting}
+ከደረጃ 3 በኋላ የምደባውን ሁለቱንም ወገኖች ያንብቡ፦
 
-- ሚናውን በሚመዘግቡበት፣ በሚያርትዑበት ወይም በሚመድቡበት ጊዜ የሚመጣ `Not permitted` ምስጠራ ፈራሚው የሚፈለገው የ Taira ስልጣን ይጎድለዋል ማለት ነው። ወሰን ያለውን ቶከን በአለምአቀፍ ቶከን አይተኩ፤ ትክክለኛውን የፈቃድ ስጦታ ይጠይቁ።
-- ጭነት የመተንተን ስህተት ብዙውን ጊዜ `account` ከ`payload` ጎን ተቀምጧል፣ ከ I105 መታወቂያ ይልቅ ተለዋጭ ስም ቀርቧል፣ ወይም የ JSON እሴቱ ሁለት ጊዜ ተጠቅሷል።
-- የክፍያ አለመቀበል የዚያን እርምጃ የሚያቀርበው ምስጠራ ፈራሚ ጉዳይ ነው። አስተዳዳሪውን እና ተወካዩን እያንዳንዱ የክፍያ ዋጋ ግምት በሚሰይመው የክፍያ ንብረት በተናጥል በገንዘብ ይደግፉ።
-- የተሳካ ሚና ስጦታ በቶከኖቹ ውስጥ የተቀመጠውን ወሰን አይሽረውም። ይህ ሚና በፍቃድ ጭነት ውስጥ የተሰየመውን መለያ ብቻ ማሻሻል ይችላል።
+```bash
+iroha --config "$CONFIG" account role list --id "$DELEGATE_ACCOUNT"
+
+iroha --config "$CONFIG" --machine account permission list \
+  --id "$DELEGATE_ACCOUNT" --all \
+  | jq -e --arg account "$TARGET_ACCOUNT" \
+    '.items | any(.name == "CanModifyAccountMetadata"
+      and .payload.account == $account)'
+```
+
+ከደረጃ 4 በኋላ በደረጃ 2 የፈጸሙትን የመጻፍ ክዋኔ ይድገሙ። መረቡ ውድቅ ማድረግ አለበት።
+
+## ችግሮችን መፍታት {#troubleshooting}
+
+- `Can't register role` ከታየ ፈራሚው `CanManageRoles` የለውም። ወሰን ያለውን ፈቃድ ሰፋ ባለ ፈቃድ አይተኩ። የመረቡን ኦፕሬተር ፈቃዱን እንዲሰጥዎ ይጠይቁ።
+- ፈቃድ ሲሰጡ የፈቃዱን ስም የሚጠቅስ ስህተት ከታየ ፈራሚው በፈቃዱ ይዘት ውስጥ ያለውን አካል አይቆጣጠርም ማለት ነው። ፈቃዱን ለሌላ ሊያስተላልፍ የሚችለው ፈቃዱ የሚመለከተው መለያ ወይም ፈቃዱን ቀድሞ የያዘ መለያ ብቻ ነው።
+- ይዘቱን ሲተነትኑ ስህተት ከተከሰተ ብዙውን ጊዜ ምክንያቱ `account` ከ`payload` ጎን መቀመጡ፣ በI105 ID ፈንታ ተለዋጭ ስም መሰጠቱ ወይም የJSON እሴቱ ሁለት ጊዜ በጥቅስ ምልክቶች መከበቡ ነው።
+- የአገልግሎት ክፍያው ውድቅ ከተደረገ ጉዳዩ የዚያን ደረጃ ግብይት የሚያስገባውን ፈራሚ ይመለከታል። ለአስተዳዳሪውና ለወኪሉ ለየብቻ ገንዘብ ያስገቡ።
+- የሌላ መለያን ሚናዎች ወይም ፈቃዶች ለማንበብ በዚያ መለያ ላይ የሚሠራ `CanReadAccountData` ወይም `CanReadAllLedgerData` ያስፈልጋል።
 - ለማጽዳት `account role revoke`፣ ከዚያ `ledger role permission revoke`፣ እና በመጨረሻም `ledger role unregister`ን ያሂዱ። እያንዳንዳቸው የተለየ የመጻፍ ክዋኔ ናቸው እና `--fee-payer authority` ማካተት አለባቸው።
 
-## ምንጭ እና ተዛማጅ ሰነዶች {#source-and-related-docs}
+## የምንጭ ኮድና ተዛማጅ ሰነዶች {#source-and-related-docs}
 
-- [በተሰካው የምንጭ-ኮድ ክለሳ ላይ የሚና ውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/roles.rs)
-- [በተሰካው የምንጭ-ኮድ ክለሳ ላይ የፍቃድ ውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/permissions.rs)
-- [አብሮ የተሰራ የፍቃድ ውሂብ ሞዴል በተሰካው የምንጭ-ኮድ ክለሳ ላይ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs)
-- [ፈቃዶች እና ሚናዎች](/am/blockchain/permissions.md)
-- [የፍቃድ ቶከን ማጣቀሻ](/am/reference/permissions.md)
-- [ሜዳዳታ](./metadata.md)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት የሚናዎች የውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/roles.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያሉት የፈቃዶች የውህደት ሙከራዎች](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/permissions.rs)
+- [በተወሰነው የምንጭ ኮድ ክለሳ ያለው የአብሮገነብ ፈቃዶች የውሂብ ሞዴል](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs)
+- [ፈቃዶችና ሚናዎች](/am/blockchain/permissions.md)
+- [የፈቃድ ቶከኖች ማጣቀሻ](/am/reference/permissions.md)
+- [ሜታዳታ](./metadata.md)

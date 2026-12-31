@@ -1,16 +1,16 @@
 ---
 translation_locale: am
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 2b95dab852401e7e466fe3e0a9785b035a42d35a3f61ccb937a61b4a47db1e39
+translation_source_hash: 2dd233665d54608ccaa8030c0671df8af9f716f2bf8f00a841a6569abe698cd9
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra
 ---
 
 # የደንበኛ ውቅር {#client-configuration}
 
 [`iroha` · `iroha3d` · `kagami`](/am/reference/binaries.md)
 
-Iroha CLI እና SDK ደንበኞች የ TOML ውቅር ይጠቀማሉ። ማከማቻው የአሁኑን ነባሪ በ `defaults/client.toml` ይልካል። የተፈጠሩ የአካባቢ አውታረ መረቦች እንዲሁ ተዛማጅ `client.toml` ወደ ውፅዓት ማውጫቸው ይጽፋሉ።
+የIroha CLI እና SDK ደንበኞች የTOML ውቅር ይጠቀማሉ። ወቅታዊው ነባሪ ውቅር በኮድ ማከማቻው ውስጥ በ`defaults/client.toml` ይገኛል። የአካባቢ አውታረ መረቦች ሲፈጠሩም ተዛማጅ `client.toml` በውጤት ማውጫቸው ውስጥ ይጻፋል።
 
 ::: details የደንበኛ ውቅር አብነት
 
@@ -18,38 +18,41 @@ Iroha CLI እና SDK ደንበኞች የ TOML ውቅር ይጠቀማሉ። ማ�
 
 :::
 
+## የደንበኛ ውቅር ይገንቡ {#build-a-client-configuration}
+
+አውታረ መረብ ይምረጡ እና የመነሻ አብነት ያውርዱ። ቦታ ያዥዎችን በራስዎ ማሽን ይተኩ። ሰንሰለቱን እና የአውታረ መረብ መለያዎችን ከኦፕሬተሩ ጋር ያረጋግጡ። የግል ቁልፉን በተለየ ፋይል ውስጥ ያስቀምጡ.
+
+<ClientTemplate />
+
 ## ዋና መስኮች {#core-fields}
 
-ቢያንስ የደንበኛ ውቅር ሰንሰለቱን፣ የአውታረ መረቡን ማንነት፣ የTorii መገናኛ ነጥብ፣ የመለያውን የአውታረ መረብ አውድ እና የፊርማ ቁልፍ ይለያል:
+የደንበኛ ውቅር ቢያንስ ሰንሰለቱን፣ አውታረ መረቡን፣ የTorii ግንኙነት ነጥብንና ፈራሚውን መለያ ይለያል፦
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
-network_id = "hash:32C903E5B3497E34C2B844EBFE8A39C19E6CF8F95D44C1FFB8BA9DCB42F91149#A2F0"
-torii_url = "http://127.0.0.1:8080/"
+network_id_file = "genesis.expected_hash"
+torii_url = "http://127.0.0.1:8080"
 
 [account]
 chain_discriminant = 753
 public_key = "ed0120..."
-private_key = "802620..."
+private_key_file = "secrets/operator.key"
 ```
 
-- `chain` የቀረቡትን ግብይቶች ያሉበትን ሰንሰለት ይመርጣል።
+- `chain` የሚገቡት ግብይቶች የሚመለከቱትን ሰንሰለት ይመርጣል።
+- `network_id_file` የተፈረመው የጀነሲስ ፋይል አጠገብ Kagami የሚጽፈውን `genesis.expected_hash` ፋይል ይጠቅሳል። እሴቱን በውቅር ፋይሉ ራሱ ውስጥ ለመጻፍ `network_id = "hash:..."` ይጠቀሙ። ከሁለቱ አንዱን ብቻ ያዋቅሩ። የአውታረ መረብ ID የሚገኘው ከጀነሲስ ብሎክ ስለሆነ ተመሳሳይ የሰንሰለት ID ያላቸውን ሁለት አውታረ መረቦች ይለያል።
 - `network_id` ከgenesis የተመነጨ፣ እያንዳንዱ የተፈረመ ጥያቄ የሚያያዝበት የአውታረ መረብ ማንነት ነው። `network_id` ወይም `network_id_file` ከሁለቱ አንዱን ብቻ ያዋቅሩ፤ ኖድ እሴቱን በ`GET /v1/accounts/capabilities` ያሳውቃል።
-- `torii_url` በኔትወርክ አቻ Torii HTTP API ላይ ይጠቁማል።
-- `[account].chain_discriminant` የአውታረ መረቡን I105 የመለያ ቅድመ ቅጥያ ይመርጣል። ይፋዊ አውታረ መረቦች በምትኩ `[account].profile = "taira"` ወይም `"minamoto"` መጠቀም ይችላሉ። ከሁለቱ አንዱ ያስፈልጋል፤ ሁለቱም ሲዘጋጁ መስማማት አለባቸው። ቀኖናዊው `AccountId` ራሱ ጎራ የለውም።
-- `[account].public_key` እና `[account].private_key` ግብይቶችን ይፈርማሉ፤ `private_key_file` የ`private_key` ምትክ ሊሆን ይችላል።
+- `torii_url` የአቻውን Torii HTTP API ያመለክታል።
+- `[account].chain_discriminant` [የI105 መለያ አድራሻዎችን](/am/reference/i105.md) የአውታረ መረብ ቅድመ ቅጥያ ይመርጣል። ለይፋዊ የSORA አውታረ መረብ በምትኩ `profile = "taira"` ወይም `profile = "minamoto"` መጻፍ ይችላሉ።
+- `[account].public_key` እና ተጓዳኙ የግል ቁልፍ ግብይቶችን ይፈርማሉ። ከ`private_key_file` እና `private_key` አንዱን ብቻ ያዋቅሩ። የቁልፍ ፋይሉ ባለቤቱ ብቻ ሊያነበው የሚችል መደበኛ ፋይል መሆን አለበት።
 
-መለያው አስቀድሞ በሰንሰለት ላይ መኖር አለበት። ለነባሪው የአካባቢ አውታረመረብ፣ ይህ የሚስተናገደው በተጠቀለለው blockchain ጀነሲስ ቴክኒካል ማኒፌስት ነው።
+ያልታወቁ ቁልፎች ውድቅ ይደረጋሉ። የመለያ ID ጎራ ስለሌለው `[account]` የ`domain` መስክ የለውም።
 
-::: info የጉዳይ ትብነት
+መለያው ቀድሞውኑ በሰንሰለቱ ላይ መኖር አለበት። በነባሪው የአካባቢ አውታረ መረብ ላይ ይህን የሚያከናውነው አብሮ የሚቀርበው የጀነሲስ ገላጭ ፋይል ነው።
 
-Iroha ስሞች ከነጠላ ፕሮቶኮል-መደበኛ ትንተና በኋላ ለጉዳይ ሚስጥራዊነት ያላቸው ናቸው።. ለምሳሌ፣ `wonderland.universal`፣ `Wonderland.universal` እና `looking_glass.universal` የተለዩ የጎራ ቃል በቃል ናቸው።
+## መሠረታዊ የማንነት ማረጋገጫ {#basic-authentication}
 
-:::
-
-## መሰረታዊ ማረጋገጫ {#basic-authentication}
-
-የአማራጭ `[basic_auth]` ክፍል ለደንበኛ ጥያቄዎች HTTP `Authorization` ራስጌን ይጨምራል። Iroha የአውታረ መረብ እኩዮች እነዚህን ምስክርነቶች በቀጥታ አይተረጉሙም; Torii እንደ Nginx ካሉ የተገላቢጦሽ ፕሮክሲ ጀርባ ሲሆን ይጠቀሙባቸው።
+አማራጩ የ`[basic_auth]` ክፍል በደንበኛው ጥያቄዎች ላይ የHTTP `Authorization` ራስጌ ይጨምራል። የIroha አቻዎች እነዚህን የማንነት ማረጋገጫዎች በቀጥታ አያነቡም። Torii እንደ Nginx ካለ ተገላቢጦሽ ፕሮክሲ ጀርባ ሲሆን ይጠቀሙባቸው።
 
 ```toml
 [basic_auth]
@@ -59,7 +62,7 @@ password = "ilovetea"
 
 ## የግብይት ቅንብሮች {#transaction-settings}
 
-የግብይት ባህሪ ከ`[transaction]` ክፍል ጋር ተዋቅሯል -
+የግብይት አሠራርን በ`[transaction]` ክፍል ያዋቅራሉ፦
 
 ```toml
 [transaction]
@@ -68,31 +71,52 @@ status_timeout_ms = 15000
 nonce = false
 ```
 
-- `time_to_live_ms` የግብይቱ የህይወት ዘመን በሚሊሰከንዶች ውስጥ ነው።
-- `status_timeout_ms` ደንበኛው የግብይት ሁኔታን ለምን ያህል ጊዜ እንደሚጠብቅ ይቆጣጠራል።
-- `nonce = true` ደንበኛው የምስጠራ ኖሴ እሴትን እንዲያካትት ይጠይቃል ስለዚህ ተደጋጋሚ ግብይቶች የተለያዩ ምስጠራ ሃሽዎችን ያመነጫሉ።
+- `time_to_live_ms` ግብይቱ የሚቆይበትን ጊዜ በሚሊሰከንድ ይገልጻል።
+- `status_timeout_ms` ደንበኛው የግብይቱን ሁኔታ ለማወቅ ምን ያህል ጊዜ እንደሚጠብቅ ይወስናል።
+- `nonce = true` የተደገሙ ግብይቶች የተለያዩ ሃሾች እንዲያስገኙ ደንበኛው ለአንድ ጊዜ ብቻ የሚያገለግል እሴት እንዲያካትት ይጠይቃል።
 
-## የወረፋ ቅንብሮችን ያገናኙ {#connect-queue-settings}
+የሚታዩት እሴቶች ነባሪዎቹ ናቸው። `time_to_live_ms` ቢያንስ 1000 መሆን አለበት፣ `status_timeout_ms` ደግሞ ከ`time_to_live_ms` መርዘም አይችልም።
 
-`iroha` CLI ለአካባቢያዊ የወረፋ ሁኔታ አማራጭ `[connect]` ክፍልም ያነባል። እንደገና ጥቅም ላይ የሚውለው የSDK ውቅር ይህን አይቀበልም:
+ውቅሩ የግብይት አገልግሎት ክፍያዎችን ማን እንደሚከፍል አይገልጽም። CLI ሲጠቀሙ ግብይት በሚያስገባ እያንዳንዱ ትእዛዝ ላይ ከፋዩን ይምረጡ፣ ለምሳሌ `--fee-payer authority` በመጠቀም።
+
+## በአካባቢ ተለዋዋጮች የሚተኩ እሴቶች {#environment-overrides}
+
+SDK እና CLI እነዚህን ተለዋዋጮች ያነባሉ። ለተለዋዋጭ እሴት ከተሰጠው በፋይሉ ውስጥ ካለው ይቀድማል፦
+
+| ተለዋዋጭ | መስክ |
+| ------------------------------------------------- | ------------------------------------------------- |
+| `CHAIN` | `chain` |
+| `NETWORK_ID` | `network_id` |
+| `TORII_URL` | `torii_url` |
+| `ACCOUNT_PROFILE` | `account.profile` |
+| `ACCOUNT_CHAIN_DISCRIMINANT` | `account.chain_discriminant` |
+| `ACCOUNT_PUBLIC_KEY` | `account.public_key` |
+| `ACCOUNT_PRIVATE_KEY`, `ACCOUNT_PRIVATE_KEY_FILE` | `account.private_key`, `account.private_key_file` |
+
+## የConnect ወረፋ ቅንብሮች {#connect-queue-settings}
+
+የ`iroha` CLI ለአካባቢው ወረፋ ሁኔታ የሚያገለግል አማራጭ የ`[connect]` ክፍልም ያነባል፦
 
 ```toml
 [connect]
+# A relative path starts at the directory that contains this file.
 queue_root = "./queue"
 ```
 
-ሂደት በደንበኛ በኩል የወረፋ ቋሚ ማከማቻ ሲፈልግ ይጠቀሙበት። የ`connect.queue_root` ነባሪ እሴት `~/.iroha/connect` ነው፤ አንጻራዊ መንገድ ደግሞ የደንበኛ TOML ፋይል ካለበት ማውጫ አንጻር ይፈታል።
+CLI ይህን ማውጫ የሚጠቀመው የ[Iroha Connect](/am/cookbook/wallet-connect.md) ወረፋ ችግር መለያ ውሂብን ለመፈተሽና ወደ ውጭ ለመላክ ነው። ነባሪው `~/.iroha/connect` ነው። ክፍሉ የCLI ብቻ ነው። ያንኑ ፋይል በRust SDK የሚጭን ፕሮግራም በቅድሚያ ክፍሉን ማስወገድ አለበት።
 
-## አወቃቀሮችን በማመንጨት ላይ {#generating-configurations}
+## ውቅሮችን ማመንጨት {#generating-configurations}
 
-ለሚጣሉ የአካባቢ አውታረ መረቦች፣ Kagami ን ይምረጡ ምክንያቱም ተዛማጅ Iroha 3 ውቅሮችን፣ የብሎክቼይን ጀነሲስን፣ ስክሪፕቶችን እና README ስለሚጽፍ -
+ለጊዜያዊ የአካባቢ አውታረ መረቦች Kagami ይመረጣል። እርስ በርሳቸው የሚጣጣሙ የIroha 3 ውቅሮችን፣ የጀነሲስ ብሎክን፣ ስክሪፕቶችንና README ይጽፋል፦
 
 ```bash
 kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-የተፈጠረውን `./localnet/client.toml` ከ CLI ጋር ይጠቀሙ -
+አቻዎቹን በ`bash ./localnet/start.sh` ያስነሱ፣ ከዚያም የተፈጠረውን `./localnet/client.toml` ከCLI ጋር ይጠቀሙ፦
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list
 ```
+
+በተለያዩ ኮምፒውተሮች ላይ ለሚሠራ አውታረ መረብ `kagami network create` ለኦፕሬተሩ መለያ `client.toml` ይጽፋል። [አውታረ መረብ ለማሰማራት የሚያስፈልጉ ቁልፎችን](/am/guide/configure/keys-for-network-deployment.md) ይመልከቱ።

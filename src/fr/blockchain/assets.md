@@ -1,41 +1,41 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/assets.md
-translation_source_hash: c8ace70cc5807e4aa1136323dd6d07c4e4183bede0016bc664005779167c589f
+translation_source_hash: 73db4701d40157a7c651713ef9989cc2085db98b3b08d832f4b87ce58482eb9d
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
 
 # Actifs {#assets}
 
-Un actif Iroha est un solde numérique détenu par un compte. Chaque solde concret pointe vers un `AssetDefinition`, et la définition décrit comment cet actif peut être nommé, émis, affiché et réparti.
+Un actif Iroha est un solde numérique détenu par un compte. Chaque solde concret renvoie à une `AssetDefinition`, et cette définition décrit comment l’actif peut être nommé, émis, affiché et partitionné.
 
-## Définition de l'actif {#asset-definition}
+## Définition d’actif {#asset-definition}
 
-Un `AssetDefinition` contient :
+Une `AssetDefinition` contient :
 
-- `id` : l'adresse de définition d'actif canonique
-- `name` : un nom d'affichage lisible par un humain
-- `description` : description lisible par l'humain facultative
-- `alias` : alias optionnel sous la forme `<name>#<domain>.<dataspace>` ou `<name>#<dataspace>`
-- `spec` : précision numérique et contraintes pour les soldes
-- `mintable` : la politique d'émission d'actifs
-- `logo` : facultatif `SoraFS` URI
-- `metadata` : métadonnées clé-valeur arbitraires
+- `id` : l’adresse canonique de la définition d’actif
+- `name` : un nom d’affichage lisible
+- `description` : une description lisible facultative
+- `alias` : un alias facultatif de la forme `<name>#<domain>.<dataspace>` ou `<name>#<dataspace>`
+- `spec` : la précision numérique et les contraintes des soldes
+- `mintable` : la politique d’émission
+- `logo` : une URI `SoraFS` facultative
+- `metadata` : des métadonnées clé-valeur arbitraires
 - `balance_scope_policy` : si les soldes sont globaux ou limités à l'espace de données
-- `owning_domain` : le domaine propriétaire d'une définition détenue par un domaine ; absent pour les définitions enregistrées directement dans un espace de données
-- `owned_by` : le compte qui a enregistré ou possède la définition
-- `total_quantity` : quantité totale émise
-- `confidential_policy` : politique pour les opérations sur les actifs protégés
+- `owning_domain` : le domaine auquel la définition appartient, le cas échéant
+- `owned_by` : le compte qui a enregistré la définition ou qui en est propriétaire
+- `total_quantity` : la quantité totale émise
+- `confidential_policy` : la politique des opérations sur actifs protégés
 
-Les identifiants de définition d'actif sont des adresses opaques canoniques. Lorsqu'une définition est construite à partir d'un domaine et d'un nom, Iroha peut conserver cette projection domaine/nom pour UX et les requêtes, mais la forme textuelle canonique est l'adresse générée.
+Les ID de définition d’actif sont des adresses opaques canoniques. Lorsqu’une définition est construite à partir d’un domaine et d’un nom, Iroha peut conserver cette projection domaine/nom pour l’UX et les requêtes, mais la forme textuelle canonique est l’adresse générée.
 
-## Solde des actifs {#asset-balance}
+## Solde d’actif {#asset-balance}
 
-Un `Asset` contient :
+Un `Asset` contient :
 
-- `id` : un `AssetId`, qui combine la définition de l'actif, le compte du détenteur et l'éventuel périmètre du solde de l'actif
-- `value` : un solde `Quantity`
+- `id` : un `AssetId`, qui combine la définition d’actif, le compte détenteur et une portée de solde facultative
+- `value` : un solde `Quantity`, qui ne peut pas être négatif
 
 Le compte détenteur est canonique et sans domaine. La définition d’actif peut être projetée sous un domaine qualifié par un espace de données, par exemple `payments.universal`.
 
@@ -48,31 +48,31 @@ let assign_issuer = Transfer::asset_definition(
 let assign_domain = Transfer::domain(bootstrap_id, domain_id, custodian_id);
 ```
 
-## Politique d'émission d'actifs {#mintability}
+## Règle d’émission {#mintability}
 
-Les définitions d'actifs prennent en charge ces modes de politique d'émission d'actifs :
+Les définitions d’actifs prennent en charge ces règles d’émission :
 
-|Mode|Sens|
+| Mode | Signification |
 | ------------ | ----------------------------------------------------------------- |
-| `Infinitely` |Offre élastique. L'actif peut être émis et détruit de manière répétée.|
-| `Once`       |Jeton à offre fixe. Il peut être émis une seule fois puis brûlé.|
-| `Not`        |Jeton à offre fixe qui peut être brûlé mais pas réémis.|
-| `Limited(n)` |La politique permet l'émission de nouvelles unités d'actifs dans un nombre limité d'opérations supplémentaires.|
+| `Infinitely` | Offre élastique. L’actif peut être émis et détruit à plusieurs reprises. |
+| `Once` | Jeton à offre fixe. Il peut être émis une seule fois, puis détruit. |
+| `Not` | Jeton à offre fixe qui peut être détruit, mais plus émis. |
+| `Limited(n)` | La politique autorise l’émission de nouvelles unités de l’actif au cours d’un nombre limité d’opérations supplémentaires. |
 
-Utilisez `Infinitely` pour les actifs élastiques normaux et `Once` ou `Limited(n)` pour les actifs à offre fixe ou à offre limitée. N'utilisez pas `Not` comme politique initiale à moins que l'offre de l'actif ne soit déjà établie.
+Utilisez `Infinitely` pour les actifs élastiques ordinaires, et `Once` ou `Limited(n)` pour les actifs à offre fixe ou bornée. N’utilisez pas `Not` comme politique initiale, sauf si l’offre de l’actif est déjà établie.
 
-## Portée du solde des actifs {#balance-scope}
+## Portée du solde {#balance-scope}
 
-Le `balance_scope_policy` contrôle la façon dont les soldes sont répartis :
+`balance_scope_policy` détermine comment les soldes sont répartis en compartiments :
 
-- `Global` : une partition de solde par compte et définition d'actif
+- `Global` : un seul compartiment de solde par compte et définition d’actif
 - `DataspaceRestricted` : les soldes sont répartis par contexte d'espace de données
 
 Les soldes restreints par espace de données sont utiles lorsque la même définition d'actif est utilisée dans plusieurs espaces de données SORA Nexus, mais que les soldes doivent rester isolés.
 
-## Essayez-le sur Taira {#try-it-on-taira}
+## Essayer sur Taira {#try-it-on-taira}
 
-Ces appels en lecture seule montrent les définitions des actifs réels sur le testnet public Taira :
+Ces appels en lecture seule montrent de véritables définitions d’actifs du réseau de test public Taira :
 
 ```bash
 TAIRA_ROOT=https://taira.sora.org
@@ -81,7 +81,7 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=10" \
   | jq -r '.items[] | [.id, .name, .mintable, .total_quantity] | @tsv'
 ```
 
-Trouvez la définition actuelle de l'actif de frais Taira XOR :
+Trouvez la définition actuelle de l’actif des frais XOR sur Taira :
 
 ```bash
 curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
@@ -90,7 +90,7 @@ curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
     | {id, name, total_quantity, mintable, confidential_policy: .confidential_policy.mode}'
 ```
 
-Recherchez des définitions qui contiennent des métadonnées :
+Recherchez les définitions qui portent des métadonnées :
 
 ```bash
 curl -fsS "$TAIRA_ROOT/v1/assets/definitions?limit=100" \
@@ -114,18 +114,31 @@ iroha --config ./taira.client.toml --fee-payer authority \
 
 ## Instructions {#instructions}
 
-Les actifs peuvent être enregistrés, émis, brûlés et transférés avec les opérations d'instruction Iroha :
+Les instructions spéciales Iroha permettent d’enregistrer, d’émettre, de détruire et de transférer des actifs :
 
 - [`Register` et `Unregister`](/fr/blockchain/instructions.md#un-register)
 - [`Mint` et `Burn`](/fr/blockchain/instructions.md#mint-burn)
 - [`Transfer`](/fr/blockchain/instructions.md#transfer)
 - [`SetKeyValue` et `RemoveKeyValue`](/fr/blockchain/instructions.md#setkeyvalue-removekeyvalue)
 
+Les règles suivantes s’appliquent par défaut :
+
+| Action | Qui peut l’effectuer | Jetons de permission pour les autres comptes |
+| --- | --- | --- |
+| Enregistrer une définition dans un domaine | Propriétaire du domaine | Aucun |
+| Émettre | Propriétaire de la définition | `CanMintAssetWithDefinition`, `CanMintAssetToAccount` |
+| Détruire | Détenteur du solde ou propriétaire de la définition | `CanBurnAsset`, `CanBurnAssetWithDefinition` |
+| Transférer un solde | Détenteur du solde | `CanTransferAsset`, `CanTransferAssetWithDefinition` |
+
+Le propriétaire de la définition peut aussi restreindre des comptes : bloquer les transferts, plafonner le montant sortant sur une période ou plafonner un solde. Voir [Contrôles de transfert d’actifs](/fr/blockchain/financial-instruments.md#asset-transfer-controls).
+
 Voir aussi :
 
 - [Guide de la CLI](/fr/get-started/operate-iroha-via-cli.md)
-- [Rust tutoriel](/fr/guide/tutorials/rust.md)
-- [Python tutoriel](/fr/guide/tutorials/python.md)
-- [JavaScript/TypeScript tutoriel](/fr/guide/tutorials/javascript.md)
+- [Tutoriel Rust](/fr/guide/tutorials/rust.md)
+- [Tutoriel Python](/fr/guide/tutorials/python.md)
+- [Tutoriel JavaScript/TypeScript](/fr/guide/tutorials/javascript.md)
 - [Modèle de données](/fr/blockchain/data-model.md)
-- [NFTs](/fr/blockchain/nfts.md)
+- [NFT](/fr/blockchain/nfts.md)
+- [Séquestre natif d’actifs](/fr/blockchain/escrow.md)
+- [Instruments financiers](/fr/blockchain/financial-instruments.md)

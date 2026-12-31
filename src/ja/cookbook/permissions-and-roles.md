@@ -1,85 +1,88 @@
 ---
 translation_locale: ja
 translation_source: /cookbook/permissions-and-roles.md
-translation_source_hash: 40fe8b19344d8eff66b178dc8576e2e049fef50bd3212fbddc5c0d5f7f37fa03
+translation_source_hash: 9008fda63969030764f8c3b4cb217396613ecb9d444f1bed78ea037c77b85a08
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5
+translation_engine: bing-translator-llm+claude-opus-5-6+claude-opus-5-5
 ---
-# 権限と役割 {#permissions-and-roles}
 
-## 結果 {#outcome}
+# 権限とロール {#permissions-and-roles}
 
-あるアカウントが特定のアカウントのメタデータを更新する権限を付与するロールを作成し、それを代理人に割り当て、委任された書き込みを証明し、対応する型付きの Rust 指示を示します。
+## 達成できること {#outcome}
+
+2 つ目のアカウントに、自分のアカウントのメタデータの更新だけを許可します。範囲を限定した 1 つの権限を直接付与し、委任された書き込みができることを確かめてから、権限を取り消します。その後、同じ権限を再利用可能なロールに入れます。
 
 ## 前提条件 {#prerequisites}
 
-- [Taira に接続する](./connect-to-taira.md) で用意した、資金提供済みの Taira クライアント。
-- `TARGET_ACCOUNT` と `DELEGATE_ACCOUNT` が正規の I105 アカウントID に設定されました。
-- 署名アカウントは `CanManageRoles` を保持し、かつスコープ付き権限を委任できる必要があります。つまり、`TARGET_ACCOUNT` 自身であるか、そのアカウントに対する `CanModifyAccountMetadata` をすでに保持している必要があります。Taira では、これは権限が制限された管理操作です。生成されたローカルネットのクライアントは `CanManageRoles` を保持していないため、このレシピにはジェネシスでそれを付与するネットワークが必要です。
+- [Iroha の起動](/ja/get-started/launch-iroha.md)で生成したローカルネットワークとその `./localnet/client.toml`、および `iroha` と `kagami` のバイナリ。
+- `jq`.
+- ロールのステップでは、`CanManageRoles` を持つ署名者。この権限はジェネシスで付与されますが、生成されたローカルネットワークには含まれていません。[ジェネシスの設定](/ja/guide/configure/genesis.md)を参照してください。
+
+共有するアカウントは、ネットワークのクライアントアカウントです。委任先を作成し、手数料用の XOR をいくらか送ってください。この移転によって、アカウントの登録も行われます：
 
 ```bash
-CONFIG=./taira.client.toml
-ROLE_ID=cookbook_metadata_editors
-test -n "$TARGET_ACCOUNT"
-test -n "$DELEGATE_ACCOUNT"
+CONFIG=./localnet/client.toml
+TARGET_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$CONFIG")"
+TARGET_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$TARGET_KEY")"
+
+kagami advanced client-configs --base-config "$CONFIG" \
+  --out-dir ./localnet/permission-accounts --names delegate
+DELEGATE_CONFIG=./localnet/permission-accounts/delegate.toml
+DELEGATE_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$DELEGATE_CONFIG")"
+DELEGATE_ACCOUNT="$(iroha tools address convert --network-prefix 753 "$DELEGATE_KEY")"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger asset transfer --definition-alias xor#universal \
+  --account "$TARGET_ACCOUNT" --to "$DELEGATE_ACCOUNT" --quantity 100
 ```
 
-書き込みを証明する際には、委任者用に別のクライアント構成を使用してください:
+## 手順 {#steps}
 
-```bash
-DELEGATE_CONFIG=./taira.delegate.toml
-```
+### 1. 1 つのアカウントに範囲を限定した権限を付与する {#_1-grant-a-permission-scoped-to-one-account}
 
-## ステップ {#steps}
-
-### 1. 空の役割を登録する {#_1-register-an-empty-role}
-
-すべての状態を変更する CLI コマンドは、手数料の支払者を明示的に指定します。CLI は署名前に、Taira の手数料資産で表した正確な手数料の見積もりを提示します。
-
-```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  ledger role register --id "$ROLE_ID"
-```
-
-### 2. 対象アカウントにスコープされた権限を追加する {#_2-add-a-permission-scoped-to-the-target-account}
-
-権限トークンは JSON 型のオブジェクトです。`payload` 内のアカウントは I105 ID として保持してください；この厳密なフィールドではエイリアスは有効ではありません。
+権限トークンは、型付きの JSON オブジェクトです。アカウントは、I105 ID として `payload` の中に入れてください。この厳密なフィールドでは、エイリアスは無効です。
 
 ```bash
 jq -cn --arg account "$TARGET_ACCOUNT" \
-  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' |
-  iroha --config "$CONFIG" \
-    --fee-payer authority \
-    ledger role permission grant --id "$ROLE_ID"
+  '{name:"CanModifyAccountMetadata",payload:{account:$account}}' \
+  > can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission grant --id "$DELEGATE_ACCOUNT" < can-edit-target.json
 ```
 
-### 3. 役割を代表者に割り当てる {#_3-assign-the-role-to-the-delegate}
+アカウントは自身のメタデータを管理しているため、管理者がいなくても、この権限を別のアカウントに付与できます。
+
+### 2. 委任された権限を使用する {#_2-exercise-the-delegated-permission}
+
+書き込みには、委任先の署名者と手数料残高を使用してください。JSON 値は標準入力から読み取られます。
 
 ```bash
-iroha --config "$CONFIG" \
-  --fee-payer authority \
-  account role grant \
-  --id "$DELEGATE_ACCOUNT" \
-  --role "$ROLE_ID"
-```
-
-ロールとその付与は期限切れになりません。アクセスが不要になったら明示的に取り消してください。
-
-### 4. 委任された権限を行使する {#_4-exercise-the-delegated-permission}
-
-書き込みには、デリゲートの暗号署名者と手数料残高を使用します。JSON の値は標準入力から読み取られます。
-
-```bash
-printf '"delegated"\n' |
-  iroha --config "$DELEGATE_CONFIG" \
-    --fee-payer authority \
+printf '"delegated"' |
+  iroha --config "$DELEGATE_CONFIG" --fee-payer authority \
     account meta set \
     --id "$TARGET_ACCOUNT" \
     --key cookbook_access
 ```
 
-同じモデルは Rust のクライアントにも利用可能です。ここで `client` は `registrar_account` として署名する `iroha::blocking::Client` です。CLI のフローと同様に、このアカウントがロールの初期所有者となります。3つのアカウント変数はすでに`AccountId`の値として解析されています：
+### 3. 権限をロールに入れる {#_3-put-the-permission-in-a-role}
+
+ロールは、名前の付いた権限の集まりです。複数のアカウントに同じアクセス権が必要な場合に使用します。署名者には `CanManageRoles` が必要です。`ledger role register` は、空のロールを作成して署名者に割り当てます。続くコマンドで、権限を追加し、ロールを委任先に割り当てます：
+
+```bash
+ROLE_ID=cookbook_metadata_editors
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role register --id "$ROLE_ID"
+
+iroha --config "$CONFIG" --fee-payer authority \
+  ledger role permission grant --id "$ROLE_ID" < can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account role grant --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+Rust クライアントでも同じモデルを利用できます。ここで、`client` は `registrar_account` として署名する `iroha::blocking::Client` です。このアカウントは、CLI の手順と同様に、ロールの最初の所有者になります。3 つのアカウント変数は、すべて解析済みの `AccountId` の値です：
 
 ```rust
 use iroha::data_model::{prelude::*, transaction::FeePaymentIntent};
@@ -101,37 +104,62 @@ client.submit_all::<InstructionBox>(
 )?;
 ```
 
-## 確認する {#verify}
+### 4. アクセス権を取り消す {#_4-revoke-the-access}
 
-ロールによる付与を含む代理人の実効権限を読み取り、次に代理人が書いた正確な値を読み取ってください：
+権限とロールに有効期限はありません。アクセスが不要になったら取り消してください：
 
 ```bash
-iroha --config "$CONFIG" --machine account permission list \
-  --id "$DELEGATE_ACCOUNT" --all \
-  | jq -e --arg account "$TARGET_ACCOUNT" \
-    '.items | any(.name == "CanModifyAccountMetadata"
-      and .payload.account == $account)'
+iroha --config "$CONFIG" --fee-payer authority \
+  account permission revoke --id "$DELEGATE_ACCOUNT" < can-edit-target.json
+
+iroha --config "$CONFIG" --fee-payer authority \
+  account role revoke --id "$DELEGATE_ACCOUNT" --role "$ROLE_ID"
+```
+
+ロールを作成していない場合は、2 番目のコマンドを省略してください。
+
+## 確認する {#verify}
+
+ステップ 2 の後、権限と、委任先が書き込んだ正確な値を読み取ります：
+
+```bash
+iroha --config "$CONFIG" account permission list --id "$DELEGATE_ACCOUNT"
 
 iroha --config "$CONFIG" account meta get \
   --id "$TARGET_ACCOUNT" \
   --key cookbook_access
 ```
 
-代理人の実効権限には `TARGET_ACCOUNT` にスコープされた `CanModifyAccountMetadata` が含まれている必要があり、メタデータの読み取りは `"delegated"` を返す必要があります。Torii は署名付きクエリによるロール一覧の取得を拒否するため、実効権限の一覧が割り当ての確認になります。
+権限の一覧には、`TARGET_ACCOUNT` に範囲を限定した `CanModifyAccountMetadata` が含まれている必要があり、メタデータの読み取りは `"delegated"` を返す必要があります。
+
+ステップ 3 の後、割り当ての両側を読み取ります：
+
+```bash
+iroha --config "$CONFIG" account role list --id "$DELEGATE_ACCOUNT"
+
+iroha --config "$CONFIG" --machine account permission list \
+  --id "$DELEGATE_ACCOUNT" --all \
+  | jq -e --arg account "$TARGET_ACCOUNT" \
+    '.items | any(.name == "CanModifyAccountMetadata"
+      and .payload.account == $account)'
+```
+
+ステップ 4 の後、ステップ 2 の書き込みを繰り返します。ネットワークはこれを拒否しなければなりません。
 
 ## トラブルシューティング {#troubleshooting}
 
-- ロールの登録、編集、または割り当て時の `Not permitted` は、暗号署名者が必要な Taira 認可プリンシパルを持っていないことを意味します。スコープ付きトークンをグローバルなものに置き換えないでください。正確な権限の付与を要求してください。
-- ペイロード解析エラーは通常、`account` が `payload` の横に置かれた、エイリアスが I105 ID の代わりに供給された、または JSON の値が二重に引用符で囲まれたことを意味します。
-- 手数料の拒否は、そのステップを提出する暗号署名者に属します。マネージャーと代理人には、それぞれの手数料見積もりで示された手数料資産で、個別に資金を提供してください。
-- 成功したロールの付与は、そのトークンにエンコードされたスコープを上書きすることはありません。このロールは、権限ペイロードに名前が記載されたアカウントのみを変更できます。
+- `Can't register role` は、署名者に `CanManageRoles` がないことを意味します。範囲を限定した権限を、より広い権限に置き換えないでください。ネットワークの運用者に付与を依頼してください。
+- 権限の付与時にその権限名を示すエラーが出た場合、署名者がペイロード内のオブジェクトを管理していないことを意味します。この権限を他に渡せるのは、対象のアカウント、またはすでにその権限を持つアカウントだけです。
+- ペイロードの解析エラーは、通常、`account` が `payload` と同じ階層に置かれたこと、I105 ID の代わりにエイリアスが指定されたこと、または JSON 値が二重に引用符で囲まれたことを意味します。
+- 手数料による拒否の原因は、そのステップを送信した署名者にあります。管理者と委任先には、それぞれ個別に入金してください。
+- 別のアカウントのロールまたは権限を読み取るには、そのアカウントに対する `CanReadAccountData`、または `CanReadAllLedgerData` が必要です。
 - クリーンアップするには、まず `account role revoke` を実行し、次に `ledger role permission revoke` を実行し、最後に `ledger role unregister` を実行してください。各操作は別々の書き込みで、`--fee-payer authority` を含める必要があります。
 
-## ソースおよび関連文書 {#source-and-related-docs}
+## ソースと関連ドキュメント {#source-and-related-docs}
 
-- [固定されたソースコードのリビジョンでの役割統合テスト](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/roles.rs)
-- [固定されたソースコードのリビジョンでの権限統合テスト](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/permissions.rs)
-- [ピン留めされたソースコードのリビジョンにおける組み込みの権限データモデル](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs)
-- [権限と役割](/ja/blockchain/permissions.md)
-- [許可トークンの参照](/ja/reference/permissions.md)
+- [固定されたコミットにおけるロールの統合テスト](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/roles.rs)
+- [固定されたコミットにおける権限の統合テスト](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/permissions.rs)
+- [固定されたコミットにおける組み込み権限のデータモデル](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs)
+- [権限とロール](/ja/blockchain/permissions.md)
+- [権限トークンのリファレンス](/ja/reference/permissions.md)
 - [メタデータ](./metadata.md)

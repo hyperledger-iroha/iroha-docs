@@ -1,0 +1,70 @@
+module DuesTests {
+    koto_test {
+        target: "../../src/public/examples/contracts/dues.ko",
+    }
+
+    const AssetDefinitionId XOR = AssetDefinitionId::parse("62Fk4FPcMuLvW5QjDGNF2a4jAmjM");
+
+    fixture club {
+        actor("owner");
+        actor("treasury");
+        actor("alice");
+        actor("bob");
+        register_account("treasury");
+        set_balance("alice", AssetDefinitionId::parse("62Fk4FPcMuLvW5QjDGNF2a4jAmjM"), 100);
+        set_balance("bob", AssetDefinitionId::parse("62Fk4FPcMuLvW5QjDGNF2a4jAmjM"), 100);
+        grant_seiyaku_lifecycle_permission("owner", "hajimari");
+        grant_seiyaku_permission("owner", "Treasurer");
+        grant_seiyaku_transfer_effect_permission(
+            "alice",
+            AssetDefinitionId::parse("62Fk4FPcMuLvW5QjDGNF2a4jAmjM"),
+        );
+        grant_seiyaku_transfer_effect_permission(
+            "bob",
+            AssetDefinitionId::parse("62Fk4FPcMuLvW5QjDGNF2a4jAmjM"),
+        );
+    }
+
+    fn start() {
+        test::invoke_kotoage_as(
+            actor: "owner",
+            kotoage: "hajimari",
+            arguments: {
+                club_treasury: test::actor_account(actor: "treasury"),
+                club_currency: XOR,
+                monthly_amount: 5,
+            },
+        );
+        test::invoke_kotoage_as(actor: "alice", kotoage: "join", arguments: {});
+        test::invoke_kotoage_as(actor: "bob", kotoage: "join", arguments: {});
+        test::invoke_kotoage_as(actor: "bob", kotoage: "join", arguments: {});
+    }
+
+    #[test(fixture = "club")]
+    fn collects_from_every_member_once() {
+        start();
+        test::invoke_kotoage_as(actor: "owner", kotoage: "collect", arguments: {});
+        let result = test::invoke_kotoage(kotoage: "status", arguments: {});
+        test::assert_eq(actual: result, expected: (2, 1));
+    }
+
+    #[test(fixture = "club")]
+    fn a_member_can_leave() {
+        start();
+        test::invoke_kotoage_as(actor: "alice", kotoage: "leave", arguments: {});
+        test::invoke_kotoage_as(actor: "alice", kotoage: "leave", arguments: {});
+        let result = test::invoke_kotoage(kotoage: "status", arguments: {});
+        test::assert_eq(actual: result, expected: (1, 0));
+    }
+
+    #[test(fixture = "club")]
+    fn only_a_treasurer_can_collect() {
+        start();
+        test::expect_reject_as(
+            actor: "alice",
+            kotoage: "collect",
+            arguments: {},
+            expected: test::Rejection::PermissionDenied,
+        );
+    }
+}

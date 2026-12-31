@@ -1,69 +1,72 @@
 ---
 translation_locale: az
 translation_source: /cookbook/nfts.md
-translation_source_hash: 7d7a1ba8ff8678f420a6237bd0d074d2d197bf4349989c0c55f05e9769d15da7
+translation_source_hash: 500114598aa1575c4b15ea2b8963ae796a7ee104997e4d267d41e8cf4bc89fc2
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
-# NFTs {#nfts}
+
+# NFT {#nfts}
 
 ## Nəticə {#outcome}
 
-Taira NFT vəziyyətini yoxlayın, sonra bir unikal NFT i yaradılmış lokal şəbəkədə qeydiyyatdan keçirin, yeniləyin, köçürün və sorğu edin. İş axını tam sertifikatlı `name$domain.dataspace` NFT ID və tək protokol-standart I105 sahiblər ID-lərindən istifadə edir.
+Taira-da NFT vəziyyətinə baxın, sonra yaradılmış lokal şəbəkədə unikal NFT-ni qeydiyyatdan keçirin, yeniləyin, köçürün və sorğulayın. İş axını tam dəqiqləşdirilmiş `name$domain.dataspace` NFT ID-sindən və sahiblərin kanonik I105 ID-lərindən istifadə edir.
 
-## Tələb olunan əvvəlcədən biliklər {#prerequisites}
+## İlkin şərtlər {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 və daha sonrakı versiyaları, həmçinin cari `iroha` CLI.
-- Yalnız oxumaq üçün Taira girişi.
-- Yazmalar üçün: `kagami localnet generate --peers 4 --out-dir ./localnet` ilə yaradılmış, `./localnet/client.toml` və `http://127.0.0.1:8080` ünvanında Torii olan lokal şəbəkə, üstəlik imzalayanına məxsus NFT domeni (2-ci addıma baxın).
+- `curl`, `jq` və cari `iroha`, `kagami` və `musubi` icra faylları.
+- Taira-ya yalnız oxumaq üçün giriş.
+- Yazma əməliyyatları üçün [Iroha-nın işə salınması](/az/get-started/launch-iroha.md) səhifəsindəki yaradılmış lokal şəbəkə, `./localnet/client.toml` faylı və `http://127.0.0.1:8080` ünvanındakı Torii.
 
 ## Addımlar {#steps}
 
-### 1. İctimai Taira kolleksiyasını yoxlayın {#_1-inspect-the-public-taira-collection}
+### 1. Açıq Taira kolleksiyasını yoxlayın {#_1-inspect-the-public-taira-collection}
 
-Boş bir səhifə uğurlu oxunuşdur: bu, istənilən səhifədə görünən heç bir NFTs olmadığını göstərir.
+Boş səhifə uğurlu oxumadır: o, sorğulanan səhifədə görünən NFT olmadığını bildirir.
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/nfts?limit=5&include_total=true' \
-  | jq '{total, nfts: [.items[] | {id, owned_by, metadata}]}'
+  'https://taira.sora.org/v1/nfts?limit=5' \
+  | jq '{nfts: [.items[] | {id, owned_by, metadata}], next_cursor}'
 ```
 
-NFTs ədədi balanslar deyil, unikal qeydlərdir. Onların bir ID-si, bir sahibi və yığcam məzmun xəritəsi var; Torii kolleksiya sətirləri onu `metadata`, `ledger nft get` isə `content` kimi qaytarır.
+NFT ədədi balans deyil, unikal qeydlərdir. Onların ID-si, bir sahibi və yığcam JSON dəyərləri xəritəsi var. Kolleksiya bu xəritəni `metadata`, NFT qeydi və `iroha` CLI isə `content` adlandırır.
 
-### 2. Yerli sahibin şəxsiyyət vəsiqələrini hazırlayın {#_2-prepare-local-owner-ids}
+### 2. Lokal sahiblərin ID-lərini hazırlayın {#_2-prepare-local-owner-ids}
 
-Yazma nümunəsinə imzalayan hesabın sahib olduğu domen və ya onun üçün `CanRegisterNft` icazəsinin verilməsi lazımdır. Yaradılmış lokal şəbəkə öz müştərisi üçün heç bir tətbiq domeni qeydiyyatdan keçirmir, birbaşa domen qeydiyyatı isə genezis üçün ayrılıb, buna görə `NFT_DOMAIN` dəyişənini imzalayanınızın idarə etdiyi `name.dataspace` domeninə təyin edin. Konfiqurasiya olunmuş səlahiyyətli hesabı şəxsi açarını açıqlamadan çıxarın, sonra köçürmənin təyinatı kimi başqa qeydiyyatdan keçmiş hesabı seçin.
+NFT domenə aiddir və domenin sahibi orada NFT qeydiyyatdan keçirə bilər. Lokal müştəri hesabı üçün domen əldə edin:
 
 ```bash
-LOCAL_ROOT='http://127.0.0.1:8080'
-LOCAL_CONFIG='./localnet/client.toml'
-test -n "$NFT_DOMAIN"
-NFT_ID="cookbook_badge\$$NFT_DOMAIN"
-
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-CURRENT_OWNER="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
-
-NEW_OWNER="$(
-  curl -fsS -H 'Accept: application/json' "$LOCAL_ROOT/v1/accounts?limit=20" \
-    | jq -er --arg owner "$CURRENT_OWNER" \
-      '[.items[].id | select(. != $owner)][0]'
-)"
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
 ```
 
-`$` ayırıcısı NFT-nin mətn formasına aiddir. ID-də tam `name.dataspace` domenini saxlayın.
+Müştərinin hesab ID-sini şəxsi açarını açıqlamadan törədin, sonra NFT-ni qəbul edən ikinci hesabı yaradın:
 
-### 3. NFT-i ilkin məzmunla qeydiyyatdan keçirin {#_3-register-the-nft-with-initial-content}
+```bash
+LOCAL_CONFIG='./localnet/client.toml'
+NFT_ID='cookbook_badge$docs.universal'
 
-CLI standart girişdən ilkin JSON obyektini oxuyur. Cari səlahiyyət prinsipi sahib olur.
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+CURRENT_OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/nft-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/nft-accounts/alice.toml)"
+NEW_OWNER="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
+iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account register --id "$NEW_OWNER"
+```
+
+Bu şəbəkədə artıq başqa nümunəni icra etmisinizsə, `musubi`, `kagami` və `account register` əmrlərini ötürün və yalnız dəyişənləri təyin edin.
+
+`$` ayırıcısı NFT mətn formasına aiddir. `docs.universal` domen və məlumat məkanı sonluğunu tam saxlayın.
+
+### 3. NFT-ni ilkin məzmunla qeydiyyatdan keçirin {#_3-register-the-nft-with-initial-content}
+
+CLI ilkin JSON obyektini standart girişdən oxuyur. Cari səlahiyyətli hesab sahib olur.
 
 ```bash
 printf '%s\n' \
@@ -75,10 +78,10 @@ printf '%s\n' \
 
 ### 4. Məzmun xəritəsini yeniləyin {#_4-update-the-content-map}
 
-Metaməlumat dəyərləri JSON -dir. Açar təyin etmək həmin girişin əlavə olunması və ya əvəz olunması deməkdir; bu, bütün NFT qeydlərini əvəz etmir.
+Metaməlumat dəyərləri JSON formatındadır. Açarın təyin edilməsi həmin bir elementi əlavə edir və ya əvəz edir; o, bütün NFT qeydini əvəz etmir.
 
 ```bash
-printf '%s\n' '{"color":"blue","version":1}' \
+printf '%s' '{"color":"blue","version":1}' \
   | iroha --config "$LOCAL_CONFIG" \
       --machine --fee-payer authority \
       ledger nft meta set --id "$NFT_ID" --key traits
@@ -87,9 +90,9 @@ iroha --config "$LOCAL_CONFIG" ledger nft meta get \
   --id "$NFT_ID" --key traits
 ```
 
-### 5. Mülkiyyətin köçürülməsi {#_5-transfer-ownership}
+### 5. Sahibliyi köçürün {#_5-transfer-ownership}
 
-Hər iki tək protokol-standart I105 hesab ID-sini təmin edin. Bir əvəzetmə `--from` və ya `--to` kimi istifadə edilməzdən əvvəl həll edilməlidir.
+Hər iki hesabın kanonik I105 ID-sini verin. Ləqəb `--from` və ya `--to` kimi istifadə edilməzdən əvvəl hesab ID-sinə çevrilməlidir.
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -102,21 +105,26 @@ iroha --config "$LOCAL_CONFIG" \
 
 ::: warning İcazə sərhədi
 
-Taira-da hər yazma əməliyyatı `--fee-payer authority` istifadə edir; CLI imzalamadan əvvəl dəqiq haqqı Taira-nın ödəniş aktivində hesablayıb göstərir. Qeydiyyat, köçürmə, silmə və metadata yeniləmələri aktiv proqram icra mühiti tərəfindən yoxlanılır (standart icazə səthində `CanRegisterNft`, `CanTransferNft`, `CanUnregisterNft` və `CanModifyNftMetadata`). Hesabınızın sahib olduğu domendən və ya hesabınıza bu icazələrin verildiyi domendən istifadə edin.
+Eyni əmrlər Taira-da `taira.client.toml` və hesabınızın orada icarəyə götürdüyü domenlə işləyir. Domenin və ya NFT-nin sahibi olmayan hesaba dəqiq icazə lazımdır: `CanRegisterNft`, `CanTransferNft`, `CanUnregisterNft` və ya `CanModifyNftMetadata`.
 
 :::
 
-Müqavilə-əlaqəli iş axınları üçün, Kotodama tipləndirilmiş NFT host-funksiyası çağırışlarını göstərir. Aşağıda, pinlənmiş IVM sənədləşdirmə testi tərəfindən tərtib edilmiş və icra edilmiş dəqiq həyat dövrü test artefaktı verilmişdir:
+### 6. Müqavilədə NFT ilə işləyin {#_6-use-nfts-in-a-contract}
+
+Müqaviləyə məxsus iş axınları üçün Kotodama tipləşdirilmiş NFT host çağırışları təqdim edir. Bu nümunə NFT-ni qeydiyyatdan keçirir, köçürür, məzmununu yeniləyir və silir:
 
 ```kotodama
-// Mint an NFT, transfer it, update metadata, and burn it using typed IDs.
 seiyaku NftFlow {
     permission NftAuthority;
     kotoage fn nft_issue_and_transfer() authorize(NftAuthority) {
-        let owner = AccountId::parse("sorauﾛ1PﾉｳﾇmEｴWｵebHﾑ6ﾔﾙｲヰiwuCWErJ7uｽoPGｱﾔnjﾑKﾋTCW2PV");
+        let owner = AccountId::parse(
+            "soraQｺUS3ｷaaｶヰﾛRkﾃgyYﾚMQｱFQ3ｶﾚﾁbPKﾔﾁﾕuﾕ98FJFｾzｽﾍﾙr4jWNKヰHｦfAﾒvgDDU8SJ",
+        );
         let nft = NftId::parse("n0$wonderland.universal");
         ledger::nft::mint(nft: nft, owner: owner);
-        let to = AccountId::parse("sorauﾛ1NfｷgﾉﾓﾉBｦKﾌﾘﾒoﾇﾂﾛrG81ﾋjWﾎﾕVncwﾌSｱ3pﾘﾋﾉhUS9Q76");
+        let to = AccountId::parse(
+            "soraQﾌaHｲﾇｷﾀZQMｻDA6aﾔｸ7ｹｾBCBwL87ﾂﾋyﾙ8vDﾚAmrbXP4QﾙｻSｹｦﾗxﾅS56rVb7KCP25P",
+        );
         ledger::nft::transfer(source: owner, nft: nft, destination: to);
         ledger::nft::set_metadata(
             nft: nft,
@@ -128,39 +136,44 @@ seiyaku NftFlow {
 }
 ```
 
-İki sabit I105 dəyəri yuxarı axın test sənədləridir; test işlədicisi icradan əvvəl təyinatı qeyd edir. Onlar CLI addım-addım izahlardan `CURRENT_OWNER` və `NEW_OWNER` deyillər. Tətbiq müqaviləsi üçün onun faktiki tək protokol-standart hesablarını təmin edin, sonra isə onu tərtib edin, sınaqdan keçirin, yerləşdirin və [Ağıllı müqavilələr](./smart-contracts.md) vasitəsilə çağırın. Gözdən keçirilməmiş baytkodu Taira-ə göndərməyin və yadda saxlayın ki, müqavilənin icrası hələ də proqram təminatı icra mühiti səlahiyyətindən keçir.
+İki sabit hesab ID-si test dəyərləridir. Onlar CLI addımlarındakı `CURRENT_OWNER` və `NEW_OWNER` deyil. Tətbiq müqaviləsi üçün hesabları arqument kimi qəbul edin, sonra müqaviləni [Smart müqavilələr](./smart-contracts.md) nümunəsi üzrə kompilyasiya edin, sınaqdan keçirin, yerləşdirin və çağırın. Müqavilə öz reyestr hesabı kimi fəaliyyət göstərir, ona görə də həmin hesabın domen və NFT üzərində səlahiyyəti olmalıdır.
 
-## Yoxla {#verify}
+## Yoxlama {#verify}
 
-Məzmunu bağlı qalarkən sahibinin dəyişdiyini təsdiqləyin və NFT-ı birbaşa oxuyun:
+NFT-ni birbaşa oxuyun və məzmunu ona bağlı qaldığı halda sahibinin dəyişdiyini yoxlayın:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" --machine ledger nft get --id "$NFT_ID" \
-  | tee cookbook-nft.json
+  > cookbook-nft.json
 
 jq -e --arg owner "$NEW_OWNER" \
   '.owned_by == $owner and .content.traits.version == 1' \
   cookbook-nft.json
 ```
 
-CLI NFT qeydinin özünü çap edir. Həlledici invariantlar `id`, `owned_by` və `content` sahələridir.
+Hesabın sahib olduğu bütün NFT üçün kolleksiyanı filtrləyin:
 
-## Problemlərin aradan qaldırılması {#troubleshooting}
+```bash
+iroha --config "$LOCAL_CONFIG" ledger nft list \
+  --filter "owned_by = \"$NEW_OWNER\""
+```
 
-- `name$domain` bəzi analizlərdə universal verilənlər məkanına defolt olaraq gedə bilər, lakin kitabça və tətbiq ID-ləri açıq `name$domain.dataspace` formasından istifadə etməlidir.
-- Eyni NFT ID-nin təkrarlanan qeydiyyatı rədd edilir. Fərqli bir qeyd üçün yeni bir localnet istifadə edin və ya stabilliyini qoruyan yeni bir ID seçin.
-- Metaməlumat girişi standart girişdə etibarlı olmalıdır JSON. JSON sitatlaşdırılmamış bir səth sətir metaməlumat dəyəri deyil.
+## Problemlərin həlli {#troubleshooting}
+
+- NFT ID-sini həmişə tam `name$domain.dataspace` formasında yazın. Komanda qabığında onu tək dırnağa alın ki, `$` açılmasın.
+- Eyni NFT ID-sinin təkrar qeydiyyatı rədd edilir. Yeni lokal şəbəkədən istifadə edin və ya ayrı qeyd üçün yeni sabit ID seçin.
+- Metaməlumat girişi standart girişdə düzgün JSON olmalıdır. JSON dırnaqları olmayan komanda qabığı sətri metaməlumat dəyəri deyil.
 - Cari sahibdən fərqli hesabın imzaladığı köçürmə üçün NFT domeninə sahiblik və ya dəqiq `CanTransferNft` icazəsinin verilməsi lazımdır; `--from` dəyərini dəyişmək imzalayanı dəyişmir.
 - Köçürmə yalnız `owned_by` sahəsini dəyişir. Metadata yeniləmələri və qeydiyyatdan çıxarma domen sahibində və ya həmin NFT üçün `CanModifyNftMetadata` ya da `CanUnregisterNft` icazəsinə malik hesabda qalır; yeni sahib onu növbəti hesaba köçürə bilər.
-- Taira boş NFT kolleksiyasını qaytara bilər. `items: []`-ı NFT təlimatlarının mövcud olmadığının sübutu kimi qəbul etməyin.
+- Taira boş NFT kolleksiyası qaytara bilər. `items: []` cavabını NFT təlimatlarının mövcud olmadığının sübutu saymayın.
 
-## Mənbə və əlaqəli sənədlər {#source-and-related-docs}
+## Mənbə kodu və əlaqəli sənədlər {#source-and-related-docs}
 
-- [NFT pin edilmiş mənbə kodu reviziyasında inteqrasiya testləri](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/nft.rs)
-- [Kotodama NFT bərkidilmiş mənbə kodu versiyasında host-texniki çağırış sınaqları](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
-- [Qeyd olunmuş mənbə kodu reviziyasında dəqiq Kotodama NFT həyat dövrü test artefaktı](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/12_nft_flow.ko)
-- [Sabitlənmiş mənbə kodu reviziyasında Kotodama sənədləşmə nümunələrinin testləri](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/tests/kotodama_documentation_examples.rs)
-- [NFTs](/az/blockchain/nfts.md)
+- [Bərkidilmiş kommitdə NFT inteqrasiya testləri](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/nft.rs)
+- [Bərkidilmiş kommitdə Kotodama NFT host çağırışı testləri](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
+- [Bərkidilmiş kommitdə Kotodama NFT həyat dövrünün dəqiq sınaq verilənləri](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/12_nft_flow.ko)
+- [Sabitlənmiş mənbə kodu reviziyasında Kotodama sənədləşmə nümunələrinin testləri](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/tests/kotodama_documentation_examples.rs)
+- [NFT](/az/blockchain/nfts.md)
 - [Metaməlumat](/az/blockchain/metadata.md)
 - [Təlimatlar](/az/blockchain/instructions.md)
 - [İcazə tokenləri](/az/reference/permissions.md)

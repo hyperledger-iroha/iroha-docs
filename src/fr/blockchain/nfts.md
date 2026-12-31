@@ -1,72 +1,72 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/nfts.md
-translation_source_hash: 7b0977124f04d8fa594cf3359506c8fd87afa0ac3d91a0839ef62b151632e85b
+translation_source_hash: 00f69bf39aa9d175b33d38185ddff568e8503e27755eede8284694f510aa8ddd
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
 
-# NFTs {#nfts}
+# NFT {#nfts}
 
 [`iroha` · `iroha3d` · `kagami`](/fr/reference/binaries.md)
 
-Un Iroha NFT est un objet de registre blockchain unique avec un seul propriétaire. Utilisez NFTs lorsqu'un enregistrement a besoin de sa propre identité, de ses métadonnées, de ses événements de cycle de vie et de sa sémantique de transfert de propriété, mais n'a pas besoin d'un solde numérique.
+Un NFT Iroha est un objet unique du registre qui a un seul propriétaire. Utilisez des NFT lorsqu’un enregistrement a besoin de sa propre identité, de métadonnées, d’événements de cycle de vie et d’un transfert de propriété, mais pas d’un solde numérique.
 
-Contrairement à un [atout](/fr/blockchain/assets.md) numérique, un NFT n'a pas de précision, de politique d'émission d'actifs, ni de quantités par compte. Le NFT existe en tant qu'objet enregistré unique, et la propriété est suivie directement sur cet objet.
+Contrairement à un [actif](/fr/blockchain/assets.md) numérique, un NFT n’a ni précision, ni règle d’émission, ni quantités par compte. Le NFT existe sous la forme d’un seul objet enregistré, et la propriété est suivie directement sur cet objet.
 
 ## Structure {#structure}
 
-Un `Nft` enregistré contient :
+Un `Nft` enregistré contient :
 
-- `id` : un `NftId`
-- `content` : métadonnées qui décrivent le NFT
-- `owned_by` : le compte qui possède le NFT
+- `id` : un `NftId`
+- `content` : les métadonnées qui décrivent le NFT
+- `owned_by` : le compte propriétaire du NFT
 
-Le champ `content` est une carte `Metadata`. Gardez-le compact : stockez-y des champs descriptifs, des références stables, des hachages cryptographiques, URIs ou des chemins SoraFS. Stockez les gros documents, les médias ou l'état de l'application à forte rotation hors chaîne et ne conservez qu'une référence vérifiable sur le NFT.
+Le champ `content` est une table `Metadata`. Gardez-le compact : stockez-y des champs descriptifs, des références stables, des hashs, des URI ou des chemins SoraFS. Stockez hors chaîne les documents volumineux, les médias ou l’état d’application qui change souvent, et ne gardez sur le NFT qu’une référence vérifiable.
 
-## Essayez-le sur Taira {#try-it-on-taira}
+## Essayer sur Taira {#try-it-on-taira}
 
-Vérifiez si le testnet public Taira contient actuellement NFT enregistrements :
+Vérifiez si le réseau de test public Taira contient actuellement des enregistrements de NFT :
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/nfts?limit=5&include_total=true' \
   | jq '{total, nft_ids: [.items[].id]}'
 ```
 
-Vérifiez le document en direct OpenAPI pour les itinéraires NFT exposés par le nœud :
+Cherchez dans le document OpenAPI en direct les routes NFT exposées par le nœud :
 
 ```bash
 curl -fsS https://taira.sora.org/openapi.json \
   | jq -r '.paths | keys[] | select(startswith("/v1/nfts") or startswith("/v1/explorer/nfts"))'
 ```
 
-Un tableau vide `items` est une réponse valide sur un testnet public. Cela signifie qu'il n'y a pas de NFTs dans la page actuelle, et non que les instructions NFT sont indisponibles.
+Un tableau `items` vide est une réponse valide sur un réseau de test public. Il signifie que la page actuelle ne contient pas de NFT, et non que les instructions NFT sont indisponibles.
 
 ## NFT Identifiants {#nft-ids}
 
-`NftId` utilise cette forme de texte :
+`NftId` utilise cette forme textuelle :
 
 ```text
 name$domain
 name$domain.dataspace
 ```
 
-Par exemple, `badge$docs.universal` identifie le NFT `badge` dans le domaine `docs.universal`. Si l’espace de données est omis, l’analyseur actuel utilise l’espace de données `universal` : `badge$docs` correspond donc à `badge$docs.universal`.
+Par exemple, `badge$docs.universal` identifie le NFT `badge` dans le domaine `docs.universal`. Si l’espace de données est omis, l’analyseur utilise l’espace de données `universal` ; `badge$docs` désigne donc `badge$docs.universal`.
 
-Utilisez des noms stables pour les identifiants NFT. L'identifiant est l'identité de l'objet utilisée par les instructions, les requêtes, les permissions, les filtres d'événements et les références d'application.
+Utilisez des noms stables pour les ID de NFT. L’ID est l’identité de l’objet qu’utilisent les instructions, les requêtes, les permissions, les filtres d’événements et les références des applications.
 
 ## Cycle de vie {#lifecycle}
 
-NFT les opérations du cycle de vie utilisent Iroha Opérations d'instruction :
+Les opérations du cycle de vie d’un NFT utilisent des instructions spéciales Iroha :
 
-- [`Register`](/fr/blockchain/instructions.md#un-register) crée le NFT avec initial `content`.
+- [`Register`](/fr/blockchain/instructions.md#un-register) crée le NFT avec son `content` initial. Le compte qui signe en devient le propriétaire.
 - [`Unregister`](/fr/blockchain/instructions.md#un-register) supprime le NFT.
-- [`Transfer`](/fr/blockchain/instructions.md#transfer) changements `owned_by`.
-- [`SetKeyValue` et `RemoveKeyValue`](/fr/blockchain/instructions.md#setkeyvalue-removekeyvalue) mettre à jour NFT métadonnées.
+- [`Transfer`](/fr/blockchain/instructions.md#transfer) modifie `owned_by`.
+- [`SetKeyValue` et `RemoveKeyValue`](/fr/blockchain/instructions.md#setkeyvalue-removekeyvalue) mettent à jour les métadonnées du NFT.
 
-## Essayez-le localement {#try-it-locally}
+## Essayer en local {#try-it-locally}
 
-Ces exemples supposent que vous avez lancé un réseau local et que vous disposez de la configuration client générée à partir du [guide de la CLI](/fr/get-started/operate-iroha-via-cli.md) :
+Ces exemples supposent que vous avez lancé un réseau local et que vous disposez de la configuration client générée dans le [guide de la CLI](/fr/get-started/operate-iroha-via-cli.md). Les commandes qui soumettent une transaction désignent le payeur des frais avec `--fee-payer authority` :
 
 ```bash
 export IROHA_CONFIG=./localnet/client.toml
@@ -76,7 +76,7 @@ export NFT_ID="badge_intro\$$NFT_DOMAIN"
 
 Un réseau local généré n’enregistre aucun domaine applicatif pour son client. Définissez `NFT_DOMAIN` sur un domaine appartenant au compte signataire ou pour lequel celui-ci détient `CanRegisterNft`. Pour en créer un, utilisez la procédure déclarative `app alias setup plan` et `app alias setup apply` décrite dans [Domaines](/fr/blockchain/domains.md#registration).
 
-Enregistrez un NFT. L'enregistrement lit le contenu initial JSON depuis l'entrée standard :
+Enregistrez un NFT. L’enregistrement lit le contenu JSON initial sur l’entrée standard :
 
 ```bash
 printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
@@ -84,7 +84,7 @@ printf '{"kind":"badge","level":"intro","issuer":"docs"}\n' |
   ledger nft register --id "$NFT_ID"
 ```
 
-Inspectez directement le NFT puis énumérez tous les NFTs avec des entrées complètes :
+Inspectez directement le NFT, puis affichez la liste de tous les NFT :
 
 ```bash
 iroha --config "$IROHA_CONFIG" \
@@ -94,10 +94,10 @@ iroha --config "$IROHA_CONFIG" \
   ledger nft list --all
 ```
 
-Ajoutez une clé de métadonnées et lisez de nouveau le NFT :
+Ajoutez une clé de métadonnées et relisez le NFT :
 
 ```bash
-printf '{"color":"blue","rarity":"tutorial"}\n' |
+printf '{"color":"blue","rarity":"tutorial"}' |
   iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft meta set --id "$NFT_ID" --key traits
 
@@ -105,7 +105,7 @@ iroha --config "$IROHA_CONFIG" \
   ledger nft get --id "$NFT_ID"
 ```
 
-Supprimez la clé des métadonnées :
+Supprimez la clé de métadonnées :
 
 ```bash
 iroha --config "$IROHA_CONFIG" --fee-payer authority \
@@ -125,7 +125,7 @@ iroha --config "$IROHA_CONFIG" --fee-payer authority \
   ledger nft transfer --id "$NFT_ID" --from "$CURRENT_OWNER" --to "$NEW_OWNER"
 ```
 
-Supprimez l'exemple NFT après le tutoriel. Si vous l'avez transféré, soit transférez-le de nouveau, soit soumettez la commande de désenregistrement avec la configuration du compte du propriétaire actuel.
+Supprimez le NFT d’exemple une fois le parcours terminé. Le propriétaire du domaine du NFT peut le supprimer, même après un transfert vers un autre compte :
 
 ```bash
 iroha --config "$IROHA_CONFIG" --fee-payer authority \
@@ -134,31 +134,37 @@ iroha --config "$IROHA_CONFIG" --fee-payer authority \
 
 ## Requêtes et événements {#queries-and-events}
 
-Utiliser [`FindNfts`](/fr/reference/queries.md#assets-nfts-and-rwas) lister NFTs et [`FindNftsByAccountId`](/fr/reference/queries.md#assets-nfts-and-rwas) lister NFTs appartenant à un compte.
+Utilisez [`FindNfts`](/fr/reference/queries.md#assets-nfts-and-rwas) pour répertorier les NFT, [`FindNftById`](/fr/reference/queries.md#assets-nfts-and-rwas) pour en lire un et [`FindNftsByAccountId`](/fr/reference/queries.md#assets-nfts-and-rwas) pour répertorier les NFT détenus par un compte.
 
-NFT l'enregistrement, la suppression, le transfert et les mises à jour des métadonnées émettent des événements de données NFT. Utilisez le filtre d'événements de données `Nft` lors de l'abonnement aux modifications du registre blockchain ou lors de la création de déclencheurs qui réagissent aux événements du cycle de vie NFT.
+L’enregistrement, la suppression, le transfert et la mise à jour des métadonnées d’un NFT émettent des événements de données NFT. Utilisez le filtre d’événements de données `Nft` lorsque vous vous abonnez aux changements du registre ou que vous construisez des déclencheurs qui réagissent aux événements du cycle de vie d’un NFT.
 
-## Autorisations {#permissions}
+## Permissions {#permissions}
 
-La surface d'autorisation par défaut inclut des jetons spécifiques à NFT :
+Le propriétaire du domaine contrôle les NFT qui s’y trouvent. Le propriétaire d’un NFT peut le transférer, mais ne peut ni modifier son contenu ni le supprimer sans jeton de permission :
 
-- `CanRegisterNft`
-- `CanUnregisterNft`
-- `CanTransferNft`
-- `CanModifyNftMetadata`
+| Action | Qui peut l’effectuer par défaut | Jeton pour un autre compte |
+| --- | --- | --- |
+| Enregistrer un NFT | Propriétaire du domaine | `CanRegisterNft` |
+| Désenregistrer un NFT | Propriétaire du domaine | `CanUnregisterNft` |
+| Transférer un NFT | Propriétaire du NFT ou propriétaire du domaine | `CanTransferNft` |
+| Modifier le contenu d’un NFT | Propriétaire du domaine | `CanModifyNftMetadata` |
 
-Les contrôles d'autorisation sont appliqués par le validateur d'exécution logicielle actif, de sorte qu'un réseau peut personnaliser l'autorisation en mettant à niveau l'exécuteur. Voir [Jetons de permission](/fr/reference/permissions.md) pour la liste actuelle des jetons par défaut.
+L’[exécuteur](/fr/blockchain/permissions.md#runtime-validators) du réseau applique ces règles ; un réseau peut donc personnaliser l’autorisation en le mettant à niveau. Voir [Jetons de permission](/fr/reference/permissions.md) pour la liste des jetons par défaut.
 
-## Choisir NFTs {#choosing-nfts}
+## Vendre des NFT {#selling-nfts}
 
-Utilisez un NFT pour les enregistrements où l'unicité et la propriété sont importantes :
+Un simple transfert n’encaisse aucun paiement. Le modèle de données prévoit aussi une vente à prix fixe : le vendeur propose un NFT à un certain prix, et un acheteur le paie et le reçoit en une seule étape. L’exécuteur par défaut rejette ces instructions. Voir [Offres de NFT](/fr/blockchain/financial-instruments.md#nft-offers).
+
+## Quand choisir les NFT {#choosing-nfts}
+
+Utilisez un NFT pour les enregistrements dont l’unicité et la propriété importent :
 
 - certificats, badges, licences et attestations
-- dossiers d'adhésion ou d'accès
-- enregistrements d'applications liés à l'identité ou appartenant à un compte
-- références à des médias hors chaîne, des documents ou des manifestes techniques
+- enregistrements d’adhésion ou d’accès
+- enregistrements d’application liés à une identité ou appartenant à un compte
+- références à des médias, documents ou manifestes hors chaîne
 
-Utilisez un actif numérique pour les soldes fongibles, et utilisez simplement [métadonnées](/fr/blockchain/metadata.md) lorsque les données ne sont qu’un attribut compact d’un objet existant du registre de la blockchain.
+Utilisez un actif numérique pour des soldes fongibles, et de simples [métadonnées](/fr/blockchain/metadata.md) lorsque les données ne sont qu’un attribut compact d’un objet existant du registre.
 
 Voir aussi :
 

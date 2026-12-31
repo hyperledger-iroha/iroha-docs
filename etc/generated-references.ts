@@ -1,3 +1,4 @@
+import { extractConfigReference } from './config-reference'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { render as renderSchema } from './schema'
@@ -134,6 +135,11 @@ export function renderIvmSyscalls(markdown: string): string {
 /** Renders the genesis Norito type map (`kagami advanced schema --genesis-out`) like the data-model schema. */
 export function renderGenesisTypes(json: string): string {
   return `${renderSchema(JSON.parse(json) as Parameters<typeof renderSchema>[0]).trimEnd()}\n`
+}
+
+/** Extractors for artifacts of kind `extract`, by artifact id. */
+export const EXTRACTORS: Record<string, (sources: ReadonlyMap<string, string>) => string> = {
+  'config-parameters': extractConfigReference,
 }
 
 /** Renderers for `render` artifacts, keyed by artifact id. */

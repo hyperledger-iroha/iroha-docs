@@ -1,78 +1,89 @@
 ---
 translation_locale: he
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: cb6275659f3917d54adc7ee692dc88d2ff724650e27144765ad2ead17286737a
+translation_source_hash: 276372b4323579a9e2fa92423b62ef2fca23397bca1689537d0139e49645a248
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # פיתוח על SORA Nexus באמצעות Taira ו־Minamoto {#build-on-sora-3-taira-and-minamoto}
 
 SORA Nexus מבוססת על Iroha 3. תחילה פתחו ובדקו את היישום ב־Taira. העבירו את אותה תצורת לקוח ל־Minamoto רק לאחר שיש ברשותכם מפתחות נפרדים לרשת הראשית, XOR אמיתי לתשלום עמלות ואישור להפעלה בסביבת ייצור.
 
 מדריך זה מסביר כיצד להגדיר לקוח Iroha עבור שתי הרשתות הציבוריות של SORA Nexus.
 
-- רשת בדיקת Taira ב- `https://taira.sora.org`
-- רשת מרכזית Minamoto ב- `https://minamoto.sora.org`
+- רשת הבדיקות Taira בכתובת `https://taira.sora.org`
+- הרשת הראשית Minamoto בכתובת `https://minamoto.sora.org`
 
-השתמשו ב-Taira לבדיקות אינטגרציה, לבדיקות כתיבה הממומנות באמצעות faucet ולתרגילי פריסה. השתמשו ב-Minamoto רק לפעילות mainnet המוכנה לייצור. שתי הרשתות גובות עמלות ב-XOR:
+השתמשו ב-Taira לבדיקות אינטגרציה, לפעולות כתיבה לבדיקה בכספים מהברז ולתרגולי פריסה. השתמשו ב-Minamoto רק לפעילות ברשת הראשית שמוכנה לסביבת ייצור. שתי הרשתות גובות עמלות ב-XOR:
 
-- Taira משתמשת ב-XOR של רשת הבדיקה משירות ה-faucet הציבורי.
-- Minamoto משתמשת ב-XOR אמיתי. אין שירות faucet ל-Minamoto.
+- Taira משתמשת ב-XOR לבדיקות מהברז הציבורי.
+- Minamoto משתמשת ב-XOR אמיתי. ל-Minamoto אין ברז.
 
-## מסלול הבנייה {#builder-path}
+## מסלול למפתחים {#builder-path}
 
-|שלב |רשת הבדיקה Taira |הרשת הראשית Minamoto |
+| שלב | רשת הבדיקות Taira | הרשת הראשית Minamoto |
 | --------------------------- | ------------------------------------------------------------ | -------------------------------------------------- |
-|התחילו בקריאת מצב הרשת |שאילתת `/status` ללא מפתחות | תחילה יש לאמת את כתובת השירות ואת תעודת ה־TLS שלו |
+| תחילת קריאה של מצב הרשת | תשאול `/status` בלי מפתחות | תשאול `/status` בלי מפתחות |
 |בחרו מרחב נתונים |השתמשו ב־`universal` הציבורי, אלא אם היישום זקוק למרחב נתונים מנוהל משלו |השתמשו באותו מרחב נתונים רק לאחר אישור ל־mainnet |
-|השיגו את נכס העמלה |השתמשו ב־faucet הציבורי של Taira |קבלו XOR מחשבון Minamoto ממומן או מתהליך treasury מאושר |
-|בדקו פעולות כתיבה |השתמשו ב־XOR לבדיקה שמומן מהברז |אל תשתמשו בכלי בדיקה; פעולות כתיבה מוציאות XOR אמיתי |
-|עברו לייצור |תרגלו לוגיקת ניסיון חוזר, ניטור וטיפול בחותם |השתמשו במפתחות, במימון ובבקרות שחרור נפרדים |
+| קבלת נכס העמלה | השתמשו בברז הציבורי של Taira | קבלו XOR מחשבון Minamoto שיש בו יתרה או בתהליך קופה מאושר |
+| פעולות כתיבה לבדיקה | השתמשו ב-XOR לבדיקות מהברז | אל תשתמשו בכלי בדיקה; פעולות כתיבה מוציאות XOR אמיתי |
+| מעבר לשלב הבא | שמרו את לוגיקת הניסיונות החוזרים, את הניטור ואת הטיפול בחותמים | השתמשו במפתחות, בכספים ובבקרות שחרור נפרדים |
 
-הזרימה המעשית היא:
+התהליך המעשי הוא:
 
 1. פתחו את הלקוח מול Taira והשתמשו במרחב הנתונים הציבורי `universal`.
-2. הוסף חותם ולממן אותו עם faucet Taira.
-3. תפעיל את ההיגיון של האפליקציה שלך נגד Taira עד כישלונות הם משעממים ומצופים.
-4. ליצור חותם נפרד Minamoto, לממן אותו עם XOR אמיתי, ולהעביר רק את אותם פעולות מוכחות ל-mainnet.
+2. הוסיפו חותם והפקידו כספים בחשבונו באמצעות הברז של Taira.
+3. הפעילו את הלוגיקה של היישום מול Taira עד שהכשלים צפויים וקלים לזיהוי.
+4. צרו חותם נפרד ל-Minamoto, הפקידו בחשבונו XOR אמיתי, והעבירו לרשת הראשית רק את אותן פעולות שכבר הוכחו.
 
-## המשך עם ספר הבישול {#continue-with-the-cookbook}
+## המשך עם ספר המתכונים {#continue-with-the-cookbook}
 
-השתמש בהנחיה זו כדי לבחור רשת, להגדיר חותם, ולממן עמלות. ואז תמשיך עם המתכון שמתאים להתנהגות היישום שאתה רוצה לבנות:
+השתמשו במדריך הזה כדי לבחור רשת, להגדיר חותם ולהפקיד כספים לעמלות. לאחר מכן המשיכו למתכון שמתאים להתנהגות היישום שאתם רוצים לבנות:
 
-|מטרה.|המתכון.|
+| מטרה | מתכון |
 | --- | --- |
-|תבדקו Taira ותסדרו לקוח | [חיבור ל Taira](/he/cookbook/connect-to-taira.md) |
-|תשלח כתיבה ראשונה ותבדוק את התוצאה שלה.| [הגשת ומבחינת עסקאות ](/he/cookbook/submit-and-verify-transactions.md) |
-|רישום, הנפקה וערך העברה | [נכסים פונגביים](/he/cookbook/fungible-assets.md) |
-|קראו את מצב היישום הגלוי | [רישוב של מצב ספר החשבונות](/he/cookbook/query-ledger-state.md) |
-|תגובה לשינויים שהוכרסו | [אירועי זרם](/he/cookbook/stream-events.md) |
+| לבדוק את Taira ולהגדיר לקוח | [התחברות ל-Taira](/he/cookbook/connect-to-taira.md) |
+| לשלוח פעולת כתיבה ראשונה ולאמת את התוצאה שלה | [שליחת עסקאות ואימותן](/he/cookbook/submit-and-verify-transactions.md) |
+| לרשום, להנפיק ולהעביר ערך | [נכסים חליפיים](/he/cookbook/fungible-assets.md) |
+| לקרוא מצב יישום מסונן | [תשאול מצב ספר החשבונות](/he/cookbook/query-ledger-state.md) |
+| להגיב לשינויים שאושרו סופית | [הזרמת אירועים](/he/cookbook/stream-events.md) |
 
-ספר הבישול שומר על כל זרימת עבודה ממוקדת ומקשרת חזרה לכאן כאשר היא זקוקה למימון Taira או לקשר רשת SORA Nexus.
+ספר המתכונים ממקד כל תהליך עבודה, ומקשר בחזרה לכאן כשדרושים כספים ב-Taira או הקשר על רשת SORA Nexus.
 
-## 1. להבין את מה שאתה מתכנן {#_1-understand-what-you-are-setting-up}
+## 1. מה אתם עומדים להגדיר {#_1-understand-what-you-are-setting-up}
 
 ב־SORA Nexus, מרחב נתונים הוא הסביבה של המצב, הסמכות, הממשל, מדיניות הפרטיות והגישה והיישומים של מוסד או של יישום. נתיב מנתב, מפיץ ומאשר אצוות עסקאות עבור מרחב נתונים. קטלוג מרחבי הנתונים מגדיר מרחבי נתונים. קטלוג הנתיבים מגדיר נתיבים בנפרד: כל נתיב שייך למרחב נתונים אחד (ה־`LaneConfig.dataspace_id` שלו), ולמרחב נתונים יכולים להיות כמה נתיבים. `LaneId` ו־`DataSpaceId` הם מזהים נפרדים. השרשרת הגלובלית מסדרת את נתיב `0` ישירות; נתיבים ציבוריים פעילים אחרים מאשרים אצוות מסודרות שהשרשרת הגלובלית ממזגת ומבצעת מול המצב המשותף. שורש מרחב נתונים החתום באופן עצמאי, עם בלוק בראשית חתום, מצב, מופע קונצנזוס וסופיות מקומית משלו, הוא גבול ביצוע נפרד; רשומת קטלוג או נתיב לבדם אינם יוצרים שורש כזה. ראו את [מילון המונחים](/he/reference/glossary.md#data-space).
 
 לקוח אינו יוצר מרחב נתונים ציבורי חדש רק באמצעות שינוי `client.toml`. הגדרת הלקוח עושה שני דברים:
 
-1. מצביעים את הלקוח בנקודת הסיום הימנית Torii
-2. בוחרת את הקשר הרשת ואת מפתח החתימה עבור החשבון הקנוני שלו
+1. מפנה את הלקוח לנקודת הקצה הנכונה של Torii
+2. מקבע את מזהה הרשת ואת החשבון החותם
 
-`AccountId` הוא תמיד קנוני ונטול דומיין, ול־`client.toml` אין הגדרת דומיין: `[account].profile` בוחר רק את קידומת I105 של הרשת. הקשר הדומיין שייך לכינויים ולאובייקטים שבבעלות דומיין. ברוב היישומים, התחילו במרחב הנתונים הציבורי `universal`. הקשר הדומיין משתמש בצורה `domain.dataspace`, למשל:
+מזהה חשבון אינו קשור לדומיין או למרחב נתונים, וב-`client.toml` אין הגדרה לאף אחד מהם. את מרחב הנתונים בוחרים בשמות שמשתמשים בהם. ברוב היישומים, התחילו במרחב הנתונים הציבורי `universal`. שם דומיין הוא בתבנית `domain.dataspace`, למשל:
 
 ```text
 wonderland.universal
 ```
 
-אם דרוש לכם מרחב נתונים חדש עבור יישום פרטי, רשמו אותו באמצעות הגדרת מרחב נתונים במקום לשנות את תצורת הלקוח. ראו [הקצאת מרחב נתונים חדש](#_8-provision-a-new-dataspace) להלן.
+אם אתם זקוקים למרחב נתונים ארגוני חדש, תכננו והחילו הגדרה של מרחב נתונים. ראו [הקמת מרחב נתונים חדש](#_8-provision-a-new-dataspace) בהמשך.
 
-## 2. בדוק את נקודת הסיום הציבורית Torii {#_2-check-the-public-torii-endpoint}
+## 2. בדיקת נקודת הקצה הציבורית של Torii {#_2-check-the-public-torii-endpoint}
 
-אפשר לבדוק את מצב רשת הבדיקה Taira באמצעות `curl` ו־`jq`. הבדיקה אינה דורשת מפתחות או צומת מקומי.
+בדקו שנקודת הקצה של היעד פעילה לפני שאתם מגדירים חותם.
+
+עבור Taira:
 
 ```bash
 curl -fsS https://taira.sora.org/status \
+  -H 'Accept: application/json' \
+  | jq '{peers, blocks, txs_approved, queue_size}'
+```
+
+עבור Minamoto:
+
+```bash
+curl -fsS https://minamoto.sora.org/status \
   -H 'Accept: application/json' \
   | jq '{peers, blocks, txs_approved, queue_size}'
 ```
@@ -85,55 +96,72 @@ curl -fsS https://taira.sora.org/status \
   | jq '.teu_lane_commit[] | {lane_id, alias, dataspace_id, dataspace_alias, visibility}'
 ```
 
-לפני השימוש ב־Minamoto, יש לאמת עם המפעיל את כתובת השירות ברשת הראשית ולוודא שתעודת ה־TLS תואמת לשם המארח.
+לרשת הראשית, השתמשו באותה פקודה עם `https://minamoto.sora.org/status`.
 
-## Taira MCP לסוכנים {#taira-mcp-for-agents}
+## MCP של Taira לסוכנים {#taira-mcp-for-agents}
 
-Taira חושף גם גשר של פרוטוקול תקין מודל native Torii (MCP) עבור זמני ההפעלה של הסוכן. השתמש בו כאשר סוכן צריך קריאת טסטנט חי, אבחון כתוב, או חזרות כתיבה משומכות בקפידה מבלי לבנות קודם קלינט מותאם על פי דפוס Torii.
+Taira חושפת גם גשר Model Context Protocol (MCP) שמובנה ב-Torii ומיועד לסביבות ריצה של סוכנים. השתמשו בו כשסוכן זקוק לקריאות חיות מרשת הבדיקות, לאבחון באמצעות סקריפטים או לתרגולי כתיבה בפיקוח צמוד, בלי לבנות קודם לקוח Torii מותאם.
 
-|הגדרות|ערך |
+| הגדרה | ערך |
 | --- | --- |
-|MCP נקודת סוף |`https://taira.sora.org/v1/mcp` |
-|שורש רשת |`https://taira.sora.org` |
-|השימוש המיועד |קריאות ברשת הבדיקה Taira וניסויי כתיבה שממומנים באמצעות שירות המימון |
-| מקבילה לייצור | אל תפנו רשומה זו אל Minamoto אלא אם נקודת קצה MCP ברשת הראשית ובקרות השחרור אושרו במפורש |
+| נקודת הקצה של MCP | `https://taira.sora.org/v1/mcp` |
+| שורש הרשת | `https://taira.sora.org` |
+| השימוש המיועד | קריאות מרשת הבדיקות Taira ותרגולי כתיבה בכספים מהברז |
+| גרסת הפרוטוקול | `2026-07-28`, ללא שמירת מצב; נקודת הקצה מקבלת `POST` בלבד |
+| המקבילה בסביבת הייצור | Minamoto משתמשת ב-`https://minamoto.sora.org/v1/mcp`. שמרו אותה כרשומה נפרדת לקריאה בלבד עד שבקרות השחרור שלכם יאשרו כתיבה |
 
-הגשר מקבל רק בקשות JSON-RPC מסוג `POST` ללא מצב. בדקו את מטא־נתוני הגילוי שלו לפני הוספת חומרי חתימה:
+בדקו את הגשר לפני שאתם מוסיפים חומר חתימה:
 
 ```bash
 curl -fsS https://taira.sora.org/v1/mcp \
-  -H 'Accept: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
   -H 'Content-Type: application/json' \
   -H 'MCP-Protocol-Version: 2026-07-28' \
   -H 'Mcp-Method: server/discover' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}' \
-  | jq '{versions: .result.supportedVersions, server: .result._meta["io.modelcontextprotocol/serverInfo"].name, toolset: .result.capabilities.extensions["org.hyperledger.iroha/tools"].toolsetVersion}'
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "server/discover",
+    "params": {
+      "_meta": {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": {},
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "example-client",
+          "version": "1.0.0"
+        }
+      }
+    }
+  }' \
+  | jq '.result | {supportedVersions, capabilities}'
 ```
 
-הגדירו את כתובת ה־URL כשרת MCP מקומי למשתמש בסביבת הריצה של הסוכן. אל תכניסו למאגר התיעוד הזה או למאגר יישום את תצורת ה־MCP של הסוכן, אסימוני API, כותרות אימות מועברות, `authority` או ערכי `private_key`.
+`404` פירושו שהפריסה אינה מפעילה MCP.
 
-כללים של סוכן מיידי שעובדים היטב עם Taira:
+הגדירו את ה-URL כשרת MCP מקומי למשתמש בסביבת הריצה של הסוכן. אל תכניסו למאגר התיעוד הזה או למאגר של יישום תצורת MCP של סוכן, אסימוני API, כותרות אימות מועברות או ערכים של `authority` או `private_key`.
 
-- תגלה כלים מהשרת MCP לפני שתתקשר אליהם; תגלה מחדש אם השר מספר `listChanged`.
-- מעדיפים את הכלים `iroha.*` המתבוננים על פני כלים `torii.*` חומריים.
-- התחילו בגישה לקריאה בלבד: בדקו מצב, חשבונות, נכסים, כינויים, בלוקים, מצב ממשל ומצב עסקאות לפני שתציעו פעולות כתיבה.
-- נדרש הוראות אנושיות מפורשות לפני מוטציות ברשת המבחן חיות. עבור מעטפות עסקאות חתומות מראש, השתמש `iroha.transactions.submit_and_wait` כדי שהסוכן ממתין לתוצאה במקום רק להגיש.
-- סיכום ה- hashs של העסקה, מצב סופי וטעויות אישור שרת בתגובה הסוכן.
+כללים להנחיית סוכנים שעובדים היטב עם Taira:
 
-### זרימת עבודה של פיתוח עם סוכנים {#development-workflow-with-agents}
+- קבלו את רשימת הכלים משרת ה-MCP לפני שאתם קוראים להם, וקבלו אותה שוב לפני כל תהליך עבודה חדש. השרת אינו שולח הודעות על שינויים בכלים.
+- העדיפו את הכלים הנבחרים `iroha.*` על פני הכלים הגולמיים `torii.*`.
+- התחילו בקריאה בלבד: בחנו סטטוס, חשבונות, נכסים, כינויים, בלוקים, מצב ממשל וסטטוס עסקאות לפני שאתם מציעים פעולות כתיבה.
+- דרשו הוראה אנושית מפורשת לפני שינויים חיים ברשת הבדיקות. עבור מעטפות עסקה שנחתמו מראש, השתמשו ב-`iroha.transactions.submit_and_wait`, כדי שהסוכן ימתין לתוצאה ולא רק ישלח.
+- סכמו בתשובת הסוכן את ערכי הגיבוב של העסקאות, את הסטטוס הסופי ואת שגיאות האימות של השרת.
 
-השתמשו בסוכנים כעוזרי פיתוח עבור לקוחות Iroha, בונים עסקאות, תסריטים לדיאגנסטיות וספרים של רוץ testnet. שמור על סמכות הסוכן לצמצם: הוא יכול לבחון קוד, לקרוא את מצב Taira, להציע שינויים ולפעול בדיקות מקומיות, אבל הוא לא צריך לשנות רשת חיה עד שאדם אישר את הפעולה המדויקת.
+### תהליך פיתוח עם סוכנים {#development-workflow-with-agents}
 
-זרימת עבודה מעשית היא:
+השתמשו בסוכנים כעוזרי פיתוח ללקוחות Iroha, לקוד שבונה עסקאות, לסקריפטים של אבחון ולנוהלי הפעלה ברשת הבדיקות. שמרו על סמכות מצומצמת לסוכן: הוא יכול לבחון קוד, לקרוא מצב מ-Taira, להציע שינויים ולהריץ בדיקות מקומיות, אבל אסור לו לשנות רשת חיה עד שאדם מאשר את הפעולה המדויקת.
 
-1. בקש מהסוכן לבדוק את המסמכים הרלוונטיים, קוד SDK, פקודה CLI, או תוכנית כלי MCP לפני שהוא כותב קוד.
-2. שאל את הסוכן לכתוב קודם את הנתיב הקלינט הקטן ביותר: בדיקה של מצב, חיפוש חשבונות, פתרון פרופיל, או חיפוש מאזן.
-3. הוספת קוד בניית עסקאות רק לאחר קריאות קריאה בלבד עובדות נגד Taira.
-4. שמרו על ניסויים ברשתות חיתקות, לדוגמה מאחורי `TAIRA_LIVE=1`, כך שרוץ ניסוי יחידה רגיל לעולם לא מבזבז כספי רשתות בדיקה או תלוי זמינות הרשת.
-5. מחייב את הסוכן להודיע על שורש הרשת, שרשרת, חשבון הרשויות, סיכום הוראות, נכס תשלום, ושינוי מצב צפוי לפני שהוא מספק כל עסקאות.
-6. ביקורת קוד שנוצר לניהול סודי, התנהגות ניסיון חוזר, אידמפוטנטיות, וניהול דחייה לפני קידום אותו ל CI או זרמי עבודה מרכזיים.
+תהליך עבודה מעשי הוא:
 
-כלי MCP שימושיים לקריאה בלבד במהלך הפיתוח כוללים חיפוש נכסי חשבון, פתרון alias, חיפוש בלוקים ועסקאות, רשימות עסקאות ובדיקות מצב שרשרת עיבוד העיבוד. השתמשו בהם כדי לוודא שהלקוח פועל כראוי לפני שליחת מטען חתום כלשהו.
+1. בקשו מהסוכן לבחון את התיעוד הרלוונטי, את קוד ה-SDK, את פקודת ה-CLI או את הסכמה של כלי ה-MCP לפני שהוא כותב קוד.
+2. בקשו מהסוכן לכתוב קודם את מסלול הלקוח הקטן ביותר: בדיקת סטטוס, איתור חשבון, פענוח כינוי או בירור יתרה.
+3. הוסיפו קוד שבונה עסקאות רק אחרי שבקשות לקריאה בלבד פועלות מול Taira.
+4. הפעילו בדיקות מול רשת חיה רק לפי בחירה מפורשת, למשל באמצעות `TAIRA_LIVE=1`, כדי שהרצה רגילה של בדיקות יחידה לעולם לא תוציא כספים של רשת הבדיקות ולא תהיה תלויה בזמינות הרשת.
+5. דרשו מהסוכן לדווח על שורש הרשת, השרשרת, החשבון החותם, סיכום ההוראות, נכס העמלה ושינוי המצב הצפוי לפני שהוא שולח עסקה כלשהי.
+6. סקרו בקוד שנוצר את הטיפול בסודות, את הניסיונות החוזרים, את האידמפוטנטיות ואת הטיפול בדחיות לפני שאתם מעבירים אותו לשימוש ב-CI או בתהליכי הרשת הראשית.
+
+כלי MCP שימושיים לקריאה בלבד במהלך הפיתוח כוללים איתור נכסים של חשבון, פענוח כינויים, איתור בלוק, איתור עסקה, רשימות עסקאות ובדיקות סטטוס בשרשרת העיבוד. השתמשו בהם כדי להשיג ביטחון לפני שאתם שולחים מטען חתום כלשהו.
 
 ```text
 Use Taira MCP as a read-only inspector while developing this Iroha feature.
@@ -142,33 +170,33 @@ then update the client code. Do not submit transactions unless I explicitly
 say "submit this transaction".
 ```
 
-### זרם העבודה של עסקאות באמצעות סוכנים {#transaction-workflow-through-agents}
+### ביצוע עסקאות באמצעות סוכנים {#transaction-workflow-through-agents}
 
-הגשר MCP יכול להגיש עסקאות חתומות על ידי Iroha, אך הוא אינו מסיר את דרישות העסקה הרגילות. עסקה עדיין צריכה סמכות נכונה, רשיונות, מימון עמלות, שרשרת ID, מטאדאטה וחתום .
+גשר ה-MCP יכול לשלוח עסקת Iroha חתומה, אבל הוא אינו מבטל את הדרישות הרגילות מעסקה. עסקה עדיין זקוקה לחשבון חותם נכון, להרשאות, לבחירת אופן תשלום העמלה, למזהה רשת ולחתימה.
 
-עבור חומרי Iroha עסקאות, לבנות ולחתום על מעטפת העסקות עם SDK או CLI ראשית, לאחר מכן לתת לסוכן רק את החתימה הקנונית של העסקה בייטים קודמים כ `body_base64`. הסוכן יכול להגיש את המעטפה עם `iroha.transactions.submit_and_wait`, או להגיש עם `iroha.transactions.submit` ובוחקר עם `iroha.transactions.wait`.
+עבור עסקאות Iroha גולמיות, בנו וחתמו קודם את מעטפת העסקה באמצעות SDK או CLI, ואז תנו לסוכן רק את הבתים הקנוניים של העסקה החתומה, מקודדים בתור `body_base64`. הסוכן יכול לשלוח את המעטפת באמצעות `iroha.transactions.submit_and_wait`, או לשלוח באמצעות `iroha.transactions.submit` ולבדוק שוב ושוב באמצעות `iroha.transactions.wait`.
 
-אל תדביקי מפתחות פרטיות לתוך פנקסט של סוכן. אם הסוכן צריך לבנות עסקאות, מכוון אותם לקוד מקומי שמטען סודות מהזמן ההפעלה של המשתמש הסוכן לעולם לא צריך לכתוב את החומר המרכזי לתוך Markdown, נתוני בדיקה, מעקבנים או מחברים.
+אל תדביקו מפתחות פרטיים בהנחיה לסוכן. אם סוכן צריך לבנות עסקה, הפנו אותו לקוד מקומי שטוען סודות מסביבת ההרצה של המשתמש, ממחזיק המפתחות של המערכת, מחותם חומרה או מקובץ תצורה לרשת הבדיקות שבקרת הגרסאות מתעלמת ממנו. הסוכן לעולם אינו רשאי לכתוב את חומר המפתחות לתוך Markdown, נתוני בדיקה, יומנים או קומיטים.
 
-לפני הגשת עסקה, לגרום לסוכן להכין תוכנית ארוכה של עסקה:
+לפני שליחת עסקה, בקשו מהסוכן להפיק תוכנית עסקה קצרה:
 
-- `network`: Taira שורש ושרשרת הרשתות המבחן ID
-- `authority`: חשבון אשר חותם ומשלם עמלות
-- `instructions`: רישום, הנפקה, שריפה, העברה, מטא-מנתונים, אישור או סיכום קריאת החוזה
-- `fee asset`: נכס אשר יועיל על Taira
-- `preflight reads`: חישוב חשבון, סכום נכסים, רשיונות, כינויים או בדיקות בלוק שכבר נעשו.
-- `expected result`: מצב אשר צריך להיות נראה לאחר אישור
-- `idempotency`: מה קורה כאשר מנסים שוב את אותה בקשה?
+- `network`: שורש רשת הבדיקות Taira ומזהה הרשת
+- `authority`: החשבון שחותם ומשלם עמלות
+- `instructions`: סיכום של רישום, הנפקה, שריפה, העברה, מטא-נתונים, הרשאה או קריאה לחוזה
+- `fee asset`: הנכס שיחויב ב-Taira
+- `preflight reads`: בדיקות של חשבון, יתרת נכס, הרשאות, כינוי או בלוק שכבר בוצעו
+- `expected result`: המצב שאמור להיות גלוי אחרי האישור
+- `idempotency`: מה קורה אם מנסים שוב את אותה בקשה
 
-לאחר ההשלוח, לגרום לסוכן לחכות למצב טערמינל, ולאחר מכן לאמת את השינוי במצב עם בקשה קריאה. דו"ח השלמה שימושי כולל:
+אחרי השליחה, בקשו מהסוכן להמתין לסטטוס סופי, ואז לאמת את שינוי המצב בשאילתת קריאה. דוח סיום מועיל כולל:
 
 - גיבוב העסקה
-- מצב הטרמינל, כגון `Committed`, `Applied`, `Rejected` או `Expired`
-- פרטים של בלוק או חוקר, כאשר הם זמינים
-- תוצאות קריאת אימות
-- הודעה של דחייה והאם הפסלה נראית כמו רשיונות, עמלות, אישור, מצב קבוע או זמינות נקודת הסיום
+- סטטוס סופי: `Applied`, `Rejected` או `Expired`
+- פרטי הבלוק או הסייר, כשהם זמינים
+- תוצאות של קריאות האימות
+- הודעת הדחייה, ואם הכשל נראה קשור להרשאות, לעמלות, לאימות, למצב לא עדכני או לזמינות נקודת הקצה
 
-דוגמה של פקודה משמרת:
+דוגמה להנחיה עם אמצעי הגנה:
 
 ```text
 Prepare a Taira transaction plan, but do not submit yet. Use MCP reads to
@@ -178,7 +206,7 @@ expected post-state. Wait for my explicit "submit" message before calling
 iroha.transactions.submit_and_wait.
 ```
 
-כאשר המעטפה חתומה כבר מוכנה:
+כשהמעטפת החתומה כבר מוכנה:
 
 ```text
 Submit this pre-signed Taira transaction envelope with
@@ -188,11 +216,23 @@ state with read-only iroha.* tools and report the hash, status, and
 verification result.
 ```
 
-לטפל Taira MCP כשטח בקרה של רשתת ניסוי ציבורית. מפתחות Taira, רשתות ניסוי XOR, חשבונות מצנצנים וסימנים קנריים הם חד פעמיים ועליהם להישאר נפרדים ממפתחות Minamoto ומפקידי עבודה של פוסקת הייצור.
+התייחסו ל-MCP של Taira כאל ממשק שליטה ברשת בדיקות ציבורית. מפתחות Taira, XOR לבדיקות, חשבונות מהברז וחותמי בדיקה הם חד-פעמיים, וחייבים להישאר נפרדים ממפתחות Minamoto ומתהליכי השחרור לסביבת הייצור.
 
-## דוגמאות צעצועים שאתה יכול לנסות עכשיו {#toy-examples-you-can-try-now}
+## דוגמאות פשוטות לניסוי מיידי {#toy-examples-you-can-try-now}
 
-הדוגמאות הבאות קוראות נתונים מ־Taira ללא מפתחות חשבון.
+הדוגמאות האלה הן לקריאה בלבד, אלא אם צוין אחרת. הן פועלות עוד לפני שיצרתם מפתחות, ובטוח להריץ אותן מול שתי הרשתות הציבוריות.
+
+השוו את התקינות של רשת הבדיקות Taira ושל הרשת הראשית Minamoto:
+
+```bash
+for network in taira minamoto; do
+  root="https://$network.sora.org"
+  printf '\n%s\n' "$network"
+  curl -fsS "$root/status" \
+    -H 'Accept: application/json' \
+    | jq '{blocks, txs_approved, txs_rejected, queue_size, peers}'
+done
+```
 
 הציגו כל נתיב של Taira יחד עם מרחב הנתונים שלו ומידת הנראות שלו:
 
@@ -200,252 +240,279 @@ verification result.
 curl -fsS https://taira.sora.org/status \
   -H 'Accept: application/json' \
   | jq -r '.teu_lane_commit[]
-    | select(.visibility == "public")
     | [.lane_id, .alias, .dataspace_alias, .visibility, .storage_profile, .block_height]
     | @tsv'
 ```
 
-לבנות סונדה מצבו קטנה Node.js עבור לוח המעקב, בוט, או בדיקה של הפעלת:
+כשדרושה לכם התצוגה של הרשת הראשית, הריצו את אותה פקודה מול Minamoto:
+
+```bash
+curl -fsS https://minamoto.sora.org/status \
+  -H 'Accept: application/json' \
+  | jq -r '.teu_lane_commit[]
+    | [.lane_id, .alias, .dataspace_alias, .visibility, .storage_profile, .block_height]
+    | @tsv'
+```
+
+בנו בודק סטטוס קטן ב-Node.js עבור לוח מחוונים, בוט או בדיקת פריסה:
 
 ```bash
 node --input-type=module <<'EOF'
-const response = await fetch('https://taira.sora.org/status', {
-  headers: { Accept: 'application/json' },
-});
-if (!response.ok) throw new Error(`Taira HTTP ${response.status}`);
-const status = await response.json();
-const publicLanes = status.teu_lane_commit
-  .filter((lane) => lane.visibility === 'public')
-  .map((lane) => `${lane.alias}@${lane.dataspace_alias}:${lane.block_height}`)
-  .join(', ');
-console.log(`Taira: ${status.blocks} blocks, ${status.queue_size} queued, public lanes ${publicLanes}`);
+const roots = {
+  taira: 'https://taira.sora.org',
+  minamoto: 'https://minamoto.sora.org',
+};
+
+for (const [name, root] of Object.entries(roots)) {
+  const status = await fetch(`${root}/status`, {
+    headers: { Accept: 'application/json' },
+  }).then((res) => res.json());
+  const publicLanes = status.teu_lane_commit
+    .filter((lane) => lane.visibility === 'public')
+    .map((lane) => `${lane.alias}@${lane.dataspace_alias}:${lane.block_height}`)
+    .join(', ');
+
+  console.log(
+    `${name}: ${status.blocks} blocks, ${status.queue_size} queued, public lanes ${publicLanes}`,
+  );
+}
 EOF
 ```
 
-הצעצוע הראשון לצד כתיבה צריך להיות טענה לfaucet Taira. הוא משתמש ברשת מבחן XOR ולעולם לא צריך להצביע על Minamoto.
+ניסוי הכתיבה הראשון צריך להיות בקשה לקבלת כספים מהברז של Taira. הוא משתמש ב-XOR לבדיקות, ולעולם אין להפנות אותו אל Minamoto.
 
-## 3. יצירת תצורת לקוח Taira {#_3-create-a-taira-client-config}
+## 3. יצירת תצורת לקוח ל-Taira {#_3-create-a-taira-client-config}
 
-ליצור זוג מפתחות אם אין לך כבר אחד:
+הדרך המהירה ביותר היא ארנק Musubi. הוא יוצר מפתח, קורא את מזהה הרשת מ-Taira ושומר תצורת לקוח מוכנה מחוץ לפרויקט שלכם:
+
+```bash
+musubi wallet create
+musubi wallet fund
+musubi wallet balance
+```
+
+העבירו את התצורה השמורה ללקוח `iroha`:
+
+```bash
+TAIRA_CONFIG="$(musubi --format json wallet show | jq -r '.data.config_path')"
+iroha --config "$TAIRA_CONFIG" ledger domain list --limit 5
+```
+
+אם אתם רוצים קובץ תצורה שאתם מנהלים בעצמכם, צרו זוג מפתחות:
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./taira-client-key
+cat ./taira-client-key/public.key
 ```
 
-ליצור `taira.client.toml`:
+צרו את `taira.client.toml` ליד תיקיית המפתחות:
 
 ```toml
 chain = "fc56984b-2be7-431d-840e-21514d1883f0"
-# The exact `network_id` from https://taira.sora.org/v1/accounts/capabilities
-network_id = "hash:4978D0BD15FC32B834672B27BBD8A03653B1DF060A1EEE7E9374D29AF3886D91#6774"
+network_id = "<TAIRA_NETWORK_ID>"
 torii_url = "https://taira.sora.org/"
 
 [account]
 profile = "taira"
-public_key = "<ED25519_PUBLIC_KEY_HEX>"
-private_key = "<ED25519_PRIVATE_KEY_HEX>"
+public_key = "<PUBLIC_KEY>"
+private_key_file = "./taira-client-key/private.key"
 
 [transaction]
-time_to_live_ms = 100000
-status_timeout_ms = 15000
+time_to_live_ms = 120000
+status_timeout_ms = 100000
 nonce = false
 ```
 
-`chain` ברמה העליונה הוא מזהה שרשרת העסקאות המדויק של Taira, ו־`network_id` הוא זהות הרשת המדויקת שאליה נקשרת כל חתימה. הגדירו בדיוק אחד מבין `network_id` ו־`network_id_file`. ההגדרה `[account].profile = "taira"` בוחרת בנפרד את מבחין השרשרת I105 של Taira. מזהה השרשרת אינו בוחר את פרופיל החשבון.
+| הגדרה | משמעות |
+| --- | --- |
+| `chain` | מזהה השרשרת של Taira |
+| `network_id` | הגיבוב של בלוק הבראשית של Taira; כל חתימה קשורה אליו |
+| `[account].profile` | בוחר את פורמט הכתובת של Taira; מזהה השרשרת ושם המארח אינם בוחרים אותו |
+| `public_key` | התוכן של `public.key` |
 
-תבדקו רק קריאה:
+איפוס של Taira משנה את מזהה הרשת. השוו את הערך שלכם לערך שהרשת מדווחת עליו ולהודעה של המפעיל:
+
+```bash
+curl -fsS https://taira.sora.org/v1/accounts/capabilities \
+  -H 'Accept: application/json' \
+  | jq '{network_id, network_prefix}'
+```
+
+הריצו בדיקה לקריאה בלבד:
 
 ```bash
 iroha --config ./taira.client.toml ledger domain list --limit 5
 ```
 
-לבצע את האבחנה הציבורית Taira לפני בדיקות כתיבה:
+הריצו את האבחון הציבורי של Taira לפני בדיקות כתיבה:
 
 ```bash
 iroha taira doctor --public-root https://taira.sora.org --json
 ```
 
-מַמנו את חשבון Taira דרך הברז לפני הפעלת פעולות כתיבה המחייבות עמלה. תהליך הברז המוכן נמצא ב־[קבלת XOR לרשת הניסוי ב־Taira](#_4-get-testnet-xor-on-taira).
+הפקידו כספים בחשבון Taira באמצעות הברז לפני שאתם שולחים עסקאות. ראו [קבלת XOR לבדיקות ב-Taira](#_4-get-testnet-xor-on-taira).
 
-לאחר מימון החשבון, הוראת רישום ביומן חתומה היא בדיקת עשן אופציונלית לכתיבה. כל עסקה מוגשת מציינת את משלם העמלה שלה, וה־CLI מציג את העמלה המדויקת לפני החתימה:
+אחרי שיש בחשבון יתרה, שלחו עסקת בדיקה קטנה:
 
 ```bash
 iroha --config ./taira.client.toml --fee-payer authority \
-  tx ping --msg "taira smoke test"
+  tx ping --msg "hello from taira"
 ```
 
-הפקודה ממתינה לאישור. Taira היא רשת ניסוי ציבורית, ולכן תור מלא עלול להכשיל את בדיקת הקישוריות גם כשהברז עצמו פועל. אם `taira doctor` מדווח על תור מלא או שבדיקת הקישוריות מחזירה `PRTRY:NEXUS_FEE_ADMISSION_REJECTED`, המתינו ונסו שוב לפני שתתייחסו לכך כשגיאת תצורה של הלקוח.
+הפקודה מחשבת אומדן עמלה, חותמת, שולחת וממתינה עד שהעסקה מוחלת. Taira היא רשת בדיקות ציבורית משותפת, ולכן תור עסקאות מלא עלול לעכב את העסקה או לדחות אותה. אם `taira doctor` מדווח על תור רווי, המתינו לפני שאתם מתייחסים לכשל כאל שגיאת תצורה. ממצאי אבחון של DNS, של TLS ושל `status = "fail"` אינם בעיות תור.
 
-לבדיקות עשן ללא השגחה, עטפו את בדיקת הקישוריות בלולאת ניסיונות חוזרים מוגבלת:
+## יצירת מזהה חשבון של SORA Nexus {#generate-a-sora-nexus-account-id}
 
-```bash
-ok=false
-for attempt in 1 2 3 4 5; do
-  iroha --config ./taira.client.toml --fee-payer authority \
-    tx ping --msg "taira smoke test" && ok=true && break
+מזהה חשבון ב-SORA Nexus הוא כתובת I105 קנונית. הקידוד שלו מכיל התחייבות למפתח הציבורי של החשבון יחד עם הקידומת של רשת היעד, ולכן אינו מגלה את המפתח. אותו מפתח ציבורי מקודד למזהים שונים ב-Taira וב-Minamoto, ומשתמשים בסביבת ייצור צריכים ליצור זוג מפתחות נפרד עבור Minamoto.
 
-  sleep 60
-done
-
-test "$ok" = true
-```
-
-להפסיק לנסות מחדש אם `iroha taira doctor` מראה כישלונות קשים. סיפוק השורה והרחישה של הכניסה לתשלום הם תנאים עולמיים ברשתת המבחן הציבורית; DNS, TLS או `status = "fail"` אבחון לא.
-
-## ליצור a SORA Nexus חשבון ID {#generate-a-sora-nexus-account-id}
-
-מזהה חשבון של SORA Nexus הוא כתובת I105 קנונית הנגזרת מהמפתח הציבורי של החשבון ומקידומת רשת היעד. אותו מפתח ציבורי מקודד למזהים שונים ב־Taira וב־Minamoto, ומשתמשי סביבת הייצור צריכים ליצור זוג מפתחות נפרד ל־Minamoto.
-
-לייצר או לטעון את מספר מפתחות Ed25519 אשר ישלטו על החשבון:
+צרו או טענו את זוג מפתחות Ed25519 שישלוט בחשבון:
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./nexus-account-key
 ```
 
-להפוך את המפתח הציבורי לחשבון Taira ID:
+המירו את המפתח הציבורי למזהה חשבון ב-Taira:
 
 ```bash
-iroha tools address convert --profile taira <ED25519_PUBLIC_KEY_HEX>
+iroha tools address convert --profile taira <PUBLIC_KEY>
 ```
 
-להפוך מפתח ציבורי Minamoto עם הפריפקס של הרשת הראשית:
+המירו מפתח ציבורי של Minamoto עם הקידומת של הרשת הראשית:
 
 ```bash
-iroha tools address convert --profile minamoto <ED25519_PUBLIC_KEY_HEX>
+iroha tools address convert --profile minamoto <PUBLIC_KEY>
 ```
 
 השתמשו במזהה החשבון שנוצר בכל מקום שבו API או פקודת CLI של SORA Nexus מבקשים מזהה חשבון קנוני, למשל בשאילתות יתרה, בשדות חשבון מחמירים או בקישורי כינויים. שמרו את המפתח הפרטי התואם בתצורת הלקוח, ובחרו באותה רשת ציבורית באמצעות `[account].profile = "taira"` או `[account].profile = "minamoto"`.
 
-יצירת ה־ID לבדה אינה יוצרת חשבון ממומן בשרשרת. ב־Taira, הברז יכול ליצור ולממן את החשבון לצורך כתיבות ברשת הבדיקה. ב־Minamoto, השתמשו בתהליך הצטרפות מאושר לרשת הראשית או בתהליך של האוצר.
+יצירת המזהה אינה יוצרת כשלעצמה חשבון בשרשרת שיש בו יתרה. ב-Taira, הברז יכול ליצור את החשבון ולהפקיד בו כספים לפעולות כתיבה ברשת הבדיקות. ב-Minamoto, השתמשו בתהליך הצטרפות או קופה שאושר לרשת הראשית.
 
-### אחסון המפתחות וגיבוי {#key-storage-and-backup}
+### אחסון המפתחות וגיבוים {#key-storage-and-backup}
 
-ניתן לחלוק את החשבון ID ואת המפתח הציבורי. המפתח הפרטי המתאים, הסיסמה, הזרע וחומר השיקום חייבים להיות סודיים.
+אפשר לשתף את מזהה החשבון ואת המפתח הציבורי. חובה להתייחס למפתח הפרטי התואם, לביטוי הסיסמה, לערך הזרע ולחומר השחזור כאל סודות.
 
-השתמשו בתרגילים אלה עבור חשבונות SORA Nexus:
+פעלו לפי השיטות האלה בחשבונות SORA Nexus:
 
-- שמור את המפתחות הפרטיות במנהל סיסמאות מוצפן, חנות מפתח תומכת בהרדואר או שירות חתימה ייחודי. אל תתחייב את המפתחות לפיקוח מקור או להשאיר את המפתחות הייצור בהיסטוריה של הצ'ל, בלגים, צ'אט, כרטיסים, או גיבויים לא מוצפנים.
-- השתמשו בשבילה ייחודית בעלת אנטרופיה גבוהה עבור כל שפת או חותם הייצור. שמור סיסמאים במנהל סיסמה או בתהליך אחסון חלקי, ולא באותו קבץ או חבילת גיבוי כמו המפתח הפרטי מוצפן.
-- שמרו על המפתחות Taira ו Minamoto בנפרד. מטרידו את המפתחות Taira כחומר רשת ניסוי חד פעמי ומפתחות Minamoto כמערכת כספי הייצור.
-- גיבוי המפתח הפרטי, המפתח הציבורי, החשבון ID, פרופיל החשבון, וכל הערות לשחזור חשבון או שמירה נדרשות כדי להחזיר את החותם. מפתח פרטי ללא ההקשר של הרשת הוא קל לשימוש לרעה במהלך השיקום.
-- שמרו לפחות גיבוי לא מקוון אחד מוצפן וגיבוי מוצפן אחד נפרד מבחינה גיאוגרפית עבור חותמי הייצור. תבדקו התאוששות עם פעולת קריאה קטנה בלבד לפני שתסתמך על הגיבוי.
-- סובב או תחליף חותם אם המפתח הפרטי, סיסמה, מדיה גיבוי, או מארח החתימה עשויים להיות חשופים.
+- אחסנו מפתחות פרטיים במנהל סיסמאות מוצפן, במאגר מפתחות שמגובה בחומרה או בשירות חתימה ייעודי. אל תכניסו מפתחות לבקרת גרסאות, ואל תשאירו מפתחות של סביבת ייצור בהיסטוריית המעטפת, ביומנים, בצ'אט, בפניות או בגיבויים לא מוצפנים.
+- השתמשו בביטוי סיסמה ייחודי בעל אנטרופיה גבוהה לכל כספת ולכל חותם של סביבת ייצור. אחסנו ביטויי סיסמה במנהל סיסמאות או בתהליך של משמורת מפוצלת, ולא באותו קובץ או באותה חבילת גיבוי כמו המפתח הפרטי המוצפן.
+- שמרו על הפרדה בין המפתחות של Taira ושל Minamoto. התייחסו למפתחות Taira כאל חומר חד-פעמי של רשת בדיקות, ולמפתחות Minamoto כאל סמכות על כספים בסביבת הייצור.
+- גבו את המפתח הפרטי, המפתח הציבורי, מזהה החשבון, פרופיל החשבון וכל הערה על שחזור או משמורת של החשבון שדרושה לשחזור החותם. קל להשתמש לא נכון במפתח פרטי בלי ההקשר של הרשת במהלך שחזור.
+- שמרו לפחות גיבוי מוצפן אחד לא מקוון וגיבוי מוצפן אחד במיקום גאוגרפי נפרד עבור חותמים של סביבת ייצור. בדקו את השחזור בפעולת קריאה קטנה לפני שאתם מסתמכים על הגיבוי.
+- החליפו את המפתחות או את החותם אם ייתכן שהמפתח הפרטי, ביטוי הסיסמה, מדיית הגיבוי או מחשב החתימה נחשפו.
 
-לקבלת פרטים נוספים, ראה [חסון מפתחות קריפטוגרפיים ](/he/guide/security/storing-cryptographic-keys.md) ו- [ אבטחת סיסמא ](/he/guide/security/password-security.md).
+לפרטים נוספים, ראו [אחסון מפתחות קריפטוגרפיים](/he/guide/security/storing-cryptographic-keys.md) ו[אבטחת סיסמאות](/he/guide/security/password-security.md).
 
-## קבל את הטסטנט XOR על Taira {#_4-get-testnet-xor-on-taira}
+## 4. קבלת XOR לבדיקות ב-Taira {#_4-get-testnet-xor-on-taira}
 
-בקשו XOR לרשת הניסוי באמצעות תהליך הברז המוכן של ה־CLI. הברז מממן את החשבון המוגדר ב־`taira.client.toml` ורושם אותו תחילה אם הוא עדיין אינו קיים. התהליך הוא:
+הברז של Taira שולח לחשבון שלכם XOR לבדיקות. הוא יוצר את החשבון אם אינו קיים, ומשלם את עמלות העסקה.
 
-1. קראו את מדיניות הברז הציבורית: סמכות הברז, נכס העמלות והסכום.
-2. הכינו את הבקשה. ה־CLI פותר את הוכחת העבודה, מאמת את העסקה המדויקת ש־Torii מכין וחותם עליה, ושומר אותה בתיקיית יומן פרטית בלי להגיש אותה.
-3. הגישו את העסקה השמורה פעם אחת.
-4. המתינו עד שיתרת הנכס מוצגת לפני שליחת פעולות כתיבה המחייבות עמלה.
+עם ארנק Musubi, פקודה אחת עושה הכול:
 
-קראו את המדיניות:
+```bash
+musubi wallet fund
+musubi wallet balance
+```
+
+אם הפקודה נקטעת, היא מדפיסה את הנתיב של יומן הפעולות. העבירו את הנתיב הזה ל-`musubi wallet fund --resume <JOURNAL>` כדי להמשיך לעקוב אחרי אותה בקשה במקום להגיש בקשה שנייה.
+
+כדי להפקיד כספים ישירות בחשבון שב-`taira.client.toml`:
+
+1. קראו את מדיניות הברז.
+2. הכינו את הבקשה וחתמו עליה. ה-CLI פותר את חידת הוכחת העבודה של הברז.
+3. שלחו את הבקשה והמתינו לתוצאה.
 
 ```bash
 curl -fsS https://taira.sora.org/v1/accounts/faucet/policy \
   -H 'Accept: application/json' \
   | tee ./taira-faucet-policy.json \
-  | jq .
-```
-
-התגובה היא בצורת זו:
-
-```json
-{
-  "schema_version": 1,
-  "network_id": "hash:4978D0BD15FC32B834672B27BBD8A03653B1DF060A1EEE7E9374D29AF3886D91#6774",
-  "network_prefix": 369,
-  "authority": "<TAIRA_FAUCET_AUTHORITY_I105>",
-  "asset_definition_id": "6TEAJqbb8oEPmLncoNiMRbLEK6tw",
-  "amount": "25000"
-}
-```
-
-המדיניות היא נתוני גילוי לא חתומים. אוטומציה צריכה לקבע את הסמכות, הגדרת הנכס והסכום שהיא מצפה להם, במקום לסמוך על כל תשובה. `prepare` מסרב לעסקה מוכנה השונה מהערכים שאתם מעבירים.
-
-הכינו את הבקשה והגישו אותה:
-
-```bash
-export TAIRA_FEE_ASSET="$(
-  jq -er '.asset_definition_id' ./taira-faucet-policy.json
-)"
+  | jq '{authority, authority_public_key, asset_definition_id, amount}'
 
 iroha --config ./taira.client.toml --fee-payer authority \
   taira account faucet prepare \
-  --journal ./taira-faucet \
-  --issuer "$(jq -er '.authority' ./taira-faucet-policy.json)" \
-  --asset-definition "$TAIRA_FEE_ASSET" \
-  --amount "$(jq -er '.amount' ./taira-faucet-policy.json)"
+  --issuer "$(jq -er .authority ./taira-faucet-policy.json)" \
+  --issuer-public-key "$(jq -er .authority_public_key ./taira-faucet-policy.json)" \
+  --asset-definition "$(jq -er .asset_definition_id ./taira-faucet-policy.json)" \
+  --amount "$(jq -er .amount ./taira-faucet-policy.json)" \
+  --journal ./taira-faucet-journal
 
 iroha --config ./taira.client.toml \
-  taira account faucet submit --journal ./taira-faucet
+  taira account faucet submit --journal ./taira-faucet-journal
 ```
 
-`prepare` יוצר את תיקיית היומן עם גישה פרטית ומסרב להחליף תיקייה קיימת, לכן השתמשו בתיקייה חדשה לכל בקשה. הברז הוא שירות של רשת הניסוי הציבורית. אם `submit` מדווח על `Pending`, חורג מהזמן הקצוב או מקבל `502`, הריצו `taira account faucet resume` עם אותה תצורה ואותו יומן במקום להכין בקשה נוספת. עוגן מיושן של הוכחת עבודה מכשיל את `prepare`; הכינו שוב בתיקיית יומן חדשה.
+המדיניות מציינת מי מנפיק את הכספים וכמה. לפני שאתם מכינים בקשה, השוו את המנפיק לזה שמפעיל הרשת מפרסם. `503` עם הקוד `account_faucet_disabled` פירושו שלפריסה הזאת אין ברז.
 
-לאחר מכן סקר עבור הנכס המיועד לפני שתשלח את העסקאות שלך של תשלום עמלות:
+המדיניות היא נתוני גילוי לא חתומים. אוטומציה צריכה לקבע את הסמכות, הגדרת הנכס והסכום שהיא מצפה להם, במקום לסמוך על כל תשובה. `prepare` מסרב לעסקה מוכנה השונה מהערכים שאתם מעבירים.
+
+תיקיית יומן הפעולות חייבת להיות חדשה. היא מכילה את הבקשה החתומה, ולכן אפשר להמשיך בקשה שנקטעה בלי להגיש בקשה שנייה:
+
+```bash
+iroha --config ./taira.client.toml \
+  taira account faucet resume --journal ./taira-faucet-journal
+```
+
+ודאו את היתרה לפני שאתם שולחים עסקאות:
 
 ```bash
 iroha --config ./taira.client.toml ledger asset get \
-  --definition "$TAIRA_FEE_ASSET" \
+  --definition-alias xor#universal \
   --account <TAIRA_I105_ACCOUNT_ID>
 ```
 
 אם הבקשה הוחלה אך הנכס עדיין אינו מוצג, המתינו ונסו שוב לקרוא לפני שליחת פעולות כתיבה.
 
-שירות המימון מיועד לכספי רשת הבדיקה של Taira בלבד. אל תשתמשו ב־XOR של רשת הבדיקה, בחשבונות של שירות המימון או בחותמי הקנרית של Taira בתהליכי Minamoto.
+הברז הוא שירות ציבורי. אם בקשה מחזירה `502` או חורגת מפסק הזמן, המתינו לפני שאתם משנים את המפתחות או את התצורה.
 
-## 5. ליצור תיקון לקוחות Minamoto {#_5-create-a-minamoto-client-config}
+הברז מיועד רק לכספים של רשת הבדיקות Taira. אל תשתמשו ב-XOR לבדיקות, בחשבונות מהברז או בחותמי בדיקה של Taira בתהליכים של Minamoto.
+
+## 5. יצירת תצורת לקוח ל-Minamoto {#_5-create-a-minamoto-client-config}
 
 לפני השימוש ב־Minamoto, יש לאמת עם המפעיל את כתובת השירות ברשת הראשית ולוודא שתעודת ה־TLS תואמת לשם המארח.
 
-השתמשו בזוג מפתחות נפרד עבור Minamoto. אל תשתמשו מחדש במפתחות Taira ברשת הראשית.
+השתמשו בזוג מפתחות נפרד עבור Minamoto. אל תשתמשו שוב במפתחות Taira ברשת הראשית.
 
-ליצור `minamoto.client.toml`:
+צרו את `minamoto.client.toml`:
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000753"
-# The exact `network_id` from https://minamoto.sora.org/v1/accounts/capabilities
 network_id = "<MINAMOTO_NETWORK_ID>"
 torii_url = "https://minamoto.sora.org/"
 
 [account]
 profile = "minamoto"
-public_key = "<ED25519_PUBLIC_KEY_HEX>"
-private_key = "<ED25519_PRIVATE_KEY_HEX>"
+public_key = "<PUBLIC_KEY>"
+private_key_file = "./minamoto-client-key/private.key"
 
 [transaction]
-time_to_live_ms = 100000
-status_timeout_ms = 15000
+time_to_live_ms = 120000
+status_timeout_ms = 100000
 nonce = false
 ```
 
-`chain` ברמה העליונה הוא מזהה השרשרת הנוכחי של הרשת הראשית של SORA Nexus, ו־`network_id` הוא זהות הרשת המדויקת של Minamoto; קראו אותה ממסלול היכולות לפני הפעולה החתומה הראשונה. `[account].profile = "minamoto"` בוחר את מבחין השרשרת I105 של Minamoto; שם המארח של נקודת הקצה ומזהה השרשרת אינם בוחרים אותו במשתמע.
+`chain` ברמה העליונה הוא מזהה השרשרת של הרשת הראשית של SORA Nexus. `[account].profile = "minamoto"` בוחר את מבחין השרשרת של Minamoto לכתובות I105; שם המארח של נקודת הקצה ומזהה השרשרת אינם בוחרים אותו במשתמע.
 
-להמיר מפתח ציבורי Minamoto לחשבון קנוני שלו I105 ID עם מקוד הרשת המרכזית:
+קבלו את מזהה הרשת ממפעילי הרשת הראשית בערוץ שאתם סומכים עליו. גם נקודת הקצה מדווחת עליו ב-`/v1/accounts/capabilities`, אבל השתמשו בתגובה הזאת רק להשוואה: נקודת קצה אינה יכולה להוכיח את הזהות של עצמה.
+
+המירו מפתח ציבורי של Minamoto למזהה החשבון הקנוני שלו בפורמט I105, עם הקידומת של הרשת הראשית:
 
 ```bash
-iroha tools address convert --profile minamoto <ED25519_PUBLIC_KEY_HEX>
+iroha tools address convert --profile minamoto <PUBLIC_KEY>
 ```
 
-תפעילו רק בדיקות בצד קריאה עד שהחשבון יועבר ויימומן באמצעות הזרימת ה-mainnet או זרימת השלטון:
+הריצו רק בדיקות קריאה עד שהחשבון מוקם ומקבל כספים בתהליך ההצטרפות או הממשל של הרשת הראשית:
 
 ```bash
 iroha --config ./minamoto.client.toml ledger domain list --limit 5
 ```
 
-אל תפעילו את פקודות הברז או בדיקות העשן של Taira מול Minamoto.
+אל תריצו את פקודות הברז של Taira מול Minamoto.
 
-## 6. מימון חשבון Minamoto ב- XOR {#_6-fund-a-minamoto-account-with-xor}
+## 6. הפקדת XOR בחשבון Minamoto {#_6-fund-a-minamoto-account-with-xor}
 
-דמי Minamoto משולמים עם ייצור XOR, ו- Minamoto אין לו faucet ציבורי. לממן את החשבון המוגדר באמצעות חיבור ברשת המרכזית או העברת כספים מאושרים, או לקבל XOR מחשב Minamoto מיומן קיים.
+את עמלות Minamoto משלמים ב-XOR של סביבת הייצור, ול-Minamoto אין ברז ציבורי. הפקידו כספים בחשבון המוגדר באמצעות תהליך הצטרפות או העברה מהקופה שאושרו לרשת הראשית, או קבלו XOR מחשבון Minamoto קיים שיש בו יתרה.
 
-אמתו את ה־account ID הקנוני ואת המימון באמצעות בדיקות לקריאה בלבד לפני הגשת כתיבה. התייחסו ל־Minamoto XOR כאל כספי ייצור: תרגלו תחילה את אותה פעולה ב־Taira, שמרו מפתחות ייצור נפרדים ואל תניחו שאפשר לאפס עסקה ברשת הראשית.
+ודאו את מזהה החשבון הקנוני ואת היתרה בבדיקות לקריאה בלבד לפני שאתם שולחים פעולת כתיבה. התייחסו ל-XOR של Minamoto כאל כספים בסביבת הייצור: תרגלו קודם את אותה פעולה ב-Taira, החזיקו מפתחות נפרדים לסביבת הייצור, ואל תניחו שאפשר לאפס עסקה ברשת הראשית.
 
-Taira XOR לא יכול לשלם עמלות Minamoto. סולכות רשתות הבדיקה ודרשות למזרזים אינן מועברות ל Minamoto.
+אי אפשר לשלם עמלות של Minamoto ב-XOR של Taira. יתרות של רשת הבדיקות וכספים מהברז אינם עוברים ל-Minamoto.
 
 ## 7. עבודה בתוך מרחב נתונים קיים {#_7-work-inside-an-existing-dataspace}
 
@@ -455,7 +522,15 @@ Taira XOR לא יכול לשלם עמלות Minamoto. סולכות רשתות ה
 apps.universal
 ```
 
-לאחר שהחשבון שלך יש את הרשיונות הנדרשים, ליצור כוונה ללא סוד `AliasSetupPlanRequestV1` עבור הדומיין ולהשתמש בתכנן ההצהרה:
+דומיין ניתן בחכירה. חשבון שיש בו יתרה יכול לקבל שם פנוי אם ישלם את דמי החכירה לשנה אחת ואת עמלות העסקה. ארנק Musubi מחשב את דמי החכירה ורושם את הדומיין בשלב אחד:
+
+```bash
+musubi wallet namespace <YOUR_NAME>.universal
+```
+
+הוסיפו `--prepare` כדי לחתום בלי לשלוח, ואז העבירו ל-`--submit` את נתיב יומן הפעולות שהודפס.
+
+כדי לבדוק קודם את התוכנית כקובץ, תארו את הדומיין בהצהרת כוונה ב-JSON והשתמשו במתכנן של `iroha`. [ה-API של רשם SNS](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sns/registrar_api.md) מתאר את שדות הצהרת הכוונה:
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -467,17 +542,7 @@ iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-apps-domain.plan.json
 ```
 
-עבור Minamoto, ליצור ולאשר כוונה ותוכנית מרכזית נפרדות. התוכניות קשורות למגוון, סמכות, מעגל של מצב החיים שלהם, ומוקד, כך שתכנית Taira לא יכולה להיות מובילה או משחזרת:
-
-```bash
-iroha --config ./minamoto.client.toml \
-  app alias setup plan \
-  --intent-file ./minamoto-apps-domain.intent.json \
-  --plan-file ./minamoto-apps-domain.plan.json
-
-iroha --config ./minamoto.client.toml --fee-payer authority \
-  app alias setup apply --plan-file ./minamoto-apps-domain.plan.json
-```
+החילו את התוכנית בתוך דקה, או צרו אותה מחדש. תוכנית קשורה לרשת שלה, לחשבון החותם שלה ולמצב ספר החשבונות שממנו נוצרה, ולכן תוכנית של Taira אינה פועלת ב-Minamoto. צרו ואשרו תוכנית נפרדת לרשת הראשית באמצעות `minamoto.client.toml`.
 
 כינויי חשבונות משתמשים באותה סיומת של מרחב נתונים:
 
@@ -486,52 +551,83 @@ alice@apps.universal
 alice@universal
 ```
 
-שדות חשבון קפדניים עדיין משתמשים בחשבון קנוני I105 IDs. מתייחסים לכינויים כקשרים שניתן לקרוא על ידי אדם אשר מתפתחים לחשבון קנוני IDs.
+שדות חשבון קפדניים עדיין משתמשים במזהי חשבון I105 קנוניים. התייחסו לכינויים כאל קישורים קריאים שמפוענחים למזהי חשבון קנוניים.
 
 ## 8. הקצאת מרחב נתונים חדש {#_8-provision-a-new-dataspace}
 
+מרחב נתונים חדש משנה את רשת האם, ולכן גם מפעיל רשת האם וגם בעלי מרחב הנתונים משתתפים בתהליך. אתם מתארים את מרחב הנתונים בקובץ TOML קטן, ופקודות `iroha dataspace` מתכננות, מחילות ובודקות אותו. המאמתים של רשת האם מריצים את מרחב הנתונים החדש.
+
 מרחב נתונים חדש הוא שינוי קטלוג שנרשם ברשת האם שלו, ולא הגדרת לקוח. הפקודה הנתמכת היא `iroha dataspace plan|apply|status`. היא רושמת מרחב נתונים אחד עבור יישום פרטי על המאמתים הקיימים של רשת האם. סביבת זמן ריצה זו מחייבת רשת אם ב־HTTPS עם ארבעה מאמתי NPoS נוכחיים התואמים לרשימת בלוק הבראשית החתום, והיא דוחה ועדות שהבעלים מספק, הקצאה באמצעות SSH או בקצה הרשת, והגדרות `[monitor]`. המאמתים של רשת האם מאשרים בלוקים בנתיב של מרחב הנתונים החדש; השרשרת הגלובלית ממזגת את הבלוקים האלה באמצעות הפניה ומבצעת את העסקאות שלהם מול המצב המשותף, ולכן מרחב הנתונים אינו שורש מרחב נתונים החתום באופן עצמאי. נראות מוגבלת מסננת קריאות Torii והפצה בין צמתים, אך כל מאמת וצופה ברשת האם עדיין מבצע ומאחסן את הנתונים של אותו נתיב: מוגבל אינו פירושו חסוי.
 
-צרו הגדרה כגון `dpn.toml`, בדומה ל[הגדרת DPN שנשמרה במאגר](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/dataspaces/dpn.toml):
+תהליך העבודה הזה אינו כשיר לרשתות בסביבת ייצור. תרגלו אותו ברשת בדיקות.
 
-```toml
-[dataspace]
-name = "dpn"
-network = "https://taira.sora.org"
-owner_key = "~/.iroha/keys/dpn-owner.key"
-account_alias = "admin"
-max_fee = "25000" # Total cap, in the parent's fee asset
-```
+### דרישות מוקדמות {#prerequisites}
 
-ההגדרה מכילה רק החלטות של הבעלים: השם, רשת האם, מפתח הבעלים, תווית `account_alias` אופציונלית כגון `admin` (שנרשמת כ־`admin@dpn` בדוגמה זו) ותקרת העמלות הכוללת. נראות מוגבלת, הוועדה של רשת האם וחכירת מרחב שמות לשנה אחת הן ברירות המחדל. חשבון הבעלים נגזר ממפתח ה־Ed25519 שב־`owner_key`; ההגדרה מכילה את נתיב המפתח, ולעולם לא את המפתח עצמו. ב־Unix, כל אחד מקובצי המפתח של הבעלים ושל המפעיל חייב להיות קובץ רגיל בעל קישור יחיד, שבבעלות המשתמש הנוכחי ועם הרשאות `0600` בדיוק; ב־Windows, כל אחד מהם זקוק ל־ACL מוגן המוגבל למשתמש הנוכחי בלבד. `max_fee` היא תקרה אחת לדמי השכירות המדויקים של מרחב השמות ולכל שלוש עסקאות הפריסה, כולל שחזור, בנכס העמלה שמדיניות מרחב השמות של רשת האם בוחרת. תקרה של אפס נדחית.
+| מי | מה נדרש |
+| --- | --- |
+| מפעיל רשת האם | ארבעה מאמתים שפועלים לפי הוכחת סטייק ומשרתים את Torii דרך HTTPS, עם אישורי `Committee` רשומים לכל מאמת |
+| מפעיל רשת האם | קובץ פרופיל אמון שמזהה את הרשת ואת המאמתים שלה, שנשלח אליכם בערוץ שאתם סומכים עליו |
+| בעלי מרחב הנתונים | חשבון שיש בו יתרה ומחזיק ב-`CanSetParameters`, שנדרש לרישום מרחב נתונים |
+| בעלי מרחב הנתונים | מפתח מפעיל שהמאמתים מקבלים לקריאות מאומתות; זה אינו מפתח הבעלים |
 
 הפקודות זקוקות גם לפרופיל אמון ציבורי. מפעיל הרשת מייצא אותו לכל רשת אם באמצעות `iroha dataspace export-profile`, מתוך בלוק הבראשית החתום, המפתח הציבורי של בלוק הבראשית, רשומות העמיתים של ארבעת המאמתים, ומזהה הרשת, מזהה השרשרת ומבחין החשבונות שנבחרו באופן עצמאי. השיגו אותו מהמפעיל דרך ערוץ מהימן: התגובות של נקודת קצה עצמה אינן יכולות לבחור את שורש האמון שלה. השתמשו שוב בפרופיל לפריסות חדשות באותה רשת אם כל עוד זהויות המאמתים וטביעות האצבע של הבנייה והתצורה שלהם עדיין תואמות. קריאות רשת מאומתות זקוקות גם לאישור גישה נפרד של המפעיל, שהמאמתים הנבחרים חייבים להכניס לרשימת ההיתרים; שמרו אותו בנפרד ממפתח הבעלים.
 
-לפני התכנון, מפעיל רשת האם חייב לרשום ולהפעיל אישורי `Committee` עבור המאמתים הנבחרים, עם אותם מפתחות ועם הוכחות החזקה מהימנות. אישורי `Validator` גלובליים לבדם אינם מתירים חתימה על נתיב. חשבון הבעלים זקוק גם להרשאה המדויקת `CanSetParameters` לכתיבה בקטלוג. התכנון בודק את שני התנאים המוקדמים.
+### תיאור מרחב הנתונים {#describe-the-dataspace}
 
-```bash
-iroha --operator-private-key-file ~/.iroha/keys/operator.key \
-  dataspace plan dpn.toml --trust ./parent-trust.json
+צרו את `dataspaces/payments.toml`:
 
-iroha --operator-private-key-file ~/.iroha/keys/operator.key \
-  dataspace apply dpn.toml --trust ./parent-trust.json
-
-iroha --operator-private-key-file ~/.iroha/keys/operator.key \
-  dataspace status dpn.toml --trust ./parent-trust.json
+```toml
+[dataspace]
+name = "payments"
+network = "https://taira.sora.org"
+owner_key = "~/.iroha/keys/payments-owner.key"
+account_alias = "admin"
+max_fee = "25000"
 ```
 
-`plan` מאמת את כל ארבעת המאמתים, בודק את ההרשאות והמימון של הבעלים, מקצה נתיב שאינו בשימוש, גוזר את הוועדה ואת המחירים המדויקים של הכינויים, ושומר תוכנית הניתנת לסקירה בלי לשלוח עסקה. `apply` מתכנן אם יש צורך, ולאחר מכן מקדם את רישום הקטלוג, את הענקת הבעלות ואת רישום מרחב השמות בתשלום. `status` לעולם אינו שולח דבר; הוא בודק את העסקאות השמורות מול מצב מאומת עדכני. אין צורך בתצורת לקוח, במניפסט ידני או במזהה נתיב.
+`max_fee` מגביל את כל מה שאתם משלמים: את חכירת השמות ואת כל העסקאות. קובץ מפתח הבעלים חייב להיות קריא רק לכם. מרחב נתונים הוא פרטי כברירת מחדל, והשם שלו נחכר לשנה אחת.
 
-היומן הפרטי נמצא תחת `~/.iroha-dataspaces`; אם אתם עוקפים אותו, העבירו את אותה תיקיית `--state` לכל פקודה, ושמרו אותה לאורך כל הפעולה. כל עסקה חתומה נשמרת לפני שליחתה. לאחר פסק זמן או תגובה חסרה, הריצו שוב את אותה פקודה עם אותה הגדרה, אותו פרופיל אמון ואותו מצב: היא חוזרת לעקוב אחר אותה עסקה ולעולם אינה שולחת עסקה חלופית. כל הפעלה חולקת תקציב `--timeout-ms` אחד (180000 ms כברירת מחדל). הוכחות סופיות שאומתו נשמרות עוד לפני שקיימת תוכנית, ומאומתות מחדש מקומית בהרצה הבאה. תוכנית שמורה מחייבת את אותם קלטי פעולה שנפתרו ואת אותם קיבועי אמון; העברת ההגדרה, או הפניית `owner_key` לקובץ אחר המכיל את אותו מפתח, שומרת על הקישור. אם התכנון נכשל לפני שמירת תוכנית, תקנו רק את `max_fee` והריצו שוב את `plan`; ההוכחות שאומתו נשמרות. אם הצעות המחיר של מרחב השמות פוקעות לפני שנחתם שלב כלשהו, הריצו שוב את `plan` לפני `apply`. לאחר שנחתם שלב מוקדם יותר, `apply` יכול להאריך את המועד האחרון של עסקת הכינוי שטרם נחתמה, תוך שמירה על השמות, הבעלים, התנאים, המדיניות ודמי השכירות המדויקים שלה.
+### תכנון, החלה ובדיקה {#plan-apply-and-check}
 
-הנתיב מופעל בגובה הבלוק של עסקת הקטלוג ועוד שניים. עסקאות הקטלוג, הבעלות ומרחב השמות משתמשות בשרשרת הגלובלית; עסקאות יישום מכוונות למרחב הנתונים החדש ברגע שהנתיב שלו פעיל. הפריסה מושלמת רק כאשר מצב הקטלוג ומרחב השמות שנרשם תואם את התוכנית וכל מאמת נבחר מריץ את מופע הנתיב הפעיל הצפוי. רשומת קטלוג לבדה אינה מבססת מרחב נתונים פעיל. חזרה עם ארבעה מאמתים, הרצת רגרסיה מלאה או בדיקת עומס ממושכת לפרק זמן קבוע הן אבחון אופציונלי, ולא תנאי מוקדם לפריסה.
+```bash
+iroha --operator-private-key-file /PRIVATE/operator.key \
+  dataspace plan dataspaces/payments.toml --trust /PRIVATE/network-profile.json
 
-זהות הפעולה נגזרת מהרשת, מהבעלים ומשם מרחב הנתונים, ולכן מרחב נתונים ברשת אם אחרת, כגון Minamoto, זקוק להגדרה, לפרופיל אמון ולפעולה משלו; אי אפשר לקדם פעולה של Taira. ראו את [חוזה הפריסה](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/docs/source/taira_dataspace_deploy.md) לכללי התכנון והשחזור המלאים.
+iroha --operator-private-key-file /PRIVATE/operator.key \
+  dataspace apply dataspaces/payments.toml --trust /PRIVATE/network-profile.json
+
+iroha --operator-private-key-file /PRIVATE/operator.key \
+  dataspace status dataspaces/payments.toml --trust /PRIVATE/network-profile.json
+```
+
+- `plan` בודק את המאמתים, את ההרשאות שלכם ואת הכספים שלכם. לאחר מכן הוא שומר תוכנית לבדיקה. הוא אינו שולח עסקה.
+- `apply` רושם את מרחב הנתונים, מעניק את הבעלות עליו וחוכר את השם שלו.
+- `status` קורא את התוצאה מהרשת ולעולם אינו שולח עסקאות.
+
+הפקודות אינן מקבלות תצורת לקוח. הן שומרות את המצב שלהן ב-`~/.iroha-dataspaces`. שמרו את התיקייה הזאת: אחרי פסק זמן, הריצו שוב את אותה פקודה והיא תמשיך את אותה פעולה.
+
+זהות הפעולה נגזרת מהרשת, מהבעלים ומשם מרחב הנתונים, ולכן מרחב נתונים ברשת אם אחרת, כגון Minamoto, זקוק להגדרה, לפרופיל אמון ולפעולה משלו; אי אפשר לקדם פעולה של Taira. ראו את [חוזה הפריסה](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/docs/source/taira_dataspace_deploy.md) לכללי התכנון והשחזור המלאים.
+
+הפעולה הושלמה כאשר `status` מדווח ש-`deployment_complete` הוא `true`. מרחב הנתונים החדש מופיע אז גם בקטלוג הציבורי:
+
+```bash
+curl -fsS https://taira.sora.org/status \
+  -H 'Accept: application/json' \
+  | jq '.dataspace_catalog[] | select(.alias == "payments")'
+```
+
+[מפרט הפריסה של מרחב נתונים](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/docs/source/taira_dataspace_deploy.md) מתאר בפירוט את פרופיל האמון, את השחזור ואת האימות. מפעילים יכולים גם לבדוק אם לכל נתיב יש מניפסט משלו:
+
+```bash
+iroha --config ./operator.client.toml \
+  --operator-private-key-file /PRIVATE/operator.key \
+  app nexus lane-report --summary
+```
 
 ## דפים קשורים {#related-pages}
 
-- [להתקין Iroha 3](/he/get-started/install-iroha.md)
-- [פעל Iroha 3 באמצעות CLI ](/he/get-started/operate-iroha-via-cli.md)
+- [התקנת Iroha 3](/he/get-started/install-iroha.md)
+- [תפעול Iroha 3 באמצעות ה-CLI](/he/get-started/operate-iroha-via-cli.md)
 - [מימון עמלות עבור מרחב נתונים פרטי](/he/get-started/private-dataspace-fee-sponsor.md)
-- [נקודות קצה Torii ](/he/reference/torii-endpoints.md)
-- [דף בראשית](/he/reference/genesis.md)
+- [נקודות הקצה של Torii](/he/reference/torii-endpoints.md)
+- [חומר עזר על בלוק הבראשית](/he/reference/genesis.md)

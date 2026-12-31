@@ -1,69 +1,72 @@
 ---
 translation_locale: he
 translation_source: /cookbook/nfts.md
-translation_source_hash: 7d7a1ba8ff8678f420a6237bd0d074d2d197bf4349989c0c55f05e9769d15da7
+translation_source_hash: 500114598aa1575c4b15ea2b8963ae796a7ee104997e4d267d41e8cf4bc89fc2
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
-# NFTs {#nfts}
+
+# NFT {#nfts}
 
 ## תוצאה {#outcome}
 
-בדקו את מצב ה־NFT ב־Taira, ולאחר מכן רשמו, עדכנו, העבירו ובצעו שאילתה על NFT ייחודי ברשת מקומית שנוצרה. התהליך משתמש במזהה NFT מלא בצורת `name$domain.dataspace` ובמזהי בעלים קנוניים מסוג I105.
+בדקו את המצב של NFT ב-Taira, ואז רשמו, עדכנו והעבירו NFT ייחודי והריצו עליו שאילתה ברשת מקומית שנוצרה בכלי. התהליך משתמש במזהה NFT מלא בצורת `name$domain.dataspace` ובמזהי בעלים קנוניים מסוג I105.
 
-## תנאים מוקדמים {#prerequisites}
+## דרישות מוקדמות {#prerequisites}
 
-- `curl`, `jq`, Python 3.11 או חדש יותר, וה־CLI העדכני של `iroha`.
-- גישה לקריאה בלבד ב־Taira.
-- עבור פעולות כתיבה: רשת מקומית שנוצרה באמצעות `kagami localnet generate --peers 4 --out-dir ./localnet`, עם `./localnet/client.toml` ועם Torii בכתובת `http://127.0.0.1:8080`, וכן דומיין NFT שבבעלות החותם שלה (ראו שלב 2).
+- `curl`, `jq` והקבצים הבינאריים הנוכחיים `iroha`, `kagami` ו-`musubi`.
+- גישה לקריאה בלבד ל-Taira.
+- לפעולות כתיבה, רשת מקומית שנוצרה בכלי לפי [הפעלת Iroha](/he/get-started/launch-iroha.md), עם `./localnet/client.toml` ועם Torii ב-`http://127.0.0.1:8080`.
 
 ## שלבים {#steps}
 
-### 1. בדקו את האוסף הציבורי של Taira {#_1-inspect-the-public-taira-collection}
+### 1. בחינת האוסף הציבורי ב-Taira {#_1-inspect-the-public-taira-collection}
 
-דף ריק הוא תוצאת קריאה מוצלחת: פירושו שאין NFTs גלויים בדף המבוקש.
+עמוד ריק הוא קריאה מוצלחת: פירושו שאין NFT גלויים בעמוד שביקשתם.
 
 ```bash
 curl -fsS -H 'Accept: application/json' \
-  'https://taira.sora.org/v1/nfts?limit=5&include_total=true' \
-  | jq '{total, nfts: [.items[] | {id, owned_by, metadata}]}'
+  'https://taira.sora.org/v1/nfts?limit=5' \
+  | jq '{nfts: [.items[] | {id, owned_by, metadata}], next_cursor}'
 ```
 
-NFTs הם רשומות ייחודיות, לא יתרות מספריות. יש להם ID, בעלים אחד ומפת תוכן קומפקטית, ששורות האוסף של Torii מחזירות כ־`metadata` ו־`ledger nft get` מחזיר כ־`content`.
+NFT הם רשומות ייחודיות, לא יתרות מספריות. יש להם מזהה, בעלים אחד ומפה קומפקטית של ערכי JSON. האוסף קורא למפה הזאת `metadata`; רשומת ה-NFT וה-CLI `iroha` קוראים לה `content`.
 
-### 2. הכינו מזהי בעלים מקומיים {#_2-prepare-local-owner-ids}
+### 2. הכנת מזהי בעלים מקומיים {#_2-prepare-local-owner-ids}
 
-דוגמת הכתיבה זקוקה לדומיין שבבעלות החשבון החותם, או להענקת `CanRegisterNft` עבורו. localnet שנוצר אינו רושם עבור הלקוח שלו אף דומיין יישום, ורישום דומיין גולמי שמור ל־genesis, ולכן הגדירו את `NFT_DOMAIN` לדומיין `name.dataspace` שהחותם שלכם שולט בו. גזרו את הסמכות המוגדרת מבלי לחשוף את המפתח הפרטי שלה, ולאחר מכן בחרו חשבון רשום אחר כיעד ההעברה.
+NFT שייך לדומיין, והבעלים של הדומיין רשאי לרשום בו NFT. השיגו דומיין לחשבון הלקוח המקומי:
 
 ```bash
-LOCAL_ROOT='http://127.0.0.1:8080'
-LOCAL_CONFIG='./localnet/client.toml'
-test -n "$NFT_DOMAIN"
-NFT_ID="cookbook_badge\$$NFT_DOMAIN"
-
-LOCAL_PUBLIC_KEY="$(python3 - <<'PY'
-import tomllib
-
-with open("localnet/client.toml", "rb") as config_file:
-    print(tomllib.load(config_file)["account"]["public_key"])
-PY
-)"
-CURRENT_OWNER="$(
-  iroha --config "$LOCAL_CONFIG" tools address convert "$LOCAL_PUBLIC_KEY"
-)"
-
-NEW_OWNER="$(
-  curl -fsS -H 'Accept: application/json' "$LOCAL_ROOT/v1/accounts?limit=20" \
-    | jq -er --arg owner "$CURRENT_OWNER" \
-      '[.items[].id | select(. != $owner)][0]'
-)"
+musubi wallet import --wallet local --config ./localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
 ```
 
-המפריד `$` שייך לצורת הטקסט של NFT. שמרו ב־ID את הדומיין `name.dataspace` המלא.
+גזרו את מזהה החשבון של הלקוח בלי לחשוף את המפתח הפרטי שלו, ואז צרו חשבון שני שיקבל את ה-NFT:
 
-### 3. רשמו את ה־NFT עם תוכן התחלתי {#_3-register-the-nft-with-initial-content}
+```bash
+LOCAL_CONFIG='./localnet/client.toml'
+NFT_ID='cookbook_badge$docs.universal'
 
-ה־CLI קורא את עצם ה־JSON ההתחלתי מהקלט הסטנדרטי. חשבון הסמכות הנוכחי הופך לבעלים.
+OWNER_KEY="$(awk -F'"' '/^public_key/ {print $2}' "$LOCAL_CONFIG")"
+CURRENT_OWNER="$(iroha tools address convert --network-prefix 753 "$OWNER_KEY")"
+
+kagami advanced client-configs --base-config "$LOCAL_CONFIG" \
+  --out-dir ./localnet/nft-accounts --names alice
+ALICE_KEY="$(awk -F'"' '/^public_key/ {print $2}' ./localnet/nft-accounts/alice.toml)"
+NEW_OWNER="$(iroha tools address convert --network-prefix 753 "$ALICE_KEY")"
+
+iroha --config "$LOCAL_CONFIG" \
+  --machine --fee-payer authority \
+  account register --id "$NEW_OWNER"
+```
+
+אם כבר הרצתם מתכון אחר ברשת הזאת, דלגו על הפקודות `musubi`, `kagami` ו-`account register` והגדירו רק את המשתנים.
+
+המפריד `$` שייך לצורת הטקסט של ה-NFT. שמרו על הסיומת המלאה `docs.universal` של הדומיין ומרחב הנתונים.
+
+### 3. רישום ה-NFT עם תוכן ראשוני {#_3-register-the-nft-with-initial-content}
+
+ה-CLI קורא את אובייקט ה-JSON ההתחלתי מהקלט הסטנדרטי. החשבון החותם הנוכחי הופך לבעלים.
 
 ```bash
 printf '%s\n' \
@@ -73,12 +76,12 @@ printf '%s\n' \
       ledger nft register --id "$NFT_ID"
 ```
 
-### 4. עדכנו את מפת התוכן {#_4-update-the-content-map}
+### 4. עדכון מפת התוכן {#_4-update-the-content-map}
 
-ערכי המטא־נתונים הם JSON. הגדרת מפתח מוסיפה או מחליפה רשומה יחידה; היא אינה מחליפה את רשומת ה־NFT כולה.
+ערכי מטא-נתונים הם JSON. הגדרה של מפתח מוסיפה או מחליפה את הרשומה האחת הזאת; היא אינה מחליפה את כל רשומת ה-NFT.
 
 ```bash
-printf '%s\n' '{"color":"blue","version":1}' \
+printf '%s' '{"color":"blue","version":1}' \
   | iroha --config "$LOCAL_CONFIG" \
       --machine --fee-payer authority \
       ledger nft meta set --id "$NFT_ID" --key traits
@@ -89,7 +92,7 @@ iroha --config "$LOCAL_CONFIG" ledger nft meta get \
 
 ### 5. העבירו בעלות {#_5-transfer-ownership}
 
-ספקו את שני מזהי החשבון הקנוניים מסוג I105. יש לפתור כינוי לפני שמשתמשים בו כ־`--from` או כ־`--to`.
+ספקו את שני מזהי החשבון הקנוניים מסוג I105. חובה לפענח כינוי לפני שמשתמשים בו בתור `--from` או `--to`.
 
 ```bash
 iroha --config "$LOCAL_CONFIG" \
@@ -100,23 +103,28 @@ iroha --config "$LOCAL_CONFIG" \
   --to "$NEW_OWNER"
 ```
 
-::: warning גבול ההרשאות
+::: warning גבול ההרשאה
 
-ב־Taira, כל פעולת כתיבה משתמשת ב־`--fee-payer authority`; ה־CLI מקבל הצעת עמלה מדויקת, בנכס העמלה של Taira, לפני החתימה. רישום, העברה, הסרה ועדכוני מטא-נתונים נבדקים על ידי סביבת הריצה הפעילה (`CanRegisterNft`, `CanTransferNft`, `CanUnregisterNft` ו־`CanModifyNftMetadata` במשטח ההרשאות המוגדר כברירת מחדל). השתמשו בדומיין שבבעלות החשבון שלכם, או בדומיין שעבורו הוא מחזיק בהענקות האלה.
+אותן פקודות עובדות ב-Taira עם `taira.client.toml` ועם דומיין שהחשבון שלכם חוכר שם. חשבון שאינו הבעלים של הדומיין או של ה-NFT זקוק להרשאה מדויקת: `CanRegisterNft`, `CanTransferNft`, `CanUnregisterNft` או `CanModifyNftMetadata`.
 
 :::
 
-עבור תהליכי עבודה שבבעלות חוזה, Kotodama מספק קריאות מארח NFT מטיפוסות. להלן מקרה הבדיקה המדויק של מחזור החיים, שאותו מבחן התיעוד המקובע של IVM מהדר ומריץ:
+### 6. שימוש ב-NFT בחוזה {#_6-use-nfts-in-a-contract}
+
+לתהליכים שבבעלות חוזה, Kotodama חושפת קריאות מארח עם טיפוסים ל-NFT. הדוגמה הזאת רושמת NFT, מעבירה אותו, מעדכנת את התוכן שלו ומסירה אותו:
 
 ```kotodama
-// Mint an NFT, transfer it, update metadata, and burn it using typed IDs.
 seiyaku NftFlow {
     permission NftAuthority;
     kotoage fn nft_issue_and_transfer() authorize(NftAuthority) {
-        let owner = AccountId::parse("sorauﾛ1PﾉｳﾇmEｴWｵebHﾑ6ﾔﾙｲヰiwuCWErJ7uｽoPGｱﾔnjﾑKﾋTCW2PV");
+        let owner = AccountId::parse(
+            "soraQｺUS3ｷaaｶヰﾛRkﾃgyYﾚMQｱFQ3ｶﾚﾁbPKﾔﾁﾕuﾕ98FJFｾzｽﾍﾙr4jWNKヰHｦfAﾒvgDDU8SJ",
+        );
         let nft = NftId::parse("n0$wonderland.universal");
         ledger::nft::mint(nft: nft, owner: owner);
-        let to = AccountId::parse("sorauﾛ1NfｷgﾉﾓﾉBｦKﾌﾘﾒoﾇﾂﾛrG81ﾋjWﾎﾕVncwﾌSｱ3pﾘﾋﾉhUS9Q76");
+        let to = AccountId::parse(
+            "soraQﾌaHｲﾇｷﾀZQMｻDA6aﾔｸ7ｹｾBCBwL87ﾂﾋyﾙ8vDﾚAmrbXP4QﾙｻSｹｦﾗxﾅS56rVb7KCP25P",
+        );
         ledger::nft::transfer(source: owner, nft: nft, destination: to);
         ledger::nft::set_metadata(
             nft: nft,
@@ -128,39 +136,44 @@ seiyaku NftFlow {
 }
 ```
 
-שני ערכי I105 הקבועים הם נתוני בדיקה מפרויקט המקור; סביבת הבדיקה רושמת את היעד לפני ההרצה. אלה אינם `CURRENT_OWNER` ו־`NEW_OWNER` מהמדריך של CLI. עבור חוזה יישום, ספקו את החשבונות הקנוניים בפועל, ולאחר מכן הדרו אותו, בדקו אותו, פרסו אותו וקראו לו באמצעות [חוזים חכמים](./smart-contracts.md). אל תשלחו bytecode שלא נבדק אל Taira; ביצוע החוזה עדיין כפוף להרשאת זמן הריצה.
+שני מזהי החשבון הקבועים הם ערכי בדיקה. הם אינם `CURRENT_OWNER` ו-`NEW_OWNER` מן ההדרכה ל-CLI. בחוזה של יישום, קבלו את החשבונות כארגומנטים, ואז הדרו, בדקו ופרסו אותו וקראו לו לפי [חוזים חכמים](./smart-contracts.md). חוזה פועל כחשבון משלו בספר החשבונות, ולכן אותו חשבון זקוק לסמכות על הדומיין ועל ה-NFT.
 
 ## אימות {#verify}
 
-קראו את ה־NFT ישירות וודאו שבעליו השתנו, בעוד התוכן נשאר צמוד אליו:
+קראו את ה-NFT ישירות וודאו שהבעלים שלו השתנה והתוכן שלו נשאר מצורף:
 
 ```bash
 iroha --config "$LOCAL_CONFIG" --machine ledger nft get --id "$NFT_ID" \
-  | tee cookbook-nft.json
+  > cookbook-nft.json
 
 jq -e --arg owner "$NEW_OWNER" \
   '.owned_by == $owner and .content.traits.version == 1' \
   cookbook-nft.json
 ```
 
-ה־CLI מדפיס את רשומת ה־NFT עצמה. האינווריאנטים הקובעים הם `id`, `owned_by` ו־`content`.
+כדי למצוא כל NFT שבבעלות חשבון, סננו את האוסף:
+
+```bash
+iroha --config "$LOCAL_CONFIG" ledger nft list \
+  --filter "owned_by = \"$NEW_OWNER\""
+```
 
 ## פתרון בעיות {#troubleshooting}
 
-- מפענחים מסוימים עשויים לפרש `name$domain` כשייך למרחב הנתונים האוניברסלי כברירת מחדל, אך מזהים במתכונים וביישומים צריכים להשתמש בצורה המפורשת `name$domain.dataspace`.
-- רישום חוזר של אותו מזהה NFT נדחה. השתמשו ברשת מקומית חדשה, או בחרו מזהה חדש וקבוע לרשומה נפרדת.
-- קלט המטא־נתונים חייב להיות JSON תקין בקלט הסטנדרטי. מחרוזת מעטפת פקודה ללא מירכאות JSON אינה ערך מטא־נתונים.
+- כתבו תמיד את הצורה המלאה `name$domain.dataspace` של מזהה NFT. ב-shell, הקיפו אותה בגרשיים בודדים כדי ש-`$` לא יורחב.
+- רישום חוזר של אותו מזהה NFT נדחה. השתמשו ברשת מקומית חדשה, או בחרו מזהה חדש ויציב לרשומה נפרדת.
+- קלט המטא-נתונים חייב להיות JSON תקין בקלט הסטנדרטי. מחרוזת של המעטפת בלי מרכאות של JSON אינה ערך מטא-נתונים.
 - העברה שנחתמה על ידי חשבון שאינו הבעלים הנוכחי דורשת בעלות על הדומיין של ה־NFT או הענקת `CanTransferNft` מדויקת; שינוי `--from` אינו משנה את החותם.
 - העברה משנה רק את `owned_by`. עדכוני מטא-נתונים וביטול רישום נשארים בידי בעלי הדומיין או בידי חשבון שמחזיק ב־`CanModifyNftMetadata` או ב־`CanUnregisterNft` עבור אותו NFT; הבעלים החדש יכול להעביר אותו הלאה.
-- Taira יכולה להחזיר אוסף NFT ריק. אל תתייחסו ל־`items: []` כהוכחה לכך שהוראות NFT אינן זמינות.
+- Taira יכולה להחזיר אוסף NFT ריק. אל תתייחסו ל-`items: []` כהוכחה שהוראות NFT אינן זמינות.
 
-## מקור ותיעוד קשור {#source-and-related-docs}
+## קוד המקור ומסמכים קשורים {#source-and-related-docs}
 
-- [בדיקות אינטגרציה של NFT בקומיט המקובע](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/nft.rs)
-- [בדיקות קריאות מארח ל־NFT ב־Kotodama בקומיט המקובע](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
-- [מקרה הבדיקה המדויק של מחזור החיים של Kotodama NFT ב־commit המקובע](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/12_nft_flow.ko)
-- [בדיקות דוגמאות התיעוד של Kotodama ב־commit המקובע](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/tests/kotodama_documentation_examples.rs)
-- [NFTs](/he/blockchain/nfts.md)
+- [בדיקות אינטגרציה של NFT בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/nft.rs)
+- [בדיקות של קריאות מארח ל-NFT ב-Kotodama בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/tests/kotodama_pointer_roundtrips.rs)
+- [נתוני בדיקה מדויקים של מחזור החיים של NFT ב-Kotodama בקומיט הקבוע](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/12_nft_flow.ko)
+- [בדיקות דוגמאות התיעוד של Kotodama ב־commit המקובע](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/tests/kotodama_documentation_examples.rs)
+- [NFT](/he/blockchain/nfts.md)
 - [מטא-נתונים](/he/blockchain/metadata.md)
 - [הוראות](/he/blockchain/instructions.md)
 - [אסימוני הרשאה](/he/reference/permissions.md)

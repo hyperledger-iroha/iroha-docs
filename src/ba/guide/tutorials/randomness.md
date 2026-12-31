@@ -1,10 +1,11 @@
 ---
 translation_locale: ba
 translation_source: /guide/tutorials/randomness.md
-translation_source_hash: e520302a5eed5a43d390ace1400841f3a4bb650a6005a8cb340f8c204e3a4d9a
+translation_source_hash: 056f36e3ff888d9d6d5547e560d76421d109e6b1c42ea29f0bb070c073363183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Kotodama телендә детерминизм һәм осраҡлылыҡ {#determinism-and-randomness-in-kotodama}
 
 Һәр валидатор транзакциянан һәм раҫланған тороштан бер үк һөҙөмтәне иҫәпләп сығарырға тейеш. Контракт урындағы сәғәтте, операцион системаның осраҡлы һандар генераторын, селтәр яуабын йәки аппаратҡа хас һөҙөмтәне консенсус инеше итеп ҡуллана алмай.
@@ -290,4 +291,4 @@ module CommitRevealTests {
 
 Ҡатнашыусылар башҡа һайлауҙарҙы күргәндән һуң үҙ асыҡлауҙарын тотҡарлай ала. Асыҡлауҙарҙы берләштергән ҡушымталарға асыҡ срок, асыҡламау осрағы өсөн ҡағиҙә һәм уларҙың протоколы талап иткән теләһә ниндәй иҡтисади штраф кәрәк. Беркетеү–асыҡлау схемаһы үҙе генә был ҡыҙыҡһындырыу мәсьәләһен хәл итмәй.
 
-Телдең төп синтаксисы һәм һынау синтаксисы өсөн [Kotodama буйынса күҙәтеүҙе](./kotodama.md) ҡарағыҙ. Шул уҡ контракт һәм һынау беркетелгән коммитта [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.ko) һәм [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.test.ko) булараҡ һаҡлана.
+Телдең төп синтаксисы һәм һынау синтаксисы өсөн [Kotodama буйынса күҙәтеүҙе](./kotodama.md) ҡарағыҙ. Шул уҡ контракт һәм һынау беркетелгән коммитта [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.ko) һәм [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.test.ko) булараҡ һаҡлана.

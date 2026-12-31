@@ -1,16 +1,16 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/domains.md
-translation_source_hash: 1ede52109fce7c1ad94cd0a17e37a42e6cc75b139173c30626c7039563380aed
+translation_source_hash: 6c0e5978c44bf2f61651a499dc7294d38eb513e87188c3455d46659bd89af565
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
 
 # Domenlar {#domains}
 
 [`iroha` · `iroha3d` · `kagami`](/uz/reference/binaries.md)
 
-Domenlar — `World`da ro‘yxatdan o‘tgan nomlangan nom makonlari. Joriy Iroha 3 ma’lumotlar modelida domen ota ma’lumotlar makoni bilan aniqlashtiriladi, shuning uchun kanonik identifikator quyidagicha:
+Domenlar — `World` tuzilmasida ro‘yxatdan o‘tgan nomli nomlar fazolari. Domen o‘zi tegishli ma’lumotlar makoni bilan aniqlashtiriladi, shuning uchun kanonik identifikator quyidagicha:
 
 ```text
 domain.dataspace
@@ -33,40 +33,40 @@ sam@rewards.paynet  → AccountId A
 
 ## Tuzilishi {#structure}
 
-Ro‘yxatdan o‘tkazilgan `Domain` quyidagilarni o‘z ichiga oladi:
+Ro‘yxatdan o‘tgan `Domain` quyidagilarni o‘z ichiga oladi:
 
 - `id`: ma’lumotlar makoni bilan aniqlashtirilgan `DomainId`
-- `logo`: domen logotipi uchun ixtiyoriy `SoraFS` URI;
-- `metadata`: ixtiyoriy kalit-qiymat metama’lumotlari;
-- `owned_by`: domenga egalik qiladigan hisob, odatda uni ro‘yxatdan o‘tkazgan hisob.
+- `logo`: domen logotipi uchun majburiy bo‘lmagan `SoraFS` URI manzili
+- `metadata`: ixtiyoriy kalit-qiymat ko‘rinishidagi metama’lumotlar
+- `owned_by`: domenga egalik qiladigan hisob, odatda uni ro‘yxatdan o‘tkazgan hisob
 
-Domenni yaratish uchun ishlatiladigan boshlang‘ich foydali yuk `NewDomain` dir. U `id`, ixtiyoriy `logo` va dastlabki `metadata` ni o‘z ichiga oladi. Bajarish muhiti `owned_by` qiymatini vakolat hisobidan oladi. Oddiy mijozlar bu foydali yukni bevosita yubormaydi.
+Domenni hosil qilish uchun ishlatiladigan dastlabki foydali yuk — `NewDomain`. U `id`, majburiy bo‘lmagan `logo` va boshlang‘ich `metadata` ni o‘z ichiga oladi. Bajarish muhiti `owned_by` ni vakolatli hisobdan to‘ldiradi. Oddiy mijozlar bu foydali yukni bevosita yubormaydi.
 
 ## Ro‘yxatdan o‘tkazish {#registration}
 
-Oddiy domen yaratishda deklarativ taxallus sozlash jarayoni ishlatiladi. U SNS ijarasi, egaga tegishli imkoniyatlar, narx taklifi himoyasi va domen yozuvini bitta atomik `EnsureAlias` tranzaksiyasida saqlaydi. `Register::Domain` genezis va dastlabki yuklashga xos yuza bo‘lib qoladi; `ledger domain` buyrug‘ida `register` quyi buyrug‘i yo‘q.
+Odatda domen yaratish taxallusni deklarativ sozlash jarayoni orqali bajariladi. Bunda SNS ijarasi, egasining vakolatlari, narx smetasining himoya qiymati va domen qatori bitta atomik `EnsureAlias` tranzaksiyasida bo‘ladi. `Register::Domain` faqat genezis blokida ishlaydi va `ledger domain` buyrug‘ining `register` quyi buyrug‘i yo‘q.
 
-SDK yoki foydalanuvchini qabul qilish xizmati orqali sirsiz `AliasSetupPlanRequestV1` niyatini tuzing, keyin CLI yordamida uni jonli holatga nisbatan rejalashtirib, hosil bo‘lgan aniq rejani yuboring:
+SDK yoki ro‘yxatga olish xizmati yordamida sirlarni o‘z ichiga olmagan `AliasSetupPlanRequestV1` niyatini yarating, so‘ngra CLI uni jonli holat asosida rejalashtirsin va aynan shu rejani yuborsin:
 
 ```bash
-iroha --config ./defaults/client.toml \
+iroha --config ./localnet/client.toml \
   app alias setup plan \
   --intent-file ./payments-domain.intent.json \
   --plan-file ./payments-domain.plan.json
 
-iroha --config ./defaults/client.toml --fee-payer authority \
+iroha --config ./localnet/client.toml --fee-payer authority \
   app alias setup apply --plan-file ./payments-domain.plan.json
 
-iroha --config ./defaults/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list
 ```
 
-Niyat `payments.universal`, uning raqamli ma’lumotlar makoni, kanonik I105 egasi, ijara olish muddati va joriy siyosat/to‘lov hisobining himoya shartini belgilaydi. Rejalashtiruvchi endpoint `POST /v1/aliases/setup/plan`; u qaytargan reja zanjir, vakolat, holat va muddatga bog‘langan. Domenni olib tashlash hali ham [`Unregister`](/uz/blockchain/instructions.md#un-register)dan foydalanadi.
+Niyatda `payments.universal`, uning raqamli ma’lumotlar makoni, egasining kanonik I105 manzili, ijaraga olish muddati hamda siyosat/to‘lov bo‘yicha joriy narx smetasining himoya qiymati ko‘rsatiladi. Rejalashtiruvchining so‘nggi nuqtasi — `POST /v1/aliases/setup/plan`; u qaytargan reja tarmoqqa, vakolatli hisobga, holatga va muddatga bog‘langan. Domenni o‘chirish uchun esa [`Unregister`](/uz/blockchain/instructions.md#un-register) ishlatiladi.
 
-Domen yaratish yoki olib tashlash uchun faol bajarish muhiti tekshiruvchisi belgilagan tegishli domen boshqaruv ruxsati kerak. Vakolat shu domenni o‘zgartirish ruxsatiga ega bo‘lsa, domen metama’lumotini [`SetKeyValue` va `RemoveKeyValue`](/uz/blockchain/instructions.md#setkeyvalue-removekeyvalue) bilan yangilash mumkin.
+Domen egasi domenni o‘chirishi, uni boshqa hisobga o‘tkazishi hamda unda aktiv ta’riflari va NFT tokenlarini ro‘yxatdan o‘tkazishi mumkin. Boshqa hisoblarga `CanUnregisterDomain` kabi [ruxsat tokeni](/uz/reference/permissions.md) kerak. Domen metama’lumotlarini egasi yoki `CanModifyDomainMetadata` ruxsatiga ega hisob [`SetKeyValue` va `RemoveKeyValue`](/uz/blockchain/instructions.md#setkeyvalue-removekeyvalue) bilan yangilashi mumkin.
 
-## Taira da sinab ko‘rish {#try-it-on-taira}
+## Taira tarmog‘ida sinab ko‘rish {#try-it-on-taira}
 
-Ochiq Taira sinov tarmog‘ida hozir ko‘rinadigan domenlarni sanang:
+Hozir ommaviy Taira sinov tarmog‘ida ko‘rinadigan domenlar ro‘yxatini chiqaring:
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/domains?limit=20' \
@@ -84,7 +84,7 @@ curl -fsS -H 'Accept: application/json' https://taira.sora.org/status \
 
 Ilova domen borligini tekshirishi kerak bo‘lsa, birinchi buyruqdan foydalaning. Ma’lumotlar makoniga bog‘langan yo‘laklar, har bir yo‘lakning ochiq yoki cheklangan ko‘rinishi hamda asosiy yo‘lakka nisbatan sinxronizatsiya holatini ko‘rish uchun yo‘lak katalogidan foydalaning.
 
-Domenni sozlash komissiyali yozish amalidir. Uni Taira tarmog‘ida sinashdan oldin [Taira tarmog‘ida testnet XOR oling](/uz/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira)dagi oldindan tayyorlashga asoslangan faucet jarayoni bilan imzolovchini moliyalashtiring, so‘ng aniq komissiya to‘lovchisi bilan rejani qo‘llang. CLI imzolashdan oldin aniq komissiyani hisoblatadi:
+Domenni sozlash komissiya to‘lanadigan yozish amalidir. Uni Taira tarmog‘ida sinashdan oldin [Taira tarmog‘ida sinov XOR olish](/uz/get-started/sora-nexus-dataspaces.md#_4-get-testnet-xor-on-taira) sahifasida tavsiflanganidek kran orqali imzolovchiga mablag‘ tushiring:
 
 ```bash
 iroha --config ./taira.client.toml \
@@ -96,11 +96,11 @@ iroha --config ./taira.client.toml --fee-payer authority \
   app alias setup apply --plan-file ./taira-domain.plan.json
 ```
 
-Sinov tarmog‘ini takroran ishlatishda yagona domen nomi uchun niyat yarating va Taira-ning joriy siyosati hamda haq aktivi narxi himoyasidan foydalaning. Mahalliy tarmoq yoki Minamoto uchun yaratilgan rejani qayta ishlatmang.
+Sinov tarmog‘ida takroriy bajarishlar uchun niyatni noyob domen nomi bilan tuzing va Taira tarmog‘ining joriy siyosati hamda komissiya aktivi bo‘yicha narx smetasining himoya qiymatidan foydalaning. Mahalliy tarmoq yoki Minamoto uchun yaratilgan rejani qayta ishlatmang.
 
-## Boshqa subyektlar bilan munosabatlar {#relationship-to-other-entities}
+## Boshqa obyektlar bilan bog‘liqligi {#relationship-to-other-entities}
 
-Domenlar reyestr obyektlarini guruhlaydi va domen doirasidagi ma’lumot uchun nomlar makonini taqdim etadi. Aktiv ta’riflari domen bilan aniqlashtirilgan identifikatorlardan foydalanadi; so‘rovlar domenlarni ro‘yxatlash yoki muayyan domen doirasidagi obyektlarni topishi mumkin. Joriy ma’lumotlar modelida hisoblarning o‘zi domensiz, biroq hisoblar domenlarga egalik qilishi va ta’rifi domen ostida joylashgan aktivlarni saqlashi mumkin.
+Domenlar reyestr obyektlarini guruhlaydi va domenga tegishli ma’lumotlar uchun nomlar fazosini beradi. Aktiv ta’rifi domenga tegishli bo‘lishi mumkin, NFT va RWA identifikatorlarida domen bo‘ladi, so‘rovlar esa domenlar ro‘yxatini chiqarishi yoki domen doirasidagi obyektlarni topishi mumkin. Hisob identifikatorlarida domen bo‘lmaydi, lekin hisoblar domenlarga egalik qilishi va ta’riflari domenlar ostida joylashgan aktivlarni saqlashi mumkin.
 
 Shuningdek qarang:
 

@@ -1,20 +1,21 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/data-model.md
-translation_source_hash: fa1bbcbb2bad4e262a17eb04e67a94c3795d726ac52c0ab17370da9ec119e557
+translation_source_hash: ec2538e7eb62e30b3d0cf8ee5152db851410a2bbd6d7583273a165900cf9d9f5
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-source-naming-amendment+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-source-naming-amendment
 ---
+
 # データモデル {#data-model}
 
-Iroha は `World` にブロックチェーン台帳の状態を保存します。初回リリースのデータモデルでは、以下の標準的な識別子とエンティティを使用します:
+Iroha は、台帳の状態を `World` に保存します。このページでは、台帳がどのようなオブジェクトを保持し、それらが互いをどのように参照し、読みやすいエイリアスが正確な識別子とどう関係するかを示します。最初のリリースのデータモデルでは、次の正規の識別情報とエンティティを使用します。
 
 - ドメインはデータスペースで区別されます。例えば `payments.universal`
-- アカウントは正準かつドメインレスであり、アカウントIDはアカウントコントローラーから派生します
-- アセット定義はドメイン/名前のプロジェクションを保持できますが、それらの標準的なテキストアドレスは不透明なBase58識別子です
-- 資産は、特定の資産定義のために口座によって保有される残高です
-- NFTs は、ドメインで指定されたIDとメタデータ内容を持つ、唯一所有されるレコードです
-- RWAs は、現所有者、数量、出所、メタデータ、保持、凍結、およびライフサイクル管理を持つオフチェーン資産を表す生成されたIDロットです
+- アカウントは正規の形式であり、ドメインを含みません。アカウント ID はアカウントコントローラーから導出されます。
+- 資産定義には名前があり、所有ドメインを持つこともできますが、その正規のテキストアドレスは不透明な Base58 識別子です。
+- 資産は、特定の資産定義についてアカウントが保有する残高です。台帳全体で 1 つの場合と、データスペースごとに分かれる場合があります。
+- NFT は、ドメインで修飾された ID とメタデータの内容を持つ、所有者が 1 人だけのレコードです。
+- RWA は、オフチェーン資産を表す、生成された ID を持つロットであり、現在の所有者、数量、来歴、メタデータ、ホールド、凍結、ライフサイクルの制御を備えます。
 
 ```mermaid
 classDiagram
@@ -39,13 +40,18 @@ class AccountController {
 }
 class AssetDefinition {
   id: AssetDefinitionId
+  name
+  alias: Option<AssetDefinitionAlias>
   spec
   mintable
+  total_quantity
+  owning_domain: Option<DomainId>
+  owned_by: AccountId
   metadata
 }
 class Asset {
   id: AssetId
-  value
+  value: Quantity
 }
 class Nft {
   id: NftId
@@ -74,7 +80,8 @@ World *-- Nft : registers
 World *-- Rwa : registers lots
 Account --> AccountController : authorized by
 Domain --> Account : owned_by
-AssetDefinition --> Domain : optional projection
+AssetDefinition --> Domain : optional owning_domain
+AssetDefinition --> Account : owned_by
 Asset --> AssetDefinition : definition
 Asset --> Account : held by
 Nft --> Domain : scoped by
@@ -84,7 +91,7 @@ Rwa --> Account : owned_by
 
 ## 例 {#example}
 
-Iroha 3 ネットワークでは、`wonderland.universal`は`universal`データスペース内のドメインです。この例の標準アカウントは、キーまたはポリシーによって管理され、ドメインなしの I105 アカウントIDとしてエンコードされます。`alice@wonderland.universal`のような読みやすいラベルは、それらのIDに結び付けられた別のエイリアスです。ドメインと名前（例えば `rose` in `wonderland.universal`）から、投影資産定義を構築することは依然として可能ですが、プロトコル伝送で使用される標準的な資産定義アドレスは、生成されたBase58アドレスです。
+Iroha 3 のネットワークでは、`wonderland.universal` は `universal` データスペース内のドメインです。この例の正規のアカウントは、それぞれの鍵またはポリシーによって制御され、ドメインを含まない I105 アカウント ID としてエンコードされます。`alice@wonderland.universal` のような読みやすいラベルは、それらの ID に紐づけられた別個のエイリアスです。`rose` という名前の資産定義は、`wonderland.universal` に属します。その正規の ID は Base58 アドレスであり、トランザクションにはこのアドレスが含まれます。
 
 ```mermaid
 classDiagram
@@ -101,44 +108,54 @@ class account_rabbit {
   label = "rabbit"
 }
 class asset_rose {
-  name projection = "rose"
-  domain projection = "wonderland.universal"
+  name = "rose"
+  owning_domain = "wonderland.universal"
 }
 
 domain_wonderland --> account_alice : owned_by
-asset_rose --> domain_wonderland : projected under
+asset_rose --> domain_wonderland : owning_domain
 account_alice --> asset_rose : holds balance
 account_rabbit --> asset_rose : may receive balance
 ```
 
-## 別名 {#aliases}
+## エイリアス {#aliases}
 
-エイリアスは、標準のブロックチェーン台帳識別子に重ねられた人間向けの名前です。これらは API、CLI、ウォレット、およびエクスプローラーの境界で役立ちますが、標準IDは厳格なブロックチェーン台帳フィールドに保存される安定した識別子のままです。
+エイリアスは、正規の台帳識別子の上に重ねられた、人が使うための名前です。API、CLI、ウォレット、エクスプローラーとの境界では便利ですが、台帳の厳密なフィールドに保存される安定した識別子は、あくまで正規の ID です。
 
-|ターゲット|標準的なターゲット|別名リテラル|バックアップモデル|
+| 対象 | 正規の対象 | エイリアスの表記 | 基になるモデル |
 | -------------- | --------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------- |
-|ユーザーアカウント|ドメインなし `AccountId` が I105 アドレスとしてエンコードされる| `name@domain.dataspace` または `name@dataspace`            | `AccountAlias`; 主なエイリアスは `Account.label`、追加のエイリアスは bindings |
-|資産の定義|正規の `AssetDefinitionId` Base58 アドレス| `name#domain.dataspace` または `name#dataspace`            | `AssetDefinitionAlias` 資産定義に紐付けられています |
-|契約|標準的な Bech32m `ContractAddress`| `name::domain.dataspace` または `name::dataspace`          |`ContractAlias` 配備済みコントラクトアドレスにバインド|
-|ドメイン名| `DomainId` を `domain.dataspace` 形式で| `domain.dataspace`                                    | SNS `domain` ネームスペース記録 |
+| ユーザーアカウント | I105 アドレスとしてエンコードされた、ドメインを含まない `AccountId` | `name@domain.dataspace` または `name@dataspace` | `AccountAlias`。プライマリエイリアスは `Account.label`、追加のエイリアスはバインディング |
+| 資産定義 | 正規の `AssetDefinitionId` Base58 アドレス | `name#domain.dataspace` または `name#dataspace` | 資産定義に紐づけられた `AssetDefinitionAlias` |
+| コントラクト | 正規の Bech32m `ContractAddress` | `name::domain.dataspace` または `name::dataspace` | デプロイ済みのコントラクトアドレスに紐づけられた `ContractAlias` |
+| ドメイン名 | `domain.dataspace` 形式の `DomainId` | `domain.dataspace` | SNS の `domain` 名前空間のレコード |
 |データスペース名|アクティブな SORA Nexus カタログからの数値 `DataSpaceId`| `universal` や `paynet` のようなデータスペースエイリアス| SNS `dataspace` 名前空間レコードとアクティブデータスペースカタログ|
 
-アカウントエイリアスは、ユーザーが目にするアカウント名です。エイリアスは、ワールドステートインデックスとアカウント再キー記録を通じてアクティブなアカウントIDを指すため、アカウントの再キー設定後も維持されます。アカウントエイリアスのリースを取得してエイリアスをバインドするには、通常は `app alias setup` の計画・適用フローを通じて `EnsureAlias` を使用します。主要ラベルの変更には `CompareAndSetPrimaryAccountAlias`、エイリアスを別のアカウントへ移すには `RebindAccountAlias`、読み取りには `FindAccountByAlias` または `FindAliasesByAccountId` を使用します。リースは `RenewAliasLease` で更新するか、`ConfigureAliasAutoRenew` で自動更新を設定します。
+アカウントエイリアスは、ユーザーに見えるアカウント名です。エイリアスは、ワールドステートのインデックスとアカウントの鍵更新レコードを通じて、有効なアカウント ID を指すため、アカウントの鍵を更新しても引き続き使えます。アカウントエイリアスは、SNS（SORA Name Service）から期間を限ってリースされます。エイリアスは、次の命令で管理します。
 
-アセットのエイリアスは、個々のアカウント残高ではなく、アセットの定義に名前を付けます。アセットのエイリアスと契約のエイリアスは、読みやすい名前から既存の正規のターゲットへの直接的な結びつきです。資産のエイリアスは`SetAssetDefinitionAlias`で設定されます。エイリアス名のセグメントは、資産定義の表示名または投影定義名と一致する必要があります。契約のエイリアスは`SetContractAlias`で設定されます。エイリアスデータスペースは、契約アドレスにエンコードされたデータスペースと一致する必要があります。両方のバインディングは `lease_expiry_ms` を保持できます。期限切れの後、猶予期間が経過すると解決を停止し、ワールドステートインデックスから掃除されます。
+| 命令 | 用途 |
+| ---------------------------------- | -------------------------------------------------------------------------------- |
+| `EnsureAlias` | 合意した価格でエイリアスをリースし、アカウントへの紐づけまでを 1 つの手順で行う |
+| `RenewAliasLease` | リースが終了する前に延長する |
+| `ConfigureAliasAutoRenew` | 台帳がリースを自動的に更新するようにする |
+| `RebindAccountAlias` | 保有しているエイリアスを別のアカウントに向ける |
+| `CompareAndSetPrimaryAccountAlias` | アカウントのプライマリエイリアスが想定どおりの値のままである場合に、それを選び直す |
+
+エイリアスを読み取るには、`FindAccountByAlias` または `FindAliasesByAccountId` を使用します。
+
+資産エイリアスが名前を付けるのは資産定義であり、個々のアカウント残高ではありません。資産エイリアスとコントラクトエイリアスは、読みやすい名前から既存の正規の対象への直接のバインディングです。資産エイリアスは `SetAssetDefinitionAlias` で設定します。エイリアスの名前セグメントは、資産定義の `name` と一致しなければなりません。コントラクトエイリアスは `SetContractAlias` で設定します。エイリアスのデータスペースは、コントラクトアドレスにエンコードされたデータスペースと一致しなければなりません。どちらのバインディングにも `lease_expiry_ms` を設定できます。有効期限の後、369 時間の猶予期間が過ぎると解決されなくなり、ワールドステートのインデックスから削除されます。
 
 ドメインには別の `DomainAlias` オブジェクトはありません。ドメイン識別子はすでに `payments.universal` のようなデータスペースで特定された名前です。SNS はリースの所有権を追跡します`domain` 名前空間のドメイン名および `dataspace` 名前空間のデータスペース別名について。`universal` の予約されたデータスペース別名は定義されたままである必要があります。
 
 ## 関連ドキュメント {#related-docs}
 
-|トピック|どこに行くか|
+| トピック | 参照先 |
 | -------------------------------------- | ------------------------------------------- |
-|ドメイン| [ドメイン](/ja/blockchain/domains.md)           |
-|アカウント|[アカウント](/ja/blockchain/accounts.md)|
-|資産| [資産](/ja/blockchain/assets.md)             |
-|NFTs| [NFTs](/ja/blockchain/nfts.md)                 |
-|実物資産| [実物資産](/ja/blockchain/rwas.md)    |
-|メタデータ|[メタデータ](/ja/blockchain/metadata.md)|
-|登録および譲渡の指示| [指示](/ja/blockchain/instructions.md) |
-|ソフトウェアの実行時権限| [権限](/ja/blockchain/permissions.md)   |
-|命名規則| [命名規則](/ja/reference/naming.md)        |
+| ドメイン | [ドメイン](/ja/blockchain/domains.md) |
+| アカウント | [アカウント](/ja/blockchain/accounts.md) |
+| 資産 | [資産](/ja/blockchain/assets.md) |
+|NFT| [NFT](/ja/blockchain/nfts.md)                 |
+| 現実資産 | [現実資産](/ja/blockchain/rwas.md) |
+| メタデータ | [メタデータ](/ja/blockchain/metadata.md) |
+| 登録と移転の命令 | [命令](/ja/blockchain/instructions.md) |
+| ランタイムの権限 | [権限](/ja/blockchain/permissions.md) |
+| 命名規則 | [命名規則](/ja/reference/naming.md) |

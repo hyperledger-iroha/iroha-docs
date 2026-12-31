@@ -1,10 +1,11 @@
 ---
 translation_locale: pt
 translation_source: /guide/tutorials/randomness.md
-translation_source_hash: e520302a5eed5a43d390ace1400841f3a4bb650a6005a8cb340f8c204e3a4d9a
+translation_source_hash: 056f36e3ff888d9d6d5547e560d76421d109e6b1c42ea29f0bb070c073363183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Determinismo e aleatoriedade em Kotodama {#determinism-and-randomness-in-kotodama}
 
 Cada validador deve calcular o mesmo resultado a partir de uma transação e do estado confirmado. Um contrato não pode usar um relógio local, o gerador aleatório do sistema operacional, uma resposta da rede nem um resultado específico do hardware como entrada de consenso.
@@ -290,4 +291,4 @@ module CommitRevealTests {
 
 Os participantes podem reter suas revelações depois de ver outras escolhas. Aplicações que combinam revelações precisam de um prazo explícito, de uma regra para revelações ausentes e de qualquer penalidade econômica que seu protocolo exija. O esquema de compromisso e revelação, por si só, não resolve esse problema de incentivos.
 
-Para a sintaxe básica da linguagem e dos testes, consulte o [percurso pelo Kotodama](./kotodama.md). O mesmo contrato e o mesmo teste são mantidos no commit fixado como [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.ko) e [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.test.ko).
+Para a sintaxe básica da linguagem e dos testes, consulte o [percurso pelo Kotodama](./kotodama.md). O mesmo contrato e o mesmo teste são mantidos no commit fixado como [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.ko) e [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.test.ko).

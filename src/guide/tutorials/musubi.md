@@ -1,10 +1,12 @@
 # Musubi Kotodama Packages
 
-Musubi is the first-release package manager for Kotodama source packages. It resolves an exact on-chain dependency graph, authenticates SoraFS source archives, compiles and tests the selected workspace, builds canonical CAR archives, and publishes immutable releases through Iroha. It also deploys contract targets, activates them, and calls their entrypoints. See the [Kotodama language tour](/guide/tutorials/kotodama.md) for the language itself.
+Musubi is the package manager and contract tool for Kotodama, the smart-contract language of Iroha. It creates, compiles, and tests a contract on your computer, deploys it to a network, and calls it.
+
+Musubi also manages shared libraries. It resolves an exact on-chain dependency graph, authenticates SoraFS source archives, builds canonical CAR archives, and publishes immutable releases through Iroha.
 
 Use Musubi when you need to:
 
-- create, test, deploy, and call a Kotodama contract project
+- create, test, deploy, and call a Kotodama contract
 - generate typed TypeScript, Swift, or Kotlin clients for a compiled contract
 - publish reusable Kotodama libraries
 - pin an exact transitive graph in `Musubi.lock`
@@ -12,98 +14,34 @@ Use Musubi when you need to:
 - build and test one package or a multi-package workspace
 - inspect, publish, yank, maintain, or alias packages through the on-chain registry
 
-## Package Names
+## Install Musubi
 
-Canonical package selectors use:
+Build the command from the root of the Iroha repository:
 
-```text
-namespace/package
+```bash
+cargo build --release --locked -p musubi
+export PATH="$PWD/target/release:$PATH"
+musubi --help
 ```
 
-Exact release identifiers add a version:
+## Create and Test a Contract
 
-```text
-namespace/package@version
-```
-
-There is no leading `@` before a namespace. A namespace is either a data space root such as `universal` or a domain-qualified namespace such as `dex.universal`. The ledger binds that structural namespace to one stable home data space before a package can be claimed.
-
-## Manifest and Lockfile
-
-A package uses the closed first-release `Musubi.toml` schema. The manifest must declare `manifest-version = 1`, Kotodama edition `"1"`, and IVM ABI version `1`; there is no alternate manifest or ABI mode.
-
-```toml
-manifest-version = 1
-
-[package]
-namespace = "dex.universal"
-name = "swap-core"
-version = "0.1.0"
-edition = "1"
-abi-version = 1
-
-[lib]
-source-dir = "src"
-exports = ["quote"]
-
-[dependencies.math]
-package = "std.universal/math"
-version = "^1.0.0"
-```
-
-Dependencies can use exact versions, caret or tilde requirements, wildcards such as `1.*`, and comma-separated comparator sets such as `>=1.0.0,<2.0.0`. The dependency table key is the parent-local import alias; `package` is always the canonical registry selector.
-
-`Musubi.lock` binds the graph to the exact genesis-derived `NetworkId` and a finalized registry snapshot. It records the selected workspace roots and immutable release nodes, including release, source, interface, archive, ABI, and exact dependency-edge commitments. Parallel versions are allowed when the resolved graph requires them.
-
-## Create a Contract Project
-
-The contract examples call `musubi`, `koto`, and `iroha` executables built from the same Iroha revision. `cargo run --manifest-path /path/to/iroha/Cargo.toml -p musubi -- <command>` runs the same Musubi CLI from any directory, as the package examples below do.
+`musubi new` creates a package that already works: a counter contract, four tests, a README, and a `.gitignore`.
 
 ```bash
 musubi new counter
 cd counter
+
 musubi check
 musubi test
 musubi build
 ```
 
-The default contract template creates:
-
-```text
-counter/
-  Musubi.toml
-  contracts/counter.ko
-  tests/counter.test.ko
-  README.md
-  .gitignore
-```
+`check` finds errors, `test` runs the tests in the Iroha Virtual Machine on your computer, and `build` writes the bytecode to `target/kotodama/local/counter/dev/counter.to`. None of these commands needs a network or a wallet.
 
 The `Counter` seiyaku has an integer counter, a `hajimari` activation hook, an `increment` entrypoint guarded by the declared `Increment` permission, and a public `current` view. Four tests cover activation, successful updates, a nominal contract error, and rejection of an unauthorized caller. Their fixture grants the instance permission and the lifecycle permission explicitly, so local tests need no wallet, registry, or running network.
 
-Use `musubi init .` for an existing directory; it keeps existing source files. `--name` overrides the package name inferred from the directory. The generated manifest is:
-
-```toml
-manifest-version = 1
-
-[package]
-namespace = "local"
-name = "counter"
-version = "0.1.0"
-edition = "1"
-abi-version = 1
-
-[[contract]]
-name = "counter"
-path = "contracts/counter.ko"
-
-[[test]]
-name = "counter"
-path = "tests/counter.test.ko"
-```
-
-Each contract target names one `.ko` source file and produces one artifact. A test target names a test file or a directory of test files. The scaffold's test module selects its contract with `koto_test { target: "../contracts/counter.ko" }`, and its calls pass typed argument records such as `arguments: { step: 2 }`.
-
-Local builds use the `dev` profile and write the artifact, its manifest, and its public interface under `target/kotodama/local/counter/dev/`. `--profile NAME` selects another output directory; deployment and calls build with `production`. The placeholder namespace `local` is for local work: `musubi publish` refuses it until `[package] namespace` names a registry namespace in which you are authorized to publish.
+To run one test, use `musubi test --filter owner_raises_the_count --exact`. To create a package in a directory that already exists, use `musubi init`.
 
 ## Check, Test, and Inspect
 
@@ -128,32 +66,27 @@ deny-warnings = false
 
 A package without its own table uses its workspace root's table. `musubi check`, `build`, and `test` accept `--deny-warnings` for one run. `koto explain --list` lists diagnostic codes and lints, and `koto explain K5013` explains one; see also [Kotodama diagnostics](/reference/kotodama-diagnostics.md).
 
-For an editor that speaks the Language Server Protocol, start:
-
-```bash
-musubi lsp --manifest-path Musubi.toml
-```
-
-The server uses the same package and lock information as builds. It serves contract and library targets, unsaved source and manifest buffers, diagnostics, navigation, and test lenses. If a shared source belongs to several contracts, select its semantic target with `--contract NAME`. Reloads never change dependencies: save dependency changes and run `musubi check` before reloading the editor.
-
 Local `check`, `build`, and `test` default to account-address chain discriminant `753`. A workspace network binding, a built-in profile such as `--network taira`, a client configuration supplied with `--config`, or an explicit `--chain-discriminant` can select another value. `--zk` enables the Kotodama ZK surface for the selected contracts and tests; the editor server accepts the same option.
 
-## Generate Typed Clients
+A contract whose public entrypoints can reach `crypto::private_input` needs a prover or local test host that supplies raw private witnesses. Builds report `W_PROVER_PRIVATE_INPUT` with the affected entrypoints, and Musubi refuses to deploy the artifact because production consensus hosts cannot supply those witnesses. `--zk` alone does not trigger this. Generate proofs outside the consensus host and deploy a contract that verifies public proofs. For deterministic deadlines, public epoch seeds, and a complete commitment example, see [Determinism and randomness](/guide/tutorials/randomness.md).
 
-Generate a client from the complete artifact after `musubi build`:
+## Generate Client Code
+
+`musubi bindgen` reads a compiled contract and writes typed request builders and result decoders for an application:
 
 ```bash
 mkdir -p bindings
-musubi bindgen target/kotodama/local/counter/dev/counter.to --language typescript --out bindings/Counter.ts
-musubi bindgen target/kotodama/local/counter/dev/counter.to --language swift --out bindings/Counter.swift
-musubi bindgen target/kotodama/local/counter/dev/counter.to --language kotlin --out bindings/Counter.kt
+musubi bindgen target/kotodama/local/counter/dev/counter.to \
+  --language typescript --out bindings/Counter.ts
+musubi bindgen target/kotodama/local/counter/dev/counter.to \
+  --language swift --out bindings/Counter.swift
+musubi bindgen target/kotodama/local/counter/dev/counter.to \
+  --language kotlin --out bindings/Counter.kt
 ```
 
 Use each file with the matching Iroha SDK. Generation verifies the artifact and reads its authenticated argument and return schemas; a loose manifest is not accepted. Nominal types from different packages stay distinct. Each generated builder carries the exact code hash, entrypoint, and schemas, and returns a distinct view, call, activation (`hajimari`), or upgrade (`kaizen`) request type with a checked result decoder.
 
 The builders do not sign, choose fees, or select a deployment address. Choose the matching SDK operation and check that the target's active code hash matches the generated client. Kotodama `int`, decimal, and quantity values use the SDKs' lossless numeric types; do not convert them to floating-point numbers. The TypeScript JSON transport accepts `DataSpaceId` only within JavaScript's safe-integer range, while Swift and Kotlin preserve the full unsigned 64-bit range.
-
-A contract whose public entrypoints can reach `crypto::private_input` needs a prover or local test host that supplies raw private witnesses. Builds report `W_PROVER_PRIVATE_INPUT` with the affected entrypoints, and Musubi refuses to deploy the artifact because production consensus hosts cannot supply those witnesses. `--zk` alone does not trigger this. Generate proofs outside the consensus host and deploy a contract that verifies public proofs. For deterministic deadlines, public epoch seeds, and a complete commitment example, see [Determinism and randomness](/guide/tutorials/randomness.md).
 
 ## Reuse Source Libraries
 
@@ -198,9 +131,72 @@ The dependency alias makes exported names available to the contract, so its sour
 
 A compiled-interface import, `import seiyaku "./interfaces/pool.to" as Pool;`, reads the complete `.to` artifact from the importing package. Musubi includes those exact bytes in the package's source inventory and commitment; a loose JSON manifest does not substitute for the artifact. The [language tour](/guide/tutorials/kotodama.md#typed-contract-calls-and-events) shows typed calls through imported interfaces.
 
+## Deploy and Call a Contract
+
+These steps use a [local network](/guide/tutorials/index.md#prepare-a-local-network) in `../localnet`. First give Musubi a wallet, and get a domain for the name of the contract:
+
+```bash
+musubi wallet import --wallet local --config ../localnet/client.toml
+musubi wallet namespace --wallet local docs.universal
+```
+
+Musubi keeps wallets in a private directory outside your project. For the public testnet, use `musubi wallet create` and `musubi wallet fund` instead: they create an account on Taira and fill it from the faucet.
+
+Bind the package to the network and give the contract an on-chain name. Then deploy it:
+
+```bash
+musubi network configure localnet --wallet local \
+  --contract counter --alias counter::docs.universal
+musubi deploy --activate \
+  --max-fee-asset 6TEAJqbb8oEPmLncoNiMRbLEK6tw --max-fee 100
+```
+
+`network configure` writes `Musubi.networks.toml`. It stores the network ID and the path of the wallet config, never a key.
+
+`deploy` rebuilds the contract with the `production` profile, shows the fees, sends the transactions, and waits until they are `Applied`. The counter declares a `hajimari` hook, which sets its first state. The contract rejects every other call until that hook has run. `--activate` runs it after the deployment.
+
+`--max-fee` is the most that you agree to pay for the hook, in the asset that `--max-fee-asset` names. The ID above is XOR on a generated local network. A contract call first reserves the fee for its whole gas limit, about 75 XOR there, and then pays only for the gas that it used, which is less than 1 XOR for this contract.
+
+The counter lets only holders of its `Increment` permission change it. Save this file as `increment.json`, with the contract address that `deploy` printed:
+
+```json
+{
+  "name": "CanUseContractPermission",
+  "payload": {"contract":"<CONTRACT_ADDRESS>","permission":"Increment"}
+}
+```
+
+Keep the `payload` on one line without spaces. The CLI accepts it only as [canonical JSON](/blockchain/metadata.md#json-input-for-the-cli).
+
+Grant the permission to your account, call the contract, and read the result:
+
+```bash
+iroha --config ../localnet/client.toml --fee-payer authority \
+  account permission grant --id "<YOUR_ACCOUNT_ID>" < increment.json
+
+musubi call --entrypoint increment --args '{"step":"1"}' \
+  --max-fee-asset 6TEAJqbb8oEPmLncoNiMRbLEK6tw --max-fee 100
+musubi view --contract counter --entrypoint current
+```
+
+Write `int` arguments as decimal strings, such as `"1"`. `call` simulates the call before it signs, and stops when the simulation fails. `view` reads state and costs nothing.
+
+Caller permissions and the contract's own effect permissions are separate. Granting a caller a declared permission does not let the contract account perform ledger operations; those effects need permissions held by the contract itself.
+
+### Recover an Interrupted Deployment
+
+`deploy` and `call` save the signed transactions in a journal under `target/` before they send them. If the command stops, continue with the path of that journal:
+
+```bash
+musubi deploy --resume '<JOURNAL>'
+musubi call --resume '<JOURNAL>'
+```
+
+Musubi then follows the same transactions; it does not sign new ones. `--prepare` creates the journal without sending, and `--cancel <JOURNAL>` drops a plan that was never sent.
+
 ## Bind a Network and Deploy
 
-Use a funded account whose client configuration lives outside the project, and an alias it may manage. The executor requires `CanManageAccountAlias` for the exact alias or its parent scope, as described in [Build and Deploy a Smart Contract](/cookbook/smart-contracts.md#prerequisites). Bind the network and the contract target's alias:
+Use a funded account whose client configuration lives outside the project, and an alias it may manage. The executor requires `CanManageAccountAlias` for the exact alias or its parent scope, as described in [Build and Deploy a Smart Contract](/cookbook/smart-contracts.md#troubleshooting). Bind the network and the contract target's alias:
 
 ```bash
 musubi network configure development \
@@ -215,53 +211,87 @@ musubi deploy --contract counter --locked
 
 Replace `counter::your-domain.universal` with an alias in a domain you own (`name::domain.dataspace`). The binding records the network identity, address profile, fee payer, client configuration reference, and target alias, and becomes the workspace default. Package namespaces and deployment aliases are chosen independently.
 
-Deployment rebuilds the locked source, retains a recoverable signed transaction plan, and prints a receipt with the contract address after it verifies the stored artifact and alias. Because the scaffold declares `hajimari`, the new instance rejects every other call and view until activation, and the deploy output prints an activation command to which you add the fee-cap flags shown below.
-
-Before calling `increment`, grant the caller the instance-scoped `Increment` permission. Save this JSON as `increment-permission.json`, replacing the address with the one in the deployment receipt:
-
-```json
-{"name":"CanUseContractPermission","payload":{"contract":"<CONTRACT_ADDRESS>","permission":"Increment"}}
-```
-
-Keep the nested `payload` object compact as shown; the CLI rejects a permission payload that is not in canonical JSON form.
-
-The instance's current account owner or an account that already holds that exact permission can grant it; Parliament ownership confers no grant authority. Use that grantor's client configuration and the caller's canonical account ID:
-
-```bash
-iroha --config /absolute/path/grantor.toml --fee-payer authority \
-  account permission grant \
-  --id '<CALLER_ACCOUNT_ID>' < increment-permission.json
-```
-
-Then activate and use the contract:
+Mutable calls require finite aggregate fee authorization. The network binding above records a fee payer but no fee maxima, so pass the fee-cap flags: set `FEE_ASSET` to the charged asset-definition ID and `MAX_FEE` to a positive aggregate cap covering the call and any lifecycle self-grant. `musubi call` simulates on current state before signing and derives the gas limit from the simulated gas with headroom; `--gas-limit` sets it explicitly. A call that first grants its own lifecycle permission cannot be simulated beforehand and uses 1,500,000 gas unless `--gas-limit` is given.
 
 ```bash
 musubi call --contract counter --entrypoint hajimari \
   --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"
-musubi call --contract counter --entrypoint increment --args '{"step":"1"}' \
-  --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"
-musubi view --contract counter --entrypoint current
 ```
 
 JSON `int` arguments are canonical decimal strings, so `step` is `"1"`. `--args-file PATH` reads the same named-argument object from a file. When the configured caller does not yet hold it, the activation call first prepares the exact `CanInvokeContractEntrypoint` self-grant for `hajimari`; the call workflow never grants `Increment`. `musubi deploy --activate --max-fee-asset "$FEE_ASSET" --max-fee "$MAX_FEE"` deploys and activates in one command. For this scaffold, the `Increment` grant can follow activation.
 
-Mutable calls require finite aggregate fee authorization. The network binding above records a fee payer but no fee maxima, so pass the fee-cap flags: set `FEE_ASSET` to the charged asset-definition ID and `MAX_FEE` to a positive aggregate cap covering the call and any lifecycle self-grant. `musubi call` simulates on current state before signing and derives the gas limit from the simulated gas with headroom; `--gas-limit` sets it explicitly. A call that first grants its own lifecycle permission cannot be simulated beforehand and uses 1,500,000 gas unless `--gas-limit` is given.
+## Package Names
 
-Caller permissions and the contract's own effect permissions are separate. Granting a caller a declared permission does not let the contract account perform ledger operations; those effects need permissions held by the contract itself.
+Canonical package selectors use:
 
-`--prepare` retains a deployment or call plan without submitting it and prints its journal. `musubi deploy --resume JOURNAL` or `musubi call --resume JOURNAL` recovers those exact signed transactions without rebuilding or re-signing them.
+```text
+namespace/package
+```
+
+Exact release identifiers add a version:
+
+```text
+namespace/package@version
+```
+
+There is no leading `@` before a namespace. A namespace is either a data space root such as `universal` or a domain-qualified data space such as `dex.universal`. The ledger binds that structural namespace to one stable home data space before a package can be claimed.
+
+## Manifest and Lockfile
+
+A package uses the closed first-release `Musubi.toml` schema. The manifest must declare `manifest-version = 1`, Kotodama edition `"1"`, and IVM ABI version `1`; there is no alternate manifest or ABI mode.
+
+```toml
+manifest-version = 1
+
+[package]
+namespace = "dex.universal"
+name = "swap-core"
+version = "0.1.0"
+edition = "1"
+abi-version = 1
+
+[lib]
+source-dir = "src"
+exports = ["quote"]
+
+[dependencies.math]
+package = "std.universal/math"
+version = "^1.0.0"
+```
+
+This example is a library. A package can also declare contracts and tests:
+
+```toml
+[[contract]]
+name = "counter"
+path = "contracts/counter.ko"
+
+[[test]]
+name = "counter"
+path = "tests/counter.test.ko"
+```
+
+Each contract target names one `.ko` source file and produces one artifact. A test target names a test file or a directory of test files. The scaffold's test module selects its contract with `koto_test { target: "../contracts/counter.ko" }`, and its calls pass typed argument records such as `arguments: { step: 2 }`.
+
+A `[lints]` table sets a level for each compiler lint, for example `unused-local = "deny"`. `koto explain --list` lists the lints. To build several packages together, put them under one directory whose `Musubi.toml` has a `[workspace]` table with `members`.
+
+Dependencies can use exact versions, caret or tilde requirements, wildcards such as `1.*`, and comma-separated comparator sets such as `>=1.0.0,<2.0.0`. The dependency table key is the parent-local import alias; `package` is always the canonical registry selector.
+
+`Musubi.lock` binds the graph to the exact genesis-derived `NetworkId` and a finalized registry snapshot. It records the selected workspace roots and immutable release nodes, including release, source, interface, archive, ABI, and exact dependency-edge commitments. Parallel versions are allowed when the resolved graph requires them.
 
 ## Configure Taira SoraFS Fetching
+
+You need this section only when a package depends on a library from the registry.
 
 Taira is the public testnet for this workflow. Start from a Taira client configuration with the checked-in chain and current pinned genesis-derived network identity, then add the provider-specific authenticated fetch bindings below. A Taira reset can change the `NetworkId`; refresh it from the signed deployment profile instead of inferring it from the stable chain UUID. Account signing material and provider operator keys must remain in owner-only runtime files.
 
 ```toml
 torii_url = "https://taira.sora.org/"
 chain = "fc56984b-2be7-431d-840e-21514d1883f0"
-network_id = "hash:4978D0BD15FC32B834672B27BBD8A03653B1DF060A1EEE7E9374D29AF3886D91#6774"
+network_id = "<TAIRA_NETWORK_ID>"
 
 [musubi.fetch]
-network_id = "hash:4978D0BD15FC32B834672B27BBD8A03653B1DF060A1EEE7E9374D29AF3886D91#6774"
+network_id = "<TAIRA_NETWORK_ID>"
 client_id = "musubi-taira"
 request_timeout_ms = 30000
 
@@ -270,6 +300,14 @@ provider_id = "REPLACE_WITH_ADMITTED_PROVIDER_ID_HEX"
 url = "REPLACE_WITH_ADVERTISED_PROVIDER_HTTPS_ORIGIN"
 operator_public_key = "REPLACE_WITH_PROVIDER_AUTHORIZED_OPERATOR_PUBLIC_KEY"
 operator_private_key_file = "./secrets/taira-sorafs-provider.key"
+```
+
+A Taira reset changes the network ID. Compare your value with the one that the network reports, and with the operator's announcement:
+
+```bash
+curl -fsS https://taira.sora.org/v1/accounts/capabilities \
+  -H 'Accept: application/json' \
+  | jq '{network_id, network_prefix}'
 ```
 
 Discover Taira's admitted providers from the public testnet root:
@@ -285,23 +323,21 @@ Do not use a Taira validator pin URL as `url`. The checked-in validators have em
 
 ## Local Workflow
 
-From the upstream Iroha workspace root, create or enter the package directory and run Musubi through Cargo:
+Create a library package, add a dependency, and run each step with the client config from the section above:
 
 ```bash
-mkdir -p examples/swap-core
-cd examples/swap-core
+mkdir swap-core
+cd swap-core
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  init . --template library --namespace dex.universal --name swap-core --export quote
+musubi init . --template library \
+  --namespace dex.universal --name swap-core --export quote
+musubi add std.universal/math --version '^1.0.0' --rename math
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  add std.universal/math --version '^1.0.0' --rename math
-
-cargo run --manifest-path ../../Cargo.toml -p musubi -- fetch --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- check --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- build --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- test --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- package --config client.toml
+musubi fetch --config client.toml
+musubi check --config client.toml
+musubi build --config client.toml
+musubi test --config client.toml
+musubi package --config client.toml
 ```
 
 `fetch` resolves the finalized registry graph, updates `Musubi.lock` when allowed, and fills the immutable local cache from authenticated SoraFS locations. `check`, `build`, `test`, and `package` perform the same graph and cache checks before their own work.
@@ -315,14 +351,11 @@ Dependency sources are linked by rewriting qualified calls such as `math::add()`
 The public cache commands operate on immutable, registry-committed archives:
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  cache verify --all --config client.toml
+musubi cache verify --all --config client.toml
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  cache repair --config client.toml
+musubi cache repair --config client.toml
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  cache prune --dry-run --config client.toml
+musubi cache prune --dry-run --config client.toml
 ```
 
 `cache repair` quarantines corrupt trusted descendants and refetches exact archives when finalized provider evidence permits it. Pruning is deliberately fail-closed for live non-empty mutation; use `--dry-run` to inspect the classified candidates.
@@ -332,20 +365,30 @@ cargo run --manifest-path ../../Cargo.toml -p musubi -- \
 Inspect the clean positive file set before writing an archive, then build the canonical package:
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  package --list --locked --config client.toml
+musubi package --list --locked --config client.toml
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  package --locked --config client.toml
+musubi package --locked --config client.toml
 ```
 
 `package` writes `target/package/<namespace>-<name>-<version>.car`. The CAR binds the canonical package manifest, semantic release manifest, exact verification lock, source tree, interface digest, and SoraFS archive commitment. There are no separate `pack`, `--car-out`, `--sorafs-manifest-out`, or `--source-plan-out` commands in the first-release CLI.
 
-Publication is a signed, resumable network workflow. The selected `client.toml` must contain the required `[musubi.publication]` bindings as well as the account and Taira network configuration. Package exactly one workspace member:
+Publication is a signed, resumable network workflow. The selected `client.toml` must contain the required `[musubi.publication]` bindings as well as the account and Taira network configuration:
+
+| Key | Value |
+| --- | --- |
+| `seed_ingress_url` | HTTPS address of the service that receives the archive |
+| `storage_coordinator_url` | HTTPS address of the service that pins and replicates it |
+| `ingress_broker` | Account ID of the admitted ingress service |
+| `seed_provider` | ID of the first SoraFS storage provider |
+| `expected_policy_revision` | Registry policy revision that you expect |
+| `provider_gateways` | For each provider: `provider_id`, `url`, and `attestation_url` |
+| `request_timeout_ms` | Optional request timeout |
+| `namespace_delegation_file` | Optional proof that a namespace owner lets you publish |
+
+Get these values from the operator of the registry. The namespace of the package must be registered on the ledger, and `musubi publish` refuses the placeholder namespace `local`. Package exactly one workspace member:
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  publish -p dex.universal/swap-core --locked --config client.toml
+musubi publish -p dex.universal/swap-core --locked --config client.toml
 ```
 
 Use `--detach` to return after the operation journal and seed-ingress boundary are durable. Continue a durable operation with `publish --resume <operation-id> --config client.toml`. The narrower `--recover <operation-id>` path only reconstructs missing immutable sidecars for a pristine pre-ingress journal. There is no publication `--dry-run` or generic public upload fallback; run `package --list` and `package` for local preflight.
@@ -355,29 +398,53 @@ Use `--detach` to return after the operation journal and seed-ingress boundary a
 Search and inspect the finalized registry with the same Taira client configuration:
 
 ```bash
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  search swap --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  info dex.universal/swap-core --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  versions dex.universal/swap-core --config client.toml
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  alias resolve swap --config client.toml
+musubi search swap --config client.toml
+musubi info dex.universal/swap-core --config client.toml
+musubi versions dex.universal/swap-core --config client.toml
+musubi alias resolve swap --config client.toml
 ```
 
-Yanking excludes an immutable release from new resolutions while existing exact locks remain reproducible. Read the current yank revision first, then submit a compare-and-set mutation:
+Yanking excludes an immutable release from new resolutions while existing exact locks remain reproducible. Read the current yank revision first, then submit a compare-and-set mutation. The revision is `revisions.yank` in the result of the `/v1/musubi/queries/exact-release` query:
 
 ```bash
 : "${EXPECTED_YANK_REVISION:?set the current non-zero yank revision}"
 
-cargo run --manifest-path ../../Cargo.toml -p musubi -- \
-  yank dex.universal/swap-core 0.1.0 \
+musubi yank dex.universal/swap-core 0.1.0 \
   --expected-revision="$EXPECTED_YANK_REVISION" \
   --reason="bad archive" \
   --config client.toml
 ```
 
 Use `unyank` with the same package, version, and freshly read revision to reverse that state. Package ownership and maintainer roles control publish, yank, metadata, and archive-location permissions. Global aliases have their own priced registration, retarget history, and compare-and-set revisions; they are not package ownership shortcuts.
+
+`musubi owner` manages the people of a package. `invite` offers a role, `accept` takes it, and `list`, `set-role`, and `remove` manage the members. An owner controls everything. A maintainer gets any of four permissions: `--publish`, `--yank`, `--metadata`, and `--archive-locations`.
+
+## Editors and Scripts
+
+For an editor that speaks the Language Server Protocol, start:
+
+```bash
+musubi lsp --manifest-path Musubi.toml
+```
+
+The server uses the same package and lock information as builds. It serves contract and library targets, unsaved source and manifest buffers, diagnostics, navigation, and test lenses. If a shared source belongs to several contracts, select its semantic target with `--contract NAME`. Reloads never change dependencies: save dependency changes and run `musubi check` before reloading the editor.
+
+For scripts, `--format json` writes one JSON document to standard output. `check`, `build`, and `test` also accept `--format sarif` for code-scanning tools. The exit status names the kind of failure:
+
+| Status | Meaning |
+| --- | --- |
+| 0 | Success |
+| 2 | Wrong usage, manifest, or workspace |
+| 3 | Lockfile problem |
+| 4 | Dependency problem, or a missing file in offline mode |
+| 5 | Registry or network failure |
+| 6 | Not authorized |
+| 7 | Invalid package, archive, or cache |
+| 8 | Compiler error |
+| 9 | Publication failure |
+| 10 | File error |
+| 11 | A test failed |
+| 70 | Internal error |
 
 ## Iroha Surfaces
 
@@ -387,16 +454,23 @@ Musubi uses first-release V1 instructions and queries:
 | ---------------------------------------------------- | -------------------------------------------------------------- |
 | `RegisterMusubiNamespaceBindingV1`                   | Bind a namespace to its stable home data space.                 |
 | `RegisterMusubiArchiveV1`                            | Register an immutable authenticated source archive commitment. |
+| `RegisterMusubiProviderBundleAttestationV1`          | Record the proof that a storage provider holds an archive.     |
 | `AddMusubiArchiveLocationV1`                         | Add or renew a proven SoraFS archive location.                 |
+| `RetireMusubiArchiveLocationV1`                      | Retire an archive location.                                    |
 | `PublishMusubiReleaseV1`                             | Claim or update a package and publish one immutable release.   |
 | `SetMusubiReleaseYankV1`                             | Compare-and-set the yanked state of an exact release.          |
+| `SetMusubiPackageMetadataV1`                         | Change the mutable package metadata.                           |
 | `InviteMusubiPackageMaintainerV1`                    | Start the explicit package role invitation flow.               |
+| `RecoverMusubiPackageV1`                             | Restore control of a package through governance.               |
 | `RegisterMusubiAliasV1` / `RetargetMusubiAliasV1`    | Register or retarget a governed global alias.                  |
+| `SetMusubiArtifactTakedownV1`                        | Block or restore an artifact through governance.               |
 | `AssertMusubiReleaseDigestV1`                        | Assert the exact immutable release digest.                     |
 | `FindMusubiExactPackageV1`                           | Read one exact package and its revisions.                      |
 | `FindMusubiExactReleaseV1`                           | Read one exact release snapshot.                               |
 | `FindMusubiResolverIndexV1` / `FindMusubiVersionsV1` | Resolve or list finalized release candidates.                  |
+| `FindMusubiMaintainersV1`                            | List the members of a package.                                 |
 | `FindMusubiArchiveLocationsV1`                       | Read finalized provider-backed archive locations.              |
 | `FindMusubiAliasV1` / `FindMusubiAliasHistoryV1`     | Read the current alias target or its immutable history.        |
+| `FindMusubiOrderedPrefixV1`                          | List packages by the start of their name.                      |
 
 Torii exposes the app route family under `/v1/musubi/*`. MCP tools use the current `iroha.musubi.queries.*` and `iroha.musubi.instructions.*` names. See [Torii endpoints](/reference/torii-endpoints.md) and the [query reference](/reference/queries.md) for the broader API map.

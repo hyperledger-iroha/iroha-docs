@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
+  PRODUCT_NAME_LINK_LABELS,
   auditableEnglishLeakageWords,
   auditableUntranslatedEnglishRuns,
   englishLeakageWords,
@@ -16,16 +17,10 @@ describe('translation audit English detection', () => {
     expect(untranslatedEnglishRuns(source, target)).toEqual([])
   })
 
-  test('still reports standalone English leakage and multiword runs', () => {
-    const source = 'Use the exact production build before release.'
-    const target = 'Utilisez exact production build avant la publication.'
-
-    expect(englishLeakageWords(source, target)).toEqual(['build', 'exact', 'production'])
-    expect(untranslatedEnglishRuns(source, target)).toEqual(['exact production build'])
-  })
-
-  test('preserves target casing and matches horizontal whitespace and Unicode case equivalents', () => {
-    expect(untranslatedEnglishRuns('Uſe\t  trusted Keys', 'Use trusted\tKEYS')).toEqual(['Use trusted KEYS'])
+  test('keeps mixed case, Unicode folds and horizontal spacing in phrase checks', () => {
+    expect(untranslatedEnglishRuns('The  exact\tbuild.', 'THE exact build')).toEqual(['THE exact build'])
+    expect(untranslatedEnglishRuns('Uſe the Key.', 'Use the Key')).toEqual(['Use the Key'])
+    expect(untranslatedEnglishRuns('another exact building', 'exact build')).toEqual([])
   })
 
   test('requires source word boundaries and rejects runs across line breaks', () => {
@@ -33,6 +28,22 @@ describe('translation audit English detection', () => {
       expect(untranslatedEnglishRuns(source, 'exact build')).toEqual([])
     }
     expect(untranslatedEnglishRuns('exact build', 'exact\nbuild')).toEqual([])
+  })
+
+  test('does not split Uzbek words at o‘ and g‘', () => {
+    const source = 'Use the CLI or the Rust SDK to query triggers.'
+
+    expect(untranslatedEnglishRuns(source, 'Triggerlar uchun CLI yoki Rust SDK to‘plamidan foydalaning.')).toEqual([])
+    expect(englishLeakageWords(source, 'Rust SDK to‘plamidan foydalaning.')).toEqual([])
+    expect(untranslatedEnglishRuns(source, 'Rust SDK to query foydalaning.')).toEqual(['Rust SDK to query'])
+  })
+
+  test('still reports standalone English leakage and multiword runs', () => {
+    const source = 'Use the exact production build before release.'
+    const target = 'Utilisez exact production build avant la publication.'
+
+    expect(englishLeakageWords(source, target)).toEqual(['build', 'exact', 'production'])
+    expect(untranslatedEnglishRuns(source, target)).toEqual(['exact production build'])
   })
 
   test('does not report ASCII words that are native to the selected locale', () => {
@@ -109,5 +120,11 @@ describe('translation audit link-label classification', () => {
 
   test('does not exempt ordinary untranslated link prose', () => {
     expect(isPreservedTechnicalLinkLabel('Install the CLI')).toBe(false)
+  })
+
+  test('lets a product name stay in English without protecting it from translation', () => {
+    expect(PRODUCT_NAME_LINK_LABELS.has('Iroha Connect')).toBe(true)
+    expect(isPreservedTechnicalLinkLabel('Iroha Connect')).toBe(false)
+    expect(PRODUCT_NAME_LINK_LABELS.has('Install the CLI')).toBe(false)
   })
 })

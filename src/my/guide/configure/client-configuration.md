@@ -1,55 +1,58 @@
 ---
 translation_locale: my
 translation_source: /guide/configure/client-configuration.md
-translation_source_hash: 2b95dab852401e7e466fe3e0a9785b035a42d35a3f61ccb937a61b4a47db1e39
+translation_source_hash: 2dd233665d54608ccaa8030c0671df8af9f716f2bf8f00a841a6569abe698cd9
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra
 ---
 
-# client ပြင်ဆင်သတ်မှတ်မှု {#client-configuration}
+# ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက် {#client-configuration}
 
 [`iroha` · `iroha3d` · `kagami`](/my/reference/binaries.md)
 
-Iroha CLI နှင့် SDK client များသည် TOML ပြင်ဆင်သတ်မှတ်ချက်ကို အသုံးပြုသည်။ repository တွင် လက်ရှိမူလသတ်မှတ်ချက်ကို `defaults/client.toml` ၌ ထည့်ပေးထားသည်။ ထုတ်လုပ်ထားသော စက်တွင်းကွန်ရက်များကလည်း ကိုက်ညီသော `client.toml` ကို ၎င်းတို့၏ ရလဒ်ဖိုင်တွဲထဲသို့ ရေးထုတ်သည်။
+Iroha CLI နှင့် SDK ကလိုင်းယင့်များက TOML ပြင်ဆင်သတ်မှတ်ချက်ကို သုံးသည်။ မူရင်းကုဒ်သိုလှောင်ရာတွင် လက်ရှိ မူလသတ်မှတ်ချက်ကို `defaults/client.toml` ၌ ထည့်ပေးထားသည်။ စက်တွင်းကွန်ရက်များ ဖန်တီးရာတွင်လည်း ကိုက်ညီသည့် `client.toml` ကို ရလဒ်ဖိုင်တွဲတွင် ရေးသွင်းသည်။
 
-::: details client ပြင်ဆင်သတ်မှတ်မှုပုံစံခွက်
+::: details ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက် ပုံစံဖိုင်
 
 <<< @/snippets/client.template.toml
 
 :::
 
-## Core Fields များ {#core-fields}
+## ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက် ဖန်တီးခြင်း {#build-a-client-configuration}
 
-အနည်းဆုံး client ပြင်ဆင်သတ်မှတ်မှုတွင် ချိန်း၊ ၎င်း၏ ကွန်ရက် identity၊ Torii endpoint၊ အကောင့်၏ ကွန်ရက် context နှင့် လက်မှတ်ထိုးကီးကို သတ်မှတ်ရသည်:
+ကွန်ရက်တစ်ခုကို ရွေးချယ်ပြီး စတင်သည့် ပုံစံကို ဒေါင်းလုဒ်လုပ်ပါ။ သင့်ကိုယ်ပိုင်စက်တွင် နေရာချထားသူများကို အစားထိုးပါ။ အော်ပရေတာဖြင့် ကွင်းဆက်နှင့် ကွန်ရက်သတ်မှတ်ခြင်းများကို အတည်ပြုပါ။ သီးသန့်သော့ကို သီးခြားဖိုင်တွင် ထားပါ။
+
+<ClientTemplate />
+
+## အဓိကအကွက်များ {#core-fields}
+
+ကလိုင်းယင့် ပြင်ဆင်သတ်မှတ်ချက်တွင် အနည်းဆုံး ချိန်း၊ ကွန်ရက်၊ Torii ဆက်သွယ်ရာလိပ်စာနှင့် လက်မှတ်ထိုးသည့် အကောင့်ကို ဖော်ပြသည်။
 
 ```toml
 chain = "00000000-0000-0000-0000-000000000000"
-network_id = "hash:32C903E5B3497E34C2B844EBFE8A39C19E6CF8F95D44C1FFB8BA9DCB42F91149#A2F0"
-torii_url = "http://127.0.0.1:8080/"
+network_id_file = "genesis.expected_hash"
+torii_url = "http://127.0.0.1:8080"
 
 [account]
 chain_discriminant = 753
 public_key = "ed0120..."
-private_key = "802620..."
+private_key_file = "secrets/operator.key"
 ```
 
-- `chain` သည် တင်ပြထားသော ငွေကြေးပူးပေါင်းဆောင်ရွက်မှုများ ပါဝင်သည့် ချုပ်ဆက်ကို ရွေးချယ်သည်။
+- `chain` က တင်သွင်းသည့် ထရန်ဇက်ရှင်များနှင့် သက်ဆိုင်သည့် ချိန်းကို ရွေးပေးသည်။
+- `network_id_file` က လက်မှတ်ပါ မူလဘလောက်ဖိုင်နှင့် တစ်နေရာတည်းတွင် Kagami ရေးသွင်းသည့် `genesis.expected_hash` ဖိုင်ကို ညွှန်းသည်။ တန်ဖိုးကို ပြင်ဆင်သတ်မှတ်ချက်ဖိုင်ထဲ တိုက်ရိုက်ရေးရန် `network_id = "hash:..."` ကို သုံးပါ။ နှစ်ခုအနက် တစ်ခုတည်းကိုသာ သတ်မှတ်ပါ။ ကွန်ရက် ID ကို မူလဘလောက်မှ ရသဖြင့် ချိန်း ID တူသည့် ကွန်ရက်နှစ်ခုကို ခွဲခြားနိုင်သည်။
 - `network_id` သည် genesis မှ ဆင်းသက်ရယူသော ကွန်ရက် identity ဖြစ်ပြီး လက်မှတ်ထိုးထားသော တောင်းဆိုမှုတိုင်းနှင့် ချည်နှောင်ထားသည်။ `network_id` သို့မဟုတ် `network_id_file` နှစ်ခုအနက် တစ်ခုအတိအကျကို သတ်မှတ်ပါ။ နိုဒ်သည် တန်ဖိုးကို `GET /v1/accounts/capabilities` တွင် ဖော်ပြသည်။
-- `torii_url` သည် peer ၏ Torii HTTP API ကို ညွှန်သည်။
-- `[account].chain_discriminant` သည် ကွန်ရက်၏ I105 အကောင့်ရှေ့ဆက်ကို ရွေးချယ်သည်။ အများသုံးကွန်ရက်များသည် ယင်းအစား `[account].profile = "taira"` သို့မဟုတ် `"minamoto"` ကို သုံးနိုင်သည်။ နှစ်ခုအနက် တစ်ခု လိုအပ်ပြီး နှစ်ခုစလုံး သတ်မှတ်ထားပါက ၎င်းတို့ ကိုက်ညီရမည်။ စံ `AccountId` ကိုယ်တိုင်တွင် domain မပါဝင်ပါ။
-- `[account].public_key` နှင့် `[account].private_key` သည် transaction များကို လက်မှတ်ထိုးသည်။ `private_key_file` ကို `private_key` အစား သုံးနိုင်သည်။
+- `torii_url` က peer ၏ Torii HTTP API ကို ညွှန်သည်။
+- `[account].chain_discriminant` က [I105 အကောင့်လိပ်စာများ](/my/reference/i105.md) ၏ ကွန်ရက်ရှေ့ဆက်စာသားကို ရွေးသည်။ အများသုံး SORA ကွန်ရက်အတွက် `profile = "taira"` သို့မဟုတ် `profile = "minamoto"` ဟု အစားထိုးရေးနိုင်သည်။
+- `[account].public_key` နှင့် ၎င်း၏ လျှို့ဝှက်ကီးဖြင့် ထရန်ဇက်ရှင်များကို လက်မှတ်ထိုးသည်။ `private_key_file` နှင့် `private_key` တို့အနက် တစ်ခုတည်းကိုသာ သတ်မှတ်ပါ။ ကီးဖိုင်သည် ပိုင်ရှင်သာ ဖတ်နိုင်သည့် ပုံမှန်ဖိုင် ဖြစ်ရမည်။
 
-အွန်လိုင်းမှာ ရှိပြီးသား ဖြစ်ရပါမယ်။ ပုံမှန် ဒေသတွင်းကွန်ရက်အတွက်တော့ ဒါက ဘူးတွဲထားတဲ့ blockchain genesis technical manifest ကနေ ကိုင်တွယ်ပါတယ်။
+မသိသည့်ကီးများကို ငြင်းပယ်သည်။ အကောင့် ID တွင် ဒိုမိန်းမပါသဖြင့် `[account]` ၌ `domain` အကွက် မရှိပါ။
 
-::: info ကိစ္စအသိစိတ်
+အကောင့်သည် ချိန်းပေါ်တွင် ရှိနှင့်ပြီး ဖြစ်ရမည်။ မူလသတ်မှတ်ချက်အတိုင်း သုံးသည့် စက်တွင်းကွန်ရက်အတွက် ပူးတွဲပါ မူလဘလောက် အကြောင်းအရာဖော်ပြချက်ဖိုင်က ယင်းကို ဆောင်ရွက်ပေးသည်။
 
-စံပုံစံအတိုင်း parse လုပ်ပြီးနောက် Iroha အမည်များသည် စာလုံးအကြီးအသေး ခွဲခြားသည်။ ဥပမာ `wonderland.universal`၊ `Wonderland.universal` နှင့် `looking_glass.universal` တို့သည် မတူညီသော domain တန်ဖိုးများဖြစ်သည်။
+## အသုံးပြုသူအမည်နှင့် စကားဝှက်ဖြင့် အတည်ပြုခြင်း {#basic-authentication}
 
-:::
-
-## အခြေခံ အတည်ပြုမှု {#basic-authentication}
-
-ရွေးချယ်ထည့်နိုင်သော `[basic_auth]` အပိုင်းသည် client တောင်းဆိုမှုများတွင် HTTP `Authorization` ခေါင်းစီးကို ပေါင်းထည့်သည်။ Iroha peer များသည် ဤအထောက်အထားများကို တိုက်ရိုက် မဖတ်ဆိုပါ။ Torii သည် Nginx ကဲ့သို့ ပြောင်းပြန် proxy နောက်တွင် ရှိသောအခါ ၎င်းတို့ကို သုံးပါ။
+လိုလျှင် ထည့်နိုင်သည့် `[basic_auth]` အပိုင်းက ကလိုင်းယင့် တောင်းဆိုချက်များတွင် HTTP `Authorization` ခေါင်းစီး ထည့်ပေးသည်။ Iroha peer များက ဤအထောက်အထားများကို တိုက်ရိုက်ဖတ်ယူစစ်ဆေးခြင်း မပြုပါ။ Torii ကို Nginx ကဲ့သို့ ပြောင်းပြန်ပရောက်စီတစ်ခု၏ နောက်တွင် ထားသည့်အခါ ၎င်းတို့ကို သုံးပါ။
 
 ```toml
 [basic_auth]
@@ -57,9 +60,9 @@ web_login = "mad_hatter"
 password = "ilovetea"
 ```
 
-## ငွေပေးချေမှု Settings {#transaction-settings}
+## ထရန်ဇက်ရှင် ဆက်တင်များ {#transaction-settings}
 
-Transaction behavior ကို `[transaction]` အပိုင်းနဲ့ သတ်မှတ်ထားတယ်။
+ထရန်ဇက်ရှင် အလုပ်လုပ်ပုံကို `[transaction]` အပိုင်းတွင် ပြင်ဆင်သတ်မှတ်သည်:
 
 ```toml
 [transaction]
@@ -68,31 +71,52 @@ status_timeout_ms = 15000
 nonce = false
 ```
 
-- `time_to_live_ms` သည် ငွေပေးချေမှုသက်တမ်းကို မီလီစက္ကန့်များတွင် သတ်မှတ်သည်။
-- `status_timeout_ms` ကောက်သည်က ငွေပေးချေမှုအခြေအနေကို ဘယ်လောက်ကြာ စောင့်နေတယ်ဆိုတာကို ထိန်းချုပ်တယ်။
-- `nonce = true` သည် ထပ်ခါတလဲလဲ transaction များမှ မတူညီသော ဟက်ရှ်များ ရရှိစေရန် client အား nonce တစ်ခု ထည့်ပေးရန် တောင်းဆိုသည်။
+- `time_to_live_ms` သည် မီလီစက္ကန့်ဖြင့် ဖော်ပြသည့် ထရန်ဇက်ရှင်သက်တမ်း ဖြစ်သည်။
+- `status_timeout_ms` က ထရန်ဇက်ရှင်အခြေအနေကို ကလိုင်းယင့်က မည်မျှကြာကြာ စောင့်မည်ကို ထိန်းချုပ်သည်။
+- `nonce = true` ဖြင့် ထပ်လုပ်သည့် ထရန်ဇက်ရှင်များအတွက် ဟက်ရှ် မတူစေရန် ကလိုင်းယင့်အား တစ်ကြိမ်သုံးတန်ဖိုး ထည့်ခိုင်းသည်။
 
-## Queue Settings ကို ချိတ်ဆက်ပါ {#connect-queue-settings}
+ပြထားသည့် တန်ဖိုးများမှာ မူလသတ်မှတ်ချက်များ ဖြစ်သည်။ `time_to_live_ms` သည် အနည်းဆုံး 1000 ဖြစ်ရပြီး `status_timeout_ms` သည် `time_to_live_ms` ထက် မကြာရပါ။
 
-`iroha` CLI သည် ဒေသတွင်း တန်းစီစာရင်း အခြေအနေအတွက် မဖြစ်မနေမဟုတ်သော `[connect]` အပိုင်းကိုလည်း ဖတ်သည်။ ပြန်လည်အသုံးပြုနိုင်သည့် SDK ပြင်ဆင်သတ်မှတ်မှုက ၎င်းကို လက်မခံပါ:
+ထရန်ဇက်ရှင် ဝန်ဆောင်ခများကို မည်သူပေးမည်ဟု ပြင်ဆင်သတ်မှတ်ချက်တွင် မဖော်ပြပါ။ CLI သုံးလျှင် ထရန်ဇက်ရှင် တင်သွင်းသည့် ကွန်မန်းတစ်ခုစီတွင် ဥပမာ `--fee-payer authority` ဖြင့် ပေးချေမည့်သူကို ရွေးပါ။
+
+## ပတ်ဝန်းကျင်ကိန်းရှင်ဖြင့် အစားထိုးသတ်မှတ်ချက်များ {#environment-overrides}
+
+SDK နှင့် CLI က အောက်ပါ ကိန်းရှင်များကို ဖတ်သည်။ ကိန်းရှင်တစ်ခု သတ်မှတ်ထားလျှင် ဖိုင်ထဲမှတန်ဖိုးထက် ၎င်းကို ဦးစားပေးသည်။
+
+| ကိန်းရှင် | အကွက် |
+| ------------------------------------------------- | ------------------------------------------------- |
+| `CHAIN` | `chain` |
+| `NETWORK_ID` | `network_id` |
+| `TORII_URL` | `torii_url` |
+| `ACCOUNT_PROFILE` | `account.profile` |
+| `ACCOUNT_CHAIN_DISCRIMINANT` | `account.chain_discriminant` |
+| `ACCOUNT_PUBLIC_KEY` | `account.public_key` |
+| `ACCOUNT_PRIVATE_KEY`, `ACCOUNT_PRIVATE_KEY_FILE` | `account.private_key`, `account.private_key_file` |
+
+## Connect တန်းစီစာရင်း ဆက်တင်များ {#connect-queue-settings}
+
+`iroha` CLI က စက်တွင်း တန်းစီစာရင်း အခြေအနေအတွက် ရွေးချယ်ထည့်နိုင်သည့် `[connect]` အပိုင်းကိုလည်း ဖတ်သည်။
 
 ```toml
 [connect]
+# A relative path starts at the directory that contains this file.
 queue_root = "./queue"
 ```
 
-လုပ်ငန်းစဉ်တွင် client ဘက်၌ တန်းစီစာရင်းကို ရေရှည်တည်မြဲစွာ သိမ်းဆည်းရန် လိုအပ်သောအခါ ၎င်းကို သုံးပါ။ `connect.queue_root` ၏ ပုံသေမှာ `~/.iroha/connect` ဖြစ်ပြီး နှိုင်းရလမ်းကြောင်းကို client TOML ဖိုင်ပါဝင်သော directory မှ စတင်ဖြေရှင်းသည်။
+CLI က [Iroha Connect](/my/cookbook/wallet-connect.md) တန်းစီစာရင်း၏ ပြဿနာရှာဖွေစစ်ဆေးမှု အချက်အလက်များကို ကြည့်ရှုရန်နှင့် ထုတ်ယူရန် ဤဖိုင်တွဲကို သုံးသည်။ မူလသတ်မှတ်ချက်မှာ `~/.iroha/connect` ဖြစ်သည်။ ဤအပိုင်းသည် CLI အတွက်သာဖြစ်၍ ဖိုင်တစ်ခုတည်းကို Rust SDK ဖြင့် ဖတ်တင်မည့် ပရိုဂရမ်က ယင်းအပိုင်းကို ဦးစွာဖယ်ရမည်။
 
-## Configurations များကို ဖန်တီးခြင်း {#generating-configurations}
+## ပြင်ဆင်သတ်မှတ်ချက်များ ထုတ်လုပ်ခြင်း {#generating-configurations}
 
-တစ်ခါသုံး ဒေသတွင်းကွန်ရက်များအတွက် Kagami ကိုရွေးချယ်ပါ၊ အကြောင်းက Iroha 3 ဖွဲ့စည်းပုံ၊ blockchain မျိုးဆက်၊ စာသားများနှင့် README ကို လိုက်ဖက်စွာရေးသားလို့ပါ။
+ယာယီသုံးပြီး ဖျက်ပစ်မည့် စက်တွင်းကွန်ရက်များအတွက် Kagami ကို ဦးစားပေးသုံးပါ။ ၎င်းက အချင်းချင်း ကိုက်ညီသည့် Iroha 3 ပြင်ဆင်သတ်မှတ်ချက်ဖိုင်များ၊ မူလဘလောက်၊ စခရစ်များနှင့် README ကို ရေးပေးသည်:
 
 ```bash
 kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-ထုတ်လုပ်ထားသော `./localnet/client.toml` ကို CLI နှင့်အတူ အသုံးပြုပါ-
+peer များကို `bash ./localnet/start.sh` ဖြင့် စတင်ပြီးနောက် ထုတ်ပေးထားသည့် `./localnet/client.toml` ကို CLI နှင့် သုံးပါ။
 
 ```bash
-iroha --config ./localnet/client.toml ledger domain list --all
+iroha --config ./localnet/client.toml ledger domain list
 ```
+
+စက်သီးခြားစီပေါ်ရှိ ကွန်ရက်အတွက် `kagami network create` က အော်ပရေတာအကောင့်၏ `client.toml` ကို ရေးသွင်းသည်။ [ကွန်ရက် တပ်ဆင်လည်ပတ်ရန် ကီးများ](/my/guide/configure/keys-for-network-deployment.md) ကို ကြည့်ပါ။

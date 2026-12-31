@@ -1,27 +1,52 @@
 ---
 translation_locale: am
 translation_source: /reference/naming.md
-translation_source_hash: 15d095e674edf780c5859abe6f4615d53338e3304e8eedfa494017911204d4b6
+translation_source_hash: 85cec4577e63b6c2cfcf7e4fe72c7cc31905c42b9d5ba033a2353da50e7858d6
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: gpt-6.3-astra+claude-opus-5-6
 ---
-# ስምምነቶችን መሰየም {#naming-conventions}
 
-መለያዎችን፣ ጎራዎችን ወይም ንብረቶችን በሚሰይሙበት ጊዜ፣ በ Iroha ውስጥ ጥቅም ላይ የዋሉትን የሚከተሉትን ስምምነቶች ማስታወስ አለብዎት።
+# የስያሜ ደንቦች {#naming-conventions}
 
-1. ለተወሰኑ የአወቃቀር ዓይነቶች የሚያገለግሉ በርካታ የተያዙ መለያያዎች አሉ፦
+ለመለያዎች፣ ለጎራዎች፣ ለንብረቶችና ለሌሎች አካላት ተመሳሳይ የስያሜ ደንቦች ይሠራሉ። ይህ ገጽ አንድ ስም ሊይዛቸው የሚችላቸውን ቁምፊዎች ይዘረዝራል። በተጨማሪም ስሞች ተጣምረው ተለዋጭ ስሞችና መታወቂያዎች እንዴት እንደሚፈጥሩ ያሳያል።
 
-   - `@` ለመለያ ተለዋጭ ስሞች እና ወሰን መለያ/ይፋዊ-ቁልፍ ቅጾች የተያዘ ነው
-   - `#` ለንብረት ፍቺ ተለዋጭ ስሞች እና ለንብረት ቀሪ ሒሳብ ቃል በቃል የተያዘ ነው
-   - `::` ለኮንትራት ተለዋጭ ስሞች የተያዘ ነው።
-   - `.` ለጎራ እና ዳታ ቦታ መመዘኛ የተያዘ ነው።
-   - `$` እንደ `name$domain.dataspace` ላሉ የNFT መለያዎች የተያዘ ነው
+## የስያሜ ደንቦች {#rules-for-a-name}
 
-2. ስም ባዶ ያልሆነ፣ በUnicode NFC ቅርጽ፣ ቢበዛ 255 UTF-8 ባይት ርዝመት ያለው፣ እንዲሁም ከባዶ ቦታ፣ ከቁጥጥር እና ከሁለት አቅጣጫ ቁጥጥር ቁምፊዎች ነፃ መሆን አለበት።
+ማንኛውም ስም የሚከተሉትን መስፈርቶች ማሟላት አለበት፦
 
-## ይህንን የስራ ፍሰት በ Taira ላይ ያሂዱ {#try-it-on-taira}
+- በUTF-8 ሲጻፍ መጠኑ ቢያንስ 1 ባይት፣ ቢበዛ 255 ባይት መሆን አለበት።
+- ባዶ ቦታን የሚወክሉ ቁምፊዎችን፣ የቁጥጥር ቁምፊዎችን ወይም የጽሑፉን አቅጣጫ የሚቀይሩ ቁምፊዎችን መያዝ የለበትም።
+- ለተለየ ዓላማ ከተያዙት `@`፣ `#` እና `$` ቁምፊዎች አንዱንም መያዝ የለበትም።
+- ከመነሻው በተዋሐደው የUnicode ቅርጸት NFC የተጻፈ መሆን አለበት። Iroha ከ`e` ቀጥሎ ከፊደሉ ጋር የሚጣመር የአነባበብ ምልክት ከመጣ ውድቅ ያደርገዋል፣ ነጠላውን ቁምፊ `é` ግን ይቀበላል። ጽሑፉን አይቀይርልዎትም።
 
-የህዝብ ንብረት ተለዋጭ ስም ወደ ነጠላ ፕሮቶኮል-መደበኛ የንብረት ፍቺ መታወቂያ ይፍቱ -
+በስሞች ውስጥ ዐቢይና ንዑስ ፊደላት እንደተለያዩ ይቆጠራሉ።
+
+የጎራና የውሂብ ቦታ ስያሜዎች ይበልጥ ጥብቅ ደንቦች አሏቸው። የእያንዳንዱ ስያሜ ርዝመት 1–63 ቁምፊዎች ነው። ስያሜው ንዑስ የASCII ፊደላትን፣ አሃዞችን፣ አጫጭር ሰረዞችንና የስር ሰረዞችን ብቻ ይይዛል። ዓለም አቀፍ ስምን በቅድሚያ ወደ `xn--` ቅርጹ ይቀይሩ።
+
+## መለያያዎች {#separators}
+
+መለያያዎች ስሞችን በማገናኘት ረዘም ያለ መታወቂያ ይፈጥራሉ፦
+
+| መለያያ | አገልግሎት | ቅርጽ | ምሳሌ |
+| --------- | ---------------------------------- | -------------------------------------------------------------------------- | ----------------------------------- |
+| `.` | በውሂብ ቦታ ውስጥ ያለ ጎራ | `domain.dataspace` | `wonderland.universal` |
+| `@` | የመለያ ተለዋጭ ስም | `name@dataspace` ወይም `name@domain.dataspace` | `alice@wonderland.universal` |
+| `#` | የንብረት ዓይነት መግለጫ ተለዋጭ ስም | `name#dataspace` ወይም `name#domain.dataspace` | `usd#wonderland.universal` |
+| `#` | በአንድ መለያ ውስጥ ያለ የአንድ ንብረት ቀሪ ሒሳብ | `definition#account`፤ ቀሪ ሒሳቡ የአንድ የውሂብ ቦታ ከሆነ `#dataspace:<id>` ይጨመራል | [ንብረቶችን](/am/blockchain/assets.md) ይመልከቱ |
+| `$` | NFT | `name$domain.dataspace` | `ticket$wonderland.universal` |
+| `$` | በአንድ ላይ የሚያዝ የገሃዱ ዓለም ንብረት መጠን | `hash$domain.dataspace` | [RWA](/am/blockchain/rwas.md) ይመልከቱ |
+| `::` | የውል ተለዋጭ ስም | `name::dataspace` ወይም `name::domain.dataspace` | `router::dex.universal` |
+
+ተለዋጭ ስም ወደ አንድ አካል የሚጠቁምና ለማንበብ ቀላል የሆነ መለያ ጽሑፍ ነው። ጽሑፉ ወደ ሌላ አካል እንዲጠቁም ማድረግ ይቻላል፤ መደበኛው ID ግን ሊቀየር አይችልም፦
+
+- የመለያ ID [የI105 አድራሻ](./i105.md) ነው፤ ስም አይደለም።
+- የንብረት ዓይነት መግለጫ ID የBase58 ሕብረቁምፊ ነው።
+
+ክፍያ ወይም ፈቃድ በመደበኛው ID ላይ የተመሠረተ ከሆነ ያንን መታወቂያ ያከማቹ። ከአንድ ሰው ተለዋጭ ስም በተቀበሉ ቁጥር ስሙ የሚጠቁምበትን ነገር እንደገና ፈልገው ይለዩ።
+
+## በTaira ላይ ይሞክሩት {#try-it-on-taira}
+
+ይፋዊ የንብረት ተለዋጭ ስም የሚወክለውን መደበኛ የንብረት ዓይነት መግለጫ ID ያግኙ፦
 
 ```bash
 curl -fsS https://taira.sora.org/v1/assets/aliases/resolve \
@@ -30,11 +55,11 @@ curl -fsS https://taira.sora.org/v1/assets/aliases/resolve \
   | jq '{alias, asset_definition_id, asset_name, status: .alias_binding.status}'
 ```
 
-ያንን ከንብረት ፍቺ ዝርዝር ጋር ያወዳድሩ -
+ውጤቱን ከንብረት ዓይነት መግለጫዎች ዝርዝር ጋር ያነጻጽሩ፦
 
 ```bash
 curl -fsS 'https://taira.sora.org/v1/assets/definitions?limit=20' \
   | jq -r '.items[] | select(.alias != null) | [.alias, .id, .name] | @tsv'
 ```
 
-የ`#` ባህሪ የንብረት ተለዋጭ ስም ከጎራ አውድ ይለያል። ሆን ብለው የንብረት ተለዋጭ ስም ወይም የንብረት ቀሪ ሒሳብ ቃል በቃል ካልጻፉ በስተቀር ግልጽ ከሆኑ ስሞች ያርቁት።
+Taira ውስጥ ያ ተለዋጭ ስም ያለው ንብረት ከሌለ የመጀመሪያው ትእዛዝ ስህተት ይመልሳል። ከሁለተኛው ዝርዝር ተለዋጭ ስም መርጠው እንደገና ይሞክሩ።

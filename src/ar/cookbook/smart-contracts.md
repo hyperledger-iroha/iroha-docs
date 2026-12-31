@@ -1,209 +1,201 @@
 ---
 translation_locale: ar
 translation_source: /cookbook/smart-contracts.md
-translation_source_hash: fcbaa0ffefcab6f06a7df590eee032dedbcc18e64e587368691fd3921c1e4336
+translation_source_hash: 5b4d56ca11a4ffaa0c552294912bc69e1d6020f7f58a18abdc4bd8c2907e5db4
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-supplemental-naming-link+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+claude-opus-5-5+reviewed-supplemental-naming-link
 ---
-# بناء ونشر عقد ذكي {#build-and-deploy-a-smart-contract}
 
-## نتيجة {#outcome}
+# بناء عقد ذكي ونشره {#build-and-deploy-a-smart-contract}
 
-تحقق وقم بتجميع عقد Kotodama V1، وشغّل دالة العرض العامة الخاصة به محليًا، وانشر مُخرَج IVM الذي تم التحقق منه مع رسوم يدفعها حساب توقيع المعاملة ومختارة صراحةً، واقرأ دالة العرض المنشورة عبر Torii.
+## النتيجة {#outcome}
 
-## المتطلبات الأساسية {#prerequisites}
+اكتب عقد Kotodama صغيرًا، واختبره على حاسوبك، وانشره على شبكة محلية، واستدعه. ويعدّ العقد التحيات في حالة دفتر الأستاذ.
 
-- نسخة عاملة من شفرة المصدر Iroha عند إنهاء البروتوكول `c8c872461e92f04325c350cdd952f4276e96f9dc`، Rust، وCargo.
-- أداة CLI الحالية `iroha` و`musubi` (تُشغَّل بالأمر `cargo run -p musubi --` داخل النسخة العاملة من المصدر) بالإضافة إلى عميل Taira ممول من [الاتصال بـ Taira](./connect-to-taira.md).
-- مسار مطلق في `IROHA_CONFIG`. يخزّن ربط الشبكة في Musubi مرجعًا إلى ملف العميل هذا ويوقّع النشر بمفتاح الحساب الخاص به.
-- صلاحية الاسم المستعار. يشترط المُنفِّذ وجود `CanManageAccountAlias` للاسم المستعار الدقيق للعقد أو للنطاق الأعلى الذي يحتويه: النطاق المالك لـ `name::domain.dataspace`، أو مساحة البيانات لـ `name::dataspace`. لا تحتاج الحسابات المسجلة إلى إذن منفصل لتسجيل الشيفرة، وتتطلب مساحات الأسماء المحمية أيضًا سير عمل الحوكمة الخاص بالشبكة. تستخدم الأمثلة `cookbook_tuple::universal`؛ على Taira، استبدله باسم مستعار في نطاق تملكه، أو انشر على شبكة محلية مُولَّدة تمنح كتلة التكوين الخاصة بها نطاق الاسم المستعار.
+## المتطلبات المسبقة {#prerequisites}
 
-```bash
-IROHA_SOURCE=/absolute/path/to/iroha
-IROHA_CONFIG=/absolute/path/to/taira.client.toml
-test -f "$IROHA_CONFIG"
-```
+- نسخة محلية من مستودع Iroha عند الإيداع `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76`، مع وجود `kagami` و`iroha3d` و`iroha` من البناء نفسه في `PATH` لديك. راجع [تثبيت Iroha](/ar/get-started/install-iroha.md).
+- المصرِّف `koto`، من الصفحة نفسها.
+- `jq`.
 
-## خطوات {#steps}
+لا تحتاج إلى حساب مموَّل. ينشئ `kagami` عند النشر شبكة محلية بحساب مطوّر مموَّل.
 
-### 1. انسخ عقد Kotodama V1 المعروف بصلاحيته {#_1-copy-a-known-good-kotodama-v1-contract}
+تتقاسم هذه الأدوات العمل:
 
-اعمل داخل الخروج المثبّت Iroha وانسخ عينة إرجاع المجموعة الخاصة بالمترجم بحيث يبقى المصدر وسلسلة الأدوات على نفس إخراج البروتوكول النهائي.
+| الأداة | استخدمها من أجل |
+| --- | --- |
+| `koto` | فحص ملفات Kotodama المفردة واختبارها وتنسيقها وتصريفها |
+| `kagami contract` | نشر العقود على شبكة محلية واستدعائها |
+| `musubi` | إدارة العقد بوصفه حزمة، ونشره على Taira أو شبكة أخرى |
+| `iroha contract` | تصحيح أخطاء البايت كود محليًا وقراءة العقود على أي شبكة |
 
-```bash
-cd "$IROHA_SOURCE"
-mkdir -p ./contracts ./build
-cp ./crates/kotodama_lang/src/samples/tuple_return_demo.ko \
-  ./contracts/tuple_return_demo.ko
-```
+## الخطوات {#steps}
 
-المصدر الكامل صغير: دالة مساعدة خاصة `fn` ودالة `view fn` عامة واحدة للقراءة فقط تسمح صراحةً لكل مستدعٍ:
+### 1. كتابة العقد {#_1-write-the-contract}
 
-```kotodama
-seiyaku TupleReturnDemo {
-    fn pair(int a, int b) -> (int, int) {
-        let t = (a, b);
-        return t;
+أنشئ مجلدًا في مستودع Git لديك، واحفظ هذا الملف باسم `contracts/hello.ko`. وهو [مثال `hello`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/examples/hello/hello.ko) من مستودع Iroha:
+
+```kotodama file=contracts/hello.ko
+seiyaku Hello {
+    state int greetings;
+
+    // Runs once after deployment, before any other entrypoint can be called.
+    hajimari() {
+        greetings = 0;
     }
 
-    view fn compute() authorize(anyone) -> (int, int) {
-        let p = pair(a: 3, b: 5);
-        return (p.0, p.1);
+    kotoage fn greet() authorize(anyone) -> int {
+        debug::info("Hello from Kotodama");
+        greetings = greetings + 1;
+        return greetings;
+    }
+
+    view fn count() authorize(anyone) -> int {
+        return greetings;
     }
 }
 ```
 
-Kotodama يستهدف آلة Iroha الافتراضية و ABI الحالية الخاصة بها. إنها ليست لغة مصدر WASM أو EVM.
+| الكلمة المفتاحية | المعنى |
+| --- | --- |
+| `seiyaku` | عقد |
+| `state` | قيمة يحتفظ بها دفتر الأستاذ بين الاستدعاءات |
+| `hajimari` | الدالة التي تضبط الحالة الأولى؛ وتعمل مرة واحدة |
+| `kotoage fn` | دالة عامة تستدعيها معاملة؛ وتستطيع تغيير الحالة |
+| `view fn` | دالة عامة تقرأ الحالة فقط؛ ولا تحتاج إلى معاملة |
+| `authorize(anyone)` | من يجوز له استدعاء الدالة؛ ويجب أن تحدد كل دالة عامة ذلك |
 
-### ٢. تحقق من الأداة، ابنها، وتأكد من صحتها {#_2-check-build-and-verify-the-artifact}
+تُصرَّف Kotodama إلى بايت كود لآلة Iroha Virtual Machine (IVM). وهي ليست لغة مصدر لـ WASM أو EVM.
 
-```bash
-cargo run -p kotodama_toolchain --bin koto -- \
-  check ./contracts/tuple_return_demo.ko
+### 2. اختبار العقد {#_2-test-it}
 
-cargo run -p kotodama_toolchain --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  ./contracts/tuple_return_demo.ko
+توجد الاختبارات في وحدة منفصلة تسمّي العقد. احفظ هذا الملف باسم `tests/hello.test.ko`:
 
-cargo run -p kotodama_toolchain --bin koto -- \
-  build \
-  --out ./build/tuple_return_demo.to \
-  --manifest-out ./build/tuple_return_demo.manifest.json \
-  --verify \
-  ./contracts/tuple_return_demo.ko
+```kotodama file=tests/hello.test.ko test
+module HelloTests {
+    koto_test { target: "../contracts/hello.ko" }
+
+    fixture accounts {
+        actor("alice");
+        grant_seiyaku_lifecycle_permission("alice", "hajimari");
+    }
+
+    #[test(fixture = "accounts")]
+    fn greet_counts_up() {
+        test::invoke_kotoage_as(actor: "alice", kotoage: "hajimari", arguments: {});
+        test::invoke_kotoage_as(actor: "alice", kotoage: "greet", arguments: {});
+        let counted = test::invoke_kotoage(kotoage: "count", arguments: {});
+        test::assert_eq(actual: counted, expected: 1);
+    }
+}
 ```
 
-النشر الأول يقوم بنشر القطعة الجاهزة وملحقات المصادقة. الثاني يعمل في وضع القراءة فقط `--verify` ويفشل إذا لم تتطابق أي مخرجات موجودة تمامًا مع المصدر الحالي. اعتبر ملف `.to` وكشفه الفني بمثابة مخرج بناء واحد قد تم مراجعته.
-
-### 3. تشغيل الشيفرة الثنائية محليًا {#_3-run-the-bytecode-locally}
-
-`compute` هي دالة `view fn` عامة للقراءة فقط. شغّلها باستخدام `debug-view`، الذي ينفّذ الشيفرة الثنائية المُجمَّعة محليًا على بيانات الاختبار الاختيارية من دون إرسال معاملة أو دفع رسومها.
+افحص العقد، ثم شغّل الاختبار. ويشغّل الاختبار العقد المصرَّف في IVM محلية، من دون شبكة:
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract debug-view \
-  --code-file ./build/tuple_return_demo.to \
-  --entrypoint compute \
-  > ./build/local-view.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/local-view.json
+koto check contracts/hello.ko
+koto test tests/hello.test.ko
 ```
 
-Kotodama تُحوَّل الأعداد الصحيحة إلى JSON سلاسل نصية، لذلك تكون المجموعة المفكّكة `["3", "5"]`.
+### 3. تصريف البايت كود وفحصه {#_3-compile-and-inspect-the-bytecode}
 
-### ٤. نشر المُخرَج المُتحقَّق منه باستخدام Musubi {#_4-deploy-the-verified-artifact-with-musubi}
-
-يفحص `iroha contract` العقود ويستدعي دوال العرض فيها ويصحّح أخطاءها لكنه لا ينشرها، لذا تتم عمليات النشر على Taira عبر Musubi. تقوم خدمة النشر الخاصة به بتحميل مقاطع الشيفرة الثنائية، وتسجيل البيان المُتحقَّق منه، وتقديم عملية واحدة `CommitContractDeployment`. وهي تحصل على تقدير لسعر الرسوم لكل معاملة، وترفض أي تقدير يغيّر الدافع المحدد أو مراجعة الراعي أو حد gas، ولا تنشر المُخرَج المبني مسبقًا إلا بعد أن يعيد بناء الحزمة المقفل إنتاج تجزئات الشيفرة وABI الخاصة به. على شبكة محلية تديرها Kagami، يقوم `kagami contract deploy` بدلًا من ذلك بنشر `./build/tuple_return_demo.to` مع `--alias cookbook_tuple::universal --json`؛ ويكون إيصاله تحت `.receipt`، ويطبع `kagami context show` إعدادات العميل التي تُستخدم بصفتها `IROHA_CONFIG`.
+يصرّف `kagami contract deploy` العقد نيابةً عنك. وابنِ الملف بنفسك عندما تريد مراجعة الناتج بعينه أو تشغيل نقطة دخول واحدة في مصحح الأخطاء:
 
 ```bash
-cat > ./contracts/Musubi.toml <<'TOML'
-manifest-version = 1
+mkdir -p build
+koto build contracts/hello.ko \
+  --out build/hello.to \
+  --manifest-out build/hello.manifest.json
 
-[package]
-namespace = "local"
-name = "cookbook-tuple"
-version = "0.1.0"
-edition = "1"
-abi-version = 1
-
-[[contract]]
-name = "tuple_return_demo"
-path = "tuple_return_demo.ko"
-TOML
-
-cargo run -p musubi -- --manifest-path ./contracts/Musubi.toml check
-
-cargo run -p musubi -- --manifest-path ./contracts/Musubi.toml \
-  network configure taira \
-  --config "$IROHA_CONFIG" \
-  --fee-payer authority \
-  --contract tuple_return_demo \
-  --alias cookbook_tuple::universal
-
-cargo run -p musubi -- --manifest-path ./contracts/Musubi.toml --format json \
-  deploy --network taira \
-  --contract tuple_return_demo \
-  --artifact ./build/tuple_return_demo.to \
-  --artifact-manifest ./build/tuple_return_demo.manifest.json \
-  > ./build/deployment.json
-
-jq '.data.receipt | {contract_address, code_hash, stored_artifact_matches}' \
-  ./build/deployment.json
+jq . build/hello.manifest.json
 ```
 
-يستخدم الربط `--fee-payer authority`؛ ويعرض Musubi تقدير سعر الرسوم الدقيق بأصل رسوم Taira قبل التوقيع. قارن أصل الرسوم المُعاد مع الأصل الذي تنشره سياسة خدمة تمويل الشبكة التجريبية الحالية. تقبل استدعاءات العقد اختيار الرسوم فقط من خلال تقدير سعر الرسوم المباشر محدد النوع؛ بيانات تعريف المعاملة `gas_asset_id` ليست جزءًا من عقد الإصدار الأول.
+ملف `.to` هو البايت كود. ويسرد ملف البيان نقاط الدخول ووسائطها ومن يجوز له استدعاؤها. وللتأكد لاحقًا من أن الملفين ما زالا يطابقان المصدر، كرّر الأمر مع `--verify`؛ فهو لا يكتب شيئًا.
 
-### 5. قراءة دالة العرض المنشورة {#_5-read-the-deployed-view}
-
-ينفّذ `contract view` نقطة الدخول المخصصة للقراءة فقط على Torii من دون معاملة أو رسوم. ليس لدالة العرض صيغة معاملة: يرفض Torii محدِّد دالة العرض على مسارات الاستدعاء الخاصة به.
+### 4. نشر العقد على شبكة محلية {#_4-deploy-it-to-a-local-network}
 
 ```bash
-iroha --config "$IROHA_CONFIG" --machine contract view \
-  --contract-alias cookbook_tuple::universal \
-  --entrypoint compute \
-  --gas-limit 1500000 \
-  > ./build/deployed-view.json
+kagami localnet up
+kagami contract deploy contracts/hello.ko --json > build/deployment.json
 
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/deployed-view.json
+jq '{alias: .receipt.contract_alias, address: .receipt.contract_address}' \
+  build/deployment.json
 ```
 
-بالنسبة إلى عقد يغيّر الحالة ويتضمن أذونات مُعلنة وخطاف تفعيل `hajimari`، اتبع [حزم Musubi لـ Kotodama](/ar/guide/tutorials/musubi.md#bind-a-network-and-deploy). يمنح سير العمل هذا إذن النسخة الدقيق قبل استدعاء نقطة الدخول التي تغيّر الحالة.
+يصرّف `deploy` المصدر، ويرفع البايت كود، ويسجّل ملف البيان، وينشئ مثيل العقد. ويوقّع كل معاملة على حاسوبك وينتظر إلى أن تصبح Applied. ويحصل العقد على الاسم المستعار `Hello::universal`: وهو اسمه في مساحة البيانات `universal`.
 
-## تحقق {#verify}
+إذا توقف النشر في منتصفه، يعرض `kagami contract saved` ملف اليومية الخاص به. شغّل `kagami contract deploy --resume <JOURNAL>` للمتابعة بالمعاملات الموقّعة نفسها.
 
-حلّ الاسم المستعار، واجلب البيان الموجود على السلسلة باستخدام هاش الشيفرة الذي يبلغ عنه Torii لدالة العرض المنشورة، ثم شغّل دالة العرض نفسها باستخدام العنوان المعياري:
+### 5. تهيئة العقد واستدعاؤه {#_5-initialize-and-call-it}
+
+لا يشغّل النشر `hajimari`. ويرفض العقد كل استدعاء آخر إلى أن تشغّلها:
 
 ```bash
-CONTRACT_ADDRESS="$({
-  jq -er '.data.receipt.contract_address' ./build/deployment.json
-})"
-CODE_HASH="$({ jq -er '.code_hash_hex' ./build/local-view.json; })"
-DEPLOYED_CODE_HASH="$({
-  jq -er '.code_hash_hex' ./build/deployed-view.json
-})"
-test "$DEPLOYED_CODE_HASH" = "$CODE_HASH"
-
-RESOLVED_ADDRESS="$({
-  iroha --config "$IROHA_CONFIG" --machine \
-    contract alias resolve cookbook_tuple::universal |
-    jq -er '.contract_address'
-})"
-test "$RESOLVED_ADDRESS" = "$CONTRACT_ADDRESS"
-
-iroha --config "$IROHA_CONFIG" contract manifest get \
-  --dataspace-id 0 \
-  --code-hash "$CODE_HASH" \
-  --out ./build/on-chain-manifest.json
-
-iroha --config "$IROHA_CONFIG" --machine contract view \
-  --contract-address "$CONTRACT_ADDRESS" \
-  --entrypoint compute \
-  > ./build/address-view.json
-
-jq -e '.ok == true and .result == ["3", "5"]' \
-  ./build/address-view.json
+kagami contract call Hello::universal --entrypoint hajimari
+kagami contract call Hello::universal --entrypoint greet --readback count
 ```
 
-يكتمل النشر فقط عندما يُبلغ إيصال النشر بأن المُخرَج المخزَّن تم التحقق منه، ويحل الاسم المستعار إلى العنوان المعاد، ويكون البيان قابلاً للقراءة تحت نفس تجزئة الشيفرة، وتُرجع دالة العرض محليًا وعبر Torii القيمة `["3", "5"]`.
+كل استدعاء معاملة تُدفع عنها رسوم. ويحدد `--max-fee` أقصى ما توافق على دفعه؛ والقيمة الافتراضية 1000 وحدة من أصل الرسوم في الشبكة. ويشغّل `--readback` استدعاء قراءة بعد أن يصبح الاستدعاء Applied ويطبع نتيجته.
+
+مرّر الوسائط كائن JSON واحدًا. واكتب قيم `int` سلاسل نصية عشرية، مثل `--args '{"step":"2"}'`.
+
+### 6. النشر على Taira {#_6-deploy-to-taira}
+
+يدير `kagami` شبكاتك أنت. أما على Taira، فضع العقد في حزمة Musubi تربطه بمحفظة وباسم مستعار للعقد في نطاق تملكه:
+
+```bash
+musubi new coffee-club
+cd coffee-club
+musubi test
+
+musubi wallet create
+musubi wallet fund
+musubi wallet namespace '<YOUR_DOMAIN>.universal'
+musubi network configure taira --wallet default \
+  --contract coffee-club --alias 'coffee::<YOUR_DOMAIN>.universal'
+musubi deploy --activate
+```
+
+يستطيع أي حساب عادي مموَّل أن ينشر؛ ولا يلزم منح من المشغّل. ويكلّف النطاق رسوم إيجار سنوية، لذا اقرأ التقدير. راجع [حزم Musubi](/ar/guide/tutorials/musubi.md) للاطلاع على الاستدعاءات واستدعاءات القراءة والترقيات.
+
+## التحقق {#verify}
+
+اقرأ العدّاد من دون معاملة:
+
+```bash
+kagami contract view Hello::universal --entrypoint count
+```
+
+النتيجة هي `"1"` بعد تحية واحدة. ثم اقرأ العقد نفسه عبر `iroha` CLI، التي تعمل مع أي شبكة وأي إعدادات عميل:
+
+```bash
+CONFIG="$(kagami context show --json | jq -er .client_config)"
+
+iroha --config "$CONFIG" contract alias resolve Hello::universal
+iroha --config "$CONFIG" contract view \
+  --contract-alias Hello::universal \
+  --entrypoint count
+```
+
+يجب أن يدل الاسم المستعار على العنوان الموجود في `build/deployment.json`. أوقف الشبكة باستخدام `kagami localnet down`؛ فهو يُبقي على دفتر الأستاذ.
 
 ## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
+- يعطي `koto` رمزًا مع كل خطأ من المصرِّف. ويوضح `koto explain <CODE>` معناه وكيفية إصلاحه.
+- يعني رفض استدعاء قبل التهيئة أن `hajimari` لم تعمل بعد. ويطبع خرج النشر الأمر الدقيق.
+- يُرفض المستدعي الذي لا يحمل إذنًا عندما تعلن نقطة الدخول عن إذن، مثل `authorize(Increment)`. ويمنحه مالك العقد باستخدام `CanUseContractPermission`؛ راجع [العقود الذكية](/ar/blockchain/smart-contracts.md).
+- يتصرف العقد الذي ينقل الأصول أو يغيّر كائنات أخرى في دفتر الأستاذ بوصفه حسابًا خاصًا به. امنح ذلك الحساب الأذونات والأرصدة التي يحتاج إليها، لا المستدعي.
+- يجب أن يأتي `kagami` و`iroha3d` من البناء نفسه. وإذا رفض `localnet up` دفتر الأستاذ المخزّن بعد إعادة البناء، فشغّل `kagami localnet reset local`.
 - الخطأ `deployment authority lacks CanManageAccountAlias`، أو خطأ المُنفِّذ `authority is not permitted to manage contract alias`، يعني أن الحساب لا يجوز له ربط ذلك الاسم المستعار. استخدم اسمًا مستعارًا في نطاق تملكه، أو احصل من مالك ذلك النطاق على منح الاسم المستعار الدقيق أو منح النطاق أو مساحة البيانات الخاصة به؛ وعلى الشبكة المحلية، امنحه في كتلة التكوين.
-- يعني رفض مساحة الأسماء المحمية أن مساحة أسماء الاسم المستعار خاضعة للحوكمة. إدراج معرفات حسابات الموافقين ليس دليلًا على الموافقة؛ استخدم سير عمل الحوكمة الخاص بالشبكة (`iroha app gov deploy propose`) لمساحة الأسماء تلك، أو اختر اسمًا مستعارًا خارجها.
 - عدم تطابق البيان أو ABI يعني أن الشيفرة الثنائية والبيان وبيئة تنفيذ برنامج العقدة لا تصف المُخرَج نفسه. أعد البناء عند نسخة الشيفرة المصدرية المثبتة، ثم أعد تشغيل البناء باستخدام `--verify`.
-- `fee quote changed ... gas bound` يعني أن النية المطلوبة المكتوبة والسعر المباشر غير متوافقين. قم بإعادة الفحص بدلاً من تعديل معاملة موقعة.
-- يحتفظ النشر المتقطع بخطته الموقعة في سجل يومي. استعده باستخدام `musubi deploy --resume <JOURNAL>` بدلًا من توقيع خطة جديدة.
-- الخطأ `is read-only and cannot be invoked as a transaction` أو `is not a kotoage or lifecycle entrypoint` يعني أن `compute` أُرسلت إلى أمر استدعاء. يعلن هذا المثال عن `view fn`، لذا استخدم `debug-view` محليًا و`view` على Torii.
-- تتطلب استدعاءات العقود حد gas موجبًا ومحدد النوع. يرفض عقد الاستدعاء في الإصدار الأول بيانات gas أو أصل الرسوم الوصفية على المستوى الأعلى.
+- تستطيع الشبكة حماية مساحة أسماء. وتُنشر العقود فيها بمقترح حوكمة معتمد، ويُرفض النشر المباشر.
 
 ## المصدر والمستندات ذات الصلة {#source-and-related-docs}
 
-- [تنفيذ أمر Kotodama V1 في النسخة المثبتة من رمز المصدر](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_toolchain/src/bin/koto.rs)
-- [عينة مصدر تُرجع Tuple عند نسخة الكود المصدر المثبتة](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/kotodama_lang/src/samples/tuple_return_demo.ko)
-- [أمر النشر في Musubi](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/musubi/src/command_deploy.rs) و[خدمة نشر العقود الأصلية](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_contract_deploy/src/lib.rs) عند إصدار الشيفرة المصدرية المثبت
-- [اختبارات تكامل العقد عند إصدار الشيفرة المصدرية المثبت](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/contracts.rs)
+- [أمثلة العقود عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/examples/README.md)
+- [أمر سلسلة أدوات Kotodama عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/kotodama_toolchain/src/bin/koto.rs)
+- [دليل Kagami عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_kagami/README.md)
+- [مواصفة نشر العقود عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/contract_deployment.md)
+- [اختبارات تكامل العقود عند إيداع Git المثبّت](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/contracts.rs)
 - [العقود الذكية](/ar/blockchain/smart-contracts.md)
-- [CLI مرجع](/ar/get-started/operate-iroha-via-cli.md)
+- [مرجع CLI](/ar/get-started/operate-iroha-via-cli.md)

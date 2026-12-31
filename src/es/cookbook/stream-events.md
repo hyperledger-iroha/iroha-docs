@@ -1,25 +1,28 @@
 ---
 translation_locale: es
 translation_source: /cookbook/stream-events.md
-translation_source_hash: d6202b208288688cdfd927491d6670f094f631ccaecd7ff62858a94267c5306a
+translation_source_hash: ecd697400440062362cbb28fcb835002b6e092ed5c25f6729bf007b6f4c9f237
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5
+translation_engine: bing-translator-llm+claude-opus-5-6+claude-opus-5-5
 ---
-# Eventos de transmisión {#stream-events}
+
+# Recibir eventos en tiempo real {#stream-events}
 
 ## Resultado {#outcome}
 
-Consume eventos del pipeline de procesamiento en vivo Taira a través de eventos enviados por el servidor (SSE), reconéctese con reintentos limitados y actualice el estado duradero después de que se abra el flujo de reemplazo. Dado que el endpoint API no tiene cursor de repetición, trate los eventos como notificaciones en lugar de un historial completo.
+Consume eventos de procesamiento en vivo de Taira mediante eventos enviados por el servidor (SSE), reconéctate con una espera progresiva acotada y actualiza el estado duradero una vez abierto el flujo de reemplazo. Los eventos de procesamiento informan de lo que ocurre con las transacciones y los bloques. Como el endpoint no tiene cursor de reproducción, trata los eventos como notificaciones y no como un historial completo.
 
 ## Requisitos previos {#prerequisites}
 
-- `curl` para una prueba pública de humo.
-- Node.js 24 para el consumidor JavaScript.
-- No se requiere un firmante criptográfico. `https://taira.sora.org/v1/events/sse` es un flujo público de solo lectura; esta receta no realiza escrituras de Minamoto ni de Taira.
+- `curl` para una comprobación rápida pública.
+- Node.js 24 para el consumidor de JavaScript.
+- No se necesita ningún firmante. `https://taira.sora.org/v1/events/sse` es un flujo público de solo lectura; esta receta no realiza ninguna escritura en Minamoto ni en Taira. Un suscriptor anónimo ve los eventos de los espacios de datos públicos.
+
+Para seguir en su lugar una red local, usa `http://127.0.0.1:8080`.
 
 ## Pasos {#steps}
 
-### 1. Confirme la respuesta SSE {#_1-confirm-the-sse-response}
+### 1. Comprobar la respuesta SSE {#_1-confirm-the-sse-response}
 
 Solicite el flujo de eventos con un respaldo JSON: Torii transmite `text/event-stream` y comunica una solicitud rechazada, como un filtro no válido, en forma de error JSON. Desactive el almacenamiento en búfer curl. El comando termina después de 20 segundos. Torii envía un comentario de latido tras 15 segundos de inactividad, por lo que recibir solo comentarios de latido durante un período de inactividad es válido.
 
@@ -29,11 +32,36 @@ curl -sS -N --max-time 20 \
   https://taira.sora.org/v1/events/sse
 ```
 
-No envíe `Last-Event-ID`. El endpoint SSE API de Torii es un flujo de fan-out en vivo, no un registro de repetición, y rechaza las solicitudes de repetición.
+No envíes `Last-Event-ID`. El endpoint SSE de Torii es un flujo de difusión en vivo, no un registro de reproducción, y rechaza las solicitudes de reproducción.
 
-### 2. Agregar un consumidor filtrado JavaScript {#_2-add-a-filtered-javascript-consumer}
+Cada línea `data` es un objeto JSON. `category` es `Pipeline`, `Data` u `Other`, y `event` indica el tipo:
 
-Guarde lo siguiente como `stream-taira.mjs`. Utiliza Fetch directamente para mostrar el formato de transmisión. El parámetro de consulta `filter` usa la gramática de filtros de texto de Torii para seleccionar eventos de transacción aprobados, y el analizador consume tramas SSE sin un cursor de reproducción.
+```json
+{"category":"Pipeline","event":"Transaction","hash":"<HASH>","lane_id":0,"dataspace_id":0,"block_height":42,"status":"Approved"}
+```
+
+Añade un `filter` para recibir menos eventos. Usa la misma gramática de texto que las [consultas de colecciones](./query-ledger-state.md):
+
+```bash
+curl -sS -N --max-time 60 --get \
+  -H 'Accept: text/event-stream, application/json' \
+  --data-urlencode 'filter=tx_status in ["Approved", "Rejected"]' \
+  https://taira.sora.org/v1/events/sse
+```
+
+| Campo del filtro | Valores |
+| --- | --- |
+| `tx_status` | `Queued`, `Expired`, `Approved`, `Rejected` |
+| `block_status` | `Created`, `Approved`, `Rejected`, `Committed`, `Applied` |
+| `tx_hash`, `tx_block_height`, `tx_lane_id`, `tx_dataspace_id` | Una transacción, un bloque, un carril o un espacio de datos |
+| `block_height` | Un número de bloque |
+| `proof_backend`, `proof_call_hash`, `proof_envelope_hash` | Eventos de verificación de pruebas |
+
+Usa `=` e `in [...]`, unidos con `and` y `or`. `not` solo funciona con `tx_status = ...` o `block_status = ...`, e `is null` solo con `tx_block_height`. Cualquier otra cosa falla con `invalid_filter`.
+
+### 2. Añadir un consumidor de JavaScript con filtro {#_2-add-a-filtered-javascript-consumer}
+
+Guarda lo siguiente como `stream-taira.mjs`. Usa Fetch directamente, así que no tiene dependencias. El filtro selecciona los eventos de transacciones aprobadas, y el analizador consume tramas SSE sin cursor de reproducción.
 
 ```js
 const baseUrl = 'https://taira.sora.org'
@@ -72,7 +100,7 @@ async function* streamOnce() {
   if (
     !response.headers.get('content-type')?.startsWith('text/event-stream')
   ) {
-    throw new Error('Taira did not negotiate an event-stream response')
+    throw new Error('Torii did not return an event stream')
   }
   if (!response.body) throw new Error('SSE response has no body')
 
@@ -156,15 +184,38 @@ Ejecútalo hasta que al menos una transacción alcance `Approved` en Taira:
 node ./stream-taira.mjs
 ```
 
-SSE los comentarios de latido mantienen las conexiones inactivas vivas pero no establecen el orden en el libro mayor de la blockchain. Use alturas de bloque, hashes criptográficos de transacciones y consultas al libro mayor de la blockchain cuando el orden o la integridad sean importantes.
+Los comentarios de latido de SSE mantienen activas las conexiones sin tráfico, pero no establecen el orden del libro mayor. Usa las alturas de bloque, los hashes de transacción y las consultas al libro mayor cuando importe el orden o la integridad.
 
-La solicitud del explorador más reciente-25 es solo un diagnóstico público. Un consumidor en producción debe reemplazar o extender `reconcile()` con consultas para sus recursos de aplicación duraderos y un límite de recuperación suficientemente grande para su punto de control. La vista de datos en un punto del tiempo acotado por sí sola no puede demostrar que no se hayan perdido eventos.
+La solicitud al explorador de las 25 transacciones más recientes es solo un diagnóstico público. Un consumidor de producción debe sustituir o ampliar `reconcile()` con consultas de los recursos duraderos de su aplicación y un límite de recuperación lo bastante grande para su punto de control. La instantánea limitada no puede probar por sí sola que no se haya perdido ningún evento.
 
-`ToriiClient.streamEvents({ filter })` de `@iroha/iroha-js` lee el mismo flujo: pase `field('tx_status').eq('Approved')` o el filtro de texto anterior. Entrega la trama terminal `stream_error` antes de que termine el flujo, por lo que las reglas de reconexión y conciliación anteriores siguen aplicándose.
+### 3. Usar una biblioteca de cliente o la CLI {#_3-use-a-client-library-or-the-cli}
+
+El SDK de JavaScript analiza las tramas por ti. Tu código sigue encargándose de `stream_error` y de la reconexión:
+
+```js
+import { ToriiClient, field } from '@iroha/iroha-js'
+
+const torii = new ToriiClient('https://taira.sora.org')
+
+for await (const event of torii.streamEvents({
+  filter: field('tx_status').eq('Approved'),
+})) {
+  if (event.event === 'stream_error') break
+  console.log(event.data.hash, event.data.status)
+}
+```
+
+La CLI sigue los mismos eventos con cualquier configuración del cliente:
+
+```bash
+iroha --config ./taira.client.toml ledger events --timeout 30s transaction
+```
+
+Muestra cada evento como texto Base64 que contiene la codificación Norito, por lo que es adecuada para herramientas que decodifican Norito. Usa la ruta SSE cuando quieras leer los eventos como JSON.
 
 ## Verificar {#verify}
 
-En un terminal, ejecute el consumidor JavaScript. En otro, lea la vista de datos de punto en el tiempo de transacciones públicas:
+En una terminal, ejecuta el consumidor de JavaScript. En otra, lee la instantánea pública de transacciones:
 
 ```bash
 curl -fsS \
@@ -173,22 +224,24 @@ curl -fsS \
   jq .
 ```
 
-Para cada evento de transacción que te interese, localiza su hash criptográfico en la vista de datos en un punto en el tiempo o consúltalo directamente. La página limitada puede omitir transacciones más antiguas. Luego detenga y reinicie el consumidor: debe reconectarse sin proporcionar un ID de evento y debe imprimir un diagnóstico nuevo después de que se abra la transmisión de reemplazo.
+Para cada evento de transacción que te interese, localiza su hash en la instantánea o consúltalo directamente. La página limitada puede omitir transacciones más antiguas. Después detén y reinicia el consumidor: debe volver a conectarse sin proporcionar un ID de evento y mostrar un diagnóstico nuevo cuando se abra el flujo de reemplazo.
 
 ## Solución de problemas {#troubleshooting}
 
-- Una conexión con comentarios de latido cardíaco pero sin eventos de datos está saludable; el estado de la canalización de procesamiento seleccionada simplemente puede estar en silencio.
-- `400` con el código `invalid_filter` significa que el `filter` no sigue la gramática de texto de Torii o nombra un campo que los flujos de eventos no admiten. Los flujos de eventos filtran por `tx_status`, `tx_hash`, `tx_block_height`, `tx_lane_id`, `tx_dataspace_id`, `block_status`, `block_height`, `proof_backend`, `proof_call_hash` y `proof_envelope_hash`.
+- Una conexión con comentarios de latido pero sin eventos de datos funciona correctamente; puede que simplemente no haya actividad en el estado de procesamiento seleccionado.
+- `400` con `invalid_filter` significa que el filtro nombra un campo, un valor o un operador que los flujos de eventos no admiten.
+- `400` con `stream_resume_unsupported` significa que el cliente envió `Last-Event-ID`. La clase `EventSource` del navegador solo lo hace cuando un servidor envía ID de evento, algo que Torii no hace.
 - Un evento `stream_error` indica que el servidor detectó retraso u otra condición de flujo terminal. Torii envía ese evento una vez y cierra el flujo; abra un flujo de reemplazo y luego concilie.
-- Un proxy puede almacenar en búfer SSE incluso cuando Torii no lo hace. Desactive el almacenamiento en búfer de respuestas y la compresión en el proxy, y mantenga `curl -N` en diagnósticos.
-- Nunca rellene un hueco de desconexión suponiendo que el siguiente evento sigue al anterior. El punto final API no tiene cursor de repetición; en su lugar, consulte el estado actual del libro mayor de la blockchain.
+- Un proxy puede almacenar SSE en búfer aunque Torii no lo haga. Desactiva el almacenamiento en búfer y la compresión de las respuestas en el proxy, y mantén `curl -N` en los diagnósticos.
+- No rellenes nunca el hueco de una desconexión suponiendo que el evento siguiente va justo después del anterior. El endpoint no tiene cursor de reproducción; consulta en su lugar el estado actual del libro mayor.
 
-## Fuente y documentos relacionados {#source-and-related-docs}
+## Código fuente y documentos relacionados {#source-and-related-docs}
 
-- [JavaScript receta de transmisión en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/javascript/iroha_js/recipes/streaming.mjs)
-- [Pruebas de integración SSE en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/integration_tests/tests/events/sse_smoke.rs)
-- [Gramática de texto de los filtros de Torii en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii_shared/src/list_query/text.rs)
-- [Torii enrutamiento de eventos en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii/src/routing.rs)
+- [Receta de streaming en JavaScript en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/javascript/iroha_js/recipes/streaming.mjs)
+- [Pruebas de integración de SSE en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/integration_tests/tests/events/sse_smoke.rs)
+- [Gramática de texto de los filtros de Torii en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii_shared/src/list_query/text.rs)
+- [Especificación del streaming en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/torii/streaming.md)
+- [Enrutamiento de eventos de Torii en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii/src/routing.rs)
 - [Eventos](/es/blockchain/events.md)
-- [Torii API puntos finales](/es/reference/torii-endpoints.md)
-- [Consultar el estado del libro mayor de blockchain](./query-ledger-state.md)
+- [Endpoints de Torii](/es/reference/torii-endpoints.md)
+- [Consultar el estado del libro mayor](./query-ledger-state.md)

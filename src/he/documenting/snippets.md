@@ -3,34 +3,35 @@ translation_locale: he
 translation_source: /documenting/snippets.md
 translation_source_hash: 48d6670f100c7c6368fa03f163c9ff9e0322d36e51c22f89562b23b0e2ee2a2f
 translation_status: machine-validated
-translation_engine: nllb-200-ct2
+translation_engine: claude-opus-5-6
 ---
-# חתיכות קוד {#code-snippets}
 
-קטעים שנוצרו מחזיקים דוגמאות קשורות לקוד, להגדרת, ומערכות מההפכה Iroha שהייתה יוצרת אותם.
+# קטעי קוד {#code-snippets}
 
-## ארטיפקטים מרעננים Iroha {#refreshing-iroha-artifacts}
+קטעי קוד שנוצרים בכלי שומרים על קשר בין הדוגמאות לבין הקוד, התצורה והסכמות מגרסת הקוד של Iroha שהפיקה אותם.
 
-חתיכות Iroha נגזרות נבדקות כך שפיתוחים של אתרים רגילים לא דורשים גישה לרשת או מאגר אחים.
+## רענון הארטיפקטים של Iroha {#refreshing-iroha-artifacts}
+
+קטעי קוד שנגזרו מ-Iroha שמורים במאגר, ולכן בנייה רגילה של האתר אינה דורשת גישה לרשת או מאגר שכן. רעננו אותם במפורש:
 
 ```bash
 pnpm refresh:iroha --source /path/to/iroha
 ```
 
-תהליך העבודה `etc/refresh-iroha.ts`, השמור במאגר, מאמת את עותק המקור הנקי מול `provenance/iroha.json`, מייצר מחדש את `/src/snippets` ואת תמונת המצב של Torii OpenAPI, ומעדכן גיבובי SHA-256. סקרו יחד את שינויי התוכן ואת שינויי נתוני המקור. התקנת תלויות רגילה ובניות VitePress משתמשות בקבצים השמורים במאגר בלי למשוך ענף שניתן לשינוי.
+תהליך העבודה `etc/refresh-iroha.ts` ששמור במאגר בודק את עותק קוד המקור הנקי מול `provenance/iroha.json`, יוצר מחדש את `/src/snippets` ואת תמונת המצב של OpenAPI של Torii, ומעדכן את גיבובי SHA-256. סקרו יחד את שינויי התוכן ואת השינויים ברישום המקור. התקנה רגילה של תלויות ובניות VitePress משתמשות בקבצים ששמורים במאגר, בלי להביא ענף שיכול להשתנות.
 
-## כולל חתיכות {#including-snippets}
+## הכללת קטעי קוד {#including-snippets}
 
-השתמשו בסינטקס [VitePress של חתיכת קוד ](https://vitepress.dev/guide/markdown#import-code-snippets) כדי לכלול מקור מקומי או מובנה:
+השתמשו ב[תחביר קטעי הקוד של VitePress](https://vitepress.dev/guide/markdown#import-code-snippets) כדי לכלול קוד מקור שנוצר בכלי או קוד מקומי:
 
 ```md
 <<< @/snippets/client.template.toml
 ```
 
-ניתן להוסיף אזור קוד בשם על ידי תוספת שמו של אזור:
+אפשר לכלול אזור קוד בעל שם באמצעות הוספת שם האזור בסוף:
 
 ```md
 <<< @/example_code/lorem.rs#ipsum
 ```
 
-שמרו על דוגמאות כתובות ביד קטנות. מעדיפים ארטיפקטים מקור מתחדשים עבור אינטרסים ציבוריים, טמבלטים של הגדרציה, סכמות שנוצרות ומוצאת פקודות.
+שמרו על דוגמאות קטנות שנכתבות ידנית. לממשקים ציבוריים, לתבניות תצורה, לסכמות שנוצרו ולפלט של פקודות, העדיפו ארטיפקטים מקוד המקור שרועננו.

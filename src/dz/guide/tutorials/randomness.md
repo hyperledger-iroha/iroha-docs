@@ -1,10 +1,11 @@
 ---
 translation_locale: dz
 translation_source: /guide/tutorials/randomness.md
-translation_source_hash: e520302a5eed5a43d390ace1400841f3a4bb650a6005a8cb340f8c204e3a4d9a
+translation_source_hash: 056f36e3ff888d9d6d5547e560d76421d109e6b1c42ea29f0bb070c073363183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Kotodama ནང་ གཏན་འཁེལ་རང་བཞིན་དང་ གང་བྱུང་ {#determinism-and-randomness-in-kotodama}
 
 བདེན་དཔྱད་པ་རེ་རེ་གིས་ ཚོང་འབྲེལ་ཅིག་དང་ རྩིས་དེབ་ནང་ཐོ་བཀོད་འབད་ཡོད་པའི་ གནས་སྟངས་ལས་ གྲུབ་འབྲས་གཅིག་པ་ རྩིས་བཏོན་འབད་དགོ། གན་རྒྱ་ཅིག་གིས་ ས་གནས་ཀྱི་ ཆུ་ཚོད་ བཀོལ་སྤྱོད་རིམ་ལུགས་ཀྱི་ གང་བྱུང་ཨང་གྲངས་བཟོ་མི་ ཡོངས་འབྲེལ་གྱི་ལན་ ཡང་ན་ སྲ་ཆས་ལུ་ བརྟེན་པའི་ གྲུབ་འབྲས་ཚུ་ མོས་མཐུན་གྱི་ ནང་འཇུག་སྦེ་ ལག་ལེན་འཐབ་མི་ཚུགས།
@@ -290,4 +291,4 @@ module CommitRevealTests {
 
 བཅའ་མར་གཏོགས་མི་ཚུ་གིས་གཞན་གྱི་གདམ་ཁ་མཐོང་ཞིནམ་ལས་ རང་གི་གདམ་ཁ་གསལ་སྟོན་མ་འབད་བར་བཞག་ཚུགས། གསལ་སྟོན་ཚུ་མཉམ་སྡེབ་འབད་མི་གློག་རིམ་ལུ་ དུས་མཚམས་གསལ་ཏོག་ཏོ་ཅིག་ གསལ་སྟོན་མ་འབད་བ་ཅིན་ག་ཅི་འབད་ནི་ཨིན་ན་སྟོན་མི་ལམ་ལུགས་ དེ་ལས་དེའི་ལམ་ལུགས་ཀྱིས་དགོ་མི་དཔལ་འབྱོར་གྱི་ཉེས་ཆད་ཚུ་དགོ། ཁས་བླངས་དང་གསལ་སྟོན་རྐྱངམ་ཅིག་གིས་སྐུལ་སློང་གི་དཀའ་ངལ་དེ་སེལ་མི་ཚུགས།
 
-སྐད་ཡིག་དང་བརྟག་དཔྱད་ཀྱི་གཞི་རིམ་བརྗོད་སྒྲིག་གི་དོན་ལུ་ [Kotodama སྐོར་བསྐྱོད་](./kotodama.md) ལུ་བལྟ། གན་རྒྱ་དང་བརྟག་དཔྱད་གཅིག་པ་དེ་གཏན་སྦྱར་ཡོད་པའི་ཀོ་མིཊ་ནང་ [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.ko) དང་ [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.test.ko) སྦེ་བཞག་སྟེ་ཡོད།
+སྐད་ཡིག་དང་བརྟག་དཔྱད་ཀྱི་གཞི་རིམ་བརྗོད་སྒྲིག་གི་དོན་ལུ་ [Kotodama སྐོར་བསྐྱོད་](./kotodama.md) ལུ་བལྟ། གན་རྒྱ་དང་བརྟག་དཔྱད་གཅིག་པ་དེ་གཏན་སྦྱར་ཡོད་པའི་ཀོ་མིཊ་ནང་ [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.ko) དང་ [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.test.ko) སྦེ་བཞག་སྟེ་ཡོད།

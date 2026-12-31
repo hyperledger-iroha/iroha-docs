@@ -5,11 +5,11 @@ data and value. Protect signing keys, network access, node operations,
 monitoring, and incident response. A ledger does not remove the need for
 these controls.
 
-### Navigation
+## Navigation
 
 In this section you can learn about various aspects of securing your Iroha network. To learn more, choose one of the following topics:
 
-- [Security Principles](./security-principles):
+- [Security Principles](./security-principles.md):
 
   Core principles for protecting data and reducing breach risk.
 

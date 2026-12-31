@@ -1,10 +1,11 @@
 ---
 translation_locale: hy
 translation_source: /guide/tutorials/randomness.md
-translation_source_hash: e520302a5eed5a43d390ace1400841f3a4bb650a6005a8cb340f8c204e3a4d9a
+translation_source_hash: 056f36e3ff888d9d6d5547e560d76421d109e6b1c42ea29f0bb070c073363183
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta
 ---
+
 # Դետերմինիզմ և պատահականություն Kotodama-ում {#determinism-and-randomness-in-kotodama}
 
 Յուրաքանչյուր վավերացնող պետք է նույն արդյունքը հաշվարկի գործարքից և հաստատված վիճակից։ Պայմանագիրը չի կարող որպես կոնսենսուսի մուտքային տվյալ օգտագործել տեղային ժամացույց, օպերացիոն համակարգի պատահական թվերի գեներատոր, ցանցային պատասխան կամ ապարատային մասից կախված արդյունք։
@@ -290,4 +291,4 @@ module CommitRevealTests {
 
 Մասնակիցները կարող են այլ ընտրություններ տեսնելուց հետո հետ պահել իրենց բացահայտումները։ Բացահայտումները համակցող հավելվածներին անհրաժեշտ են բացահայտ վերջնաժամկետ, բացակայող բացահայտման կանոն և ցանկացած տնտեսական տույժ, որը պահանջում է դրանց պրոտոկոլը։ Միայն ամրագրում–բացահայտում սխեման չի լուծում խթանների այդ խնդիրը։
 
-Լեզվի և թեստերի հիմնական շարահյուսության համար տե՛ս [Kotodama-ի ակնարկը](./kotodama.md)։ Նույն պայմանագիրը և թեստը ամրագրված commit-ում պահվում են որպես [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.ko) և [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/ivm/docs/examples/20_commit_reveal.test.ko)։
+Լեզվի և թեստերի հիմնական շարահյուսության համար տե՛ս [Kotodama-ի ակնարկը](./kotodama.md)։ Նույն պայմանագիրը և թեստը ամրագրված commit-ում պահվում են որպես [`20_commit_reveal.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.ko) և [`20_commit_reveal.test.ko`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/ivm/docs/examples/20_commit_reveal.test.ko)։

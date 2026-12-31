@@ -1,35 +1,56 @@
 ---
 translation_locale: kk
 translation_source: /guide/advanced/hot-reload.md
-translation_source_hash: 6edc0185196ab8e77ef8552723e05bf37cca1a088da86e2a43d441d58e779c11
+translation_source_hash: 91f0e14003500476c8b367cb9fd9f254a0f431c2eec05f3ae49dd6a312a21df2
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
-# Ыстық қайта жүктеу Iroha Docker контейнерінде {#hot-reload-iroha-in-a-docker-container}
 
-Жедел қайта жүктеуді тек жергілікті жөндеу үшін қолданыңыз. Docker ішінде бір нұсқадан жиналған екілік файлдармен төрт валидаторды құрып, іске қосу үшін [Iroha 3 іске қосу](/kk/get-started/launch-iroha.md) нұсқаулығын қараңыз.
+# Docker контейнеріндегі Iroha жүйесін жедел қайта жүктеу {#hot-reload-iroha-in-a-docker-container}
 
-## Желідегі әріптес Binary-ді ауыстыру {#replace-the-peer-binary}
+[`iroha` · `iroha3d` · `kagami`](/kk/reference/binaries.md)
 
-Үстіңгі жұмыс кеңістігінен Linux-пен сәйкес келетін демондық бинарлық файл жасаңыз:
+Жедел қайта жүктеуді тек жергілікті жөндеу үшін пайдаланыңыз. Кәдімгі жергілікті әзірлеуде образды қайта құрастырған немесе жасалған Docker Compose стегін жаңа Kagami бумасынан қайта іске қосқан дұрыс.
+
+Docker ішінде бір нұсқадан жиналған екілік файлдармен төрт валидаторды құрып, іске қосу үшін [Iroha 3 іске қосу](/kk/get-started/launch-iroha.md#docker-kit) нұсқаулығын қараңыз.
+
+## Түйіннің екілік файлын ауыстыру {#replace-the-peer-binary}
+
+Негізгі жұмыс кеңістігінен Linux демонының екілік файлын құрастырыңыз. Құрастыру нысаны образдың CPU түріне және C кітапханасына сәйкес келуі тиіс, мысалы:
 
 ```bash
-cargo build --release -p irohad --bin iroha3d --target x86_64-unknown-linux-musl
+cargo build --locked --release -p irohad --bin iroha3d --target x86_64-unknown-linux-gnu
 ```
 
-Оны жұмыс істеп тұрған желі әріптес контейнеріне көшіріп, содан кейін сол контейнерді қайта іске қосыңыз:
+Оны жұмыс істеп тұрған түйін контейнеріне көшіріп, содан кейін сол контейнерді қайта іске қосыңыз:
 
 ```bash
-docker cp target/x86_64-unknown-linux-musl/release/iroha3d <container>:/usr/local/bin/iroha3d
+docker cp target/x86_64-unknown-linux-gnu/release/iroha3d <container>:/usr/local/bin/iroha3d
 docker restart <container>
 ```
 
-Контейнерді табу үшін `docker ps` пәрменін пайдаланыңыз. Демонды алмастырмас бұрын оның бейнедегі жолын тексеріңіз.
+Барлық түйін Iroha бастапқы кодының бірдей ревизиясын іске қосуы тиіс. Протоколы немесе орындау саясаты әртүрлі түйіндер бір-біріне қосылудан бас тартады.
 
-## Бір реттік желідегі блокчейннің генезисін қайта орындау {#recommit-genesis-in-a-disposable-network}
+Контейнер атауын растау үшін `docker ps` пайдаланыңыз. Жасалған стекте түйін контейнерлері `./docker-compose.yml` файлында анықталған.
 
-Жаңа генезис блогы үшін түйін қоймасы бос болуы керек. Сол желіні қайта іске қосу үшін алдымен `python3 poc.py down`, содан кейін `python3 poc.py up` пәрменін орындаңыз. `state/` каталогын желінің төрт Docker томымен бірге сақтаңыз.
+## Уақытша желіде генезисті қайта бекіту {#recommit-genesis-in-a-disposable-network}
 
-## Теңшелген баптауларды пайдалану {#use-custom-configuration}
+Түйін генезисті тек қоймасы бос болғанда ғана бекітеді. Бір реттік Docker желісі үшін стекті тоқтатып, ескі буманы күйімен бірге өшіріңіз, жаңа бума жасап, қайта іске қосыңыз:
 
-Ағымдағы желі серіктесінің конфигурациясы — TOML. Kagami әр валидатор үшін `genesis.signed.nrt`, `genesis.public_key` және `genesis.expected_hash` мәндері бар бір `peerN.toml` жазады; `kagami docker` жасаған Compose файлы оларды контейнерге тіркейді. Файлдарды қолмен көшірудің орнына оны қайта жасаңыз, содан кейін желі серіктесін қайта іске қосыңыз. Жасалған файлдарды бірге сақтаңыз; әртүрлі Kagami іске қосуларынан алынған файлдарды араластыру десериализация немесе консенсус қателіктерін тудыруы мүмкін.
+```bash
+docker compose -f ./docker-compose.yml down
+rm -rf ./localnet
+kagami localnet generate --peers 4 --out-dir ./localnet
+kagami docker --peers 4 --config-dir ./localnet --image hyperledger/iroha:dev --out-file ./docker-compose.yml --force
+docker compose -f ./docker-compose.yml up
+```
+
+Бұл ескі желінің тізілімін өшіреді. Compose файлын көрсетілгендей бума каталогынан тыс сақтаңыз. `kagami docker` тек BLS-normal валидаторларын қолдайды; бұл — `localnet generate` үшін әдепкі нұсқа.
+
+Күйі сақталуы тиіс желіде генезисті алмастырмаңыз.
+
+## Теңшелген конфигурацияны пайдалану {#use-custom-configuration}
+
+Түйін конфигурациясы TOML пішімінде жазылады. Жасалған бумада әр түйінге бір файлдан бар: `peer0.toml` – `peer3.toml`. Compose файлы олардың әрқайсысын хэшімен бірге өз ішіне енгізеді және түйіннің кілттері мен күйін `./localnet/nodes/` каталогынан қосады.
+
+Баптауды өзгерту үшін `./localnet` ішіндегі түйін файлын өңдеп, `kagami docker` пәрменін `--force` опциясымен қайта орындаңыз да, стекті қайта іске қосыңыз. Контейнер ішіндегі көшірмені өңдемеңіз. Жасалған файлдарды бірге сақтаңыз: түйін өзінің қол қойылған генезисіне сәйкес келмейтін конфигурациядан бас тартады.

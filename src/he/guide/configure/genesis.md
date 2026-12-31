@@ -1,16 +1,16 @@
 ---
 translation_locale: he
 translation_source: /guide/configure/genesis.md
-translation_source_hash: 38857a8b1b1e130f014892d4198546efe95e0f206469927c67bf2efc54b129de
+translation_source_hash: 1734b399bf8a913716168f6b88b3e2976190488ed2cdce247b7ce89a6f9a1ec0
 translation_status: machine-validated
-translation_engine: google-translate+reviewed-delta+reviewed-first-release-source-amendment
+translation_engine: google-translate+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
 
-# רֵאשִׁית {#genesis}
+# בלוק הבראשית {#genesis}
 
 [`iroha` · `iroha3d` · `kagami`](/he/reference/binaries.md)
 
-בראשית מגדיר את מצב השרשרת הראשוני.המקור הניתן לעריכה הוא א JSON לְהַפְגִין, ו- Iroha 3 צומת צורך סימן Norito קובץ עסקה.
+בלוק הבראשית מגדיר את המצב ההתחלתי של השרשרת. המקור לעריכה הוא מניפסט JSON, וצומת Iroha 3 קורא קובץ Norito חתום. הגיבוב של הבלוק שבקובץ החתום הזה הוא מזהה הרשת, ולכן שתי רשתות עם קובצי בראשית שונים הן רשתות שונות, גם אם הן משתמשות באותו מזהה שרשרת.
 
 ::: details תבנית המקור של בראשית המוגדרת כברירת מחדל (defaults/genesis.template.json)
 
@@ -20,43 +20,75 @@ translation_engine: google-translate+reviewed-delta+reviewed-first-release-sourc
 
 ## קבצים {#files}
 
-מאגר המקור מספק תבנית ברירת מחדל ב־`defaults/genesis.template.json`. תבנית היא מסמך לא שלם שאי אפשר לאמת, לחתום עליו או להשתמש בו בצומת עד ש־`kagami genesis materialize` הופך אותו למניפסט. רשתות שנוצרו ב־Kagami כותבות את המניפסט ואת העסקה החתומה שלהן לתיקיית הפלט:
+מאגר הקוד הראשי כולל תבנית מקור לא שלמה ב-`defaults/genesis.template.json`. אי אפשר לאמת קובץ `.template.json`, לחתום עליו או להשתמש בו בצומת. רשתות ש-Kagami יוצר כותבות לתיקיית הפלט מניפסט שלם ואת הקובץ החתום:
 
 ```bash
 kagami localnet generate --peers 4 --out-dir ./localnet
 ```
 
-הנוצר `README.md` בספרייה זו מתעד את הקבצים המדויקים והשקה פקודות עבור הפרופיל שנבחר.
+גם `kagami localnet generate` וגם `kagami network create` כותבות את הקבצים האלה:
 
-## תצורת צמתים {#peer-configuration}
+| קובץ | תוכן | מי צריך אותו |
+| -------------------------- | ------------------------------------------------------- | --------------------------------------- |
+| `genesis.json` | מניפסט לעריכה | מי שיוצר את הרשת |
+| `genesis.signed.nrt` | בלוק הבראשית החתום | כל צומת |
+| `genesis.expected_hash` | מזהה הרשת, בשורה אחת | כל צומת וכל לקוח |
+| `genesis.public_key` | המפתח שמאמת את חתימת הבראשית | כל צומת, דרך `[genesis]` |
+| `nexus-amx-context.v1.bin` | הגדרות SORA Nexus שהחתימה מכסה | כל צומת, להודעות שגיאה קריאות |
+| `genesis.private_key` | מפתח החתימה, ב-`secrets/` עבור `network create` | רק היוצר; שמרו אותו מנותק מהרשת |
 
-העמיתים מפנים לעסקת ה־genesis החתומה במקטע `[genesis]` של `config.toml`, ומקבעים את הגיבוב הצפוי שלה בקובץ נפרד:
+קובץ `README.md` שנוצר בתיקייה הזאת מתעד את הקבצים המדויקים ואת פקודות ההפעלה של הפרופיל שנבחר.
+
+## תצורת העמית {#peer-configuration}
+
+העמיתים מצביעים על קובץ הבראשית החתום בסעיף `[genesis]`. ברשת שנוצרה באמצעות `kagami network create`, הסעיף הזה נמצא ב-`network.toml` המשותף:
 
 ```toml
 [genesis]
-file = "./genesis.signed.nrt"
-public_key = "ed0120..."
-expected_hash_file = "./genesis.expected_hash"
+file = "genesis.signed.nrt"
+public_key = "GENESIS_PUBLIC_KEY"
+expected_hash_file = "genesis.expected_hash"
 ```
 
-כל העמיתים ברשת חייבים להסכים על עסקת ה־genesis החתומה ועל המפתח הציבורי של ה־genesis. כל הפעלה, ראשונית או מחודשת, זקוקה לגיבוב הצפוי: הגדירו בדיוק אחד מהשניים, `expected_hash_file` או `expected_hash` המוטבע. ‏`kagami genesis sign --expected-hash-out` כותב את הקובץ.
+השתמשו ב-`expected_hash = "hash:..."` כדי לכתוב את הערך בקובץ עצמו. צומת עם קובץ בראשית שגוי מסרב להתחיל.
 
-## חותם בראשית {#signing-genesis}
+כל העמיתים ברשת חייבים להסכים על קובץ הבראשית החתום, על הגיבוב הצפוי שלו ועל המפתח הציבורי של הבראשית.
 
-אם אתה עורך מניפסט באופן ידני, אמת וחתום אותו לפני שמתחילים צמתים:
+## מה בלוק הבראשית קובע {#what-genesis-fixes}
+
+בלוק הבראשית רץ פעם אחת, כבלוק 1. הוא מכיל:
+
+- את מזהה השרשרת ואת מצב הקונצנזוס, `permissioned` או `npos`
+- את המאמתים הראשונים, עם הוכחת החזקה לכל מפתח
+- את קצב הבלוקים, שאי אפשר לשנות מאוחר יותר
+- את החשבונות, הנכסים וההרשאות הראשונים ואת הפרמטרים הראשונים בשרשרת
+- התחייבות להגדרות הקונצנזוס שבסעיפים `nexus`, `gov` ו-`oracle` בתצורה של כל צומת
+
+רשימת המאמתים חייבת להכיל בדיוק `3f + 1` עמיתים, מ-4 עד 31. ראו [תצורה וניהול](/he/guide/configure/overview.md) כדי להבין איך צומת בודק את הקובץ שלו מול בלוק הבראשית החתום.
+
+## חתימה על בלוק הבראשית {#signing-genesis}
+
+אם אתם עורכים מניפסט ידנית, אמתו אותו וחתמו עליו לפני שאתם מפעילים עמיתים:
 
 ```bash
+mkdir ./signed
 kagami genesis validate ./genesis.json
 kagami genesis sign ./genesis.json \
   --private-key-file "$GENESIS_PRIVATE_KEY_FILE" \
-  --out-file ./genesis.signed.nrt \
-  --expected-hash-out ./genesis.expected_hash
+  --config ./peer0.toml \
+  --out-file ./signed/genesis.signed.nrt \
+  --expected-hash-out ./signed/genesis.expected_hash \
+  --nexus-context-output ./signed/nexus-amx-context.v1.bin
 ```
 
-`GENESIS_PRIVATE_KEY_FILE` חייב להיות מצב של בעלים-`0600`, קישור יחיד קובץ רגיל המכיל multihash אחד עם מפתח פרטי קנוני וסופי קו חדש. Kagami דוחה קישורים סמליים ולעולם לא מקבל הודעה פרטית גולמית מקש בשורת הפקודה.
+`--config` נוקבת בקובץ הצומת של מאמת אחד, שרק הבעלים שלו יכול לקרוא. העבירו אותה כדי שהחתימה תכסה את ההגדרות שהצמתים שלכם משתמשים בהן. אסור שהקובץ ישתמש ב-`extends`. כתבו לתיקייה חדשה, מפני ש-Kagami מסרב להחליף `genesis.expected_hash` שמכיל מזהה אחר. העתיקו את שלושת קובצי הפלט לכל צומת, ומסרו את `genesis.expected_hash` ללקוחות. כל חתימה נושאת זמן יצירה, ולכן חתימה חוזרת על אותו מניפסט יוצרת מזהה רשת חדש.
 
-כל genesis חתום, בין אם מבוסס הרשאות ובין אם NPoS, חייב לכלול טופולוגיית מאמתים מדויקת של `3f + 1` עם הוכחת החזקה של BLS לכל מאמת. פקודות Kagami ‏`localnet generate`, ‏`wizard` ו־`sora-network generate` מטפלות בפרטים האלה אוטומטית.
+`GENESIS_PRIVATE_KEY_FILE` חייב להיות קובץ רגיל בבעלותכם, במצב `0600` ועם קישור יחיד, שמכיל multihash קנוני אחד של מפתח פרטי ותו שורה חדשה בסופו. Kagami דוחה קישורים סמליים ולעולם אינו מקבל מפתח פרטי גולמי של בלוק הבראשית בשורת הפקודה.
 
-## מתחייבים מחדש בראשית {#recommitting-genesis}
+בשני מצבי הקונצנזוס, המניפסט חייב לפרט את המאמתים עם הוכחת החזקה לכל מפתח. `kagami localnet generate` ו-`kagami network create` מטפלות בפרטים האלה אוטומטית.
 
-רשת חדשה מתחילה מנתוני הראשית החתומים שלה. כדי לבדוק נתוני ראשית אחרים ברשת מקומית חד־פעמית, עצרו את העמיתים, הסירו את ספריית המצב שנוצרה עבורם והתחילו מנתוני הראשית החתומים החדשים. רשת פועלת לעולם אינה רשאית להחליף את נתוני הראשית כמנגנון שדרוג. שינויים בהגדרות הפרוטוקול מחייבים מעברי בחירה הנשלטים בידי הממשל והסמכה עבור ההגדרות וההתחייבויות שנבחרו.
+## אישור סופי מחדש של בלוק הבראשית {#recommitting-genesis}
+
+עמית מאשר סופית את בלוק הבראשית רק כשהאחסון שלו ריק. כדי לבדוק בלוק בראשית חדש, עצרו את העמיתים וצרו רשת מקומית חדשה בתיקייה חדשה. אל תמחקו רק את תיקיית המצב: מאמת שנוצר אוטומטית יכול להצהיר שהמפתח שלו חדש פעם אחת בלבד, ואחרי כן הוא מסרב להתחיל עם היסטוריה ריקה.
+
+אי אפשר להחליף את בלוק הבראשית ברשת פעילה. בלוק בראשית חתום אחר הוא רשת אחרת, והצמתים שלה דוחים את הבלוקים והחיבורים של הרשת הישנה.

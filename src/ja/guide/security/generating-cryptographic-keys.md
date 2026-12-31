@@ -1,46 +1,57 @@
 ---
 translation_locale: ja
 translation_source: /guide/security/generating-cryptographic-keys.md
-translation_source_hash: 8bc330c5893aafe96fb6196792ebc1b1a9e79ae77e5b7090f8148a158fcb2a5a
+translation_source_hash: 6166ba7d8bcf921c28d8db28349e9e49dff48e6b1dc0af43c583a40a16a1247a
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta
+translation_engine: bing-translator-llm+claude-opus-5-6
 ---
 
 # 暗号鍵の生成 {#generating-cryptographic-keys}
 
 [`iroha` · `iroha3d` · `kagami`](/ja/reference/binaries.md)
 
-`kagami keys` を使用して Iroha 3 のクライアント、ネットワークピア、バリデータの鍵素材を生成します。
+Iroha 3 のクライアント、ピア、バリデーター用の鍵素材を生成するには、`kagami keys` を使用します。ノード全体を準備する場合は、代わりに `kagami node init` を使用してください。バリデーター鍵、トランスポート鍵、ストリーミング鍵を、初期設定とともに作成します。[ネットワークのデプロイに使用する鍵](/ja/guide/configure/keys-for-network-deployment.md)を参照してください。
 
 ## 基本的な使い方 {#basic-usage}
 
-Iroha ソースコード作業用コピーから：
+Iroha のソースのチェックアウトで、次を実行します：
 
 ```bash
 kagami keys --algorithm ed25519 --out-dir ./client-key
 ```
 
-親ディレクトリはあらかじめ存在している必要があります。出力先は存在してはならず、空のディレクトリも拒否されます。Kagami は所有者だけがアクセスできることをファイルシステム上で検査し、シンボリックリンクを拒否したうえで、モード `0700` の出力先を作成します。`kagami` は `public.key` と `private.key` をモード `0600` で書き込み、鍵の内容を表示しません。`--pop` を指定すると `pop.hex` も書き込みます。
+親ディレクトリはあらかじめ存在している必要があり、対象ディレクトリは存在していてはなりません。Kagami は、自分だけが開けるようにこのディレクトリを作成します。`kagami` は `public.key` と `private.key` をモード `0600` で書き込み、鍵素材を画面に出力しません。`--pop` を付けると、`pop.hex` も書き込みます。
 
-`--out-dir` は、Kagami がこれらのオーナー専用のファイルシステムルールを強制できないプラットフォームでは閉じた状態になります。プライベートキーのファイルは暗号化されていないエクスポートであり、ではありません ハードウェアまたは輸出不可能な生産用暗号署名器。それを承認された保管境界にインポートし、展開手順に従って輸出を削除してください。
+Kagami が所有者専用のファイルシステムルールを強制できないプラットフォームでは、`--out-dir` は安全側に倒して拒否されます（フェイルクローズ）。秘密鍵ファイルは暗号化されていないエクスポートであり、ハードウェア署名デバイスでも、エクスポート不可能な本番環境用の署名者でもありません。承認されたカストディ境界に取り込み、デプロイ環境の手順に従ってエクスポートを削除してください。
 
 ## アルゴリズム {#algorithms}
 
-一般的なアルゴリズムは次の通りです:
+`--algorithm` を指定しない場合、Kagami は ML-DSA-65 の鍵を作成します。よく使われる選択肢は次のとおりです：
 
-- `ed25519` はクライアントアカウントおよびストリーミングID用です。
-- `secp256k1` クライアントアカウントが secp256k1 アイデンティティを必要とする場合。
-- `bls_normal` は、すべてのノードまたはネットワークピアのコンセンサスIDに対して適用されます。
+| `--algorithm` | 名前 | 用途 |
+| ------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| `ml-dsa` | ML-DSA-65 | 量子コンピューターによる攻撃に耐える必要があるアカウントとバリデーター。鍵と署名のサイズははるかに大きい |
+| `ed25519` | Ed25519 | クライアントアカウントと、すべてのノードのトランスポート ID およびストリーミング ID |
+| `secp256k1` | secp256k1 | 既存のウォレットを再利用する場合など、この曲線を必要とするクライアントアカウント |
+| `bls_normal` | BLS-normal | バリデーター。`kagami node init` の既定値 |
 
-使用しているビルドでサポートされている正確なアルゴリズムを次のコマンドで確認してください:
+Kagami は、`ml-dsa-87`、`aigis-sig2-sm3`、`bls_small`、および GOST R 34.10-2012 のパラメーターセットにも対応しています。SM2 の鍵は生成しません。
+
+鍵は、そのアルゴリズムを許可しているネットワークでのみ使えます。アカウントに許可されるアルゴリズムの一覧は、ジェネシスで設定されるオンチェーンパラメーター `crypto_admission_policy_v1` です。どのノードからでも読み取れます。レスポンスの `allowed_signing` にアルゴリズムが一覧表示されます：
+
+```bash
+curl -fsS "$TORII/v1/accounts/capabilities"
+```
+
+使用しているビルドが対応している正確なアルゴリズムを確認するには、次を実行します：
 
 ```bash
 kagami keys --help
 ```
 
-## 決定論的開発キー {#deterministic-development-keys}
+## 決定論的な開発用の鍵 {#deterministic-development-keys}
 
-再現可能なテスト成果物のために、64桁の16進数でエンコードされた32バイトのシードを渡してください。オプションで `0x` プレフィックスも使用可能です:
+再現可能なテストデータには、64 文字の 16 進数でエンコードした 32 バイトのシードを渡します。任意の `0x` プレフィックスも使用できます：
 
 ```bash
 kagami keys --algorithm ed25519 \
@@ -48,29 +59,29 @@ kagami keys --algorithm ed25519 \
   --out-dir ./fixture-client-key
 ```
 
-シードは秘密鍵の材料です。決定的なシードはローカル開発やテストのみに使用してください。`--seed-hex` を省略すると、オペレーティングシステムの乱数から本番用の鍵を生成できます。
+シードは秘密鍵に相当する鍵素材です。決定論的なシードは、ローカル開発とテストにのみ使用してください。オペレーティングシステムの乱数から本番環境用の鍵を生成するには、`--seed-hex` を省略します。
 
-## BLS コンセンサスキーと所持証明 {#bls-consensus-keys-and-proofs-of-possession}
+## BLS コンセンサス鍵と所有証明 {#bls-consensus-keys-and-proofs-of-possession}
 
-Iroha 3 ノードおよびネットワークピアのコンセンサスIDは BLS-標準キーを使用します。次を使って BLS-標準キーおよび所有証明 (PoP) を生成してください:
+バリデーターは BLS-normal または ML-DSA-65 の鍵を使用し、1 つのネットワークのすべてのバリデーターが同じアルゴリズムを使用します。所有証明（PoP）は、運用者が秘密鍵を保持していることを示します。BLS-normal の鍵とその PoP を生成するには、次を実行します：
 
 ```bash
 kagami keys --algorithm bls_normal --pop \
   --out-dir ./validator-key
 ```
 
-`--pop` は `bls_normal` と組み合わせた場合だけ有効で、保管ディレクトリに `pop.hex` を追加します。署名済みジェネシスでは、投票する各バリデーターに対応する PoP が必要です。ピア設定では、各バリデーターの PoP を `trusted_peers_pop` に列挙します。有効な PoP を持たない信頼済みピアはコンセンサスのロスターから除外され、空のマップではバリデーターが 1 つも得られないため、マップにジェネシスのバリデーターが含まれていないノードは起動を拒否します。同期専用のノードは `[sumeragi] role = "observer"` で実行してください。
+`--pop` は `bls_normal` と `ml-dsa` でのみ有効で、カストディディレクトリに `pop.hex` を追加します。署名済みジェネシスには、投票するすべてのバリデーターについて、対応する PoP が必要です。ピア設定の `trusted_peers_pop` には、バリデーターとその PoPs を列挙します。この一覧にない信頼済みピアはオブザーバーです。一覧が空の場合、バリデーターは定義されません。また、無効なもの、重複しているもの、または信頼済みでないピアのものである PoP を、ノードは拒否します。
 
-## 拘禁出力 {#custody-output}
+## カストディ用の出力 {#custody-output}
 
-`kagami keys` は `--out-dir` を必要とし、プライベートキーの内容を標準出力に書き込むことは決してありません。生成されたディレクトリから `public.key`、`private.key`、およびオプションの `pop.hex` を読み取ります。各ファイルには 1 つの正規化された値が改行付きで含まれており、ファイルベースの自動化を明示的に行いやすくしています:
+`kagami keys` には `--out-dir` が必要で、秘密鍵に相当する鍵素材を標準出力に書き込むことは決してありません。`public.key`、`private.key`、任意の `pop.hex` は、生成されたディレクトリから読み取ってください。各ファイルには正規の値が 1 つだけ含まれ、その後に改行が続くため、ファイルを明示的に指定する自動化を簡単に行えます：
 
 ```bash
 PUBLIC_KEY=$(tr -d '\n' < ./client-key/public.key)
 ```
 
-完全に生成された Kagami のヘルプについては:
+Kagami の完全なヘルプを Markdown 形式で出力するには：
 
 ```bash
-kagami advanced markdown-help > crates/iroha_kagami/CommandLineHelp.md
+kagami advanced markdown-help
 ```

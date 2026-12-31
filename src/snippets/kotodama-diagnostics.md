@@ -1316,13 +1316,13 @@ a match expression repeats a variant pattern
 
 a match expression has no arms
 
-**Fix:** Add the complete namespaced pattern set for the matched Option or Result.
+**Fix:** Add an arm for each variant of the matched type.
 
 ### `E_MATCH_NON_EXHAUSTIVE` {#e-match-non-exhaustive}
 
-a sum match omits an active or inactive variant
+a match omits one or more variants
 
-**Fix:** Cover both Option variants or both Result variants explicitly.
+**Fix:** Add an explicit arm for each missing variant of the matched type.
 
 ### `E_MISSING_NAMED_ARGUMENT` {#e-missing-named-argument}
 
@@ -1407,6 +1407,12 @@ an explicitly rounded numeric operation has the wrong number of arguments
 an explicitly rounded numeric method was called on an unsupported receiver
 
 **Fix:** Use decimal.div\_round, quantity.div\_round, or quantity.ratio\_round with the operand types declared by the V1 numeric matrix.
+
+### `E_OLD_OUTSIDE_POST` {#e-old-outside-post}
+
+`old` is used where there is no entry state to compare with
+
+**Fix:** Use `old(e)` only in `ensures`, in a loop `invariant` or in `prove`. A `requires` already describes the entry state, and a seiyaku `invariant` relates the current values of durable state only.
 
 ### `E_PATTERN_FAMILY` {#e-pattern-family}
 
@@ -1552,11 +1558,69 @@ exact decimal division has a nonterminating result
 
 **Fix:** Choose decimal.div\_round, quantity.div\_round or ratio\_round, or mul\_div\_round for a fused product, with an explicit scale and rounding mode.
 
+### `E_REQUIRES_ERROR_MISSING` {#e-requires-error-missing}
+
+a public `requires` does not name the error it rejects with
+
+**Fix:** Name a nominal error: `requires(amount > 0, VaultError::NotPositive)`. The clause compiles to `require(condition, error)` at entry.
+
+Rejected:
+
+```kotodama
+view fn half(int amount) authorize(anyone) -> int
+    requires(amount > 0)
+{
+    return amount;
+}
+```
+
+Accepted:
+
+```kotodama
+view fn half(int amount) authorize(anyone) -> int
+    requires(amount > 0, VaultError::NotPositive)
+{
+    return amount;
+}
+```
+
+### `E_REQUIRES_ERROR_PRIVATE` {#e-requires-error-private}
+
+a private `requires` names an error value
+
+**Fix:** Write the condition only. The body of a private function assumes its `requires` and every call must prove it, so there is no rejection to name.
+
+Rejected:
+
+```kotodama
+fn half(int amount) -> int
+    requires(amount > 0, VaultError::NotPositive)
+{
+    return amount;
+}
+```
+
+Accepted:
+
+```kotodama
+fn half(int amount) -> int
+    requires(amount > 0)
+{
+    return amount;
+}
+```
+
 ### `E_RESULT_MUST_USE` {#e-result-must-use}
 
 a fallible Result value was left unhandled
 
 **Fix:** Handle the Result with match, return, or propagation using ?, or explicitly discard it with let \_ = expression;.
+
+### `E_RESULT_OUTSIDE_ENSURES` {#e-result-outside-ensures}
+
+`result` is used where no returned value exists
+
+**Fix:** `result` names the returned value in `ensures` of a function that returns one. It is unavailable inside `old`; rename a binding called `result` to mention it in another specification.
 
 ### `E_RETIRED_VRF_VERIFY_ARGS` {#e-retired-vrf-verify-args}
 
@@ -1683,6 +1747,24 @@ secret data reached an operation without an approved flow specification
 secret data was passed through a call whose flow behavior is unknown
 
 **Fix:** Pass secrets only to compiler-known proof and commitment functions with declared flow behavior.
+
+### `E_SPEC_IMPURE` {#e-spec-impure}
+
+a specification contains an operation with an effect
+
+**Fix:** Use pure expressions only: no assignments, state writes, ledger instructions, events, calls to effectful functions, `Secret<T>` values, `expect` or postfix `?`. A block inside a specification may bind immutable `let` locals.
+
+### `E_SPEC_POSITION` {#e-spec-position}
+
+a specification or one of its forms is not available here
+
+**Fix:** A public `requires` must be executable, an `invariant` declaration mentions durable state and constants only, modules declare no invariants, and test code carries no specification. Clauses follow the complete signature.
+
+### `E_SPEC_TYPE` {#e-spec-type}
+
+a specification expression is ill-typed
+
+**Fix:** Conditions are `bool`; `sum` takes a numeric `StateMap`, `old` one value, ledger forms their declared identifiers, and quantified variables have a value type with equality. Division is not available: state the property by multiplication.
 
 ### `E_STATE_HAJIMARI_INCOMPLETE` {#e-state-hajimari-incomplete}
 
@@ -1980,6 +2062,24 @@ a struct literal refers to an unknown type
 a struct literal names an undeclared field
 
 **Fix:** Use only fields declared by the struct type.
+
+### `E_VERIFY_REFUTED` {#e-verify-refuted}
+
+a specification does not hold
+
+**Fix:** The reported assignment satisfies every assumption and violates the stated property. Correct the code or the specification.
+
+### `E_VERIFY_UNKNOWN` {#e-verify-unknown}
+
+a specification could not be proved
+
+**Fix:** Strengthen the assumptions with `requires`, `invariant` or a preceding `prove`, or state a simpler property. An unproved specification never reaches an artifact.
+
+### `E_VERIFY_UNSUPPORTED` {#e-verify-unsupported}
+
+a specified unit uses a construct the verifier does not model
+
+**Fix:** Rewrite the reported construct with operations the verifier models, or move it out of the specified unit; it is never skipped.
 
 ### `E_ZK_MODE_REQUIRED` {#e-zk-mode-required}
 
@@ -2392,9 +2492,9 @@ the replacement does not preserve the deployed durable state schema
 
 ### `K4001` {#k4001}
 
-compiler-owned artifact preparation failed
+the host policy cannot accept this artifact kind
 
-**Fix:** Report a compiler defect; source cannot override ABI or execution-header policy.
+**Fix:** Use the ordinary ABI V1 host for a contract or test harness. The lifecycle host requires a deployable contract. The generic carrier host accepts only raw IVM programs.
 
 ### `K4002` {#k4002}
 

@@ -1,29 +1,41 @@
 ---
 translation_locale: es
 translation_source: /cookbook/query-ledger-state.md
-translation_source_hash: ba85c3fafc4604691dc4fc52cacd37f919c3b86c798bd9a5ac238109318fdb05
+translation_source_hash: 88b8693100b5164545ccffbe13b50c99aa4700837ce29da4b4b25b846b793965
 translation_status: machine-validated
-translation_engine: bing-translator-llm+claude-opus-5-5+reviewed-delta
+translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+claude-opus-5-5
 ---
-# Consultar el estado del libro mayor de blockchain {#query-ledger-state}
+
+# Consultar el estado del libro mayor {#query-ledger-state}
 
 ## Resultado {#outcome}
 
-Lea y proyecte recursos JSON de Taira y, después, use consultas de colección de Torii por HTTP, desde el CLI y desde los SDKs con filtros, ordenación, proyección del lado del servidor, agregados, límites de página y continuación opaca con `next_cursor`. También paginará el historial de transacciones y las fuentes de Explorer, y mantendrá los listados fuera de las consultas tipadas firmadas, que no los filtran, ordenan ni proyectan.
+Lee dominios, cuentas, activos, NFT y transacciones con filtros, ordenación, selección de campos y paginación. Usarás el mismo lenguaje de consulta por HTTP, en la CLI y en Rust, y leerás registros individuales con una consulta firmada.
 
 ## Requisitos previos {#prerequisites}
 
-- `curl`, `jq`, Node.js 24, y el actual `iroha` CLI.
-- Acceso de solo lectura Taira.
-- Para los ejemplos del CLI, una configuración de cliente para Taira o una red local generada.
-- Para el ejemplo Rust, un proyecto fijado a la misma revisión de origen Iroha que la red objetivo.
+- `curl`, `jq`, Node.js 24 y la CLI `iroha` actual.
+- Acceso de solo lectura a Taira.
+- Para los ejemplos de la CLI y de Rust, una configuración del cliente para Taira o una [red local](/es/get-started/launch-iroha.md) generada.
+- Para el ejemplo de Rust, un proyecto fijado a la misma revisión del código fuente de Iroha que la red de destino.
 - Para los ejemplos de SDK, `@iroha/iroha-js` o `iroha_python` de esa revisión.
 
 ## Pasos {#steps}
 
-### 1. Hoja a través de un recurso público Taira {#_1-page-through-a-public-taira-resource}
+### 1. Paginar un recurso público de Taira {#_1-page-through-a-public-taira-resource}
 
-Las rutas de recursos son útiles para paneles y verificaciones rápidas. Solicita JSON, enlaza cada página y proyecta solo los campos que la aplicación necesita después de revisar la respuesta.
+Todas las colecciones aceptan los mismos controles:
+
+| Control | Ejemplo | Significado |
+| --- | --- | --- |
+| `filter` | `owned_by = "<ACCOUNT_ID>"` | filas que se conservan, escritas como una cláusula `WHERE` de SQL |
+| `sort` | `-quantity,id` | claves de ordenación; `-` significa orden descendente |
+| `select` | `id,name` | campos que se devuelven |
+| `limit` | `50` | filas por página; el valor predeterminado es 100 y los nodos permiten hasta 500 de forma predeterminada |
+| `cursor` | el `next_cursor` anterior | continuar después de una página |
+| `include_total` | `true` | devolver también el número exacto de filas que coinciden |
+
+Una página contiene `items` y `next_cursor`. Lee páginas hasta que `next_cursor` sea `null`. Una página puede ser corta, o incluso estar vacía, y tener un cursor de todos modos.
 
 ::: code-group
 
@@ -31,6 +43,7 @@ Las rutas de recursos son útiles para paneles y verificaciones rápidas. Solici
 curl -fsS -H 'Accept: application/json' --get \
   https://taira.sora.org/v1/domains \
   --data-urlencode 'sort=id' \
+  --data-urlencode 'select=id,owned_by' \
   --data-urlencode 'limit=5' \
   --data-urlencode 'include_total=true' \
   | jq '{total, next_cursor, ids: [.items[].id]}'
@@ -38,142 +51,139 @@ curl -fsS -H 'Accept: application/json' --get \
 
 ```js [Node.js]
 const root = 'https://taira.sora.org'
-const seen = new Set()
-let cursor = null
 
-do {
-  const url = new URL('/v1/domains', root)
-  url.search = new URLSearchParams({
-    sort: 'id',
-    limit: '5',
-    ...(cursor ? { cursor } : {}),
-  })
+async function* domains() {
+  let cursor = null
+  do {
+    const url = new URL('/v1/domains', root)
+    url.search = new URLSearchParams({
+      sort: 'id',
+      select: 'id',
+      limit: '50',
+      ...(cursor ? { cursor } : {}),
+    })
 
-  const response = await fetch(url, {
-    headers: { Accept: 'application/json' },
-  })
-  if (!response.ok)
-    throw new Error(`Taira returned HTTP ${response.status}`)
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok)
+      throw new Error(`Taira returned HTTP ${response.status}`)
 
-  const page = await response.json()
-  for (const domain of page.items) {
-    if (seen.has(domain.id)) throw new Error(`duplicate ${domain.id}`)
-    seen.add(domain.id)
-    console.log(domain.id)
-  }
-  cursor = page.next_cursor
-} while (cursor)
+    const page = await response.json()
+    yield* page.items
+    cursor = page.next_cursor
+  } while (cursor)
+}
+
+for await (const domain of domains()) console.log(domain.id)
 ```
 
 :::
 
-Esta superficie HTTP pagina con `limit` y un `next_cursor` opaco; devuélvalo sin cambios como `cursor` hasta que sea `null`. `total` solo aparece cuando solicita `include_total=true`, lo que cuesta un recorrido completo.
+Un total cuesta un recorrido completo, así que pídelo solo cuando lo muestres.
 
-### 2. Filtrar una colección con el CLI {#_2-filter-a-collection-with-the-cli}
-
-El CLI envía el filtro, la proyección y el tamaño de página al endpoint de la colección e imprime una página, `{items, next_cursor}`. Añada `--all` para seguir `next_cursor` hasta que sea `null`.
+Los filtros largos encajan mejor en el cuerpo de un `POST`. `POST` también puede agrupar filas y calcular totales por grupo. Este ejemplo cuenta los dominios de cada propietario:
 
 ```bash
-DOMAIN_FILTER='id = "universal.universal"'
-
-iroha --config ./localnet/client.toml \
-  ledger domain list \
-  --filter "$DOMAIN_FILTER" \
-  --select id \
-  --limit 1
+curl -fsS -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "aggregate": {
+      "group_by": ["owned_by"],
+      "metrics": [{"alias": "domains", "fn": "count"}]
+    },
+    "sort": ["-domains"],
+    "limit": 5
+  }' \
+  https://taira.sora.org/v1/domains/query | jq '.items'
 ```
 
-El filtrado ocurre antes de la paginación. Cada colección acepta solo sus propios campos; un campo desconocido devuelve `invalid_filter` en lugar de no coincidir con nada.
+Las funciones son `count`, `sum`, `min`, `max`, `avg` y `distinct_count`. Un agregado admite como máximo 8 campos `group_by` y 16 métricas. Los agregados e `include_total` recorren el conjunto completo de coincidencias, así que solicítelos solo cuando los necesite. `total` y `count` son exactos; `avg` redondea hacia cero con seis decimales o con la escala de la suma, lo que sea mayor.
 
-Los filtros se leen como una cláusula SQL `WHERE`:
+`POST …/query` acepta los mismos controles como un objeto JSON. Su `filter` también puede usar la forma JSON que construyen los programas: nodos con `op` (`and`, `or`, `not`, `eq`, `ne`, `lt`, `lte`, `gt`, `gte`, `in`, `nin`, `exists` o `is_null`) y `args`. Los decimales en la forma JSON son cadenas exactas, como `"10.5"`.
 
-```text
-quantity >= 10.5 and status in ["active", "paused"]
-owned_by = "<I105_ACCOUNT>" or not exists(metadata.archived)
-metadata.`display-name` is not null
+### 2. Filtrar y procesar por lotes con la CLI {#_2-filter-and-batch-with-the-cli}
+
+Los comandos `list` de la CLI aceptan los mismos controles como opciones:
+
+```bash
+iroha --config ./localnet/client.toml \
+  ledger domain list --filter 'id = "universal.universal"'
+
+iroha --config ./localnet/client.toml \
+  ledger asset holders --definition-alias xor#universal \
+  --filter 'quantity >= 10.5' --sort -quantity --limit 10
 ```
 
 Las comparaciones son `=`, `!=`, `<`, `<=`, `>`, `>=`, `in [...]` y `not in [...]`; `exists(field)`, `field is null` y `field is not null` comprueban la presencia. Combínelas con `and`, `or`, `not` y paréntesis. `metadata.<key>` direcciona una entrada de metadatos; entrecomille con acentos graves un segmento de ruta que no sea un identificador, como `display-name`. Los decimales son exactos, por lo que `10.5` y `"10.5"` son el mismo literal. `!=` y `not in` también coinciden con las filas que carecen del campo.
 
-Cada comando `list` de colección, incluidos `ledger asset list`, `tx list` y los comandos `explorer`, acepta las mismas opciones: `--filter` (alias `--where`), `--sort`, `--select`, `--limit`, `--cursor`, `--all` y `--include-total`. Con `-o jsonl`, `--all` imprime una fila por línea a medida que llegan las páginas:
+`--all` sigue todos los cursores. Con `-o jsonl`, muestra una fila por línea a medida que llegan las páginas:
 
 ```bash
-iroha --config ./localnet/client.toml -o jsonl ledger asset list --all
+iroha --config ./localnet/client.toml -o jsonl account list --all
 ```
 
-### 3. Ordenar por una clave de metadatos estable {#_3-sort-by-a-stable-metadata-key}
+### 3. Filtrar por metadatos y seleccionar campos {#_3-filter-by-metadata-and-select-fields}
+
+`metadata.<key>` se refiere a una entrada de metadatos. Úsala para filtrar, para ordenar o como campo devuelto. Encierra entre comillas invertidas una clave que no sea un identificador simple:
+
+```bash
+iroha --config ./localnet/client.toml account list \
+  --filter 'exists(metadata.cookbook_profile)' \
+  --select id,metadata.cookbook_profile
+
+iroha --config ./localnet/client.toml account list \
+  --filter 'metadata.`ui-order` > 1' --sort 'metadata.`ui-order`'
+```
 
 Las claves de ordenación de colección aceptan campos declarados y `metadata.<key>`; anteponga `-` a una clave para el orden descendente. Las filas sin la clave se ordenan primero en orden ascendente y los empates siguen la identidad de la fila, por lo que se debe usar una clave que esté poblada de manera consistente en toda la colección.
 
-```bash
-iroha --config ./localnet/client.toml \
-  --machine \
-  account list \
-  --sort metadata.key \
-  --limit 10 \
-  | jq '[.items[] | {id, metadata}]'
-```
+### 4. Paginar desde Rust {#_4-page-from-rust}
 
-`--select` es una proyección del lado del servidor: `--select id,metadata` devuelve solo esos campos, y un campo desconocido devuelve `invalid_select`. Cada campo seleccionado conserva su ruta JSON de la fila completa, por lo que `select=id,alias_binding.status` en las definiciones de activos produce `{"id": …, "alias_binding": {"status": …}}`, con `null` para un campo que la fila no tiene. Las consultas tipadas firmadas siempre devuelven elementos completos, así que proyecte sus resultados del lado del cliente con `jq` o JavaScript como se indicó anteriormente.
-
-### 4. Dejar que el iterador Rust siga cursores opacos {#_4-let-the-rust-iterator-follow-opaque-cursors}
-
-`limit` establece el tamaño de página. El iterador devuelto por `list` solicita la página siguiente con el `next_cursor` del servidor solo después de consumir la página actual, y `take` delimita el resultado lógico. Aquí `client` es un `iroha::blocking::Client`.
+El cliente de Rust construye la misma consulta a partir de partes tipadas. `list_page` lee una página, y `list` devuelve un iterador que obtiene más páginas cuando las necesita:
 
 ```rust
-use iroha::collections::{Collection, ListQuery, SortKey};
+use iroha::{
+    account_address::encode_account_id_to_i105,
+    blocking::Client,
+    collections::{Collection, ListQuery, SortKey, field},
+};
 
-let query = ListQuery::new().sort_by(SortKey::asc("id")).limit(5);
+let client = Client::new(config)?;
 
-for definition in client.list(Collection::AssetDefinitions, query).take(25) {
-    let definition = definition?;
-    println!("{:?} {:?}", definition.get("id"), definition.get("name"));
+// Asset definitions owned by this account, by id, 25 per page
+let me = encode_account_id_to_i105(
+    client.client().account(),
+    client.client().account_chain_discriminant(),
+)?;
+let query = ListQuery::new()
+    .filter(field("owned_by").eq(me))
+    .sort_by(SortKey::asc("id"))
+    .limit(25);
+let first_page = client.list_page(&Collection::AssetDefinitions, &query)?;
+println!(
+    "{} definitions on the first page; more pages: {}",
+    first_page.items.len(),
+    first_page.has_more()
+);
+
+for definition in client.list(Collection::AssetDefinitions, query) {
+    println!("{:?}", definition?.get("id"));
 }
 ```
 
-`client.list_page(&collection, &query)` devuelve una página con su `next_cursor`. `iroha::collections` reexporta el lenguaje de consultas compartido de Torii, por lo que un filtro construido como `field("owned_by").eq("<I105_ACCOUNT>") & field("metadata.tier").is_not_null()` se representa y se valida exactamente como Torii lo analiza. El `iroha::client::Client` asíncrono tiene los mismos métodos; su `list` devuelve un flujo que se lee con `TryStreamExt::try_next`.
-
 Un `next_cursor` es una posición opaca de conjunto de claves vinculada a su colección, ruta, filtro, ordenación y agregado. Nunca lo analice ni lo sintetice, y no lo reutilice con un filtro u ordenación diferentes; Torii lo rechaza con `invalid_cursor`. `limit`, `select` e `include_total` pueden cambiar entre páginas. Las filas insertadas o eliminadas entre páginas nunca hacen que una página posterior repita u omita filas no relacionadas.
 
-### 5. Enviar una consulta JSON y agregar filas {#_5-send-a-json-query-and-aggregate-rows}
+### 5. Leer un registro con una consulta firmada {#_5-read-one-record-with-a-signed-query}
 
-`POST …/query` acepta los mismos controles como un objeto JSON. Su `filter` también puede usar la forma JSON que construyen los programas: nodos con `op` (`and`, `or`, `not`, `eq`, `ne`, `lt`, `lte`, `gt`, `gte`, `in`, `nin`, `exists` o `is_null`) y `args`. Los decimales en la forma JSON son cadenas exactas, como `"10.5"`.
-
-```bash
-curl -fsS https://taira.sora.org/v1/assets/definitions/query \
-  -H 'Content-Type: application/json' \
-  -H 'Accept: application/json' \
-  -d '{
-        "filter": {"op": "eq", "args": ["owned_by", "<I105_ACCOUNT>"]},
-        "sort": ["-id"],
-        "select": ["id", "alias_binding.alias"],
-        "limit": 20
-      }' \
-  | jq '{items, next_cursor}'
-```
-
-Solo `POST` acepta `aggregate`, que agrupa las filas filtradas y no se puede combinar con `select`. `having` filtra los grupos, y `sort` puede usar campos de grupo y alias de métricas:
+Comandos como `account get` y `ledger asset get` envían una consulta firmada para un solo registro. `ledger query stdin` envía cualquier consulta admitida como JSON, por ejemplo los parámetros de la red:
 
 ```bash
-curl -fsS "https://taira.sora.org/v1/assets/${DEFINITION_ID:?Set DEFINITION_ID to a Base58 asset definition ID}/holders/query" \
-  -H 'Content-Type: application/json' \
-  -H 'Accept: application/json' \
-  -d '{
-        "filter": "quantity > 0",
-        "aggregate": {
-          "group_by": ["scope"],
-          "metrics": [
-            {"alias": "holders", "fn": "count"},
-            {"alias": "supply", "fn": "sum", "field": "quantity"}
-          ],
-          "having": "holders >= 10"
-        },
-        "sort": ["-supply"]
-      }' \
-  | jq '.items'
+printf '%s\n' '{"singular":{"type":"FindParameters"}}' \
+  | iroha --config ./localnet/client.toml ledger query stdin
 ```
 
-Las funciones son `count`, `sum`, `min`, `max`, `avg` y `distinct_count`. Un agregado admite como máximo 8 campos `group_by` y 16 métricas. Los agregados e `include_total` recorren el conjunto completo de coincidencias, así que solicítelos solo cuando los necesite. `total` y `count` son exactos; `avg` redondea hacia cero con seis decimales o con la escala de la suma, lo que sea mayor.
+La firma permite que la red devuelva datos que solo tu cuenta puede leer. La [referencia de consultas](/es/reference/queries.md) enumera los tipos de consulta.
 
 ### 6. Paginar el historial de transacciones {#_6-page-through-transaction-history}
 
@@ -196,7 +206,7 @@ Las filas de transacciones incluyen `block_height` y `block_index`. Un campo de 
 
 ### 7. Leer las fuentes de Explorer {#_7-read-explorer-feeds}
 
-Las fuentes de Explorer usan `GET /v1/explorer/{collection}` y `POST /v1/explorer/{collection}/query` con `filter`, `select`, `limit` y `cursor`. Las fuentes son `accounts`, `domains`, `asset-definitions`, `assets`, `nfts`, `rwas`, `blocks`, `transactions`, `transactions/latest`, `instructions` e `instructions/latest`. Mantienen un orden fijo del servidor, rechazan la ordenación personalizada, `include_total=true` y la agregación, y devuelven de forma predeterminada 25 filas por página, con un máximo de 100. Una página filtrada puede estar vacía y tener una continuación, y el cursor vincula el filtro completo y la visibilidad del llamador.
+Las fuentes de Explorer usan `GET /v1/explorer/{collection}` y `POST /v1/explorer/{collection}/query` con `filter`, `select`, `limit` y `cursor`. Las fuentes son `accounts`, `domains`, `asset-definitions`, `assets`, `nfts`, `rwas`, `blocks`, `transactions`, `transactions/latest`, `instructions` e `instructions/latest`. Mantienen un orden fijo del servidor, rechazan la ordenación personalizada, `include_total=true` y la agregación, y devuelven de forma predeterminada 25 filas por página, con un máximo de 100, o de 1000 para `blocks`. Una página filtrada puede estar vacía y tener una continuación, y el cursor vincula el filtro completo y la visibilidad del llamador.
 
 Los selectores de pertenencia, como `domain` en las cuentas, solo sirven para filtrar y admiten una única igualdad de cadena en la conjunción exterior:
 
@@ -207,7 +217,7 @@ iroha --config ./localnet/client.toml \
   --limit 25
 ```
 
-La [referencia de puntos de acceso](/es/reference/torii-endpoints.md#collection-queries) enumera los selectores de pertenencia de cada fuente.
+La [referencia de puntos de acceso](/es/reference/torii-endpoints.md#ledger-visibility-and-explorer-cursors) enumera los selectores de pertenencia de cada fuente.
 
 ### 8. Leer permisos, suscripciones y manifiestos desde un SDK {#_8-read-permissions-subscriptions-and-manifests-from-an-sdk}
 
@@ -249,40 +259,38 @@ with ToriiClient("https://taira.sora.org", chain_discriminant=369) as client:
 
 ## Verificar {#verify}
 
-El filtro de dominio exacto debería devolver solo `universal.universal`. Verifique el resultado en lugar de contar únicamente una salida exitosa CLI:
+El filtro exacto de dominio debería devolver solo `universal.universal`. Verifica el resultado en lugar de fiarte solo de que la CLI termine correctamente:
 
 ```bash
 iroha --config ./localnet/client.toml \
   --machine \
-  ledger domain list --filter "$DOMAIN_FILTER" --select id --limit 1 \
-  | jq -e '[.items[].id] == ["universal.universal"]'
+  ledger domain list --filter 'id = "universal.universal"' \
+  | jq -e '(.items | length) == 1 and .items[0].id == "universal.universal"'
 ```
 
-Para las consultas de aplicaciones con paginación, también pruebe que los IDs no se repitan entre páginas, que nunca se exceda el límite lógico solicitado y que un cursor rechazado reinicie desde un punto de control documentado.
+En las consultas paginadas de las aplicaciones, comprueba también que los ID no se repitan entre páginas y que tu código se detenga cuando `next_cursor` sea `null`.
 
 ## Solución de problemas {#troubleshooting}
 
-- Una consulta singular no acepta parámetros de filtro, orden, paginación o recuperación iterables. Use la consulta de lista correspondiente cuando se necesiten esos controles.
-- `limit` es el tamaño de página, no el resultado total: como mínimo 1 y como máximo el `torii.app_api_max_list_limit` del nodo (500 por defecto); el valor predeterminado de Torii es 100. Siga `next_cursor`, `--all` o el iterador del SDK para leer más.
-- `invalid_cursor` significa que el cursor está mal formado o pertenece a otra colección, ruta, filtro, ordenación o agregado. Reinicie la consulta; no intente reparar el valor opaco.
-- Un filtro selectivo puede devolver una página corta o vacía con un `next_cursor` no nulo. Siga recorriéndolo hasta que sea `null`.
+- `400 invalid_query` enumera los nombres de parámetro aceptados. Cada control puede aparecer una sola vez.
+- `400 invalid_filter` indica la columna de un error de sintaxis, o el nombre de campo más parecido cuando un campo no se conoce. En una shell, encierra todo el filtro entre comillas simples.
+- `400 invalid_cursor` significa que el filtro, el orden o la ruta cambiaron entre páginas. Empieza de nuevo desde la primera página. `limit` y `select` pueden cambiar.
 - `--filter` y el parámetro HTTP `filter` usan la gramática de texto de Torii, como `id = "universal.universal"` o `exists(metadata.tier)`. Un objeto de predicado JSON no es texto de filtro y falla como un `filter` no válido; solo el cuerpo de un `POST …/query` acepta la forma JSON.
-- `invalid_filter` con una posición como `(column 17)` señala un error de sintaxis. Use `and`, `or` y `not` en lugar de `&&`, `||` y `!`, entrecomille los valores de texto y encierre entre acentos graves los segmentos de ruta como `display-name`.
-- Para un campo de colección desconocido, `details.expected` enumera los campos aceptados, y `details.hint`, cuando está presente, sugiere un nombre similar o una ruta `metadata.<key>`. Para un parámetro o miembro del cuerpo desconocido, `invalid_query` enumera los nombres aceptados. El CLI imprime estas sugerencias y termina con el estado `4` para opciones no válidas y para los rechazos `invalid_*` de Torii.
+- `signed_query_shape_not_admitted` significa que una consulta firmada pidió un listado. Usa en su lugar un comando de colección. Las consultas firmadas aceptan tipos de un solo registro y unas pocas listas completas de ID.
 - `query_scan_limit_exceeded` abarca los límites de filas, grupos y valores distintos, así como los recorridos de historial que no pueden producir una continuación segura. Restrinja el filtro, por ejemplo con límites de `block_height` en las colecciones de historial. `query_capacity_exceeded` puede significar que la lectura superó su presupuesto de bytes admitido; use una página más pequeña o una consulta más selectiva.
 - Las filas pueden ganar campos; ignore los campos que su cliente no conozca.
-- Las consultas amplias y sin límites aumentan el trabajo de los pares de la red y la memoria del cliente. Establezca un límite lógico y un tamaño de página apropiados para el consumidor.
-- El `/v1/query` firmado no es la API de listados. Admite consultas singulares y unos pocos inicios iterables sin filtrar, y rechaza otras, como `FindDomains` o `FindAssetDefinitions`, con `signed_query_shape_not_admitted`. Los endpoints de colección, los comandos `list` del CLI y los lectores de colecciones del SDK comparten una misma gramática de filtro, ordenación y cursor.
+- Un nodo público solo devuelve datos públicos a una solicitud sin firmar. Una fila que falta puede deberse a una regla de visibilidad, no a que el objeto no exista.
 
-## Fuente y documentos relacionados {#source-and-related-docs}
+## Código fuente y documentos relacionados {#source-and-related-docs}
 
-- [Contrato de consultas de colección de Torii en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/torii/collection_queries.md)
-- [Lenguaje de consultas compartido en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_torii_shared/src/list_query/mod.rs)
-- [Opciones de colección del CLI en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_cli/src/collection_list.rs)
-- [Lecturas de colecciones y el iterador de cursor de Rust en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha/src/collections.rs)
-- [Admisión de consultas firmadas en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/query_json.md)
+- [Especificación de las consultas de colecciones en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/torii/collection_queries.md)
+- [JSON de consultas firmadas en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/query_json.md)
+- [Lenguaje de consultas compartido en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_torii_shared/src/list_query/mod.rs)
+- [Opciones de colección del CLI en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_cli/src/collection_list.rs)
+- [Lecturas de colecciones y el iterador de cursor de Rust en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/src/collections.rs)
+- [Ejemplo de consulta de colecciones en Rust en el commit fijado](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha/examples/tutorial.rs)
 - [Consultas](/es/blockchain/queries.md)
-- [Referencia de consulta](/es/reference/queries.md)
+- [Referencia de consultas](/es/reference/queries.md)
 - [Puntos de acceso de colecciones de Torii](/es/reference/torii-endpoints.md#collection-queries)
 - [Eventos de transmisión](/es/cookbook/stream-events.md)
 - [JavaScript y TypeScript](/es/guide/tutorials/javascript.md)

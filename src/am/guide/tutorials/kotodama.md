@@ -1,10 +1,11 @@
 ---
 translation_locale: am
 translation_source: /guide/tutorials/kotodama.md
-translation_source_hash: 208b75b9036d5d1c81cb0cefef96919b9f629bb91f09ac1c82f4736f5f64a241
+translation_source_hash: 83878998fdefbaba16d090eb6d1e0549824f3b3c041b9fc9c4afc61bfb45cda0
 translation_status: machine-validated
-translation_engine: nllb-200-ct2+reviewed-delta
+translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
+
 # የKotodama ቋንቋ ጉብኝት {#kotodama-language-tour}
 
 Kotodama የ`.ko` ምንጭን ለIroha ምናባዊ ማሽን (IVM) ወደ `.to` ባይትኮድ ያጠናቅራል። `seiyaku` ስም የተሰጣቸው ይፋዊ መግቢያ ነጥቦች፣ ዘላቂ ሁኔታ እና ግልጽ የመዳረሻ ደንቦች ያሉት የተሰማራ ኮንትራት ነው። `module` አንድ ጥቅል ወደ ውጭ ሊልካቸው የሚችሉ እንደገና ጥቅም ላይ የሚውሉ የምንጭ መግለጫዎችን ይይዛል።
@@ -61,7 +62,7 @@ koto doc --builtins
 
 ነባሪው የግንባታ መገለጫ `dev` ነው፤ ውጤቶች በ`target/kotodama/dev` ስር ይቀመጣሉ፦ `counter.to`፣ `counter.manifest.json` እና የምንጭ ካርታውን የሚያካትቱ በሃሽ ቁልፍ የተሰየሙ ተጓዳኝ ፋይሎች። የ`.to` አርቲፋክት ኖዱ የሚቀበለውን በይነገጽ ያስራል። ማኒፌስቱ እና የምንጭ ካርታው መሣሪያዎች ጥሪዎችን እንዲያዘጋጁ እና ውድቀቶችን ከዚያው ትክክለኛ አርቲፋክት አንጻር እንዲያብራሩ ያስችላሉ።
 
-የተሰማራው ኢንስታንስ የ`hajimari` መንጠቆው እስኪጠናቀቅ ድረስ በመጠባበቅ ላይ ይቆያል፤ መንጠቆውን የሚያሂደው መለያ በተሰማራው ኮንትራት አድራሻና በመንጠቆው ትክክለኛ መራጭ የተገደበውን [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/crates/iroha_executor_data_model/src/permission.rs) ፈቃድ ይፈልጋል። የኢንስታንሱ የአሁኑ የመለያ ባለቤት `increment`ን ሊጠሩ ለሚችሉ መለያዎች `Increment`ን ለተሰማራው አድራሻ እንደ `CanUseContractPermission` ሊሰጥ ይችላል። ይህንኑ ፈቃድ ያገኘ መለያም ለሌላ መለያ ሊሰጠው ይችላል። መግለጫው `authorize(anyone)` ብሎ በግልጽ ስለሚገልጽ ማንም ሰው `current`ን ሊጠራ ይችላል። ለአንድ የተሰማራ አድራሻ የተሰጠ ፈቃድ ሁለቱም ተመሳሳይ ባይትኮድ ቢያሄዱም እንኳ ሌላ አድራሻ አይከፍትም።
+የተሰማራው ኢንስታንስ የ`hajimari` መንጠቆው እስኪጠናቀቅ ድረስ በመጠባበቅ ላይ ይቆያል፤ መንጠቆውን የሚያሂደው መለያ በተሰማራው ኮንትራት አድራሻና በመንጠቆው ትክክለኛ መራጭ የተገደበውን [`CanInvokeContractEntrypoint`](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_executor_data_model/src/permission.rs) ፈቃድ ይፈልጋል። የኢንስታንሱ የአሁኑ የመለያ ባለቤት `increment`ን ሊጠሩ ለሚችሉ መለያዎች `Increment`ን ለተሰማራው አድራሻ እንደ `CanUseContractPermission` ሊሰጥ ይችላል። ይህንኑ ፈቃድ ያገኘ መለያም ለሌላ መለያ ሊሰጠው ይችላል። መግለጫው `authorize(anyone)` ብሎ በግልጽ ስለሚገልጽ ማንም ሰው `current`ን ሊጠራ ይችላል። ለአንድ የተሰማራ አድራሻ የተሰጠ ፈቃድ ሁለቱም ተመሳሳይ ባይትኮድ ቢያሄዱም እንኳ ሌላ አድራሻ አይከፍትም።
 
 ## የምርት ስም ያላቸው ቁልፍ ቃላት {#the-branded-keywords}
 
@@ -223,7 +224,7 @@ koto test trace counter.test.ko
 | `grant_seiyaku_permission(account, permission)` | የኢላማውን ኢንስታንስ አንድ የታወጀ ፈቃድ ይስጡ። |
 | `grant_seiyaku_lifecycle_permission(account, hook)` | ለአንድ የታወጀ የሕይወት ዑደት መንጠቆ መዳረሻ ይስጡ። |
 | `grant_seiyaku_effect_permission(permission)` | ለኢላማው የኮንትራት አካል የመዝገብ ፈቃድ ይስጡ። |
-| `grant_seiyaku_transfer_effect_permission(account, asset_definition, dataspace)` | የኢላማው አካል ያንን በወሰን የተገደበ የንብረት ቀሪ ሒሳብ እንዲያስተላልፍ ይፍቀዱ። |
+| `grant_seiyaku_transfer_effect_permission(account, asset_definition[, dataspace])` | የኢላማው አካል ያንን የንብረት ቀሪ ሒሳብ እንዲያስተላልፍ ይፍቀዱ፤ በመላው አውታረ መረብ ለሚያገለግለው ቀሪ ሒሳብ `dataspace`ን አይጥቀሱ። |
 | `state_set(path, value)` | በኢላማው ኢንስታንስ ስር አንድ የተቀመጠ ዘላቂ እሴት ያስገቡ። |
 | `upgrade_from("previous.to")` | የገባውን የቀድሞ ሁኔታ ያረጋግጡ፤ የአሁኑን ኢላማ እንደ ተተኪ ኮድ ያዘጋጁ። |
 | `vrf_epoch_seed(epoch, seed)` | ለአንድ ትክክለኛ ዘመን የ32 ባይት VRF የዘር እሴት ያዘጋጁ፤ የዘር እሴት ያልተሰጣቸው ዘመኖች እንደሌሉ ይቆያሉ። |
@@ -243,4 +244,4 @@ koto build --upgrade-from previous.to counter.ko
 
 የሩጫ ጊዜ ስህተቶች የተዘጋ የስህተት ዓይነት፣ ኮድ ሃሽ፣ የመግቢያ ነጥብ ማንነት እና የአፈጻጸም ቦታ ይይዛሉ። ተዛማጅ የምንጭ ካርታ የመመሪያ ማካካሻን ወደ ምንጭ ይፈታል። የተካተቱ ውድቀቶች የመነሻውን ኮንትራት ቦታ ይይዛሉ። ስም ያላቸው የመተግበሪያ ውድቅ ማድረጎች ከVM ስህተቶች ለብቻቸው ይቆያሉ።
 
-መደበኛው ማጣቀሻ የተሰካው [የKotodama V1 ቋንቋ ዝርዝር መግለጫ](https://github.com/hyperledger-iroha/iroha/blob/c8c872461e92f04325c350cdd952f4276e96f9dc/specs/kotodama_grammar.md) ነው፤ `koto --help` እና `koto <command> --help` እያንዳንዱን አማራጭ ይዘረዝራሉ። በ[Musubi ጥቅሎች](./musubi.md)፣ በ[ዲተርሚኒዝም እና የዘፈቀደነት መማሪያ](./randomness.md) እና በ[የስማርት ኮንትራት የሕይወት ዑደት](../../blockchain/smart-contracts.md) ይቀጥሉ።
+መደበኛው ማጣቀሻ የተሰካው [የKotodama V1 ቋንቋ ዝርዝር መግለጫ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/kotodama_grammar.md) ነው፤ `koto --help` እና `koto <command> --help` እያንዳንዱን አማራጭ ይዘረዝራሉ። በ[Musubi ጥቅሎች](./musubi.md)፣ በ[ዲተርሚኒዝም እና የዘፈቀደነት መማሪያ](./randomness.md) እና በ[የስማርት ኮንትራት የሕይወት ዑደት](../../blockchain/smart-contracts.md) ይቀጥሉ።
