@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: a7b76ba4fd704821c0dc651b82c85608ce06212a3b579739e794d84f63974e10
 translation_status: machine-validated
 translation_engine: reviewed-delta+gpt-6.3-astra+human-reviewed
 ---
@@ -91,6 +91,7 @@ Sumeragi གིས་གནད་སྡུད་ཐོབ་ཚུགས་པ�
 - [མོས་མཐུན](/dz/blockchain/consensus.md)
 - [ལམ་ཕྲན་དང་གནད་སྡུད་ས་ཁོངས](/dz/blockchain/lanes-and-dataspaces.md)
 - [SORA Nexus ཀྱི་ཞབས་ཏོག་ཚུ](/dz/blockchain/sora-nexus-services.md)
+- [SORA Nexus ཀྱི་འཕྲུལ་རིག་ཡིག་ཆ](/downloads/sora-nexus-whitepaper.pdf) (PDF ཨིང་ལིཤ་ནང་)
 - [Iroha 3 འགོ་བཙུགས་ནི](/dz/get-started/launch-iroha.md)
 - [འཛམ་གླིང་དང་ WSV དེ་ལས་ Kura གསོག་འཇོག](/dz/blockchain/world.md)
 - [འགོ་ཐོག་སྡེབ་ཚན་གྱི་གཞི་བསྟུན](/dz/reference/genesis.md)

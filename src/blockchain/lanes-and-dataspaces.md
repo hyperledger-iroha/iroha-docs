@@ -184,5 +184,6 @@ Compare each lane's committed height with the height that the global chain has m
 
 - [Consensus](/blockchain/consensus.md)
 - [Iroha Explained](/blockchain/iroha-explained.md)
+- [SORA Nexus whitepaper](/downloads/sora-nexus-whitepaper.pdf) (PDF, in English)
 - [World, WSV, and Kura storage](/blockchain/world.md)
 - [Genesis reference](/reference/genesis.md)

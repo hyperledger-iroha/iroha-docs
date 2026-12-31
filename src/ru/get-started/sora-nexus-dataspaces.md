@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: 276372b4323579a9e2fa92423b62ef2fca23397bca1689537d0139e49645a248
+translation_source_hash: dcd795e6003dbe77c02aa0ff3bcf30e40d11b6d8150f6e5667c4f00cc92feed0
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -631,3 +631,4 @@ iroha --config ./operator.client.toml \
 - [Спонсирование комиссий приватного пространства данных](/ru/get-started/private-dataspace-fee-sponsor.md)
 - [Конечные точки Torii](/ru/reference/torii-endpoints.md)
 - [Справочник по генезису](/ru/reference/genesis.md)
+- [Технический документ SORA Nexus](/downloads/sora-nexus-whitepaper.pdf) (PDF, на английском языке)

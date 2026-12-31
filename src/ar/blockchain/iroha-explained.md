@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: a7b76ba4fd704821c0dc651b82c85608ce06212a3b579739e794d84f63974e10
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -91,6 +91,7 @@ Iroha 3 هي منصة Hyperledger Iroha في إصدارها الأول. وتدع
 - [الإجماع](/ar/blockchain/consensus.md)
 - [المسارات ومساحات البيانات](/ar/blockchain/lanes-and-dataspaces.md)
 - [خدمات SORA Nexus](/ar/blockchain/sora-nexus-services.md)
+- [الورقة البيضاء لـ SORA Nexus](/downloads/sora-nexus-whitepaper.pdf) (PDF، بالإنجليزية)
 - [تشغيل Iroha 3](/ar/get-started/launch-iroha.md)
 - [العالم وWSV والتخزين في Kura](/ar/blockchain/world.md)
 - [مرجع كتلة التكوين](/ar/reference/genesis.md)

@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: a7b76ba4fd704821c0dc651b82c85608ce06212a3b579739e794d84f63974e10
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra
 ---
@@ -91,6 +91,7 @@ Sumeragi ሁልጊዜ የውሂብ ተገኝነትን ይጠቀማል። ይህ 
 - [ስምምነት](/am/blockchain/consensus.md)
 - [መስመሮችና የውሂብ ቦታዎች](/am/blockchain/lanes-and-dataspaces.md)
 - [የSORA Nexus አገልግሎቶች](/am/blockchain/sora-nexus-services.md)
+- [የSORA Nexus ቴክኒካዊ ሰነድ](/downloads/sora-nexus-whitepaper.pdf) (PDF፣ በእንግሊዝኛ)
 - [Iroha 3 ማስጀመር](/am/get-started/launch-iroha.md)
 - [የመዝገቡ ወቅታዊ ሁኔታ፣ WSV እና የKura ማከማቻ](/am/blockchain/world.md)
 - [የጀነሲስ ማጣቀሻ](/am/reference/genesis.md)

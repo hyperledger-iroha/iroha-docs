@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: a7b76ba4fd704821c0dc651b82c85608ce06212a3b579739e794d84f63974e10
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -91,6 +91,7 @@ Sumeragi-ն միշտ օգտագործում է տվյալների հասանել
 - [Կոնսենսուս](/hy/blockchain/consensus.md)
 - [Գոտիներ և տվյալների տարածքներ](/hy/blockchain/lanes-and-dataspaces.md)
 - [SORA Nexus ծառայություններ](/hy/blockchain/sora-nexus-services.md)
+- [SORA Nexus-ի տեխնիկական փաստաթուղթը](/downloads/sora-nexus-whitepaper.pdf) (PDF, անգլերեն)
 - [Iroha 3-ի գործարկում](/hy/get-started/launch-iroha.md)
 - [World-ի, WSV-ի և Kura-ի պահոցը](/hy/blockchain/world.md)
 - [Գենեզիսի տեղեկատու](/hy/reference/genesis.md)

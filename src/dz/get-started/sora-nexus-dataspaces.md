@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: 276372b4323579a9e2fa92423b62ef2fca23397bca1689537d0139e49645a248
+translation_source_hash: dcd795e6003dbe77c02aa0ff3bcf30e40d11b6d8150f6e5667c4f00cc92feed0
 translation_status: machine-validated
 translation_engine: reviewed-delta+gpt-6.3-astra+claude-opus-5-6+human-reviewed
 ---
@@ -631,3 +631,4 @@ iroha --config ./operator.client.toml \
 - [སྒེར་གྱི་གནད་སྡུད་ས་སྟོང་ཀྱི་གླ་ཡོན་མཁོ་སྤྲོད་འབད](/dz/get-started/private-dataspace-fee-sponsor.md)
 - [Torii མཐུད་ས་ཚུ](/dz/reference/torii-endpoints.md)
 - [འགོ་ཐོག་སྡེབ་ཚན་གྱི་གཞི་བསྟུན](/dz/reference/genesis.md)
+- [SORA Nexus ཀྱི་འཕྲུལ་རིག་ཡིག་ཆ](/downloads/sora-nexus-whitepaper.pdf) (PDF ཨིང་ལིཤ་ནང་)

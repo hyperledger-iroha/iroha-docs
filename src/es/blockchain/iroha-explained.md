@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: a7b76ba4fd704821c0dc651b82c85608ce06212a3b579739e794d84f63974e10
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -91,6 +91,7 @@ El comportamiento en tiempo de ejecución procede de los archivos de configuraci
 - [Consenso](/es/blockchain/consensus.md)
 - [Carriles y espacios de datos](/es/blockchain/lanes-and-dataspaces.md)
 - [Servicios de SORA Nexus](/es/blockchain/sora-nexus-services.md)
+- [Libro blanco de SORA Nexus](/downloads/sora-nexus-whitepaper.pdf) (PDF, en inglés)
 - [Iniciar Iroha 3](/es/get-started/launch-iroha.md)
 - [Mundo, WSV y almacenamiento de Kura](/es/blockchain/world.md)
 - [Referencia del génesis](/es/reference/genesis.md)

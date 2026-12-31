@@ -24,13 +24,37 @@ const ARTIFACT_KEYS = {
   command: ['id', 'kind', 'command', 'inputs', 'target', 'sha256'],
   extract: ['id', 'kind', 'sources', 'target', 'sha256'],
 }
+const PUBLICATION_KEYS = ['id', 'source', 'ref', 'commit', 'target', 'sha256']
+const PUBLICATION_TARGET_PATTERN = /^src\/public\/downloads\/[a-z0-9][a-z0-9-]*\.pdf$/u
 
 function isSafeSource(source: unknown): boolean {
   return typeof source === 'string' && source !== '' && !path.isAbsolute(source) && !source.includes('..')
 }
 
+function isBranch(branch: unknown): branch is string {
+  return typeof branch === 'string' && BRANCH_PATTERN.test(branch) && !branch.includes('..')
+}
+
+function isTagGlob(glob: unknown): glob is string {
+  return typeof glob === 'string' && TAG_GLOB_PATTERN.test(glob)
+}
+
 function unknownKeys(value: object, allowed: string[]): string[] {
   return Object.keys(value).filter((key) => !allowed.includes(key))
+}
+
+/** Checks that `ref` is the tracked branch or a tracked release tag; an invalid policy is reported elsewhere. */
+function validateRef(ref: unknown, track: Record<string, unknown> | undefined, at: string): string[] {
+  const match = typeof ref === 'string' ? REF_PATTERN.exec(ref) : null
+  if (!match) return [`${at} must be refs/heads/<branch> or refs/tags/<tag>`]
+  const branch = track?.branch
+  const releaseTags = track?.release_tags
+  if (!isBranch(branch) || !isTagGlob(releaseTags)) return []
+  const [, kind, name] = match
+  if (kind === 'heads' && name !== branch) return [`${at} must be the tracked branch refs/heads/${branch}`]
+  if (kind === 'tags' && !matchesRefGlob(name, releaseTags))
+    return [`${at} must be a tracked ${releaseTags} release tag`]
+  return []
 }
 
 function validateSource(source: Record<string, unknown>): string[] {
@@ -48,24 +72,19 @@ function validateSource(source: Record<string, unknown>): string[] {
     return errors
   }
   for (const key of unknownKeys(track, TRACK_KEYS)) errors.push(`${at}.track.${key} is not a supported field`)
-  const branch = track.branch
-  const releaseTags = track.release_tags
-  const branchValid = typeof branch === 'string' && BRANCH_PATTERN.test(branch) && !branch.includes('..')
-  const tagsValid = typeof releaseTags === 'string' && TAG_GLOB_PATTERN.test(releaseTags)
-  if (!branchValid) errors.push(`${at}.track.branch must be a branch name`)
-  if (!tagsValid) errors.push(`${at}.track.release_tags must be a tag glob such as v3*`)
-
-  const ref = typeof source.ref === 'string' ? REF_PATTERN.exec(source.ref) : null
-  if (!ref) {
-    errors.push(`${at}.ref must be refs/heads/<branch> or refs/tags/<tag>`)
-  } else if (branchValid && tagsValid) {
-    const [, kind, name] = ref
-    if (kind === 'heads' && name !== branch) errors.push(`${at}.ref must be the tracked branch refs/heads/${branch}`)
-    if (kind === 'tags' && !matchesRefGlob(name, releaseTags)) {
-      errors.push(`${at}.ref must be a tracked ${releaseTags} release tag`)
-    }
-  }
+  if (!isBranch(track.branch)) errors.push(`${at}.track.branch must be a branch name`)
+  if (!isTagGlob(track.release_tags)) errors.push(`${at}.track.release_tags must be a tag glob such as v3*`)
+  errors.push(...validateRef(source.ref, track, `${at}.ref`))
   return errors
+}
+
+async function validateTargetHash(repositoryRoot: string, entry: { id: string; target: string; sha256: string }) {
+  try {
+    const actual = sha256(await readFile(resolveInsideRepository(repositoryRoot, entry.target)))
+    return actual === entry.sha256 ? [] : [`${entry.id}: target hash mismatch for ${entry.target}`]
+  } catch (error) {
+    return [`${entry.id}: cannot read ${entry.target}: ${error instanceof Error ? error.message : String(error)}`]
+  }
 }
 
 export async function validateProvenance(repositoryRoot: string): Promise<string[]> {
@@ -77,7 +96,7 @@ export async function validateProvenance(repositoryRoot: string): Promise<string
     return [`${PROVENANCE_PATH}: ${error instanceof Error ? error.message : String(error)}`]
   }
 
-  for (const key of unknownKeys(manifest, ['schema_version', 'source', 'artifacts'])) {
+  for (const key of unknownKeys(manifest, ['schema_version', 'source', 'artifacts', 'publications'])) {
     errors.push(`${PROVENANCE_PATH}: ${key} is not a supported field`)
   }
   if (manifest.schema_version !== 1) errors.push(`${PROVENANCE_PATH}: schema_version must be 1`)
@@ -144,16 +163,31 @@ export async function validateProvenance(repositoryRoot: string): Promise<string
         errors.push(`${artifact.id}: ${key} is not a supported field`)
     }
 
-    try {
-      const target = resolveInsideRepository(repositoryRoot, artifact.target)
-      const content = await readFile(target)
-      const actual = sha256(content)
-      if (actual !== artifact.sha256) errors.push(`${artifact.id}: target hash mismatch for ${artifact.target}`)
-    } catch (error) {
-      errors.push(
-        `${artifact.id}: cannot read ${artifact.target}: ${error instanceof Error ? error.message : String(error)}`,
-      )
+    errors.push(...(await validateTargetHash(repositoryRoot, artifact)))
+  }
+
+  if (manifest.publications !== undefined && !Array.isArray(manifest.publications)) {
+    errors.push(`${PROVENANCE_PATH}: publications must be a list`)
+    return errors
+  }
+  for (const publication of manifest.publications ?? []) {
+    const { id, target } = publication
+    if (!id || ids.has(id)) errors.push(`${PROVENANCE_PATH}: duplicate or empty publication id ${id}`)
+    ids.add(id)
+    if (targets.has(target)) errors.push(`${PROVENANCE_PATH}: duplicate publication target ${target}`)
+    targets.add(target)
+    for (const key of unknownKeys(publication, PUBLICATION_KEYS)) errors.push(`${id}: ${key} is not a supported field`)
+    if (!isSafeSource(publication.source)) errors.push(`${id}: source must be a safe repository-relative path`)
+    if (!COMMIT_PATTERN.test(publication.commit)) errors.push(`${id}: commit must be a full 40-character Git commit`)
+    errors.push(
+      ...validateRef(publication.ref, manifest.source?.track as unknown as Record<string, unknown>, `${id}: ref`),
+    )
+    if (!SHA256_PATTERN.test(publication.sha256)) errors.push(`${id}: sha256 must be lowercase SHA-256`)
+    if (!PUBLICATION_TARGET_PATTERN.test(target)) {
+      errors.push(`${id}: a publication must be a PDF in src/public/downloads`)
+      continue
     }
+    errors.push(...(await validateTargetHash(repositoryRoot, publication)))
   }
 
   return errors

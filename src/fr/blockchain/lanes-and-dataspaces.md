@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/lanes-and-dataspaces.md
-translation_source_hash: 168983c8c68c2a6dc74386ea1f3ce7d51a88ac2d5066f63ceb0cdf9c2bebff17
+translation_source_hash: 886d820c962c0df94b0ef23a539403f127799b5bfe4c67fd7d9aa5c56ff7c664
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -192,5 +192,6 @@ Comparez la hauteur finalisée de chaque voie à la hauteur que la chaîne globa
 
 - [Consensus](/fr/blockchain/consensus.md)
 - [Présentation d’Iroha](/fr/blockchain/iroha-explained.md)
+- [Livre blanc de SORA Nexus](/downloads/sora-nexus-whitepaper.pdf) (PDF, en anglais)
 - [Monde, WSV et stockage Kura](/fr/blockchain/world.md)
 - [Référence de la genèse](/fr/reference/genesis.md)

@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/lanes-and-dataspaces.md
-translation_source_hash: 168983c8c68c2a6dc74386ea1f3ce7d51a88ac2d5066f63ceb0cdf9c2bebff17
+translation_source_hash: 886d820c962c0df94b0ef23a539403f127799b5bfe4c67fd7d9aa5c56ff7c664
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -192,5 +192,6 @@ Hər zolağın təsdiqlənmiş hündürlüyünü qlobal zəncirin birləşdirdiy
 
 - [Konsensus](/az/blockchain/consensus.md)
 - [Iroha-nın izahı](/az/blockchain/iroha-explained.md)
+- [SORA Nexus texniki sənədi](/downloads/sora-nexus-whitepaper.pdf) (PDF, ingilis dilində)
 - [Qlobal vəziyyət, WSV və Kura yaddaşı](/az/blockchain/world.md)
 - [Genezis üzrə istinad](/az/reference/genesis.md)

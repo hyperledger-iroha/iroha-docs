@@ -50,6 +50,20 @@ export interface SourceTrack {
   release_tags: string
 }
 
+/**
+ * A finished document built by hand from the Iroha repository, such as the SORA Nexus whitepaper.
+ * It names its own verified commit, so a refresh keeps it and never moves its pin.
+ */
+export interface Publication {
+  id: string
+  /** Repository-relative path of the document's source at `commit`. */
+  source: string
+  ref: string
+  commit: string
+  target: string
+  sha256: string
+}
+
 export interface IrohaProvenance {
   schema_version: 1
   source: {
@@ -60,6 +74,7 @@ export interface IrohaProvenance {
     commit: string
   }
   artifacts: ProvenanceArtifact[]
+  publications?: Publication[]
 }
 
 export function sha256(content: string | Buffer): string {

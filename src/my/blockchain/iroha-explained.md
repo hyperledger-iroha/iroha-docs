@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: a7b76ba4fd704821c0dc651b82c85608ce06212a3b579739e794d84f63974e10
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra
 ---
@@ -91,6 +91,7 @@ Sumeragi သည် ဒေတာရယူနိုင်မှုစနစ်က�
 - [အများသဘောတူညီမှု](/my/blockchain/consensus.md)
 - [လုပ်ဆောင်မှုလမ်းကြောင်းများနှင့် ဒေတာနေရာများ](/my/blockchain/lanes-and-dataspaces.md)
 - [SORA Nexus ဝန်ဆောင်မှုများ](/my/blockchain/sora-nexus-services.md)
+- [SORA Nexus နည်းပညာစာတမ်း](/downloads/sora-nexus-whitepaper.pdf) (PDF၊ အင်္ဂလိပ်ဘာသာဖြင့်)
 - [Iroha 3 စတင်လည်ပတ်ခြင်း](/my/get-started/launch-iroha.md)
 - [World၊ WSV နှင့် Kura သိုလှောင်မှု](/my/blockchain/world.md)
 - [မူလဘလောက် ကိုးကားချက်](/my/reference/genesis.md)

@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: a7b76ba4fd704821c0dc651b82c85608ce06212a3b579739e794d84f63974e10
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -91,6 +91,7 @@ Sumeragi ہمیشہ ڈیٹا کی دستیابی کا طریقۂ کار استع
 - [اتفاقِ رائے](/ur/blockchain/consensus.md)
 - [لینز اور ڈیٹا اسپیسز](/ur/blockchain/lanes-and-dataspaces.md)
 - [SORA Nexus کی سروسز](/ur/blockchain/sora-nexus-services.md)
+- [SORA Nexus کا وائٹ پیپر](/downloads/sora-nexus-whitepaper.pdf) (PDF، انگریزی میں)
 - [Iroha 3 شروع کریں](/ur/get-started/launch-iroha.md)
 - [ورلڈ، WSV اور Kura اسٹوریج](/ur/blockchain/world.md)
 - [جینیسس کا حوالہ](/ur/reference/genesis.md)

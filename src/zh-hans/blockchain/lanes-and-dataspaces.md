@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/lanes-and-dataspaces.md
-translation_source_hash: 168983c8c68c2a6dc74386ea1f3ce7d51a88ac2d5066f63ceb0cdf9c2bebff17
+translation_source_hash: 886d820c962c0df94b0ef23a539403f127799b5bfe4c67fd7d9aa5c56ff7c664
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -192,5 +192,6 @@ Iroha 以两种不同的方式划分工作。**数据空间**回答的是“这�
 
 - [共识](/zh-hans/blockchain/consensus.md)
 - [Iroha 详解](/zh-hans/blockchain/iroha-explained.md)
+- [SORA Nexus 白皮书](/downloads/sora-nexus-whitepaper.pdf)（PDF，英文）
 - [世界、WSV 和 Kura 存储](/zh-hans/blockchain/world.md)
 - [创世区块参考](/zh-hans/reference/genesis.md)

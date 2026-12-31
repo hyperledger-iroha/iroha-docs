@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: a7b76ba4fd704821c0dc651b82c85608ce06212a3b579739e794d84f63974e10
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -91,6 +91,7 @@ Sumeragi әрқашан деректердің қолжетімділігі ме
 - [Консенсус](/kk/blockchain/consensus.md)
 - [Жолақтар және деректер кеңістіктері](/kk/blockchain/lanes-and-dataspaces.md)
 - [SORA Nexus қызметтері](/kk/blockchain/sora-nexus-services.md)
+- [SORA Nexus техникалық құжаты](/downloads/sora-nexus-whitepaper.pdf) (PDF, ағылшын тілінде)
 - [Iroha 3 желісін іске қосу](/kk/get-started/launch-iroha.md)
 - [Жаһандық күй, WSV және Kura қоймасы](/kk/blockchain/world.md)
 - [Генезис анықтамасы](/kk/reference/genesis.md)

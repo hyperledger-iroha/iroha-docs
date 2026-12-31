@@ -120,6 +120,54 @@ describe('artifact provenance validation', () => {
     )
   })
 
+  test('accepts a publication with its own commit and checks its fields', async () => {
+    const root = await fixture()
+    const content = '%PDF-1.7\n'
+    await mkdir(path.join(root, 'src', 'public', 'downloads'), { recursive: true })
+    await writeFile(path.join(root, 'src', 'public', 'downloads', 'paper.pdf'), content)
+    const publication = {
+      id: 'paper',
+      source: 'specs/paper/paper.tex',
+      ref: 'refs/heads/optimizations',
+      commit: 'fedcba9876543210fedcba9876543210fedcba98',
+      target: 'src/public/downloads/paper.pdf',
+      sha256: createHash('sha256').update(content).digest('hex'),
+    }
+    const publish = (changes: Record<string, unknown>) =>
+      editManifest(root, (manifest) => {
+        manifest.publications = [{ ...publication, ...changes }]
+      })
+
+    await publish({})
+    expect(await validateProvenance(root)).toEqual([])
+
+    await publish({ source: '../paper.tex', ref: 'refs/heads/feature', commit: 'optimizations', engine: 'xelatex' })
+    expect(await validateProvenance(root)).toEqual([
+      'paper: engine is not a supported field',
+      'paper: source must be a safe repository-relative path',
+      'paper: commit must be a full 40-character Git commit',
+      'paper: ref must be the tracked branch refs/heads/optimizations',
+    ])
+
+    await publish({ sha256: '0'.repeat(64) })
+    expect(await validateProvenance(root)).toEqual(['paper: target hash mismatch for src/public/downloads/paper.pdf'])
+  })
+
+  test('limits publications to PDFs in the downloads directory', async () => {
+    const root = await fixture()
+    await editManifest(root, (manifest) => {
+      const { sha256: digest } = manifest.artifacts[0]
+      const { commit, ref } = manifest.source
+      const target = 'src/snippets/fixture.txt'
+      manifest.publications = [{ id: 'fixture', source: 'defaults/fixture.txt', ref, commit, target, sha256: digest }]
+    })
+    expect(await validateProvenance(root)).toEqual([
+      'provenance/iroha.json: duplicate or empty publication id fixture',
+      'provenance/iroha.json: duplicate publication target src/snippets/fixture.txt',
+      'fixture: a publication must be a PDF in src/public/downloads',
+    ])
+  })
+
   test('rejects retired pending-state fields', async () => {
     const root = await fixture()
     await editManifest(root, (manifest) => {

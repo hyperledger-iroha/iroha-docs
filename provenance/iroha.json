@@ -174,5 +174,15 @@
       "target": "src/public/config-parameters.json",
       "sha256": "74db937ff7f10be2dd4a441f47503435773a39aacef853e035c6602f79d68bb7"
     }
+  ],
+  "publications": [
+    {
+      "id": "sora-nexus-whitepaper",
+      "source": "specs/whitepaper/sora_nexus_whitepaper.tex",
+      "ref": "refs/heads/optimizations",
+      "commit": "50c351d6e95808755b7fbbc5f3aae7222e446332",
+      "target": "src/public/downloads/sora-nexus-whitepaper.pdf",
+      "sha256": "9b42ce414438a559a49617bc6b863c6d45cd46f8a26be430581bc9a442eab638"
+    }
   ]
 }

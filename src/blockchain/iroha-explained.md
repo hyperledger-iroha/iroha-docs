@@ -83,6 +83,7 @@ Runtime behavior is sourced from configuration files and on-chain parameters. En
 - [Consensus](/blockchain/consensus.md)
 - [Lanes and Data Spaces](/blockchain/lanes-and-dataspaces.md)
 - [SORA Nexus services](/blockchain/sora-nexus-services.md)
+- [SORA Nexus whitepaper](/downloads/sora-nexus-whitepaper.pdf) (PDF, in English)
 - [Launch Iroha 3](/get-started/launch-iroha.md)
 - [World, WSV, and Kura storage](/blockchain/world.md)
 - [Genesis reference](/reference/genesis.md)

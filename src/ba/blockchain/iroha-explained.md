@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: a7b76ba4fd704821c0dc651b82c85608ce06212a3b579739e794d84f63974e10
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra
 ---
@@ -91,6 +91,7 @@ Sumeragi һәр саҡ мәғлүмәттәрҙе алып булыуын тәь
 - [Консенсус](/ba/blockchain/consensus.md)
 - [Һыҙаттар һәм мәғлүмәт киңлектәре](/ba/blockchain/lanes-and-dataspaces.md)
 - [SORA Nexus хеҙмәттәре](/ba/blockchain/sora-nexus-services.md)
+- [SORA Nexus техник документы](/downloads/sora-nexus-whitepaper.pdf) (PDF, инглиз телендә)
 - [Iroha 3-тө эшләтеп ебәреү](/ba/get-started/launch-iroha.md)
 - [World объекты, WSV һәм Kura һаҡлағысы](/ba/blockchain/world.md)
 - [Генезис блогы буйынса белешмә](/ba/reference/genesis.md)

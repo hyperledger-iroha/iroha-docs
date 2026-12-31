@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/lanes-and-dataspaces.md
-translation_source_hash: 168983c8c68c2a6dc74386ea1f3ce7d51a88ac2d5066f63ceb0cdf9c2bebff17
+translation_source_hash: 886d820c962c0df94b0ef23a539403f127799b5bfe4c67fd7d9aa5c56ff7c664
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -192,5 +192,6 @@ Iroha 以兩種不同的方式劃分工作。**資料空間**回答的是「這�
 
 - [共識](/zh-hant/blockchain/consensus.md)
 - [Iroha 的運作方式](/zh-hant/blockchain/iroha-explained.md)
+- [SORA Nexus 白皮書](/downloads/sora-nexus-whitepaper.pdf)（PDF，英文）
 - [世界狀態、WSV 與 Kura 儲存](/zh-hant/blockchain/world.md)
 - [創世區塊參考](/zh-hant/reference/genesis.md)

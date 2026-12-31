@@ -623,3 +623,4 @@ iroha --config ./operator.client.toml \
 - [Sponsor fees for a private data space](/get-started/private-dataspace-fee-sponsor.md)
 - [Torii endpoints](/reference/torii-endpoints.md)
 - [Genesis reference](/reference/genesis.md)
+- [SORA Nexus whitepaper](/downloads/sora-nexus-whitepaper.pdf) (PDF, in English)

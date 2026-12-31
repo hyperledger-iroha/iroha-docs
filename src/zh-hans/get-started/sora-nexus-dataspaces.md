@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: 276372b4323579a9e2fa92423b62ef2fca23397bca1689537d0139e49645a248
+translation_source_hash: dcd795e6003dbe77c02aa0ff3bcf30e40d11b6d8150f6e5667c4f00cc92feed0
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -631,3 +631,4 @@ iroha --config ./operator.client.toml \
 - [为私有数据空间赞助费用](/zh-hans/get-started/private-dataspace-fee-sponsor.md)
 - [Torii 端点](/zh-hans/reference/torii-endpoints.md)
 - [创世区块参考](/zh-hans/reference/genesis.md)
+- [SORA Nexus 白皮书](/downloads/sora-nexus-whitepaper.pdf)（PDF，英文）

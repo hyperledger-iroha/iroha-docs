@@ -1,7 +1,7 @@
 ---
 translation_locale: dz
 translation_source: /blockchain/lanes-and-dataspaces.md
-translation_source_hash: 168983c8c68c2a6dc74386ea1f3ce7d51a88ac2d5066f63ceb0cdf9c2bebff17
+translation_source_hash: 886d820c962c0df94b0ef23a539403f127799b5bfe4c67fd7d9aa5c56ff7c664
 translation_status: machine-validated
 translation_engine: gpt-6.3-astra
 ---
@@ -192,5 +192,6 @@ Iroha གིས་ལཱ་ཐབས་ལམ་མ་འདྲཝ་གཉི�
 
 - [མོས་མཐུན](/dz/blockchain/consensus.md)
 - [Iroha གི་འགྲེལ་བཤད](/dz/blockchain/iroha-explained.md)
+- [SORA Nexus ཀྱི་འཕྲུལ་རིག་ཡིག་ཆ](/downloads/sora-nexus-whitepaper.pdf) (PDF ཨིང་ལིཤ་ནང་)
 - [འཛམ་གླིང་དང་ WSV དེ་ལས་ Kura གསོག་འཇོག](/dz/blockchain/world.md)
 - [འགོ་ཐོག་སྡེབ་ཚན་གྱི་གཞི་བསྟུན](/dz/reference/genesis.md)

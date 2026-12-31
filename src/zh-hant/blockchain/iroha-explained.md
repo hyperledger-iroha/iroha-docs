@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: a7b76ba4fd704821c0dc651b82c85608ce06212a3b579739e794d84f63974e10
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -91,6 +91,7 @@ Sumeragi 一律使用資料可用性機制。它是 Iroha 3 共識協定的一�
 - [共識](/zh-hant/blockchain/consensus.md)
 - [通道與資料空間](/zh-hant/blockchain/lanes-and-dataspaces.md)
 - [SORA Nexus 服務](/zh-hant/blockchain/sora-nexus-services.md)
+- [SORA Nexus 白皮書](/downloads/sora-nexus-whitepaper.pdf)（PDF，英文）
 - [啟動 Iroha 3](/zh-hant/get-started/launch-iroha.md)
 - [世界狀態、WSV 與 Kura 儲存](/zh-hant/blockchain/world.md)
 - [創世區塊參考](/zh-hant/reference/genesis.md)

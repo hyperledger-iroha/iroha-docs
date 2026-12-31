@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: a7b76ba4fd704821c0dc651b82c85608ce06212a3b579739e794d84f63974e10
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -91,6 +91,7 @@ Bajarish muhitining ishlash tartibi konfiguratsiya fayllari va zanjirdagi parame
 - [Konsensus](/uz/blockchain/consensus.md)
 - [Yo‘laklar va ma’lumotlar makonlari](/uz/blockchain/lanes-and-dataspaces.md)
 - [SORA Nexus xizmatlari](/uz/blockchain/sora-nexus-services.md)
+- [SORA Nexus texnik hujjati](/downloads/sora-nexus-whitepaper.pdf) (PDF, ingliz tilida)
 - [Iroha 3 ni ishga tushirish](/uz/get-started/launch-iroha.md)
 - [Global holat, WSV va Kura ombori](/uz/blockchain/world.md)
 - [Genezis ma’lumotnomasi](/uz/reference/genesis.md)

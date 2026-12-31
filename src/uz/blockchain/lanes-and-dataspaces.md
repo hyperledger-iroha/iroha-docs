@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/lanes-and-dataspaces.md
-translation_source_hash: 168983c8c68c2a6dc74386ea1f3ce7d51a88ac2d5066f63ceb0cdf9c2bebff17
+translation_source_hash: 886d820c962c0df94b0ef23a539403f127799b5bfe4c67fd7d9aa5c56ff7c664
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -192,5 +192,6 @@ Har bir yo‘lakning yakunlangan balandligini global zanjir birlashtirgan baland
 
 - [Konsensus](/uz/blockchain/consensus.md)
 - [Iroha haqida tushuncha](/uz/blockchain/iroha-explained.md)
+- [SORA Nexus texnik hujjati](/downloads/sora-nexus-whitepaper.pdf) (PDF, ingliz tilida)
 - [Global holat, WSV va Kura ombori](/uz/blockchain/world.md)
 - [Genezis ma’lumotnomasi](/uz/reference/genesis.md)

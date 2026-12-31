@@ -28,3 +28,30 @@ Pages cite Iroha source at the pinned commit, and the cookbook validator
 requires every recipe to cite it. A new pin therefore fails
 `pnpm validate:cookbook` until the citing pages are checked against it and
 `pnpm move:iroha-citations --source /path/to/iroha` moves their citations.
+
+## Whitepaper
+
+`src/public/downloads/sora-nexus-whitepaper.pdf` is built by hand from the LaTeX
+source in `specs/whitepaper` of the Iroha repository. Its entry under
+`publications` records its own commit, because the whitepaper changes
+independently of the generated references. Refreshes keep the entry and the file.
+The commit must meet the same rules as `source.commit`: GitHub verifies its
+signature, and it is reachable from the tracked branch or a tracked release tag.
+`pnpm validate:provenance` checks the entry and the PDF hash offline; check the
+signature and the ref on GitHub when you update it.
+
+To publish a newer version, check out the chosen commit in a clean Iroha clone
+and build the PDF there. XeLaTeX needs the IEEEtran bibliography style, which
+Debian and Ubuntu ship in `texlive-publishers`:
+
+```bash
+cd /path/to/iroha/specs/whitepaper
+export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" FORCE_SOURCE_DATE=1
+latexmk -xelatex -interaction=nonstopmode -halt-on-error \
+  -outdir=../../output/pdf sora_nexus_whitepaper.tex
+```
+
+Copy `output/pdf/sora_nexus_whitepaper.pdf` over the published file, then update
+`commit`, `ref` and `sha256` in the entry.
+Builds of one commit in different directories differ only in the PDF file ID, so
+compare their text rather than their hashes.

@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: a7b76ba4fd704821c0dc651b82c85608ce06212a3b579739e794d84f63974e10
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -91,6 +91,7 @@ Sumeragi həmişə məlumat əlçatanlığından istifadə edir. O, Iroha 3 kons
 - [Konsensus](/az/blockchain/consensus.md)
 - [Zolaqlar və məlumat məkanları](/az/blockchain/lanes-and-dataspaces.md)
 - [SORA Nexus xidmətləri](/az/blockchain/sora-nexus-services.md)
+- [SORA Nexus texniki sənədi](/downloads/sora-nexus-whitepaper.pdf) (PDF, ingilis dilində)
 - [Iroha 3-ün işə salınması](/az/get-started/launch-iroha.md)
 - [Qlobal vəziyyət, WSV və Kura yaddaşı](/az/blockchain/world.md)
 - [Genezis üzrə istinad](/az/reference/genesis.md)

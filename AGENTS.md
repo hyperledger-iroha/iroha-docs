@@ -22,6 +22,10 @@
   a GitHub-verified signature and be reachable from `source.track`. Refresh with
   the scheduled workflow, or with `pnpm select:iroha` followed by
   `pnpm refresh:iroha --source /path/to/iroha --pin <commit> --ref <ref>`.
+- The SORA Nexus whitepaper PDF is the one exception to that pin. It is listed
+  under `publications` in `provenance/iroha.json` with its own commit, which must
+  also be GitHub-verified and reachable from `source.track`. Rebuild it by hand
+  as described in `provenance/README.md`; refreshes leave it unchanged.
 - Keep generated snippets, OpenAPI, schemas, CLI output, and provenance hashes
   checked in. Review their diffs like source code.
 - Pages cite Iroha source at the pinned commit. After the pin moves, correct the

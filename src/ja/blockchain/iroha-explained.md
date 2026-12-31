@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: a7b76ba4fd704821c0dc651b82c85608ce06212a3b579739e794d84f63974e10
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -91,6 +91,7 @@ Sumeragi は、常にデータ可用性を使用します。これは Iroha 3 �
 - [コンセンサス](/ja/blockchain/consensus.md)
 - [レーンとデータスペース](/ja/blockchain/lanes-and-dataspaces.md)
 - [SORA Nexus サービス](/ja/blockchain/sora-nexus-services.md)
+- [SORA Nexus ホワイトペーパー](/downloads/sora-nexus-whitepaper.pdf)（PDF、英語）
 - [Iroha 3 の起動](/ja/get-started/launch-iroha.md)
 - [ワールド、WSV、Kura ストレージ](/ja/blockchain/world.md)
 - [ジェネシスリファレンス](/ja/reference/genesis.md)

@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: a7b76ba4fd704821c0dc651b82c85608ce06212a3b579739e794d84f63974e10
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -91,6 +91,7 @@ Sumeragi всегда использует механизм доступност
 - [Консенсус](/ru/blockchain/consensus.md)
 - [Полосы и пространства данных](/ru/blockchain/lanes-and-dataspaces.md)
 - [Сервисы SORA Nexus](/ru/blockchain/sora-nexus-services.md)
+- [Технический документ SORA Nexus](/downloads/sora-nexus-whitepaper.pdf) (PDF, на английском языке)
 - [Запуск Iroha 3](/ru/get-started/launch-iroha.md)
 - [Мир, WSV и хранилище Kura](/ru/blockchain/world.md)
 - [Справочник по генезису](/ru/reference/genesis.md)

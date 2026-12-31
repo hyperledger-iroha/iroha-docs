@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: a7b76ba4fd704821c0dc651b82c85608ce06212a3b579739e794d84f63974e10
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -91,6 +91,7 @@ Sumeragi תמיד משתמש בזמינות נתונים. היא חלק מפרו
 - [קונצנזוס](/he/blockchain/consensus.md)
 - [נתיבים ומרחבי נתונים](/he/blockchain/lanes-and-dataspaces.md)
 - [שירותי SORA Nexus](/he/blockchain/sora-nexus-services.md)
+- [הנייר הלבן של SORA Nexus](/downloads/sora-nexus-whitepaper.pdf) (PDF, באנגלית)
 - [הפעלת Iroha 3](/he/get-started/launch-iroha.md)
 - [העולם, WSV והאחסון של Kura](/he/blockchain/world.md)
 - [חומר עזר על בלוק הבראשית](/he/reference/genesis.md)

@@ -95,6 +95,36 @@ describe('Iroha reference refresh', () => {
     expect(await validateProvenance(root)).toEqual([])
   })
 
+  test('keeps publications at their own commit when the pin moves', async () => {
+    const root = await fixture()
+    const content = '%PDF-1.7\n'
+    await mkdir(path.join(root, 'src', 'public', 'downloads'))
+    await writeFile(path.join(root, 'src', 'public', 'downloads', 'paper.pdf'), content)
+    const manifest = JSON.parse(await read(root, 'provenance/iroha.json')) as IrohaProvenance
+    const publications = [
+      {
+        id: 'paper',
+        source: 'specs/paper/paper.tex',
+        ref: REF,
+        commit: OLD,
+        target: 'src/public/downloads/paper.pdf',
+        sha256: sha256(content),
+      },
+    ]
+    await writeFile(path.join(root, 'provenance', 'iroha.json'), JSON.stringify({ ...manifest, publications }))
+    await refreshIroha(
+      root,
+      { sourceDirectory: '/iroha', pin: { commit: NEW, ref: REF } },
+      fakeSource(NEW).dependencies,
+    )
+
+    const refreshed = JSON.parse(await read(root, 'provenance/iroha.json')) as IrohaProvenance
+    expect(refreshed.source.commit).toBe(NEW)
+    expect(refreshed.publications).toEqual(publications)
+    expect(await read(root, 'src/public/downloads/paper.pdf')).toBe(content)
+    expect(await validateProvenance(root)).toEqual([])
+  })
+
   test('points the compatibility snapshot at the new pin without inheriting results', async () => {
     const root = await fixture()
     await refreshIroha(
