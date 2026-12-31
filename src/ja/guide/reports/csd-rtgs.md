@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /guide/reports/csd-rtgs.md
-translation_source_hash: 67f4993bb0a4cb81ef01fe1ef1a8e89a96d69801e2440f0c91725b19d6aa8c79
+translation_source_hash: 7442ba80e6971b0ee73cefc868f845d284f16f02d1e818250dab8c50782c409c
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -55,7 +55,7 @@ iroha --config ./seller.client.toml --fee-payer authority \
 
 ## 2 つのシステムを分離しておく {#keep-the-two-systems-apart}
 
-証券保管機関と中央銀行は、1 つの台帳を共有できないことがよくあります。それぞれに専用の[データスペース](/ja/blockchain/lanes-and-dataspaces.md)を用意し、独自のルールと残高を持たせてください。その場合でも、1 つの決済で両方を対象にできます：
+証券保管機関と中央銀行は、1 つの台帳を共有できないことがよくあります。それぞれに SORA Nexus 上の専用の[データスペース](/ja/blockchain/lanes-and-dataspaces.md)を用意し、独自のルールと残高を持たせてください。その場合でも、1 つの決済で両方を対象にできます：
 
 - [アトミックなプライベート決済](/ja/get-started/atomic-private-settlement.md)は、異なるプライベートデータスペースにあるレグを決済し、金額を非公開に保ちます。
 - [レーンとデータスペース](/ja/blockchain/lanes-and-dataspaces.md)では、1 つのトランザクションで複数のデータスペースをまとめて変更する仕組みを説明しています。

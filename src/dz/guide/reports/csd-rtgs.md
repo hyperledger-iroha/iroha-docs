@@ -1,9 +1,9 @@
 ---
 translation_locale: dz
 translation_source: /guide/reports/csd-rtgs.md
-translation_source_hash: 67f4993bb0a4cb81ef01fe1ef1a8e89a96d69801e2440f0c91725b19d6aa8c79
+translation_source_hash: 7442ba80e6971b0ee73cefc868f845d284f16f02d1e818250dab8c50782c409c
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+claude-opus-5-6
 ---
 
 # CSD དང་ RTGS རྩིས་སྤྲོད {#csd-and-rtgs-settlement}
@@ -55,7 +55,7 @@ iroha --config ./seller.client.toml --fee-payer authority \
 
 ## རིམ་ལུགས་གཉིས་སོ་སོ་སྦེ་བཞག་ནི {#keep-the-two-systems-apart}
 
-བདག་ཉར་ལྟེ་བ་དང་དབུས་དངུལ་ཁང་གཉིས་ཀྱིས་ མང་ཤོས་ཅིག་རྩིས་དེབ་གཅིག་མཉམ་སྤྱོད་འབད་མི་ཚུགས། རེ་རེ་ལུ་རང་སོའི་ལམ་ལུགས་དང་ལྷག་ལུས་ཡོད་པའི་ [གནད་སྡུད་ས་ཁོངས](/dz/blockchain/lanes-and-dataspaces.md) རེ་བྱིན། དེ་སྦེ་རུང་རྩིས་སྤྲོད་གཅིག་ནང་གཉིས་ཆ་ར་ཚུད་ཚུགས།
+བདག་ཉར་ལྟེ་བ་དང་དབུས་དངུལ་ཁང་གཉིས་ཀྱིས་ མང་ཤོས་ཅིག་རྩིས་དེབ་གཅིག་མཉམ་སྤྱོད་འབད་མི་ཚུགས། རེ་རེ་ལུ་ SORA Nexus ནང་རང་སོའི་ལམ་ལུགས་དང་ལྷག་ལུས་ཡོད་པའི་ [གནད་སྡུད་ས་ཁོངས](/dz/blockchain/lanes-and-dataspaces.md) རེ་བྱིན། དེ་སྦེ་རུང་རྩིས་སྤྲོད་གཅིག་ནང་གཉིས་ཆ་ར་ཚུད་ཚུགས།
 
 - [ཁ་དབྱེ་མ་བཏུབ་པའི་གསང་བའི་རྩིས་སྤྲོད](/dz/get-started/atomic-private-settlement.md) ཀྱིས་སྒེར་གྱི་གནད་སྡུད་ས་ཁོངས་སོ་སོ་ནང་ཡོད་མི་ཆ་ཤས་ཚུ་རྩིས་སྤྲོད་འབད་དེ་ འབོར་ཚད་ཚུ་གསང་བ་སྦེ་བཞགཔ་ཨིན།
 - [ལམ་ཕྲན་དང་གནད་སྡུད་ས་ཁོངས](/dz/blockchain/lanes-and-dataspaces.md) ནང་ཚོང་འབྲེལ་གཅིག་གིས་གནད་སྡུད་ས་ཁོངས་ལེ་ཤ་གཅིག་ཁར་ག་དེ་སྦེ་བསྒྱུར་ཚུགསཔ་ཨིན་ན་བཤད་ཡོད།

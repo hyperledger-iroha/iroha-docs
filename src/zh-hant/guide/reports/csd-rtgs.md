@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /guide/reports/csd-rtgs.md
-translation_source_hash: 67f4993bb0a4cb81ef01fe1ef1a8e89a96d69801e2440f0c91725b19d6aa8c79
+translation_source_hash: 7442ba80e6971b0ee73cefc868f845d284f16f02d1e818250dab8c50782c409c
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -55,7 +55,7 @@ iroha --config ./seller.client.toml --fee-payer authority \
 
 ## 讓兩個系統保持分離 {#keep-the-two-systems-apart}
 
-存管機構與中央銀行往往無法共用同一個帳本。讓它們各自擁有自己的[資料空間](/zh-hant/blockchain/lanes-and-dataspaces.md)，並具有各自的規則與餘額。一筆結算仍可涵蓋兩者：
+存管機構與中央銀行往往無法共用同一個帳本。讓它們在 SORA Nexus 上各自擁有自己的[資料空間](/zh-hant/blockchain/lanes-and-dataspaces.md)，並具有各自的規則與餘額。一筆結算仍可涵蓋兩者：
 
 - [原子隱私結算](/zh-hant/get-started/atomic-private-settlement.md)可結算位於不同私有資料空間的結算分支，並對金額保密。
 - [通道與資料空間](/zh-hant/blockchain/lanes-and-dataspaces.md)說明一筆交易如何同時變更多個資料空間。

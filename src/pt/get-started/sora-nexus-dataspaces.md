@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: 276372b4323579a9e2fa92423b62ef2fca23397bca1689537d0139e49645a248
+translation_source_hash: 5423f135d62fee45e2c070261206aaa60cf896e8d2c6f489e899289ac30dcfa3
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -53,7 +53,7 @@ O livro de receitas mantém cada fluxo de trabalho bem delimitado e remete a est
 
 ## 1. Entender o que você está configurando {#_1-understand-what-you-are-setting-up}
 
-No SORA Nexus, um espaço de dados é o ambiente para o estado, a autoridade, a governança, a política de privacidade e acesso e os aplicativos de uma instituição ou de uma aplicação. Uma faixa roteia, dissemina e certifica lotes de transações para um espaço de dados. O catálogo de espaços de dados define os espaços de dados. O catálogo de faixas define as faixas separadamente: cada faixa pertence a um espaço de dados (seu `LaneConfig.dataspace_id`), e um espaço de dados pode ter várias faixas. `LaneId` e `DataSpaceId` são identificadores distintos. A cadeia global sequencia diretamente a faixa `0`; as demais faixas públicas ativas certificam lotes ordenados que a cadeia global mescla e executa sobre o estado compartilhado. Uma raiz de espaço de dados assinada de forma independente, com sua própria gênese assinada, seu próprio State, sua instância de consenso e sua finalidade local, é uma fronteira de execução separada; uma entrada de catálogo ou uma faixa, por si sós, não criam uma. Consulte o [glossário](/pt/reference/glossary.md#data-space).
+No SORA Nexus, um espaço de dados é o ambiente para o estado, a autoridade, a governança, a política de privacidade e acesso e os aplicativos de uma instituição ou de uma aplicação. Uma faixa roteia, dissemina e certifica lotes de transações para um espaço de dados. O catálogo de espaços de dados define os espaços de dados. O catálogo de faixas define as faixas separadamente: cada faixa pertence a um espaço de dados (seu `LaneConfig.dataspace_id`), e um espaço de dados pode ter várias faixas. `LaneId` e `DataSpaceId` são identificadores distintos. A cadeia global sequencia diretamente a faixa `0`; as demais faixas públicas ativas certificam lotes ordenados que a cadeia global mescla e executa sobre o estado compartilhado. Um espaço de dados com finalidade local tem sua própria raiz: uma fronteira de execução separada, com sua própria gênese assinada, seu próprio State e sua instância de consenso. Ele continua vinculado à SORA Nexus, e uma entrada de catálogo ou uma faixa, por si sós, não criam essa raiz. Consulte o [glossário](/pt/reference/glossary.md#data-space).
 
 Um cliente não cria um novo espaço de dados público apenas alterando `client.toml`. A configuração do cliente faz duas coisas:
 

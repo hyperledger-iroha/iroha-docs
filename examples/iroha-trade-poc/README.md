@@ -2,7 +2,7 @@
 
 Run four private validators on one approved Linux x86_64 VM. Start here if your team wants to demonstrate the trade workflow or observe what happens when one validator stops. A single VM outage takes all four validators offline.
 
-The kit creates a standalone permissioned Iroha 3 ledger for integration and failure testing. Connecting it to SORA Nexus as a governed data space requires a separate provisioning step. The included transaction is a signed test message.
+The kit creates a standalone permissioned Iroha 3 ledger for integration and failure testing. This ledger is not a data space. A data space is always attached to SORA Nexus and is provisioned there separately. The included transaction is a signed test message.
 
 ## Start the network
 

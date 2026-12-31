@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /get-started/private-dataspace-fee-sponsor.md
-translation_source_hash: c39584ef74bf7ede899b4825da150752056189e0bb2d996dde756eda60e67f2f
+translation_source_hash: 7cd6f924a63bf3075b7534d1a79092305ade45b33ffe40607aff9744e5ee9486
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -30,10 +30,10 @@ Bu sahifada ikkita keng tarqalgan yondashuv ko‘rsatilgan:
 - **Mahalliy tokendagi komissiyalar**: foydalanuvchi homiyga ilova tokenida to‘laydi, homiy esa tarmoqqa XOR bilan to‘laydi.
 
 ::: warning Homiylik faqat global reyestrda ishlaydi
-O‘zining reyestr ildizini yuritadigan maxfiy ma’lumotlar makoni faqat shu makon ichida mavjud bo‘lgan o‘z komissiya valyutasini belgilaydi va homiylik dasturlarini rad etadi. Uning foydalanuvchilarida shu valyuta bo‘lishi kerak.
+O‘zining reyestr ildizini yuritadigan maxfiy ma’lumotlar makoni baribir SORA Nexus tarmog‘iga ulangan, lekin u faqat shu makon ichida mavjud bo‘lgan o‘z komissiya valyutasini belgilaydi va homiylik dasturlarini rad etadi. Uning foydalanuvchilarida shu valyuta bo‘lishi kerak.
 :::
 
-Avval Taira yoki yopiq sinov tarmog‘idan foydalaning. Yangi maxfiy ma’lumotlar makoni operator va boshqaruv darajasidagi o‘zgarishdir; u mijoz konfiguratsiyasi bilan yaratilmaydi.
+Homiylikni avval Taira yoki yopiq sinov tarmog‘ida sinab ko‘ring. Yangi maxfiy ma’lumotlar makoni SORA Nexus tarmog‘idagi operator va boshqaruv darajasidagi o‘zgarishdir; u mijoz konfiguratsiyasi bilan yaratilmaydi.
 
 ## Namunaviy qiymatlar {#example-values}
 
@@ -84,7 +84,7 @@ description = "Route the team service account to the private dataspace"
 
 Yo‘lak `public` yoki `restricted` bo‘ladi. Ma’lumotlar makoni identifikatori `manifest_hash` dan hosil qilinadi. Marshrutlash qoidasi aynan bitta hisobga, ko‘rsatma nomiga yoki ikkalasiga mos keladi.
 
-Ma’lumotlar makoni katalog yozuvi mustaqil imzolangan ildizni yaratmaydi. Mustaqil ma’lumotlar makoni ildizining o‘z commit qilingan komissiya valyutasi va siyosati bor; ochiq homiy omborlari uning xususiy ildiz komissiyalariga vakolat bera olmaydi. Homiylikni loyihalashdan oldin bajarish ildizini belgilang.
+Ma’lumotlar makoni katalog yozuvi mustaqil imzolangan ildizni yaratmaydi. O‘z ildiziga ega ma’lumotlar makoni SORA Nexus tarmog‘iga ulangan holda qoladi, lekin uning o‘z commit qilingan komissiya valyutasi va siyosati bor; ochiq homiy omborlari uning xususiy ildiz komissiyalariga vakolat bera olmaydi. Homiylikni loyihalashdan oldin bajarish ildizini belgilang.
 
 Foydalanuvchi tranzaksiyalariga o‘tishdan oldin quyidagilarni tekshiring:
 

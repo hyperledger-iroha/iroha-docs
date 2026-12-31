@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/consensus.md
-translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
+translation_source_hash: 42e9deadbe64ad512db0212961a51cd96874e637f777dd99d7ca999cc6ff1c58
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -164,9 +164,9 @@ Zolaq tranzaksiya toplularını sertifikatlaşdırır. O, heç vaxt qlobal vəzi
 
 Beləliklə, zolaqlar tranzaksiyaları qəbul etmək, yaymaq və sertifikatlaşdırmaq üçün tutum əlavə edir. Onlar icra tutumu əlavə etmir: hər şeyi yenə qlobal zəncir icra edir.
 
-Müstəqil imzalanmış məlumat məkanı kökü öz State vəziyyətinə və yerli yekunluğuna malik ayrıca icra sərhədidir. Məlumat məkanı kataloqunda qeydin qeydiyyatı həmin kökü yaratmır. Köklərarası atomiklik ayrıca AMX protokolundan istifadə edir. Sabitlənmiş namizəd versiyada bu yolun pul əməliyyatları və bütöv şəbəkə üzrə uyğunluq təsdiqi hələ açıqdır.
+Yerli yekunluğu olan məlumat məkanının öz imzalanmış kökü var: bu, öz State vəziyyətinə malik ayrıca icra sərhədidir. Kök yenə də SORA Nexus şəbəkəsinə bağlıdır, çünki onun genezisi qlobal zənciri ana zəncir kimi göstərir. Məlumat məkanı kataloqunda qeydin qeydiyyatı həmin kökü yaratmır. Köklərarası atomiklik ayrıca AMX protokolundan istifadə edir. Sabitlənmiş namizəd versiyada bu yolun pul əməliyyatları və bütöv şəbəkə üzrə uyğunluq təsdiqi hələ açıqdır.
 
-[Zolaqlar və məlumat məkanları](/az/blockchain/lanes-and-dataspaces.md) səhifəsi tranzaksiyaların zolağa necə çatdığını, qlobal zəncirin zolaq bloklarını necə birləşdirdiyini, zolaqların nə vaxt açılıb bağlandığını və öz zəncirləri olan məlumat məkanlarının icranı necə miqyaslandırdığını izah edir.
+[Zolaqlar və məlumat məkanları](/az/blockchain/lanes-and-dataspaces.md) səhifəsi tranzaksiyaların zolağa necə çatdığını, qlobal zəncirin zolaq bloklarını necə birləşdirdiyini, zolaqların nə vaxt açılıb bağlandığını və yerli yekunluğu olan məlumat məkanlarının icranı necə miqyaslandırdığını izah edir.
 
 Sabitlənmiş [zolaq tətbiqinə](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/sumeragi/lanes/mod.rs), [zolaq müqaviləsinə](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_lanes.md), [müstəqil məlumat məkanı müqaviləsinə](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi.md) və [uyğunluq təsdiqinin vəziyyətinə](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_goals.md) baxın.
 

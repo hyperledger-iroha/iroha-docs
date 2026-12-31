@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/consensus.md
-translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
+translation_source_hash: 42e9deadbe64ad512db0212961a51cd96874e637f777dd99d7ca999cc6ff1c58
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -164,9 +164,9 @@ iroha --config "$ADMIN_CONFIG" ledger peer list all
 
 因此，通道可以增加接受、散布與認證交易的容量。它們不會增加執行容量：所有內容仍由全域鏈執行。
 
-獨立簽署的資料空間根是獨立的執行邊界，擁有自己的狀態與本地最終性。登記資料空間目錄項目不會建立這個根。跨根原子性使用獨立的 AMX 協定。對這條路徑的貨幣功能與整體網路資格驗證，在固定版本的候選實作中仍未完成。
+具有本地最終性的資料空間擁有自己的已簽署根：它是獨立的執行邊界，擁有自己的狀態。該根仍然接入 SORA Nexus，因為其創世區塊指名全域鏈為父鏈。登記資料空間目錄項目不會建立這個根。跨根原子性使用獨立的 AMX 協定。對這條路徑的貨幣功能與整體網路資格驗證，在固定版本的候選實作中仍未完成。
 
-[通道與資料空間](/zh-hant/blockchain/lanes-and-dataspaces.md)說明了交易如何到達通道、全域鏈如何合併通道區塊、通道何時開啟與關閉，以及擁有自有鏈的資料空間如何擴展執行能力。
+[通道與資料空間](/zh-hant/blockchain/lanes-and-dataspaces.md)說明了交易如何到達通道、全域鏈如何合併通道區塊、通道何時開啟與關閉，以及具有本地最終性的資料空間如何擴展執行能力。
 
 請參閱固定版本中的[通道實作](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/sumeragi/lanes/mod.rs)、[通道規範](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_lanes.md)、[獨立資料空間規範](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi.md)與[資格驗證狀態](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_goals.md)。
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: 276372b4323579a9e2fa92423b62ef2fca23397bca1689537d0139e49645a248
+translation_source_hash: 5423f135d62fee45e2c070261206aaa60cf896e8d2c6f489e899289ac30dcfa3
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -53,7 +53,7 @@ Cada receta se centra en un solo flujo de trabajo y enlaza a esta página cuando
 
 ## 1. Comprender lo que vas a configurar {#_1-understand-what-you-are-setting-up}
 
-En SORA Nexus, un espacio de datos es el entorno para el estado, la autoridad, la gobernanza, la política de privacidad y acceso y las aplicaciones de una institución o de una aplicación. Un carril enruta, difunde y certifica lotes de transacciones para un espacio de datos. El catálogo de espacios de datos define los espacios de datos. El catálogo de carriles define los carriles por separado: cada carril pertenece a un espacio de datos (su `LaneConfig.dataspace_id`), y un espacio de datos puede tener varios carriles. `LaneId` y `DataSpaceId` son identificadores distintos. La cadena global secuencia directamente el carril `0`; los demás carriles públicos activos certifican lotes ordenados que la cadena global fusiona y ejecuta sobre el estado compartido. Una raíz de espacio de datos firmada de forma independiente, con su propio génesis firmado, su propio State, su instancia de consenso y su finalidad local, es un límite de ejecución separado; una entrada de catálogo o un carril por sí solos no crean una. Consulte el [glosario](/es/reference/glossary.md#data-space).
+En SORA Nexus, un espacio de datos es el entorno para el estado, la autoridad, la gobernanza, la política de privacidad y acceso y las aplicaciones de una institución o de una aplicación. Un carril enruta, difunde y certifica lotes de transacciones para un espacio de datos. El catálogo de espacios de datos define los espacios de datos. El catálogo de carriles define los carriles por separado: cada carril pertenece a un espacio de datos (su `LaneConfig.dataspace_id`), y un espacio de datos puede tener varios carriles. `LaneId` y `DataSpaceId` son identificadores distintos. La cadena global secuencia directamente el carril `0`; los demás carriles públicos activos certifican lotes ordenados que la cadena global fusiona y ejecuta sobre el estado compartido. Un espacio de datos con finalidad local tiene su propia raíz: un límite de ejecución separado, con su propio génesis firmado, su propio State y su instancia de consenso. Sigue vinculado a SORA Nexus, y una entrada de catálogo o un carril por sí solos no crean esa raíz. Consulte el [glosario](/es/reference/glossary.md#data-space).
 
 Un cliente no crea un nuevo espacio de datos público simplemente cambiando `client.toml`. La configuración del cliente hace dos cosas:
 

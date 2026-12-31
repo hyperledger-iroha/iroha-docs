@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /reference/glossary.md
-translation_source_hash: 867db4e1702958fe5d2f9143cc9c5a7dc48dcc485a8908d6865754454275f671
+translation_source_hash: 9516ffb8fe005631849cfba38eeb5dc96a05e393634438bf7813ff8fc712d4f8
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
@@ -212,7 +212,7 @@ Kotodama کی سورس لائبریریوں کا پیکج مینیجر۔ [Musubi
 
 ڈیٹا اسپیس اور اس کی [لینز](#lane) الگ الگ ہیں: کئی لینز ایک ڈیٹا اسپیس کی خدمت کر سکتی ہیں، اور لین شامل کرنے سے ڈیٹا اسپیس نہیں بنتی۔ مثال کے طور پر، [SORA Nexus کی طے شدہ ترتیب](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/defaults/nexus/config.toml) `core`، `governance` اور `zk` لینز کو `universal` ڈیٹا اسپیس کو تفویض کرتی ہے۔
 
-آزادانہ طور پر دستخط شدہ ڈیٹا اسپیس روٹ ایک الگ نفاذی حد ہے جس کی اپنی دستخط شدہ جینیسس، اسٹیٹ، اتفاق رائے کی مثال اور مقامی حتمیت ہوتی ہے۔ ڈیٹا اسپیس کیٹلاگ کا اندراج بذاتِ خود ایسا روٹ نہیں بناتا۔ [کثیر لین اتفاق رائے](/ur/blockchain/consensus.md#multilane-consensus) دیکھیں۔
+ہر ڈیٹا اسپیس SORA Nexus سے منسلک ہوتا ہے، چاہے اس کی حتمیت مقامی ہو۔ مقامی حتمیت والے ڈیٹا اسپیس کا اپنا روٹ ہوتا ہے: ایک الگ نفاذی حد، جس کی اپنی دستخط شدہ جینیسس، اسٹیٹ اور اتفاق رائے کی مثال ہوتی ہے۔ جینیسس گلوبل چین کو اس روٹ کی پیرنٹ چین قرار دیتی ہے۔ ڈیٹا اسپیس کیٹلاگ کا اندراج بذاتِ خود ایسا روٹ نہیں بناتا۔ [کثیر لین اتفاق رائے](/ur/blockchain/consensus.md#multilane-consensus) دیکھیں۔
 
 ### لین {#lane}
 

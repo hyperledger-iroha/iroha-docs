@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 92f1c015ccdae1468b145a452012d711498d4a060c164b75ad1a9518046ffdaf
+translation_source_hash: 6334158abe5942cb2e173f44738a330c268b0572bf731a6a4477ac5f1b645366
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -81,7 +81,7 @@ Accept: text/event-stream
 | `manifest_conditional_content` | 访问公开内容包时无需发送任何内容；访问受角色或赞助方限制的内容包时，发送应用账户标头 |
 | `nested_route_authentication` | MCP 工具调用所选路由的凭据，通过工具参数传递 |
 
-API 令牌是节点范围的控制措施。启用后，除表中的凭据之外还需要提供该令牌。独立私有数据空间的根路径始终需要 API 令牌。
+API 令牌是节点范围的控制措施。启用后，除表中的凭据之外还需要提供该令牌。具有本地最终性的私有数据空间始终需要 API 令牌。
 
 ## 试用 Taira 实时路由 {#try-live-taira-routes}
 

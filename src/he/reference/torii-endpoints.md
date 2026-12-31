@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 92f1c015ccdae1468b145a452012d711498d4a060c164b75ad1a9518046ffdaf
+translation_source_hash: 6334158abe5942cb2e173f44738a330c268b0572bf731a6a4477ac5f1b645366
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -81,7 +81,7 @@ Accept: text/event-stream
 | `manifest_conditional_content` | שום דבר עבור חבילת תוכן ציבורית, או כותרות חשבון היישום עבור חבילה שהגישה אליה מותנית בתפקיד או במממן |
 | `nested_route_authentication` | פרטי האימות של נקודת הקצה שקריאה לכלי MCP בוחרת, מועברים בארגומנטים של הכלי |
 
-אסימון ה-API הוא בקרה ברמת הצומת כולו. כשהוא מופעל, הוא חל בנוסף לפרטי האימות שבטבלה. השורש של מרחב נתונים פרטי עצמאי דורש תמיד אסימון API.
+אסימון ה-API הוא בקרה ברמת הצומת כולו. כשהוא מופעל, הוא חל בנוסף לפרטי האימות שבטבלה. מרחב נתונים פרטי עם סופיות מקומית דורש תמיד אסימון API.
 
 ## ניסוי נקודות הקצה הפעילות של Taira {#try-live-taira-routes}
 

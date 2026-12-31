@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 92f1c015ccdae1468b145a452012d711498d4a060c164b75ad1a9518046ffdaf
+translation_source_hash: 6334158abe5942cb2e173f44738a330c268b0572bf731a6a4477ac5f1b645366
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra+claude-opus-5-6
 ---
@@ -81,7 +81,7 @@ Accept: text/event-stream
 | `manifest_conditional_content` | ለይፋዊ የይዘት ጥቅል ምንም አያስፈልግም። መዳረሻው በሚና ወይም ክፍያውን በሚሸፍን መለያ ለተገደበ ጥቅል የመተግበሪያ መለያ ራስጌዎች ያስፈልጋሉ |
 | `nested_route_authentication` | የMCP መሣሪያ ጥሪ የሚመርጠው መስመር የማንነት ማረጋገጫዎች፣ በመሣሪያው ነጋሪ እሴቶች ውስጥ ይተላለፋሉ |
 
-የAPI ቶከን ቁጥጥር መላውን ኖድ ይመለከታል። ሲነቃ በሰንጠረዡ ላይ ከተጠቀሱት የማንነት ማረጋገጫዎች በተጨማሪ ተፈጻሚ ይሆናል። ራሱን የቻለ የግል የውሂብ ቦታ ሥር ሁልጊዜ የAPI ቶከን ይፈልጋል።
+የAPI ቶከን ቁጥጥር መላውን ኖድ ይመለከታል። ሲነቃ በሰንጠረዡ ላይ ከተጠቀሱት የማንነት ማረጋገጫዎች በተጨማሪ ተፈጻሚ ይሆናል። አካባቢያዊ የመጨረሻነት ያለው የግል የውሂብ ቦታ ሁልጊዜ የAPI ቶከን ይፈልጋል።
 
 ## በሥራ ላይ ያሉ የTaira መስመሮችን ይሞክሩ {#try-live-taira-routes}
 

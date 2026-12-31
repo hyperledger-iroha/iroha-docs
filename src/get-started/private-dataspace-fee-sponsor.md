@@ -22,10 +22,10 @@ This page shows two common patterns:
 - **Local-token fees**: the user pays the sponsor in an app token, and the sponsor pays the network in XOR.
 
 ::: warning Sponsorship works on the global ledger only
-A private data space that runs its own ledger root sets its own fee currency, which exists only inside that data space, and rejects sponsor programs. Its users must hold that currency.
+A private data space that runs its own ledger root is still attached to SORA Nexus, but it sets its own fee currency, which exists only inside that data space, and rejects sponsor programs. Its users must hold that currency.
 :::
 
-Use Taira or a private test network first. A new private data space is an operator and governance change; it is not created by client configuration.
+Rehearse sponsorship on Taira or a private test network first. A new private data space is an operator and governance change on SORA Nexus; it is not created by client configuration.
 
 ## Example Values
 
@@ -76,7 +76,7 @@ description = "Route the team service account to the private dataspace"
 
 A lane is `public` or `restricted`. The data space ID is derived from `manifest_hash`. A routing rule matches one exact account, an instruction name, or both.
 
-A data space catalog entry does not create an independently signed root. An independent data space root has its own committed fee currency and policy; public sponsor vaults cannot authorize its private-root fees. Establish the execution root before designing sponsorship.
+A data space catalog entry does not create an independently signed root. A data space with its own root stays attached to SORA Nexus, but it has its own committed fee currency and policy; public sponsor vaults cannot authorize its private-root fees. Establish the execution root before designing sponsorship.
 
 Before moving to user transactions, check that:
 

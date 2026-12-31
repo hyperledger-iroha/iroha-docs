@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: 6fa79c912ae7a67424b0d7b40ec91724a9542d81d177e49fd16be352f15f4f04
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -45,7 +45,7 @@ Iroha 維護一份由帳戶、資產與其他物件組成的共享帳本。用�
 
 ## 多資料空間架構 {#multi-dataspace-architecture}
 
-資料空間是擁有自身名稱、餘額、權限與政策的環境。大多數資料空間位於全域鏈之內：它們共用一個 `World`，並由每個全域驗證節點執行其交易。資料空間也可以是獨立的鏈，擁有自己的已簽署創世區塊、驗證節點與世界狀態。[通道與資料空間](/zh-hant/blockchain/lanes-and-dataspaces.md)比較了這兩種形式。
+資料空間是擁有自身名稱、餘額、權限與政策的 SORA Nexus 環境。大多數資料空間位於全域鏈之內：它們共用一個 `World`，並由每個全域驗證節點執行其交易。資料空間也可以具有本地最終性，並擁有自己的已簽署創世區塊、驗證節點與世界狀態。它仍然接入 SORA Nexus：其創世區塊指名全域鏈為父鏈。[通道與資料空間](/zh-hant/blockchain/lanes-and-dataspaces.md)比較了這兩種形式。
 
 在執行時，資料空間以數值 `DataSpaceId` 和目錄中繼資料表示。`DataSpaceId::UNIVERSAL` 保留為 `0`；預設目錄包含 `universal` 資料空間。每個已設定的資料空間都有：
 
@@ -76,7 +76,7 @@ Iroha 維護一份由帳戶、資產與其他物件組成的共享帳本。用�
 | `governance` | 1 | `public` | 治理指令。 |
 | `zk` | 2 | `public` | 零知識附件與合約部署。 |
 
-`DataSpaceId::UNIVERSAL == 0` 是保留的基準值。上述 `governance` 與 `zk` 名稱識別的是通道，而不是獨立資料空間。不同機構邊界需要明確的資料空間項目；獨立執行還需要經過獨立驗證的根。
+`DataSpaceId::UNIVERSAL == 0` 是保留的基準值。上述 `governance` 與 `zk` 名稱識別的是通道，而不是單獨的資料空間。不同機構邊界需要明確的資料空間項目；自行執行交易的資料空間還需要自己的已簽署根，並接入 SORA Nexus。
 
 同一資料空間的所有通道都具有相同的可見性，而 `universal` 一律為公開。`restricted` 資料空間的交易只會與獲准接收的對等節點共享。單憑可見性並不能使資料具有機密性。
 

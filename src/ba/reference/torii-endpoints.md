@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 92f1c015ccdae1468b145a452012d711498d4a060c164b75ad1a9518046ffdaf
+translation_source_hash: 6334158abe5942cb2e173f44738a330c268b0572bf731a6a4477ac5f1b645366
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra+claude-opus-5-6
 ---
@@ -81,7 +81,7 @@ Accept: text/event-stream
 | `manifest_conditional_content` | Асыҡ контент тупланмаһы өсөн бер нәмә лә кәрәкмәй. Инеүҙе роль йәки спонсор сикләгән тупланма өсөн ҡушымта аккаунтының башлыҡтары кәрәк |
 | `nested_route_authentication` | MCP ҡоралын саҡырғанда һайланған маршруттың таныу мәғлүмәттәре ҡорал аргументтары аша тапшырыла |
 
-API токены бөтә төйөн өсөн ғәмәлдә. Уны ҡулланыу ҡабыҙылғанда, ул таблицалағы таныу мәғлүмәттәренә өҫтәп талап ителә. Бойондороҡһоҙ ябыҡ мәғлүмәт киңлегенең тамыр кимәлендә һәр саҡ API токены кәрәк.
+API токены бөтә төйөн өсөн ғәмәлдә. Уны ҡулланыу ҡабыҙылғанда, ул таблицалағы таныу мәғлүмәттәренә өҫтәп талап ителә. Урындағы һуңғылығы булған ябыҡ мәғлүмәт киңлегенә һәр саҡ API токены кәрәк.
 
 ## Taira-ның ғәмәлдәге маршруттарын һынап ҡарау {#try-live-taira-routes}
 

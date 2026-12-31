@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /reference/glossary.md
-translation_source_hash: 867db4e1702958fe5d2f9143cc9c5a7dc48dcc485a8908d6865754454275f671
+translation_source_hash: 9516ffb8fe005631849cfba38eeb5dc96a05e393634438bf7813ff8fc712d4f8
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
@@ -212,7 +212,7 @@ Kotodama-ს საწყისი კოდის ბიბლიოთეკ�
 
 მონაცემთა სივრცე და მისი [არხები](#lane) განსხვავებული ცნებებია: რამდენიმე არხს შეუძლია ერთი მონაცემთა სივრცის მომსახურება, ხოლო არხის დამატება მონაცემთა სივრცეს არ ქმნის. მაგალითად, [SORA Nexus-ის ნაგულისხმევი კონფიგურაცია](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/defaults/nexus/config.toml) `core`, `governance` და `zk` არხებს `universal` მონაცემთა სივრცეს ანიჭებს.
 
-დამოუკიდებლად ხელმოწერილი მონაცემთა სივრცის ფესვი შესრულების ცალკე საზღვარია საკუთარი ხელმოწერილი genesis-ით, State-ით, კონსენსუსის ინსტანციითა და ლოკალური საბოლოო დადასტურებით. მონაცემთა სივრცის კატალოგის ჩანაწერი თავისთავად ასეთ ფესვს არ ქმნის. იხილეთ [მრავალარხიანი კონსენსუსი](/ka/blockchain/consensus.md#multilane-consensus).
+ყოველი მონაცემთა სივრცე SORA Nexus-თან არის დაკავშირებული, მაშინაც კი, როცა მისი საბოლოო დადასტურება ლოკალურია. ლოკალური საბოლოო დადასტურების მქონე მონაცემთა სივრცეს საკუთარი ფესვი აქვს: ეს არის შესრულების ცალკე საზღვარი საკუთარი ხელმოწერილი genesis-ით, State-ითა და კონსენსუსის ინსტანციით. ამ ფესვის მშობლად genesis გლობალურ ჯაჭვს ასახელებს. მონაცემთა სივრცის კატალოგის ჩანაწერი თავისთავად ასეთ ფესვს არ ქმნის. იხილეთ [მრავალარხიანი კონსენსუსი](/ka/blockchain/consensus.md#multilane-consensus).
 
 ### ზოლი {#lane}
 

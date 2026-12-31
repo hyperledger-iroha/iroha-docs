@@ -1,7 +1,7 @@
 ---
 translation_locale: kk
 translation_source: /reference/glossary.md
-translation_source_hash: 867db4e1702958fe5d2f9143cc9c5a7dc48dcc485a8908d6865754454275f671
+translation_source_hash: 9516ffb8fe005631849cfba38eeb5dc96a05e393634438bf7813ff8fc712d4f8
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
@@ -212,7 +212,7 @@ Kotodama бастапқы код кітапханаларының пакет м�
 
 Деректер кеңістігі мен оның [жолақтары](#lane) — әртүрлі ұғымдар: бір деректер кеңістігіне бірнеше жолақ қызмет көрсете алады, ал жолақ қосу деректер кеңістігін жасамайды. Мысалы, [әдепкі SORA Nexus конфигурациясы](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/defaults/nexus/config.toml) `core`, `governance` және `zk` жолақтарын `universal` деректер кеңістігіне тағайындайды.
 
-Тәуелсіз қол қойылған деректер кеңістігінің түбірі — өзінің қол қойылған генезисі, күйі, консенсус данасы және жергілікті түпкілікті бекітілуі бар бөлек орындау шекарасы. Деректер кеңістігі каталогының жазбасы өздігінен мұндай түбір жасамайды. [Көпжолақты консенсус](/kk/blockchain/consensus.md#multilane-consensus) бөлімін қараңыз.
+Түпкілікті бекітілуі жергілікті болса да, әр деректер кеңістігі SORA Nexus желісіне қосылған. Жергілікті түпкілікті бекітілуі бар деректер кеңістігінің өз түбірі болады: ол — өзінің қол қойылған генезисі, күйі және консенсус данасы бар бөлек орындау шекарасы. Генезис жаһандық тізбекті сол түбірдің аталық тізбегі деп атайды. Деректер кеңістігі каталогының жазбасы өздігінен мұндай түбір жасамайды. [Көпжолақты консенсус](/kk/blockchain/consensus.md#multilane-consensus) бөлімін қараңыз.
 
 ### Жолақ {#lane}
 

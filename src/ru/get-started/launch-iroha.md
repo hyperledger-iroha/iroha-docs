@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 291db8aa03054f2f8c991a2fd686800884a95e9f8449e832742c8e564c29f696
+translation_source_hash: 0ac43e5e6c5f024f01680df00fcb72feaca3137fef1f0e74b4a5106e226bf0df
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+codex+reviewed-supplemental-naming-link
 ---
@@ -153,7 +153,7 @@ kagami docker \
 
 ### Комплект Docker с четырьмя валидаторами {#docker-kit}
 
-Запустите четыре валидатора Iroha 3 на одной виртуальной машине (VM) Linux для проверки интеграции в закрытой среде. Вы отправите подписанную транзакцию, остановите один валидатор и убедитесь, что остальные три подтверждают следующую транзакцию. В результате будет создан автономный реестр с ограниченным доступом. Для подключения его к SORA Nexus в качестве управляемого пространства данных требуется отдельная настройка.
+Запустите четыре валидатора Iroha 3 на одной виртуальной машине (VM) Linux для проверки интеграции в закрытой среде. Вы отправите подписанную транзакцию, остановите один валидатор и убедитесь, что остальные три подтверждают следующую транзакцию. В результате будет создан автономный реестр с ограниченным доступом, а не пространство данных. Пространство данных всегда привязано к SORA Nexus и настраивается там отдельно.
 
 #### Подготовка VM {#prepare-the-vm}
 
@@ -164,7 +164,7 @@ kagami docker \
 [Скачайте комплект для четырёх валидаторов](/downloads/iroha-trade-poc.zip). В него входят сценарий запуска, зафиксированный список зависимостей и два исправления. Комплект собирает свой валидатор и клиент из коммита Iroha `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb`, и каждый валидатор запускает демон `irohad` этого коммита. Эта сборка отличается от коммита `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76`, который описывают [справочник по `iroha3d`](/ru/reference/iroha3d-cli.md) и остальная часть этого сайта. В каталоге, содержащем загруженный файл, проверьте его и распакуйте.
 
 ```sh
-echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check
+echo '0fe5b372afa026073a0fc0d09b26f8bcc24c86c034da6e018d7c726d37aa3b35  iroha-trade-poc.zip' | sha256sum --check
 unzip iroha-trade-poc.zip
 cd iroha-trade-poc
 ```

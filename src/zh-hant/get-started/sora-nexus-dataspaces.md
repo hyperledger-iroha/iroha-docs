@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: 276372b4323579a9e2fa92423b62ef2fca23397bca1689537d0139e49645a248
+translation_source_hash: 5423f135d62fee45e2c070261206aaa60cf896e8d2c6f489e899289ac30dcfa3
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -53,7 +53,7 @@ SORA Nexus 以 Iroha 3 為基礎。請先在 Taira 上開發和測試應用程�
 
 ## 1. 了解您要設定的內容 {#_1-understand-what-you-are-setting-up}
 
-在 SORA Nexus 中，資料空間是承載機構或應用的狀態、權限、治理、隱私與存取策略以及應用程式的環境。通道為資料空間路由、分發和認證交易批次。資料空間目錄定義資料空間。通道目錄則單獨定義通道：每個通道屬於一個資料空間（即其 `LaneConfig.dataspace_id`），而一個資料空間可以擁有多個通道。`LaneId` 和 `DataSpaceId` 是不同的識別碼。全域鏈直接對通道 `0` 進行排序；其他活躍的公共通道認證有序批次，由全域鏈合併這些批次並針對共享狀態執行。獨立簽名的資料空間根擁有自己的已簽名創世、狀態、共識實例和本地最終性，是一個單獨的執行邊界；僅有目錄條目或通道並不會建立這樣的根。請參閱[詞彙表](/zh-hant/reference/glossary.md#data-space)。
+在 SORA Nexus 中，資料空間是承載機構或應用的狀態、權限、治理、隱私與存取策略以及應用程式的環境。通道為資料空間路由、分發和認證交易批次。資料空間目錄定義資料空間。通道目錄則單獨定義通道：每個通道屬於一個資料空間（即其 `LaneConfig.dataspace_id`），而一個資料空間可以擁有多個通道。`LaneId` 和 `DataSpaceId` 是不同的識別碼。全域鏈直接對通道 `0` 進行排序；其他活躍的公共通道認證有序批次，由全域鏈合併這些批次並針對共享狀態執行。具有本地最終性的資料空間擁有自己的根：一個單獨的執行邊界，擁有自己的已簽名創世、狀態和共識實例。它仍然接入 SORA Nexus；僅有目錄條目或通道並不會建立這樣的根。請參閱[詞彙表](/zh-hant/reference/glossary.md#data-space)。
 
 用戶端不會僅因修改 `client.toml` 就建立新的公開資料空間。用戶端設定執行兩項工作：
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /reference/glossary.md
-translation_source_hash: 867db4e1702958fe5d2f9143cc9c5a7dc48dcc485a8908d6865754454275f671
+translation_source_hash: 9516ffb8fe005631849cfba38eeb5dc96a05e393634438bf7813ff8fc712d4f8
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
@@ -212,7 +212,7 @@ Məlumat məkanı bir qurumun və ya tətbiqin vəziyyəti, səlahiyyəti, idar�
 
 Məlumat məkanı və onun [zolaqları](#lane) fərqlidir: bir neçə zolaq bir məlumat məkanına xidmət edə bilər və zolaq əlavə etmək məlumat məkanı yaratmır. Məsələn, [standart SORA Nexus konfiqurasiyası](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/defaults/nexus/config.toml) `core`, `governance` və `zk` zolaqlarını `universal` məlumat məkanına təyin edir.
 
-Müstəqil imzalanmış məlumat məkanı kökü öz imzalanmış genezisi, vəziyyəti, konsensus nüsxəsi və lokal yekunluğu olan ayrıca icra sərhədidir. Məlumat məkanı kataloqu qeydi özlüyündə belə kök yaratmır. [Çoxzolaqlı konsensusa](/az/blockchain/consensus.md#multilane-consensus) baxın.
+Yekunluğu yerli olsa belə, hər məlumat məkanı SORA Nexus şəbəkəsinə bağlıdır. Yerli yekunluğu olan məlumat məkanının öz kökü var: bu, öz imzalanmış genezisi, vəziyyəti və konsensus nüsxəsi olan ayrıca icra sərhədidir. Genezis qlobal zənciri həmin kökün ana zənciri kimi göstərir. Məlumat məkanı kataloqu qeydi özlüyündə belə kök yaratmır. [Çoxzolaqlı konsensusa](/az/blockchain/consensus.md#multilane-consensus) baxın.
 
 ### Zolaq {#lane}
 

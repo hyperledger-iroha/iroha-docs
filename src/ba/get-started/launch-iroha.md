@@ -1,7 +1,7 @@
 ---
 translation_locale: ba
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 291db8aa03054f2f8c991a2fd686800884a95e9f8449e832742c8e564c29f696
+translation_source_hash: 0ac43e5e6c5f024f01680df00fcb72feaca3137fef1f0e74b4a5106e226bf0df
 translation_status: machine-validated
 translation_engine: bing-translator-llm+nllb-200-ct2+reviewed-delta+gpt-6.3-astra+claude-opus-5-6+codex+reviewed-supplemental-naming-link
 ---
@@ -153,7 +153,7 @@ kagami docker \
 
 ### Дүрт валидаторлы Docker комплекты {#docker-kit}
 
-Ябыҡ мөхиттә интеграцияны һынау өсөн бер Linux виртуаль машинаһында (VM) дүрт Iroha 3 валидаторын эшләтеп ебәрегеҙ. Ҡултамға ҡуйылған транзакцияны ебәрегеҙ, бер валидаторҙы туҡтатығыҙ һәм ҡалған өсәүһенең киләһе транзакцияны раҫлай алғанын тикшерегеҙ. Шулай итеп ҡатнашыу өсөн рөхсәт талап иткән айырым реестр төҙөлә. Уны идара ителгән мәғлүмәт киңлеге итеп SORA Nexus селтәренә тоташтырыу өсөн айырым көйләү кәрәк.
+Ябыҡ мөхиттә интеграцияны һынау өсөн бер Linux виртуаль машинаһында (VM) дүрт Iroha 3 валидаторын эшләтеп ебәрегеҙ. Ҡултамға ҡуйылған транзакцияны ебәрегеҙ, бер валидаторҙы туҡтатығыҙ һәм ҡалған өсәүһенең киләһе транзакцияны раҫлай алғанын тикшерегеҙ. Шулай итеп мәғлүмәт киңлеге түгел, ә ҡатнашыу өсөн рөхсәт талап иткән айырым реестр төҙөлә. Мәғлүмәт киңлеге һәр саҡ SORA Nexus селтәренә тоташтырылған була һәм шунда айырым көйләнә.
 
 #### VM әҙерлә {#prepare-the-vm}
 
@@ -164,7 +164,7 @@ Linux x86_64 системаһында Docker Engine, Buildx, Compose v2, Python 
 [Дүрт валидаторлы комплектты йөкләп алығыҙ](/downloads/iroha-trade-poc.zip). Унда эшләтеп ебәреүсе, бикләнгән бәйлелектәр исемлеге һәм ике патч бар. Комплект үҙенең валидаторын һәм клиентын Iroha `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` коммитынан төҙөй, ә һәр валидатор шул коммиттың `irohad` демонын эшләтә. Был төҙөлөш [`iroha3d` белешмәһе](/ba/reference/iroha3d-cli.md) һәм был сайттың ҡалған өлөшө тасуирлаған `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76` коммитынан айырым. Йөкләп алынған файл урынлашҡан каталогта уны тикшерегеҙ һәм асығыҙ.
 
 ```sh
-echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check
+echo '0fe5b372afa026073a0fc0d09b26f8bcc24c86c034da6e018d7c726d37aa3b35  iroha-trade-poc.zip' | sha256sum --check
 unzip iroha-trade-poc.zip
 cd iroha-trade-poc
 ```

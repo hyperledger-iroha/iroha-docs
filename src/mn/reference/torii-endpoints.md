@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 92f1c015ccdae1468b145a452012d711498d4a060c164b75ad1a9518046ffdaf
+translation_source_hash: 6334158abe5942cb2e173f44738a330c268b0572bf731a6a4477ac5f1b645366
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -81,7 +81,7 @@ Accept: text/event-stream
 | `manifest_conditional_content` | Контентын нийтийн багцад юу ч шаардахгүй; үүрэг эсвэл спонсороор хязгаарласан багцад аппликейшний дансны толгойнууд |
 | `nested_route_authentication` | MCP хэрэгслийн дуудлагын сонгосон маршрутын танилтын мэдээлэл, хэрэгслийн аргументаар дамжуулна |
 
-API токен нь зангилааг бүхэлд нь хамарсан хяналт юм. Идэвхжүүлсэн үед хүснэгт дэх танилтын мэдээлэл дээр нэмэгдэж үйлчилнэ. Бие даасан хувийн өгөгдлийн орон зайн үндэс үргэлж API токен шаарддаг.
+API токен нь зангилааг бүхэлд нь хамарсан хяналт юм. Идэвхжүүлсэн үед хүснэгт дэх танилтын мэдээлэл дээр нэмэгдэж үйлчилнэ. Дотоод эцэслэлттэй хувийн өгөгдлийн орон зай үргэлж API токен шаарддаг.
 
 ## Taira-ийн ажиллаж буй маршрутуудыг туршиж үзэх {#try-live-taira-routes}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: 6fa79c912ae7a67424b0d7b40ec91724a9542d81d177e49fd16be352f15f4f04
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -45,7 +45,7 @@ Tranzaksiya ya tam tətbiq olunur, ya da heç tətbiq olunmur. Bir təlimat uğu
 
 ## Çoxlu məlumat məkanı arxitekturası {#multi-dataspace-architecture}
 
-Məlumat məkanı öz adları, balansları, icazələri və siyasəti olan mühitdir. Məlumat məkanlarının çoxu qlobal zəncirin daxilindədir: onlar bir `World` strukturunu paylaşır və qlobal validatorların hər biri onların tranzaksiyalarını icra edir. Məlumat məkanı öz imzalanmış genezisi, validatorları və qlobal vəziyyəti olan müstəqil zəncir də ola bilər. [Zolaqlar və məlumat məkanları](/az/blockchain/lanes-and-dataspaces.md) səhifəsi bu ikisini müqayisə edir.
+Məlumat məkanı öz adları, balansları, icazələri və siyasəti olan SORA Nexus mühitidir. Məlumat məkanlarının çoxu qlobal zəncirin daxilindədir: onlar bir `World` strukturunu paylaşır və qlobal validatorların hər biri onların tranzaksiyalarını icra edir. Məlumat məkanının öz imzalanmış genezisi, validatorları və qlobal vəziyyəti ilə yerli yekunluğu da ola bilər. O, yenə də SORA Nexus şəbəkəsinə bağlıdır: onun genezisi qlobal zənciri ana zəncir kimi göstərir. [Zolaqlar və məlumat məkanları](/az/blockchain/lanes-and-dataspaces.md) səhifəsi bu ikisini müqayisə edir.
 
 İcra zamanı məlumat məkanı ədədi `DataSpaceId` və kataloq metaməlumatı ilə təmsil olunur. `DataSpaceId::UNIVERSAL` üçün `0` ayrılıb; standart kataloq `universal` məlumat məkanını ehtiva edir. Hər konfiqurasiya edilmiş məlumat məkanında bunlar var:
 
@@ -76,7 +76,7 @@ Standart olaraq qovşaq `universal` məlumat məkanında bir zolaqdan istifadə 
 | `governance` | 1 | `public` | İdarəetmə təlimatları. |
 | `zk` | 2 | `public` | Sıfır bilik qoşmaları və müqavilələrin yerləşdirilməsi. |
 
-`DataSpaceId::UNIVERSAL == 0` ayrılmış əsas qiymətdir. Yuxarıdakı `governance` və `zk` adları ayrı məlumat məkanlarını deyil, zolaqları göstərir. Fərqli qurum sərhədləri açıq məlumat məkanı qeydləri tələb edir; müstəqil icra əlavə olaraq müstəqil autentifikasiya edilmiş kök tələb edir.
+`DataSpaceId::UNIVERSAL == 0` ayrılmış əsas qiymətdir. Yuxarıdakı `governance` və `zk` adları ayrı məlumat məkanlarını deyil, zolaqları göstərir. Fərqli qurum sərhədləri açıq məlumat məkanı qeydləri tələb edir; öz tranzaksiyalarını icra edən məlumat məkanına əlavə olaraq SORA Nexus şəbəkəsinə bağlı öz imzalanmış kökü lazımdır.
 
 Məlumat məkanının bütün zolaqlarının görünməsi eynidir və `universal` həmişə açıqdır. `restricted` məlumat məkanına aid tranzaksiyalar yalnız onları almağa icazəsi olan qovşaqlarla paylaşılır. Görünmə təkbaşına məlumatı konfidensial etmir.
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /blockchain/consensus.md
-translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
+translation_source_hash: 42e9deadbe64ad512db0212961a51cd96874e637f777dd99d7ca999cc6ff1c58
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -164,9 +164,9 @@ iroha --config "$ADMIN_CONFIG" ledger peer list all
 
 נתיבים מוסיפים אפוא קיבולת לקבלה, להפצה ולאישור בתעודה של עסקאות. הם אינם מוסיפים קיבולת ביצוע: השרשרת הגלובלית עדיין מריצה הכול.
 
-שורש של מרחב נתונים החתום באופן עצמאי הוא גבול ביצוע נפרד, בעל State וסופיות מקומית משלו. רישום רשומה בקטלוג מרחבי הנתונים אינו יוצר את השורש הזה. אטומיות בין שורשים משתמשת בפרוטוקול AMX הנפרד. כשירות מוניטרית וכשירות הרשת כולה עבור מסלול זה עדיין אינן מוכחות במועמד המקובע.
+למרחב נתונים עם סופיות מקומית יש שורש חתום משלו: גבול ביצוע נפרד, בעל State משלו. השורש עדיין מחובר ל־SORA Nexus, כי בלוק הבראשית שלו נוקב בשרשרת הגלובלית כשרשרת ההורה. רישום רשומה בקטלוג מרחבי הנתונים אינו יוצר את השורש הזה. אטומיות בין שורשים משתמשת בפרוטוקול AMX הנפרד. כשירות מוניטרית וכשירות הרשת כולה עבור מסלול זה עדיין אינן מוכחות במועמד המקובע.
 
-[נתיבים ומרחבי נתונים](/he/blockchain/lanes-and-dataspaces.md) מסביר איך עסקאות מגיעות לנתיב, איך השרשרת הגלובלית ממזגת בלוקי נתיב, מתי נתיבים נפתחים ונסגרים, ואיך מרחבי נתונים עם שרשראות משלהם מגדילים את קיבולת הביצוע.
+[נתיבים ומרחבי נתונים](/he/blockchain/lanes-and-dataspaces.md) מסביר איך עסקאות מגיעות לנתיב, איך השרשרת הגלובלית ממזגת בלוקי נתיב, מתי נתיבים נפתחים ונסגרים, ואיך מרחבי נתונים עם סופיות מקומית מגדילים את קיבולת הביצוע.
 
 ראו את [מימוש הנתיבים](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/sumeragi/lanes/mod.rs), [חוזה הנתיבים](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_lanes.md), [חוזה מרחבי הנתונים העצמאיים](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi.md) ו־[מצב הכשירות](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_goals.md) בגרסה המקובעת.
 

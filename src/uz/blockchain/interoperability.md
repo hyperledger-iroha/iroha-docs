@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/interoperability.md
-translation_source_hash: cc231c577fe547b2c7ab7df5dc4ecc70f1027f9e23338a12ed3797594443795f
+translation_source_hash: f5c05637d8f0c83256bb4a5d606dec6ece652172189c5510d82a333a5c44bf19
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -36,7 +36,7 @@ Validatorlarning uchdan ikki qismidan ko‘pi imzolaganda blok yakuniy bo‘ladi
 Tasdiqnoma uchun `X-Iroha-Finality-Challenge` sarlavhasida kichik harfli o‘n oltilik ko‘rinishdagi yangi 32 baytli tekshiruv qiymati kerak. U bitta tugun nimani ko‘rayotganini bildiradi. U yakuniylik isbotining o‘rnini bosmaydi.
 
 ::: warning
-Bu isbotlar to‘liq bloklarni o‘z ichiga oladi. Ommaviy tarmoqda ularni har kim hisobsiz o‘qiy oladi, jumladan, cheklangan ma’lumotlar makonlariga tegishli yozuvlarni ham. Bunga yo‘l qo‘yib bo‘lmaydigan tugunlarda `torii.require_api_token` ni sozlang. Mustaqil maxfiy ildiz zanjiri har doim o‘z tokenini talab qiladi.
+Bu isbotlar to‘liq bloklarni o‘z ichiga oladi. Ommaviy tarmoqda ularni har kim hisobsiz o‘qiy oladi, jumladan, cheklangan ma’lumotlar makonlariga tegishli yozuvlarni ham. Bunga yo‘l qo‘yib bo‘lmaydigan tugunlarda `torii.require_api_token` ni sozlang. Mahalliy yakuniylikka ega maxfiy ma’lumotlar makoni har doim o‘z tokenini talab qiladi.
 :::
 
 ### Isbotni tekshirish {#check-the-proof}

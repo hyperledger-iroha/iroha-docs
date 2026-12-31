@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /guide/reports/csd-rtgs.md
-translation_source_hash: 67f4993bb0a4cb81ef01fe1ef1a8e89a96d69801e2440f0c91725b19d6aa8c79
+translation_source_hash: 7442ba80e6971b0ee73cefc868f845d284f16f02d1e818250dab8c50782c409c
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -55,7 +55,7 @@ Para trocar duas moedas, use pagamento contra pagamento (PvP) com `iroha app set
 
 ## Manter os dois sistemas separados {#keep-the-two-systems-apart}
 
-Muitas vezes, uma central depositária e um banco central não podem compartilhar um único livro-razão. Dê a cada um seu próprio [espaço de dados](/pt/blockchain/lanes-and-dataspaces.md), com regras e saldos próprios. Uma liquidação ainda pode abranger os dois:
+Muitas vezes, uma central depositária e um banco central não podem compartilhar um único livro-razão. Dê a cada um seu próprio [espaço de dados](/pt/blockchain/lanes-and-dataspaces.md) na SORA Nexus, com regras e saldos próprios. Uma liquidação ainda pode abranger os dois:
 
 - [Liquidação privada atômica](/pt/get-started/atomic-private-settlement.md) liquida partes que estão em espaços de dados privados diferentes e mantém os valores privados.
 - [Pistas e espaços de dados](/pt/blockchain/lanes-and-dataspaces.md) explica como uma transação pode alterar vários espaços de dados em conjunto.

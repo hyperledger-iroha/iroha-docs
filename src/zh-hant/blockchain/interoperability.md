@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /blockchain/interoperability.md
-translation_source_hash: cc231c577fe547b2c7ab7df5dc4ecc70f1027f9e23338a12ed3797594443795f
+translation_source_hash: f5c05637d8f0c83256bb4a5d606dec6ece652172189c5510d82a333a5c44bf19
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -36,7 +36,7 @@ SCCP 已經實作，但尚不具備正式環境資格，且預設不承載任何
 鑑證需要一個全新的 32 位元組挑戰值，以小寫十六進位放在 `X-Iroha-Finality-Challenge` 標頭中。鑑證告訴您某一個節點所看到的內容，並不能取代最終性證明。
 
 ::: warning
-這些證明包含完整的區塊。在公開網路上，任何人無須帳戶即可讀取，包括屬於受限制資料空間的項目。在無法接受這種情況的節點上，請設定 `torii.require_api_token`。獨立的私有根一律要求提供其權杖。
+這些證明包含完整的區塊。在公開網路上，任何人無須帳戶即可讀取，包括屬於受限制資料空間的項目。在無法接受這種情況的節點上，請設定 `torii.require_api_token`。具有本地最終性的私有資料空間一律要求提供其權杖。
 :::
 
 ### 檢查證明 {#check-the-proof}

@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /get-started/private-dataspace-fee-sponsor.md
-translation_source_hash: c39584ef74bf7ede899b4825da150752056189e0bb2d996dde756eda60e67f2f
+translation_source_hash: 7cd6f924a63bf3075b7534d1a79092305ade45b33ffe40607aff9744e5ee9486
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra
+translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra+claude-opus-5-6
 ---
 
 # ለግል የውሂብ ቦታ የአገልግሎት ክፍያዎችን መሸፈን {#sponsor-fees-for-a-private-dataspace}
@@ -30,10 +30,10 @@ translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra
 - **በአካባቢው ቶከን የሚከፈሉ የአገልግሎት ክፍያዎች**፦ ተጠቃሚው ለስፖንሰሩ በመተግበሪያው ቶከን ይከፍላል፣ ስፖንሰሩ ደግሞ ለአውታረ መረቡ በXOR ይከፍላል።
 
 ::: warning ስፖንሰር ክፍያን መሸፈን የሚችለው በአውታረ መረቡ የጋራ መዝገብ ላይ ብቻ ነው
-የራሱን የመዝገብ ሥር የሚያስኬድ የግል የውሂብ ቦታ በዚያው ቦታ ውስጥ ብቻ የሚኖር የራሱን የአገልግሎት ክፍያ ምንዛሬ ይወስናል፣ የስፖንሰር ፕሮግራሞችንም ውድቅ ያደርጋል። ተጠቃሚዎቹ ያንን ምንዛሬ መያዝ አለባቸው።
+የራሱን የመዝገብ ሥር የሚያስኬድ የግል የውሂብ ቦታ አሁንም ከ SORA Nexus ጋር የተገናኘ ነው፤ ነገር ግን በዚያው ቦታ ውስጥ ብቻ የሚኖር የራሱን የአገልግሎት ክፍያ ምንዛሬ ይወስናል፣ የስፖንሰር ፕሮግራሞችንም ውድቅ ያደርጋል። ተጠቃሚዎቹ ያንን ምንዛሬ መያዝ አለባቸው።
 :::
 
-መጀመሪያ Taira ወይም የግል የሙከራ መረብ ይጠቀሙ። አዲስ የግል የውሂብ ቦታ ለመፍጠር ኦፕሬተሩና አስተዳደሩ ለውጥ ማድረግ አለባቸው። በደንበኛ ውቅር አይፈጠርም።
+ስፖንሰርነትን መጀመሪያ በ Taira ወይም በግል የሙከራ መረብ ላይ ይሞክሩ። አዲስ የግል የውሂብ ቦታ ለመፍጠር ኦፕሬተሩና አስተዳደሩ በ SORA Nexus ላይ ለውጥ ማድረግ አለባቸው። በደንበኛ ውቅር አይፈጠርም።
 
 ## የምሳሌ እሴቶች {#example-values}
 
@@ -84,7 +84,7 @@ description = "Route the team service account to the private dataspace"
 
 መስመር `public` ወይም `restricted` ይሆናል። የውሂብ ቦታው ID ከ`manifest_hash` ይገኛል። የመስመር ምርጫ ደንብ ከአንድ የተወሰነ መለያ፣ ከትእዛዝ ስም ወይም ከሁለቱም ጋር ይዛመዳል።
 
-የውሂብ ቦታ ካታሎግ ግቤት በተናጠል የተፈረመ ሥር አይፈጥርም። ገለልተኛ የውሂብ ቦታ ሥር የራሱ commit የተደረገ የክፍያ ምንዛሬና ፖሊሲ አለው፤ ክፍት የስፖንሰር ካዝናዎች የግል ሥሩን ክፍያዎች መፍቀድ አይችሉም። ስፖንሰርሺፕን ከመንደፍዎ በፊት የአፈጻጸም ሥሩን ያቋቁሙ።
+የውሂብ ቦታ ካታሎግ ግቤት በተናጠል የተፈረመ ሥር አይፈጥርም። የራሱ ሥር ያለው የውሂብ ቦታ ከ SORA Nexus ጋር እንደተገናኘ ይቆያል፤ ነገር ግን የራሱ commit የተደረገ የክፍያ ምንዛሬና ፖሊሲ አለው፤ ክፍት የስፖንሰር ካዝናዎች የግል ሥሩን ክፍያዎች መፍቀድ አይችሉም። ስፖንሰርሺፕን ከመንደፍዎ በፊት የአፈጻጸም ሥሩን ያቋቁሙ።
 
 ወደ ተጠቃሚዎች ግብይት ከማለፍዎ በፊት የሚከተሉትን ያረጋግጡ፦
 

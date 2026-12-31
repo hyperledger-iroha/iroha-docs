@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 92f1c015ccdae1468b145a452012d711498d4a060c164b75ad1a9518046ffdaf
+translation_source_hash: 6334158abe5942cb2e173f44738a330c268b0572bf731a6a4477ac5f1b645366
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-source-amendment
 ---
@@ -81,7 +81,7 @@ L’étiquette `authentication` indique les identifiants d’accès qu’une rou
 | `manifest_conditional_content` | Rien pour un ensemble de contenu public, ou les en-têtes de compte d’application pour un ensemble réservé à un rôle ou à un sponsor |
 | `nested_route_authentication` | Les identifiants d’accès de la route sélectionnée par un appel d’outil MCP, transmis dans les arguments de l’outil |
 
-Le jeton d’API est un contrôle à l’échelle du nœud. Lorsqu’il est activé, il s’ajoute aux identifiants d’accès du tableau. La racine d’un espace de données privé indépendant exige toujours un jeton d’API.
+Le jeton d’API est un contrôle à l’échelle du nœud. Lorsqu’il est activé, il s’ajoute aux identifiants d’accès du tableau. Un espace de données privé à finalité locale exige toujours un jeton d’API.
 
 ## Essayer les routes de Taira en direct {#try-live-taira-routes}
 

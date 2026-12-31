@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /get-started/private-dataspace-fee-sponsor.md
-translation_source_hash: c39584ef74bf7ede899b4825da150752056189e0bb2d996dde756eda60e67f2f
+translation_source_hash: 7cd6f924a63bf3075b7534d1a79092305ade45b33ffe40607aff9744e5ee9486
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -30,10 +30,10 @@ Cette page présente deux modèles courants :
 - **Frais en jeton local** : l’utilisateur paie le sponsor dans un jeton de l’application, et le sponsor paie le réseau en XOR.
 
 ::: warning Le sponsoring ne fonctionne que sur le registre global
-Un espace de données privé qui gère sa propre racine de registre définit sa propre monnaie de frais, qui n’existe que dans cet espace, et rejette les programmes de sponsoring. Ses utilisateurs doivent détenir cette monnaie.
+Un espace de données privé qui gère sa propre racine de registre reste rattaché à SORA Nexus, mais il définit sa propre monnaie de frais, qui n’existe que dans cet espace, et rejette les programmes de sponsoring. Ses utilisateurs doivent détenir cette monnaie.
 :::
 
-Utilisez d’abord Taira ou un réseau de test privé. Un nouvel espace de données privé est une modification qui relève des opérateurs et de la gouvernance ; la configuration du client ne le crée pas.
+Testez d’abord le sponsoring sur Taira ou sur un réseau de test privé. Un nouvel espace de données privé est une modification de SORA Nexus qui relève des opérateurs et de la gouvernance ; la configuration du client ne le crée pas.
 
 ## Valeurs d’exemple {#example-values}
 
@@ -84,7 +84,7 @@ description = "Route the team service account to the private dataspace"
 
 Une voie est `public` ou `restricted`. L’ID de l’espace de données est dérivé de `manifest_hash`. Une règle de routage correspond à un compte exact, à un nom d’instruction, ou aux deux.
 
-Une entrée de catalogue d'espaces de données ne crée pas de racine signée indépendamment. Une racine indépendante d'espace de données possède sa propre devise et sa propre politique de frais inscrites dans l'état validé ; les coffres des sponsors publics ne peuvent pas autoriser les frais de cette racine privée. Définissez la racine d'exécution avant de concevoir la prise en charge des frais.
+Une entrée de catalogue d'espaces de données ne crée pas de racine signée indépendamment. Un espace de données doté de sa propre racine reste rattaché à SORA Nexus, mais il possède sa propre devise et sa propre politique de frais inscrites dans l'état validé ; les coffres des sponsors publics ne peuvent pas autoriser les frais de cette racine privée. Définissez la racine d'exécution avant de concevoir la prise en charge des frais.
 
 Avant de passer aux transactions des utilisateurs, vérifiez que :
 

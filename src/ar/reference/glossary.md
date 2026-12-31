@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /reference/glossary.md
-translation_source_hash: 867db4e1702958fe5d2f9143cc9c5a7dc48dcc485a8908d6865754454275f671
+translation_source_hash: 9516ffb8fe005631849cfba38eeb5dc96a05e393634438bf7813ff8fc712d4f8
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
@@ -212,7 +212,7 @@ translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-
 
 مساحة البيانات و[مساراتها](#lane) مختلفة: يمكن لعدة مسارات أن تخدم مساحة بيانات واحدة، وإضافة مسار لا تنشئ مساحة بيانات. على سبيل المثال، يُسند [تكوين SORA Nexus الافتراضي](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/defaults/nexus/config.toml) المسارات `core` و`governance` و`zk` إلى مساحة البيانات `universal`.
 
-جذر مساحة البيانات الموقّع بشكل مستقل هو حد تنفيذ منفصل له كتلة تكوين موقّعة وحالة ونسخة إجماع ونهائية محلية خاصة به. لا يُنشئ إدخال كتالوج مساحات البيانات بحد ذاته مثل هذا الجذر. راجع [إجماع متعدد المسارات](/ar/blockchain/consensus.md#multilane-consensus).
+ترتبط كل مساحة بيانات بمنصة SORA Nexus، حتى عندما تكون نهائيتها محلية. ولمساحة البيانات ذات النهائية المحلية جذر خاص بها: حد تنفيذ منفصل له كتلة تكوين موقّعة وحالة ونسخة إجماع خاصة به. وتسمّي كتلة التكوين السلسلة العالمية سلسلةً أمًّا لذلك الجذر. لا يُنشئ إدخال كتالوج مساحات البيانات بحد ذاته مثل هذا الجذر. راجع [إجماع متعدد المسارات](/ar/blockchain/consensus.md#multilane-consensus).
 
 ### المسار {#lane}
 

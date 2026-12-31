@@ -9,17 +9,17 @@ Use this page to decide which one you need, to understand how a transaction trav
 | What is it?           | An environment for data, authority, and policy                            | A path that certifies batches of transactions                    |
 | How is it identified? | `DataSpaceId`, a number, plus an alias such as `universal`                | `LaneId`, a number                                               |
 | How are they related? | A data space can have several lanes                                       | A lane belongs to exactly one data space                         |
-| Does it hold state?   | Balances and domains belong to it. It can also run its own separate chain | No. A lane never changes the world state                         |
-| What does it scale?   | Execution, when it runs its own chain                                     | Accepting, spreading, and certifying transactions; not execution |
+| Does it hold state?   | Balances and domains belong to it. It can also have its own world state   | No. A lane never changes the world state                         |
+| What does it scale?   | Execution, when it has local finality                                     | Accepting, spreading, and certifying transactions; not execution |
 
 ## Data spaces
 
-Every chain has the `universal` data space, with the reserved ID `0`. Other data spaces have a unique ID and alias. The alias is part of domain names: the domain `payments.universal` is in `universal`. An account ID is not tied to a data space, so one account can work in several of them.
+Every data space is attached to SORA Nexus. ID `0` is reserved for `universal`, the data space of the global chain itself. Other data spaces have a unique ID and alias. The alias is part of domain names: the domain `payments.universal` is in `universal`. An account ID is not tied to a data space, so one account can work in several of them.
 
-A data space exists in one of two forms:
+A data space takes one of two forms. Both are attached to SORA Nexus:
 
 - **Inside the global chain.** Its domains, balances, and rules are kept apart, but it shares the global world state and block history. All global validators execute its transactions.
-- **As an independent chain.** It has its own signed genesis, committee, world state, block store, and finality. Its transactions cost the global chain nothing. See [Data spaces with their own chain](#data-spaces-with-their-own-chain).
+- **With local finality.** It has its own signed genesis, committee, world state, and block store, and it finalizes its own blocks. Its genesis names the global chain as its parent. Its transactions cost the global chain nothing. See [Data spaces with local finality](#data-spaces-with-their-own-chain).
 
 All lanes of a data space are either `public` or `restricted`, never a mix. The `universal` data space is always public. A restricted data space limits which peers receive its transactions while they wait. That alone does not encrypt anything: use [confidential assets](/blockchain/anonymous-transactions.md) when amounts must stay hidden.
 
@@ -97,7 +97,7 @@ At most one automatic change happens in a global block, and `cooldown` blocks mu
 
 More lanes let the network accept and certify more transactions at the same time. They do not raise the number of transactions that the global chain can execute, because every global validator runs all of them, one after another.
 
-The ceiling is set by three values: the input slots of a block, the block's gas limit, and one block per block cadence. Elastic scaling respects it and never opens a lane whose target load would exceed what the global chain can execute. To execute more, give a workload its own chain.
+The ceiling is set by three values: the input slots of a block, the block's gas limit, and one block per block cadence. Elastic scaling respects it and never opens a lane whose target load would exceed what the global chain can execute. To execute more, give a workload a data space with local finality.
 
 ## Configure lanes
 
@@ -122,21 +122,23 @@ The node configuration has its own `nexus.lane_catalog`, `nexus.dataspace_catalo
 
 :::
 
-## Data spaces with their own chain
+## Data spaces with local finality {#data-spaces-with-their-own-chain}
 
-An independent data space is a complete Iroha chain that names the global chain as its parent in its signed genesis. Its validators execute only its own transactions and reach finality without waiting for the global chain. This is how Iroha scales execution: two data spaces do their work at the same time.
+A data space can finalize its own blocks. Its validators execute only its own transactions and reach finality without waiting for the global chain. This is how SORA Nexus scales execution: two data spaces do their work at the same time.
+
+Local finality does not make the data space a separate network. Its signed genesis names the global chain of SORA Nexus as its parent, and it is registered on that chain. The parent cannot be changed later, so a network that you started on its own cannot become a data space.
 
 The global chain stores a small record for each registered data space. The record lets it check that a certificate really comes from that data space, and it is updated each time the data space changes its committee.
 
 ::: warning Maturity
 
-Independent data spaces and the atomic transactions below are implemented and tested in the source, but they are not yet qualified for production. Do not use them for real value.
+Data spaces with local finality and the atomic transactions below are implemented and tested in the source, but they are not yet qualified for production. Do not use them for real value.
 
 :::
 
 ## Atomic transactions across data spaces
 
-An atomic cross-data space transaction, or **AMX**, changes several independent data spaces so that either all of them apply their part or none does. For example, Alice pays yen in one bank's data space while Bob pays dollars in another.
+An atomic cross-data space transaction, or **AMX**, changes several data spaces with local finality so that either all of them apply their part or none does. For example, Alice pays yen in one bank's data space while Bob pays dollars in another.
 
 The global chain acts as the coordinator. It never holds the money.
 
@@ -166,7 +168,7 @@ The owner of a debited account must first grant `CanPrepareAmx`, which approves 
 | Size of one leg                     | 64 KiB                          |
 | Deadline                            | Up to 7,200 global blocks ahead |
 | Transactions waiting for a decision | 4,096                           |
-| Registered independent data spaces  | 256                             |
+| Data spaces with local finality     | 256                             |
 
 An ordinary transaction cannot do this. A node rejects a transaction whose instructions belong to more than one data space. For private settlement between data spaces that share the global chain, see [Run Atomic Private Cross-Data Space Settlement](/get-started/atomic-private-settlement.md).
 

@@ -60,7 +60,8 @@ To exchange two currencies, use payment versus payment (PvP) with
 ## Keep the Two Systems Apart
 
 A depository and a central bank often cannot share one ledger. Give each one its own
-[data space](/blockchain/lanes-and-dataspaces.md), with its own rules and balances.
+[data space](/blockchain/lanes-and-dataspaces.md) on SORA Nexus, with its own rules and
+balances.
 A settlement can still cover both:
 
 - [Atomic Private Settlement](/get-started/atomic-private-settlement.md) settles legs

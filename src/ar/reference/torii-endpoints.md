@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 92f1c015ccdae1468b145a452012d711498d4a060c164b75ad1a9518046ffdaf
+translation_source_hash: 6334158abe5942cb2e173f44738a330c268b0572bf731a6a4477ac5f1b645366
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -81,7 +81,7 @@ Accept: text/event-stream
 | `manifest_conditional_content` | لا شيء لحزمة محتوى عامة، أو ترويسات حساب التطبيق لحزمة مقيّدة بدور أو براعٍ |
 | `nested_route_authentication` | بيانات اعتماد المسار الذي يختاره استدعاء أداة MCP، وتُمرَّر في وسائط الأداة |
 
-رمز API المميز ضابط على مستوى العقدة كلها. وعند تفعيله ينطبق إضافةً إلى بيانات الاعتماد الواردة في الجدول. ويتطلب جذر مساحة البيانات الخاصة المستقلة دائمًا رمز API مميزًا.
+رمز API المميز ضابط على مستوى العقدة كلها. وعند تفعيله ينطبق إضافةً إلى بيانات الاعتماد الواردة في الجدول. وتتطلب مساحة البيانات الخاصة ذات النهائية المحلية دائمًا رمز API مميزًا.
 
 ## تجربة مسارات Taira الحية {#try-live-taira-routes}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 291db8aa03054f2f8c991a2fd686800884a95e9f8449e832742c8e564c29f696
+translation_source_hash: 0ac43e5e6c5f024f01680df00fcb72feaca3137fef1f0e74b4a5106e226bf0df
 translation_status: machine-validated
 translation_engine: bing-translator-llm+nllb-200-ct2+reviewed-delta+claude-opus-5-6+codex+reviewed-supplemental-naming-link
 ---
@@ -153,7 +153,7 @@ kagami docker \
 
 ### 四验证节点 Docker 套件 {#docker-kit}
 
-在一台 Linux 虚拟机 (VM)上运行四个 Iroha 3 验证节点，测试私有环境中的系统集成。先提交一笔已签名的交易，再停止一个验证节点，检查其余三个节点能否确认第二笔交易。这个环境使用独立的许可型账本。若要将该账本作为受治理的数据空间接入 SORA Nexus，还需单独配置。
+在一台 Linux 虚拟机 (VM)上运行四个 Iroha 3 验证节点，测试私有环境中的系统集成。先提交一笔已签名的交易，再停止一个验证节点，检查其余三个节点能否确认第二笔交易。这个环境使用独立的许可型账本，而不是数据空间。数据空间始终接入 SORA Nexus，并需在其中单独配置。
 
 #### 准备 VM {#prepare-the-vm}
 
@@ -164,7 +164,7 @@ kagami docker \
 [下载四验证节点套件](/downloads/iroha-trade-poc.zip)。套件包含启动脚本、锁定版本的依赖项清单和两个补丁。套件从 Iroha 提交 `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` 构建其验证节点和客户端，每个验证节点都运行该提交的 `irohad` 守护进程。此构建独立于提交 `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76`，后者是 [`iroha3d` 参考](/zh-hans/reference/iroha3d-cli.md)和本站其余内容所记录的版本。在下载文件所在的目录中，校验并解压该套件。
 
 ```sh
-echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check
+echo '0fe5b372afa026073a0fc0d09b26f8bcc24c86c034da6e018d7c726d37aa3b35  iroha-trade-poc.zip' | sha256sum --check
 unzip iroha-trade-poc.zip
 cd iroha-trade-poc
 ```

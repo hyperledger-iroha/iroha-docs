@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /reference/glossary.md
-translation_source_hash: 867db4e1702958fe5d2f9143cc9c5a7dc48dcc485a8908d6865754454275f671
+translation_source_hash: 9516ffb8fe005631849cfba38eeb5dc96a05e393634438bf7813ff8fc712d4f8
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
@@ -212,7 +212,7 @@ Un espace de données est un environnement SORA Nexus destiné à l'état, à l'
 
 Un espace de données et ses [voies](#lane) sont distincts : plusieurs voies peuvent desservir un même espace de données, et l'ajout d'une voie ne crée pas d'espace de données. La [configuration SORA Nexus par défaut](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/defaults/nexus/config.toml), par exemple, attribue les voies `core`, `governance` et `zk` à l'espace de données `universal`.
 
-Une racine d'espace de données signée indépendamment est une frontière d'exécution distincte, avec sa propre genèse signée, son propre état (State), sa propre instance de consensus et sa propre finalité locale. Une entrée du catalogue des espaces de données ne crée pas à elle seule une telle racine. Voir [Consensus multivoie](/fr/blockchain/consensus.md#multilane-consensus).
+Chaque espace de données est rattaché à SORA Nexus, même lorsque sa finalité est locale. Un espace de données à finalité locale possède sa propre racine : une frontière d'exécution distincte, avec sa propre genèse signée, son propre état (State) et sa propre instance de consensus. La genèse désigne la chaîne globale comme parente de cette racine. Une entrée du catalogue des espaces de données ne crée pas à elle seule une telle racine. Voir [Consensus multivoie](/fr/blockchain/consensus.md#multilane-consensus).
 
 ### Voie {#lane}
 

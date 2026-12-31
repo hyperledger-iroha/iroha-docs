@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: 276372b4323579a9e2fa92423b62ef2fca23397bca1689537d0139e49645a248
+translation_source_hash: 5423f135d62fee45e2c070261206aaa60cf896e8d2c6f489e899289ac30dcfa3
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -53,7 +53,7 @@ Amaliy misollar to‘plami har bir ish jarayonini alohida yoritadi va Taira mabl
 
 ## 1. Nimani sozlayotganingizni tushunish {#_1-understand-what-you-are-setting-up}
 
-SORA Nexus tizimida ma’lumotlar makoni — muassasa yoki ilovaning holati, vakolati, boshqaruvi, maxfiylik va kirish siyosati hamda ilovalari uchun muhit. Yo‘lak ma’lumotlar makoni uchun tranzaksiya paketlarini yo‘naltiradi, tarqatadi va sertifikatlaydi. Ma’lumotlar makoni katalogi ma’lumotlar makonlarini belgilaydi. Yo‘lak katalogi yo‘laklarni alohida belgilaydi: har bir yo‘lak bitta ma’lumotlar makoniga tegishli (uning `LaneConfig.dataspace_id` qiymati), ma’lumotlar makonida esa bir nechta yo‘lak bo‘lishi mumkin. `LaneId` va `DataSpaceId` — alohida identifikatorlar. Global zanjir `0` yo‘lakni bevosita tartiblaydi; boshqa faol ochiq yo‘laklar esa global zanjir birlashtiradigan va umumiy holatga nisbatan bajaradigan tartiblangan paketlarni sertifikatlaydi. O‘zining imzolangan genezisi, holati (State), konsensus nusxasi va mahalliy yakuniyligiga ega mustaqil imzolangan ma’lumotlar makoni ildizi alohida bajarish chegarasidir; katalog yozuvi yoki yo‘lakning o‘zi bunday ildizni yaratmaydi. [Atamalar lug‘ati](/uz/reference/glossary.md#data-space) ga qarang.
+SORA Nexus tizimida ma’lumotlar makoni — muassasa yoki ilovaning holati, vakolati, boshqaruvi, maxfiylik va kirish siyosati hamda ilovalari uchun muhit. Yo‘lak ma’lumotlar makoni uchun tranzaksiya paketlarini yo‘naltiradi, tarqatadi va sertifikatlaydi. Ma’lumotlar makoni katalogi ma’lumotlar makonlarini belgilaydi. Yo‘lak katalogi yo‘laklarni alohida belgilaydi: har bir yo‘lak bitta ma’lumotlar makoniga tegishli (uning `LaneConfig.dataspace_id` qiymati), ma’lumotlar makonida esa bir nechta yo‘lak bo‘lishi mumkin. `LaneId` va `DataSpaceId` — alohida identifikatorlar. Global zanjir `0` yo‘lakni bevosita tartiblaydi; boshqa faol ochiq yo‘laklar esa global zanjir birlashtiradigan va umumiy holatga nisbatan bajaradigan tartiblangan paketlarni sertifikatlaydi. Mahalliy yakuniylikka ega ma’lumotlar makonining o‘z ildizi bor: bu — o‘zining imzolangan genezisi, holati (State) va konsensus nusxasiga ega alohida bajarish chegarasi. U baribir SORA Nexus tarmog‘iga ulangan; katalog yozuvi yoki yo‘lakning o‘zi bunday ildizni yaratmaydi. [Atamalar lug‘ati](/uz/reference/glossary.md#data-space) ga qarang.
 
 Mijoz faqat `client.toml` ni o‘zgartirish bilan yangi ochiq ma’lumotlar makonini yaratmaydi. Mijozni sozlash ikki ishni bajaradi:
 

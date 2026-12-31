@@ -1,7 +1,7 @@
 ---
 translation_locale: hy
 translation_source: /reference/glossary.md
-translation_source_hash: 867db4e1702958fe5d2f9143cc9c5a7dc48dcc485a8908d6865754454275f671
+translation_source_hash: 9516ffb8fe005631849cfba38eeb5dc96a05e393634438bf7813ff8fc712d4f8
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
@@ -212,7 +212,7 @@ Kotodama-ի սկզբնական կոդի գրադարանների փաթեթնե�
 
 Տվյալների տարածքը և դրա [գոտիները](#lane) տարբեր են․ մի քանի գոտի կարող է սպասարկել մեկ տվյալների տարածք, և գոտու ավելացումը տվյալների տարածք չի ստեղծում։ Օրինակ՝ [SORA Nexus-ի լռելյայն կազմաձևումը](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/defaults/nexus/config.toml) `core`, `governance` և `zk` գոտիները վերագրում է `universal` տվյալների տարածքին։
 
-Անկախ ստորագրված տվյալների տարածքի արմատը առանձին կատարման սահման է՝ իր ստորագրված գենեզիսով, վիճակով, կոնսենսուսի օրինակով և տեղային վերջնականությամբ։ Տվյալների տարածքների կատալոգի գրառումն ինքնին նման արմատ չի ստեղծում։ Տե՛ս [Բազմագոտի կոնսենսուս](/hy/blockchain/consensus.md#multilane-consensus)։
+Յուրաքանչյուր տվյալների տարածք միացված է SORA Nexus-ին, նույնիսկ երբ դրա վերջնականությունը տեղային է։ Տեղային վերջնականությամբ տվյալների տարածքն ունի իր արմատը՝ առանձին կատարման սահման իր ստորագրված գենեզիսով, վիճակով և կոնսենսուսի օրինակով։ Գենեզիսը որպես այդ արմատի ծնող նշում է գլոբալ շղթան։ Տվյալների տարածքների կատալոգի գրառումն ինքնին նման արմատ չի ստեղծում։ Տե՛ս [Բազմագոտի կոնսենսուս](/hy/blockchain/consensus.md#multilane-consensus)։
 
 ### Գոտի {#lane}
 

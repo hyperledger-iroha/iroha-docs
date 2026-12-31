@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /guide/reports/csd-rtgs.md
-translation_source_hash: 67f4993bb0a4cb81ef01fe1ef1a8e89a96d69801e2440f0c91725b19d6aa8c79
+translation_source_hash: 7442ba80e6971b0ee73cefc868f845d284f16f02d1e818250dab8c50782c409c
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -55,7 +55,7 @@ iroha --config ./seller.client.toml --fee-payer authority \
 
 ## Хоёр системийг тусад нь байлгах {#keep-the-two-systems-apart}
 
-Хадгаламжийн байгууллага болон төв банк ихэвчлэн нэг бүртгэлийг хуваалцаж чаддаггүй. Тус бүрд өөрийн дүрэм, үлдэгдэлтэй [өгөгдлийн орон зай](/mn/blockchain/lanes-and-dataspaces.md) өгнө үү. Нэг тооцоо хоёуланг нь хамарсаар байж болно:
+Хадгаламжийн байгууллага болон төв банк ихэвчлэн нэг бүртгэлийг хуваалцаж чаддаггүй. SORA Nexus дээр тус бүрд өөрийн дүрэм, үлдэгдэлтэй [өгөгдлийн орон зай](/mn/blockchain/lanes-and-dataspaces.md) өгнө үү. Нэг тооцоо хоёуланг нь хамарсаар байж болно:
 
 - [Атомар нууцлалтай тооцоо](/mn/get-started/atomic-private-settlement.md) нь өөр өөр хувийн өгөгдлийн орон зайд байгаа хэсгүүдийн тооцоог хийж, дүнг нууцална.
 - [Эгнээ ба өгөгдлийн орон зай](/mn/blockchain/lanes-and-dataspaces.md) нь нэг гүйлгээ хэд хэдэн өгөгдлийн орон зайг хэрхэн хамтад нь өөрчилж болохыг тайлбарлана.

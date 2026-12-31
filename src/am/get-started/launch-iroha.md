@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 291db8aa03054f2f8c991a2fd686800884a95e9f8449e832742c8e564c29f696
+translation_source_hash: 0ac43e5e6c5f024f01680df00fcb72feaca3137fef1f0e74b4a5106e226bf0df
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra+claude-opus-5-6+codex+reviewed-supplemental-naming-link
 ---
@@ -153,7 +153,7 @@ kagami docker \
 
 ### ባለአራት አረጋጋጭ የDocker ኪት {#docker-kit}
 
-የስርዓቶችን ውህደት በግል አካባቢ ለመፈተሽ አራት የIroha 3 አረጋጋጮችን በአንድ የLinux ምናባዊ ማሽን (VM) ላይ ያስኪዱ። የተፈረመ ግብይት ይላኩ፣ አንድ አረጋጋጭ ያቁሙና የቀሩት ሦስቱ ሁለተኛውን ግብይት ማረጋገጣቸውን ይፈትሹ። በዚህ መንገድ ፈቃድ ላላቸው ብቻ የሚከፈት ራሱን የቻለ መዝገብ ይፈጠራል። ይህን መዝገብ እንደ የሚተዳደር የውሂብ ቦታ ከ SORA Nexus ጋር ለማገናኘት የተለየ ዝግጅት ያስፈልጋል።
+የስርዓቶችን ውህደት በግል አካባቢ ለመፈተሽ አራት የIroha 3 አረጋጋጮችን በአንድ የLinux ምናባዊ ማሽን (VM) ላይ ያስኪዱ። የተፈረመ ግብይት ይላኩ፣ አንድ አረጋጋጭ ያቁሙና የቀሩት ሦስቱ ሁለተኛውን ግብይት ማረጋገጣቸውን ይፈትሹ። በዚህ መንገድ የውሂብ ቦታ ሳይሆን ፈቃድ ላላቸው ብቻ የሚከፈት ራሱን የቻለ መዝገብ ይፈጠራል። የውሂብ ቦታ ሁልጊዜ ከ SORA Nexus ጋር የተገናኘ ነው፤ በዚያም ለብቻው ይዘጋጃል።
 
 #### አዘጋጁ VM {#prepare-the-vm}
 
@@ -164,7 +164,7 @@ Linux x86_64 ን ከDocker Engine፣ Buildx፣ Compose v2፣ Python 3.8 ወይ�
 [ባለአራት-አረጋጋጭ ኪት ያውርዱ](/downloads/iroha-trade-poc.zip)። አስጀማሪውን፣ የተቆለፈ የጥገኝነት ዝርዝርን እና ሁለት ጥገናዎችን ያካትታል። ኪቱ አረጋጋጩን እና ደንበኛውን ከIroha ኮሚት `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` ይገነባል፤ እያንዳንዱ አረጋጋጭም የዚያን ኮሚት `irohad` ዴሞን ያሂዳል። ይህ ግንባታ [የ`iroha3d` ማጣቀሻ](/am/reference/iroha3d-cli.md) እና የቀረው የዚህ ድረ-ገጽ ክፍል ከሚገልጹት ኮሚት `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76` የተለየ ነው። ማውረዱን ከያዘው ማውጫ ውስጥ ያረጋግጡ እና ይንቀሉት።
 
 ```sh
-echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check
+echo '0fe5b372afa026073a0fc0d09b26f8bcc24c86c034da6e018d7c726d37aa3b35  iroha-trade-poc.zip' | sha256sum --check
 unzip iroha-trade-poc.zip
 cd iroha-trade-poc
 ```

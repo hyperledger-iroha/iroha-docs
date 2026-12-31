@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: 276372b4323579a9e2fa92423b62ef2fca23397bca1689537d0139e49645a248
+translation_source_hash: 5423f135d62fee45e2c070261206aaa60cf896e8d2c6f489e899289ac30dcfa3
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra+claude-opus-5-6
 ---
@@ -53,7 +53,7 @@ SORA Nexus သည် Iroha 3 ပေါ်တွင် အလုပ်လုပ�
 
 ## 1. ပြင်ဆင်သတ်မှတ်မည့်အရာကို နားလည်ခြင်း {#_1-understand-what-you-are-setting-up}
 
-SORA Nexus တွင် data space ဆိုသည်မှာ အဖွဲ့အစည်းတစ်ခု သို့မဟုတ် အက်ပ်တစ်ခု၏ အခြေအနေ (state)၊ authority၊ အုပ်ချုပ်မှု၊ ကိုယ်ရေးလုံခြုံမှုနှင့် ဝင်ရောက်ခွင့် မူဝါဒနှင့် အက်ပ်များအတွက် ပတ်ဝန်းကျင် ဖြစ်သည်။ Lane တစ်ခုသည် data space တစ်ခုအတွက် transaction batch များကို လမ်းကြောင်းပို့ဆောင်ခြင်း၊ ဖြန့်ဝေခြင်းနှင့် အသိအမှတ်ပြုခြင်း ပြုလုပ်သည်။ Data space ကတ်တလောက်က data space များကို သတ်မှတ်သည်။ Lane ကတ်တလောက်က lane များကို သီးခြားသတ်မှတ်သည်- lane တစ်ခုစီသည် data space တစ်ခု (`LaneConfig.dataspace_id`) နှင့် သက်ဆိုင်ပြီး data space တစ်ခုတွင် lane အများအပြား ရှိနိုင်သည်။ `LaneId` နှင့် `DataSpaceId` တို့သည် ကွဲပြားသော identifier များ ဖြစ်သည်။ Global chain သည် lane `0` ကို တိုက်ရိုက် အစီအစဉ်ချသည်။ အခြား အသက်ဝင်နေသော အများသုံး lane များသည် global chain က ပေါင်းစည်းပြီး မျှဝေထားသော အခြေအနေ (state) အပေါ်တွင် လုပ်ဆောင်သည့် အစီအစဉ်ချထားသော batch များကို အသိအမှတ်ပြုသည်။ ကိုယ်ပိုင် လက်မှတ်ထိုးထားသော genesis၊ State၊ consensus instance နှင့် ဒေသတွင်း finality ပါရှိသော သီးခြားလက်မှတ်ထိုးထားသည့် data space root သည် သီးခြား လုပ်ဆောင်မှု နယ်နိမိတ်တစ်ခု ဖြစ်သည်။ ကတ်တလောက် entry သို့မဟုတ် lane တစ်ခုတည်းဖြင့် ၎င်းကို မဖန်တီးနိုင်ပါ။ [ဝေါဟာရစာရင်း](/my/reference/glossary.md#data-space) ကို ကြည့်ပါ။
+SORA Nexus တွင် data space ဆိုသည်မှာ အဖွဲ့အစည်းတစ်ခု သို့မဟုတ် အက်ပ်တစ်ခု၏ အခြေအနေ (state)၊ authority၊ အုပ်ချုပ်မှု၊ ကိုယ်ရေးလုံခြုံမှုနှင့် ဝင်ရောက်ခွင့် မူဝါဒနှင့် အက်ပ်များအတွက် ပတ်ဝန်းကျင် ဖြစ်သည်။ Lane တစ်ခုသည် data space တစ်ခုအတွက် transaction batch များကို လမ်းကြောင်းပို့ဆောင်ခြင်း၊ ဖြန့်ဝေခြင်းနှင့် အသိအမှတ်ပြုခြင်း ပြုလုပ်သည်။ Data space ကတ်တလောက်က data space များကို သတ်မှတ်သည်။ Lane ကတ်တလောက်က lane များကို သီးခြားသတ်မှတ်သည်- lane တစ်ခုစီသည် data space တစ်ခု (`LaneConfig.dataspace_id`) နှင့် သက်ဆိုင်ပြီး data space တစ်ခုတွင် lane အများအပြား ရှိနိုင်သည်။ `LaneId` နှင့် `DataSpaceId` တို့သည် ကွဲပြားသော identifier များ ဖြစ်သည်။ Global chain သည် lane `0` ကို တိုက်ရိုက် အစီအစဉ်ချသည်။ အခြား အသက်ဝင်နေသော အများသုံး lane များသည် global chain က ပေါင်းစည်းပြီး မျှဝေထားသော အခြေအနေ (state) အပေါ်တွင် လုပ်ဆောင်သည့် အစီအစဉ်ချထားသော batch များကို အသိအမှတ်ပြုသည်။ ဒေသတွင်း finality ရှိသော data space တွင် ကိုယ်ပိုင် root ရှိသည်။ ၎င်းသည် ကိုယ်ပိုင် လက်မှတ်ထိုးထားသော genesis၊ State နှင့် consensus instance ပါရှိသော သီးခြား လုပ်ဆောင်မှု နယ်နိမိတ်တစ်ခု ဖြစ်သည်။ ထို data space သည် SORA Nexus နှင့် ဆက်လက်ချိတ်ဆက်ထားသည်။ ကတ်တလောက် entry သို့မဟုတ် lane တစ်ခုတည်းဖြင့် ထို root ကို မဖန်တီးနိုင်ပါ။ [ဝေါဟာရစာရင်း](/my/reference/glossary.md#data-space) ကို ကြည့်ပါ။
 
 Client သည် `client.toml` ကို ပြောင်းရုံဖြင့် အများသုံး data space အသစ်ကို မဖန်တီးနိုင်ပါ။ Client ပြင်ဆင်တည်ဆောက်မှုသည် အရာနှစ်ခုကို လုပ်သည်:
 

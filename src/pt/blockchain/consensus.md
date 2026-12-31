@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/consensus.md
-translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
+translation_source_hash: 42e9deadbe64ad512db0212961a51cd96874e637f777dd99d7ca999cc6ff1c58
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -164,9 +164,9 @@ Uma pista certifica lotes de transações. Ela nunca altera o estado mundial. A 
 
 As pistas, portanto, aumentam a capacidade de aceitar, distribuir e certificar transações. Elas não aumentam a capacidade de execução: a cadeia global continua executando tudo.
 
-Uma raiz de espaço de dados assinada de forma independente constitui um limite separado de execução, com seu próprio State e finalização local. Registrar uma entrada no catálogo de espaços de dados não cria essa raiz. A atomicidade entre raízes usa o protocolo AMX separado. A qualificação monetária e de toda a rede para esse caminho permanece em aberto no candidato fixado.
+Um espaço de dados com finalização local tem sua própria raiz assinada: um limite separado de execução, com seu próprio State. A raiz continua vinculada à SORA Nexus, porque seu gênesis indica a cadeia global como superior. Registrar uma entrada no catálogo de espaços de dados não cria essa raiz. A atomicidade entre raízes usa o protocolo AMX separado. A qualificação monetária e de toda a rede para esse caminho permanece em aberto no candidato fixado.
 
-[Pistas e espaços de dados](/pt/blockchain/lanes-and-dataspaces.md) explica como as transações chegam a uma pista, como a cadeia global mescla os blocos das pistas, quando as pistas abrem e fecham e como espaços de dados com cadeias próprias escalam a execução.
+[Pistas e espaços de dados](/pt/blockchain/lanes-and-dataspaces.md) explica como as transações chegam a uma pista, como a cadeia global mescla os blocos das pistas, quando as pistas abrem e fecham e como espaços de dados com finalização local escalam a execução.
 
 Consulte a [implementação das faixas](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/sumeragi/lanes/mod.rs), o [contrato das faixas](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_lanes.md), o [contrato dos espaços de dados independentes](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi.md) e o [status de qualificação](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_goals.md) no commit fixado.
 

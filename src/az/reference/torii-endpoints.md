@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 92f1c015ccdae1468b145a452012d711498d4a060c164b75ad1a9518046ffdaf
+translation_source_hash: 6334158abe5942cb2e173f44738a330c268b0572bf731a6a4477ac5f1b645366
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -81,7 +81,7 @@ Kataloqa əsaslanan hər OpenAPI əməliyyatında `x-iroha-route-auth` obyekti v
 | `manifest_conditional_content` | Açıq məzmun dəsti üçün heç nə, rol və ya sponsorla məhdudlaşdırılmış dəst üçün isə tətbiq hesabı başlıqları |
 | `nested_route_authentication` | MCP alət çağırışının seçdiyi marşrutun giriş məlumatları; alətin arqumentlərində ötürülür |
 
-API tokeni bütün qovşağa aid nəzarət vasitəsidir. Aktivləşdirildikdə o, cədvəldəki giriş məlumatlarına əlavə olaraq tətbiq edilir. Müstəqil özəl məlumat məkanının kökü həmişə API tokeni tələb edir.
+API tokeni bütün qovşağa aid nəzarət vasitəsidir. Aktivləşdirildikdə o, cədvəldəki giriş məlumatlarına əlavə olaraq tətbiq edilir. Yerli yekunluğu olan özəl məlumat məkanı həmişə API tokeni tələb edir.
 
 ## Canlı Taira marşrutlarını sınayın {#try-live-taira-routes}
 

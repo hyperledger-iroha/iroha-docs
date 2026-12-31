@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /get-started/private-dataspace-fee-sponsor.md
-translation_source_hash: c39584ef74bf7ede899b4825da150752056189e0bb2d996dde756eda60e67f2f
+translation_source_hash: 7cd6f924a63bf3075b7534d1a79092305ade45b33ffe40607aff9744e5ee9486
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -30,10 +30,10 @@ Bu səhifə iki geniş yayılmış üsulu göstərir:
 - **Lokal tokenlə komissiya**: istifadəçi sponsora tətbiq tokeni ilə, sponsor isə şəbəkəyə XOR ilə ödəyir.
 
 ::: warning Sponsorluq yalnız qlobal reyestrdə işləyir
-Öz reyestr kökünü işlədən özəl məlumat məkanı yalnız həmin məlumat məkanının daxilində mövcud olan öz komissiya valyutasını təyin edir və sponsor proqramlarını rədd edir. Onun istifadəçilərində həmin valyuta olmalıdır.
+Öz reyestr kökünü işlədən özəl məlumat məkanı yenə də SORA Nexus şəbəkəsinə bağlıdır, lakin yalnız həmin məlumat məkanının daxilində mövcud olan öz komissiya valyutasını təyin edir və sponsor proqramlarını rədd edir. Onun istifadəçilərində həmin valyuta olmalıdır.
 :::
 
-Əvvəlcə Taira-dan və ya özəl test şəbəkəsindən istifadə edin. Yeni özəl məlumat məkanı operator və idarəetmə dəyişikliyidir; o, müştəri konfiqurasiyası ilə yaradılmır.
+Sponsorluğu əvvəlcə Taira-da və ya özəl test şəbəkəsində sınaqdan keçirin. Yeni özəl məlumat məkanı SORA Nexus şəbəkəsində operator və idarəetmə dəyişikliyidir; o, müştəri konfiqurasiyası ilə yaradılmır.
 
 ## Nümunə dəyərlər {#example-values}
 
@@ -84,7 +84,7 @@ description = "Route the team service account to the private dataspace"
 
 Zolaq `public` və ya `restricted` olur. Məlumat məkanının ID-si `manifest_hash` dəyərindən törədilir. Marşrutlaşdırma qaydası bir dəqiq hesaba, təlimat adına və ya hər ikisinə uyğun gəlir.
 
-Məlumat məkanı kataloqundakı qeyd müstəqil imzalanmış kök yaratmır. Müstəqil məlumat məkanı kökünün öz təsdiqlənmiş haqq valyutası və siyasəti var; açıq sponsor anbarları onun özəl kök haqlarına səlahiyyət verə bilməz. Sponsorluğu layihələndirməzdən əvvəl icra kökünü müəyyən edin.
+Məlumat məkanı kataloqundakı qeyd müstəqil imzalanmış kök yaratmır. Öz kökü olan məlumat məkanı SORA Nexus şəbəkəsinə bağlı qalır, lakin onun öz təsdiqlənmiş haqq valyutası və siyasəti var; açıq sponsor anbarları onun özəl kök haqlarına səlahiyyət verə bilməz. Sponsorluğu layihələndirməzdən əvvəl icra kökünü müəyyən edin.
 
 İstifadəçi tranzaksiyalarına keçməzdən əvvəl bunları yoxlayın:
 

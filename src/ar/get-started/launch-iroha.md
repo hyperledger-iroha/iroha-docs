@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 291db8aa03054f2f8c991a2fd686800884a95e9f8449e832742c8e564c29f696
+translation_source_hash: 0ac43e5e6c5f024f01680df00fcb72feaca3137fef1f0e74b4a5106e226bf0df
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+codex+reviewed-supplemental-naming-link
 ---
@@ -153,7 +153,7 @@ kagami docker \
 
 ### عُدّة Docker بأربعة مدققين {#docker-kit}
 
-شغّل أربع عُقَد تحقق من Iroha 3 على آلة افتراضية (VM) واحدة بنظام Linux لاختبار التكامل في بيئة خاصة. سترسل معاملة موقعة، ثم توقف إحدى العُقَد وتتحقق من أن العُقَد الثلاث الأخرى تثبّت معاملة ثانية في السجل. بهذه الطريقة تُنشئ سجلاً مستقلاً لا يشارك فيه إلا من لديه إذن. ويتطلب ربطه بمنصة SORA Nexus بوصفه مساحة بيانات تخضع للحوكمة إعداداً منفصلاً.
+شغّل أربع عُقَد تحقق من Iroha 3 على آلة افتراضية (VM) واحدة بنظام Linux لاختبار التكامل في بيئة خاصة. سترسل معاملة موقعة، ثم توقف إحدى العُقَد وتتحقق من أن العُقَد الثلاث الأخرى تثبّت معاملة ثانية في السجل. بهذه الطريقة تُنشئ سجلاً مستقلاً لا يشارك فيه إلا من لديه إذن، وليس مساحة بيانات. فمساحة البيانات مرتبطة دائماً بمنصة SORA Nexus وتُجهَّز فيها بصورة منفصلة.
 
 #### إعداد VM {#prepare-the-vm}
 
@@ -164,7 +164,7 @@ kagami docker \
 [نزّل حزمة عُقَد التحقق الأربع](/downloads/iroha-trade-poc.zip). تتضمن الحزمة برنامج التشغيل وقائمة تبعيات مقفلة ورقعتين. تبني الحزمة عقدة التحقق والعميل من الإيداع البرمجي `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` في Iroha، وتشغّل كل عقدة تحقق البرنامج الخفي `irohad` من ذلك الإيداع. هذا البناء منفصل عن الإيداع `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76` الذي يوثّقه [مرجع `iroha3d`](/ar/reference/iroha3d-cli.md) وبقية هذا الموقع. من الدليل الذي يحتوي على الملف المنزَّل، تحقّق منه ثم فكّ ضغطه.
 
 ```sh
-echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check
+echo '0fe5b372afa026073a0fc0d09b26f8bcc24c86c034da6e018d7c726d37aa3b35  iroha-trade-poc.zip' | sha256sum --check
 unzip iroha-trade-poc.zip
 cd iroha-trade-poc
 ```

@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: 276372b4323579a9e2fa92423b62ef2fca23397bca1689537d0139e49645a248
+translation_source_hash: 5423f135d62fee45e2c070261206aaa60cf896e8d2c6f489e899289ac30dcfa3
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -53,7 +53,7 @@ Nümunələr toplusu hər iş axınını dar çərçivədə saxlayır və Taira 
 
 ## 1. Nəyi qurduğunuzu anlayın {#_1-understand-what-you-are-setting-up}
 
-SORA Nexus-da məlumat məkanı bir qurumun və ya tətbiqin vəziyyəti, səlahiyyəti, idarəetməsi, məxfilik və giriş siyasəti, habelə tətbiqləri üçün mühitdir. Zolaq məlumat məkanı üçün əməliyyat paketlərini marşrutlaşdırır, yayır və sertifikatlaşdırır. Məlumat məkanı kataloqu məlumat məkanlarını müəyyən edir. Zolaq kataloqu zolaqları ayrıca müəyyən edir: hər zolaq bir məlumat məkanına aiddir (onun `LaneConfig.dataspace_id` sahəsi), bir məlumat məkanının isə bir neçə zolağı ola bilər. `LaneId` və `DataSpaceId` fərqli identifikatorlardır. Qlobal zəncir `0` zolağını birbaşa sıralayır; digər aktiv ictimai zolaqlar qlobal zəncirin birləşdirdiyi və ortaq vəziyyətə qarşı icra etdiyi sıralanmış paketləri sertifikatlaşdırır. Öz imzalanmış genezisi, vəziyyəti, konsensus nüsxəsi və lokal yekunluğu olan müstəqil imzalanmış məlumat məkanı kökü ayrıca icra sərhədidir; təkcə kataloq qeydi və ya zolaq belə kök yaratmır. [Lüğətə](/az/reference/glossary.md#data-space) baxın.
+SORA Nexus-da məlumat məkanı bir qurumun və ya tətbiqin vəziyyəti, səlahiyyəti, idarəetməsi, məxfilik və giriş siyasəti, habelə tətbiqləri üçün mühitdir. Zolaq məlumat məkanı üçün əməliyyat paketlərini marşrutlaşdırır, yayır və sertifikatlaşdırır. Məlumat məkanı kataloqu məlumat məkanlarını müəyyən edir. Zolaq kataloqu zolaqları ayrıca müəyyən edir: hər zolaq bir məlumat məkanına aiddir (onun `LaneConfig.dataspace_id` sahəsi), bir məlumat məkanının isə bir neçə zolağı ola bilər. `LaneId` və `DataSpaceId` fərqli identifikatorlardır. Qlobal zəncir `0` zolağını birbaşa sıralayır; digər aktiv ictimai zolaqlar qlobal zəncirin birləşdirdiyi və ortaq vəziyyətə qarşı icra etdiyi sıralanmış paketləri sertifikatlaşdırır. Yerli yekunluğu olan məlumat məkanının öz kökü var: bu, öz imzalanmış genezisi, vəziyyəti və konsensus nüsxəsi olan ayrıca icra sərhədidir. O, yenə də SORA Nexus şəbəkəsinə bağlıdır və təkcə kataloq qeydi və ya zolaq belə kök yaratmır. [Lüğətə](/az/reference/glossary.md#data-space) baxın.
 
 Müştəri sadəcə `client.toml` faylını dəyişməklə yeni ictimai məlumat məkanı yaratmır. Müştəri quraşdırması iki iş görür:
 

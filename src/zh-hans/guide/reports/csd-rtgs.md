@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /guide/reports/csd-rtgs.md
-translation_source_hash: 67f4993bb0a4cb81ef01fe1ef1a8e89a96d69801e2440f0c91725b19d6aa8c79
+translation_source_hash: 7442ba80e6971b0ee73cefc868f845d284f16f02d1e818250dab8c50782c409c
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -55,7 +55,7 @@ iroha --config ./seller.client.toml --fee-payer authority \
 
 ## 保持两个系统相互独立 {#keep-the-two-systems-apart}
 
-存管机构和中央银行通常无法共用一个账本。为每一方提供自己的[数据空间](/zh-hans/blockchain/lanes-and-dataspaces.md)，各自拥有自己的规则和余额。一次结算仍可以涵盖两者：
+存管机构和中央银行通常无法共用一个账本。在 SORA Nexus 上为每一方提供自己的[数据空间](/zh-hans/blockchain/lanes-and-dataspaces.md)，各自拥有自己的规则和余额。一次结算仍可以涵盖两者：
 
 - [原子隐私结算](/zh-hans/get-started/atomic-private-settlement.md)对位于不同私有数据空间的结算分支进行结算，并对金额保密。
 - [通道与数据空间](/zh-hans/blockchain/lanes-and-dataspaces.md)说明一笔交易如何同时更改多个数据空间。
