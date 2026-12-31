@@ -63,10 +63,16 @@
   data space model. The global chain sequences lane `0` directly; other active
   public lanes certify ordered batches that the global chain merges and executes
   against shared state. Lane certification is not separate state finality.
+- Every data space is attached to SORA Nexus, even when its finality is local.
+  Never write or imply that a data space can exist without SORA Nexus, and do not
+  call one an "independent chain" or say that it runs "its own chain". Prefer
+  "data space with local finality", and say in the same passage that it is
+  attached to SORA Nexus. A separate Iroha network is not a data space.
 - An independently executing data space root has its own signed genesis, State,
-  consensus instance, and local finality. Do not infer an independent root from
-  a data space catalog entry or a lane. Do not describe every data space as having
-  a separate root.
+  consensus instance, and local finality. Its genesis names the global chain as
+  its parent (`SumeragiRootScope::Dataspace`). Do not infer an independent root
+  from a data space catalog entry or a lane. Do not describe every data space as
+  having a separate root.
 - Before drafting SORA Nexus material, read the [data space and lane glossary](src/reference/glossary.md#data-space)
   and confirm any execution/finality claims against the implementation. Use
   "Bank A's data space uses a lane to route transactions," never "Bank A is a lane."
