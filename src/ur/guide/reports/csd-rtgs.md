@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /guide/reports/csd-rtgs.md
-translation_source_hash: 67f4993bb0a4cb81ef01fe1ef1a8e89a96d69801e2440f0c91725b19d6aa8c79
+translation_source_hash: 7442ba80e6971b0ee73cefc868f845d284f16f02d1e818250dab8c50782c409c
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -55,7 +55,7 @@ iroha --config ./seller.client.toml --fee-payer authority \
 
 ## دونوں نظاموں کو الگ رکھیں {#keep-the-two-systems-apart}
 
-ڈپازٹری اور مرکزی بینک اکثر ایک ہی لیجر مشترکہ طور پر استعمال نہیں کر سکتے۔ ہر ایک کو اس کا اپنا [ڈیٹا اسپیس](/ur/blockchain/lanes-and-dataspaces.md) دیں، جس کے اپنے اصول اور بیلنس ہوں۔ تصفیہ پھر بھی دونوں کا احاطہ کر سکتا ہے:
+ڈپازٹری اور مرکزی بینک اکثر ایک ہی لیجر مشترکہ طور پر استعمال نہیں کر سکتے۔ ہر ایک کو SORA Nexus پر اس کا اپنا [ڈیٹا اسپیس](/ur/blockchain/lanes-and-dataspaces.md) دیں، جس کے اپنے اصول اور بیلنس ہوں۔ تصفیہ پھر بھی دونوں کا احاطہ کر سکتا ہے:
 
 - [اٹامک نجی تصفیہ](/ur/get-started/atomic-private-settlement.md) مختلف نجی ڈیٹا اسپیسز میں موجود حصوں کا تصفیہ کرتا ہے اور رقوم کو نجی رکھتا ہے۔
 - [لینز اور ڈیٹا اسپیسز](/ur/blockchain/lanes-and-dataspaces.md) میں وضاحت ہے کہ ایک ٹرانزیکشن کئی ڈیٹا اسپیسز کو ایک ساتھ کیسے بدل سکتی ہے۔

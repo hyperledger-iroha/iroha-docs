@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /blockchain/lanes-and-dataspaces.md
-translation_source_hash: 168983c8c68c2a6dc74386ea1f3ce7d51a88ac2d5066f63ceb0cdf9c2bebff17
+translation_source_hash: f0e70842053f7b6067dc9f074e8b7d256330527a5693a393a90370858d3afd72
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -17,17 +17,17 @@ Use esta página para decidir de qual dos dois você precisa, entender como uma 
 | O que é? | Um ambiente para dados, autoridade e políticas | Um caminho que certifica lotes de transações |
 | Como é identificado? | `DataSpaceId`, um número, mais um alias como `universal` | `LaneId`, um número |
 | Como se relacionam? | Um espaço de dados pode ter várias pistas | Uma pista pertence a exatamente um espaço de dados |
-| Mantém estado? | Os saldos e os domínios pertencem a ele. Também pode operar sua própria cadeia separada | Não. Uma pista nunca altera o estado mundial |
-| O que ele escala? | A execução, quando opera sua própria cadeia | A aceitação, a distribuição e a certificação de transações; não a execução |
+| Mantém estado? | Os saldos e os domínios pertencem a ele. Também pode ter seu próprio estado mundial | Não. Uma pista nunca altera o estado mundial |
+| O que ele escala? | A execução, quando tem finalidade local | A aceitação, a distribuição e a certificação de transações; não a execução |
 
 ## Espaços de dados {#data-spaces}
 
-Toda cadeia tem o espaço de dados `universal`, com o ID reservado `0`. Os outros espaços de dados têm um ID e um alias únicos. O alias faz parte dos nomes de domínio: o domínio `payments.universal` está em `universal`. Um ID de conta não está vinculado a um espaço de dados, portanto uma mesma conta pode atuar em vários deles.
+Todo espaço de dados está vinculado à SORA Nexus. O ID `0` é reservado para `universal`, o espaço de dados da própria cadeia global. Os outros espaços de dados têm um ID e um alias únicos. O alias faz parte dos nomes de domínio: o domínio `payments.universal` está em `universal`. Um ID de conta não está vinculado a um espaço de dados, portanto uma mesma conta pode atuar em vários deles.
 
-Um espaço de dados existe em uma de duas formas:
+Um espaço de dados assume uma de duas formas. Ambas estão vinculadas à SORA Nexus:
 
 - **Dentro da cadeia global.** Seus domínios, saldos e regras são mantidos à parte, mas ele compartilha o estado mundial e o histórico de blocos globais. Todos os validadores globais executam suas transações.
-- **Como cadeia independente.** Ele tem seu próprio gênesis assinado, comitê, estado mundial, armazenamento de blocos e finalidade. Suas transações não custam nada à cadeia global. Consulte [Espaços de dados com cadeia própria](#data-spaces-with-their-own-chain).
+- **Com finalidade local.** Ele tem seu próprio gênesis assinado, comitê, estado mundial e armazenamento de blocos, e finaliza seus próprios blocos. Seu gênesis indica a cadeia global como superior. Suas transações não custam nada à cadeia global. Consulte [Espaços de dados com finalidade local](#data-spaces-with-their-own-chain).
 
 Todas as pistas de um espaço de dados são `public` ou `restricted`, nunca uma mistura das duas. O espaço de dados `universal` é sempre público. Um espaço de dados restrito limita quais nós recebem suas transações enquanto elas aguardam. Isso, por si só, não criptografa nada: use [ativos confidenciais](/pt/blockchain/anonymous-transactions.md) quando os valores precisarem permanecer ocultos.
 
@@ -105,7 +105,7 @@ No máximo uma mudança automática acontece em um bloco global, e `cooldown` bl
 
 Com mais pistas, a rede pode aceitar e certificar mais transações ao mesmo tempo. Elas não aumentam o número de transações que a cadeia global pode executar, porque cada validador global executa todas elas, uma após a outra.
 
-O teto é definido por três valores: os slots de entrada de um bloco, o limite de gás do bloco e um bloco por período da cadência de blocos. O escalonamento elástico respeita esse teto e nunca abre uma pista cuja carga-alvo excederia o que a cadeia global consegue executar. Para executar mais, dê a uma carga de trabalho sua própria cadeia.
+O teto é definido por três valores: os slots de entrada de um bloco, o limite de gás do bloco e um bloco por período da cadência de blocos. O escalonamento elástico respeita esse teto e nunca abre uma pista cuja carga-alvo excederia o que a cadeia global consegue executar. Para executar mais, dê a uma carga de trabalho um espaço de dados com finalidade local.
 
 ## Configurar pistas {#configure-lanes}
 
@@ -130,21 +130,23 @@ A configuração do nó tem seus próprios `nexus.lane_catalog`, `nexus.dataspac
 
 :::
 
-## Espaços de dados com cadeia própria {#data-spaces-with-their-own-chain}
+## Espaços de dados com finalidade local {#data-spaces-with-their-own-chain}
 
-Um espaço de dados independente é uma cadeia completa do Iroha que indica a cadeia global como superior em seu gênesis assinado. Seus validadores executam apenas as transações dela e alcançam a finalidade sem esperar pela cadeia global. É assim que o Iroha escala a execução: dois espaços de dados fazem seu trabalho ao mesmo tempo.
+Um espaço de dados pode finalizar seus próprios blocos. Seus validadores executam apenas as transações dele e alcançam a finalidade sem esperar pela cadeia global. É assim que a SORA Nexus escala a execução: dois espaços de dados fazem seu trabalho ao mesmo tempo.
+
+A finalidade local não transforma o espaço de dados em uma rede separada. Seu gênesis assinado indica a cadeia global da SORA Nexus como superior, e o espaço de dados é registrado nessa cadeia. A cadeia superior não pode ser alterada depois, portanto uma rede que você iniciou por conta própria não pode se tornar um espaço de dados.
 
 A cadeia global armazena um pequeno registro para cada espaço de dados registrado. O registro permite que ela verifique que um certificado realmente vem desse espaço de dados e é atualizado cada vez que o espaço de dados muda seu comitê.
 
 ::: warning Maturidade
 
-Os espaços de dados independentes e as transações atômicas abaixo estão implementados e testados no código-fonte, mas ainda não estão qualificados para produção. Não os use para valores reais.
+Os espaços de dados com finalidade local e as transações atômicas abaixo estão implementados e testados no código-fonte, mas ainda não estão qualificados para produção. Não os use para valores reais.
 
 :::
 
 ## Transações atômicas entre espaços de dados {#atomic-transactions-across-data-spaces}
 
-Uma transação atômica entre espaços de dados, ou **AMX**, altera vários espaços de dados independentes de modo que todos apliquem sua parte ou nenhum a aplique. Por exemplo, Alice paga ienes no espaço de dados de um banco enquanto Bob paga dólares em outro.
+Uma transação atômica entre espaços de dados, ou **AMX**, altera vários espaços de dados com finalidade local de modo que todos apliquem sua parte ou nenhum a aplique. Por exemplo, Alice paga ienes no espaço de dados de um banco enquanto Bob paga dólares em outro.
 
 A cadeia global atua como coordenadora. Ela nunca guarda o dinheiro.
 
@@ -174,7 +176,7 @@ O proprietário de uma conta debitada deve primeiro conceder `CanPrepareAmx`, qu
 | Tamanho de uma parte | 64 KiB |
 | Prazo | Até 7.200 blocos globais à frente |
 | Transações à espera de uma decisão | 4.096 |
-| Espaços de dados independentes registrados | 256 |
+| Espaços de dados com finalidade local | 256 |
 
 Uma transação comum não pode fazer isso. Um nó rejeita uma transação cujas instruções pertençam a mais de um espaço de dados. Para a liquidação privada entre espaços de dados que compartilham a cadeia global, consulte [Executar uma liquidação privada atômica entre espaços de dados](/pt/get-started/atomic-private-settlement.md).
 

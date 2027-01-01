@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /blockchain/interoperability.md
-translation_source_hash: cc231c577fe547b2c7ab7df5dc4ecc70f1027f9e23338a12ed3797594443795f
+translation_source_hash: f5c05637d8f0c83256bb4a5d606dec6ece652172189c5510d82a333a5c44bf19
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+claude-opus-5-6
 ---
 
 # አብሮ የመሥራት ችሎታ {#interoperability}
@@ -36,7 +36,7 @@ SCCP ተግባራዊ ቢሆንም ለተጨባጭ ሥራ ብቁ አልሆነም�
 ለምስክርነት በ`X-Iroha-Finality-Challenge` ራስጌ ውስጥ በትናንሽ ፊደላት በአሥራ ስድስትዮሽ የተጻፈ አዲስ ባለ32 ባይት የፈተና እሴት ያስፈልጋል። ምስክርነቱ አንድ ኖድ የሚያየውን ይነግርዎታል። ብሎኩ የመጨረሻ ውሳኔ የማግኘቱን ማስረጃ አይተካም።
 
 ::: warning
-እነዚህ ማስረጃዎች ሙሉ ብሎኮችን ይይዛሉ። በሕዝባዊ አውታረ መረብ ላይ ማንም ሰው መለያ ሳይኖረው የተገደቡ የውሂብ ቦታዎች ግቤቶችን ጨምሮ ሊያነባቸው ይችላል። ይህ ተቀባይነት በማያገኝባቸው ኖዶች ላይ `torii.require_api_token`ን ያቀናብሩ። ገለልተኛ የግል ሥር ሁልጊዜ የራሱን ቶከን ይፈልጋል።
+እነዚህ ማስረጃዎች ሙሉ ብሎኮችን ይይዛሉ። በሕዝባዊ አውታረ መረብ ላይ ማንም ሰው መለያ ሳይኖረው የተገደቡ የውሂብ ቦታዎች ግቤቶችን ጨምሮ ሊያነባቸው ይችላል። ይህ ተቀባይነት በማያገኝባቸው ኖዶች ላይ `torii.require_api_token`ን ያቀናብሩ። አካባቢያዊ የመጨረሻነት ያለው የግል የውሂብ ቦታ ሁልጊዜ የራሱን ቶከን ይፈልጋል።
 :::
 
 ### ማስረጃውን መፈተሽ {#check-the-proof}

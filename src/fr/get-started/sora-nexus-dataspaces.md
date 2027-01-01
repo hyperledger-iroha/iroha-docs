@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: 276372b4323579a9e2fa92423b62ef2fca23397bca1689537d0139e49645a248
+translation_source_hash: 5423f135d62fee45e2c070261206aaa60cf896e8d2c6f489e899289ac30dcfa3
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -53,7 +53,7 @@ Chaque recette se concentre sur un seul parcours et renvoie à cette page lorsqu
 
 ## 1. Comprendre ce que vous configurez {#_1-understand-what-you-are-setting-up}
 
-Dans SORA Nexus, un espace de données est l'environnement de l'état, de l'autorité, de la gouvernance, de la politique de confidentialité et d'accès, ainsi que des applications d'une institution ou d'une application. Une voie achemine, diffuse et certifie des lots de transactions pour un espace de données. Le catalogue des espaces de données définit les espaces de données. Le catalogue des voies définit les voies séparément : chaque voie appartient à un espace de données (son `LaneConfig.dataspace_id`), et un espace de données peut avoir plusieurs voies. `LaneId` et `DataSpaceId` sont des identifiants distincts. La chaîne globale ordonne directement la voie `0` ; les autres voies publiques actives certifient des lots ordonnés que la chaîne globale fusionne et exécute sur l'état partagé. Une racine d'espace de données signée indépendamment, avec sa propre genèse signée, son propre état (State), sa propre instance de consensus et sa propre finalité locale, constitue une frontière d'exécution distincte ; une entrée de catalogue ou une voie ne suffit pas à en créer une. Consultez le [glossaire](/fr/reference/glossary.md#data-space).
+Dans SORA Nexus, un espace de données est l'environnement de l'état, de l'autorité, de la gouvernance, de la politique de confidentialité et d'accès, ainsi que des applications d'une institution ou d'une application. Une voie achemine, diffuse et certifie des lots de transactions pour un espace de données. Le catalogue des espaces de données définit les espaces de données. Le catalogue des voies définit les voies séparément : chaque voie appartient à un espace de données (son `LaneConfig.dataspace_id`), et un espace de données peut avoir plusieurs voies. `LaneId` et `DataSpaceId` sont des identifiants distincts. La chaîne globale ordonne directement la voie `0` ; les autres voies publiques actives certifient des lots ordonnés que la chaîne globale fusionne et exécute sur l'état partagé. Un espace de données à finalité locale possède sa propre racine : une frontière d'exécution distincte, avec sa propre genèse signée, son propre état (State) et sa propre instance de consensus. Il reste rattaché à SORA Nexus, et une entrée de catalogue ou une voie ne suffit pas à créer cette racine. Consultez le [glossaire](/fr/reference/glossary.md#data-space).
 
 Un client ne crée pas un nouvel espace de données public simplement en modifiant `client.toml`. La configuration du client fait deux choses :
 

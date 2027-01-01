@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/consensus.md
-translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
+translation_source_hash: 42e9deadbe64ad512db0212961a51cd96874e637f777dd99d7ca999cc6ff1c58
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -164,9 +164,9 @@ NPoS モードは、デプロイプロファイルが、ノミネーションと
 
 したがって、レーンは、トランザクションの受け入れ、配布、認証の能力を増やします。実行の能力は増えません。すべての実行は、引き続きグローバルチェーンが行います。
 
-独立して署名されたデータスペースのルートは、独自の State とローカルなファイナリティを持つ、別個の実行境界です。データスペースのカタログ項目を登録するだけでは、そのルートは作られません。ルートをまたぐ原子性には、別の AMX プロトコルを使います。固定された候補では、この経路の金銭的な処理とネットワーク全体についての適格性検証がまだ完了していません。
+ローカルなファイナリティを持つデータスペースには、独自の署名済みルートがあります。これは、独自の State を持つ別個の実行境界です。それでも、ジェネシスでグローバルチェーンを親として指定するため、このルートは SORA Nexus に接続されています。データスペースのカタログ項目を登録するだけでは、そのルートは作られません。ルートをまたぐ原子性には、別の AMX プロトコルを使います。固定された候補では、この経路の金銭的な処理とネットワーク全体についての適格性検証がまだ完了していません。
 
-トランザクションがレーンに届く仕組み、グローバルチェーンがレーンブロックを統合する仕組み、レーンが開閉されるタイミング、独自のチェーンを持つデータスペースによって実行をスケールさせる方法については、[レーンとデータスペース](/ja/blockchain/lanes-and-dataspaces.md)で説明しています。
+トランザクションがレーンに届く仕組み、グローバルチェーンがレーンブロックを統合する仕組み、レーンが開閉されるタイミング、ローカルなファイナリティを持つデータスペースによって実行をスケールさせる方法については、[レーンとデータスペース](/ja/blockchain/lanes-and-dataspaces.md)で説明しています。
 
 固定されたソースの[レーン実装](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/sumeragi/lanes/mod.rs)、[レーンの仕様](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_lanes.md)、[独立したデータスペースの仕様](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi.md)、[適格性検証の状況](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_goals.md)を参照してください。
 

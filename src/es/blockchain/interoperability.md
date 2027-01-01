@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /blockchain/interoperability.md
-translation_source_hash: cc231c577fe547b2c7ab7df5dc4ecc70f1027f9e23338a12ed3797594443795f
+translation_source_hash: f5c05637d8f0c83256bb4a5d606dec6ece652172189c5510d82a333a5c44bf19
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -36,7 +36,7 @@ Una `SumeragiFinalityProof` tiene tres partes: la cabecera del bloque, el bloque
 Una atestación necesita un desafío nuevo de 32 bytes, en hexadecimal en minúsculas, en la cabecera `X-Iroha-Finality-Challenge`. Te dice lo que ve un nodo. No sustituye a una prueba de finalidad.
 
 ::: warning
-Estas pruebas contienen bloques completos. En una red pública, cualquiera puede leerlas sin una cuenta, incluidas las entradas que pertenecen a espacios de datos restringidos. Define `torii.require_api_token` en los nodos donde eso no sea aceptable. Una raíz privada independiente siempre exige su token.
+Estas pruebas contienen bloques completos. En una red pública, cualquiera puede leerlas sin una cuenta, incluidas las entradas que pertenecen a espacios de datos restringidos. Define `torii.require_api_token` en los nodos donde eso no sea aceptable. Un espacio de datos privado con finalidad local siempre exige su token.
 :::
 
 ### Comprobar la prueba {#check-the-proof}

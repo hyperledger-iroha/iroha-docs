@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/consensus.md
-translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
+translation_source_hash: 42e9deadbe64ad512db0212961a51cd96874e637f777dd99d7ca999cc6ff1c58
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -164,9 +164,9 @@ iroha --config "$ADMIN_CONFIG" ledger peer list all
 
 因此，通道增加的是接受、分发和认证交易的能力，而不是执行能力：所有交易仍由全局链执行。
 
-独立签名的数据空间根构成独立执行边界，拥有自己的 State 和本地最终性。注册数据空间目录条目并不会创建该根。跨根原子性由独立的 AMX 协议实现。在固定版本的候选实现中，该路径的货币级及整网资格验证仍未完成。
+具有本地最终性的数据空间拥有自己的已签名根：它是独立的执行边界，拥有自己的 State。该根仍然接入 SORA Nexus，因为其创世区块将全局链指定为父链。注册数据空间目录条目并不会创建该根。跨根原子性由独立的 AMX 协议实现。在固定版本的候选实现中，该路径的货币级及整网资格验证仍未完成。
 
-[通道与数据空间](/zh-hans/blockchain/lanes-and-dataspaces.md)说明了交易如何到达通道、全局链如何合并通道区块、通道何时开启和关闭，以及拥有自己的链的数据空间如何扩展执行能力。
+[通道与数据空间](/zh-hans/blockchain/lanes-and-dataspaces.md)说明了交易如何到达通道、全局链如何合并通道区块、通道何时开启和关闭，以及具有本地最终性的数据空间如何扩展执行能力。
 
 请参阅固定版本的[执行通道实现](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/sumeragi/lanes/mod.rs)、[执行通道协议约定](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_lanes.md)、[独立数据空间协议约定](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi.md)及[资格验证状态](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_goals.md)。
 

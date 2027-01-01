@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 92f1c015ccdae1468b145a452012d711498d4a060c164b75ad1a9518046ffdaf
+translation_source_hash: 6334158abe5942cb2e173f44738a330c268b0572bf731a6a4477ac5f1b645366
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -81,7 +81,7 @@ Katalogga asoslangan har bir OpenAPI amalida `x-iroha-route-auth` obyekti bor. K
 | `manifest_conditional_content` | Ochiq kontent to‘plami uchun hech narsa; rol yoki homiy bilan cheklangan to‘plam uchun ilova hisobi sarlavhalari |
 | `nested_route_authentication` | MCP vositasi chaqiruvi tanlagan marshrutning hisobga kirish ma’lumotlari; vosita argumentlarida uzatiladi |
 
-API tokeni butun tugunga taalluqli nazoratdir. U yoqilganda, jadvaldagi hisobga kirish ma’lumotlariga qo‘shimcha ravishda qo‘llanadi. Mustaqil maxfiy ma’lumotlar makonining ildizi har doim API tokenini talab qiladi.
+API tokeni butun tugunga taalluqli nazoratdir. U yoqilganda, jadvaldagi hisobga kirish ma’lumotlariga qo‘shimcha ravishda qo‘llanadi. Mahalliy yakuniylikka ega maxfiy ma’lumotlar makoni har doim API tokenini talab qiladi.
 
 ## Jonli Taira marshrutlarini sinab ko‘rish {#try-live-taira-routes}
 

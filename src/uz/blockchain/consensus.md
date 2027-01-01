@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/consensus.md
-translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
+translation_source_hash: 42e9deadbe64ad512db0212961a51cd96874e637f777dd99d7ca999cc6ff1c58
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -164,9 +164,9 @@ Yo‘lak tranzaksiya paketlarini sertifikatlaydi. U hech qachon global holatni o
 
 Shunday qilib, yo‘laklar tranzaksiyalarni qabul qilish, tarqatish va sertifikatlash quvvatini oshiradi. Ular bajarish quvvatini oshirmaydi: hammasini baribir global zanjir bajaradi.
 
-Mustaqil imzolangan ma’lumotlar makoni ildizi o‘z State’i va mahalliy yakuniyligiga ega alohida bajarish chegarasidir. Ma’lumotlar makoni katalog yozuvini ro‘yxatdan o‘tkazish bu ildizni yaratmaydi. Ildizlar orasidagi atomiklik alohida AMX protokolidan foydalanadi. Belgilangan nomzodda bu yo‘lning pul amallari va butun tarmoq bo‘yicha malaka tekshiruvi hali ochiq.
+Mahalliy yakuniylikka ega ma’lumotlar makonining o‘z imzolangan ildizi bor: bu — o‘z State’iga ega alohida bajarish chegarasi. Ildiz baribir SORA Nexus tarmog‘iga ulangan, chunki uning genezisi global zanjirni ota zanjir sifatida ko‘rsatadi. Ma’lumotlar makoni katalog yozuvini ro‘yxatdan o‘tkazish bu ildizni yaratmaydi. Ildizlar orasidagi atomiklik alohida AMX protokolidan foydalanadi. Belgilangan nomzodda bu yo‘lning pul amallari va butun tarmoq bo‘yicha malaka tekshiruvi hali ochiq.
 
-[Yo‘laklar va ma’lumotlar makonlari](/uz/blockchain/lanes-and-dataspaces.md) sahifasida tranzaksiyalar yo‘lakka qanday yetib borishi, global zanjir yo‘lak bloklarini qanday birlashtirishi, yo‘laklar qachon ochilib-yopilishi hamda o‘z zanjiriga ega ma’lumotlar makonlari bajarishni qanday miqyoslashi tushuntiriladi.
+[Yo‘laklar va ma’lumotlar makonlari](/uz/blockchain/lanes-and-dataspaces.md) sahifasida tranzaksiyalar yo‘lakka qanday yetib borishi, global zanjir yo‘lak bloklarini qanday birlashtirishi, yo‘laklar qachon ochilib-yopilishi hamda mahalliy yakuniylikka ega ma’lumotlar makonlari bajarishni qanday miqyoslashi tushuntiriladi.
 
 Belgilangan [yo‘lak amalga oshirilishi](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/sumeragi/lanes/mod.rs), [yo‘lak shartnomasi](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_lanes.md), [mustaqil ma’lumotlar makoni shartnomasi](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi.md) va [malaka holati](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_goals.md)ga qarang.
 

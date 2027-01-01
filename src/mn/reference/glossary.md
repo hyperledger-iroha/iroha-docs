@@ -1,7 +1,7 @@
 ---
 translation_locale: mn
 translation_source: /reference/glossary.md
-translation_source_hash: 867db4e1702958fe5d2f9143cc9c5a7dc48dcc485a8908d6865754454275f671
+translation_source_hash: 9516ffb8fe005631849cfba38eeb5dc96a05e393634438bf7813ff8fc712d4f8
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
@@ -212,7 +212,7 @@ Kotodama эх кодын сангуудын багцын менежер. [Musubi
 
 Өгөгдлийн орон зай болон түүний [эгнээнүүд](#lane) ялгаатай: нэг өгөгдлийн орон зайд хэд хэдэн эгнээ үйлчилж болох бөгөөд эгнээ нэмэх нь өгөгдлийн орон зай үүсгэхгүй. Жишээлбэл, [SORA Nexus-ийн анхдагч тохиргоо](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/defaults/nexus/config.toml) нь `core`, `governance` болон `zk` эгнээнүүдийг `universal` өгөгдлийн орон зайд хуваарилна.
 
-Бие даан гарын үсэг зурсан өгөгдлийн орон зайн үндэс нь өөрийн гарын үсэгтэй генезис, төлөв (State), зөвшилцлийн инстанц болон дотоод эцэслэлттэй тусдаа гүйцэтгэлийн хил юм. Өгөгдлийн орон зайн каталогийн оруулга өөрөө ийм үндсийг үүсгэхгүй. [Олон эгнээний зөвшилцөл](/mn/blockchain/consensus.md#multilane-consensus)-ийг үзнэ үү.
+Эцэслэлт нь дотоод байсан ч өгөгдлийн орон зай бүр SORA Nexus-д холбогдсон. Дотоод эцэслэлттэй өгөгдлийн орон зай өөрийн үндэстэй: энэ нь өөрийн гарын үсэгтэй генезис, төлөв (State), зөвшилцлийн инстанцтай тусдаа гүйцэтгэлийн хил юм. Генезис нь глобал гинжийг тэр үндсийн эцэг гинж гэж нэрлэдэг. Өгөгдлийн орон зайн каталогийн оруулга өөрөө ийм үндсийг үүсгэхгүй. [Олон эгнээний зөвшилцөл](/mn/blockchain/consensus.md#multilane-consensus)-ийг үзнэ үү.
 
 ### Эгнээ {#lane}
 

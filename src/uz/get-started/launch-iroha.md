@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 291db8aa03054f2f8c991a2fd686800884a95e9f8449e832742c8e564c29f696
+translation_source_hash: 0ac43e5e6c5f024f01680df00fcb72feaca3137fef1f0e74b4a5106e226bf0df
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+codex+reviewed-supplemental-naming-link
 ---
@@ -153,7 +153,7 @@ Konteynerlar `localnet/nodes/` katalogini ulaydi, shuning uchun bu fayllar konte
 
 ### To‘rt validatorli Docker to‘plami {#docker-kit}
 
-Yopiq muhitda integratsiyani tekshirish uchun bitta Linux virtual mashinasida (VM) to‘rtta Iroha 3 validatorini ishga tushiring. Imzolangan tranzaksiyani yuboring, bitta validatorni to‘xtating va qolgan uchtasi keyingi tranzaksiyani tasdiqlashini tekshiring. Shu tariqa ishtirok etish uchun ruxsat talab qiladigan mustaqil reyestr yaratiladi. Uni boshqariladigan ma’lumotlar makoni sifatida SORA Nexus tarmog‘iga ulash uchun alohida sozlash talab etiladi.
+Yopiq muhitda integratsiyani tekshirish uchun bitta Linux virtual mashinasida (VM) to‘rtta Iroha 3 validatorini ishga tushiring. Imzolangan tranzaksiyani yuboring, bitta validatorni to‘xtating va qolgan uchtasi keyingi tranzaksiyani tasdiqlashini tekshiring. Shu tariqa ma’lumotlar makoni emas, balki ishtirok etish uchun ruxsat talab qiladigan mustaqil reyestr yaratiladi. Ma’lumotlar makoni har doim SORA Nexus tarmog‘iga ulangan bo‘ladi va o‘sha yerda alohida sozlanadi.
 
 #### VM ni tayyorlang {#prepare-the-vm}
 
@@ -164,7 +164,7 @@ Biz to‘plamni VM da, olti vCPU va 32 ta GiB RAM bilan bir necha sun’iy tranz
 [To‘rt validatorli to‘plamni yuklab oling](/downloads/iroha-trade-poc.zip). U ishga tushirish dasturi, qulflangan bog‘liqliklar ro‘yxati va ikkita patchni o‘z ichiga oladi. To‘plam o‘zining validatori va mijozini Iroha `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` commitidan yig‘adi va har bir validator shu commitning `irohad` demonini ishga tushiradi. Bu yig‘ma [`iroha3d` ma’lumotnomasi](/uz/reference/iroha3d-cli.md) va ushbu saytning qolgan qismi hujjatlashtiradigan `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76` commitidan alohida. Yuklab olingan fayl joylashgan papkada uni tekshiring va arxivdan chiqaring.
 
 ```sh
-echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check
+echo '0fe5b372afa026073a0fc0d09b26f8bcc24c86c034da6e018d7c726d37aa3b35  iroha-trade-poc.zip' | sha256sum --check
 unzip iroha-trade-poc.zip
 cd iroha-trade-poc
 ```

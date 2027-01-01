@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /guide/reports/csd-rtgs.md
-translation_source_hash: 67f4993bb0a4cb81ef01fe1ef1a8e89a96d69801e2440f0c91725b19d6aa8c79
+translation_source_hash: 7442ba80e6971b0ee73cefc868f845d284f16f02d1e818250dab8c50782c409c
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -55,7 +55,7 @@ Pour échanger deux monnaies, utilisez le paiement contre paiement (PvP) avec `i
 
 ## Garder les deux systèmes séparés {#keep-the-two-systems-apart}
 
-Souvent, un dépositaire et une banque centrale ne peuvent pas partager un même registre. Donnez à chacun son propre [espace de données](/fr/blockchain/lanes-and-dataspaces.md), avec ses propres règles et ses propres soldes. Un règlement peut tout de même couvrir les deux :
+Souvent, un dépositaire et une banque centrale ne peuvent pas partager un même registre. Donnez à chacun son propre [espace de données](/fr/blockchain/lanes-and-dataspaces.md) sur SORA Nexus, avec ses propres règles et ses propres soldes. Un règlement peut tout de même couvrir les deux :
 
 - [Règlement privé atomique](/fr/get-started/atomic-private-settlement.md) règle des volets situés dans des espaces de données privés différents et garde les montants privés.
 - [Voies et espaces de données](/fr/blockchain/lanes-and-dataspaces.md) explique comment une seule transaction peut modifier plusieurs espaces de données ensemble.

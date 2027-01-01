@@ -37,7 +37,7 @@ A transaction applies completely or not at all. If one instruction fails, the tr
 
 ## Multi-Data Space Architecture {#multi-dataspace-architecture}
 
-A data space is an environment with its own names, balances, permissions, and policy. Most data spaces live inside the global chain: they share one `World`, and every global validator executes their transactions. A data space can also be an independent chain with its own signed genesis, validators, and world state. [Lanes and Data Spaces](/blockchain/lanes-and-dataspaces.md) compares the two.
+A data space is a SORA Nexus environment with its own names, balances, permissions, and policy. Most data spaces live inside the global chain: they share one `World`, and every global validator executes their transactions. A data space can also have local finality, with its own signed genesis, validators, and world state. It is still attached to SORA Nexus: its genesis names the global chain as its parent. [Lanes and Data Spaces](/blockchain/lanes-and-dataspaces.md) compares the two.
 
 At runtime, a data space is represented by a numeric `DataSpaceId` and catalog metadata. `DataSpaceId::UNIVERSAL` is reserved as `0`; the default catalog contains the `universal` data space. Each configured data space has:
 
@@ -68,7 +68,7 @@ By default, the node uses one lane in `universal`. The bundled SORA profile, whi
 | `governance` | 1 | `public` | Governance instructions. |
 | `zk` | 2 | `public` | Zero-knowledge attachments and contract deployment. |
 
-`DataSpaceId::UNIVERSAL == 0` is the reserved baseline. The `governance` and `zk` names above identify lanes, not separate data spaces. Different institutional boundaries require explicit data space entries; independent execution additionally requires an independently authenticated root.
+`DataSpaceId::UNIVERSAL == 0` is the reserved baseline. The `governance` and `zk` names above identify lanes, not separate data spaces. Different institutional boundaries require explicit data space entries; a data space that executes its own transactions also needs its own signed root, attached to SORA Nexus.
 
 All lanes of a data space have the same visibility, and `universal` is always public. Transactions for a `restricted` data space are shared only with the peers allowed to receive them. Visibility alone does not make data confidential.
 

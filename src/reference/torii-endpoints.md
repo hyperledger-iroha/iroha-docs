@@ -73,7 +73,7 @@ The `authentication` label tells you which credentials a route expects:
 | `manifest_conditional_content`         | Nothing for a public content bundle, or the app account headers for a role-gated or sponsor-gated bundle        |
 | `nested_route_authentication`          | The credentials of the route that an MCP tool call selects, passed in the tool arguments                        |
 
-The API token is a node-wide control. When it is enabled, it applies in addition to the credentials in the table. The root of an independent private data space always requires an API token.
+The API token is a node-wide control. When it is enabled, it applies in addition to the credentials in the table. A private data space with local finality always requires an API token.
 
 ## Try Live Taira Routes
 

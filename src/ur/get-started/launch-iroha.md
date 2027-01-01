@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 291db8aa03054f2f8c991a2fd686800884a95e9f8449e832742c8e564c29f696
+translation_source_hash: 0ac43e5e6c5f024f01680df00fcb72feaca3137fef1f0e74b4a5106e226bf0df
 translation_status: machine-validated
 translation_engine: bing-translator-llm+nllb-200-ct2+reviewed-delta+claude-opus-5-6+codex+reviewed-supplemental-naming-link
 ---
@@ -153,7 +153,7 @@ kagami docker \
 
 ### چار ویلیڈیٹرز والی Docker کٹ {#docker-kit}
 
-نجی ماحول میں انضمام کی جانچ کے لیے ایک Linux ورچوئل مشین (VM) پر Iroha 3 کے چار توثیقی نوڈ چلائیں۔ پہلے ایک دستخط شدہ لین دین بھیجیں، پھر ایک نوڈ روکیں اور تصدیق کریں کہ باقی تین نوڈ اگلے لین دین کی توثیق کرتے ہیں۔ اس سے ایک الگ لیجر بنتا ہے جس میں شرکت کے لیے اجازت درکار ہے۔ اسے زیرِ انتظام ڈیٹا اسپیس کے طور پر SORA Nexus سے جوڑنے کے لیے الگ سے وسائل فراہم کرنا ہوں گے۔
+نجی ماحول میں انضمام کی جانچ کے لیے ایک Linux ورچوئل مشین (VM) پر Iroha 3 کے چار توثیقی نوڈ چلائیں۔ پہلے ایک دستخط شدہ لین دین بھیجیں، پھر ایک نوڈ روکیں اور تصدیق کریں کہ باقی تین نوڈ اگلے لین دین کی توثیق کرتے ہیں۔ اس سے ایک الگ لیجر بنتا ہے جس میں شرکت کے لیے اجازت درکار ہے، ڈیٹا اسپیس نہیں۔ ڈیٹا اسپیس ہمیشہ SORA Nexus سے منسلک ہوتا ہے اور وہیں الگ سے فراہم کیا جاتا ہے۔
 
 #### VM تیار کریں {#prepare-the-vm}
 
@@ -164,7 +164,7 @@ Linux x86_64 کو Docker Engine، Buildx، Compose v2، Python 3.8 یا بعد �
 [چار تصدیق کنندگان والی کٹ ڈاؤن لوڈ کریں](/downloads/iroha-trade-poc.zip)۔ اس میں لانچر، مقفل انحصار کی فہرست اور دو پیچ شامل ہیں۔ کٹ اپنا تصدیق کنندہ اور کلائنٹ Iroha کمٹ `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` سے بناتی ہے، اور ہر تصدیق کنندہ اسی کمٹ کا `irohad` ڈیمن چلاتا ہے۔ یہ بلڈ کمٹ `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76` سے الگ ہے، جسے [`iroha3d` کا حوالہ](/ur/reference/iroha3d-cli.md) اور اس سائٹ کا باقی حصہ دستاویز کرتا ہے۔ ڈاؤن لوڈ والی ڈائریکٹری سے اس کی تصدیق کریں اور اسے کھولیں۔
 
 ```sh
-echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check
+echo '0fe5b372afa026073a0fc0d09b26f8bcc24c86c034da6e018d7c726d37aa3b35  iroha-trade-poc.zip' | sha256sum --check
 unzip iroha-trade-poc.zip
 cd iroha-trade-poc
 ```

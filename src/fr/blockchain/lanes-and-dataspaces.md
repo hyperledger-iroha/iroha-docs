@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/lanes-and-dataspaces.md
-translation_source_hash: 168983c8c68c2a6dc74386ea1f3ce7d51a88ac2d5066f63ceb0cdf9c2bebff17
+translation_source_hash: f0e70842053f7b6067dc9f074e8b7d256330527a5693a393a90370858d3afd72
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -17,17 +17,17 @@ Utilisez cette page pour déterminer ce dont vous avez besoin, pour comprendre c
 | Qu’est-ce que c’est ? | Un environnement pour les données, l’autorité et les politiques | Un chemin qui certifie des lots de transactions |
 | Comment est-ce identifié ? | `DataSpaceId`, un nombre, plus un alias tel que `universal` | `LaneId`, un nombre |
 | Quel est le lien entre les deux ? | Un espace de données peut avoir plusieurs voies | Une voie appartient à un seul espace de données |
-| Est-ce que cela contient un état ? | Des soldes et des domaines lui appartiennent. Il peut aussi faire fonctionner sa propre chaîne séparée | Non. Une voie ne modifie jamais l’état mondial |
-| Qu’est-ce que cela met à l’échelle ? | L’exécution, lorsqu’il fait fonctionner sa propre chaîne | L’acceptation, la diffusion et la certification des transactions, mais pas leur exécution |
+| Est-ce que cela contient un état ? | Des soldes et des domaines lui appartiennent. Il peut aussi avoir son propre état mondial | Non. Une voie ne modifie jamais l’état mondial |
+| Qu’est-ce que cela met à l’échelle ? | L’exécution, lorsqu’il a une finalité locale | L’acceptation, la diffusion et la certification des transactions, mais pas leur exécution |
 
 ## Espaces de données {#data-spaces}
 
-Chaque chaîne possède l’espace de données `universal`, dont l’ID réservé est `0`. Les autres espaces de données ont un ID et un alias uniques. L’alias fait partie des noms de domaine : le domaine `payments.universal` se trouve dans `universal`. Un ID de compte n’est pas lié à un espace de données ; un même compte peut donc agir dans plusieurs d’entre eux.
+Chaque espace de données est rattaché à SORA Nexus. L’ID `0` est réservé à `universal`, l’espace de données de la chaîne globale elle-même. Les autres espaces de données ont un ID et un alias uniques. L’alias fait partie des noms de domaine : le domaine `payments.universal` se trouve dans `universal`. Un ID de compte n’est pas lié à un espace de données ; un même compte peut donc agir dans plusieurs d’entre eux.
 
-Un espace de données existe sous l’une de ces deux formes :
+Un espace de données prend l’une de ces deux formes. Toutes deux sont rattachées à SORA Nexus :
 
 - **À l’intérieur de la chaîne globale.** Ses domaines, ses soldes et ses règles sont tenus à part, mais il partage l’état mondial et l’historique des blocs de la chaîne globale. Tous les validateurs globaux exécutent ses transactions.
-- **Comme chaîne indépendante.** Il a sa propre genèse signée, son comité, son état mondial, son stockage de blocs et sa finalité. Ses transactions ne coûtent rien à la chaîne globale. Voir [Espaces de données dotés de leur propre chaîne](#data-spaces-with-their-own-chain).
+- **Avec une finalité locale.** Il a sa propre genèse signée, son comité, son état mondial et son stockage de blocs, et il finalise ses propres blocs. Sa genèse désigne la chaîne globale comme parente. Ses transactions ne coûtent rien à la chaîne globale. Voir [Espaces de données à finalité locale](#data-spaces-with-their-own-chain).
 
 Les voies d’un espace de données sont toutes `public` ou toutes `restricted`, jamais un mélange des deux. L’espace de données `universal` est toujours public. Un espace de données restreint limite les pairs qui reçoivent ses transactions pendant qu’elles attendent. À elle seule, cette limite ne chiffre rien : utilisez des [actifs confidentiels](/fr/blockchain/anonymous-transactions.md) lorsque les montants doivent rester cachés.
 
@@ -105,7 +105,7 @@ Un bloc global contient au plus un changement automatique, et `cooldown` blocs d
 
 Un plus grand nombre de voies permet au réseau d’accepter et de certifier davantage de transactions en même temps. Cela n’augmente pas le nombre de transactions que la chaîne globale peut exécuter, car chaque validateur global les exécute toutes, l’une après l’autre.
 
-Trois valeurs fixent le plafond : les emplacements d’entrée d’un bloc, la limite de gaz du bloc et la cadence, à raison d’un bloc par intervalle. La mise à l’échelle élastique respecte ce plafond et n’ouvre jamais une voie dont la charge cible dépasserait ce que la chaîne globale peut exécuter. Pour exécuter davantage, donnez à une charge de travail sa propre chaîne.
+Trois valeurs fixent le plafond : les emplacements d’entrée d’un bloc, la limite de gaz du bloc et la cadence, à raison d’un bloc par intervalle. La mise à l’échelle élastique respecte ce plafond et n’ouvre jamais une voie dont la charge cible dépasserait ce que la chaîne globale peut exécuter. Pour exécuter davantage, donnez à une charge de travail un espace de données à finalité locale.
 
 ## Configurer les voies {#configure-lanes}
 
@@ -130,21 +130,23 @@ La configuration du nœud a ses propres `nexus.lane_catalog`, `nexus.dataspace_c
 
 :::
 
-## Espaces de données dotés de leur propre chaîne {#data-spaces-with-their-own-chain}
+## Espaces de données à finalité locale {#data-spaces-with-their-own-chain}
 
-Un espace de données indépendant est une chaîne Iroha complète qui désigne la chaîne globale comme parente dans sa genèse signée. Ses validateurs n’exécutent que ses propres transactions et atteignent la finalité sans attendre la chaîne globale. C’est ainsi qu’Iroha met l’exécution à l’échelle : deux espaces de données travaillent en même temps.
+Un espace de données peut finaliser ses propres blocs. Ses validateurs n’exécutent que ses propres transactions et atteignent la finalité sans attendre la chaîne globale. C’est ainsi que SORA Nexus met l’exécution à l’échelle : deux espaces de données travaillent en même temps.
+
+La finalité locale ne fait pas de l’espace de données un réseau séparé. Sa genèse signée désigne la chaîne globale de SORA Nexus comme parente, et l’espace de données est enregistré sur cette chaîne. La chaîne parente ne peut pas être changée par la suite : un réseau que vous avez démarré séparément ne peut donc pas devenir un espace de données.
 
 La chaîne globale stocke un petit enregistrement pour chaque espace de données enregistré. Cet enregistrement lui permet de vérifier qu’un certificat provient réellement de cet espace de données ; il est mis à jour chaque fois que l’espace de données change de comité.
 
 ::: warning Maturité
 
-Les espaces de données indépendants et les transactions atomiques décrites ci-dessous sont mis en œuvre et testés dans le code source, mais ils ne sont pas encore qualifiés pour la production. Ne les utilisez pas pour de la valeur réelle.
+Les espaces de données à finalité locale et les transactions atomiques décrites ci-dessous sont mis en œuvre et testés dans le code source, mais ils ne sont pas encore qualifiés pour la production. Ne les utilisez pas pour de la valeur réelle.
 
 :::
 
 ## Transactions atomiques entre espaces de données {#atomic-transactions-across-data-spaces}
 
-Une transaction atomique entre espaces de données, ou **AMX**, modifie plusieurs espaces de données indépendants de sorte que tous appliquent leur part ou qu’aucun ne le fasse. Par exemple, Alice paie des yens dans l’espace de données d’une banque pendant que Bob paie des dollars dans un autre.
+Une transaction atomique entre espaces de données, ou **AMX**, modifie plusieurs espaces de données à finalité locale de sorte que tous appliquent leur part ou qu’aucun ne le fasse. Par exemple, Alice paie des yens dans l’espace de données d’une banque pendant que Bob paie des dollars dans un autre.
 
 La chaîne globale joue le rôle de coordinateur. Elle ne détient jamais les fonds.
 
@@ -174,7 +176,7 @@ Le propriétaire d’un compte débité doit d’abord accorder `CanPrepareAmx`,
 | Taille d’un volet | 64 KiB |
 | Échéance | Jusqu’à 7 200 blocs globaux plus tard |
 | Transactions en attente d’une décision | 4 096 |
-| Espaces de données indépendants enregistrés | 256 |
+| Espaces de données à finalité locale | 256 |
 
 Une transaction ordinaire ne peut pas faire cela. Un nœud rejette une transaction dont les instructions appartiennent à plusieurs espaces de données. Pour un règlement privé entre des espaces de données qui partagent la chaîne globale, voir [Exécuter un règlement privé atomique entre espaces de données](/fr/get-started/atomic-private-settlement.md).
 

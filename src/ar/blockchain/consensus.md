@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/consensus.md
-translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
+translation_source_hash: 42e9deadbe64ad512db0212961a51cd96874e637f777dd99d7ca999cc6ff1c58
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -164,9 +164,9 @@ iroha --config "$ADMIN_CONFIG" ledger peer list all
 
 لذا تضيف المسارات سعة لقبول المعاملات ونشرها والتصديق عليها. ولا تضيف سعة تنفيذ: فالسلسلة العالمية ما زالت تنفّذ كل شيء.
 
-جذر مساحة البيانات الموقّع بصورة مستقلة هو حد تنفيذ منفصل، له حالته State ونهائيته المحلية الخاصتان. لا يؤدي تسجيل إدخال في كتالوج مساحات البيانات إلى إنشاء ذلك الجذر. تستخدم الذرية بين الجذور بروتوكول AMX المنفصل. ولا يزال التأهيل النقدي وتأهيل الشبكة ككل لهذا المسار مفتوحين في النسخة المرشحة المثبتة.
+لمساحة البيانات ذات النهائية المحلية جذر موقّع خاص بها: حد تنفيذ منفصل له حالته State الخاصة. ويظل الجذر مرتبطًا بمنصة SORA Nexus، لأن كتلة تكوينه تسمّي السلسلة العالمية سلسلةً أمًّا له. لا يؤدي تسجيل إدخال في كتالوج مساحات البيانات إلى إنشاء ذلك الجذر. تستخدم الذرية بين الجذور بروتوكول AMX المنفصل. ولا يزال التأهيل النقدي وتأهيل الشبكة ككل لهذا المسار مفتوحين في النسخة المرشحة المثبتة.
 
-توضّح صفحة [المسارات ومساحات البيانات](/ar/blockchain/lanes-and-dataspaces.md) كيف تصل المعاملات إلى مسار، وكيف تدمج السلسلة العالمية كتل المسارات، ومتى تُفتح المسارات وتُغلق، وكيف توسّع مساحات البيانات ذات السلاسل الخاصة سعة التنفيذ.
+توضّح صفحة [المسارات ومساحات البيانات](/ar/blockchain/lanes-and-dataspaces.md) كيف تصل المعاملات إلى مسار، وكيف تدمج السلسلة العالمية كتل المسارات، ومتى تُفتح المسارات وتُغلق، وكيف توسّع مساحات البيانات ذات النهائية المحلية سعة التنفيذ.
 
 راجع المصادر المثبتة: [تنفيذ مسارات التنفيذ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/sumeragi/lanes/mod.rs)، و[عقد مسارات التنفيذ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_lanes.md)، و[عقد مساحات البيانات المستقلة](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi.md)، و[حالة التأهيل](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_goals.md).
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/consensus.md
-translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
+translation_source_hash: 42e9deadbe64ad512db0212961a51cd96874e637f777dd99d7ca999cc6ff1c58
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -164,9 +164,9 @@ Une voie certifie des lots de transactions. Elle ne modifie jamais l’état mon
 
 Les voies ajoutent donc de la capacité pour accepter, propager et certifier des transactions. Elles n’ajoutent pas de capacité d’exécution : la chaîne globale exécute toujours tout.
 
-Une racine d’espace de données signée indépendamment constitue une frontière d’exécution distincte, avec son propre état et sa finalité locale. Enregistrer une entrée au catalogue des espaces de données ne crée pas cette racine. L’atomicité entre racines utilise le protocole AMX distinct. La qualification monétaire et celle du réseau complet pour cette voie restent à établir pour le candidat épinglé.
+Un espace de données à finalité locale possède sa propre racine signée : une frontière d’exécution distincte, avec son propre état. La racine reste rattachée à SORA Nexus, car sa genèse désigne la chaîne globale comme parente. Enregistrer une entrée au catalogue des espaces de données ne crée pas cette racine. L’atomicité entre racines utilise le protocole AMX distinct. La qualification monétaire et celle du réseau complet pour cette voie restent à établir pour le candidat épinglé.
 
-[Voies et espaces de données](/fr/blockchain/lanes-and-dataspaces.md) explique comment les transactions atteignent une voie, comment la chaîne globale fusionne les blocs de voie, quand les voies s’ouvrent et se ferment, et comment les espaces de données dotés de leur propre chaîne font évoluer la capacité d’exécution.
+[Voies et espaces de données](/fr/blockchain/lanes-and-dataspaces.md) explique comment les transactions atteignent une voie, comment la chaîne globale fusionne les blocs de voie, quand les voies s’ouvrent et se ferment, et comment les espaces de données à finalité locale font évoluer la capacité d’exécution.
 
 Consultez, à la révision épinglée, [l’implémentation des voies](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/sumeragi/lanes/mod.rs), [le contrat des voies](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_lanes.md), [le contrat des espaces de données indépendants](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi.md) et [l’état de qualification](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_goals.md).
 

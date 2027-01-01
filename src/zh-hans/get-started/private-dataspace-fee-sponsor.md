@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /get-started/private-dataspace-fee-sponsor.md
-translation_source_hash: c39584ef74bf7ede899b4825da150752056189e0bb2d996dde756eda60e67f2f
+translation_source_hash: 7cd6f924a63bf3075b7534d1a79092305ade45b33ffe40607aff9744e5ee9486
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -30,10 +30,10 @@ translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 - **以本地代币收费**：用户以应用代币向赞助方付款，赞助方以 XOR 向网络付款。
 
 ::: warning 费用赞助仅适用于全局账本
-运行自有账本根的私有数据空间会设置自己的费用货币，该货币只存在于该数据空间内，并且该数据空间会拒绝赞助计划。其用户必须持有该货币。
+运行自有账本根的私有数据空间仍然接入 SORA Nexus，但会设置自己的费用货币，该货币只存在于该数据空间内，并且该数据空间会拒绝赞助计划。其用户必须持有该货币。
 :::
 
-首先使用 Taira 或私有测试网络。新的私有数据空间属于运维和治理层面的变更，不能通过客户端配置创建。
+请先在 Taira 或私有测试网络中演练赞助流程。新的私有数据空间属于 SORA Nexus 上运维和治理层面的变更，不能通过客户端配置创建。
 
 ## 示例值 {#example-values}
 
@@ -84,7 +84,7 @@ description = "Route the team service account to the private dataspace"
 
 通道分为 `public` 和 `restricted` 两种。数据空间 ID 由 `manifest_hash` 派生。路由规则匹配一个确切的账户、一个指令名称，或同时匹配两者。
 
-数据空间目录条目不会创建独立签名的根。独立数据空间根有其自身已提交的费用币种和策略；公开赞助金库不能授权支付该私有根的费用。设计赞助方案之前，应先确立执行根。
+数据空间目录条目不会创建独立签名的根。拥有自己的根的数据空间仍然接入 SORA Nexus，但有其自身已提交的费用币种和策略；公开赞助金库不能授权支付该私有根的费用。设计赞助方案之前，应先确立执行根。
 
 在开始处理用户交易之前，检查以下各项：
 

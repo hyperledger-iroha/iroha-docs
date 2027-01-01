@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/interoperability.md
-translation_source_hash: cc231c577fe547b2c7ab7df5dc4ecc70f1027f9e23338a12ed3797594443795f
+translation_source_hash: f5c05637d8f0c83256bb4a5d606dec6ece652172189c5510d82a333a5c44bf19
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -36,7 +36,7 @@ SCCP 已经实现，但尚未达到生产使用标准，默认不承载任何价
 获取认证声明需要一个新生成的 32 字节挑战值，以小写十六进制形式放在 `X-Iroha-Finality-Challenge` 请求头中。它告诉你某一个节点所看到的内容，不能代替最终性证明。
 
 ::: warning
-这些证明包含完整的区块。在公共网络上，任何人无需账户即可读取它们，其中包括属于受限数据空间的条目。如果这对某些节点来说不可接受，在这些节点上设置 `torii.require_api_token`。独立的私有根始终需要其令牌。
+这些证明包含完整的区块。在公共网络上，任何人无需账户即可读取它们，其中包括属于受限数据空间的条目。如果这对某些节点来说不可接受，在这些节点上设置 `torii.require_api_token`。具有本地最终性的私有数据空间始终需要其令牌。
 :::
 
 ### 检查证明 {#check-the-proof}

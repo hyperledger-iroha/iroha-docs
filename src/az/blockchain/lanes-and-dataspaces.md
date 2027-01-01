@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/lanes-and-dataspaces.md
-translation_source_hash: 168983c8c68c2a6dc74386ea1f3ce7d51a88ac2d5066f63ceb0cdf9c2bebff17
+translation_source_hash: f0e70842053f7b6067dc9f074e8b7d256330527a5693a393a90370858d3afd72
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -17,17 +17,17 @@ Bu səhifədən hansının sizə lazım olduğuna qərar vermək, tranzaksiyanı
 | Nədir? | Məlumat, səlahiyyət və siyasət mühiti | Tranzaksiya toplularını sertifikatlaşdıran yol |
 | Necə tanınır? | `DataSpaceId` (ədəd) və `universal` kimi ləqəb ilə | `LaneId` (ədəd) ilə |
 | Bir-biri ilə necə əlaqəlidir? | Məlumat məkanının bir neçə zolağı ola bilər | Zolaq yalnız bir məlumat məkanına aiddir |
-| Vəziyyət saxlayırmı? | Balanslar və domenlər ona aiddir. Öz ayrıca zəncirini də işlədə bilər | Xeyr. Zolaq qlobal vəziyyəti heç vaxt dəyişmir |
-| Nəyi miqyaslandırır? | Öz zəncirini işlədəndə icranı | Tranzaksiyaların qəbulunu, yayılmasını və sertifikatlaşdırılmasını; icranı yox |
+| Vəziyyət saxlayırmı? | Balanslar və domenlər ona aiddir. Onun öz qlobal vəziyyəti də ola bilər | Xeyr. Zolaq qlobal vəziyyəti heç vaxt dəyişmir |
+| Nəyi miqyaslandırır? | Yerli yekunluğu olanda icranı | Tranzaksiyaların qəbulunu, yayılmasını və sertifikatlaşdırılmasını; icranı yox |
 
 ## Məlumat məkanları {#data-spaces}
 
-Hər zəncirdə rezerv edilmiş `0` ID-si olan `universal` məlumat məkanı var. Digər məlumat məkanlarının unikal ID-si və ləqəbi olur. Ləqəb domen adlarının bir hissəsidir: `payments.universal` domeni `universal` məkanındadır. Hesab ID-si məlumat məkanına bağlı deyil, ona görə də bir hesab onların bir neçəsində işləyə bilər.
+Hər məlumat məkanı SORA Nexus şəbəkəsinə bağlıdır. `0` ID-si qlobal zəncirin öz məlumat məkanı olan `universal` üçün rezerv edilib. Digər məlumat məkanlarının unikal ID-si və ləqəbi olur. Ləqəb domen adlarının bir hissəsidir: `payments.universal` domeni `universal` məkanındadır. Hesab ID-si məlumat məkanına bağlı deyil, ona görə də bir hesab onların bir neçəsində işləyə bilər.
 
-Məlumat məkanı iki formadan birində mövcud olur:
+Məlumat məkanı iki formadan birində olur. Hər ikisi SORA Nexus şəbəkəsinə bağlıdır:
 
 - **Qlobal zəncirin daxilində.** Onun domenləri, balansları və qaydaları ayrı saxlanılır, lakin qlobal vəziyyət və blok tarixçəsi ortaqdır. Onun tranzaksiyalarını bütün qlobal validatorlar icra edir.
-- **Müstəqil zəncir kimi.** Onun öz imzalanmış genezisi, komitəsi, qlobal vəziyyəti, blok yaddaşı və yekunluğu var. Onun tranzaksiyaları qlobal zəncirə heç bir yük yaratmır. Bax: [Öz zənciri olan məlumat məkanları](#data-spaces-with-their-own-chain).
+- **Yerli yekunluqla.** Onun öz imzalanmış genezisi, komitəsi, qlobal vəziyyəti və blok yaddaşı var və o, öz bloklarını özü yekunlaşdırır. Onun genezisi qlobal zənciri ana zəncir kimi göstərir. Onun tranzaksiyaları qlobal zəncirə heç bir yük yaratmır. Bax: [Yerli yekunluğu olan məlumat məkanları](#data-spaces-with-their-own-chain).
 
 Məlumat məkanının bütün zolaqları ya `public`, ya da `restricted` olur, heç vaxt qarışıq olmur. `universal` məlumat məkanı həmişə açıqdır. Məhdud məlumat məkanı tranzaksiyaları gözlədiyi müddətdə onları hansı qovşaqların alacağını məhdudlaşdırır. Bu, təkbaşına heç nəyi şifrələmir: məbləğlər gizli qalmalıdırsa, [konfidensial aktivlərdən](/az/blockchain/anonymous-transactions.md) istifadə edin.
 
@@ -105,7 +105,7 @@ Bir qlobal blokda ən çoxu bir avtomatik dəyişiklik baş verir və iki dəyi�
 
 Zolaqların çoxalması şəbəkəyə eyni vaxtda daha çox tranzaksiya qəbul etməyə və sertifikatlaşdırmağa imkan verir. Bu, qlobal zəncirin icra edə biləcəyi tranzaksiyaların sayını artırmır, çünki qlobal validatorların hər biri onların hamısını bir-birinin ardınca icra edir.
 
-Yuxarı həddi üç dəyər müəyyən edir: blokun giriş yerləri, blokun gas limiti və hər blok intervalında bir blok. Elastik miqyaslanma bu həddə əməl edir və hədəf yükü qlobal zəncirin icra edə biləcəyindən artıq olan zolağı heç vaxt açmır. Daha çox icra etmək üçün iş yükünə ayrıca zəncir verin.
+Yuxarı həddi üç dəyər müəyyən edir: blokun giriş yerləri, blokun gas limiti və hər blok intervalında bir blok. Elastik miqyaslanma bu həddə əməl edir və hədəf yükü qlobal zəncirin icra edə biləcəyindən artıq olan zolağı heç vaxt açmır. Daha çox icra etmək üçün iş yükünə yerli yekunluğu olan məlumat məkanı verin.
 
 ## Zolaqların konfiqurasiyası {#configure-lanes}
 
@@ -130,21 +130,23 @@ Qovşaq konfiqurasiyasının öz `nexus.lane_catalog`, `nexus.dataspace_catalog`
 
 :::
 
-## Öz zənciri olan məlumat məkanları {#data-spaces-with-their-own-chain}
+## Yerli yekunluğu olan məlumat məkanları {#data-spaces-with-their-own-chain}
 
-Müstəqil məlumat məkanı imzalanmış genezisində qlobal zənciri ana zəncir kimi göstərən tam Iroha zənciridir. Onun validatorları yalnız öz tranzaksiyalarını icra edir və qlobal zənciri gözləmədən yekunluğa çatır. Iroha icranı məhz belə miqyaslandırır: iki məlumat məkanı öz işini eyni vaxtda görür.
+Məlumat məkanı öz bloklarını özü yekunlaşdıra bilər. Onun validatorları yalnız öz tranzaksiyalarını icra edir və qlobal zənciri gözləmədən yekunluğa çatır. SORA Nexus icranı məhz belə miqyaslandırır: iki məlumat məkanı öz işini eyni vaxtda görür.
+
+Yerli yekunluq məlumat məkanını ayrıca şəbəkəyə çevirmir. Onun imzalanmış genezisi SORA Nexus şəbəkəsinin qlobal zəncirini ana zəncir kimi göstərir və məlumat məkanı həmin zəncirdə qeydiyyatdan keçir. Ana zənciri sonradan dəyişmək olmaz, buna görə də ayrıca işə saldığınız şəbəkə məlumat məkanına çevrilə bilməz.
 
 Qlobal zəncir qeydiyyatdan keçmiş hər məlumat məkanı üçün kiçik bir qeyd saxlayır. Bu qeyd ona sertifikatın həqiqətən həmin məlumat məkanından gəldiyini yoxlamağa imkan verir və məlumat məkanı komitəsini hər dəfə dəyişəndə yenilənir.
 
 ::: warning Yetkinlik
 
-Müstəqil məlumat məkanları və aşağıdakı atomik tranzaksiyalar mənbə kodunda reallaşdırılıb və sınaqdan keçirilib, lakin onların real istismar üçün yararlılığı hələ təsdiqlənməyib. Onlardan həqiqi vəsait üçün istifadə etməyin.
+Yerli yekunluğu olan məlumat məkanları və aşağıdakı atomik tranzaksiyalar mənbə kodunda reallaşdırılıb və sınaqdan keçirilib, lakin onların real istismar üçün yararlılığı hələ təsdiqlənməyib. Onlardan həqiqi vəsait üçün istifadə etməyin.
 
 :::
 
 ## Məlumat məkanları arasında atomik tranzaksiyalar {#atomic-transactions-across-data-spaces}
 
-Məlumat məkanları arasında atomik tranzaksiya, yəni **AMX**, bir neçə müstəqil məlumat məkanını elə dəyişir ki, ya onların hamısı öz hissəsini tətbiq edir, ya da heç biri. Məsələn, Alice bir bankın məlumat məkanında yen ödəyir, Bob isə başqasında dollar ödəyir.
+Məlumat məkanları arasında atomik tranzaksiya, yəni **AMX**, yerli yekunluğu olan bir neçə məlumat məkanını elə dəyişir ki, ya onların hamısı öz hissəsini tətbiq edir, ya da heç biri. Məsələn, Alice bir bankın məlumat məkanında yen ödəyir, Bob isə başqasında dollar ödəyir.
 
 Qlobal zəncir koordinator rolunu oynayır. O, vəsaiti heç vaxt özündə saxlamır.
 
@@ -174,7 +176,7 @@ Vəsait silinən hesabın sahibi əvvəlcə dəqiq həmin tranzaksiyaya razılı
 | Bir hissənin ölçüsü | 64 KiB |
 | Son müddət | Ən çoxu 7,200 qlobal blok irəlidə |
 | Qərar gözləyən tranzaksiyalar | 4,096 |
-| Qeydiyyatdan keçmiş müstəqil məlumat məkanları | 256 |
+| Yerli yekunluğu olan məlumat məkanları | 256 |
 
 Adi tranzaksiya bunu edə bilməz. Qovşaq təlimatları birdən çox məlumat məkanına aid olan tranzaksiyanı rədd edir. Qlobal zənciri paylaşan məlumat məkanları arasında məxfi hesablaşma üçün [Məlumat məkanları arasında atomik məxfi hesablaşmanın icrası](/az/get-started/atomic-private-settlement.md) səhifəsinə baxın.
 

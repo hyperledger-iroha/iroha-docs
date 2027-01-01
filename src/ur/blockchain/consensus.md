@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /blockchain/consensus.md
-translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
+translation_source_hash: 42e9deadbe64ad512db0212961a51cd96874e637f777dd99d7ca999cc6ff1c58
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -164,9 +164,9 @@ NPoS موڈ اس وقت استعمال کریں جب ڈیپلائمنٹ پروف
 
 چنانچہ لینز ٹرانزیکشنز قبول کرنے، پھیلانے اور تصدیق کرنے کی گنجائش بڑھاتی ہیں۔ وہ عمل درآمد کی گنجائش نہیں بڑھاتیں: ہر چیز پر عمل درآمد اب بھی گلوبل چین ہی کرتی ہے۔
 
-الگ دستخط شدہ ڈیٹا اسپیس روٹ اجرا کی ایک جدا حد ہے، جس کی اپنی State اور مقامی حتمیت ہوتی ہے۔ ڈیٹا اسپیس کی کیٹلاگ اندراج رجسٹر کرنے سے یہ روٹ پیدا نہیں ہوتا۔ مختلف روٹس کے درمیان ایٹمی عمل الگ AMX پروٹوکول استعمال کرتا ہے۔ مقررہ امیدوار میں اس راستے کی مالی اور پورے نیٹ ورک کی اہلیت کی جانچ ابھی کھلی ہے۔
+مقامی حتمیت والے ڈیٹا اسپیس کا اپنا دستخط شدہ روٹ ہوتا ہے: اجرا کی ایک جدا حد، جس کی اپنی State ہوتی ہے۔ یہ روٹ پھر بھی SORA Nexus سے منسلک رہتا ہے، کیونکہ اس کا جینیسس گلوبل چین کو اپنی پیرنٹ چین قرار دیتا ہے۔ ڈیٹا اسپیس کی کیٹلاگ اندراج رجسٹر کرنے سے یہ روٹ پیدا نہیں ہوتا۔ مختلف روٹس کے درمیان ایٹمی عمل الگ AMX پروٹوکول استعمال کرتا ہے۔ مقررہ امیدوار میں اس راستے کی مالی اور پورے نیٹ ورک کی اہلیت کی جانچ ابھی کھلی ہے۔
 
-[لینز اور ڈیٹا اسپیسز](/ur/blockchain/lanes-and-dataspaces.md) میں بتایا گیا ہے کہ ٹرانزیکشنز لین تک کیسے پہنچتی ہیں، گلوبل چین لین کے بلاکس کو کیسے ضم کرتی ہے، لینز کب کھلتی اور بند ہوتی ہیں، اور اپنی چین رکھنے والے ڈیٹا اسپیسز عمل درآمد کو کیسے اسکیل کرتے ہیں۔
+[لینز اور ڈیٹا اسپیسز](/ur/blockchain/lanes-and-dataspaces.md) میں بتایا گیا ہے کہ ٹرانزیکشنز لین تک کیسے پہنچتی ہیں، گلوبل چین لین کے بلاکس کو کیسے ضم کرتی ہے، لینز کب کھلتی اور بند ہوتی ہیں، اور مقامی حتمیت والے ڈیٹا اسپیسز عمل درآمد کو کیسے اسکیل کرتے ہیں۔
 
 مقررہ [لین کی عمل کاری](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/sumeragi/lanes/mod.rs)، [لین کا معاہدہ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_lanes.md)، [آزاد ڈیٹا اسپیس کا معاہدہ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi.md)، اور [اہلیت کی حیثیت](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_goals.md) دیکھیں۔
 

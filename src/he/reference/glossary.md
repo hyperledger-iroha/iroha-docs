@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /reference/glossary.md
-translation_source_hash: 867db4e1702958fe5d2f9143cc9c5a7dc48dcc485a8908d6865754454275f671
+translation_source_hash: 9516ffb8fe005631849cfba38eeb5dc96a05e393634438bf7813ff8fc712d4f8
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
@@ -212,7 +212,7 @@ translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+reviewed-first-r
 
 מרחב נתונים וה[נתיבים](#lane) שלו הם דברים נפרדים: כמה נתיבים יכולים לשרת מרחב נתונים אחד, והוספת נתיב אינה יוצרת מרחב נתונים. לדוגמה, [תצורת ברירת המחדל של SORA Nexus](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/defaults/nexus/config.toml) משייכת את הנתיבים `core`, `governance` ו־`zk` למרחב הנתונים `universal`.
 
-שורש מרחב נתונים החתום באופן עצמאי הוא גבול ביצוע נפרד, עם בלוק בראשית חתום, מצב, מופע קונצנזוס וסופיות מקומית משלו. רשומה בקטלוג מרחבי הנתונים אינה יוצרת כשלעצמה שורש כזה. ראו [קונצנזוס רב־נתיבי](/he/blockchain/consensus.md#multilane-consensus).
+כל מרחב נתונים מחובר ל־SORA Nexus, גם כשהסופיות שלו מקומית. למרחב נתונים עם סופיות מקומית יש שורש משלו: גבול ביצוע נפרד, עם בלוק בראשית חתום, מצב ומופע קונצנזוס משלו. בלוק הבראשית נוקב בשרשרת הגלובלית כשרשרת ההורה של השורש הזה. רשומה בקטלוג מרחבי הנתונים אינה יוצרת כשלעצמה שורש כזה. ראו [קונצנזוס רב־נתיבי](/he/blockchain/consensus.md#multilane-consensus).
 
 ### נתיב {#lane}
 

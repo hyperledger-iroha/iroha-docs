@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 291db8aa03054f2f8c991a2fd686800884a95e9f8449e832742c8e564c29f696
+translation_source_hash: 0ac43e5e6c5f024f01680df00fcb72feaca3137fef1f0e74b4a5106e226bf0df
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+codex+reviewed-supplemental-naming-link
 ---
@@ -153,7 +153,7 @@ Konteynerlər `localnet/nodes/` qovluğunu qoşur, ona görə də həmin fayllar
 
 ### Dörd validatorlu Docker komplekti {#docker-kit}
 
-Qapalı mühitdə inteqrasiyanı sınaqdan keçirmək üçün bir Linux virtual maşınında (VM) dörd Iroha 3 təsdiqləyicisini işə salın. İmzalanmış tranzaksiya göndərin, bir təsdiqləyicini dayandırın və qalan üçünün növbəti tranzaksiyanı təsdiqlədiyini yoxlayın. Beləliklə, iştirak üçün icazə tələb edən müstəqil reyestr yaranır. Onu idarə olunan məlumat məkanı kimi SORA Nexus şəbəkəsinə qoşmaq üçün ayrıca konfiqurasiya tələb olunur.
+Qapalı mühitdə inteqrasiyanı sınaqdan keçirmək üçün bir Linux virtual maşınında (VM) dörd Iroha 3 təsdiqləyicisini işə salın. İmzalanmış tranzaksiya göndərin, bir təsdiqləyicini dayandırın və qalan üçünün növbəti tranzaksiyanı təsdiqlədiyini yoxlayın. Beləliklə, məlumat məkanı deyil, iştirak üçün icazə tələb edən müstəqil reyestr yaranır. Məlumat məkanı həmişə SORA Nexus şəbəkəsinə bağlıdır və orada ayrıca konfiqurasiya edilir.
 
 #### VM-i hazırlayın {#prepare-the-vm}
 
@@ -164,7 +164,7 @@ Biz dəsti altı vCPU və 32 GiB RAM olan VM-də bəzi süni əməliyyatlarla qu
 [Dörd təsdiqləyicili dəsti yükləyin](/downloads/iroha-trade-poc.zip). Ona işə salıcı, kilidlənmiş asılılıqlar siyahısı və iki yamaq daxildir. Dəst öz təsdiqləyicisini və müştərisini Iroha-nın `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` kommitindən qurur və hər təsdiqləyici həmin kommitin `irohad` demonunu işlədir. Bu quruluş [`iroha3d` arayışının](/az/reference/iroha3d-cli.md) və bu saytın qalan hissəsinin sənədləşdirdiyi `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76` kommitindən ayrıdır. Yükləmənin olduğu kataloqdan onu yoxlayın və arxivdən çıxarın.
 
 ```sh
-echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check
+echo '0fe5b372afa026073a0fc0d09b26f8bcc24c86c034da6e018d7c726d37aa3b35  iroha-trade-poc.zip' | sha256sum --check
 unzip iroha-trade-poc.zip
 cd iroha-trade-poc
 ```

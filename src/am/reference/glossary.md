@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /reference/glossary.md
-translation_source_hash: 867db4e1702958fe5d2f9143cc9c5a7dc48dcc485a8908d6865754454275f671
+translation_source_hash: 9516ffb8fe005631849cfba38eeb5dc96a05e393634438bf7813ff8fc712d4f8
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
@@ -212,7 +212,7 @@ translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra+claude-opus
 
 የውሂብ ቦታ እና [መስመሮቹ](#lane) የተለያዩ ናቸው፦ ብዙ መስመሮች አንድ የውሂብ ቦታን ሊያገለግሉ ይችላሉ፤ መስመር መጨመርም የውሂብ ቦታ አይፈጥርም። ለምሳሌ [ነባሪው የSORA Nexus ውቅር](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/defaults/nexus/config.toml) `core`፣ `governance` እና `zk` መስመሮችን ለ`universal` የውሂብ ቦታ ይመድባል።
 
-ለብቻው የተፈረመ የውሂብ ቦታ ሥር የራሱ የተፈረመ ጀነሲስ፣ ሁኔታ (State)፣ የጋራ መግባባት ኢንስታንስ እና የአካባቢ መጨረሻነት ያለው የተለየ የአፈጻጸም ወሰን ነው። የውሂብ ቦታ ካታሎግ ግቤት በራሱ እንዲህ ያለ ሥር አይፈጥርም። [የባለብዙ መስመር የጋራ መግባባት](/am/blockchain/consensus.md#multilane-consensus)ን ይመልከቱ።
+የመጨረሻነቱ አካባቢያዊ ቢሆንም እንኳ እያንዳንዱ የውሂብ ቦታ ከ SORA Nexus ጋር የተገናኘ ነው። የአካባቢ መጨረሻነት ያለው የውሂብ ቦታ የራሱ ሥር አለው። ይህ ሥር የራሱ የተፈረመ ጀነሲስ፣ ሁኔታ (State) እና የጋራ መግባባት ኢንስታንስ ያለው የተለየ የአፈጻጸም ወሰን ነው። ጀነሲሱ አጠቃላዩን ሰንሰለት የዚያ ሥር ወላጅ ሰንሰለት አድርጎ ይጠቅሳል። የውሂብ ቦታ ካታሎግ ግቤት በራሱ እንዲህ ያለ ሥር አይፈጥርም። [የባለብዙ መስመር የጋራ መግባባት](/am/blockchain/consensus.md#multilane-consensus)ን ይመልከቱ።
 
 ### መስመር {#lane}
 

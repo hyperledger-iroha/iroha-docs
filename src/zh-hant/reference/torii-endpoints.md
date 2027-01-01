@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 92f1c015ccdae1468b145a452012d711498d4a060c164b75ad1a9518046ffdaf
+translation_source_hash: 6334158abe5942cb2e173f44738a330c268b0572bf731a6a4477ac5f1b645366
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -81,7 +81,7 @@ Accept: text/event-stream
 | `manifest_conditional_content` | 公開的內容檔案包不需要任何內容；受角色或贊助者限制的檔案包則需要應用程式帳戶標頭 |
 | `nested_route_authentication` | MCP 工具呼叫所選路由的認證資訊，以工具引數傳入 |
 
-API 權杖是全節點的控制措施。啟用後，除了表中的認證資訊之外，還會另外套用。獨立私有資料空間的根一律需要 API 權杖。
+API 權杖是全節點的控制措施。啟用後，除了表中的認證資訊之外，還會另外套用。具有本地最終性的私有資料空間一律需要 API 權杖。
 
 ## 試用線上 Taira 路由 {#try-live-taira-routes}
 

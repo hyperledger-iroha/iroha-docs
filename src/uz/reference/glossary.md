@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /reference/glossary.md
-translation_source_hash: 867db4e1702958fe5d2f9143cc9c5a7dc48dcc485a8908d6865754454275f671
+translation_source_hash: 9516ffb8fe005631849cfba38eeb5dc96a05e393634438bf7813ff8fc712d4f8
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
@@ -212,7 +212,7 @@ Ma’lumotlar makoni — muassasa yoki ilovaning holati, vakolati, boshqaruvi, m
 
 Ma’lumotlar makoni va uning [yo‘laklari](#lane) bir-biridan farq qiladi: bitta ma’lumotlar makoniga bir nechta yo‘lak xizmat qilishi mumkin va yo‘lak qo‘shish ma’lumotlar makonini yaratmaydi. Masalan, [SORA Nexus’ning standart sozlamasi](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/defaults/nexus/config.toml) `core`, `governance` va `zk` yo‘laklarini `universal` ma’lumotlar makoniga biriktiradi.
 
-Mustaqil imzolangan ma’lumotlar makoni ildizi — o‘zining imzolangan genezisi, holati (State), konsensus nusxasi va mahalliy yakuniyligiga ega alohida bajarish chegarasi. Ma’lumotlar makoni katalogidagi yozuvning o‘zi bunday ildizni yaratmaydi. [Ko‘p yo‘lakli konsensus](/uz/blockchain/consensus.md#multilane-consensus) bo‘limiga qarang.
+Yakuniyligi mahalliy bo‘lsa ham, har bir ma’lumotlar makoni SORA Nexus tarmog‘iga ulangan. Mahalliy yakuniylikka ega ma’lumotlar makonining o‘z ildizi bor: bu — o‘zining imzolangan genezisi, holati (State) va konsensus nusxasiga ega alohida bajarish chegarasi. Genezis global zanjirni shu ildizning ota zanjiri sifatida ko‘rsatadi. Ma’lumotlar makoni katalogidagi yozuvning o‘zi bunday ildizni yaratmaydi. [Ko‘p yo‘lakli konsensus](/uz/blockchain/consensus.md#multilane-consensus) bo‘limiga qarang.
 
 ### Yo‘lak {#lane}
 

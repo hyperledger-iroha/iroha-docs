@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /reference/glossary.md
-translation_source_hash: 867db4e1702958fe5d2f9143cc9c5a7dc48dcc485a8908d6865754454275f671
+translation_source_hash: 9516ffb8fe005631849cfba38eeb5dc96a05e393634438bf7813ff8fc712d4f8
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
@@ -212,7 +212,7 @@ Kotodama 原始碼程式庫的套件管理工具。請參閱 [Musubi 套件](/zh
 
 資料空間與其[通道](#lane)是不同的概念：多個通道可以服務於同一個資料空間，而新增通道並不會建立資料空間。例如，[預設 SORA Nexus 設定](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/defaults/nexus/config.toml)將 `core`、`governance` 和 `zk` 通道分配給 `universal` 資料空間。
 
-獨立簽名的資料空間根是一個單獨的執行邊界，擁有自己的已簽名創世、狀態、共識實例和本地最終性。資料空間目錄條目本身並不會建立這樣的根。請參閱[多通道共識](/zh-hant/blockchain/consensus.md#multilane-consensus)。
+每個資料空間都接入 SORA Nexus，即使其最終性是本地的。具有本地最終性的資料空間擁有自己的根：一個單獨的執行邊界，擁有自己的已簽名創世、狀態和共識實例。創世將全域鏈指定為該根的父鏈。資料空間目錄條目本身並不會建立這樣的根。請參閱[多通道共識](/zh-hant/blockchain/consensus.md#multilane-consensus)。
 
 ### 通道 {#lane}
 

@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /blockchain/interoperability.md
-translation_source_hash: cc231c577fe547b2c7ab7df5dc4ecc70f1027f9e23338a12ed3797594443795f
+translation_source_hash: f5c05637d8f0c83256bb4a5d606dec6ece652172189c5510d82a333a5c44bf19
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -36,7 +36,7 @@ SCCP は実装済みですが、本番環境での使用は認定されておら
 アテステーションには、新しい 32 バイトのチャレンジが必要です。小文字の 16 進数で `X-Iroha-Finality-Challenge` ヘッダーに指定します。アテステーションが示すのは、1 つのノードから見た状態です。ファイナリティ証明の代わりにはなりません。
 
 ::: warning
-これらの証明には、完全なブロックが含まれます。公開ネットワークでは、制限付きデータスペースに属するエントリも含めて、誰でもアカウントなしで読み取れます。それが許容できないノードでは、`torii.require_api_token` を設定してください。独立したプライベートな台帳ルートでは、常にトークンが必要です。
+これらの証明には、完全なブロックが含まれます。公開ネットワークでは、制限付きデータスペースに属するエントリも含めて、誰でもアカウントなしで読み取れます。それが許容できないノードでは、`torii.require_api_token` を設定してください。ローカルなファイナリティを持つプライベートデータスペースでは、常にトークンが必要です。
 :::
 
 ### 証明を確認する {#check-the-proof}

@@ -1,7 +1,7 @@
 ---
 translation_locale: ar
 translation_source: /blockchain/interoperability.md
-translation_source_hash: cc231c577fe547b2c7ab7df5dc4ecc70f1027f9e23338a12ed3797594443795f
+translation_source_hash: f5c05637d8f0c83256bb4a5d606dec6ece652172189c5510d82a333a5c44bf19
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -36,7 +36,7 @@ translation_engine: claude-opus-5-6
 تحتاج الإفادة إلى قيمة تحدٍّ جديدة من 32 بايتًا، تُكتب بالنظام الست عشري بأحرف صغيرة في الترويسة `X-Iroha-Finality-Challenge`. وهي تخبرك بما تراه عقدة واحدة، ولا تحل محل إثبات النهائية.
 
 ::: warning
-تحتوي هذه الإثباتات على كتل كاملة. وعلى الشبكة العامة يستطيع أي شخص قراءتها دون حساب، بما في ذلك الإدخالات التي تخص مساحات بيانات مقيّدة. عيّن `torii.require_api_token` في العقد التي لا يُقبل فيها ذلك. أما الجذر الخاص المستقل فيتطلب رمزه دائمًا.
+تحتوي هذه الإثباتات على كتل كاملة. وعلى الشبكة العامة يستطيع أي شخص قراءتها دون حساب، بما في ذلك الإدخالات التي تخص مساحات بيانات مقيّدة. عيّن `torii.require_api_token` في العقد التي لا يُقبل فيها ذلك. أما مساحة البيانات الخاصة ذات النهائية المحلية فتتطلب رمزها دائمًا.
 :::
 
 ### فحص الإثبات {#check-the-proof}

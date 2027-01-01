@@ -1,7 +1,7 @@
 ---
 translation_locale: ur
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 92f1c015ccdae1468b145a452012d711498d4a060c164b75ad1a9518046ffdaf
+translation_source_hash: 6334158abe5942cb2e173f44738a330c268b0572bf731a6a4477ac5f1b645366
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -81,7 +81,7 @@ Accept: text/event-stream
 | `manifest_conditional_content` | مواد کے عوامی بنڈل کے لیے کچھ نہیں، یا کردار یا اسپانسر کی شرط والے بنڈل کے لیے ایپ اکاؤنٹ ہیڈرز |
 | `nested_route_authentication` | اس روٹ کی اسناد جسے MCP ٹول کال منتخب کرتی ہے، ٹول کے آرگیومنٹس میں دی گئی |
 
-API ٹوکن پورے نوڈ پر لاگو ہونے والا کنٹرول ہے۔ فعال ہونے پر یہ جدول میں دی گئی اسناد کے علاوہ لاگو ہوتا ہے۔ آزاد نجی ڈیٹا اسپیس کا بنیادی ایڈریس ہمیشہ API ٹوکن لازم کرتا ہے۔
+API ٹوکن پورے نوڈ پر لاگو ہونے والا کنٹرول ہے۔ فعال ہونے پر یہ جدول میں دی گئی اسناد کے علاوہ لاگو ہوتا ہے۔ مقامی حتمیت والا نجی ڈیٹا اسپیس ہمیشہ API ٹوکن لازم کرتا ہے۔
 
 ## Taira کے لائیو روٹس آزمائیں {#try-live-taira-routes}
 

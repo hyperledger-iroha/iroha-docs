@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /guide/reports/csd-rtgs.md
-translation_source_hash: 67f4993bb0a4cb81ef01fe1ef1a8e89a96d69801e2440f0c91725b19d6aa8c79
+translation_source_hash: 7442ba80e6971b0ee73cefc868f845d284f16f02d1e818250dab8c50782c409c
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -55,7 +55,7 @@ Ikki valyutani almashtirish uchun `iroha app settlement pvp` bilan to‘lovga qa
 
 ## Ikki tizimni alohida saqlash {#keep-the-two-systems-apart}
 
-Depozitariy va markaziy bank ko‘pincha bitta reyestrdan birga foydalana olmaydi. Ularning har biriga o‘z qoidalari va balanslariga ega alohida [ma’lumotlar makonini](/uz/blockchain/lanes-and-dataspaces.md) bering. Hisob-kitob baribir ikkalasini qamrab olishi mumkin:
+Depozitariy va markaziy bank ko‘pincha bitta reyestrdan birga foydalana olmaydi. SORA Nexus tarmog‘ida ularning har biriga o‘z qoidalari va balanslariga ega alohida [ma’lumotlar makonini](/uz/blockchain/lanes-and-dataspaces.md) bering. Hisob-kitob baribir ikkalasini qamrab olishi mumkin:
 
 - [Atomik maxfiy hisob-kitob](/uz/get-started/atomic-private-settlement.md) turli maxfiy ma’lumotlar makonlaridagi qismlar bo‘yicha hisob-kitob qiladi va summalarni maxfiy saqlaydi.
 - [Yo‘laklar va ma’lumotlar makonlari](/uz/blockchain/lanes-and-dataspaces.md) sahifasida bitta tranzaksiya bir nechta ma’lumotlar makonini birga qanday o‘zgartirishi tushuntiriladi.

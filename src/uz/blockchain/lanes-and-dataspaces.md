@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/lanes-and-dataspaces.md
-translation_source_hash: 168983c8c68c2a6dc74386ea1f3ce7d51a88ac2d5066f63ceb0cdf9c2bebff17
+translation_source_hash: f0e70842053f7b6067dc9f074e8b7d256330527a5693a393a90370858d3afd72
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -17,17 +17,17 @@ Bu sahifa yordamida ulardan qaysi biri kerakligini hal qiling, tranzaksiya yo‘
 | Bu nima? | Ma’lumotlar, vakolat va siyosat uchun muhit | Tranzaksiyalar paketlarini sertifikatlaydigan yo‘l |
 | U qanday aniqlanadi? | `DataSpaceId` raqami va `universal` kabi taxallus bilan | `LaneId` raqami bilan |
 | Ular qanday bog‘langan? | Ma’lumotlar makonida bir nechta yo‘lak bo‘lishi mumkin | Yo‘lak aynan bitta ma’lumotlar makoniga tegishli |
-| U holatni saqlaydimi? | Balanslar va domenlar unga tegishli. U o‘zining alohida zanjirini ham yuritishi mumkin | Yo‘q. Yo‘lak global holatni hech qachon o‘zgartirmaydi |
-| U nimani miqyoslaydi? | O‘z zanjirini yuritganda — bajarilishni | Tranzaksiyalarni qabul qilish, tarqatish va sertifikatlashni; bajarilishni emas |
+| U holatni saqlaydimi? | Balanslar va domenlar unga tegishli. Uning o‘z global holati ham bo‘lishi mumkin | Yo‘q. Yo‘lak global holatni hech qachon o‘zgartirmaydi |
+| U nimani miqyoslaydi? | Mahalliy yakuniylikka ega bo‘lganda — bajarilishni | Tranzaksiyalarni qabul qilish, tarqatish va sertifikatlashni; bajarilishni emas |
 
 ## Ma’lumotlar makonlari {#data-spaces}
 
-Har bir zanjirda zaxiralangan `0` identifikatorli `universal` ma’lumotlar makoni bor. Boshqa ma’lumotlar makonlarining takrorlanmas identifikatori va taxallusi bo‘ladi. Taxallus domen nomlarining bir qismidir: `payments.universal` domeni `universal` ichida joylashgan. Hisob identifikatori ma’lumotlar makoniga bog‘lanmagan, shuning uchun bitta hisob ularning bir nechtasida ishlashi mumkin.
+Har bir ma’lumotlar makoni SORA Nexus tarmog‘iga ulangan. `0` identifikatori global zanjirning o‘z ma’lumotlar makoni bo‘lgan `universal` uchun zaxiralangan. Boshqa ma’lumotlar makonlarining takrorlanmas identifikatori va taxallusi bo‘ladi. Taxallus domen nomlarining bir qismidir: `payments.universal` domeni `universal` ichida joylashgan. Hisob identifikatori ma’lumotlar makoniga bog‘lanmagan, shuning uchun bitta hisob ularning bir nechtasida ishlashi mumkin.
 
-Ma’lumotlar makoni ikki shakldan birida bo‘ladi:
+Ma’lumotlar makoni ikki shakldan birida bo‘ladi. Ikkalasi ham SORA Nexus tarmog‘iga ulangan:
 
 - **Global zanjir ichida.** Uning domenlari, balanslari va qoidalari alohida saqlanadi, lekin u global zanjirning holati va bloklar tarixidan birga foydalanadi. Uning tranzaksiyalarini global zanjirning barcha validatorlari bajaradi.
-- **Mustaqil zanjir sifatida.** Uning o‘z imzolangan genezisi, qo‘mitasi, global holati, bloklar ombori va yakuniyligi bor. Uning tranzaksiyalari global zanjirga hech qanday yuk tushirmaydi. [O‘z zanjiriga ega ma’lumotlar makonlari](#data-spaces-with-their-own-chain) bo‘limiga qarang.
+- **Mahalliy yakuniylik bilan.** Uning o‘z imzolangan genezisi, qo‘mitasi, global holati va bloklar ombori bor va u o‘z bloklarini o‘zi yakunlaydi. Uning genezisi global zanjirni ota zanjir sifatida ko‘rsatadi. Uning tranzaksiyalari global zanjirga hech qanday yuk tushirmaydi. [Mahalliy yakuniylikka ega ma’lumotlar makonlari](#data-spaces-with-their-own-chain) bo‘limiga qarang.
 
 Ma’lumotlar makonining barcha yo‘laklari yo `public`, yo `restricted` bo‘ladi, hech qachon aralash emas. `universal` ma’lumotlar makoni doim ochiq. Cheklangan ma’lumotlar makoni kutayotgan tranzaksiyalarini qaysi tugunlar olishini cheklaydi. Buning o‘zi hech narsani shifrlamaydi: summalar yashirin qolishi kerak bo‘lsa, [maxfiy aktivlardan](/uz/blockchain/anonymous-transactions.md) foydalaning.
 
@@ -105,7 +105,7 @@ Bitta global blokda ko‘pi bilan bitta avtomatik o‘zgarish yuz beradi va ikki
 
 Yo‘laklar ko‘p bo‘lsa, tarmoq bir vaqtning o‘zida ko‘proq tranzaksiyani qabul qilishi va sertifikatlashi mumkin. Ular global zanjir bajara oladigan tranzaksiyalar sonini oshirmaydi, chunki global zanjirning har bir validatori ularning hammasini birin-ketin bajaradi.
 
-Yuqori chegarani uch qiymat belgilaydi: blokdagi kirish o‘rinlari, blokning gaz cheklovi va har bir blok oralig‘ida bitta blok yaratilishi. Elastik miqyoslash bu chegaraga amal qiladi va maqsadli yuki global zanjir bajara oladigan miqdordan oshib ketadigan yo‘lakni hech qachon ochmaydi. Ko‘proq bajarish uchun ish yukiga o‘z zanjirini bering.
+Yuqori chegarani uch qiymat belgilaydi: blokdagi kirish o‘rinlari, blokning gaz cheklovi va har bir blok oralig‘ida bitta blok yaratilishi. Elastik miqyoslash bu chegaraga amal qiladi va maqsadli yuki global zanjir bajara oladigan miqdordan oshib ketadigan yo‘lakni hech qachon ochmaydi. Ko‘proq bajarish uchun ish yukiga mahalliy yakuniylikka ega ma’lumotlar makonini bering.
 
 ## Yo‘laklarni sozlash {#configure-lanes}
 
@@ -130,21 +130,23 @@ Tugun konfiguratsiyasining o‘z `nexus.lane_catalog`, `nexus.dataspace_catalog`
 
 :::
 
-## O‘z zanjiriga ega ma’lumotlar makonlari {#data-spaces-with-their-own-chain}
+## Mahalliy yakuniylikka ega ma’lumotlar makonlari {#data-spaces-with-their-own-chain}
 
-Mustaqil ma’lumotlar makoni — imzolangan genezisida global zanjirni ota zanjir sifatida ko‘rsatadigan to‘liq Iroha zanjiri. Uning validatorlari faqat o‘z tranzaksiyalarini bajaradi va global zanjirni kutmasdan yakuniylikka erishadi. Iroha bajarishni aynan shunday miqyoslaydi: ikki ma’lumotlar makoni o‘z ishini bir vaqtda bajaradi.
+Ma’lumotlar makoni o‘z bloklarini o‘zi yakunlashi mumkin. Uning validatorlari faqat o‘z tranzaksiyalarini bajaradi va global zanjirni kutmasdan yakuniylikka erishadi. SORA Nexus bajarishni aynan shunday miqyoslaydi: ikki ma’lumotlar makoni o‘z ishini bir vaqtda bajaradi.
+
+Mahalliy yakuniylik ma’lumotlar makonini alohida tarmoqqa aylantirmaydi. Uning imzolangan genezisi SORA Nexus tarmog‘ining global zanjirini ota zanjir sifatida ko‘rsatadi va u shu zanjirda ro‘yxatdan o‘tadi. Ota zanjirni keyin o‘zgartirib bo‘lmaydi, shuning uchun alohida ishga tushirgan tarmog‘ingiz ma’lumotlar makoniga aylana olmaydi.
 
 Global zanjir har bir ro‘yxatdan o‘tgan ma’lumotlar makoni uchun kichik yozuv saqlaydi. Bu yozuv unga sertifikat haqiqatan ham o‘sha ma’lumotlar makonidan kelganini tekshirish imkonini beradi va ma’lumotlar makoni o‘z qo‘mitasini o‘zgartirgan har safar yangilanadi.
 
 ::: warning Yetuklik darajasi
 
-Mustaqil ma’lumotlar makonlari va quyidagi atomik tranzaksiyalar manba kodida implementatsiya qilingan va sinovdan o‘tgan, lekin hali ishlab chiqarish muhiti uchun tasdiqlanmagan. Ulardan haqiqiy qiymat uchun foydalanmang.
+Mahalliy yakuniylikka ega ma’lumotlar makonlari va quyidagi atomik tranzaksiyalar manba kodida implementatsiya qilingan va sinovdan o‘tgan, lekin hali ishlab chiqarish muhiti uchun tasdiqlanmagan. Ulardan haqiqiy qiymat uchun foydalanmang.
 
 :::
 
 ## Ma’lumotlar makonlari o‘rtasidagi atomik tranzaksiyalar {#atomic-transactions-across-data-spaces}
 
-Ma’lumotlar makonlari o‘rtasidagi atomik tranzaksiya, ya’ni **AMX**, bir nechta mustaqil ma’lumotlar makonini shunday o‘zgartiradiki, yo ularning hammasi o‘ziga tegishli ishni bajaradi, yo hech biri bajarmaydi. Masalan, Alice bir bankning ma’lumotlar makonida iyena to‘laydi, Bob esa boshqasida dollar to‘laydi.
+Ma’lumotlar makonlari o‘rtasidagi atomik tranzaksiya, ya’ni **AMX**, mahalliy yakuniylikka ega bir nechta ma’lumotlar makonini shunday o‘zgartiradiki, yo ularning hammasi o‘ziga tegishli ishni bajaradi, yo hech biri bajarmaydi. Masalan, Alice bir bankning ma’lumotlar makonida iyena to‘laydi, Bob esa boshqasida dollar to‘laydi.
 
 Global zanjir koordinator vazifasini bajaradi. U hech qachon mablag‘ni o‘zida saqlamaydi.
 
@@ -174,7 +176,7 @@ Mablag‘i yechiladigan hisobning egasi avval aynan shu tranzaksiyani tasdiqlayd
 | Bitta qism hajmi | 64 KiB |
 | Muddat | Ko‘pi bilan 7,200 global blok oldinga |
 | Qaror kutayotgan tranzaksiyalar | 4,096 |
-| Ro‘yxatdan o‘tgan mustaqil ma’lumotlar makonlari | 256 |
+| Mahalliy yakuniylikka ega ma’lumotlar makonlari | 256 |
 
 Oddiy tranzaksiya buni qila olmaydi. Tugun ko‘rsatmalari bittadan ortiq ma’lumotlar makoniga tegishli bo‘lgan tranzaksiyani rad etadi. Global zanjirdan birga foydalanadigan ma’lumotlar makonlari o‘rtasidagi maxfiy hisob-kitob uchun [Ma’lumotlar makonlari o‘rtasida atomik maxfiy hisob-kitobni amalga oshirish](/uz/get-started/atomic-private-settlement.md) sahifasiga qarang.
 

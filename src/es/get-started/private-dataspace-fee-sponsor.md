@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /get-started/private-dataspace-fee-sponsor.md
-translation_source_hash: c39584ef74bf7ede899b4825da150752056189e0bb2d996dde756eda60e67f2f
+translation_source_hash: 7cd6f924a63bf3075b7534d1a79092305ade45b33ffe40607aff9744e5ee9486
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -30,10 +30,10 @@ En esta página se muestran dos patrones habituales:
 - **Comisiones en un token local**: el usuario paga al patrocinador en un token de la aplicación y el patrocinador paga a la red en XOR.
 
 ::: warning El patrocinio solo funciona en el libro mayor global
-Un espacio de datos privado que ejecuta su propia raíz de libro mayor define su propia moneda de comisiones, que existe solo dentro de ese espacio de datos, y rechaza los programas de patrocinio. Sus usuarios deben tener esa moneda.
+Un espacio de datos privado que ejecuta su propia raíz de libro mayor sigue vinculado a SORA Nexus, pero define su propia moneda de comisiones, que existe solo dentro de ese espacio de datos, y rechaza los programas de patrocinio. Sus usuarios deben tener esa moneda.
 :::
 
-Usa primero Taira o una red de pruebas privada. Un nuevo espacio de datos privado es un cambio de los operadores y de la gobernanza; no se crea con la configuración del cliente.
+Ensaya primero el patrocinio en Taira o en una red de pruebas privada. Un nuevo espacio de datos privado es un cambio de los operadores y de la gobernanza en SORA Nexus; no se crea con la configuración del cliente.
 
 ## Valores de ejemplo {#example-values}
 
@@ -84,7 +84,7 @@ description = "Route the team service account to the private dataspace"
 
 Un carril es `public` o `restricted`. El ID del espacio de datos se deriva de `manifest_hash`. Una regla de enrutamiento coincide con una cuenta exacta, con un nombre de instrucción o con ambos.
 
-Una entrada del catálogo de espacios de datos no crea una raíz firmada de forma independiente. Una raíz independiente de espacio de datos tiene su propia moneda de comisiones y política confirmadas en el estado; las bóvedas de patrocinio públicas no pueden autorizar las comisiones de esa raíz privada. Determine la raíz de ejecución antes de diseñar el patrocinio.
+Una entrada del catálogo de espacios de datos no crea una raíz firmada de forma independiente. Un espacio de datos con su propia raíz sigue vinculado a SORA Nexus, pero tiene su propia moneda de comisiones y política confirmadas en el estado; las bóvedas de patrocinio públicas no pueden autorizar las comisiones de esa raíz privada. Determine la raíz de ejecución antes de diseñar el patrocinio.
 
 Antes de pasar a las transacciones de usuario, comprueba que:
 

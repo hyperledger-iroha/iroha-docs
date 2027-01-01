@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /get-started/private-dataspace-fee-sponsor.md
-translation_source_hash: c39584ef74bf7ede899b4825da150752056189e0bb2d996dde756eda60e67f2f
+translation_source_hash: 7cd6f924a63bf3075b7534d1a79092305ade45b33ffe40607aff9744e5ee9486
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -30,10 +30,10 @@ translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 - **以本地代幣支付費用**：使用者以應用程式代幣付款給贊助者，贊助者則以 XOR 向網路付費。
 
 ::: warning 費用贊助僅適用於全域帳本
-執行自有帳本根的私有資料空間會自行設定費用貨幣，該貨幣只存在於該資料空間內，而且會拒絕贊助方案。其使用者必須持有該貨幣。
+執行自有帳本根的私有資料空間仍然接入 SORA Nexus，但會自行設定費用貨幣，該貨幣只存在於該資料空間內，而且會拒絕贊助方案。其使用者必須持有該貨幣。
 :::
 
-請先使用 Taira 或私有測試網路。新增私有資料空間屬於維運與治理層面的變更，無法透過用戶端設定建立。
+請先在 Taira 或私有測試網路中演練贊助流程。新增私有資料空間屬於 SORA Nexus 上維運與治理層面的變更，無法透過用戶端設定建立。
 
 ## 範例值 {#example-values}
 
@@ -84,7 +84,7 @@ description = "Route the team service account to the private dataspace"
 
 通道分為 `public` 或 `restricted`。資料空間 ID 衍生自 `manifest_hash`。路由規則會比對一個確切的帳戶、一個指令名稱，或同時比對兩者。
 
-資料空間目錄項目不會建立獨立簽署的根。獨立資料空間根有自己的已提交費用貨幣與政策；公開贊助金庫不能授權支付該私有根的費用。設計贊助機制前，請先確立執行根。
+資料空間目錄項目不會建立獨立簽署的根。擁有自己的根的資料空間仍然接入 SORA Nexus，但有自己的已提交費用貨幣與政策；公開贊助金庫不能授權支付該私有根的費用。設計贊助機制前，請先確立執行根。
 
 在開始處理使用者交易之前，請確認：
 

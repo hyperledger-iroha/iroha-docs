@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /reference/glossary.md
-translation_source_hash: 867db4e1702958fe5d2f9143cc9c5a7dc48dcc485a8908d6865754454275f671
+translation_source_hash: 9516ffb8fe005631849cfba38eeb5dc96a05e393634438bf7813ff8fc712d4f8
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
@@ -212,7 +212,7 @@ Data space ဆိုသည်မှာ အဖွဲ့အစည်းတစ်�
 
 Data space နှင့် ၎င်း၏ [lane များ](#lane) သည် ကွဲပြားသည်- lane အများအပြားသည် data space တစ်ခုကို ဝန်ဆောင်မှုပေးနိုင်ပြီး lane တစ်ခု ထည့်ခြင်းဖြင့် data space ကို မဖန်တီးပါ။ ဥပမာ [ပုံသေ SORA Nexus ပြင်ဆင်သတ်မှတ်မှု](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/defaults/nexus/config.toml) သည် `core`၊ `governance` နှင့် `zk` lane များကို `universal` data space သို့ သတ်မှတ်ပေးသည်။
 
-သီးခြားလက်မှတ်ထိုးထားသော data space root သည် ၎င်း၏ ကိုယ်ပိုင် လက်မှတ်ထိုးထားသော genesis၊ State၊ consensus instance နှင့် ဒေသတွင်း finality ပါရှိသော သီးခြား လုပ်ဆောင်မှု နယ်နိမိတ်တစ်ခု ဖြစ်သည်။ Data space ကတ်တလောက် entry တစ်ခုတည်းဖြင့် ထိုကဲ့သို့သော root ကို မဖန်တီးနိုင်ပါ။ [Multilane သဘောတူညီမှု](/my/blockchain/consensus.md#multilane-consensus) ကို ကြည့်ပါ။
+အပြီးသတ်အတည်ဖြစ်မှုသည် ဒေသတွင်း ဖြစ်နေသည့်တိုင် data space တိုင်းသည် SORA Nexus နှင့် ချိတ်ဆက်ထားသည်။ ဒေသတွင်း finality ရှိသော data space တွင် ကိုယ်ပိုင် root ရှိသည်။ ၎င်းသည် ကိုယ်ပိုင် လက်မှတ်ထိုးထားသော genesis၊ State နှင့် consensus instance ပါရှိသော သီးခြား လုပ်ဆောင်မှု နယ်နိမိတ်တစ်ခု ဖြစ်သည်။ ထို genesis က ဂလိုဘယ်ချိန်းကို ၎င်း root ၏ မိခင်ချိန်းအဖြစ် သတ်မှတ်ထားသည်။ Data space ကတ်တလောက် entry တစ်ခုတည်းဖြင့် ထိုကဲ့သို့သော root ကို မဖန်တီးနိုင်ပါ။ [Multilane သဘောတူညီမှု](/my/blockchain/consensus.md#multilane-consensus) ကို ကြည့်ပါ။
 
 ### လုပ်ဆောင်မှုလမ်းကြောင်း {#lane}
 

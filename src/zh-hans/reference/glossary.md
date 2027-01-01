@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /reference/glossary.md
-translation_source_hash: 867db4e1702958fe5d2f9143cc9c5a7dc48dcc485a8908d6865754454275f671
+translation_source_hash: 9516ffb8fe005631849cfba38eeb5dc96a05e393634438bf7813ff8fc712d4f8
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
@@ -212,7 +212,7 @@ Kotodama 源代码库的包管理器。参见 [Musubi 软件包](/zh-hans/guide/
 
 数据空间与其[通道](#lane)是不同的概念：多个通道可以服务于同一个数据空间，而添加通道并不会创建数据空间。例如，[默认 SORA Nexus 配置](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/defaults/nexus/config.toml)将 `core`、`governance` 和 `zk` 通道分配给 `universal` 数据空间。
 
-独立签名的数据空间根是一个单独的执行边界，拥有自己的已签名创世、状态、共识实例和本地最终性。数据空间目录条目本身并不会创建这样的根。请参阅[多通道共识](/zh-hans/blockchain/consensus.md#multilane-consensus)。
+每个数据空间都接入 SORA Nexus，即使其最终性是本地的。具有本地最终性的数据空间拥有自己的根：一个单独的执行边界，拥有自己的已签名创世、状态和共识实例。创世将全局链指定为该根的父链。数据空间目录条目本身并不会创建这样的根。请参阅[多通道共识](/zh-hans/blockchain/consensus.md#multilane-consensus)。
 
 ### 通道 {#lane}
 

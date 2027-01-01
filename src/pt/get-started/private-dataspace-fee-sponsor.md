@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /get-started/private-dataspace-fee-sponsor.md
-translation_source_hash: c39584ef74bf7ede899b4825da150752056189e0bb2d996dde756eda60e67f2f
+translation_source_hash: 7cd6f924a63bf3075b7534d1a79092305ade45b33ffe40607aff9744e5ee9486
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -30,10 +30,10 @@ Esta página mostra dois padrões comuns:
 - **Taxas em token local**: o usuário paga ao patrocinador em um token da aplicação, e o patrocinador paga à rede em XOR.
 
 ::: warning O patrocínio funciona apenas no livro-razão global
-Um espaço de dados privado que executa sua própria raiz de livro-razão define sua própria moeda de taxas, que só existe dentro desse espaço de dados, e rejeita programas de patrocínio. Os usuários dele precisam ter essa moeda.
+Um espaço de dados privado que executa sua própria raiz de livro-razão continua vinculado à SORA Nexus, mas define sua própria moeda de taxas, que só existe dentro desse espaço de dados, e rejeita programas de patrocínio. Os usuários dele precisam ter essa moeda.
 :::
 
-Use primeiro a Taira ou uma rede de testes privada. Um novo espaço de dados privado é uma mudança que cabe aos operadores e à governança; ele não é criado pela configuração do cliente.
+Teste primeiro o patrocínio na Taira ou em uma rede de testes privada. Um novo espaço de dados privado é uma mudança na SORA Nexus que cabe aos operadores e à governança; ele não é criado pela configuração do cliente.
 
 ## Valores de exemplo {#example-values}
 
@@ -84,7 +84,7 @@ description = "Route the team service account to the private dataspace"
 
 Uma pista é `public` ou `restricted`. O ID do espaço de dados é derivado de `manifest_hash`. Uma regra de roteamento corresponde a uma conta exata, a um nome de instrução ou a ambos.
 
-Uma entrada no catálogo de espaços de dados não cria uma raiz com assinatura independente. Uma raiz independente de espaço de dados tem sua própria moeda de taxas e política confirmadas; os cofres públicos de patrocínio não podem autorizar as taxas dessa raiz privada. Estabeleça a raiz de execução antes de projetar o patrocínio.
+Uma entrada no catálogo de espaços de dados não cria uma raiz com assinatura independente. Um espaço de dados com sua própria raiz continua vinculado à SORA Nexus, mas tem sua própria moeda de taxas e política confirmadas; os cofres públicos de patrocínio não podem autorizar as taxas dessa raiz privada. Estabeleça a raiz de execução antes de projetar o patrocínio.
 
 Antes de passar às transações de usuários, verifique se:
 

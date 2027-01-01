@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /get-started/sora-nexus-dataspaces.md
-translation_source_hash: 276372b4323579a9e2fa92423b62ef2fca23397bca1689537d0139e49645a248
+translation_source_hash: 5423f135d62fee45e2c070261206aaa60cf896e8d2c6f489e899289ac30dcfa3
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -53,7 +53,7 @@ SORA Nexus 基于 Iroha 3 运行。请先在 Taira 上开发和测试应用。�
 
 ## 1. 了解你要设置的内容 {#_1-understand-what-you-are-setting-up}
 
-在 SORA Nexus 中，数据空间是承载机构或应用的状态、权限、治理、隐私与访问策略以及应用程序的环境。通道为数据空间路由、分发和认证交易批次。数据空间目录定义数据空间。通道目录则单独定义通道：每个通道属于一个数据空间（即其 `LaneConfig.dataspace_id`），而一个数据空间可以拥有多个通道。`LaneId` 和 `DataSpaceId` 是不同的标识符。全局链直接对通道 `0` 进行排序；其他活跃的公共通道认证有序批次，由全局链合并这些批次并针对共享状态执行。独立签名的数据空间根拥有自己的已签名创世、状态、共识实例和本地最终性，是一个单独的执行边界；仅有目录条目或通道并不会创建这样的根。请参阅[词汇表](/zh-hans/reference/glossary.md#data-space)。
+在 SORA Nexus 中，数据空间是承载机构或应用的状态、权限、治理、隐私与访问策略以及应用程序的环境。通道为数据空间路由、分发和认证交易批次。数据空间目录定义数据空间。通道目录则单独定义通道：每个通道属于一个数据空间（即其 `LaneConfig.dataspace_id`），而一个数据空间可以拥有多个通道。`LaneId` 和 `DataSpaceId` 是不同的标识符。全局链直接对通道 `0` 进行排序；其他活跃的公共通道认证有序批次，由全局链合并这些批次并针对共享状态执行。具有本地最终性的数据空间拥有自己的根：一个单独的执行边界，拥有自己的已签名创世、状态和共识实例。它仍然接入 SORA Nexus；仅有目录条目或通道并不会创建这样的根。请参阅[词汇表](/zh-hans/reference/glossary.md#data-space)。
 
 客户端不会仅因修改 `client.toml` 就创建新的公开数据空间。客户端配置执行两项工作：
 

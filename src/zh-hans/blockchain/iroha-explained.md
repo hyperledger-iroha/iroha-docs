@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hans
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: 6fa79c912ae7a67424b0d7b40ec91724a9542d81d177e49fd16be352f15f4f04
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -45,7 +45,7 @@ Iroha 维护一个由账户、资产和其他对象组成的共享账本。客�
 
 ## 多数据空间架构 {#multi-dataspace-architecture}
 
-数据空间是拥有自身名称、余额、权限和策略的环境。大多数数据空间位于全局链内部：它们共享一个 `World`，并且每个全局验证节点都执行它们的交易。数据空间也可以是一条独立的链，拥有自己的已签名创世区块、验证节点和世界状态。两者的比较参见[通道与数据空间](/zh-hans/blockchain/lanes-and-dataspaces.md)。
+数据空间是拥有自身名称、余额、权限和策略的 SORA Nexus 环境。大多数数据空间位于全局链内部：它们共享一个 `World`，并且每个全局验证节点都执行它们的交易。数据空间也可以具有本地最终性，并拥有自己的已签名创世区块、验证节点和世界状态。它仍然接入 SORA Nexus：其创世区块将全局链指定为父链。两者的比较参见[通道与数据空间](/zh-hans/blockchain/lanes-and-dataspaces.md)。
 
 运行时以数字 `DataSpaceId` 和目录元数据表示数据空间。`DataSpaceId::UNIVERSAL` 的保留值为 `0`；默认目录包含 `universal` 数据空间。每个已配置的数据空间具有：
 
@@ -76,7 +76,7 @@ Iroha 维护一个由账户、资产和其他对象组成的共享账本。客�
 | `governance` | 1 | `public` | 治理指令。 |
 | `zk` | 2 | `public` | 零知识附件和合约部署。 |
 
-`DataSpaceId::UNIVERSAL == 0` 是保留的基础标识。上述 `governance` 和 `zk` 名称标识执行通道，而非独立数据空间。不同机构边界需要显式的数据空间条目；独立执行还需要经过独立认证的根。
+`DataSpaceId::UNIVERSAL == 0` 是保留的基础标识。上述 `governance` 和 `zk` 名称标识执行通道，而非单独的数据空间。不同机构边界需要显式的数据空间条目；自行执行交易的数据空间还需要自己的已签名根，并接入 SORA Nexus。
 
 一个数据空间的所有通道具有相同的可见性，并且 `universal` 始终是公开的。`restricted` 数据空间的交易只与获准接收它们的对等节点共享。仅凭可见性并不能使数据成为机密。
 

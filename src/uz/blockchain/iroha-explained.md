@@ -1,7 +1,7 @@
 ---
 translation_locale: uz
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: 6fa79c912ae7a67424b0d7b40ec91724a9542d81d177e49fd16be352f15f4f04
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+claude-opus-5-6
 ---
@@ -45,7 +45,7 @@ Tranzaksiya yo to‘liq qo‘llanadi, yo umuman qo‘llanmaydi. Bitta ko‘rsatm
 
 ## Ko‘p ma’lumotlar makonli arxitektura {#multi-dataspace-architecture}
 
-Ma’lumotlar makoni — o‘z nomlari, balanslari, ruxsatlari va siyosatiga ega muhit. Ko‘pchilik ma’lumotlar makonlari global zanjir ichida joylashgan: ular bitta `World` dan birga foydalanadi va ularning tranzaksiyalarini global zanjirning barcha validatorlari bajaradi. Ma’lumotlar makoni o‘zining imzolangan genezisi, validatorlari va global holatiga ega mustaqil zanjir ham bo‘lishi mumkin. [Yo‘laklar va ma’lumotlar makonlari](/uz/blockchain/lanes-and-dataspaces.md) sahifasida ikkalasi solishtirilgan.
+Ma’lumotlar makoni — o‘z nomlari, balanslari, ruxsatlari va siyosatiga ega SORA Nexus muhiti. Ko‘pchilik ma’lumotlar makonlari global zanjir ichida joylashgan: ular bitta `World` dan birga foydalanadi va ularning tranzaksiyalarini global zanjirning barcha validatorlari bajaradi. Ma’lumotlar makoni o‘zining imzolangan genezisi, validatorlari va global holati bilan mahalliy yakuniylikka ham ega bo‘lishi mumkin. U baribir SORA Nexus tarmog‘iga ulangan: uning genezisi global zanjirni ota zanjir sifatida ko‘rsatadi. [Yo‘laklar va ma’lumotlar makonlari](/uz/blockchain/lanes-and-dataspaces.md) sahifasida ikkalasi solishtirilgan.
 
 Bajarish vaqtida ma’lumotlar makoni raqamli `DataSpaceId` va katalog metadatasi bilan ifodalanadi. `DataSpaceId::UNIVERSAL` uchun `0` ajratilgan; standart katalogda `universal` ma’lumotlar makoni bor. Har bir sozlangan ma’lumotlar makonida quyidagilar mavjud:
 
@@ -76,7 +76,7 @@ Standart holatda tugun `universal` ichida bitta yo‘lakdan foydalanadi. `iroha3
 | `governance` | 1 | `public` | Boshqaruv ko‘rsatmalari. |
 | `zk` | 2 | `public` | Nol bilimli isbot ilovalari va shartnomalarni joylashtirish. |
 
-`DataSpaceId::UNIVERSAL == 0` — ajratilgan asosiy qiymat. Yuqoridagi `governance` va `zk` nomlari alohida ma’lumotlar makonlari emas, yo‘laklarni bildiradi. Turli institutsional chegaralar uchun aniq ma’lumotlar makoni yozuvlari kerak; mustaqil bajarish uchun qo‘shimcha ravishda mustaqil autentifikatsiyalangan ildiz zarur.
+`DataSpaceId::UNIVERSAL == 0` — ajratilgan asosiy qiymat. Yuqoridagi `governance` va `zk` nomlari alohida ma’lumotlar makonlari emas, yo‘laklarni bildiradi. Turli institutsional chegaralar uchun aniq ma’lumotlar makoni yozuvlari kerak; o‘z tranzaksiyalarini bajaradigan ma’lumotlar makoniga qo‘shimcha ravishda SORA Nexus tarmog‘iga ulangan o‘z imzolangan ildizi zarur.
 
 Bitta ma’lumotlar makonining barcha yo‘laklari bir xil ko‘rinuvchanlikka ega, `universal` esa doim ochiq. `restricted` ma’lumotlar makoniga tegishli tranzaksiyalar faqat ularni olishga ruxsati bor tugunlarga tarqatiladi. Ko‘rinuvchanlikning o‘zi ma’lumotlarni maxfiy qilmaydi.
 

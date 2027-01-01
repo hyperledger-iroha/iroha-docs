@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /reference/glossary.md
-translation_source_hash: 867db4e1702958fe5d2f9143cc9c5a7dc48dcc485a8908d6865754454275f671
+translation_source_hash: 9516ffb8fe005631849cfba38eeb5dc96a05e393634438bf7813ff8fc712d4f8
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
@@ -212,7 +212,7 @@ Kotodama ソースライブラリのパッケージマネージャーです。[M
 
 データスペースとその[レーン](#lane)は別物です。複数のレーンが一つのデータスペースに対応でき、レーンを追加してもデータスペースは作成されません。たとえば、[SORA Nexus のデフォルト設定](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/defaults/nexus/config.toml)では、`core`、`governance`、`zk` のレーンを `universal` データスペースに割り当てています。
 
-独立して署名されたデータスペースルートは、独自の署名付きジェネシス、ステート、コンセンサスインスタンス、ローカルファイナリティを持つ別個の実行境界です。データスペースカタログのエントリだけでは、そのようなルートは作成されません。[マルチレーンコンセンサス](/ja/blockchain/consensus.md#multilane-consensus)を参照してください。
+すべてのデータスペースは、ファイナリティがローカルであっても SORA Nexus に接続されています。ローカルファイナリティを持つデータスペースには、独自のルートがあります。これは、独自の署名付きジェネシス、ステート、コンセンサスインスタンスを持つ別個の実行境界です。ジェネシスでは、グローバルチェーンをそのルートの親として指定します。データスペースカタログのエントリだけでは、そのようなルートは作成されません。[マルチレーンコンセンサス](/ja/blockchain/consensus.md#multilane-consensus)を参照してください。
 
 ### レーン {#lane}
 

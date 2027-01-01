@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: 6fa79c912ae7a67424b0d7b40ec91724a9542d81d177e49fd16be352f15f4f04
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -45,7 +45,7 @@ Une transaction s’applique entièrement ou pas du tout. Si une instruction éc
 
 ## Architecture à plusieurs espaces de données {#multi-dataspace-architecture}
 
-Un espace de données est un environnement doté de ses propres noms, soldes, permissions et politiques. La plupart des espaces de données vivent à l’intérieur de la chaîne globale : ils partagent un même `World`, et chaque validateur global exécute leurs transactions. Un espace de données peut aussi être une chaîne indépendante, avec sa propre genèse signée, ses propres validateurs et son propre état mondial. [Voies et espaces de données](/fr/blockchain/lanes-and-dataspaces.md) compare les deux.
+Un espace de données est un environnement de SORA Nexus doté de ses propres noms, soldes, permissions et politiques. La plupart des espaces de données vivent à l’intérieur de la chaîne globale : ils partagent un même `World`, et chaque validateur global exécute leurs transactions. Un espace de données peut aussi avoir une finalité locale, avec sa propre genèse signée, ses propres validateurs et son propre état mondial. Il reste rattaché à SORA Nexus : sa genèse désigne la chaîne globale comme parente. [Voies et espaces de données](/fr/blockchain/lanes-and-dataspaces.md) compare les deux.
 
 Lors de l'exécution du logiciel, un espace de données est représenté par un `DataSpaceId` numérique et des métadonnées du catalogue. `DataSpaceId::UNIVERSAL` est réservé en tant que `0` ; le catalogue par défaut contient l'espace de données `universal`. Chaque espace de données configuré possède :
 
@@ -76,7 +76,7 @@ Par défaut, le nœud utilise une seule voie dans `universal`. Le profil SORA fo
 | `governance` | 1 | `public` | Instructions de gouvernance. |
 | `zk` | 2 | `public` | Pièces jointes à divulgation nulle de connaissance et déploiement de contrats. |
 
-`DataSpaceId::UNIVERSAL == 0` est la valeur de base réservée. Les noms `governance` et `zk` ci-dessus désignent des voies et non des espaces de données distincts. Des frontières institutionnelles différentes nécessitent des entrées explicites d’espaces de données ; une exécution indépendante nécessite en outre une racine authentifiée indépendamment.
+`DataSpaceId::UNIVERSAL == 0` est la valeur de base réservée. Les noms `governance` et `zk` ci-dessus désignent des voies et non des espaces de données distincts. Des frontières institutionnelles différentes nécessitent des entrées explicites d’espaces de données ; un espace de données qui exécute ses propres transactions a en outre besoin de sa propre racine signée, rattachée à SORA Nexus.
 
 Toutes les voies d’un espace de données ont la même visibilité, et `universal` est toujours public. Les transactions destinées à un espace de données `restricted` ne sont partagées qu’avec les pairs autorisés à les recevoir. La visibilité à elle seule ne rend pas les données confidentielles.
 

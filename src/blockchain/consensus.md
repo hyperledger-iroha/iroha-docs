@@ -156,9 +156,9 @@ A lane certifies batches of transactions. It never changes the world state. The 
 
 Lanes therefore add capacity to accept, spread, and certify transactions. They do not add execution capacity: the global chain still executes everything.
 
-An independently signed data space root is a separate execution boundary with its own State and local finality. Registering a data space catalog entry does not create that root. Cross-root atomicity uses the separate AMX protocol. Monetary and whole-network qualification for that path remains open in the pinned candidate.
+A data space with local finality has its own signed root: a separate execution boundary with its own State. The root is still attached to SORA Nexus, because its genesis names the global chain as its parent. Registering a data space catalog entry does not create that root. Cross-root atomicity uses the separate AMX protocol. Monetary and whole-network qualification for that path remains open in the pinned candidate.
 
-[Lanes and Data Spaces](/blockchain/lanes-and-dataspaces.md) explains how transactions reach a lane, how the global chain merges lane blocks, when lanes open and close, and how data spaces with their own chains scale execution.
+[Lanes and Data Spaces](/blockchain/lanes-and-dataspaces.md) explains how transactions reach a lane, how the global chain merges lane blocks, when lanes open and close, and how data spaces with local finality scale execution.
 
 See the pinned [lane implementation](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/sumeragi/lanes/mod.rs), [lane contract](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_lanes.md), [independent data space contract](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi.md), and [qualification status](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_goals.md).
 

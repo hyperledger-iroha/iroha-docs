@@ -1,7 +1,7 @@
 ---
 translation_locale: my
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 291db8aa03054f2f8c991a2fd686800884a95e9f8449e832742c8e564c29f696
+translation_source_hash: 0ac43e5e6c5f024f01680df00fcb72feaca3137fef1f0e74b4a5106e226bf0df
 translation_status: machine-validated
 translation_engine: nllb-200-ct2+reviewed-delta+gpt-6.3-astra+claude-opus-5-6+codex+reviewed-supplemental-naming-link
 ---
@@ -153,7 +153,7 @@ kagami docker \
 
 ### အတည်ပြုသူလေးဦးပါ Docker အစုံလိုက် {#docker-kit}
 
-သီးသန့်ပတ်ဝန်းကျင်တွင် စနစ်များ ချိတ်ဆက်အလုပ်လုပ်ပုံကို စမ်းသပ်ရန် Linux VM တစ်လုံးပေါ်၌ Iroha 3 အတည်ပြုနိုဒ် လေးခုကို စတင်ပါ။ လက်မှတ်ထိုးထားသော လုပ်ဆောင်ချက်တစ်ခုကို ပေးပို့ပြီး နိုဒ်တစ်ခုကို ရပ်ပါ။ ကျန်သုံးခုက နောက်ထပ်လုပ်ဆောင်ချက်တစ်ခုကို အတည်ပြုနိုင်ကြောင်း စစ်ဆေးပါ။ ဤလုပ်ငန်းစဉ်က ခွင့်ပြုချက်ရှိသူများသာ ပါဝင်နိုင်သည့် သီးခြားစာရင်းမှတ်တမ်းကို ဖန်တီးပေးသည်။ ယင်းကို စီမံအုပ်ချုပ်မှုအောက်ရှိ ဒေတာနယ်ပယ်အဖြစ် SORA Nexus သို့ ချိတ်ဆက်ရန် သီးခြား ပြင်ဆင်သတ်မှတ်ရမည်။
+သီးသန့်ပတ်ဝန်းကျင်တွင် စနစ်များ ချိတ်ဆက်အလုပ်လုပ်ပုံကို စမ်းသပ်ရန် Linux VM တစ်လုံးပေါ်၌ Iroha 3 အတည်ပြုနိုဒ် လေးခုကို စတင်ပါ။ လက်မှတ်ထိုးထားသော လုပ်ဆောင်ချက်တစ်ခုကို ပေးပို့ပြီး နိုဒ်တစ်ခုကို ရပ်ပါ။ ကျန်သုံးခုက နောက်ထပ်လုပ်ဆောင်ချက်တစ်ခုကို အတည်ပြုနိုင်ကြောင်း စစ်ဆေးပါ။ ဤလုပ်ငန်းစဉ်က ဒေတာနယ်ပယ်ကို မဟုတ်ဘဲ ခွင့်ပြုချက်ရှိသူများသာ ပါဝင်နိုင်သည့် သီးခြားစာရင်းမှတ်တမ်းကို ဖန်တီးပေးသည်။ ဒေတာနယ်ပယ်သည် SORA Nexus နှင့် အမြဲချိတ်ဆက်ထားပြီး ထိုနေရာတွင် သီးခြား ပြင်ဆင်သတ်မှတ်ရသည်။
 
 #### VM ကို ပြင်ဆင်ခြင်း {#prepare-the-vm}
 
@@ -164,7 +164,7 @@ Linux x86_64 တွင် Docker Engine၊ Buildx၊ Compose v2၊ Python 3.8 �
 [အတည်ပြုနိုဒ်လေးခုအတွက် ကိရိယာအစုံကို ဒေါင်းလုဒ်ရယူပါ](/downloads/iroha-trade-poc.zip)။ ယင်းတွင် စတင်ပေးသည့် ပရိုဂရမ်၊ ဗားရှင်းအတိအကျ သတ်မှတ်ထားသော dependency စာရင်းနှင့် patch နှစ်ခု ပါဝင်သည်။ ကိရိယာအစုံသည် ၎င်း၏ အတည်ပြုနိုဒ်နှင့် client ကို Iroha commit `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` မှ တည်ဆောက်ပြီး အတည်ပြုနိုဒ်တစ်ခုစီသည် ထို commit ၏ `irohad` daemon ကို လည်ပတ်စေသည်။ ဤ build သည် [`iroha3d` အကိုးအကား](/my/reference/iroha3d-cli.md) နှင့် ဤဆိုက်၏ ကျန်စာမျက်နှာများက ဖော်ပြသော commit `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76` နှင့် သီးခြားဖြစ်သည်။ ဒေါင်းလုဒ်ဖိုင်ရှိသော ဖိုင်တွဲမှ ၎င်းကို စစ်ဆေးအတည်ပြုပြီး ဖြည်ပါ။
 
 ```sh
-echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check
+echo '0fe5b372afa026073a0fc0d09b26f8bcc24c86c034da6e018d7c726d37aa3b35  iroha-trade-poc.zip' | sha256sum --check
 unzip iroha-trade-poc.zip
 cd iroha-trade-poc
 ```

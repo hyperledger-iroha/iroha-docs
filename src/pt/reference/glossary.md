@@ -1,7 +1,7 @@
 ---
 translation_locale: pt
 translation_source: /reference/glossary.md
-translation_source_hash: 867db4e1702958fe5d2f9143cc9c5a7dc48dcc485a8908d6865754454275f671
+translation_source_hash: 9516ffb8fe005631849cfba38eeb5dc96a05e393634438bf7813ff8fc712d4f8
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
@@ -212,7 +212,7 @@ Um espaço de dados é um ambiente do SORA Nexus para o estado, a autoridade, a 
 
 Um espaço de dados e suas [faixas](#lane) são distintos: várias faixas podem servir a um mesmo espaço de dados, e adicionar uma faixa não cria um espaço de dados. A [configuração padrão do SORA Nexus](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/defaults/nexus/config.toml), por exemplo, atribui as faixas `core`, `governance` e `zk` ao espaço de dados `universal`.
 
-Uma raiz de espaço de dados assinada de forma independente é uma fronteira de execução separada, com sua própria gênese assinada, seu próprio State, sua instância de consenso e sua finalidade local. Uma entrada do catálogo de espaços de dados não cria, por si só, uma raiz desse tipo. Consulte [Consenso multifaixa](/pt/blockchain/consensus.md#multilane-consensus).
+Todo espaço de dados está vinculado à SORA Nexus, mesmo quando sua finalidade é local. Um espaço de dados com finalidade local tem sua própria raiz: uma fronteira de execução separada, com sua própria gênese assinada, seu próprio State e sua instância de consenso. A gênese indica a cadeia global como superior dessa raiz. Uma entrada do catálogo de espaços de dados não cria, por si só, uma raiz desse tipo. Consulte [Consenso multifaixa](/pt/blockchain/consensus.md#multilane-consensus).
 
 ### Pista {#lane}
 

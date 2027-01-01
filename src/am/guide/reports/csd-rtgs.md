@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /guide/reports/csd-rtgs.md
-translation_source_hash: 67f4993bb0a4cb81ef01fe1ef1a8e89a96d69801e2440f0c91725b19d6aa8c79
+translation_source_hash: 7442ba80e6971b0ee73cefc868f845d284f16f02d1e818250dab8c50782c409c
 translation_status: machine-validated
-translation_engine: gpt-6.3-astra
+translation_engine: gpt-6.3-astra+claude-opus-5-6
 ---
 
 # በCSD እና RTGS ሒሳብ ማወራረድ {#csd-and-rtgs-settlement}
@@ -55,7 +55,7 @@ iroha --config ./seller.client.toml --fee-payer authority \
 
 ## ሁለቱን ሥርዓቶች ለየብቻ ማቆየት {#keep-the-two-systems-apart}
 
-የሰነዶች ማስቀመጫና ማዕከላዊ ባንክ ብዙውን ጊዜ አንድ መዝገብ መጋራት አይችሉም። ለእያንዳንዳቸው የራሱ ደንቦችና ቀሪ ሒሳቦች ያሉት [የውሂብ ቦታ](/am/blockchain/lanes-and-dataspaces.md) ይስጡ። ይህም ሆኖ ሁለቱንም በአንድ ጊዜ ሒሳብ ማወራረድ ይቻላል፦
+የሰነዶች ማስቀመጫና ማዕከላዊ ባንክ ብዙውን ጊዜ አንድ መዝገብ መጋራት አይችሉም። ለእያንዳንዳቸው በ SORA Nexus ላይ የራሱ ደንቦችና ቀሪ ሒሳቦች ያሉት [የውሂብ ቦታ](/am/blockchain/lanes-and-dataspaces.md) ይስጡ። ይህም ሆኖ ሁለቱንም በአንድ ጊዜ ሒሳብ ማወራረድ ይቻላል፦
 
 - [የግል ሒሳብን በአንድ የማይከፋፈል ክዋኔ ማወራረድ](/am/get-started/atomic-private-settlement.md) በተለያዩ የግል የውሂብ ቦታዎች ያሉትን የሒሳብ ማወራረጃ ሂደት ክፍሎች ያጠናቅቃል፣ መጠኖቹንም በሚስጥር ይጠብቃል።
 - [መስመሮችና የውሂብ ቦታዎች](/am/blockchain/lanes-and-dataspaces.md) አንድ ግብይት በርካታ የውሂብ ቦታዎችን በአንድ ጊዜ እንዴት ሊቀይር እንደሚችል ያብራራል።

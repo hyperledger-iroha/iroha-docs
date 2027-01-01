@@ -1,7 +1,7 @@
 ---
 translation_locale: az
 translation_source: /blockchain/interoperability.md
-translation_source_hash: cc231c577fe547b2c7ab7df5dc4ecc70f1027f9e23338a12ed3797594443795f
+translation_source_hash: f5c05637d8f0c83256bb4a5d606dec6ece652172189c5510d82a333a5c44bf19
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -36,7 +36,7 @@ Validatorların üçdə ikisindən çoxu bloku imzaladıqda blok yekun olur. Iro
 Attestasiya üçün `X-Iroha-Finality-Challenge` başlığında kiçik hərfli onaltılıq formada yeni 32 baytlıq təsadüfi yoxlama dəyəri lazımdır. O, bir qovşağın nə gördüyünü bildirir və yekunluq sübutunu əvəz etmir.
 
 ::: warning
-Bu sübutlarda tam bloklar var. İctimai şəbəkədə hər kəs onları, o cümlədən məhdud məlumat məkanlarına aid yazıları hesab olmadan oxuya bilər. Bunun yolverilməz olduğu qovşaqlarda `torii.require_api_token` təyin edin. Müstəqil özəl kök həmişə öz tokenini tələb edir.
+Bu sübutlarda tam bloklar var. İctimai şəbəkədə hər kəs onları, o cümlədən məhdud məlumat məkanlarına aid yazıları hesab olmadan oxuya bilər. Bunun yolverilməz olduğu qovşaqlarda `torii.require_api_token` təyin edin. Yerli yekunluğu olan özəl məlumat məkanı həmişə öz tokenini tələb edir.
 :::
 
 ### Sübutun yoxlanması {#check-the-proof}

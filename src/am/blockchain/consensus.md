@@ -1,7 +1,7 @@
 ---
 translation_locale: am
 translation_source: /blockchain/consensus.md
-translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
+translation_source_hash: 42e9deadbe64ad512db0212961a51cd96874e637f777dd99d7ca999cc6ff1c58
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra+claude-opus-5-6
 ---
@@ -164,9 +164,9 @@ iroha --config "$ADMIN_CONFIG" ledger peer list all
 
 ስለዚህ መስመሮች ግብይቶችን የመቀበል፣ የማሰራጨትና የማረጋገጥ አቅምን ይጨምራሉ። አሁንም ሁሉንም ግብይቶች የሚያስፈጽመው የጋራ ሰንሰለቱ ስለሆነ የማስፈጸም አቅምን አይጨምሩም።
 
-በተናጠል የተፈረመ የውሂብ ቦታ ሥር የራሱ State እና አካባቢያዊ የመጨረሻነት ያለው የተለየ የአፈጻጸም ወሰን ነው። የውሂብ ቦታ ካታሎግ ግቤት መመዝገብ ያንን ሥር አይፈጥርም። በሥሮች መካከል ያለው አቶሚክ አሠራር የተለየውን AMX ፕሮቶኮል ይጠቀማል። በተወሰነው እጩ ውስጥ የዚህ መንገድ የገንዘብና የሙሉ አውታረ መረብ ብቃት ማረጋገጥ ገና አልተዘጋም።
+አካባቢያዊ የመጨረሻነት ያለው የውሂብ ቦታ የራሱ የተፈረመ ሥር አለው። ይህ ሥር የራሱ State ያለው የተለየ የአፈጻጸም ወሰን ነው። ጀነሲሱ የጋራ ሰንሰለቱን እንደ ወላጅ ሰንሰለት ስለሚጠቅስ ሥሩ አሁንም ከ SORA Nexus ጋር የተገናኘ ነው። የውሂብ ቦታ ካታሎግ ግቤት መመዝገብ ያንን ሥር አይፈጥርም። በሥሮች መካከል ያለው አቶሚክ አሠራር የተለየውን AMX ፕሮቶኮል ይጠቀማል። በተወሰነው እጩ ውስጥ የዚህ መንገድ የገንዘብና የሙሉ አውታረ መረብ ብቃት ማረጋገጥ ገና አልተዘጋም።
 
-[መስመሮችና የውሂብ ቦታዎች](/am/blockchain/lanes-and-dataspaces.md) የሚለው ገጽ ግብይቶች ወደ መስመር እንዴት እንደሚደርሱ፣ የጋራ ሰንሰለቱ የመስመሮችን ብሎኮች እንዴት እንደሚያዋህድ፣ መስመሮች መቼ እንደሚከፈቱና እንደሚዘጉ እንዲሁም የራሳቸው ሰንሰለት ያላቸው የውሂብ ቦታዎች የማስፈጸም አቅምን እንዴት እንደሚያሳድጉ ያብራራል።
+[መስመሮችና የውሂብ ቦታዎች](/am/blockchain/lanes-and-dataspaces.md) የሚለው ገጽ ግብይቶች ወደ መስመር እንዴት እንደሚደርሱ፣ የጋራ ሰንሰለቱ የመስመሮችን ብሎኮች እንዴት እንደሚያዋህድ፣ መስመሮች መቼ እንደሚከፈቱና እንደሚዘጉ እንዲሁም አካባቢያዊ የመጨረሻነት ያላቸው የውሂብ ቦታዎች የማስፈጸም አቅምን እንዴት እንደሚያሳድጉ ያብራራል።
 
 የተወሰኑትን [የመስመር ትግበራ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/sumeragi/lanes/mod.rs)፣ [የመስመር ውል](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_lanes.md)፣ [የነጻ ውሂብ ቦታ ውል](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi.md) እና [የብቃት ሁኔታ](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_goals.md) ይመልከቱ።
 

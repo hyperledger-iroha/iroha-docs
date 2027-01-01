@@ -1,7 +1,7 @@
 ---
 translation_locale: fr
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 291db8aa03054f2f8c991a2fd686800884a95e9f8449e832742c8e564c29f696
+translation_source_hash: 0ac43e5e6c5f024f01680df00fcb72feaca3137fef1f0e74b4a5106e226bf0df
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-supplemental-naming-link+codex
 ---
@@ -153,7 +153,7 @@ Les conteneurs montent `localnet/nodes/` ; l’utilisateur du conteneur doit do
 
 ### Kit Docker à quatre validateurs {#docker-kit}
 
-Exécutez quatre validateurs Iroha 3 sur une machine virtuelle (VM) Linux pour tester une intégration privée. Vous enverrez une transaction signée, arrêterez un validateur et vérifierez que les trois autres valident une deuxième transaction. Vous obtiendrez un registre autonome à accès restreint. Son raccordement à SORA Nexus en tant qu’espace de données soumis à des règles de gouvernance exige un provisionnement distinct.
+Exécutez quatre validateurs Iroha 3 sur une machine virtuelle (VM) Linux pour tester une intégration privée. Vous enverrez une transaction signée, arrêterez un validateur et vérifierez que les trois autres valident une deuxième transaction. Vous obtiendrez un registre autonome à accès restreint, et non un espace de données. Un espace de données est toujours rattaché à SORA Nexus et y est provisionné séparément.
 
 #### Préparer la VM {#prepare-the-vm}
 
@@ -164,7 +164,7 @@ Nous avons compilé et testé le kit sur une VM dotée de six vCPU et de 32 GiB 
 [Téléchargez le kit à quatre validateurs](/downloads/iroha-trade-poc.zip). Il contient le lanceur, une liste de dépendances verrouillée et deux correctifs. Le kit compile son validateur et son client à partir du commit Iroha `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb`, et chaque validateur exécute le démon `irohad` de ce commit. Cette compilation est distincte du commit `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76`, que documentent la [référence `iroha3d`](/fr/reference/iroha3d-cli.md) et le reste de ce site. Depuis le répertoire contenant le téléchargement, vérifiez-le et décompressez-le.
 
 ```sh
-echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check
+echo '0fe5b372afa026073a0fc0d09b26f8bcc24c86c034da6e018d7c726d37aa3b35  iroha-trade-poc.zip' | sha256sum --check
 unzip iroha-trade-poc.zip
 cd iroha-trade-poc
 ```

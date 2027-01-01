@@ -1,7 +1,7 @@
 ---
 translation_locale: zh-hant
 translation_source: /get-started/launch-iroha.md
-translation_source_hash: 291db8aa03054f2f8c991a2fd686800884a95e9f8449e832742c8e564c29f696
+translation_source_hash: 0ac43e5e6c5f024f01680df00fcb72feaca3137fef1f0e74b4a5106e226bf0df
 translation_status: machine-validated
 translation_engine: bing-translator-llm+nllb-200-ct2+reviewed-delta+claude-opus-5-6+codex+reviewed-supplemental-naming-link
 ---
@@ -153,7 +153,7 @@ kagami docker \
 
 ### 四驗證節點 Docker 套件 {#docker-kit}
 
-在一台 Linux 虛擬機器 (VM)上執行四個 Iroha 3 驗證節點，以測試私有環境中的系統整合。先提交一筆已簽署的交易，再停止一個驗證節點，確認其餘三個節點能否確認第二筆交易。這個環境使用獨立的許可型帳本。若要將此帳本作為受治理的資料空間接入 SORA Nexus，還須另外配置。
+在一台 Linux 虛擬機器 (VM)上執行四個 Iroha 3 驗證節點，以測試私有環境中的系統整合。先提交一筆已簽署的交易，再停止一個驗證節點，確認其餘三個節點能否確認第二筆交易。這個環境使用獨立的許可型帳本，而不是資料空間。資料空間一律接入 SORA Nexus，並須在其中另外配置。
 
 #### 準備 VM {#prepare-the-vm}
 
@@ -164,7 +164,7 @@ kagami docker \
 [下載四驗證節點套件](/downloads/iroha-trade-poc.zip)。套件包含啟動指令碼、鎖定版本的依賴項清單和兩個修補程式。套件從 Iroha 提交 `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb` 建置其驗證節點和用戶端，每個驗證節點都執行該提交的 `irohad` 守護程序。此建置獨立於提交 `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76`，後者是 [`iroha3d` 參考](/zh-hant/reference/iroha3d-cli.md)和本站其餘內容所記錄的版本。在下載檔案所在的目錄中，校驗並解壓縮該套件。
 
 ```sh
-echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check
+echo '0fe5b372afa026073a0fc0d09b26f8bcc24c86c034da6e018d7c726d37aa3b35  iroha-trade-poc.zip' | sha256sum --check
 unzip iroha-trade-poc.zip
 cd iroha-trade-poc
 ```

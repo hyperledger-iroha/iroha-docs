@@ -274,7 +274,7 @@ A data space is a SORA Nexus environment for an institution's or application's s
 
 A data space and its [lanes](#lane) are distinct: several lanes can serve one data space, and adding a lane does not create a data space. The [default SORA Nexus configuration](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/defaults/nexus/config.toml), for example, assigns the `core`, `governance`, and `zk` lanes to the `universal` data space.
 
-An independently signed data space root is a separate execution boundary with its own signed genesis, State, consensus instance, and local finality. A data space catalog entry does not by itself create such a root. See [Multilane consensus](/blockchain/consensus.md#multilane-consensus).
+Every data space is attached to SORA Nexus, even when its finality is local. A data space with local finality has its own root: a separate execution boundary with its own signed genesis, State, and consensus instance. The genesis names the global chain as the parent of that root. A data space catalog entry does not by itself create such a root. See [Multilane consensus](/blockchain/consensus.md#multilane-consensus).
 
 ### Lane
 

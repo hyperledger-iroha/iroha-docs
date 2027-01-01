@@ -1,7 +1,7 @@
 ---
 translation_locale: ka
 translation_source: /guide/reports/csd-rtgs.md
-translation_source_hash: 67f4993bb0a4cb81ef01fe1ef1a8e89a96d69801e2440f0c91725b19d6aa8c79
+translation_source_hash: 7442ba80e6971b0ee73cefc868f845d284f16f02d1e818250dab8c50782c409c
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -55,7 +55,7 @@ iroha --config ./seller.client.toml --fee-payer authority \
 
 ## ორი სისტემის ერთმანეთისგან გამიჯვნა {#keep-the-two-systems-apart}
 
-დეპოზიტარსა და ცენტრალურ ბანკს ხშირად ერთი საერთო რეესტრის გამოყენება არ შეუძლია. თითოეულს გამოუყავით საკუთარი [მონაცემთა სივრცე](/ka/blockchain/lanes-and-dataspaces.md) თავისი წესებითა და ბალანსებით. ერთმა ანგარიშსწორებამ მაინც შეიძლება ორივე მოიცვას:
+დეპოზიტარსა და ცენტრალურ ბანკს ხშირად ერთი საერთო რეესტრის გამოყენება არ შეუძლია. თითოეულს SORA Nexus-ში გამოუყავით საკუთარი [მონაცემთა სივრცე](/ka/blockchain/lanes-and-dataspaces.md) თავისი წესებითა და ბალანსებით. ერთმა ანგარიშსწორებამ მაინც შეიძლება ორივე მოიცვას:
 
 - [ატომური კონფიდენციალური ანგარიშსწორება](/ka/get-started/atomic-private-settlement.md) ასრულებს ნაწილებს, რომლებიც სხვადასხვა კერძო მონაცემთა სივრცეშია, და თანხებს კონფიდენციალურად ინახავს.
 - [ზოლები და მონაცემთა სივრცეები](/ka/blockchain/lanes-and-dataspaces.md) ხსნის, როგორ შეუძლია ერთ ტრანზაქციას რამდენიმე მონაცემთა სივრცის ერთდროულად შეცვლა.

@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 92f1c015ccdae1468b145a452012d711498d4a060c164b75ad1a9518046ffdaf
+translation_source_hash: 6334158abe5942cb2e173f44738a330c268b0572bf731a6a4477ac5f1b645366
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -81,7 +81,7 @@ La etiqueta `authentication` indica qué credenciales espera una ruta:
 | `manifest_conditional_content` | Nada para un paquete de contenido público, o las cabeceras de cuenta de la aplicación para un paquete restringido por rol o por patrocinador |
 | `nested_route_authentication` | Las credenciales de la ruta que selecciona una llamada a una herramienta MCP, incluidas en los argumentos de la herramienta |
 
-El token de API es un control de todo el nodo. Cuando está habilitado, se aplica además de las credenciales de la tabla. La raíz de un espacio de datos privado independiente siempre exige un token de API.
+El token de API es un control de todo el nodo. Cuando está habilitado, se aplica además de las credenciales de la tabla. Un espacio de datos privado con finalidad local siempre exige un token de API.
 
 ## Probar rutas activas de Taira {#try-live-taira-routes}
 

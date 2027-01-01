@@ -1,7 +1,7 @@
 ---
 translation_locale: es
 translation_source: /blockchain/consensus.md
-translation_source_hash: df22a768c26a435e3226b0d945a41404d973290de937ac8f6a7391ccf0d9dff5
+translation_source_hash: 42e9deadbe64ad512db0212961a51cd96874e637f777dd99d7ca999cc6ff1c58
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -164,9 +164,9 @@ Un carril certifica lotes de transacciones. Nunca cambia el estado mundial. La c
 
 Por tanto, los carriles añaden capacidad para aceptar, distribuir y certificar transacciones. No añaden capacidad de ejecución: la cadena global sigue ejecutándolo todo.
 
-Una raíz de espacio de datos firmada de forma independiente constituye un límite de ejecución separado, con su propio State y su propia finalidad local. Registrar una entrada en el catálogo de espacios de datos no crea esa raíz. La atomicidad entre raíces utiliza el protocolo independiente AMX. La validación para uso monetario y para la red completa de esta vía sigue pendiente en el candidato fijado.
+Un espacio de datos con finalidad local tiene su propia raíz firmada: un límite de ejecución separado, con su propio State. La raíz sigue vinculada a SORA Nexus, porque su génesis indica la cadena global como su matriz. Registrar una entrada en el catálogo de espacios de datos no crea esa raíz. La atomicidad entre raíces utiliza el protocolo independiente AMX. La validación para uso monetario y para la red completa de esta vía sigue pendiente en el candidato fijado.
 
-[Carriles y espacios de datos](/es/blockchain/lanes-and-dataspaces.md) explica cómo llegan las transacciones a un carril, cómo combina la cadena global los bloques de carril, cuándo se abren y se cierran los carriles, y cómo los espacios de datos con cadenas propias escalan la ejecución.
+[Carriles y espacios de datos](/es/blockchain/lanes-and-dataspaces.md) explica cómo llegan las transacciones a un carril, cómo combina la cadena global los bloques de carril, cuándo se abren y se cierran los carriles, y cómo los espacios de datos con finalidad local escalan la ejecución.
 
 Consulte la [implementación de carriles](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/crates/iroha_core/src/sumeragi/lanes/mod.rs), el [contrato de carriles](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_lanes.md), el [contrato de espacios de datos independientes](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi.md) y el [estado de validación](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/specs/sumeragi_goals.md) de la revisión fijada.
 

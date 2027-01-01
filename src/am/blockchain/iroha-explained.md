@@ -1,9 +1,9 @@
 ---
 translation_locale: am
 translation_source: /blockchain/iroha-explained.md
-translation_source_hash: d3c9815130d87b320ebf69a02c5515531ff08dd6acf1493710aa8783b0de92b0
+translation_source_hash: 6fa79c912ae7a67424b0d7b40ec91724a9542d81d177e49fd16be352f15f4f04
 translation_status: machine-validated
-translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra
+translation_engine: bing-translator-llm+reviewed-delta+gpt-6.3-astra+claude-opus-5-6
 ---
 
 # ስለ Iroha ማብራሪያ {#iroha-explained}
@@ -45,7 +45,7 @@ Iroha የመለያዎች፣ የንብረቶችና የሌሎች አካላት የ�
 
 ## በርካታ የውሂብ ቦታዎች ያሉት የሥርዓት ንድፍ {#multi-dataspace-architecture}
 
-የውሂብ ቦታ የራሱ ስሞች፣ ቀሪ ሒሳቦች፣ ፈቃዶችና ፖሊሲ ያሉት አካባቢ ነው። አብዛኞቹ የውሂብ ቦታዎች በአጠቃላዩ ሰንሰለት ውስጥ ይገኛሉ። አንድ `World` ይጋራሉ፣ እያንዳንዱም የአጠቃላዩ ሰንሰለት አረጋጋጭ ግብይቶቻቸውን ይፈጽማል። የውሂብ ቦታ የራሱ የተፈረመ ጀነሲስ፣ አረጋጋጮችና የመዝገቡ ወቅታዊ ሁኔታ ያለው ገለልተኛ ሰንሰለትም ሊሆን ይችላል። [መስመሮችና የውሂብ ቦታዎች](/am/blockchain/lanes-and-dataspaces.md) የሚለው ገጽ ሁለቱን ያነጻጽራል።
+የውሂብ ቦታ የራሱ ስሞች፣ ቀሪ ሒሳቦች፣ ፈቃዶችና ፖሊሲ ያሉት የ SORA Nexus አካባቢ ነው። አብዛኞቹ የውሂብ ቦታዎች በአጠቃላዩ ሰንሰለት ውስጥ ይገኛሉ። አንድ `World` ይጋራሉ፣ እያንዳንዱም የአጠቃላዩ ሰንሰለት አረጋጋጭ ግብይቶቻቸውን ይፈጽማል። የውሂብ ቦታ የራሱ የተፈረመ ጀነሲስ፣ አረጋጋጮችና የመዝገቡ ወቅታዊ ሁኔታ ኖሮት አካባቢያዊ የመጨረሻነትም ሊኖረው ይችላል። አሁንም ከ SORA Nexus ጋር የተገናኘ ነው፤ ጀነሲሱ አጠቃላዩን ሰንሰለት እንደ ወላጅ ሰንሰለት ይጠቅሳል። [መስመሮችና የውሂብ ቦታዎች](/am/blockchain/lanes-and-dataspaces.md) የሚለው ገጽ ሁለቱን ያነጻጽራል።
 
 በሥራ ጊዜ የውሂብ ቦታ በቁጥራዊ `DataSpaceId` እና በካታሎግ ሜታዳታ ይወከላል። `DataSpaceId::UNIVERSAL` እንደ `0` ተይዟል፤ ነባሪው ካታሎግ `universal` የውሂብ ቦታን ይዟል። እያንዳንዱ የተዋቀረ የውሂብ ቦታ የሚከተሉት አሉት:
 
@@ -76,7 +76,7 @@ Iroha የመለያዎች፣ የንብረቶችና የሌሎች አካላት የ�
 | `governance` | 1 | `public` | የአስተዳደር ትእዛዞች። |
 | `zk` | 2 | `public` | የዜሮ ዕውቀት አባሪዎችና ውል ማሰማራት። |
 
-`DataSpaceId::UNIVERSAL == 0` የተያዘው መሠረት ነው። ከላይ ያሉት `governance` እና `zk` ስሞች መስመሮችን ይለያሉ፣ የተለያዩ የውሂብ ቦታዎችን አይደሉም። የተለያዩ ተቋማዊ ድንበሮች ግልጽ የውሂብ ቦታ ግቤቶችን ይፈልጋሉ፤ ገለልተኛ አፈጻጸም በተጨማሪ በተናጠል የተረጋገጠ ሥር ይፈልጋል።
+`DataSpaceId::UNIVERSAL == 0` የተያዘው መሠረት ነው። ከላይ ያሉት `governance` እና `zk` ስሞች መስመሮችን ይለያሉ፣ የተለያዩ የውሂብ ቦታዎችን አይደሉም። የተለያዩ ተቋማዊ ድንበሮች ግልጽ የውሂብ ቦታ ግቤቶችን ይፈልጋሉ፤ የራሱን ግብይቶች የሚፈጽም የውሂብ ቦታ በተጨማሪ ከ SORA Nexus ጋር የተገናኘ የራሱ የተፈረመ ሥር ያስፈልገዋል።
 
 በአንድ የውሂብ ቦታ የሚገኙ መስመሮች ሁሉ ተመሳሳይ የታይነት ደረጃ አላቸው፣ `universal` ደግሞ ሁልጊዜ ይፋዊ ነው። የ`restricted` የውሂብ ቦታ ግብይቶች የሚጋሩት እንዲቀበሏቸው ለተፈቀደላቸው አቻዎች ብቻ ነው። የታይነት ደረጃ ብቻውን ውሂብን ሚስጥራዊ አያደርግም።
 

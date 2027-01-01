@@ -1,7 +1,7 @@
 ---
 translation_locale: ja
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 92f1c015ccdae1468b145a452012d711498d4a060c164b75ad1a9518046ffdaf
+translation_source_hash: 6334158abe5942cb2e173f44738a330c268b0572bf731a6a4477ac5f1b645366
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -81,7 +81,7 @@ Accept: text/event-stream
 | `manifest_conditional_content` | 公開コンテンツバンドルでは不要。ロールまたはスポンサーによって制限されたバンドルではアプリアカウントヘッダー |
 | `nested_route_authentication` | MCP ツール呼び出しが選択したルートの認証情報。ツールの引数で渡します。 |
 
-API トークンは、ノード全体に適用される制御です。有効にすると、表に示した認証情報に加えて適用されます。独立したプライベートデータスペースの台帳ルートでは、常に API トークンが必要です。
+API トークンは、ノード全体に適用される制御です。有効にすると、表に示した認証情報に加えて適用されます。ローカルなファイナリティを持つプライベートデータスペースでは、常に API トークンが必要です。
 
 ## 稼働中の Taira のルートを試す {#try-live-taira-routes}
 

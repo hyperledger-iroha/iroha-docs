@@ -145,7 +145,7 @@ The containers mount `localnet/nodes/`, so the container user must own those fil
 
 ### Four-Validator Docker Kit {#docker-kit}
 
-Run four Iroha 3 validators on one Linux VM to test a private integration. You will submit a signed transaction, stop one validator, and check that the other three commit another transaction. This creates a standalone permissioned ledger. Connecting it to SORA Nexus as a governed data space requires separate provisioning.
+Run four Iroha 3 validators on one Linux VM to test a private integration. You will submit a signed transaction, stop one validator, and check that the other three commit another transaction. This creates a standalone permissioned ledger, not a data space. A data space is always attached to SORA Nexus and is provisioned there separately.
 
 #### Prepare the VM
 
@@ -156,7 +156,7 @@ We built and tested the kit on a VM with six vCPUs and 32 GiB RAM using a few sy
 [Download the four-validator kit](/downloads/iroha-trade-poc.zip). It includes the launcher, a locked dependency list and two patches. The kit builds its validator and client from Iroha commit `dc7fdbcbbe0d0d86977bf16f8b4e0af0225acccb`, and each validator runs that commit's `irohad` daemon. This build is separate from commit `ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76`, which the [`iroha3d` reference](/reference/iroha3d-cli.md) and the rest of this site document. From the directory containing the download, verify and unpack it.
 
 ```sh
-echo 'b12d450f9f15c0126dfe5eca83cdfad8bc420c779a78f916d374f433a2b3da0e  iroha-trade-poc.zip' | sha256sum --check
+echo '0fe5b372afa026073a0fc0d09b26f8bcc24c86c034da6e018d7c726d37aa3b35  iroha-trade-poc.zip' | sha256sum --check
 unzip iroha-trade-poc.zip
 cd iroha-trade-poc
 ```

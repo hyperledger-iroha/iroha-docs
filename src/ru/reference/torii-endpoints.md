@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /reference/torii-endpoints.md
-translation_source_hash: 92f1c015ccdae1468b145a452012d711498d4a060c164b75ad1a9518046ffdaf
+translation_source_hash: 6334158abe5942cb2e173f44738a330c268b0572bf731a6a4477ac5f1b645366
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6
 ---
@@ -81,7 +81,7 @@ Accept: text/event-stream
 | `manifest_conditional_content` | Ничего для публичного бандла содержимого или заголовки аккаунта приложения для бандла, доступ к которому ограничен ролью или спонсором |
 | `nested_route_authentication` | Учётные данные маршрута, который выбирает вызов инструмента MCP; передаются в аргументах инструмента |
 
-Токен API — это средство контроля для всего узла. Если он включён, он действует в дополнение к учётным данным из таблицы. Корень независимого приватного пространства данных всегда требует токен API.
+Токен API — это средство контроля для всего узла. Если он включён, он действует в дополнение к учётным данным из таблицы. Приватное пространство данных с локальной окончательностью всегда требует токен API.
 
 ## Попробуйте действующие маршруты Taira {#try-live-taira-routes}
 

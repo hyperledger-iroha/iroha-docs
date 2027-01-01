@@ -28,7 +28,7 @@ A `SumeragiFinalityProof` has three parts: the block header, the full signed blo
 An attestation needs a fresh 32-byte challenge, as lowercase hexadecimal in the `X-Iroha-Finality-Challenge` header. It tells you what one node sees. It does not replace a finality proof.
 
 ::: warning
-These proofs contain complete blocks. On a public network, anyone can read them without an account, including entries that belong to restricted data spaces. Set `torii.require_api_token` on nodes where that is not acceptable. An independent private root always requires its token.
+These proofs contain complete blocks. On a public network, anyone can read them without an account, including entries that belong to restricted data spaces. Set `torii.require_api_token` on nodes where that is not acceptable. A private data space with local finality always requires its token.
 :::
 
 ### Check the proof

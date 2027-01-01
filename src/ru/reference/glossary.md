@@ -1,7 +1,7 @@
 ---
 translation_locale: ru
 translation_source: /reference/glossary.md
-translation_source_hash: 867db4e1702958fe5d2f9143cc9c5a7dc48dcc485a8908d6865754454275f671
+translation_source_hash: 9516ffb8fe005631849cfba38eeb5dc96a05e393634438bf7813ff8fc712d4f8
 translation_status: machine-validated
 translation_engine: bing-translator-llm+reviewed-delta+claude-opus-5-6+reviewed-first-release-source-amendment
 ---
@@ -212,7 +212,7 @@ ID аккаунта — это 50-байтовое значение, вычис�
 
 Пространство данных и его [линии](#lane) — разные сущности: одно пространство данных могут обслуживать несколько линий, а добавление линии не создаёт пространство данных. Например, [конфигурация SORA Nexus по умолчанию](https://github.com/hyperledger-iroha/iroha/blob/ccca3ef0fa9c63f930aaeeb6f3a922805c3a5d76/defaults/nexus/config.toml) назначает линии `core`, `governance` и `zk` пространству данных `universal`.
 
-Независимо подписанный корень пространства данных — это отдельная граница исполнения с собственным подписанным генезисом, состоянием (State), экземпляром консенсуса и локальной окончательностью. Запись каталога пространств данных сама по себе не создаёт такой корень. См. [Консенсус с несколькими линиями](/ru/blockchain/consensus.md#multilane-consensus).
+Каждое пространство данных привязано к SORA Nexus, даже если его окончательность локальна. У пространства данных с локальной окончательностью есть собственный корень — отдельная граница исполнения с собственным подписанным генезисом, состоянием (State) и экземпляром консенсуса. В генезисе глобальная цепочка указана как родительская для этого корня. Запись каталога пространств данных сама по себе не создаёт такой корень. См. [Консенсус с несколькими линиями](/ru/blockchain/consensus.md#multilane-consensus).
 
 ### Полоса {#lane}
 

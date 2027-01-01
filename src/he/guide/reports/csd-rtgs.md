@@ -1,7 +1,7 @@
 ---
 translation_locale: he
 translation_source: /guide/reports/csd-rtgs.md
-translation_source_hash: 67f4993bb0a4cb81ef01fe1ef1a8e89a96d69801e2440f0c91725b19d6aa8c79
+translation_source_hash: 7442ba80e6971b0ee73cefc868f845d284f16f02d1e818250dab8c50782c409c
 translation_status: machine-validated
 translation_engine: claude-opus-5-6
 ---
@@ -55,7 +55,7 @@ iroha --config ./seller.client.toml --fee-payer authority \
 
 ## הפרדה בין שתי המערכות {#keep-the-two-systems-apart}
 
-לעיתים קרובות מסלקה ובנק מרכזי אינם יכולים לחלוק ספר חשבונות אחד. תנו לכל אחד מהם [מרחב נתונים](/he/blockchain/lanes-and-dataspaces.md) משלו, עם כללים ויתרות משלו. סליקה עדיין יכולה לכלול את שניהם:
+לעיתים קרובות מסלקה ובנק מרכזי אינם יכולים לחלוק ספר חשבונות אחד. תנו לכל אחד מהם [מרחב נתונים](/he/blockchain/lanes-and-dataspaces.md) משלו ב־SORA Nexus, עם כללים ויתרות משלו. סליקה עדיין יכולה לכלול את שניהם:
 
 - [סליקה פרטית אטומית](/he/get-started/atomic-private-settlement.md) סולקת חלקים שנמצאים במרחבי נתונים פרטיים שונים ושומרת על פרטיות הסכומים.
 - [נתיבים ומרחבי נתונים](/he/blockchain/lanes-and-dataspaces.md) מסביר איך עסקה אחת יכולה לשנות כמה מרחבי נתונים יחד.
